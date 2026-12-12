@@ -347,6 +347,10 @@ export function createOtterWriter({
     const live = new Set(refs.map(ref => ref.paper_id))
     const indexed = syncStep('indexed-papers', () => target.indexedPapers())
     const removed = [...indexed.keys()].filter(id => !live.has(id) && (!only || only.has(id)))
+    // Per-paper sense-queue counts for papers indexed before they were kept (once per file), first: until then the
+    // sense queue's paper list answers null for them.
+    const counts = await sliced('fill-paper-counts', target.fillPaperCountsSteps())
+    if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
     // List indexes a file from before them still lacks, before any write here (seconds on a big file: this
     // thread is the writer's own, sense writes wait in their queue meanwhile).
     const pending = target.pendingIndexes()
@@ -359,9 +363,6 @@ export function createOtterWriter({
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
-    // Per-paper sense-queue counts for papers indexed before they were kept (once per file).
-    const counts = await sliced('fill-paper-counts', target.fillPaperCountsSteps())
-    if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
     for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId))
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false

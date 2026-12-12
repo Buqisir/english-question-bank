@@ -128,7 +128,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 只给 Owner 人类账号和导题账号（import_agent）；索引没启用时 503 `OTTER_INDEX_NOT_READY`；响应 `cache-control: private, no-store`。
 
-- `GET /api/paper-dictionary/sense-queue`：已建索引的全部卷，待判多的在前，`{ papers: [{ paperId, versionName, tier, year, visibility, indexedAt, pending, total }] }`。
+- `GET /api/paper-dictionary/sense-queue`：已建索引的全部卷，待判多的在前，`{ papers: [{ paperId, versionName, tier, year, visibility, indexedAt, pending, total }] }`。`pending`、`total` 存在 paper_index（每次写该卷的行时同事务更新）；还没补齐的卷两者为 `null`，表示还在计算，排在最后，调用方跳过或稍后再取（sense-judge 的 `pending > 0` 已经跳过）。这个接口不在主线程上数 occurrence。
 - `GET /api/paper-dictionary/sense-queue/:paperId`：一份卷的待判行，每条带锚点（同 §7 的 row 字段）、`sentenceText`、`candidates`（歧义组的所有候选词条和义项）、`inBudget`、`singleSense`（只有模拟卷才给）。预算口径和 dict-update 一样：高考卷和短语全判；模拟卷每词条每卷最多 2 处（尽量不同句），`sense-priority.json` 里的词条不限；歧义组总在预算内。
 - `POST /api/paper-dictionary/sense-annotations`：`{ source, ruleVersion, rows }`，source 只收 `agent` / `neighbor` / `single-sense`，ruleVersion 形如 `neighbor-b-v1`，一次 1–5000 行。逐行检查义项属于该词条、该词条是这个位置的候选、blockHash 对得上；不过的行带 reason（`incomplete` / `unknownSense` / `notACandidate` / `blockHashMismatch`）退回，其余照写。
 

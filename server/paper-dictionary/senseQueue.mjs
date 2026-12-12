@@ -50,18 +50,15 @@ export function singleSenseOf(entry, tier) {
 export function listQueuePapers(index) {
   const db = index.db
   if (!db) return []
-  // Counts the writer keeps on paper_index; a paper it has not filled yet (just after the column was added) is
-  // counted here through the paper index, never by joining the whole occurrence table.
+  // Counts the writer keeps on paper_index. A paper it has not filled yet (just after the columns were added, or an
+  // older file) answers null, meaning still counting: counting here would read the occurrence table on the main
+  // thread. Callers skip such a paper or ask again later.
   const hasCounts = db.prepare('PRAGMA table_info(paper_index)').all().some(column => column.name === 'pending_count')
-  const count = db.prepare(`SELECT COUNT(*) AS total, SUM(CASE WHEN sense_id IS NULL THEN 1 ELSE 0 END) AS pending
-    FROM occurrence WHERE paper_id = ?`)
   return db.prepare(`SELECT paper_id, version_name, tier, year, visibility, indexed_at,
       ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'}
-    FROM paper_index WHERE status = 'indexed'`).all()
-    .map(row => (row.total === null ? { ...row, ...count.get(row.paper_id) } : row))
-    .sort((a, b) => (b.pending ?? 0) - (a.pending ?? 0) || (a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : 0))
+    FROM paper_index WHERE status = 'indexed' ORDER BY pending IS NULL, pending DESC, paper_id`).all()
     .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
-      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending ?? 0, total: row.total ?? 0 }))
+      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, total: row.total }))
 }
 
 function sentenceBounds(db, paperId) {

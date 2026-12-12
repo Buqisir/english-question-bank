@@ -773,6 +773,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Fills the counts of papers indexed before the columns existed: one paper per transaction, a yield after each.
   function* fillPaperCountsSteps() {
     let filled = 0
+    if (meta('paper_counts_generation') !== meta('generation')) {
+      transaction(() => {
+        q('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL').run()
+        setMeta('paper_counts_generation', meta('generation') ?? '0')
+      })
+      yield
+    }
     for (const { paper_id: paperId } of q("SELECT paper_id FROM paper_index WHERE occurrence_count IS NULL AND status = 'indexed'").all()) {
       transaction(() => refreshPaperCounts(paperId))
       filled++
@@ -781,7 +788,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { filled }
   }
   // Bumped by every write, so consumers can key caches on one value.
-  const bump = () => setMeta('generation', Number(meta('generation') ?? 0) + 1)
+  // paper_counts_generation follows it: code from before the per-paper counts bumps only generation, so after a
+  // rollback and a redeploy the two differ and fillPaperCountsSteps refills every paper.
+  const bump = () => {
+    const generation = Number(meta('generation') ?? 0) + 1
+    setMeta('generation', generation)
+    setMeta('paper_counts_generation', generation)
+  }
   const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
   function deletePaperRows(paperId) {

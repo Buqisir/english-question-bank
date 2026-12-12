@@ -71,12 +71,19 @@ try {
   // A file from before the per-paper counts: the list counts unfilled papers itself, the writer fills them once.
   const kept = JSON.stringify(listQueuePapers(index))
   index.db.exec('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL')
-  assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'unfilled papers are counted through the paper index')
+  const unfilled = listQueuePapers(index)
+  assert(unfilled.length >= 2 && unfilled.every(paper => paper.pending === null && paper.total === null),
+    'unfilled papers answer null (still counting) and are never counted on the main thread')
   let filled
   for (const steps = index.fillPaperCountsSteps(); !(filled = steps.next()).done;) { /* one paper per step */ }
   assert(filled.value.filled >= 2, 'the writer fills every indexed paper')
   assert.equal(index.db.prepare('SELECT COUNT(*) AS n FROM paper_index WHERE occurrence_count IS NULL AND status = ?').get('indexed').n, 0)
   assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'filled counts give the same list')
+  // Code from before the counts (a rollback) bumps only generation: the next fill redoes every paper.
+  index.db.prepare("UPDATE meta SET value = '-1' WHERE key = 'paper_counts_generation'").run()
+  index.db.exec('UPDATE paper_index SET pending_count = 999')
+  for (const steps = index.fillPaperCountsSteps(); !(filled = steps.next()).done;) { /* one paper per step */ }
+  assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'a generation mismatch refills stale counts')
   console.log('ok sense queue: pending items, ambiguous groups, budget, single-sense shortcut')
 
   // ---- write back ----

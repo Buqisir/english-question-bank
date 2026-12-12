@@ -123,7 +123,8 @@ const dir = mkdtempSync(path.join(tmpdir(), 'otter-entry-sources-'))
 try {
   const real = openOtterIndex({ filePath: path.join(dir, 'otter.sqlite') })
   real.db.prepare("INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run()
-  const add = real.db.prepare(`INSERT INTO paper_index VALUES (?, 'v1', 'd', ?, ?, ?, ?, ?, 'm', 'now', 'indexed', NULL)`)
+  const add = real.db.prepare(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
+    matcher_version, indexed_at, status, error) VALUES (?, 'v1', 'd', ?, ?, ?, ?, ?, 'm', 'now', 'indexed', NULL)`)
   add.run('p-pub', 'public', 'gaokao', 2024, '2024年新课标I卷', '2024 新课标 I 卷')
   add.run('p-old', 'public', 'gaokao', 2020, '2020年新课标I卷', '2020 新课标 I 卷')
   add.run('p-soft', 'staff', 'mock', 2026, '2026 模拟', '2026 模拟')
