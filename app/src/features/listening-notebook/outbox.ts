@@ -67,42 +67,50 @@ function remove(id: string) {
 const retryable = (status: number) => status === 401 || status === 408 || status === 429 || status >= 500
 
 let flushing: Promise<void> | null = null
+/** 正在补发时又进来的记录不在这一轮的快照里：这一轮顺利发完就再跑一轮，不用等下一次触发。 */
+let queuedDuringFlush = false
 
 /** 把这个账号的待发记录按顺序发出去；遇到发不出去的就停，下次再来。 */
 export function flushOutbox(userId: string | null | undefined): Promise<void> {
   if (!userId || typeof window === 'undefined') return Promise.resolve()
   if (flushing) return flushing
-  flushing = (async () => {
-    try {
-      for (const item of read().filter(entry => entry.userId === userId)) {
-        let response: Response
-        try {
-          response = await apiFetchKeepingNetworkErrors(item.path, {
-            method: 'POST', cache: 'no-store', keepalive: true,
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item.body),
-          })
-        } catch {
-          return
-        }
-        if (response.ok) remove(item.id)
-        // 登录过期、限流：后面的也发不出去，停。服务器出错：可能只是这一条的问题，留着它、接着发后面的（审查 Nit 7）。
-        // 502/503/504 是整个服务暂时不可用，也停，别每次把 200 条都发一遍。
-        else if ([401, 429, 502, 503, 504].includes(response.status)) return
-        else if (retryable(response.status)) continue
-        else {
-          console.warn(`[listening-outbox] 服务器拒收一条作答（${response.status}），已丢弃`)
-          remove(item.id)
-        }
+  // flushing 在登记之后才清，而且只清自己：以前在 async 函数的 finally 里清，没有待发记录时函数同步跑完，
+  // 清在登记之前，flushing 就永远停在已完成的 promise 上，这一页之后的作答都不再发（D 第二批的浏览器检查发现）。
+  queuedDuringFlush = false
+  const run = (async (): Promise<boolean> => {
+    for (const item of read().filter(entry => entry.userId === userId)) {
+      let response: Response
+      try {
+        response = await apiFetchKeepingNetworkErrors(item.path, {
+          method: 'POST', cache: 'no-store', keepalive: true,
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item.body),
+        })
+      } catch {
+        return false
       }
-    } finally {
-      flushing = null
+      if (response.ok) remove(item.id)
+      // 登录过期、限流：后面的也发不出去，停。服务器出错：可能只是这一条的问题，留着它、接着发后面的（审查 Nit 7）。
+      // 502/503/504 是整个服务暂时不可用，也停，别每次把 200 条都发一遍。
+      else if ([401, 429, 502, 503, 504].includes(response.status)) return false
+      else if (retryable(response.status)) continue
+      else {
+        console.warn(`[listening-outbox] 服务器拒收一条作答（${response.status}），已丢弃`)
+        remove(item.id)
+      }
     }
+    return true
   })()
-  return flushing
+  const done = run.then(finished => {
+    if (flushing === done) flushing = null
+    if (finished && queuedDuringFlush) void flushOutbox(userId)
+  }, () => { if (flushing === done) flushing = null })
+  flushing = done
+  return done
 }
 
 function enqueue(userId: string, path: Pending['path'], body: object) {
   const item: Pending = { id: newId(), userId, path, body, queuedAt: Date.now() }
+  if (flushing) queuedDuringFlush = true
   write(trimOutbox([...read(), item]))
   return item
 }

@@ -320,6 +320,7 @@ const registry = {
   'scripts/verify-listening-share-page.mjs',
   'scripts/verify-material-practice-machine.mjs',
   'scripts/verify-listening-mistakes-route.mjs',
+  'scripts/verify-listening-notebook-progress.mjs',
   'scripts/verify-add-to-draft-feel.mjs',
   'scripts/verify-draft-workbench-visual-unify.mjs',
   'scripts/verify-my-space-shelf.mjs',
