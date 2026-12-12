@@ -6,6 +6,12 @@ import { openOtterIndex } from './otterIndex.mjs'
 import { createInsightsEngine } from './otterInsightsEngine.mjs'
 
 const { rootDir, indexPath, cachePath } = workerData
+// 本线程的 V8 堆（不含主线程）；rss 是整个进程的。分档日志带上，上线后看 worker 实际占多少。
+const heapStats = () => {
+  const { heapUsed, heapTotal, external, arrayBuffers, rss } = process.memoryUsage()
+  const mb = bytes => Math.round(bytes / 1048576)
+  return { heapUsedMb: mb(heapUsed), heapTotalMb: mb(heapTotal), externalMb: mb(external + arrayBuffers), processRssMb: mb(rss) }
+}
 const queue = []
 let busy = false
 let index = null
@@ -19,10 +25,11 @@ async function answer({ id, op, args = {} }) {
   try {
     let value
     if (op === 'warm') { engine.warm(); value = { loadedPapers: engine.loadedPapers } }
-    else if (op === 'bands') value = await engine.bands(indexNow())
+    else if (op === 'bands') value = { ...await engine.bands(indexNow()), heap: heapStats() }
     else if (op === 'paperDifficulty') value = engine.paperDifficulty(indexNow(), args)
     else if (op === 'collocations') value = engine.collocations(indexNow(), args)
     else if (op === 'coOptions') value = engine.coOptions(indexNow(), args)
+    else if (op === 'stats') value = heapStats()
     else throw new Error(`unknown op ${op}`)
     parentPort.postMessage({ id, ok: true, value })
   } catch (error) {

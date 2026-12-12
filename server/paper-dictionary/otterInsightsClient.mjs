@@ -6,7 +6,11 @@ import { Worker } from 'node:worker_threads'
 const RESPAWN_MS = 60_000
 const CALL_TIMEOUT_MS = 30_000
 // 词条元数据 + 词形表 + 一条只读连接；超了 worker 自己 OOM 退出，不拖垮主进程。
-const MAX_OLD_GENERATION_MB = 768
+// 12-12 实测（真实词条目录 + 300 卷合成库）：载完元数据堆 53 MB，补算高峰 84 MB，闲 30 s 后 19 MB。
+// 生产的卷更长、库还在长，按高峰留一倍余量。
+const MAX_OLD_GENERATION_MB = 192
+// 连续这么多次因内存超限退出就不再自动起，接口回到停用状态，等人处理（不无限循环）。
+const OOM_HALT_AFTER = 3
 
 export const BAND_CACHE_FILE = 'vocab-bands-cache.json'
 
@@ -20,12 +24,14 @@ export function otterIndexFilePath(index) {
 }
 
 export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), logger = console,
-  workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url) } = {}) {
+  workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB } = {}) {
   let worker = null
   let workerIndexPath = null
   let lastSpawn = -Infinity
   let nextId = 1
   const pending = new Map()
+  let oomExits = 0
+  let halted = false
 
   const failAll = error => {
     for (const [id, request] of pending) {
@@ -37,12 +43,13 @@ export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), lo
   const hold = () => { if (worker) { if (pending.size) worker.ref(); else worker.unref() } }
 
   function spawn(indexPath) {
+    if (halted) throw Object.assign(new Error('词典计算线程多次内存超限，已停用'), { code: 'OTTER_INSIGHTS_HALTED' })
     if (now() - lastSpawn < RESPAWN_MS) throw Object.assign(new Error('词典计算线程刚退出，稍后再试'), { code: 'OTTER_INSIGHTS_DOWN' })
     lastSpawn = now()
     const spawned = new Worker(workerUrl, {
       name: 'otter-insights',
       workerData: { rootDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE) },
-      resourceLimits: { maxOldGenerationSizeMb: MAX_OLD_GENERATION_MB },
+      resourceLimits: { maxOldGenerationSizeMb: maxOldGenerationMb },
     })
     spawned.on('message', message => {
       const request = pending.get(message?.id)
@@ -50,10 +57,18 @@ export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), lo
       pending.delete(message.id)
       clearTimeout(request.timer)
       hold()
+      // 分档跑完才算这个 worker 撑住了，连续超限计数清零。
+      if (message.ok && request.op === 'bands') oomExits = 0
       if (message.ok) request.resolve(message.value)
       else request.reject(Object.assign(new Error(message.error?.message ?? 'otter insights failed'), { code: message.error?.code }))
     })
-    spawned.on('error', error => logger.warn?.(`[otter-insights] worker error: ${error.stack ?? error.message}`))
+    spawned.on('error', error => {
+      if (error?.code !== 'ERR_WORKER_OUT_OF_MEMORY') return logger.warn?.(`[otter-insights] worker error: ${error.stack ?? error.message}`)
+      oomExits += 1
+      if (oomExits >= OOM_HALT_AFTER) halted = true
+      logger.warn?.(`[otter-insights] ALERT worker out of memory (cap ${maxOldGenerationMb} MB), ${oomExits} time(s) in a row${halted
+        ? '; no more restarts, collocations / difficulty routes paused until the service restarts' : ''}`)
+    })
     spawned.on('exit', code => {
       if (worker !== spawned) return
       worker = null
@@ -89,11 +104,13 @@ export function createInsightsWorkerClient({ rootDir, now = () => Date.now(), lo
           ? setTimeout(() => { pending.delete(id); hold(); reject(Object.assign(new Error('词典计算超时'), { code: 'OTTER_INSIGHTS_TIMEOUT' })) }, timeoutMs)
           : null
         timer?.unref?.()
-        pending.set(id, { resolve, reject, timer })
+        pending.set(id, { resolve, reject, timer, op })
         hold()
         worker.postMessage({ id, op, args })
       })
     },
+    // 多次内存超限后为真：路由按停用处理（503 paused，不带 Retry-After）。
+    halted: () => halted,
     async stop() {
       const ending = worker
       worker = null

@@ -119,8 +119,8 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
           if (!value) return
           // 只记真算了卷的那几次：首次补算和新发布的卷（计时在 worker 里，不占主线程）。
           if (value.cacheError) logger.warn?.(`[otter-bands] cache not written: ${value.cacheError}`)
-          if (value.computed) logger.info?.(`[otter-bands] worker computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms`)
-          const { groups, publicGroups, timing, computed, cacheError, ...rest } = value
+          if (value.computed) logger.info?.(`[otter-bands] worker computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms, worker heap ${value.heap?.heapUsedMb ?? '?'}/${value.heap?.heapTotalMb ?? '?'} MB, process rss ${value.heap?.processRssMb ?? '?'} MB`)
+          const { groups, publicGroups, timing, computed, cacheError, heap, ...rest } = value
           Object.assign(bands, { stamp, value: { ...rest, staff: groups, public: publicGroups } })
         })
         .catch(error => logger.warn?.(`[otter-bands] ${error.message}`))
@@ -135,7 +135,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     let work = null
     try {
       if (!ready(context, response)) return
-      if (needsMeta && !metaRoutes) return send(response, 503, { error: '这一项暂时停用', paused: true })
+      if (needsMeta && (!metaRoutes || insightsFor(context).halted?.())) return send(response, 503, { error: '这一项暂时停用', paused: true })
       work = handler({ response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsMeta ? insightsFor(context) : null, cached })
     } catch (error) {
       return send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })

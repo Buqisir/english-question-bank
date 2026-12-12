@@ -12,7 +12,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { BAND_CACHE_FILE } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { BAND_CACHE_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -152,6 +152,26 @@ try {
   await untilBands(routes, context, [])
   assert(logs.some(line => line.includes(`computed ${paperCount} papers`)), 'a cache of another version is ignored')
   console.log('ok damaged or foreign cache file: recomputed in the worker')
+
+  // ---- 4. worker 内存超限：每次单独记一条 ALERT；连续三次后不再自动起，接口回到停用（不无限循环） ----
+  const hog = path.join(directory, 'hog-worker.mjs')
+  writeFileSync(hog, "import { parentPort } from 'node:worker_threads'\nconst keep = []\nparentPort.on('message', () => { for (;;) keep.push(new Array(1e5).fill(Math.random())) })\n")
+  logs = []
+  let clock = 0
+  const oomLogger = { info: line => logs.push(line), warn: line => logs.push(line) }
+  const hogClient = createInsightsWorkerClient({ rootDir, workerUrl: new URL(`file://${hog}`), maxOldGenerationMb: 16, now: () => (clock += 120_000), logger: oomLogger })
+  for (let n = 1; n <= 3; n++) {
+    await assert.rejects(hogClient.call(index, 'bands', {}, { timeoutMs: 60_000 }), error => error.code === 'OTTER_INSIGHTS_DOWN', `run ${n} fails`)
+    assert.equal(logs.filter(line => line.includes('ALERT worker out of memory')).length, n, `out-of-memory exit ${n} is counted`)
+  }
+  assert(hogClient.halted(), 'halted after three out-of-memory exits in a row')
+  await assert.rejects(hogClient.call(index, 'bands'), error => error.code === 'OTTER_INSIGHTS_HALTED', 'no fourth start')
+  const halted = createOtterInsightRoutes({ insights: hogClient, logger: oomLogger })
+  const pausedOut = await call(halted, '/api/paper-dictionary/entries/w:time/collocations', context, [])
+  assert.equal(pausedOut.status, 503)
+  assert.equal(pausedOut.body.paused, true, 'routes fall back to the paused state')
+  assert.equal(pausedOut.headers['retry-after'], undefined, 'no Retry-After: the page does not keep asking')
+  console.log('ok worker out of memory: counted and alerted each time; after 3 in a row no restart, routes paused')
   index.close()
 } finally {
   rmSync(directory, { recursive: true, force: true })
