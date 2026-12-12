@@ -288,6 +288,14 @@ test('the validator identity follows imported code, files read through new URL a
     write(relative, `${readFileSync(path.join(fake, relative), 'utf8')}\n// changed`)
     assert.notEqual(id(), before, relative)
   }
+  write('server/package-lock.json', '{"v":1}')
+  const locked = id()
+  write('server/package-lock.json', '{"v":2}')
+  assert.notEqual(id(), locked, 'a dependency lock change retires entries')
+  write('server/paper-canonical/facets.json', '{}')
+  const beside = id()
+  write('server/paper-canonical/facets.json', '{"a":1}')
+  assert.notEqual(id(), beside, 'data files beside a graph module count')
   // The real release computes, and includes the validation's own modules.
   const real = computeValidatorIdentity()
   assert.match(real.identity, /^sha256:[a-f0-9]{64}$/)
@@ -369,13 +377,24 @@ test('the cache directory is off, absolute, or never overlapping the paper asset
   assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/c/a' }), null)
   assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/a/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/a' }), null)
   assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/a' }), '/x/c')
+  // A symlinked assets root inside the cache directory is still an overlap.
+  const linkRoot = mkdtempSync(path.join(root, 'overlap-'))
+  mkdirSync(path.join(linkRoot, 'cache', 'assets'), { recursive: true })
+  symlinkSync(path.join(linkRoot, 'cache', 'assets'), path.join(linkRoot, 'assets-link'))
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: path.join(linkRoot, 'cache'),
+    QUESTION_BANK_PAPER_ASSET_ROOT: path.join(linkRoot, 'assets-link') }), null)
 })
 
 test('the identity warm-up runs in the worker; the daily schedule reports audit mismatches', async () => {
   const { prewarmCanonicalValidatorIdentity } = await import('./consumerRuntime.mjs')
-  const identity = await prewarmCanonicalValidatorIdentity()
-  assert.match(identity, /^sha256:[a-f0-9]{64}$/)
+  // The warm-up message: the worker computes the identity itself and admits nothing.
+  const warm = await runCanonicalValidationWorker(`identity-test-${Date.now()}`, { identityOnly: true })
+  assert.equal(warm, null)
+  const identity = await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('the hint is already known') })
   assert.equal(identity, computeValidatorIdentity().identity)
+  configureCanonicalValidatedCache({ dir: null })
+  await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('cache off: no worker') })
+  configureCanonicalValidatedCache({ dir: cacheDir })
 
   const { startValidatedCacheSchedule } = await import('./validatedCacheSchedule.mjs')
   const { EventEmitter } = await import('node:events')
@@ -405,4 +424,37 @@ test('the identity warm-up runs in the worker; the daily schedule reports audit 
   assert.ok(spawned[0][1].at(-1).endsWith('scripts/prune-canonical-validated-cache.mjs'))
   assert.equal(mismatches.length, 1)
   assert.ok(logs.some(line => line.includes('canonical-validated-cache-pass')))
+})
+
+test('every file a full validation reads outside the version directory is part of the validator identity', async () => {
+  // A data file read by a computed path (for example import.meta.dirname) is
+  // invisible to the import graph: if validation starts reading one, this fails
+  // until the identity covers it, so old cache entries cannot outlive a change to it.
+  const { execFileSync } = await import('node:child_process')
+  const store = createFileSystemCanonicalPublicationStore({ rootDir: assets, db })
+  const jobs = papers.map(paperId => ({ request: { paperId, consumerId: 'screen' }, refs: store.readPublishedRefs(paperId) }))
+  const tracer = path.join(repositoryRoot, 'test-fixtures/paper-canonical/validated-cache/trace-validation-reads.mjs')
+  const output = JSON.parse(execFileSync(process.execPath, [tracer, assets, JSON.stringify(jobs)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }))
+  assert.deepEqual(output.dispositions, papers.map(() => 'ready'))
+  const { files } = computeValidatorIdentity()
+  const known = new Set(files)
+  const knownDirs = new Set(files.flatMap(file => file.split('/').slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join('/'))))
+  const outside = []
+  let versionReads = 0
+  for (const [kind, absolute] of output.reads) {
+    if (absolute === assets || absolute.startsWith(`${assets}${path.sep}`)) {
+      // Only version directories (and nothing else under the paper assets).
+      assert.match(path.relative(assets, absolute), /^[^/]+\/versions\/v\d+(?:\/|$)/, absolute)
+      versionReads += 1
+      continue
+    }
+    const relative = path.relative(repositoryRoot, absolute).split(path.sep).join('/')
+    if (relative.startsWith('../') || path.isAbsolute(relative)) { outside.push(absolute); continue }
+    // Installed packages are covered by the package locks and versions in the identity.
+    if (relative.split('/').includes('node_modules')) continue
+    if (relative.startsWith('test-fixtures/paper-canonical/validated-cache/')) continue
+    if (kind === 'dir' ? !knownDirs.has(relative) && !known.has(relative) : !known.has(relative)) outside.push(relative)
+  }
+  assert.ok(versionReads > 0, 'the tracer saw the version reads')
+  assert.deepEqual(outside, [], 'validation read files the validator identity does not cover')
 })

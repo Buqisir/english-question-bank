@@ -90,7 +90,7 @@
 - 位置 `data/cache/canonical-validated/<paperId>/<version>/<键摘要>.json`（`QUESTION_BANK_CANONICAL_VALIDATED_CACHE`
   可改路径或设 `off`）。目录 0700、文件 0600。不进版本目录、不进备份、不上 R2；随时可删，删了就回到完整校验。多机各存各的。
 - 键 = 进程内校验缓存的键 + 校验器身份。身份是从 `publication.mjs`、校验 worker 和缓存模块出发的静态导入图
-  （含 `new URL(…, import.meta.url)` 读的文件）加 `schemas/`、`standards/` 全树、引入包版本、Node 版本的 sha256，
+  （含 `new URL(…, import.meta.url)` 读的文件、图中模块同目录的数据文件）加 `schemas/`、`standards/` 全树、package-lock、引入包版本、Node 版本的 sha256，
   进程里自动算，不用部署号、不手改版本号。近 5 天 main 50 次提交里只有 4 次动到这些文件。
 - 指纹 = 版本目录及其下每个条目的相对路径、类型、dev、ino、size、mtime_ns、ctime_ns；目录里有符号链接就不缓存。
   校验只读版本目录，所以这覆盖了 manifest 引用的全部文件。racy 规则：任一条目 mtime/ctime 离取指纹不到 2 秒就不写。
@@ -100,6 +100,10 @@
 - 每日清理（API 子进程，nice 19）：删坏首行、旧身份、30 天没用、版本目录已不在、1 小时前的临时文件；
   超 1 GiB 按最久没用删；每天轮流抽 2 条做完整校验，文件没变但结果不同或失败就删并 ntfy 告警（不带卷号）。
 - 信任边界：缓存目录和版本目录同属 eqb 用户；能写缓存目录的人也能改版本目录，自洽的伪造条目只有抽检能发现。
+  缓存防的是误改和腐坏（自哈希、指纹、身份），不防同一用户的恶意篡改，所以不另加签名（规划线程 12-12 同意）。
+- 身份完整性靠测试守：`validatedConsumptionCache.test.mjs` 在新进程里跟踪一次完整校验的全部文件读取，
+  版本目录以外读到的每个文件都必须在身份文件集合里（模块旁的 json/md 等数据文件也算进身份，
+  首次跑就抓到了 `paper-import-ai/grammar-fill-*.json`）。以后谁在校验路径上加了身份看不到的读取，CI 直接红。
 
 ## 借鉴
 
