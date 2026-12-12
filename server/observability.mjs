@@ -305,6 +305,11 @@ function threadDelta(before, after) {
   return delta
 }
 const GC_KINDS = { 1: 'minor', 2: 'major', 4: 'incremental', 8: 'weakcb' }
+// The main thread's CPU time and disk reads so far (null off Linux or in a worker): import-review phases log
+// their own share with it, so a slow phase shows whether it computed or waited on the disk (BUB-492).
+export function mainThreadUsage() {
+  return mainThreadCounters()
+}
 
 /**
  * Logs a `loop-stall` line whenever a timer fires more than `logThresholdMs` (default `thresholdMs`) late,

@@ -24,8 +24,8 @@ import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
 import { publicErrorMessage } from './publicError.mjs'
 import {
-  enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, observeRequest, routeTemplate,
-  mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
+  enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, mainThreadUsage, observeRequest,
+  routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
@@ -203,9 +203,19 @@ const singlePaperPromotionService = createPromotionWorkerService({
   // else API_ACK_LOST). BUB-477: log each step's time so a slow one shows in the journal.
   afterPublish() {
     const steps = {}
+    const mainThread = {} // BUB-492: each step's own main-thread CPU and disk reads
     const step = (name, action) => {
       const started = performance.now()
-      try { action() } finally { steps[name] = Math.round(performance.now() - started) }
+      const before = mainThreadUsage()
+      try { action() } finally {
+        steps[name] = Math.round(performance.now() - started)
+        const after = mainThreadUsage()
+        if (before && after) {
+          mainThread[name] = { cpuMs: after.cpuMs - before.cpuMs,
+            readKb: Number.isFinite(before.readBytes) && Number.isFinite(after.readBytes)
+              ? Math.round((after.readBytes - before.readBytes) / 1024) : null }
+        }
+      }
     }
     try {
       step('otter', () => otterIndexService.schedule())
@@ -220,7 +230,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
         questionGroupListCache.clear()
         scheduleQuestionGroupListPrewarm()
       })
-    } finally { logEvent('after-publish', steps) }
+    } finally { logEvent('after-publish', { ...steps, mainThread }) }
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
