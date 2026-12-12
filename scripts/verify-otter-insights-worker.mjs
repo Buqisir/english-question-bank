@@ -183,6 +183,24 @@ try {
   assert(!logs.some(line => line.includes('[otter-insights] main thread')), `no slow main-thread warning (also after the worker answers): ${logs.join(' | ')}`)
   console.log(`ok heard after a restart: in the worker; main thread ${heardWorst.toFixed(1)} ms`)
 
+  // ---- 2c. 重启后第一次打开词条页（几个请求同时发）：要元数据的请求在 worker 里等元数据加载，heard 不等它 ----
+  logs = []
+  routes = makeRoutes(logs)
+  timings = []
+  const timed = async pathname => {
+    const started = performance.now()
+    const out = await call(routes, pathname, context, timings)
+    return { pathname, status: out.status, ms: performance.now() - started }
+  }
+  const page = await Promise.all(['/api/paper-dictionary/group-difficulty', '/api/paper-dictionary/entries/w:time/collocations',
+    '/api/paper-dictionary/entries/w:time/co-options', '/api/paper-dictionary/entries/w:time/heard'].map(timed))
+  const heardFirst = page.find(item => item.pathname.endsWith('/heard'))
+  assert.equal(heardFirst.status, 200)
+  assert(heardFirst.ms < 1000, `heard does not wait for the entry metadata load (${heardFirst.ms.toFixed(0)} ms)`)
+  const pageWorst = Math.max(...timings.map(item => item.ms))
+  assert(pageWorst < MAIN_LIMIT_MS, `word page after a restart: worst handler ${pageWorst.toFixed(1)} ms`)
+  console.log(`ok word page after a restart: ${page.map(item => `${item.pathname.split('/').pop()} ${item.status} ${item.ms.toFixed(0)} ms`).join(', ')}; main thread worst ${pageWorst.toFixed(1)} ms`)
+
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
   writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')
   logs = []

@@ -187,6 +187,16 @@ try {
   // 路由测试在本线程跑同一套计算（worker 本身见 verify-otter-insights-worker.mjs）。
   const rootDirForEngine = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
   const engine = createInsightsEngine({ rootDir: rootDirForEngine })
+  // 元数据加载失败不留：下一次请求重新加载（词条目录坏了再修好，不用重启）。
+  let loads = 0
+  const flaky = createInsightsEngine({ rootDir: rootDirForEngine, loadMeta: async () => {
+    loads++
+    if (loads === 1) throw new Error('entries unreadable')
+    return { lexicon, phrases: [], headwordOf: id => entries.get(id)?.headword ?? null, posOf: () => null }
+  } })
+  await assert.rejects(flaky.coOptions(index, { entryId: 'w:courage', viewer: { staff: true } }), /entries unreadable/)
+  assert((await flaky.coOptions(index, { entryId: 'w:courage', viewer: { staff: true } })) !== undefined, 'the second request loads again')
+  assert.equal(loads, 2)
   const inProcess = { call: (target, op, args) => Promise.resolve().then(() => engine[op](target, args)) }
   const routes = createOtterInsightRoutes({ logger: {}, insights: inProcess })
   const call = async (pathname, context) => {

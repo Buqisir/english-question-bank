@@ -26,8 +26,10 @@ export function readMatchEntries(rootDir) {
 // The same, for the server: the files are read asynchronously a batch at a time, and parsing yields the event
 // loop every few milliseconds (a cold disk made the synchronous read hold it for 2 s on production).
 // waited() is called when a file read comes back, so a caller timing its slices can leave the wait out.
+// onEntry(parsed)：每个词条文件解析后的完整内容（同一次读、同一次 JSON.parse），给要词条里别的字段的调用方
+// （词典第二档的 worker 取首义项词性和义项里的短语），不用再读一遍。pauseEachBatch：每读回一批文件也让出一次。
 export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise(resolve => setImmediate(resolve)), sliceMs = 5,
-  waited = () => {} } = {}) {
+  waited = () => {}, onEntry = null, pauseEachBatch = false } = {}) {
   const dir = entriesDir(rootDir)
   const entries = new Map()
   const names = entryFileNames(dir)
@@ -35,9 +37,10 @@ export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise
   for (let at = 0; at < names.length; at += 64) {
     const texts = await Promise.all(names.slice(at, at + 64).map(name => readFile(path.join(dir, name), 'utf8')))
     waited()
+    if (pauseEachBatch) await pause()
     sliceStart = performance.now()
     for (const text of texts) {
-      addMatchEntry(entries, text)
+      addMatchEntry(entries, text, onEntry)
       if (performance.now() - sliceStart >= sliceMs) {
         await pause()
         sliceStart = performance.now()
@@ -62,9 +65,11 @@ function entryFileNames(dir) {
   }
 }
 
-function addMatchEntry(entries, text) {
+function addMatchEntry(entries, text, onEntry = null) {
+  const parsed = JSON.parse(text)
+  onEntry?.(parsed)
   const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
-    version = 0 } = JSON.parse(text)
+    version = 0 } = parsed
   entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
     forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
 }

@@ -4,7 +4,7 @@
 import { GCProfiler, getHeapStatistics } from 'node:v8'
 import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
-import { createInsightsEngine } from './otterInsightsEngine.mjs'
+import { NO_META_OPS, createInsightsEngine } from './otterInsightsEngine.mjs'
 
 const { rootDir, indexPath, cachePath, paperAssetsDir = null } = workerData
 // 本线程（worker 自己的 V8 isolate）的堆，用 v8.getHeapStatistics。rss 是整个进程的。分档日志带上，上线后看 worker 实际占多少。
@@ -50,7 +50,7 @@ const indexNow = () => {
 async function answer({ id, op, args = {} }) {
   try {
     let value
-    if (op === 'warm') { engine.warm(); value = { loadedPapers: engine.loadedPapers } }
+    if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
     else if (op === 'bands') {
       peak = null
       gcProfiler = new GCProfiler()
@@ -66,9 +66,9 @@ async function answer({ id, op, args = {} }) {
       value = result && { ...result, heap: { ...heapStats(), peakUsedMb: mb(peak.used), peakTotalMb: mb(peak.total), peakAfterMajorGcMb: mb(peak.live) } }
     }
     else if (op === 'heard') value = engine.heard(indexNow(), args)
-    else if (op === 'paperDifficulty') value = engine.paperDifficulty(indexNow(), args)
-    else if (op === 'collocations') value = engine.collocations(indexNow(), args)
-    else if (op === 'coOptions') value = engine.coOptions(indexNow(), args)
+    else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
+    else if (op === 'collocations') value = await engine.collocations(indexNow(), args)
+    else if (op === 'coOptions') value = await engine.coOptions(indexNow(), args)
     else if (op === 'stats') value = heapStats()
     else throw new Error(`unknown op ${op}`)
     parentPort.postMessage({ id, ok: true, value })
@@ -82,9 +82,20 @@ async function drainSmall() {
   while (queue.length && queue[0].op !== 'bands') await answer(queue.shift())
 }
 
+// 元数据加载中让出时，只答不需要元数据的请求（heard、stats）：要元数据的请求在这里答会等同一次加载，转圈。
+// 冷盘上加载要几秒（生产 12-11 22:32 PT 重启后第一次 heard 排在它后面 19.8 s）。
+async function drainNoMeta() {
+  for (let at = queue.findIndex(item => NO_META_OPS.has(item.op)); at >= 0; at = queue.findIndex(item => NO_META_OPS.has(item.op))) {
+    await answer(queue.splice(at, 1)[0])
+  }
+}
+
 const engine = createInsightsEngine({ rootDir, cachePath, paperAssetsDir, pause: async () => {
   notePeak()
   await drainSmall()
+  await new Promise(resolve => setImmediate(resolve))
+}, metaPause: async () => {
+  await drainNoMeta()
   await new Promise(resolve => setImmediate(resolve))
 } })
 
