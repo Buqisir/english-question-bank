@@ -434,12 +434,20 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
     await auditIfDue(target)
+    // Deltas that would have gone negative (counts already drifted): counted in meta, raised until the audit clears it.
+    const drift = JSON.parse(target.meta('stat_drift') ?? 'null')
+    if (drift && drift.count !== lastDriftCount) {
+      lastDriftCount = drift.count
+      logger.warn?.(`[otter-index] ALERT stats drift: ${drift.count} delta(s) went below zero, entries marked dirty: ${drift.recent.map(item => item.entryId).join(', ')}`)
+      onCondition('otter-stats-drift', { text: `词典统计差额出现负数 ${drift.count} 次（已夹到 0 并整条重算）：${drift.recent.slice(-5).map(item => item.entryId).join('、')}` })
+    }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
     return result
   }
 
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,
   // logged by entry and raised as a condition. Sliced like any other step.
+  let lastDriftCount = null
   async function auditIfDue(target) {
     const { day, hour } = pacificClock(clock())
     if (hour !== auditHourPt || target.meta('stat_audit_day') === day) return
