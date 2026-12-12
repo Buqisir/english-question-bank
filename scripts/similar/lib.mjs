@@ -68,10 +68,14 @@ export async function loadExtractor({ quiet = false } = {}) {
   return extractorPromise
 }
 
-export async function embedText(text) {
+/**
+ * instruction: the query prefix of the vector kind (passages by default; listening materials pass
+ * LISTENING_EMBEDDING_INSTRUCTION). The passage call is unchanged, so passage vectors stay byte-identical.
+ */
+export async function embedText(text, { instruction = EMBEDDING_INSTRUCTION } = {}) {
   const extractor = await loadExtractor()
   // One text per call: no padding, so batch composition cannot change a vector.
-  const output = await extractor(`${EMBEDDING_INSTRUCTION}${text}`, { pooling: 'last_token', normalize: true })
+  const output = await extractor(`${instruction}${text}`, { pooling: 'last_token', normalize: true })
   const vector = Float32Array.from(output.data)
   if (vector.length !== EMBEDDING_DIMENSIONS) throw new Error(`向量维度 ${vector.length}，应为 ${EMBEDDING_DIMENSIONS}`)
   return vector
