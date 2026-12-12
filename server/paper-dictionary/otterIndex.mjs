@@ -995,14 +995,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // A paper's rows are written together, so its first and last row (occurrence_paper order) tell whether all have
       // the paper's current keys; a fill cut short leaves its last rows behind and is redone.
       const keysOf = "COALESCE(tier_rank, '') || ',' || COALESCE(year_key, '')"
-      const ends = q(`SELECT (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal, sentence, start_cp LIMIT 1) AS first,
-        (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal DESC, sentence DESC, start_cp DESC LIMIT 1) AS last`)
+      const ends = q(`SELECT (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal, sentence, start_cp, id LIMIT 1) AS first,
+        (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal DESC, sentence DESC, start_cp DESC, id DESC LIMIT 1) AS last`)
       for (const paper of q("SELECT paper_id, tier, year FROM paper_index WHERE status = 'indexed' ORDER BY paper_id").all()) {
         if (performance.now() > deadline) return { reset, keyed, done: false }
         const want = `${tierRank(paper.tier)},${yearKey(paper.year)}`
         const have = ends.get(paper.paper_id)
         if (have.first === null || (have.first === want && have.last === want)) { yield; continue }
-        const ids = q('SELECT id FROM occurrence WHERE paper_id = ? ORDER BY ordinal, sentence, start_cp').all(paper.paper_id).map(row => row.id)
+        const ids = q('SELECT id FROM occurrence WHERE paper_id = ? ORDER BY ordinal, sentence, start_cp, id').all(paper.paper_id).map(row => row.id)
         for (let at = 0; at < ids.length; at += LIST_FILL_ROWS) {
           // The paper's keys read in each transaction: a rewrite in between has already written its own.
           transaction(() => {
@@ -1476,9 +1476,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       senseId: senseId === null ? null : typeof senseId === 'string' && senseId ? senseId : undefined,
       role: ['passage', 'stem', 'option', 'answer'].includes(role) ? role : null }
   }
+  // An entry left dirty (a bulk write, a failed paper) has stale flags and list rows until its recompute: read it the
+  // current way meanwhile (its dirty mark commits with the row change).
+  const isDirty = entryId => Boolean(q('SELECT 1 FROM stat_dirty WHERE entry_id = ?').get(entryId))
   function listEntryOccurrencesFast(entryId, options = {}) {
     const facets = { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }
     if (!tablesReady()) return { total: 0, facets, items: [], nextCursor: null, pending: true }
+    if (isDirty(entryId)) return listEntryOccurrences(entryId, options)
     const { viewer, cursor, limit } = options
     const filter = listFilters(options)
     const visible = q(`SELECT tier, year, group_type, sense_id, role, ambiguous, n FROM entry_facet WHERE entry_id = ? AND audience = ?`)
@@ -1521,6 +1525,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   function listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
     if (!tablesReady()) return { total: 0, items: [], pending: true }
+    if (isDirty(entryId)) return listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
     const filter = listFilters({ tier, groupType, yearFrom })
     const answers = Boolean(viewer?.answers)
     const where = ['g.entry_id = ?', 'g.audience = ?', answers ? 'g.hits + g.answer_hits > 0' : 'g.hits > 0']
@@ -1534,8 +1539,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const groups = all.slice(0, pageSize(limit, 100))
     const filtered = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
     const copies = groupCopies(`${filtered.where} AND ${repSql(viewer)} AND o.ambiguous = 0`, viewer)
-    const items = groups.map(group => {
-      const [first] = rowsById([answers ? group.first_any_id : group.first_id])
+    const firsts = groups.map(group => rowsById([answers ? group.first_any_id : group.first_id])[0])
+    // A group row whose first row is gone means the tables are behind the rows: answer the current way.
+    if (firsts.some(first => !first)) return listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+    const items = groups.map((group, at) => {
+      const first = firsts[at]
       return passageItem(group, first, copies.all(...filtered.params, group.paper_id, group.group_id),
         answers ? group.hits + group.answer_hits : group.hits)
     })

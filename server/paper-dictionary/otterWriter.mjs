@@ -474,6 +474,13 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] ALERT stats drift: ${drift.count} delta(s) went below zero, entries marked dirty: ${drift.recent.map(item => item.entryId).join(', ')}`)
       onCondition('otter-stats-drift', { text: `词典统计差额出现负数 ${drift.count} 次（已夹到 0 并整条重算）：${drift.recent.slice(-5).map(item => item.entryId).join('、')}` })
     }
+    // The same for the list facets (list tables, contract §8.3).
+    const listDrift = JSON.parse(target.meta('list_drift') ?? 'null')
+    if (listDrift && listDrift.count !== lastListDriftCount) {
+      lastListDriftCount = listDrift.count
+      logger.warn?.(`[otter-index] ALERT list tables drift: ${listDrift.count} facet delta(s) went below zero, entries marked dirty: ${listDrift.recent.map(item => item.entryId).join(', ')}`)
+      onCondition('otter-stats-drift', { text: `词典列表小表差额出现负数 ${listDrift.count} 次（已夹到 0 并整条重算）：${listDrift.recent.slice(-5).map(item => item.entryId).join('、')}` })
+    }
     if (result.indexed || result.removed || result.failed) logger.info?.(`[otter-index] ${JSON.stringify(result)}`)
     return result
   }
@@ -507,6 +514,7 @@ export function createOtterWriter({
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,
   // logged by entry and raised as a condition. Sliced like any other step.
   let lastDriftCount = null
+  let lastListDriftCount = null
   async function auditIfDue(target) {
     const { day, hour } = pacificClock(clock())
     if (hour !== auditHourPt || target.meta('stat_audit_day') === day) return

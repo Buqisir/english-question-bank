@@ -202,7 +202,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 维护：整条重算（`writeCounts`）整条替换；发卷/撤卷/改版/判义写回在 §8.2 同一个事务里：分面按旧代表 −1、新代表 +1；题组对这份卷整卷重建、对同文他卷里代表变了的 (词条, 卷, 题组) 和判义写回的位置按行重算。分面减成负数：存 0、整条重算、计数记 meta `list_drift`。
 - 回填（写入线程，每轮对账最多 60 s，没做完 1 秒后接着下一轮；`QUESTION_BANK_OTTER_LIST_TABLES=off` 暂停）：补列 → 建索引 → 按 entry_id 顺序逐个词条整条写（游标 meta `list_tables_cursor` 和这个词条同一事务，重启接着做；被写入打断的词条重试两次，仍不行标 dirty）。游标之前的词条差额照常维护，之后的不动。做完写 meta `list_tables_version`（`OTTER_LIST_TABLES_VERSION`）。
 - 回滚保护：meta `list_tables_generation` 只在等于 generation 时跟着 bump；旧代码写过（generation 走了它没跟）再上新代码，表清空、各卷首尾行核对后重来。`paper_counts_generation` 同样改成只在相等时跟。
-- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由。
+- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由；词条在 `stat_dirty` 里（批量写、失败卷，标记和改行同事务）或题组首行已不在时，按现读法回答。分面漂移另打 `ALERT list tables drift`。
 - 核对：每天 4:00 PT 的自检同时比小表（只比已回填的词条），不一致修正并告警 `ALERT list tables audit`；整库核对就是这次自检的整库版。
 - 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
 - 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。

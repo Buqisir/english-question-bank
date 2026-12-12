@@ -318,6 +318,30 @@ function senseRows(count) {
   ok('deltas: a count that would go negative marks the entry dirty, and the recompute restores it (stats and list facets)')
 }
 
+// 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer as the current ones
+// (they read such an entry the current way until its recompute), with no staff row for a student and no throw.
+{
+  const papers = [...live.values()]
+  const flipped = variant(papers[0], { visibility: papers[0].visibility === 'public' ? 'staff' : 'public' })
+  indexPaper(index, flipped, { match, matcherVersion, recompute: false })
+  live.set(flipped.paperId, flipped)
+  const failed = papers[1]
+  index.markPaperFailed(failed, new Error('test failure'))
+  live.delete(failed.paperId)
+  const dirty = index.dirtyEntryIds()
+  assert(dirty.length > 0, 'the bulk write and the failed paper left entries dirty')
+  for (const entryId of dirty.slice(0, 40)) {
+    for (const viewer of VIEWERS) {
+      assert.deepEqual(index.listEntryOccurrencesFast(entryId, { viewer }), index.listEntryOccurrences(entryId, { viewer }), `dirty ${entryId}`)
+      assert.deepEqual(index.listEntryPassagesFast(entryId, { viewer }), index.listEntryPassages(entryId, { viewer }), `dirty passages ${entryId}`)
+    }
+  }
+  index.recomputeStats(index.dirtyEntryIds())
+  index.db.prepare("DELETE FROM paper_index WHERE status = 'failed'").run()
+  compareWithFull('after a bulk write and a failed paper')
+  ok(`fast lists: ${Math.min(40, dirty.length)} dirty entries (bulk write, failed paper) read the current way, then match after the recompute`)
+}
+
 // 8. The writer: a reconcile in the audit hour withdraws papers by deltas, then audits the whole library once.
 {
   const copy = path.join(tmp, 'writer.sqlite')
@@ -347,8 +371,9 @@ function senseRows(count) {
   assert.equal(result.removed, live.size - kept.length, `withdrawn papers: ${lines.join(' | ')}`)
   assert(lines.some(line => /stats audit \(whole library\): \d+ entries match/.test(line)), `whole audit ran clean: ${lines.join(' | ')}`)
   assert(lines.some(line => line.includes('ALERT stats drift')), `drift alert: ${lines.join(' | ')}`)
-  // The clean audit clears the condition first; the drift counted in step 7 then raises it (shown until the next count).
-  assert.deepEqual(conditions.filter(([key]) => key === 'otter-stats-drift').map(([, value]) => Boolean(value)), [false, true])
+  // The clean audit clears the condition first; the drifts counted in step 7 (stats, then list facets) then raise it.
+  assert.deepEqual(conditions.filter(([key]) => key === 'otter-stats-drift').map(([, value]) => Boolean(value)), [false, true, true])
+  assert(lines.some(line => line.includes('ALERT list tables drift')), `list drift alert: ${lines.join(' | ')}`)
   assert.deepEqual(activity, [true, false], 'the reconcile announces its start and end')
   const after = new DatabaseSync(copy, { readOnly: true })
   assert.equal(after.prepare("SELECT value FROM meta WHERE key = 'stat_audit_day'").get().value, '2026-12-12')
