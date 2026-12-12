@@ -4,6 +4,7 @@
 // - 分档缓存只在内存里，每次重启全量重算；
 // - 落盘的缓存文件坏了或版本不对时，退回主线程计算、或者直接报错；
 // - worker 在算全库分档时，词条页的搭配请求要排几十秒。
+// - 搭配、完形同组在请求时现算（高频词冷盘十几秒）：改成 worker 全库一遍预算、落盘，请求只查结果。
 // - 重启后第一次「听里怎么读」(heard) 在主线程上查 occurrence、同步读几十份听力讲评文件（生产冷盘卡 3.2 s）。
 // 合成库按生产规模：真实词条目录（worker 读的就是它），约 300 份卷、每卷 4 篇阅读、一段听力原文（60 句），每份卷一个
 // listening-analysis-v1 讲评文件（和发布目录同样的路径和格式）。
@@ -14,7 +15,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
-import { BAND_CACHE_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { BAND_CACHE_FILE, PRECOMPUTED_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -141,8 +142,20 @@ try {
   const first = await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)
   assert.equal(first.status, 503, 'empty cache: computing')
   const colloc = await call(routes, '/api/paper-dictionary/entries/w:time/collocations', context, timings)
-  assert.equal(colloc.status, 200, 'collocations answer while bands are being computed')
+  assert.equal(colloc.status, 503, 'no precomputed collocations yet: the section is not shown')
+  assert.equal(colloc.headers['retry-after'], undefined, 'no retry: the page does not keep asking')
   const bands = await untilBands(routes, context, timings)
+  const scannedAt = Date.now()
+  let precomputed
+  for (;;) {
+    precomputed = await call(routes, '/api/paper-dictionary/entries/w:time/collocations', context, timings)
+    if (precomputed.status === 200) break
+    assert(Date.now() - scannedAt < 240_000, 'the precompute scan finishes')
+    await new Promise(resolve => setTimeout(resolve, 200))
+  }
+  const scanLine = logs.find(line => line.includes('[otter-precompute] worker scanned'))
+  assert(scanLine, 'the scan is logged with read bytes, time and heap')
+  assert(existsSync(path.join(directory, PRECOMPUTED_FILE)), 'precomputed results written to disk')
   const coldCpu = threadCpuMs() - cpuBefore
   const coldWorst = Math.max(...timings.map(item => item.ms))
   assert(coldWorst < MAIN_LIMIT_MS, `cold start: every handler hands off within ${MAIN_LIMIT_MS} ms (worst ${coldWorst.toFixed(1)} ms)`)
@@ -152,7 +165,7 @@ try {
   assert(existsSync(cachePath), 'band cache written to disk')
   assert(!readdirSync(directory).some(name => name.endsWith('.tmp')), 'no temp file left behind')
   assert(!logs.some(line => line.includes('[otter-insights] main thread')), 'no slow main-thread warning')
-  console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); main thread worst ${coldWorst.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
+  console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); ${scanLine}; main thread worst ${coldWorst.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
   const publicCount = Object.keys((await call(routes, '/api/paper-dictionary/group-difficulty', { ...context, session: null }, timings)).body.groups).length
   assert(publicCount > 0 && publicCount < Object.keys(bands.body.groups).length, 'the public map leaves staff papers out')
 
@@ -161,10 +174,14 @@ try {
   routes = makeRoutes(logs)
   timings = []
   const word = await call(routes, '/api/paper-dictionary/entries/w:time/co-options', context, timings)
-  assert.equal(word.status, 200, 'first word-page request after a restart')
+  assert.equal(word.status, 200, 'first word-page request after a restart: precomputed results from the file')
   const warm = await untilBands(routes, context, timings, { limitMs: 60_000 })
   assert.deepEqual(warm.body.groups, bands.body.groups, 'restart serves the same bands')
-  assert(!logs.some(line => line.includes('[otter-bands] worker computed')), 'nothing recomputed after a restart')
+  assert.deepEqual((await call(routes, '/api/paper-dictionary/entries/w:time/collocations', context, timings)).body, precomputed.body,
+    'restart serves the same collocations')
+  await new Promise(resolve => setTimeout(resolve, 500))
+  assert(!logs.some(line => line.includes('[otter-bands] worker computed') || line.includes('[otter-precompute] worker scanned')),
+    'nothing recomputed after a restart')
   const restartWorst = Math.max(...timings.map(item => item.ms))
   assert(restartWorst < MAIN_LIMIT_MS, `restart: worst handler ${restartWorst.toFixed(1)} ms`)
   console.log(`ok restart: bands from the disk cache, nothing recomputed; main thread worst ${restartWorst.toFixed(1)} ms`)

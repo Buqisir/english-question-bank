@@ -7,18 +7,18 @@
 // - 专名、带大写的词被报成识别错字。
 import { allowedClipUrl } from '../shared/paper-dictionary/audioUrl.mjs'
 import assert from 'node:assert/strict'
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import {
-  DIFFICULTY_BANDS, MIN_BAND_SPREAD, bandFor, clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences,
-  logDice, passageDifficulty, phraseSpans,
+  DIFFICULTY_BANDS, ENTRY_SCAN_PARAMS, MIN_BAND_SPREAD, bandFor, clozeCoOptions, collocations, difficultyLexicon, groupDifficulties,
+  heardSentences, logDice, passageDifficulty, phraseSpans, scanEntryInsights,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
-import { createInsightsEngine } from '../server/paper-dictionary/otterInsightsEngine.mjs'
+import { createInsightsEngine, readPrecomputed } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
 const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
@@ -194,11 +194,11 @@ try {
     if (loads === 1) throw new Error('entries unreadable')
     return { lexicon, phrases: [], headwordOf: id => entries.get(id)?.headword ?? null, posOf: () => null }
   } })
-  await assert.rejects(flaky.coOptions(index, { entryId: 'w:courage', viewer: { staff: true } }), /entries unreadable/)
-  assert((await flaky.coOptions(index, { entryId: 'w:courage', viewer: { staff: true } })) !== undefined, 'the second request loads again')
+  await assert.rejects(flaky.paperDifficulty(index, { paperId: 'paper-gaokao-2025-a', viewer: { staff: true } }), /entries unreadable/)
+  assert((await flaky.paperDifficulty(index, { paperId: 'paper-gaokao-2025-a', viewer: { staff: true } })) !== undefined, 'the second request loads again')
   assert.equal(loads, 2)
   const inProcess = { call: (target, op, args) => Promise.resolve().then(() => engine[op](target, args)) }
-  const routes = createOtterInsightRoutes({ logger: {}, insights: inProcess })
+  const routes = createOtterInsightRoutes({ logger: {}, insights: inProcess, precompute: { checkMs: 0 } })
   const call = async (pathname, context) => {
     const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null, headers: {} }
@@ -270,7 +270,8 @@ try {
   // 词典写入线程正在对账：不起新的分档计算，等对账完再算。
   let busyCalls = 0
   let reconciling = true
-  const waiting = createOtterInsightRoutes({ logger: {}, insights: { call: async () => { busyCalls++; return { groups: {}, publicGroups: {}, computed: 0, timing: {} } } } })
+  const waiting = createOtterInsightRoutes({ logger: {}, precompute: { checkMs: 0 },
+    insights: { call: async (target, op) => { if (op !== 'bands') return null; busyCalls++; return { groups: {}, publicGroups: {}, computed: 0, timing: {} } } } })
   const busyContext = { rootDir, otterIndex: Object.assign(Object.create(index), { writerState: () => ({ reconciling }) }) }
   Object.defineProperty(busyContext.otterIndex, 'ready', { get: () => true })
   const waitingRoute = waiting.find(item => item.pattern.test('/api/paper-dictionary/group-difficulty'))
@@ -290,7 +291,8 @@ try {
   let clock = 0
   let runs = 0
   const throttled = createOtterInsightRoutes({ now: () => clock, bandsMinIntervalMs: 600_000,
-    insights: { call: async () => ({ run: ++runs, groups: {}, publicGroups: {}, computed: 0, timing: {} }) } })
+precompute: { checkMs: 0 },
+    insights: { call: async (target, op) => (op === 'bands' ? { run: ++runs, groups: {}, publicGroups: {}, computed: 0, timing: {} } : null) } })
   const callWith = async (routeList, pathname, context) => {
     const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null }
@@ -352,13 +354,151 @@ try {
   index.removePaper('paper-gaokao-2025-d')
   assert(!(await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })).groups['group:paper-gaokao-2025-d:reading-a'])
   assert(!paperCache.has('paper-gaokao-2025-d'), 'withdrawn papers leave the cache')
-  const routeContext = { rootDir, otterIndex: index }
-  const frequencyNow = async () => (await call('/api/paper-dictionary/entries/w:effect/collocations', routeContext)).body.frequency
-  const beforeRemoval = await frequencyNow()
-  assert.equal(await frequencyNow(), beforeRemoval)
-  index.removePaper('paper-gaokao-2025-b')
-  assert(await frequencyNow() < beforeRemoval, 'a withdrawn paper drops out of cached results at once')
-  console.log('ok insight routes: 503 before the index is enabled, group difficulty in the background, 400 on bad input, viewer from context, cache follows withdrawals')
+  console.log('ok insight routes: 503 before the index is enabled, group difficulty in the background, 400 on bad input, viewer from context')
+
+  // ---- 搭配、完形同组的全库预算 ----
+  // 一遍扫和逐词算法同口径（门槛放低，测试库小）。
+  const variants = {}
+  const lowParams = { ...ENTRY_SCAN_PARAMS, minPairs: 2, minArticles: 2, minTimes: 1, minCoArticles: 1 }
+  for (const viewer of [{ staff: true }, { staff: false }]) {
+    const scan = await scanEntryInsights(index, { viewer, headwordOf, posOf, params: lowParams })
+    const ids = index.db.prepare('SELECT DISTINCT entry_id FROM occurrence WHERE ambiguous = 0').all().map(row => row.entry_id)
+    let compared = 0
+    for (const id of ids) {
+      const one = collocations(index, id, { viewer, headwordOf, minPairs: 2, minArticles: 2 })
+      const mine = scan.collocations[id] ?? { before: [], after: [] }
+      for (const side of ['before', 'after']) {
+        // 例句取哪一句不比（逐词算法取的是查询里先到的那句）。
+        const sig = list => list.map(item => [item.entryId, item.form, item.count, item.articles, item.score].join('|'))
+        assert.deepEqual(sig(mine[side]), sig(one?.before ? one[side] : []), `${id} ${side} (${viewer.staff ? 'staff' : 'public'})`)
+        compared += one?.[side]?.length ?? 0
+      }
+      const co = clozeCoOptions(index, id, { viewer, posOf, minTimes: 1, minArticles: 1 })
+      assert.deepEqual((scan.coOptions[id]?.items ?? []).map(item => `${item.entryId}|${item.times}|${item.articles}`),
+        (co?.items ?? []).map(item => `${item.entryId}|${item.times}|${item.articles}`), `${id} co-options`)
+    }
+    assert(compared > 0, 'some collocations to compare')
+    const examplePapers = Object.values(scan.collocations).flatMap(item => [...item.before, ...item.after]).flatMap(item => item.examples.map(example => example.paperId))
+    if (!viewer.staff) assert(!examplePapers.includes('paper-mock-staff'), 'the public variant only comes from papers students can see')
+    variants[viewer.staff ? 'staff' : 'public'] = scan
+  }
+  const negative = variant => variant.collocations['w:effect'].before.find(item => item.entryId === 'w:negative')?.count ?? 0
+  assert(negative(variants.staff) > negative(variants.public), 'staff counts include the staff paper, public counts do not')
+  // 结果文件：版本或参数对不上当没有；写了能读回来。
+  const precomputedPath = path.join(directory, 'otter-insights-precomputed.json')
+  const fresh = createInsightsEngine({ rootDir: rootDirForEngine, precomputedPath, scanParams: lowParams, loadMeta: async () => ({ lexicon, phrases: new Set(), headwordOf, posOf }) })
+  assert.equal(fresh.collocations(null, { entryId: 'w:effect', viewer: { staff: true } }), null, 'no file: nothing to show, never computed at request time')
+  assert.equal(fresh.precomputeStatus(), null)
+  const done = await fresh.precompute(index, { generation: 'g7' })
+  assert.equal(done.generation, 'g7')
+  assert(done.fileBytes > 0 && done.writeError === null)
+  const reread = createInsightsEngine({ rootDir: rootDirForEngine, precomputedPath, scanParams: lowParams })
+  assert.equal(reread.precomputeStatus().generation, 'g7', 'a restart reads the file instead of scanning again')
+  for (const viewer of [{ staff: true }, { staff: false }]) {
+    const fromFile = reread.collocations(null, { entryId: 'w:effect', viewer })
+    assert.deepEqual(fromFile.before.map(item => item.entryId), variants[viewer.staff ? 'staff' : 'public'].collocations['w:effect'].before.map(item => item.entryId))
+    assert(fromFile.before.length && fromFile.before[0].examples[0].text, 'examples come back with their sentence')
+    assert.deepEqual(reread.coOptions(null, { entryId: 'w:courage', viewer }), fresh.coOptions(null, { entryId: 'w:courage', viewer }))
+  }
+  assert(reread.coOptions(null, { entryId: 'w:courage', viewer: { staff: true } }).items.length, 'co-options survive the file')
+  assert.equal(createInsightsEngine({ rootDir: rootDirForEngine, precomputedPath }).precomputeStatus(), null, 'other scan parameters: the file is ignored')
+  assert.deepEqual(reread.collocations(null, { entryId: 'w:nothing-here', viewer: { staff: false } }).before, [], 'an entry without results answers empty')
+  const [headerLine, ...lines] = readFileSync(precomputedPath, 'utf8').split('\n')
+  const header = JSON.parse(headerLine)
+  assert.equal(header.generation, 'g7')
+  assert(lines.filter(Boolean).every(line => /^(staff|public)\t(collocations|coOptions)\t[wp]:[^\t]+\t\{/u.test(line)), 'one line per entry, variant and kind')
+  for (const broken of [[{ ...header, version: 'otter-entry-insights-0' }, lines], [{ ...header, params: { ...header.params, minScore: 6 } }, lines],
+    [header, [...lines, 'teachers\tcollocations\tw:x\t{}']], [header, [...lines, 'staff\tcollocations']]]) {
+    writeFileSync(precomputedPath, [JSON.stringify(broken[0]), ...broken[1]].join('\n'))
+    assert.equal(readPrecomputed(precomputedPath, lowParams), null, 'wrong version / params / a bad line counts as absent')
+  }
+  writeFileSync(precomputedPath, '{not json')
+  assert.equal(createInsightsEngine({ rootDir: rootDirForEngine, precomputedPath }).precomputeStatus(), null)
+  console.log('ok entry precompute: one scan equals the per-entry algorithm, public variant, file version / params / restart')
+
+  // 路由：只读预算结果；没有时 503 不带 Retry-After；例句按当前读者再滤，没有可显示例句的搭配不出。
+  const sample = { entryId: 'w:effect', frequency: 9, before: [
+    { entryId: 'w:positive', form: 'positive effect', examples: [{ paperId: 'paper-gaokao-2025-a' }] },
+    { entryId: 'w:negative', form: 'negative effect', examples: [{ paperId: 'paper-gaokao-2025-a' }, { paperId: 'paper-gaokao-2025-b' }] },
+  ], after: [] }
+  const coSample = { entryId: 'w:courage', questions: 3, items: [{ entryId: 'w:patience', example: { paperId: 'paper-gaokao-2025-a' } },
+    { entryId: 'w:honesty', example: { paperId: 'paper-gaokao-2025-b' } }] }
+  let stored = null
+  const lookups = createOtterInsightRoutes({ logger: {}, precompute: { checkMs: 0 }, isHidden: id => id === 'paper-gaokao-2025-a',
+    insights: { call: async (target, op) => (op === 'collocations' ? stored && sample : op === 'coOptions' ? stored && coSample
+      : op === 'precomputeStatus' ? stored : null) } })
+  const lookup = pathname => callWith(lookups, pathname, { rootDir, otterIndex: index })
+  const none = await callHeard(lookups, '/api/paper-dictionary/entries/w:effect/collocations')
+  assert.equal(none.status, 503)
+  assert.equal(none.headers['retry-after'], undefined, 'no precomputed results: the section is not shown, no retry')
+  stored = { generation: 'g1', scannedAt: new Date().toISOString() }
+  const shown = (await lookup('/api/paper-dictionary/entries/w:effect/collocations')).body
+  assert.deepEqual(shown.before.map(item => item.entryId), ['w:negative'], 'a collocation left without a visible example is dropped')
+  assert.deepEqual(shown.before[0].examples.map(example => example.paperId), ['paper-gaokao-2025-b'])
+  assert.deepEqual((await lookup('/api/paper-dictionary/entries/w:courage/co-options')).body.items.map(item => item.entryId), ['w:honesty'])
+  assert.equal(sample.before.length, 2, 'the worker result is not changed')
+  console.log('ok precomputed routes: no file 503 without retry, examples filtered for the reader')
+
+  // 调度：没有结果马上扫；有结果时索引戳变了要静置 10 分钟、离上次扫至少 1 小时；对账时不扫；失败 10 分钟后再试。
+  let now = 0
+  let status = null
+  let scans = 0
+  let failNext = false
+  let writerReconciling = false
+  const stampIndex = { ready: true, generation: 1, db: index.db, writerState: () => ({ reconciling: writerReconciling }) }
+  const scheduled = createOtterInsightRoutes({ logger: {}, now: () => now, precompute: { checkMs: 0 }, insights: { call: async (target, op, args) => {
+    if (op === 'precomputeStatus') return status
+    if (op === 'precompute') {
+      scans++
+      if (failNext) { failNext = false; throw new Error('scan failed') }
+      status = { generation: args.generation, scannedAt: new Date(now).toISOString() }
+      return { ...status, ms: 1, scannedRows: 1, entries: { staff: 0, public: 0 }, coOptionEntries: { staff: 0, public: 0 } }
+    }
+    return null
+  } } })
+  const visit = async () => { await callWith(scheduled, '/api/paper-dictionary/entries/w:effect/collocations', { rootDir, otterIndex: stampIndex }); await tick() }
+  writerReconciling = true
+  await visit()
+  await visit()
+  assert.equal(scans, 0, 'no scan while the writer reconciles')
+  writerReconciling = false
+  failNext = true
+  await visit()
+  assert.equal(scans, 1, 'no results yet: scan at once')
+  now += 5 * 60_000
+  await visit()
+  assert.equal(scans, 1, 'a failed scan is retried after 10 minutes, not at once')
+  now += 5 * 60_000
+  await visit()
+  assert.equal(scans, 2)
+  await visit()
+  assert.equal(scans, 2, 'same generation: no scan')
+  stampIndex.generation = 2
+  now += 61 * 60_000
+  await visit()
+  assert.equal(scans, 2, 'generation changed: wait until it is quiet for 10 minutes')
+  now += 5 * 60_000
+  stampIndex.generation = 3
+  await visit()
+  now += 9 * 60_000
+  await visit()
+  assert.equal(scans, 2, 'another change restarts the quiet period')
+  now += 60_000
+  await visit()
+  assert.equal(scans, 3, 'quiet for 10 minutes and over an hour since the last scan')
+  assert.equal(status.generation, 'g3')
+  stampIndex.generation = 4
+  await visit()
+  now += 15 * 60_000
+  await visit()
+  assert.equal(scans, 3, 'at least an hour between full scans')
+  now += 44 * 60_000
+  await visit()
+  assert.equal(scans, 3)
+  now += 60_000
+  await visit()
+  assert.equal(scans, 4)
+  console.log('ok precompute schedule: immediate without results, 10-minute quiet, 1-hour spacing, waits for the writer, retries failures')
 
   index.close()
 } finally {

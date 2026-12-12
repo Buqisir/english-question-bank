@@ -1,4 +1,4 @@
-// 词典第二档里要读词条元数据的计算（单卷难度、全库分档、搭配、完形同组），给 worker 线程用；测试也可在本线程直接用。
+// 词典第二档里要读词条元数据的计算（单卷难度、全库分档、搭配和完形同组的全库预算），给 worker 线程用；测试也可在本线程直接用。
 // 服务里只在 otterInsightsWorker.mjs 里跑：读整个词条目录（生产 169 MB）和按卷算分档都不能占主线程（12-11 事故：
 // 部署后首个请求在主线程卡 7.6 s，之后 40 s 里 40 多次 100–150 ms）。
 //
@@ -6,14 +6,19 @@
 // indexed_at、最近判义时间、已知词口径版本、分档版本、minTokens（见 groupDifficulties）。文件先写临时文件再改名；
 // 读到坏文件或版本不对的文件当空缓存，在这里重算。
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
-import { clozeCoOptions, collocations, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans } from './otterInsights.mjs'
+import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
+  scanEntryInsights } from './otterInsights.mjs'
 
 export const BAND_CACHE_VERSION = 'otter-band-cache-1'
+// 搭配和完形同组的预算结果文件（<索引目录>/otter-insights-precomputed.json）。版本或参数对不上的文件当没有。
+export const PRECOMPUTED_VERSION = 'otter-entry-insights-1'
+// 预算扫描时 SQLite 页缓存（KiB）。环境变量 QUESTION_BANK_OTTER_SCAN_CACHE_KIB 可改（测量用）。
+const SCAN_CACHE_KIB = Number(process.env.QUESTION_BANK_OTTER_SCAN_CACHE_KIB ?? 32768) || 0
 
 // 词条元数据（课标词头、首义项词性、已有短语、已知词口径）从 git 里的词条文件读一次；词条更新随部署重启生效。
 // 一遍读：用 otterIndexer 的 readMatchEntriesAsync（全站同一套读法），onEntry 在同一次解析里顺手取词性和义项里的短语。
@@ -106,22 +111,97 @@ export function writeBandCache(cachePath, cache) {
   }
 }
 
+const sameParams = (params, expected) => Boolean(params) && Object.entries(expected).every(([key, value]) => params[key] === value)
+  && Object.keys(params).length === Object.keys(expected).length
+const VARIANTS = ['staff', 'public']
+const KINDS = ['collocations', 'coOptions']
+const emptyVariant = () => ({ collocations: new Map(), coOptions: new Map() })
+
+// 文件格式：第一行是头（JSON：version、insightsVersion、generation、scannedAt、params），之后每行
+// 「variant \t kind \t entryId \t 结果 JSON」。按行存、按行读：每个词条的结果在内存里是 UTF-8 Buffer（V8 堆外，
+// 整个文件读进来就是这么大），查的时候只解析那一个词条。头不对、版本或参数对不上、行坏了都当没有这个文件。
+export function readPrecomputed(file, params = ENTRY_SCAN_PARAMS) {
+  if (!file) return null
+  let bytes
+  try { bytes = readFileSync(file) } catch { return null }
+  try {
+    let end = bytes.indexOf(10)
+    if (end < 0) return null
+    const header = JSON.parse(bytes.subarray(0, end).toString('utf8'))
+    if (header?.version !== PRECOMPUTED_VERSION || header.insightsVersion !== INSIGHTS_VERSION || !sameParams(header.params, params)) return null
+    const out = { header, staff: emptyVariant(), public: emptyVariant() }
+    for (let start = end + 1; start < bytes.length; start = end + 1) {
+      end = bytes.indexOf(10, start)
+      if (end < 0) end = bytes.length
+      if (end === start) continue
+      const fields = []
+      let at = start
+      for (let n = 0; n < 3; n++) {
+        const tab = bytes.indexOf(9, at)
+        if (tab < 0 || tab > end) return null
+        fields.push(bytes.subarray(at, tab).toString('utf8'))
+        at = tab + 1
+      }
+      const [variant, kind, entryId] = fields
+      if (!VARIANTS.includes(variant) || !KINDS.includes(kind) || at >= end) return null
+      out[variant][kind].set(entryId, bytes.subarray(at, end))
+    }
+    return out
+  } catch {
+    return null
+  }
+}
+
+export function writePrecomputed(file, { header, staff, public: open }) {
+  if (!file) return
+  const temporary = `${file}.${process.pid}.tmp`
+  let fd = null
+  try {
+    fd = openSync(temporary, 'w')
+    writeSync(fd, `${JSON.stringify(header)}\n`)
+    for (const [variant, value] of [['staff', staff], ['public', open]]) {
+      for (const kind of KINDS) {
+        for (const [entryId, bytes] of value[kind]) {
+          writeSync(fd, `${variant}\t${kind}\t${entryId}\t`)
+          writeSync(fd, bytes)
+          writeSync(fd, '\n')
+        }
+      }
+    }
+    closeSync(fd)
+    fd = null
+    renameSync(temporary, file)
+  } catch (error) {
+    if (fd !== null) closeSync(fd)
+    rmSync(temporary, { force: true })
+    throw error
+  }
+}
+
 /**
  * pause：分档算完一卷后调一次（worker 里先把排队的小请求答掉）。
  * 方法都收 index（worker 自己的只读连接；测试里是测试库）。
  */
 // 不需要词条元数据的方法（不调 metaOf）。worker 在元数据加载期间只先答这些；要元数据的方法放进来会在加载的让出点里
 // 等同一次加载，转圈。给方法加上元数据依赖时，记得从这里拿掉。
-export const NO_META_OPS = new Set(['heard', 'stats'])
+// 搭配、完形同组只查预算结果（内存里，启动时读文件），也不要元数据。
+export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus'])
+// 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
+export const LONG_OPS = new Set(['bands', 'precompute'])
 
-export function createInsightsEngine({ rootDir, cachePath = null, paperAssetsDir = null, pause = () => new Promise(resolve => setImmediate(resolve)),
-  loadMeta = loadEntryMetaAsync, metaPause = pause } = {}) {
+// scanParams：预算门槛（测试放低；文件里的参数和它对不上就当没有）。
+export function createInsightsEngine({ rootDir, cachePath = null, precomputedPath = null, paperAssetsDir = null, scanParams = ENTRY_SCAN_PARAMS,
+  pause = () => new Promise(resolve => setImmediate(resolve)), loadMeta = loadEntryMetaAsync, metaPause = pause } = {}) {
   // 元数据只加载一次（同时来的请求共用一个 Promise）；失败不留，下次再试。
   let meta = null
   const metaOf = () => (meta ??= Promise.resolve(loadMeta(rootDir, { pause: metaPause })).catch(error => { meta = null; throw error }))
   const bandCache = readBandCache(cachePath)
   const loadedPapers = bandCache.size
-  const brief = (meta, item) => ({ ...item, headword: meta.headwordOf(item.entryId) })
+  let precomputed = readPrecomputed(precomputedPath, scanParams)
+  const found = (viewer, kind, entryId) => {
+    const bytes = precomputed?.[viewer?.staff ? 'staff' : 'public'][kind].get(entryId)
+    return bytes ? JSON.parse(bytes.toString('utf8')) : null
+  }
   return {
     loadedPapers,
     async warm() { await metaOf() },
@@ -133,15 +213,61 @@ export function createInsightsEngine({ rootDir, cachePath = null, paperAssetsDir
       const { lexicon } = await metaOf()
       return passageDifficulty(index, paperId, { viewer, lexicon })
     },
-    async collocations(index, { entryId, viewer }) {
-      const meta = await metaOf()
-      const result = collocations(index, entryId, { viewer, headwordOf: meta.headwordOf, phrases: meta.phrases })
-      return result && { ...result, before: result.before.map(item => brief(meta, item)), after: result.after.map(item => brief(meta, item)) }
+    // 只读预算结果；还没有结果（首次预算没跑完、文件版本不对）时为 null，接口整节不出。请求时从不现算。
+    collocations(_index, { entryId, viewer }) {
+      if (!precomputed) return null
+      const value = found(viewer, 'collocations', entryId)
+      return { entryId, version: INSIGHTS_VERSION, generation: precomputed.header.generation, frequency: value?.frequency ?? null,
+        before: value?.before ?? [], after: value?.after ?? [] }
     },
-    async coOptions(index, { entryId, viewer }) {
+    coOptions(_index, { entryId, viewer }) {
+      if (!precomputed) return null
+      const value = found(viewer, 'coOptions', entryId)
+      return { entryId, version: INSIGHTS_VERSION, generation: precomputed.header.generation, questions: value?.questions ?? 0, items: value?.items ?? [] }
+    },
+    precomputeStatus() {
+      return precomputed && { generation: precomputed.header.generation, scannedAt: precomputed.header.scannedAt }
+    },
+    // 一遍顺序扫全库（两遍读，见 scanEntryInsights），员工、公开两份；扫完整体换上并落盘（临时文件改名）。
+    // 每个词条的结果一算好就编码成 Buffer（堆外），堆里不同时留两份结果。generation：主线程看到的索引戳，随文件记下。
+    async precompute(index, { generation = null } = {}) {
       const meta = await metaOf()
-      const result = clozeCoOptions(index, entryId, { viewer, posOf: meta.posOf })
-      return result && { ...result, items: result.items.map(item => brief(meta, item)) }
+      const encode = value => Buffer.from(JSON.stringify(value), 'utf8')
+      const options = { headwordOf: meta.headwordOf, posOf: meta.posOf, phrases: meta.phrases, pause, encode, params: scanParams }
+      const started = performance.now()
+      // 扫描期间把这条只读连接的页缓存放大（默认 2 MB；在 V8 堆外），扫完还原。
+      const cacheSize = index.db.prepare('PRAGMA cache_size').get()?.cache_size ?? -2000
+      if (SCAN_CACHE_KIB) index.db.exec(`PRAGMA cache_size = ${-SCAN_CACHE_KIB}`)
+      const asVariant = scan => ({ collocations: new Map(Object.entries(scan.collocations)), coOptions: new Map(Object.entries(scan.coOptions)) })
+      let staff
+      let open
+      let scannedRows = 0
+      try {
+        const staffScan = await scanEntryInsights(index, { ...options, viewer: { staff: true } })
+        if (!staffScan) return null
+        staff = asVariant(staffScan)
+        scannedRows += staffScan.scanned
+        const openScan = await scanEntryInsights(index, { ...options, viewer: { staff: false } })
+        if (!openScan) return null
+        open = asVariant(openScan)
+        scannedRows += openScan.scanned
+      } finally {
+        index.db.exec(`PRAGMA cache_size = ${Number(cacheSize)}`)
+      }
+      const header = { version: PRECOMPUTED_VERSION, insightsVersion: INSIGHTS_VERSION, generation, scannedAt: new Date().toISOString(),
+        params: scanParams }
+      const next = { header, staff, public: open }
+      const ms = Math.round(performance.now() - started)
+      let writeError = null
+      let bytes = null
+      try {
+        writePrecomputed(precomputedPath, next)
+        bytes = precomputedPath ? statSync(precomputedPath).size : null
+      } catch (error) { writeError = error.message }
+      precomputed = next
+      return { generation, scannedAt: header.scannedAt, ms, scannedRows, fileBytes: bytes, writeError,
+        entries: { staff: staff.collocations.size, public: open.collocations.size },
+        coOptionEntries: { staff: staff.coOptions.size, public: open.coOptions.size } }
     },
     // 员工和公开两份一起出（共用按卷缓存）；有卷重算或清出缓存时落盘。
     async bands(index) {

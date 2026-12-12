@@ -1,12 +1,13 @@
-// 词典第二档的 worker 线程：自己开一条 otter.sqlite 只读连接，读词条元数据、算分档和单卷难度、搭配、完形同组。
-// 一次只做一件；分档一卷一卷算，每卷之间先答排队的小请求（词条页不会被全库分档挡几十秒）。
+// 词典第二档的 worker 线程：自己开一条 otter.sqlite 只读连接，读词条元数据、算分档和单卷难度，预算全部词条的搭配、完形同组。
+// 一次只做一件；分档一卷一卷算、预算按 10 ms 一片扫，中间先答排队的小请求（词条页不会被全库计算挡几十秒）。
 // 消息：{ id, op, args } → { id, ok, value } / { id, ok: false, error }
+import { readFileSync } from 'node:fs'
 import { GCProfiler, getHeapStatistics } from 'node:v8'
 import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
-import { NO_META_OPS, createInsightsEngine } from './otterInsightsEngine.mjs'
+import { LONG_OPS, NO_META_OPS, createInsightsEngine } from './otterInsightsEngine.mjs'
 
-const { rootDir, indexPath, cachePath, paperAssetsDir = null } = workerData
+const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null } = workerData
 // 本线程（worker 自己的 V8 isolate）的堆，用 v8.getHeapStatistics。rss 是整个进程的。分档日志带上，上线后看 worker 实际占多少。
 // 已用量的高峰大多是还没回收的垃圾（上限越宽 V8 回收越晚；12-12 实测补算加高频词搭配到 97 MB，强制完整回收后 18 MB），
 // 所以另记「最近一次完整回收（major GC）后的已用量」，看真实常驻以它为准。
@@ -38,6 +39,34 @@ const notePeak = () => {
   const { used_heap_size: used, total_heap_size: total } = getHeapStatistics()
   peak = { used: Math.max(peak?.used ?? 0, used), total: Math.max(peak?.total ?? 0, total), live: Math.max(peak?.live ?? 0, afterMajorGc ?? 0) }
 }
+// 本线程读盘量（Linux /proc/thread-self/io）：read_bytes 是真从磁盘读的，rchar 含页缓存命中。SQLite 在本线程同步读。
+const ioNow = () => {
+  try {
+    const text = readFileSync('/proc/thread-self/io', 'utf8')
+    const field = name => Number(new RegExp(`^${name}:\\s*(\\d+)`, 'mu').exec(text)?.[1] ?? NaN)
+    return { readBytes: field('read_bytes'), rchar: field('rchar') }
+  } catch {
+    return null
+  }
+}
+// 全库计算（分档、预算）期间开 GCProfiler 记堆高峰和完整回收后的已用量，结果带上 heap（预算另带读盘量）。
+async function profiled(work) {
+  peak = null
+  gcProfiler = new GCProfiler()
+  gcProfiler.start()
+  const ioBefore = ioNow()
+  let result
+  try {
+    notePeak()
+    result = await work()
+    notePeak()
+  } finally {
+    readMajorGc({ restart: false })
+  }
+  const ioAfter = ioNow()
+  const io = ioBefore && ioAfter ? { readMb: mb(ioAfter.readBytes - ioBefore.readBytes), rcharMb: mb(ioAfter.rchar - ioBefore.rchar) } : null
+  return result && { ...result, io, heap: { ...heapStats(), peakUsedMb: mb(peak.used), peakTotalMb: mb(peak.total), peakAfterMajorGcMb: mb(peak.live) } }
+}
 const queue = []
 let busy = false
 let index = null
@@ -51,24 +80,13 @@ async function answer({ id, op, args = {} }) {
   try {
     let value
     if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
-    else if (op === 'bands') {
-      peak = null
-      gcProfiler = new GCProfiler()
-      gcProfiler.start()
-      let result
-      try {
-        notePeak()
-        result = await engine.bands(indexNow())
-        notePeak()
-      } finally {
-        readMajorGc({ restart: false })
-      }
-      value = result && { ...result, heap: { ...heapStats(), peakUsedMb: mb(peak.used), peakTotalMb: mb(peak.total), peakAfterMajorGcMb: mb(peak.live) } }
-    }
+    else if (op === 'bands') value = await profiled(() => engine.bands(indexNow()))
+    else if (op === 'precompute') value = await profiled(() => engine.precompute(indexNow(), args))
     else if (op === 'heard') value = engine.heard(indexNow(), args)
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
-    else if (op === 'collocations') value = await engine.collocations(indexNow(), args)
-    else if (op === 'coOptions') value = await engine.coOptions(indexNow(), args)
+    else if (op === 'collocations') value = engine.collocations(null, args)
+    else if (op === 'coOptions') value = engine.coOptions(null, args)
+    else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
     else throw new Error(`unknown op ${op}`)
     parentPort.postMessage({ id, ok: true, value })
@@ -77,9 +95,11 @@ async function answer({ id, op, args = {} }) {
   }
 }
 
-// 分档算完一卷让出时，先把排队的小请求答掉（分档本身不会再进队列：主线程同一时刻只发一个分档）。
+// 分档、预算让出时，先把排队的小请求答掉（全库计算不在这里开始：一次只跑一个）。
 async function drainSmall() {
-  while (queue.length && queue[0].op !== 'bands') await answer(queue.shift())
+  for (let at = queue.findIndex(item => !LONG_OPS.has(item.op)); at >= 0; at = queue.findIndex(item => !LONG_OPS.has(item.op))) {
+    await answer(queue.splice(at, 1)[0])
+  }
 }
 
 // 元数据加载中让出时，只答不需要元数据的请求（heard、stats）：要元数据的请求在这里答会等同一次加载，转圈。
@@ -90,7 +110,7 @@ async function drainNoMeta() {
   }
 }
 
-const engine = createInsightsEngine({ rootDir, cachePath, paperAssetsDir, pause: async () => {
+const engine = createInsightsEngine({ rootDir, cachePath, precomputedPath, paperAssetsDir, pause: async () => {
   notePeak()
   await drainSmall()
   await new Promise(resolve => setImmediate(resolve))
@@ -104,8 +124,8 @@ async function pump() {
   busy = true
   try {
     while (queue.length) {
-      // 小请求先答，分档排后面。
-      const at = queue.findIndex(item => item.op !== 'bands')
+      // 小请求先答，全库计算排后面。
+      const at = queue.findIndex(item => !LONG_OPS.has(item.op))
       await answer(queue.splice(at >= 0 ? at : 0, 1)[0])
     }
   } finally {

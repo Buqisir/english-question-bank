@@ -10,6 +10,8 @@ import { exampleSourceLabel } from './otter.mjs'
 export const INSIGHTS_VERSION = 'otter-insights-1'
 
 const cpSlice = (text, from, to) => [...text].slice(from, to).join('')
+// 复制出一份不引用原串的字符串（长期留在内存里的结果用）。
+const flat = value => (typeof value === 'string' ? Buffer.from(value, 'utf8').toString('utf8') : value)
 
 const WORD = /[A-Za-z]+(?:['’][A-Za-z]+)*/gu
 const PASSAGE_TYPES = ['reading', 'cloze', 'grammarFill', 'sevenChoices']
@@ -272,8 +274,9 @@ export function logDice(fxy, fx, fy) {
 }
 
 
+// sentence 可以是字符串，也可以是已经拆好的码点数组（全库扫描里一句只拆一次）。
 function gapBetween(sentence, leftEnd, rightStart) {
-  const between = cpSlice(sentence, leftEnd, rightStart)
+  const between = typeof sentence === 'string' ? cpSlice(sentence, leftEnd, rightStart) : sentence.slice(leftEnd, rightStart).join('')
   const words = between.match(WORD) ?? []
   return { words: words.length, gap: words.map(word => word.toLowerCase()).join(' '), broken: /[,;:—–()"“”]/u.test(between) }
 }
@@ -524,3 +527,292 @@ function compareRank(a, b) {
 }
 
 const round = (value, digits = 3) => Math.round(value * 10 ** digits) / 10 ** digits
+
+// ---------- 搭配和完形同组：全库一遍预算 ----------
+// 逐词现算（上面的 collocations / clozeCoOptions）冷盘上对高频词要读几百 MB（time 247 MB、约 15 s），学生等不到，
+// 还会挤掉页缓存。这里按「卷 → 段 → 句」顺序把正文命中读一遍，一次算出所有词条的结果；请求只读现成结果。
+// 口径和逐词算法相同（对照测试见 scripts/verify-otter-insights.mjs），差别只在：同一句（段落哈希 + 句序）只算第一次见到的那份卷，
+// 文章数按扫描顺序累计。每扫完一句检查一次切片，到时调 pause（worker 在这里先答排队的请求）。
+// 全部词条的搭配和完形同组一遍算完（规划线程 12-12 定：请求时只读预算结果，不再逐词现算）。
+// 口径和上面逐词的 collocations / clozeCoOptions 相同（scripts 对照：37 卷逐词一致，只有同分换序和文章数差 1 的个别项，
+// 原因见 BUB-403）。按 paper_id + block_key + sentence 顺序扫一遍 passage 命中，每句内两两成对；次数（logDice 分母）由
+// SQLite 去重统计。参数随结果落盘，参数变了旧结果作废。
+export const ENTRY_SCAN_PARAMS = Object.freeze({ minPairs: 3, minArticles: 3, minScore: MIN_LOGDICE, minFormShare: 0.6, limit: 8,
+  minTimes: 3, minCoArticles: 2 })
+
+// encode：每个词条的结果算好就交给它（worker 里编码成 UTF-8 Buffer 放在 V8 堆外；默认原样）。
+export async function scanEntryInsights(index, { viewer, headwordOf, posOf, phrases = new Set(), pause = () => new Promise(resolve => setImmediate(resolve)),
+  sliceMs = 10, params = ENTRY_SCAN_PARAMS, encode = value => value } = {}) {
+  const db = index?.db
+  if (!db || !index.ready) return null
+  const vis = visibleSql(viewer)
+  let sliceStart = performance.now()
+  const maybePause = async () => {
+    if (performance.now() - sliceStart < sliceMs) return
+    await pause()
+    sliceStart = performance.now()
+  }
+  const lowerOf = new Map()
+  const lower = id => {
+    let word = lowerOf.get(id)
+    if (word === undefined) { word = String(headwordOf?.(id) ?? id.slice(2)).toLowerCase(); lowerOf.set(id, word) }
+    return word
+  }
+  // 文章（题组第一段的哈希）编成小整数；同一篇文章的句子在扫描里挨着，文章数用「上次见到的文章」累计。
+  const articleKey = articleKeys(db)
+  const articleIds = new Map()
+  const articleOf = (paperId, groupId) => {
+    const key = articleKey(paperId, groupId)
+    let id = articleIds.get(key)
+    if (id === undefined) { id = articleIds.size; articleIds.set(key, id) }
+    return id
+  }
+
+  // ---- 搭配 ----
+  // 分两遍扫（同一条 SQL，顺序读）：第一遍只数每对的次数（数字键，长尾的一次性搭配只占几十字节）和每个词的次数；
+  // 第二遍只给够 minPairs 次的那些对记形式、文章和例句。一遍记全的话，生产规模长尾十几万对，worker 堆要多几十 MB。
+  const entryInts = new Map()
+  const entryIdsByInt = []
+  const intOf = id => {
+    let value = entryInts.get(id)
+    if (value === undefined) { value = entryIdsByInt.length; entryInts.set(id, value); entryIdsByInt.push(id) }
+    return value
+  }
+  // 键：目标词 × 2^21 + 另一个词，再 × 2 + 方向（after = 1）。词条数远小于 2^21。
+  const pairKeyOf = (target, other, side) => ((intOf(target) * 2097152) + intOf(other)) * 2 + (side === 'after' ? 1 : 0)
+  // 非单词词条（短语）先取出来，每行就不用再查词条表。
+  const nonWords = new Set(db.prepare("SELECT entry_id FROM entry WHERE kind <> 'word'").all().map(row => row.entry_id))
+  // 一对能不能算搭配，和逐词算法同一套过滤。目标可以是任何词条（含 a few 这类多词词条），另一个词只要单词词条。
+  const accept = (target, other, side, gap) => {
+    if (nonWords.has(other) || FUNCTION_WORDS.has(lower(target))) return false
+    const word = lower(other)
+    const functional = FUNCTION_WORDS.has(word)
+    if (gap.broken || gap.words > (functional ? 0 : 1) || (gap.words && !GAP_WORDS.has(gap.gap))) return false
+    if (side === 'before' && gap.gap === 'to') return false
+    if (functional && !(side === 'after' && PREPOSITIONS.has(word))) return false
+    return true
+  }
+  const sentenceText = db.prepare('SELECT text FROM block WHERE paper_id = ? AND block_key = ?')
+  const rows = db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.sentence_start, o.start_cp, o.end_cp, o.entry_id,
+      b.block_hash, b.group_id
+    FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.role = 'passage' AND o.ambiguous = 0 AND ${vis}
+    ORDER BY o.paper_id, o.block_key, o.sentence`)
+  let scanned = 0
+  // 按句走一遍；每个第一次见到的句子里两两成对，交给 onSentence / onPair。
+  const walk = async ({ onSentence = null, onPair }) => {
+    const seenSentences = new Set()
+    // 段落哈希编成小整数，省内存。
+    const blockHashIds = new Map()
+    let lastBlock = { key: null, points: [] }
+    let group = []
+    const flush = () => {
+      if (!group.length) return
+      const first = group[0]
+      group.sort((a, b) => a.start_cp - b.start_cp)
+      // 同一句只算一次，口径和逐词算法一样：段落哈希 + 句序 + 位置（复用文章空白不同、位置挪了的，逐词算法算两次，这里也算两次）。
+      let hashId = blockHashIds.get(first.block_hash)
+      if (hashId === undefined) { hashId = blockHashIds.size; blockHashIds.set(first.block_hash, hashId) }
+      const sentenceId = `${hashId}#${first.sentence}#${group[0].start_cp}`
+      if (!seenSentences.has(sentenceId)) {
+        seenSentences.add(sentenceId)
+        onSentence?.(group)
+        // 段落文字按码点拆一次（同一段的句子挨着），每句再切出码点数组。
+        const blockKey = `${first.paper_id}\u0000${first.block_key}`
+        if (blockKey !== lastBlock.key) lastBlock = { key: blockKey, points: [...(sentenceText.get(first.paper_id, first.block_key)?.text ?? '')] }
+        const text = lastBlock.points.slice(first.sentence_start)
+        for (let i = 0; i < group.length; i++) {
+          for (let j = i + 1; j < group.length; j++) {
+            const left = group[i]
+            const right = group[j]
+            if (right.start_cp < left.end_cp) continue
+            const gap = gapBetween(text, left.end_cp, right.start_cp)
+            if (gap.words > 1) break
+            if (left.entry_id === right.entry_id) continue
+            onPair(left, right, gap, text, first)
+          }
+        }
+      }
+      group = []
+    }
+    let groupKey = null
+    scanned = 0
+    for (const row of rows.iterate()) {
+      const key = `${row.paper_id}\u0000${row.block_key}\u0000${row.sentence}`
+      if (key !== groupKey) {
+        flush()
+        groupKey = key
+        await maybePause()
+      }
+      group.push(row)
+      scanned++
+    }
+    flush()
+  }
+
+  // 第一遍：次数。freq 是 logDice 的分母：同一句只数一次，和逐词算法「段落哈希 + 句序 + 位置」去重同口径（不另按词条查库：
+  // 按词条走索引要跳着读整张命中表和段落表，冷盘上很慢）。
+  const freq = new Map()
+  const counts = new Map()
+  const count = (target, other, side, gap) => {
+    if (!accept(target, other, side, gap)) return
+    const key = pairKeyOf(target, other, side)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  await walk({
+    onSentence: group => { for (const row of group) freq.set(row.entry_id, (freq.get(row.entry_id) ?? 0) + 1) },
+    onPair: (left, right, gap) => {
+      count(left.entry_id, right.entry_id, 'after', gap)
+      count(right.entry_id, left.entry_id, 'before', gap)
+    },
+  })
+  const keep = new Set()
+  for (const [key, n] of counts) if (n >= params.minPairs) keep.add(key)
+  await maybePause()
+  counts.clear()
+
+  // 第二遍：只给够次数的对记文章、形式和例句。
+  // pair：{ t 目标, o 另一个词, side, c 次数, a 文章数, la 上一篇文章, s 文章集合（第二篇起才建）,
+  //   f 第一种形式（夹词 \u0001 原词）, fc, ex 例句位置, m 多种形式时的 Map }
+  const pairs = new Map()
+  const addForm = (pair, gap, literal, example) => {
+    const key = `${gap}\u0001${literal}`
+    if (pair.f === null) { pair.f = key; pair.fc = 1; pair.ex = example; return }
+    if (pair.f === key && !pair.m) { pair.fc++; return }
+    if (!pair.m) pair.m = new Map([[pair.f, { n: pair.fc, ex: pair.ex }]])
+    const form = pair.m.get(key)
+    if (form) form.n++
+    else pair.m.set(key, { n: 1, ex: example })
+  }
+  const addPair = (target, other, side, gap, literal, example, article) => {
+    if (!accept(target, other, side, gap)) return
+    const key = pairKeyOf(target, other, side)
+    if (!keep.has(key)) return
+    let pair = pairs.get(key)
+    if (!pair) { pair = { t: target, o: other, side, c: 0, a: 0, la: -1, s: null, f: null, fc: 0, ex: null, m: null }; pairs.set(key, pair) }
+    pair.c++
+    // 文章数：同一篇文章的句子在扫描里挨着；第二篇起才建集合。
+    if (pair.la === -1) { pair.a = 1; pair.la = article } else if (pair.la !== article) {
+      pair.s ??= new Set([pair.la])
+      pair.s.add(article)
+      pair.a = pair.s.size
+      pair.la = article
+    }
+    addForm(pair, gap.gap, literal, example)
+  }
+  await walk({
+    onPair: (left, right, gap, text, first) => {
+      const leftKey = pairKeyOf(right.entry_id, left.entry_id, 'before')
+      const rightKey = pairKeyOf(left.entry_id, right.entry_id, 'after')
+      if (!keep.has(leftKey) && !keep.has(rightKey)) return
+      const literal = text.slice(left.start_cp, right.end_cp).join('').toLowerCase().replace(/\s+/gu, ' ')
+      const example = `${first.paper_id}\u0000${first.block_key}\u0000${first.sentence}\u0000${left.start_cp},${left.end_cp},${right.start_cp},${right.end_cp}`
+      const article = articleOf(first.paper_id, first.group_id)
+      addPair(left.entry_id, right.entry_id, 'after', gap, literal, example, article)
+      addPair(right.entry_id, left.entry_id, 'before', gap, literal, example, article)
+    },
+  })
+  keep.clear()
+  const exampleBlock = db.prepare(`SELECT b.text, b.group_id, p.title FROM block b JOIN paper_index p ON p.paper_id = b.paper_id
+    WHERE b.paper_id = ? AND b.block_key = ?`)
+  const exampleFromKey = key => {
+    const [paperId, blockKey, sentence, ranges] = key.split('\u0000').map(flat)
+    const [ls, le, rs, re] = ranges.split(',').map(Number)
+    const block = exampleBlock.get(paperId, blockKey)
+    if (!block) return null
+    // 例句复制成独立字符串（切片会一直拖着整段原文）。
+    const text = flat(splitSentences(block.text)[Number(sentence) - 1]?.text?.trimEnd() ?? null)
+    return { paperId, groupId: block.group_id, label: flat(exampleSourceLabel(paperId, block.title, block.group_id)), text,
+      highlights: [[ls, le], [rs, re]].sort((a, b) => a[0] - b[0]) }
+  }
+  const ranked = new Map()
+  for (const pair of pairs.values()) {
+    await maybePause()
+    if (pair.c < params.minPairs || pair.a < params.minArticles) continue
+    const { t: target, o: other, side } = pair
+    // 按夹的词分组，取最常见的一种；原词里正好是词头形式的优先，没有就取最常见的原词。
+    const forms = pair.m ? [...pair.m].map(([formKey, value]) => [formKey, value.n, value.ex]) : [[pair.f, pair.fc, pair.ex]]
+    const byGap = new Map()
+    for (const [formKey, n, ex] of forms) {
+      const [gapText, literal] = formKey.split('\u0001')
+      if (!byGap.has(gapText)) byGap.set(gapText, { n: 0, literals: new Map(), ex })
+      const entry = byGap.get(gapText)
+      entry.n += n
+      entry.literals.set(literal, (entry.literals.get(literal) ?? 0) + n)
+    }
+    const [gapText, top] = [...byGap].sort((a, b) => b[1].n - a[1].n)[0]
+    const head = lower(target)
+    const otherWord = lower(other)
+    const lemma = [side === 'before' ? otherWord : head, gapText, side === 'before' ? head : otherWord].filter(Boolean).join(' ')
+    const form = top.literals.has(lemma) ? lemma : [...top.literals].sort((a, b) => b[1] - a[1])[0][0]
+    const score = round(logDice(pair.c, freq.get(target) ?? 0, freq.get(other) ?? pair.c), 2)
+    if (top.n / pair.c < params.minFormShare || phrases.has(lemma) || phrases.has(form) || score < params.minScore) continue
+    if (!ranked.has(target)) ranked.set(target, { before: [], after: [] })
+    ranked.get(target)[side].push({ entryId: other, form: flat(form), count: pair.c, articles: pair.a, score, ex: top.ex })
+  }
+  pairs.clear()
+  const collocationsOut = {}
+  for (const [target, sides] of ranked) {
+    const pick = list => list.sort((a, b) => b.articles - a.articles || b.score - a.score).slice(0, params.limit)
+      .map(({ ex, ...item }) => ({ ...item, headword: headwordOf?.(item.entryId) ?? null, examples: [exampleFromKey(ex)].filter(Boolean) }))
+    collocationsOut[target] = encode({ frequency: freq.get(target) ?? 0, before: pick(sides.before), after: pick(sides.after) })
+    await maybePause()
+  }
+
+  // ---- 完形同组（数据小：每道完形题一组选项） ----
+  // 和逐词算法一样：目标（role = option）可以是任何词条（含短语），同组的另一个选项只要单词词条。
+  const options = db.prepare(`SELECT o.paper_id, b.question_id, b.group_id, o.entry_id, o.role, p.title
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    JOIN paper_index p ON p.paper_id = o.paper_id
+    WHERE b.block_kind = 'option' AND b.group_type = 'cloze' AND o.ambiguous = 0 AND ${vis}
+    ORDER BY o.paper_id, b.question_id`)
+  const seenQuestions = new Set()
+  const questionsOf = new Map()
+  const tally = new Map()
+  let question = null
+  const flushQuestion = () => {
+    if (!question) return
+    const ids = [...new Set(question.ids)].sort()
+    const article = articleKey(question.paperId, question.groupId)
+    const key = `${article}#${ids.join(',')}`
+    if (!seenQuestions.has(key)) {
+      seenQuestions.add(key)
+      for (const target of new Set(question.targets)) {
+        questionsOf.set(target, (questionsOf.get(target) ?? 0) + 1)
+        const pos = posOf?.(target) ?? null
+        for (const other of ids) {
+          if (other === target) continue
+          if (pos && posOf(other) && posOf(other) !== pos) continue
+          if (!tally.has(target)) tally.set(target, new Map())
+          const byOther = tally.get(target)
+          if (!byOther.has(other)) byOther.set(other, { entryId: other, times: 0, articles: new Set(), example: null })
+          const item = byOther.get(other)
+          item.times++
+          item.articles.add(article)
+          item.example ??= { paperId: question.paperId, groupId: question.groupId, questionId: question.questionId,
+            label: exampleSourceLabel(question.paperId, question.title, question.groupId) }
+        }
+      }
+    }
+    question = null
+  }
+  for (const row of options.iterate()) {
+    if (!question || question.paperId !== row.paper_id || question.questionId !== row.question_id) {
+      flushQuestion()
+      question = { paperId: row.paper_id, questionId: row.question_id, groupId: row.group_id, title: row.title, ids: [], targets: [] }
+    }
+    if (!nonWords.has(row.entry_id)) question.ids.push(row.entry_id)
+    if (row.role === 'option') question.targets.push(row.entry_id)
+    await maybePause()
+  }
+  flushQuestion()
+  const coOptionsOut = {}
+  for (const [target, byOther] of tally) {
+    const items = [...byOther.values()].filter(item => item.times >= params.minTimes && item.articles.size >= params.minCoArticles)
+      .sort((a, b) => b.times - a.times || a.entryId.localeCompare(b.entryId)).slice(0, params.limit)
+      .map(({ articles, ...item }) => ({ ...item, articles: articles.size, headword: headwordOf?.(item.entryId) ?? null }))
+    if (items.length) coOptionsOut[target] = encode({ questions: questionsOf.get(target) ?? 0, items })
+  }
+  return { collocations: collocationsOut, coOptions: coOptionsOut, scanned }
+}

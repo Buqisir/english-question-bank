@@ -3,8 +3,8 @@
 //   GET /api/paper-dictionary/entries/:id/collocations     真题正文里前后常见的词（logDice）
 //   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
 //   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
-// 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。
-// 五个都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发、缓存结果：12-11 生产事故里，元数据在主线程同步读
+// 全部只读 otter.sqlite；索引没启用时返回 503，前端整节不出。搭配和完形同组请求时不算，只读 worker 全库预算的结果。
+// 五个都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发（heard 另缓存结果）：12-11 生产事故里，元数据在主线程同步读
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
 // 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
 import { defineRoute } from '../router/index.mjs'
@@ -76,6 +76,14 @@ function indexFingerprint(db) {
 // 有旧结果时至少隔这么久才再走一遍（只是兜底，一遍通常只读卷表）。
 export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 
+// 搭配和完形同组的全库预算（worker 里一遍顺序扫，规划线程 12-12 定）：索引戳变了以后等这么久没有新变化再扫
+// （批量发布、判义时一会儿变一次），两次全量扫至少隔 PRECOMPUTE_MIN_INTERVAL_MS；还没有结果文件时不等，马上扫。
+// 写入线程对账时不扫。失败了至少隔 PRECOMPUTE_RETRY_MS 再试。
+export const PRECOMPUTE_QUIET_MS = 10 * 60 * 1000
+export const PRECOMPUTE_MIN_INTERVAL_MS = 60 * 60 * 1000
+export const PRECOMPUTE_RETRY_MS = 10 * 60 * 1000
+const PRECOMPUTE_CHECK_MS = 60 * 1000
+
 // 主线程每个请求里的同步部分超过这么久就记一条日志（从接口入口包到交给 worker / 返回）。
 const MAIN_THREAD_WARN_MS = 50
 
@@ -83,7 +91,9 @@ const MAIN_THREAD_WARN_MS = 50
 // metaRoutes：false 时这四个接口回 503 不带 Retry-After（应急开关，环境变量 QUESTION_BANK_OTTER_INSIGHTS=off）。
 // writerBusy(context)：词典写入线程正在对账时为真，这时不起新的分档计算（照旧给旧值），等对账完再算。
 // isHidden(paperId)：当前读者看不到这份卷（撤下、换了可见范围）时为真；默认按请求的发布读取器。
+// precompute：{ quietMs, minIntervalMs, retryMs, checkMs }（测试改小）；checkMs 为 0 时不起定时器，只在请求里检查。
 export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinIntervalMs = GROUP_BANDS_MIN_INTERVAL_MS,
+  precompute: precomputeTiming = {},
   insights = null, logger = console, metaRoutes = process.env.QUESTION_BANK_OTTER_INSIGHTS !== 'off',
   writerBusy = context => Boolean(context.otterIndex?.writerState?.()?.reconciling),
   isHidden = paperId => Boolean(paperHidden(paperId)) } = {}) {
@@ -130,6 +140,73 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     const { staff, public: open, ...rest } = bands.value
     return { ...rest, groups: viewer.staff ? staff : open }
   }
+  // ---- 搭配、完形同组的预算调度 ----
+  const timing = { quietMs: PRECOMPUTE_QUIET_MS, minIntervalMs: PRECOMPUTE_MIN_INTERVAL_MS, retryMs: PRECOMPUTE_RETRY_MS,
+    checkMs: PRECOMPUTE_CHECK_MS, ...precomputeTiming }
+  // status：worker 里现有结果的 { generation, scannedAt }（undefined = 还没问过）；seen / changedAt：最近看到的索引戳和它变的时间；
+  // startedAt / failedAt：上次开扫、上次失败的时间。
+  const pre = { status: undefined, asking: null, seen: null, changedAt: now(), startedAt: -Infinity, failedAt: -Infinity, running: null, timer: null }
+  const precomputeDue = context => {
+    const stamp = indexStamp(context.otterIndex)
+    if (stamp !== pre.seen) { pre.seen = stamp; pre.changedAt = now() }
+    if (pre.running || !metaRoutes || writerBusy(context)) return false
+    if (now() - pre.failedAt < timing.retryMs) return false
+    if (!pre.status) return true
+    if (pre.status.generation === stamp) return false
+    const lastScan = Math.max(pre.startedAt, Date.parse(pre.status.scannedAt) || -Infinity)
+    return now() - pre.changedAt >= timing.quietMs && now() - lastScan >= timing.minIntervalMs
+  }
+  const precomputeCheck = context => {
+    if (!context.otterIndex?.ready || insightsFor(context).halted?.()) return
+    if (pre.status === undefined) {
+      // 先问 worker 里有没有上次落盘的结果（重启后直接用，不重扫）。
+      pre.asking ??= insightsFor(context).call(context.otterIndex, 'precomputeStatus')
+        .then(status => { pre.status = status ?? null; precomputeCheck(context) })
+        .catch(error => logger.warn?.(`[otter-precompute] status: ${error.message}`))
+        .finally(() => { pre.asking = null })
+      return
+    }
+    if (!precomputeDue(context)) return
+    const generation = pre.seen
+    pre.startedAt = now()
+    pre.running = insightsFor(context).call(context.otterIndex, 'precompute', { generation }, { timeoutMs: Infinity })
+      .then(value => {
+        if (!value) return
+        if (value.writeError) logger.warn?.(`[otter-precompute] file not written: ${value.writeError}`)
+        logger.info?.(`[otter-precompute] worker scanned ${value.scannedRows} rows in ${value.ms} ms (generation ${generation}), entries staff ${value.entries.staff} / public ${value.entries.public}, co-options staff ${value.coOptionEntries.staff} / public ${value.coOptionEntries.public}, file ${value.fileBytes ?? '?'} bytes, disk read ${value.io?.readMb ?? '?'} MB (rchar ${value.io?.rcharMb ?? '?'} MB), worker heap peak ${value.heap?.peakUsedMb ?? '?'}/${value.heap?.peakTotalMb ?? '?'} MB incl. garbage, after major GC peak ${value.heap?.peakAfterMajorGcMb ?? '?'} MB, last ${value.heap?.afterMajorGcMb ?? 'none yet'} MB, results resident off-heap (external) ${value.heap?.externalMb ?? '?'} MB, process rss ${value.heap?.processRssMb ?? '?'} MB`)
+        pre.status = { generation: value.generation, scannedAt: value.scannedAt }
+      })
+      .catch(error => {
+        pre.failedAt = now()
+        logger.warn?.(`[otter-precompute] ${error.message}`)
+      })
+      .finally(() => { pre.running = null })
+  }
+  // worker 说没有结果，主线程却记着有（结果没写成文件、worker 又重起了）：忘掉，下次检查重新问、没有就马上扫。
+  const forgetStatus = () => { if (pre.status && !pre.running) pre.status = undefined }
+  // 请求里检查一次，并起一个不挡退出的定时器（没人打开词条页时，发布后也会按时补扫）。
+  const schedulePrecompute = context => {
+    precomputeCheck(context)
+    if (!pre.timer && timing.checkMs > 0) {
+      // 定时器只留这三项（不留第一个请求的 session）。
+      const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex }
+      pre.timer = setInterval(() => {
+        try { precomputeCheck(kept) } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
+      }, timing.checkMs)
+      pre.timer.unref?.()
+    }
+  }
+  // 预算结果的例句可能来自后来撤下或换了可见范围的卷（下次扫之前）：主线程按当前读者再滤一遍，没有可显示例句的搭配不出。
+  const visibleCollocations = result => {
+    if (!result) return result
+    const side = list => list.flatMap(item => {
+      const examples = (item.examples ?? []).filter(example => !isHidden(example.paperId))
+      return examples.length ? [examples.length === item.examples.length ? item : { ...item, examples }] : []
+    })
+    return { ...result, before: side(result.before ?? []), after: side(result.after ?? []) }
+  }
+  const visibleCoOptions = result => result && { ...result, items: (result.items ?? []).filter(item => item.example && !isHidden(item.example.paperId)) }
+
   // worker 回来以后主线程上还要做的同步部分（heard 读连读标记）也计时，超过 50 ms 同样记日志。
   const timedSync = (label, work) => {
     const started = performance.now()
@@ -140,7 +217,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       if (spent > MAIN_THREAD_WARN_MS) logger.warn?.(`[otter-insights] main thread ${Math.round(spent)} ms on ${label} (after worker)`)
     }
   }
-  // needsMeta：要读词条元数据（应急开关关掉时停用）；needsWorker：在 worker 里算（worker 多次内存超限停用后也停用）。
+  // needsMeta：要读词条元数据，或读的是用元数据预算的结果（应急开关关掉时停用）；needsWorker：在 worker 里算（worker 多次内存超限停用后也停用）。
   const guard = (handler, { needsMeta = true, needsWorker = true } = {}) => async ({ request, response, match, url, context }) => {
     const started = performance.now()
     let work = null
@@ -181,19 +258,26 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
       const result = groupBands(context, viewer)
+      // 首页也会来（比词条页早）：顺带把预算调度起起来。
+      schedulePrecompute(context)
       // 只有「正在后台算」才带 Retry-After，前端据此重取；索引没启用的 503 不带，前端不再重试。
       if (result) send(response, 200, result)
       else send(response, 503, { error: '难度还在计算', pending: true }, { 'retry-after': '4' })
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, context, viewer, insights, cached }) => {
+    // 搭配、完形同组：只读预算结果（worker 内存里，查一下就回）；还没有结果时 503 不带 Retry-After，这一节不出。
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/collocations$/, guard(({ response, match, url, context, viewer, insights }) => {
       const entryId = entryParam(match)
-      return cached(context, `colloc:${entryId}:${viewer.staff}`, () => insights.call(context.otterIndex, 'collocations', { entryId, viewer }))
-        .then(result => (result ? send(response, 200, result) : send(response, 503, { error: '词典索引还没启用' })))
+      schedulePrecompute(context)
+      return insights.call(context.otterIndex, 'collocations', { entryId, viewer })
+        .then(result => timedSync(url.pathname, () => (result ? send(response, 200, visibleCollocations(result))
+          : (forgetStatus(), send(response, 503, { error: '搭配还没算好' })))))
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, context, viewer, insights, cached }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/co-options$/, guard(({ response, match, url, context, viewer, insights }) => {
       const entryId = entryParam(match)
-      return cached(context, `co:${entryId}:${viewer.staff}`, () => insights.call(context.otterIndex, 'coOptions', { entryId, viewer }))
-        .then(result => (result ? send(response, 200, result) : send(response, 503, { error: '词典索引还没启用' })))
+      schedulePrecompute(context)
+      return insights.call(context.otterIndex, 'coOptions', { entryId, viewer })
+        .then(result => timedSync(url.pathname, () => (result ? send(response, 200, visibleCoOptions(result))
+          : (forgetStatus(), send(response, 503, { error: '完形同组还没算好' })))))
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/entries\/([^/]+)\/heard$/, guard(({ response, match, url, context, viewer, insights, cached }) => {
       const entryId = entryParam(match)

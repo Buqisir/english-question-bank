@@ -16,6 +16,7 @@ const MAX_OLD_GENERATION_MB = 128
 const OOM_HALT_AFTER = 3
 
 export const BAND_CACHE_FILE = 'vocab-bands-cache.json'
+export const PRECOMPUTED_FILE = 'otter-insights-precomputed.json'
 
 // 索引文件路径从现有只读连接问出来（PRAGMA database_list 只读元数据，不碰表）。
 export function otterIndexFilePath(index) {
@@ -51,7 +52,8 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
     lastSpawn = now()
     const spawned = new Worker(workerUrl, {
       name: 'otter-insights',
-      workerData: { rootDir, paperAssetsDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE) },
+      workerData: { rootDir, paperAssetsDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE),
+        precomputedPath: path.join(path.dirname(indexPath), PRECOMPUTED_FILE) },
       resourceLimits: { maxOldGenerationSizeMb: maxOldGenerationMb },
     })
     spawned.on('message', message => {
@@ -60,8 +62,8 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
       pending.delete(message.id)
       clearTimeout(request.timer)
       hold()
-      // 分档跑完才算这个 worker 撑住了，连续超限计数清零。
-      if (message.ok && request.op === 'bands') oomExits = 0
+      // 全库计算跑完才算这个 worker 撑住了，连续超限计数清零。
+      if (message.ok && (request.op === 'bands' || request.op === 'precompute')) oomExits = 0
       if (message.ok) request.resolve(message.value)
       else request.reject(Object.assign(new Error(message.error?.message ?? 'otter insights failed'), { code: message.error?.code }))
     })
