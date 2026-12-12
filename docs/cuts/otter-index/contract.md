@@ -184,7 +184,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 | 代表标记 rep_public、rep_all | 不加减：受影响位置内重选 |
 
   真题卷数 n/37、首次和最近出现这类读时由出现行或 by_year 算，不存。
-- 兜底：差额会把某个值减成负数时，说明存量已漂移，这个词条记进 `stat_dirty`，下次对账整条重算。首次建库和全量重建（批量）仍然标 dirty，最后整库重算一次；新学年、`OTTER_STATS_VERSION` 变了也整库重算。
+- 兜底：差额会把某个值减成负数时，说明存量已漂移：存 0（不写负数），这个词条记进 `stat_dirty`，下次对账整条重算；次数和最近 20 个词条记在 meta `stat_drift`，写入线程打 `ALERT stats drift` 并亮告警 `otter-stats-drift`。首次建库和全量重建（批量）仍然标 dirty，最后整库重算一次；新学年、`OTTER_STATS_VERSION` 变了也整库重算。
 - 漂移自检：写入线程每天 4:00 PT（判义任务之后的低峰）轮转抽 200 个词条整条重算，和存量比，不一致就修正、日志点名、告警看板 `otter-stats-drift`。每周做一次整库核对。meta：`stat_audit_cursor`、`stat_audit_day`、`stat_audit_full_at`。
 - 对账进行中信号：主线程 `otterIndexService.writerState()` 带 `reconciling` 和 `since`，别的重活可以等它结束。
 - 测试：`scripts/verify-otter-stat-deltas.mjs`：逐卷建库、发撤改三份卷、同文两卷换代表、判义写回、随机 200 步（每 20 步）都和整库重算逐行比对；改坏一个计数，自检能找到并修好。

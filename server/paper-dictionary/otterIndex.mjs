@@ -545,7 +545,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         }
       }
     }
-    if (drifted) markDirty([entryId])
+    if (drifted) {
+      markDirty([entryId])
+      // Counted for the alert watcher (the writer reads it after each reconcile): drift is a bug signal.
+      const log = JSON.parse(meta('stat_drift') ?? '{"count":0,"recent":[]}')
+      log.count++
+      log.recent = [...log.recent, { entryId, at: new Date(now()).toISOString() }].slice(-20)
+      setMeta('stat_drift', JSON.stringify(log))
+    }
   }
 
   // ---- Drift audit: an entry recomputed whole, compared with what the deltas left. ----
