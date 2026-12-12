@@ -47,6 +47,16 @@ export function configureCanonicalValidatedCache({ dir = null } = {}) {
 }
 
 /**
+ * BUB-504: computes the validator identity in the validation worker soon after
+ * startup, so the first cold open does not pay for it. Never throws.
+ */
+export async function prewarmCanonicalValidatorIdentity({ runWorker = runCanonicalValidationWorker } = {}) {
+  if (!validatedCacheDir || canonicalValidatorIdentityHint()) return canonicalValidatorIdentityHint()
+  await runWorker('validator-identity', { identityOnly: true })
+  return canonicalValidatorIdentityHint()
+}
+
+/**
  * BUB-503: runs a planPrepare() job in the validation worker and admits its
  * result into this process's validation cache. Never throws; the following
  * synchronous load() hits the cache, or validates in full if nothing was admitted.

@@ -55,8 +55,13 @@ function persistedHit({ store, request, ref, cacheKey, cacheDir, identity, versi
   return { key: cacheKey, fingerprint, consumption: hit.consumption, publicationSource: hit.publicationSource, source }
 }
 
-parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir = null, validatorIdentity: givenIdentity = null }) => {
+parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir = null, validatorIdentity: givenIdentity = null, identityOnly = false }) => {
   try {
+    // Startup warm-up: compute the identity once, off the serving thread.
+    if (identityOnly) {
+      parentPort.postMessage({ id, result: null, persisted: 'off', validatorIdentity: validatorIdentity() })
+      return
+    }
     const store = {
       ...createFileSystemCanonicalPublicationStore({ rootDir, db: null }),
       readPublishedRefs: () => refs,
