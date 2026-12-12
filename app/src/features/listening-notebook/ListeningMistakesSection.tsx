@@ -212,21 +212,21 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
           const label = allItems.find(item => item.stemType?.id === id)?.stemType?.label
           if (label) setStem({ id, label })
         }} />
-        {/* 已选筛选点了是「移除这个筛选」，是动作，照 DESIGN.md 胶囊一节归 Button（先例：ConciergeDesk 已激活筛选）。 */}
-        {activeStem && <div className="mistake-causes">
-          <Button tone="strong" size="sm" className="mistake-stem-filter" onClick={clearStem}
-            aria-label={`只看${activeStem.label} ${stemItems.length}，移除这个筛选`}>
-            只看{activeStem.label} {stemItems.length}<span aria-hidden="true"> ×</span>
-          </Button>
-        </div>}
-        {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
-          <ChipToggle pressed={activeCause === null} onClick={() => setCause(null)}>全部 {stemItems.length}</ChipToggle>
-          {causes.map(item => <ChipToggle key={item.id} pressed={activeCause === item.id}
-            onClick={() => setCause(value => value === item.id ? null : item.id)}>{item.label} {item.count}</ChipToggle>)}
-          <InfoButton question="错因从哪来？" topic="错因">
-            <p>题错了以后，在解析里点「听写这句」把证据原句写下来，对照后就知道是哪种错。</p>
-            {causes.map(item => <p key={item.id}><b>{item.label}</b>：{DICTATION_CAUSE_HINTS[item.id]}</p>)}
-          </InfoButton>
+        {(activeStem || causes.length > 0) && <div className="mistake-filters">
+          {/* 已选筛选点了是「移除这个筛选」，是动作，照 DESIGN.md 胶囊一节归 Button（先例：ConciergeDesk 已激活筛选）。 */}
+          {activeStem && <Button tone="strong" size="sm" className="mistake-stem-filter" onClick={clearStem}
+            aria-label={`只看${activeStem.label} ${stemItems.length} 道，移除这个筛选`}>
+            只看{activeStem.label} {stemItems.length} 道<span aria-hidden="true"> ×</span>
+          </Button>}
+          {causes.length > 0 && <div className="mistake-causes" role="group" aria-label="按错因看">
+            <ChipToggle pressed={activeCause === null} onClick={() => setCause(null)}>全部 {stemItems.length}</ChipToggle>
+            {causes.map(item => <ChipToggle key={item.id} pressed={activeCause === item.id}
+              onClick={() => setCause(value => value === item.id ? null : item.id)}>{item.label} {item.count}</ChipToggle>)}
+            <InfoButton question="错因从哪来？" topic="错因">
+              <p>题错了以后，在解析里点「听写这句」把证据原句写下来，对照后就知道是哪种错。</p>
+              {causes.map(item => <p key={item.id}><b>{item.label}</b>：{DICTATION_CAUSE_HINTS[item.id]}</p>)}
+            </InfoButton>
+          </div>}
         </div>}
         {shownGroups.map(group => <section key={group.trap?.id ?? 'unlabelled'} className="mistake-group"
           aria-labelledby={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>

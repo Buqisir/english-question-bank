@@ -125,7 +125,7 @@ try {
   await page.getByRole('button', { name: /只看细节事实这类错题/ }).click()
   assert.equal(await page.locator('[data-mistake]').count(), 1, 'filtered to the weakest type')
   assert.equal(await page.getByRole('heading', { name: /其他 · 1 道/ }).count(), 0)
-  await page.getByRole('button', { name: '只看细节事实 2，移除这个筛选' }).click()
+  await page.getByRole('button', { name: '只看细节事实 2 道，移除这个筛选' }).click()
   assert.equal(await page.locator('[data-mistake]').count(), 2, 'clearing the filter shows all again')
   assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('mistake-skills-toggle')), true, 'focus returns to the overview')
   await page.goto(`${origin}/?view=mistakes`)

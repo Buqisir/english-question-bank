@@ -776,7 +776,6 @@
 .mistake-skills {
   display: grid;
   gap: var(--eqb-space-2);
-  margin-block-end: var(--eqb-space-3);
 }
 
 .mistake-skills-head {
@@ -812,4 +811,21 @@
 
 .eqb-button.mistake-stem-filter[data-tone]:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--eqb-color-state-selected-hover);
+}
+
+/* 筛选一行：「只看某类」和错因胶囊排在一起。概览、筛选之后的第一个分组不再叠 margin-top（页面 grid 的 gap 已经隔开）。 */
+.mistake-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
+}
+
+.mistake-filters .mistake-causes {
+  margin-block-end: 0;
+}
+
+.mistake-skills + .mistake-group,
+.mistake-filters + .mistake-group {
+  margin-top: 0;
 }
