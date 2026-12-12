@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 button.eqb-tree-toggle:hover { color: var(--eqb-color-text-strong); }
-.eqb-tree-toggle svg { transition: transform 0.12s ease; }
+.eqb-tree-toggle svg { transition: transform var(--motion-turn); }
 .eqb-tree-toggle[data-expanded] svg { transform: rotate(90deg); }
 
 .eqb-tree-label {

@@ -811,6 +811,10 @@ button.pi-ps-analysis-distractor--selected {
 .pi-gf-reason {
   margin-bottom: 10px;
 }
+/* 「同考点的空」键（语法单空入口 B）：和上下两段一样留 10px。 */
+.pi-gf-same-facet {
+  margin-bottom: 10px;
+}
 /* Answer badge — same "circle of weight" idiom as pi-seven's option-label
    badge / pi-ps's correct checkmark, just carrying the answer letter. */
 .pi-cloze-answer-row {

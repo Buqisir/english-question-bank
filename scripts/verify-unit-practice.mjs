@@ -206,6 +206,13 @@ try {
       /<h1>必修第一册 Unit 1 单元词汇练习<\/h1>\s*<p class="print-name-line" data-print-name-line><span class="print-name-field">班级<span class="print-name-blank"><\/span><\/span><span class="print-name-field">姓名/.test(html)
       && html.includes('.print-name-blank {'), html.slice(html.indexOf('<body'), html.indexOf('<body') + 400))
     assert('a unit-only sheet footer names the unit instead of 英语试题', html.includes('content: "必修第一册 Unit 1 · 第 " counter(page) " 页"'), (html.match(/@bottom-center \{[^}]*\}/) || [''])[0])
+    // Paged.js 不按属性层叠 @page 的页边框：后一条整块替换前一条，所以覆盖规则里字号、位置也要齐。
+    const footerRules = html.match(/@bottom-center \{[^}]*\}/g) || []
+    const labelRule = footerRules.find(rule => rule.includes('必修第一册 Unit 1 · 第 ')) || ''
+    const standardRule = footerRules[0] || ''
+    const boxOf = rule => rule.split('\n').filter(line => !/^\s*(content:|@bottom-center|\})/.test(line)).map(line => line.trim()).join(' ')
+    assert('the unit footer rule repeats the standard footer box (font, size, top padding)',
+      labelRule !== standardRule && boxOf(labelRule) === boxOf(standardRule) && /font-size: [\d.]+pt;/.test(boxOf(labelRule)) && boxOf(labelRule).includes('padding-top: 4.1mm;'), labelRule)
   }
   const created = store.createDraftPaperWithBlock('u1', { title: '必修第一册 Unit 1 单元词汇练习', kind: 'unit-pack-practice', payload: { ...payload, answersAtEnd: true } })
   const block = created.draftPaper.blocks[0]

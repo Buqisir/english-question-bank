@@ -2442,6 +2442,15 @@ export function buildPrintHtml({
   const versionLabel = isTeacher ? '（教师版 含答案解析）' : ''
   const densityClass = isExam ? 'exam' : 'handout'
 
+  // 页脚外框：标准页脚和自带文字的页脚（footerLabel）共用，字节和原来的标准页脚一样。
+  const footerBoxDeclarations = `    font-family: ${paperSurfaceTokens.paperFontStack};
+    font-size: ${
+      sectionHeadingRuntime.printPdf.fontSizePt
+      * paperTypographyRuntime.footerContract.fontSizeRelativeToBody
+    }pt;
+    color: #000;
+    vertical-align: top;
+    padding-top: 4.1mm;`
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2463,20 +2472,19 @@ ${fontRenderingCss}
   margin: 21mm 24mm 24mm 24mm;
 
   @bottom-center {
-    content: ${footerLabel
-      ? `"${cssStringText(footerLabel)} · 第 " counter(page) " 页"`
-      : `"${paperTypographyRuntime.footerContract.prefix}" counter(page) "${paperTypographyRuntime.footerContract.pageSuffix}" counter(pages) "${paperTypographyRuntime.footerContract.totalSuffix}"`};
-    font-family: ${paperSurfaceTokens.paperFontStack};
-    font-size: ${
-      sectionHeadingRuntime.printPdf.fontSizePt
-      * paperTypographyRuntime.footerContract.fontSizeRelativeToBody
-    }pt;
-    color: #000;
-    vertical-align: top;
-    padding-top: 4.1mm;
+    content: "${paperTypographyRuntime.footerContract.prefix}" counter(page) "${paperTypographyRuntime.footerContract.pageSuffix}" counter(pages) "${paperTypographyRuntime.footerContract.totalSuffix}";
+${footerBoxDeclarations}
   }
 }
-
+${footerLabel ? `/* 自带页脚文字的纸（单元练习「必修第一册 Unit 1 · 第 N 页」，BUB-386）：只换页脚文字。
+   Paged.js 后一条 @page 的 @bottom-center 整块替换前一条（不按属性层叠），所以字体、字号、位置要再写一遍。 */
+@page {
+  @bottom-center {
+    content: "${cssStringText(footerLabel)} · 第 " counter(page) " 页";
+${footerBoxDeclarations}
+  }
+}
+` : ''}
 body {
   /* A4 content height minus the largest supported before/after figure gaps.
      The shared flex layout reserves the actual caption height before fitting
@@ -3352,15 +3360,13 @@ ${isTeacher ? `
 .handout .question-group[data-canonical-group-type="reading"] .canonical-reading + .question {
   margin-top: 0;
 }
-${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}
-${nameLine && !isTeacher ? PRINT_NAME_LINE_CSS : ''}</style>
+${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}${nameLine && !isTeacher ? PRINT_NAME_LINE_CSS : ''}</style>
 </head>
 <body class="${densityClass} paper-print">
 ${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${mockPaperCoverName(canonicalConsumption?.paperSourceType, title, canonicalConsumption?.paperHeaderTitle) ? `<p class="canonical-paper-mock-name" data-canonical-mock-name>${escapeHtml(mockPaperCoverName(canonicalConsumption.paperSourceType, title, canonicalConsumption.paperHeaderTitle))}</p>` : ''}<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(listeningOpening.title)}</h1><div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `
 <div class="paper-header">
   <h1>${escapeHtml(title || '英语试题')}</h1>
-  ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}
-  ${nameLine && !isTeacher ? printNameLineHtml() : ''}
+  ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}${nameLine && !isTeacher ? `\n  ${printNameLineHtml()}` : ''}
 </div>`}
 ${sections.join('\n')}
 </body>

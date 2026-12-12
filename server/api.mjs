@@ -557,17 +557,17 @@ export function getPrintReadyByGroupId(db, groupIds) {
   return withQuestionGroupWorkset(db, workset => getWorksetPrintReady(workset, ids))
 }
 
+// 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
+const draftBlockKinds = createDraftBlockKinds({
+  resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
+  // 单元包一键出纸（BUB-386）：按本次请求的读者现取包（staff 包只给 staff，句子按来源卷当前可见性滤过）；不在请求里取不到。
+  readUnitPack: (unitKey, edition) => {
+    const actor = requestPublicationActor()
+    if (!actor) return null
+    return readVisibleUnitPack({ unitPackStore, authMode: actor.authMode, session: actor.session }, unitKey, edition)
+  },
+})
 const draftPaperStore = createDraftPaperStore({
-  // 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
-  draftBlockKinds: createDraftBlockKinds({
-    resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
-    // 单元包一键出纸（BUB-386）：按本次请求的读者现取包（staff 包只给 staff，句子按来源卷当前可见性滤过）；不在请求里取不到。
-    readUnitPack: (unitKey, edition) => {
-      const actor = requestPublicationActor()
-      if (!actor) return null
-      return readVisibleUnitPack({ unitPackStore, authMode: actor.authMode, session: actor.session }, unitKey, edition)
-    },
-  }),
   exportDir,
   getPrintReadyByGroupId,
   getQuestionGroupDetail,
@@ -583,6 +583,7 @@ const draftPaperStore = createDraftPaperStore({
   selectBoundedQuestionGroupCards,
   selectStoredSourceFields,
   withQuestionGroupWorkset,
+  draftBlockKinds,
 })
 serverContext.draftPaperStore = draftPaperStore
 serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards

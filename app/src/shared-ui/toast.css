@@ -91,7 +91,7 @@
 @media (max-width: 640px) {
   .eqb-toast-region {
     /* 手机底栏这类常驻条也要让开：同样加上页面量出来的 --eqb-toast-clearance（线程 2 实测，12-10）。
-       页面有吸底操作条时（StickyActionBar 写的 --eqb-sticky-bar-height，已含安全区）抬到条的上方。 */
+       页面有吸底操作条时（StickyActionBar 写的 --eqb-sticky-bar-height）抬到条的上方；条贴着视口底，这时不再另加安全区。 */
     bottom: calc(var(--eqb-space-4) + var(--eqb-sticky-bar-height, env(safe-area-inset-bottom, 0px)) + var(--eqb-toast-clearance, 0px));
   }
 }
