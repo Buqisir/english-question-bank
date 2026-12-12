@@ -22,7 +22,8 @@ rclone*.conf
 !app/public/vocabulary-assets/**/*.mp3
 
 # Dependencies / builds
-node_modules/
+# 不带斜杠：本地把 node_modules 链成符号链接时也要挡住
+node_modules
 app/node_modules/
 app/dist/
 app/dist-ssr/

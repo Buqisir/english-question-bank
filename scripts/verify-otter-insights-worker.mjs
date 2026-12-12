@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+// 词典第二档的 worker（12-11 生产事故的回归测试）。防住的错误：
+// - 部署重启后第一个请求在主线程上同步读词条元数据（生产 169 MB，卡 7.6 s），或在主线程上按卷算全库分档；
+// - 分档缓存只在内存里，每次重启全量重算；
+// - 落盘的缓存文件坏了或版本不对时，退回主线程计算、或者直接报错；
+// - worker 在算全库分档时，词条页的搭配请求要排几十秒。
+// 合成库按生产规模：真实词条目录（worker 读的就是它），约 300 份卷、每卷 4 篇阅读。
+import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { BAND_CACHE_FILE } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+
+const rootDir = path.resolve(import.meta.dirname, '..')
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-worker-')))
+const PAPERS = Number(process.env.OTTER_WORKER_TEST_PAPERS ?? 300)
+const SEED_PAPERS = 6
+const MAIN_LIMIT_MS = 50
+
+// 主线程阻塞：每个请求处理函数交还控制之前的同步时间（从接口入口算起），加上整段时间里主线程自己用的 CPU。
+const threadCpuMs = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000 }
+
+function makeRoutes(logs) {
+  return createOtterInsightRoutes({ logger: { info: line => logs.push(line), warn: line => logs.push(line) } })
+}
+
+async function call(routes, pathname, context, timings) {
+  const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
+  const out = { status: 0, headers: {}, body: null }
+  const response = { destroyed: false, writableEnded: false,
+    writeHead(status, headers = {}) { out.status = status; out.headers = headers },
+    end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
+  const started = performance.now()
+  const pending = route.handle({ request: { url: pathname }, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
+  timings.push({ pathname, ms: performance.now() - started })
+  await pending
+  return out
+}
+
+async function untilBands(routes, context, timings, { limitMs = 240_000 } = {}) {
+  const started = Date.now()
+  for (;;) {
+    const out = await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)
+    if (out.status === 200) return out
+    assert.equal(out.status, 503)
+    assert.equal(out.headers['retry-after'], '4', 'still computing')
+    assert(Date.now() - started < limitMs, 'bands finished')
+    await new Promise(resolve => setTimeout(resolve, 200))
+  }
+}
+
+const words = (() => {
+  const all = [...readMatchEntries(rootDir).values()].filter(entry => entry.kind === 'word' && /^[a-z]{3,}$/u.test(entry.headword))
+  return all.map(entry => entry.headword)
+})()
+let seed = 7
+const pick = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return words[seed % words.length] }
+const sentence = () => `${Array.from({ length: 14 }, pick).join(' ')}.`
+const passage = () => Array.from({ length: 24 }, sentence).join(' ')
+
+try {
+  // ---- 合成库：先真索引几份卷，再按 SQL 复制到生产规模 ----
+  const file = path.join(directory, 'otter.sqlite')
+  const writer = openOtterIndex({ filePath: file })
+  const entries = readMatchEntries(rootDir)
+  writer.syncEntries(entries)
+  const match = createIndexMatcher(entries)
+  for (let n = 0; n < SEED_PAPERS; n++) {
+    const paperId = `paper-gaokao-20${10 + n}-i`
+    indexPaper(writer, {
+      paperId, title: paperId, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility: n % 2 ? 'staff' : 'public',
+      tier: 'gaokao', year: 2010 + n,
+      groups: ['a', 'b', 'c', 'd'].map(letter => ({ groupId: `group:${paperId}:reading-${letter}`, groupType: 'reading',
+        passage: { paragraphs: [1, 2, 3].map(k => ({ paragraphId: `block:${paperId}:reading-${letter}:${k}`, text: passage() })) }, questions: [] })),
+    }, { match, matcherVersion: 'test-1' })
+  }
+  writer.setMeta('index_enabled', '1')
+  writer.close()
+  const raw = new DatabaseSync(file)
+  const tables = ['paper_index', 'block', 'occurrence', 'stray_word', 'sense_annotation']
+  raw.exec('BEGIN')
+  for (let copy = 1; SEED_PAPERS * (copy + 1) <= PAPERS; copy++) {
+    for (const table of tables) {
+      const columns = raw.prepare(`PRAGMA table_info(${table})`).all().map(column => column.name).filter(name => !(table === 'occurrence' && name === 'id'))
+      const select = columns.map(name => (/^(paper_id|group_id|block_key)$/u.test(name)
+        ? `CASE WHEN ${name} IS NULL THEN NULL ELSE replace(${name}, 'paper-gaokao-', 'paper-gaokao-c${copy}-') END` : name)).join(', ')
+      raw.exec(`INSERT INTO ${table} (${columns.join(', ')}) SELECT ${select} FROM ${table} WHERE paper_id NOT LIKE 'paper-gaokao-c%'`)
+    }
+  }
+  raw.exec('COMMIT')
+  const paperCount = raw.prepare("SELECT COUNT(*) AS n FROM paper_index WHERE status = 'indexed'").get().n
+  raw.close()
+  assert(paperCount >= PAPERS * 0.9, `synthetic library has ${paperCount} papers`)
+  const index = openOtterIndex({ filePath: file, readOnly: true })
+  assert(index.ready)
+  const context = { rootDir, otterIndex: index, session: { role: 'owner', accountKind: 'human' } }
+  const cachePath = path.join(directory, BAND_CACHE_FILE)
+
+  // ---- 1. 冷启动、缓存为空：分档在 worker 里补算，主线程不卡；补算期间词条页的搭配照常回来 ----
+  let logs = []
+  let routes = makeRoutes(logs)
+  let timings = []
+  const cpuBefore = threadCpuMs()
+  const first = await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)
+  assert.equal(first.status, 503, 'empty cache: computing')
+  const colloc = await call(routes, '/api/paper-dictionary/entries/w:time/collocations', context, timings)
+  assert.equal(colloc.status, 200, 'collocations answer while bands are being computed')
+  const bands = await untilBands(routes, context, timings)
+  const coldCpu = threadCpuMs() - cpuBefore
+  const coldWorst = Math.max(...timings.map(item => item.ms))
+  assert(coldWorst < MAIN_LIMIT_MS, `cold start: every handler hands off within ${MAIN_LIMIT_MS} ms (worst ${coldWorst.toFixed(1)} ms)`)
+  const computedLine = logs.find(line => line.includes('[otter-bands] worker computed'))
+  assert(computedLine?.includes(`computed ${paperCount} papers`), `the worker computed every paper (${computedLine})`)
+  assert(Object.keys(bands.body.groups).length > 0, 'staff see bands')
+  assert(existsSync(cachePath), 'band cache written to disk')
+  assert(!readdirSync(directory).some(name => name.endsWith('.tmp')), 'no temp file left behind')
+  assert(!logs.some(line => line.includes('[otter-insights] main thread')), 'no slow main-thread warning')
+  console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); main thread worst ${coldWorst.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
+  const publicCount = Object.keys((await call(routes, '/api/paper-dictionary/group-difficulty', { ...context, session: null }, timings)).body.groups).length
+  assert(publicCount > 0 && publicCount < Object.keys(bands.body.groups).length, 'the public map leaves staff papers out')
+
+  // ---- 2. 重启：新 worker 读落盘缓存，不重算；重启后第一个词条页请求主线程也不卡 ----
+  logs = []
+  routes = makeRoutes(logs)
+  timings = []
+  const word = await call(routes, '/api/paper-dictionary/entries/w:time/co-options', context, timings)
+  assert.equal(word.status, 200, 'first word-page request after a restart')
+  const warm = await untilBands(routes, context, timings, { limitMs: 60_000 })
+  assert.deepEqual(warm.body.groups, bands.body.groups, 'restart serves the same bands')
+  assert(!logs.some(line => line.includes('[otter-bands] worker computed')), 'nothing recomputed after a restart')
+  const restartWorst = Math.max(...timings.map(item => item.ms))
+  assert(restartWorst < MAIN_LIMIT_MS, `restart: worst handler ${restartWorst.toFixed(1)} ms`)
+  console.log(`ok restart: bands from the disk cache, nothing recomputed; main thread worst ${restartWorst.toFixed(1)} ms`)
+
+  // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
+  writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')
+  logs = []
+  routes = makeRoutes(logs)
+  timings = []
+  const rebuilt = await untilBands(routes, context, timings)
+  assert.deepEqual(rebuilt.body.groups, bands.body.groups)
+  assert(logs.some(line => line.includes(`computed ${paperCount} papers`)), 'a damaged cache is recomputed in the worker')
+  const damagedWorst = Math.max(...timings.map(item => item.ms))
+  assert(damagedWorst < MAIN_LIMIT_MS, `damaged cache: worst handler ${damagedWorst.toFixed(1)} ms`)
+  writeFileSync(cachePath, JSON.stringify({ version: 'otter-band-cache-0', papers: [] }))
+  logs = []
+  routes = makeRoutes(logs)
+  await untilBands(routes, context, [])
+  assert(logs.some(line => line.includes(`computed ${paperCount} papers`)), 'a cache of another version is ignored')
+  console.log('ok damaged or foreign cache file: recomputed in the worker')
+  index.close()
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}
+// worker 线程 unref 过，这里不用等它；直接退出。
+process.exit(0)

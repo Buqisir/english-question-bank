@@ -18,6 +18,7 @@ import {
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+import { createInsightsEngine } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
 const vocabulary = ['the', 'a', 'have', 'positive', 'negative', 'effect', 'on', 'study', 'show', 'research', 'student',
@@ -175,7 +176,11 @@ try {
 
 
   // ---- routes: not ready, bad input, viewer from the real context ----
-  const routes = createOtterInsightRoutes({ logger: {}, metaRoutes: true })
+  // 路由测试在本线程跑同一套计算（worker 本身见 verify-otter-insights-worker.mjs）。
+  const rootDirForEngine = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+  const engine = createInsightsEngine({ rootDir: rootDirForEngine })
+  const inProcess = { call: (target, op, args) => Promise.resolve().then(() => engine[op](target, args)) }
+  const routes = createOtterInsightRoutes({ logger: {}, insights: inProcess })
   const call = async (pathname, context) => {
     const route = routes.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null, headers: {} }
@@ -194,7 +199,7 @@ try {
   const tick = () => new Promise(resolve => setTimeout(resolve, 30))
   // 止血默认：要元数据的接口直接 503、不带 Retry-After，不读元数据、不算分档；听力那节照常。
   let pausedComputes = 0
-  const paused = createOtterInsightRoutes({ logger: {}, computeBands: async () => { pausedComputes++; return null } })
+  const paused = createOtterInsightRoutes({ logger: {}, metaRoutes: false, insights: { call: async () => { pausedComputes++; return null } } })
   const callPaused = async pathname => {
     const route = paused.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, headers: {} }
@@ -219,11 +224,30 @@ try {
   await tick()
   const bandsBody = (await call('/api/paper-dictionary/group-difficulty', bandsContext)).body
   assert(bandsBody.bandVersion && typeof bandsBody.groups === 'object')
+  // 词典写入线程正在对账：不起新的分档计算，等对账完再算。
+  let busyCalls = 0
+  let reconciling = true
+  const waiting = createOtterInsightRoutes({ logger: {}, insights: { call: async () => { busyCalls++; return { groups: {}, publicGroups: {}, computed: 0, timing: {} } } } })
+  const busyContext = { rootDir, otterIndex: Object.assign(Object.create(index), { writerState: () => ({ reconciling }) }) }
+  Object.defineProperty(busyContext.otterIndex, 'ready', { get: () => true })
+  const waitingRoute = waiting.find(item => item.pattern.test('/api/paper-dictionary/group-difficulty'))
+  const hit = async () => {
+    const out = { status: 0 }
+    await waitingRoute.handle({ request: {}, url: new URL('http://x/api/paper-dictionary/group-difficulty'), match: [], context: busyContext,
+      response: { destroyed: false, writableEnded: false, writeHead(status) { out.status = status }, end() { this.writableEnded = true } } })
+    await tick()
+    return out.status
+  }
+  assert.equal(await hit(), 503)
+  assert.equal(busyCalls, 0, 'no band run starts while the writer reconciles')
+  reconciling = false
+  await hit()
+  assert.equal(busyCalls, 1, 'the run starts once reconciling ends')
   // 有旧结果时，索引戳变了也至少隔 bandsMinIntervalMs 才重算（判义一批就变一次戳）。
   let clock = 0
   let runs = 0
-  const throttled = createOtterInsightRoutes({ metaRoutes: true, now: () => clock, bandsMinIntervalMs: 600_000,
-    computeBands: async () => ({ run: ++runs, groups: {} }) })
+  const throttled = createOtterInsightRoutes({ now: () => clock, bandsMinIntervalMs: 600_000,
+    insights: { call: async () => ({ run: ++runs, groups: {}, publicGroups: {}, computed: 0, timing: {} }) } })
   const callWith = async (routeList, pathname, context) => {
     const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname))
     const out = { status: 0, body: null }

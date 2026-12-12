@@ -168,7 +168,8 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
  * 只给有档位的题型；篇幅不够 minTokens 的篇不出。
  * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本、摘要、匹配版本、最近一次判义时间 + 已知词口径和分档版本
  * （判义会把歧义候选定成另一个词，覆盖率可能跟着变）。平时只重算新发布、换版本或刚判过义的卷；
- * 全量只在升版本或进程重启后发生一次。单卷分步算，超过 SLICE_MS 让出一次事件循环（生产单进程）。
+ * 服务里只在词典 insights worker 里跑（otterInsightsWorker.mjs），按卷结果落盘，重启不全量。单卷分步算，超过 SLICE_MS 让出一次
+ * （worker 借此先答排队的小请求）。
  * 卷按 staff 口径算，组装时按 viewer 过滤可见性。中途让出时卷可能被重建或改可见性，所以最后同步再核一遍
  * 每卷的当前键和可见性，对不上的这一轮不出、不缓存。
  */
@@ -213,15 +214,20 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
   // 同步收尾：按此刻的卷表核对键和可见性，再拼结果；撤掉的卷清出缓存。
   const current = new Map(statement.all().map(paper => [paper.paper_id, paper]))
   const groups = {}
+  // 公开那份一并给出（worker 一次算完两种读者）。
+  const publicGroups = {}
   for (const [paperId, entry] of cache) {
     const paper = current.get(paperId)
     if (!paper || entry.key !== keyOf(paper)) { cache.delete(paperId); continue }
-    if (!viewer?.staff && paper.visibility !== 'public') continue
-    for (const { groupId, coverage, band } of entry.groups) groups[groupId] = { coverage, band }
+    const open = paper.visibility === 'public'
+    for (const { groupId, coverage, band } of entry.groups) {
+      if (viewer?.staff || open) groups[groupId] = { coverage, band }
+      if (open) publicGroups[groupId] = { coverage, band }
+    }
   }
   worstSliceMs = Math.max(worstSliceMs, performance.now() - lastYield)
   return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed,
-    timing: { ms: Math.round(performance.now() - startedAt), worstSliceMs: Math.round(worstSliceMs) }, groups }
+    timing: { ms: Math.round(performance.now() - startedAt), worstSliceMs: Math.round(worstSliceMs) }, groups, publicGroups }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */
