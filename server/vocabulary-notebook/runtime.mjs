@@ -193,6 +193,9 @@ export function createVocabularyNotebookRuntime({
   getOtterDictionary = () => null,
   masteryReader = null,
   frequencyReader = null,
+  // BUB-497: (paperIds) => Map paperId -> 'open' | 'closed' | 'gone' for the current reader, from the
+  // publication rows only; null when no request reader is available.
+  paperAccess = null,
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
@@ -984,16 +987,22 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
+  // The list needs a title and whether the reader can open each paper. Loading every paper's Screen
+  // consumption for that read and validated all of their publication files on the main thread, cold after
+  // each deploy (1.0–1.6 s, 26 MB on prod for one list). With paperAccess it reads publication rows only:
+  // the title is the one stored when the word was added; a paper whose files are damaged still lists as
+  // open and reports the error when it is opened.
   function listPapers(userId) {
     const rows = withStore(false, store => store.listPapers(userId))
+    const access = paperAccess?.(rows.map(row => row.paperId)) ?? null
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       papers: rows.map(row => {
-        const paper = tryLoadPaper(row.paperId)
+        const paper = access ? null : tryLoadPaper(row.paperId)
         return {
           paperId: row.paperId,
           paperTitle: paper?.paperTitle ?? row.storedTitle ?? '未命名试卷',
-          available: Boolean(paper),
+          available: access ? access.get(row.paperId) === 'open' : Boolean(paper),
           entryCount: row.entryCount,
           occurrenceCount: row.occurrenceCount,
           lastAddedAt: row.lastAddedAt,

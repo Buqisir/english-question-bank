@@ -13,6 +13,8 @@ import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/ro
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { matcher } from './paper-dictionary/dict-update/match.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
+import { createPublicationReader } from '../server/paper-canonical/visibility.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 let failed = 0
@@ -208,6 +210,45 @@ check('words filter by paper', runtime.listWords('local', { paperId: 'paper-b' }
 const list = runtime.listPapers('local').papers
 check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 届高三一模英语'
   && list.find(item => item.paperId === 'paper-b')?.entryCount === 1)
+
+// BUB-497: the paper list reads the reader's publication rows, never a paper's files; availability follows
+// who is asking, and every other field stays as it was.
+const bank = new DatabaseSync(':memory:')
+ensureCanonicalPublicationDatabaseShape(bank)
+const publish = (paperId, visibility) => bank.prepare(`INSERT OR REPLACE INTO canonical_paper_publications
+  (paper_id, version_name, source_asset_version, publication_digest, visibility, is_current) VALUES (?, 'v1', 1, ?, ?, 1)`)
+  .run(paperId, `sha256:${paperId}`, visibility)
+publish('paper-a', 'public')
+publish('paper-b', 'staff')
+let paperLoads = 0
+const listedBy = actor => makeRuntime('user.sqlite', {
+  loadPaper: () => { paperLoads += 1; throw new Error('the list must not load a paper') },
+  paperAccess: ids => {
+    const reader = createPublicationReader(bank, actor)
+    reader.preloadCurrent(ids, 200)
+    return new Map(ids.map(id => [id, reader.resolveReadablePublication(id) ? 'open' : 'closed']))
+  },
+}).listPapers('local').papers
+const student = { session: { role: 'member', accountKind: 'human' } }
+const staffActor = { session: { role: 'owner', accountKind: 'human' } }
+const availability = papersList => Object.fromEntries(papersList.map(item => [item.paperId, item.available]))
+const asStudent = listedBy(student)
+check('a student sees the staff-only soft-published paper as not openable', JSON.stringify(availability(asStudent))
+  === JSON.stringify({ 'paper-a': true, 'paper-b': false }))
+check('staff can open both', JSON.stringify(availability(listedBy(staffActor))) === JSON.stringify({ 'paper-a': true, 'paper-b': true }))
+const counts = papersList => JSON.stringify(papersList.map(({ paperId, entryCount, occurrenceCount, lastAddedAt }) =>
+  [paperId, entryCount, occurrenceCount, lastAddedAt]))
+check('counts and order are unchanged', counts(asStudent) === counts(list))
+check('the title is the one stored when the word was added', asStudent.every(item => item.paperTitle
+  === list.find(other => other.paperId === item.paperId).paperTitle))
+publish('paper-a', 'withdrawn')
+check('a withdrawn paper lists as not openable', listedBy(staffActor).find(item => item.paperId === 'paper-a').available === false)
+publish('paper-a', 'staff')
+check('public to staff-only: closed for students, open for staff',
+  listedBy(student).find(item => item.paperId === 'paper-a').available === false
+  && listedBy(staffActor).find(item => item.paperId === 'paper-a').available === true)
+check('the list never loads a paper', paperLoads === 0)
+bank.close()
 const detail = await runtime.listPaper('local', 'paper-a', { viewer })
 const entryA = detail.revisions[0].groups.find(group => group.groupLabel === 'A篇').entries.find(entry => entry.headword === 'approach')
 check('per-paper view keeps the v1 shape with focus params', entryA.contexts.length === 3

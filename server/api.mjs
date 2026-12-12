@@ -602,6 +602,14 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   getOtterDictionary: () => paperDictionaryRuntime.otterDictionary?.() ?? null,
   // 掌握状态只存在复习侧（线程「做学生复习和多语言释义」）：键 = 獭獭 entryId，词典外的词用 word_key。
   masteryReader: (userId, keys) => serverContext.wordReview?.masteryByEntryIds(userId, keys) ?? null,
+  // BUB-497: the notebook paper list asks the request's publication reader, not each paper's files.
+  paperAccess: paperIds => {
+    const reader = requestPublicationReader()
+    if (!reader) return null
+    reader.preloadCurrent(paperIds, 200)
+    // Same rule as opening it (requireReadablePublication): a readable current canonical publication.
+    return new Map(paperIds.map(paperId => [paperId, reader.resolveReadablePublication(paperId) ? 'open' : 'closed']))
+  },
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })
