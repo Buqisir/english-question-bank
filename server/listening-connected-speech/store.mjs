@@ -2,7 +2,7 @@
 // 照相似篇章向量和听力推荐标签的做法：导题机器离线算好，送审后按卷上传到侧库 <dir>/<paperId>.json，
 // 不进审卷包、不动封存清单。绑定按句子：每句记原文摘要和第一遍起止时间，读时和当前已发布的
 // listening-analysis-v1 逐句比对，对不上的句子整句不出标注（卷子返修改了原文或切点，旧标注不会错位）。
-import { mergeLineWrappedMarks } from '../../shared/listening-sentences/lineWraps.mjs'
+import { mergeLineWrappedMarks, mergeLineWrappedSentences } from '../../shared/listening-sentences/lineWraps.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -90,24 +90,39 @@ export function bindToAnalysis(document, analysis, { segmentId = null } = {}) {
   const out = {}
   let matched = 0
   let dropped = 0
+  const binds = (stored, id, sentence) => {
+    const pass = sentence.passes?.[0]
+    return Boolean(stored && stored.segmentId === id && pass
+      && stored.binding.textSha256 === sentenceTextSha(sentence.en)
+      && Math.abs(stored.binding.start - pass.start) <= TIME_TOLERANCE
+      && Math.abs(stored.binding.end - pass.end) <= TIME_TOLERANCE
+      && stored.marks.every(mark => mark.to <= String(sentence.en).length))
+  }
   for (const [id, material] of Object.entries(analysis?.materials || {})) {
     if (segmentId && id !== segmentId) continue
-    for (const sentence of material?.sentences || []) {
+    const sentences = material?.sentences || []
+    // 讲评读出时合折行（BUB-478）。标注可能按存着的原句标，也可能按读出的合成句标（离线补标下载的是合成后的讲评）：两样都认。
+    const mergedHeads = new Map()
+    for (const merged of mergeLineWrappedSentences(material?.transcript, sentences) || []) {
+      if (merged.mergedIds) mergedHeads.set(merged.id, merged)
+    }
+    const raw = {}
+    const direct = {}
+    for (const sentence of sentences) {
       const stored = document.sentences[sentence.id]
       if (!stored) continue
-      const pass = sentence.passes?.[0]
-      const ok = stored.segmentId === id && pass
-        && stored.binding.textSha256 === sentenceTextSha(sentence.en)
-        && Math.abs(stored.binding.start - pass.start) <= TIME_TOLERANCE
-        && Math.abs(stored.binding.end - pass.end) <= TIME_TOLERANCE
-        && stored.marks.every(mark => mark.to <= String(sentence.en).length)
-      if (!ok) { dropped += 1; continue }
-      matched += 1
-      const segment = out[id] ??= { accent: document.segments[id]?.accent ?? 'unknown', sentences: {} }
-      segment.sentences[sentence.id] = stored.marks
+      if (binds(stored, id, sentence)) {
+        matched += 1
+        raw[sentence.id] = stored.marks
+      } else if (mergedHeads.has(sentence.id) && binds(stored, id, mergedHeads.get(sentence.id))) {
+        matched += 1
+        direct[sentence.id] = stored.marks
+      } else dropped += 1
     }
-    // 标注按存着的原句对（上面），给出去时跟着讲评读句子的合折行一起挪到合成句上（BUB-478）。
-    if (out[id]) out[id].sentences = mergeLineWrappedMarks(material.transcript, material.sentences, out[id].sentences)
+    if (!Object.keys(raw).length && !Object.keys(direct).length) continue
+    // 按原句对上的标注跟着合折行挪到合成句上；按合成句标的原样用。
+    const marks = { ...mergeLineWrappedMarks(material.transcript, sentences, raw), ...direct }
+    out[id] = { accent: document.segments[id]?.accent ?? 'unknown', sentences: marks }
   }
   return { segments: out, matched, dropped }
 }

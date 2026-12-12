@@ -70,6 +70,34 @@ test('binding drops sentences whose text or cut changed, per sentence', () => {
   assert.equal(bindToAnalysis(clean, analysis(), { segmentId: 'listening-text-2' }).matched, 0)
 })
 
+test('binding accepts marks labelled on the raw split sentences or on the served merged sentence', () => {
+  const transcript = 'During the\nfestival, you can dance.'
+  const wrapped = {
+    schemaVersion: 'listening-analysis-v1', paperId: PAPER, sourceAssetVersion: 2,
+    materials: { 'listening-text-1': { segmentId: 'listening-text-1', transcript, sentences: [
+      { id: 'listening-text-1:1', en: 'During the', utf16Start: 0, utf16End: 10, passes: [{ start: 1, end: 1.6 }] },
+      { id: 'listening-text-1:2', en: 'festival, you can dance.', utf16Start: 11, utf16End: 35, passes: [{ start: 1.7, end: 3 }] },
+    ] } },
+  }
+  const segments = { 'listening-text-1': { accent: 'us', codaR: [8, 9], sentenceIds: [], counts: {} } }
+  const base = { schemaVersion: CONNECTED_SPEECH_SCHEMA, paperId: PAPER, labelVersion: 'cs-rules-2+abc', audioSha256: 'a'.repeat(64), segments }
+  const rawDoc = validateConnectedSpeech({ ...base, sentences: {
+    'listening-text-1:2': { segmentId: 'listening-text-1', binding: { textSha256: sentenceTextSha('festival, you can dance.'), start: 1.7, end: 3 },
+      marks: [{ type: 'weak', from: 14, to: 17, heard: 'kən' }] },
+  } })
+  const raw = bindToAnalysis(rawDoc, wrapped)
+  assert.deepEqual([raw.matched, raw.dropped], [1, 0])
+  assert.deepEqual(raw.segments['listening-text-1'].sentences['listening-text-1:1'].map(m => [m.from, m.to]), [[25, 28]])
+  const mergedEn = transcript
+  const mergedDoc = validateConnectedSpeech({ ...base, sentences: {
+    'listening-text-1:1': { segmentId: 'listening-text-1', binding: { textSha256: sentenceTextSha(mergedEn), start: 1, end: 3 },
+      marks: [{ type: 'weak', from: 25, to: 28, heard: 'kən' }] },
+  } })
+  const merged = bindToAnalysis(mergedDoc, wrapped)
+  assert.deepEqual([merged.matched, merged.dropped], [1, 0])
+  assert.deepEqual(merged.segments['listening-text-1'].sentences['listening-text-1:1'].map(m => [m.from, m.to]), [[25, 28]])
+})
+
 function setup() {
   const root = mkdtempSync(path.join(tmpdir(), 'connected-speech-'))
   const assets = path.join(root, 'assets')
