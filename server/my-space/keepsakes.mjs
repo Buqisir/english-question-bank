@@ -185,13 +185,18 @@ export function scallopGrant({ paperId, label, paperTitle }, localDay) {
 export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE, table = 'listening_attempts', module = 'listening' } = {}) {
   if (!hasTable(db, table) || !hasTable(db, 'keepsakes')) return null
   const today = keepsakeDay(now, timeZone)
-  const earliestWrong = db.prepare(`SELECT MIN(attempted_at) AS at FROM ${table}
-    WHERE user_id = ? AND paper_id = ? AND question_id = ? AND correct = 0 AND source = 'practice'`)
+  // 错的那次按服务器入库时间算（recorded_at；客户端可把 attempted_at 往前报一些），老数据没有 recorded_at 才退回 attempted_at。
+  const columns = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name))
+  const at = columns.has('recorded_at') ? 'COALESCE(recorded_at, attempted_at)' : 'attempted_at'
+  const familyFilter = columns.has('family') ? 'AND family = ?' : ''
+  const familyArgs = columns.has('family') ? [module] : []
+  const earliestWrong = db.prepare(`SELECT MIN(${at}) AS at FROM ${table}
+    WHERE user_id = ? AND paper_id = ? AND question_id = ? AND correct = 0 AND source = 'practice' ${familyFilter}`)
   const already = db.prepare('SELECT 1 FROM keepsakes WHERE user_id = ? AND source_key = ?')
   for (const attempt of attempts) {
     if (attempt.correct !== true || attempt.marked) continue
     if (already.get(userId, `clam:${attempt.paperId}:${attempt.questionId}`)) continue
-    const at = earliestWrong.get(userId, attempt.paperId, attempt.questionId)?.at
+    const at = earliestWrong.get(userId, attempt.paperId, attempt.questionId, ...familyArgs)?.at
     if (!at) continue
     // 「隔天」既要本地日更早，也要真实时间至少隔 KEEPSAKE_DAILY_MIN_GAP_HOURS 小时（时区头可改，23:59 错 00:01 对不算）。
     if (now.getTime() - new Date(at).getTime() < KEEPSAKE_DAILY_MIN_GAP_HOURS * 3600_000) continue
