@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { publicationNotFound, requireReadablePublication } from './visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
@@ -9,7 +10,7 @@ import {
   loadPublicationPlaybackBindingSync,
 } from './publication.mjs'
 import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
-import { runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
+import { canonicalValidatorIdentityHint, runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
 import {
   selectedFamilyContractIdForGroup,
   selectConsumerGroupMode,
@@ -37,6 +38,14 @@ export function canonicalValidationCacheStats() {
   return validationCache.stats()
 }
 
+// BUB-504: the on-disk validated-consumption cache directory used by the
+// validation worker, or null (the default: every cold open validates in full).
+let validatedCacheDir = null
+
+export function configureCanonicalValidatedCache({ dir = null } = {}) {
+  validatedCacheDir = typeof dir === 'string' && path.isAbsolute(dir) ? dir : null
+}
+
 /**
  * BUB-503: runs a planPrepare() job in the validation worker and admits its
  * result into this process's validation cache. Never throws; the following
@@ -48,6 +57,7 @@ export async function completeCanonicalPrepare(plan, { runWorker = runCanonicalV
   const result = await runWorker(plan.key, plan.job)
   recordServerPhase('canonical_worker', performance.now() - waited)
   if (!result) return 'fallback'
+  if (result.persisted === 'hit') recordServerPhase('canonical_disk_hit', 0)
   if (result.key !== plan.cacheKey) return 'stale'
   const started = performance.now()
   try {
@@ -255,7 +265,8 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       key: `${state.key}\n${includeSource ? 'source' : 'plain'}`,
       ref: state.ref,
       cacheKey: state.key,
-      job: { rootDir, request, refs: state.refs, includeSource },
+      job: { rootDir, request, refs: state.refs, includeSource,
+        ...(validatedCacheDir ? { cacheDir: validatedCacheDir, validatorIdentity: canonicalValidatorIdentityHint() } : {}) },
     }
   }
 
