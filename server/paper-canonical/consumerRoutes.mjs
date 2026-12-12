@@ -13,9 +13,13 @@ export function createPaperCanonicalConsumerRoutes() {
         }
         try {
           const input = { paperId, consumerId: 'screen' }
-          const consumption = context.withReadablePaperGroupWorkset
+          const load = () => context.withReadablePaperGroupWorkset
             ? context.withReadablePaperGroupWorkset(input, ({ consumption: result }) => result)
             : context.loadCanonicalConsumption(input)
+          // BUB-503: a cold paper is validated off the serving thread first.
+          const consumption = context.withPreparedCanonicalConsumption
+            ? await context.withPreparedCanonicalConsumption(input, load)
+            : load()
           // 省流量音轨（F2）：只在回给前端时加 renditions，不改缓存里的 consumption、不进摘要。
           const listeningAudio = consumption?.listeningAudio && context.listeningRenditionStore?.decorate(consumption.listeningAudio)
           context.sendJson(response, 200, listeningAudio && listeningAudio !== consumption.listeningAudio

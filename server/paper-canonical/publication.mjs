@@ -2096,6 +2096,10 @@ export function createCanonicalValidationCache({ maxEntries = 32, maxSourceBytes
         entry.sourceBytes = 0
       }
     },
+    has(key, fingerprint, { requireSource = false } = {}) {
+      const entry = entries.get(key)
+      return Boolean(entry && entry.fingerprint === fingerprint && (!requireSource || entry.source))
+    },
     clear() {
       entries.clear()
       sourceBytes = 0
@@ -2713,6 +2717,87 @@ export function loadPublicationPlaybackBindingSync(request, store) {
  * preserving the exact validation and whole-family selection performed by the
  * async loader above. Async legacy projectors are intentionally rejected.
  */
+function validationCacheKey(store, request, ref) {
+  return JSON.stringify([
+    store.validationCacheScope,
+    request.paperId,
+    request.consumerId ?? null,
+    request.consumerContract ?? null,
+    ref.paperId,
+    ref.versionName,
+    ref.publicationDigest,
+    ref.sourceAssetVersion,
+  ])
+}
+
+/**
+ * BUB-503: tells whether loadPaperForConsumptionSync would answer this request
+ * from the validation cache, without validating or touching hit/miss counts.
+ * Returns null when it would not (or when the store or refs cannot say).
+ */
+export function canonicalValidationCacheState(request, store, validationCache, { requireSource = false } = {}) {
+  if (!validationCache || typeof store.versionFingerprint !== 'function' || typeof store.validationCacheScope !== 'string') return null
+  const refs = store.readPublishedRefs(request.paperId, request.version)
+  const selected = selectPublishedRef(request, refs)
+  if (selected.disposition !== 'selected') return null
+  const fingerprint = store.versionFingerprint(selected.ref)
+  if (fingerprint === null) return null
+  const key = validationCacheKey(store, request, selected.ref)
+  return { key, fingerprint, refs, ref: selected.ref, cached: validationCache.has(key, fingerprint, { requireSource }) }
+}
+
+/**
+ * BUB-503: a cache that records the one entry loadPaperForConsumptionSync would
+ * store, so a worker can validate and hand the result to the serving thread.
+ */
+export function createCapturingValidationCache() {
+  let captured = null
+  return Object.freeze({
+    get: () => null,
+    has: () => false,
+    set(key, fingerprint, consumption, source = null) { captured = { key, fingerprint, consumption, source } },
+    captured: () => captured,
+    clear() { captured = null },
+    stats: () => ({ size: captured ? 1 : 0, hits: 0, misses: 0, sourceBytes: 0 }),
+  })
+}
+
+/**
+ * BUB-503: admits a worker-validated result (structured-cloned plain data) into
+ * the serving thread's cache. The entry is stored only while the version
+ * directory still has the fingerprint the worker validated; otherwise nothing
+ * is stored and the next synchronous load validates in full.
+ */
+export function admitValidatedConsumption(validationCache, store, {
+  key, fingerprint, ref, consumption, publicationSource, source = null,
+}) {
+  if (!validationCache || typeof store.versionFingerprint !== 'function') return false
+  if (typeof key !== 'string' || typeof fingerprint !== 'string' || !ref || !consumption || consumption.disposition !== 'ready') return false
+  // An incomplete or foreign result is never cached: the synchronous load then validates.
+  if (consumption.paperId !== ref.paperId || consumption.publicationDigest !== ref.publicationDigest
+    || consumption.sourceAssetVersion !== ref.sourceAssetVersion) return false
+  if (!publicationSource || publicationSource.paperId !== ref.paperId || publicationSource.versionName !== ref.versionName
+    || publicationSource.publicationDigest !== ref.publicationDigest
+    || publicationSource.sourceAssetVersion !== ref.sourceAssetVersion) return false
+  if (source && !(source.record?.sourceAsset instanceof Uint8Array && Number.isInteger(source.byteLength)
+    && source.record.sourceAsset.byteLength === publicationSource.byteLength)) return false
+  if (store.versionFingerprint(ref) !== fingerprint) return false
+  deepFreezeInPlace(consumption)
+  immutablePublicationSources.set(consumption, deepFreezeInPlace(publicationSource))
+  let cachedSource = null
+  if (source?.record) {
+    const { sourceAsset, compatibilityAsset, compatibilityIsSealed } = source.record
+    const record = {
+      sourceAsset: Buffer.from(sourceAsset.buffer, sourceAsset.byteOffset, sourceAsset.byteLength),
+      compatibilityAsset: deepFreezeInPlace(compatibilityAsset ?? null),
+      compatibilityIsSealed: compatibilityIsSealed === true,
+    }
+    cachedSource = { record: Object.freeze(record), byteLength: source.byteLength }
+  }
+  validationCache.set(key, fingerprint, consumption, cachedSource)
+  return true
+}
+
 export function loadPaperForConsumptionSync(request, store, onValidatedSource, validationCache) {
   const consumer = resolveConsumerContract(request.consumerContract || consumerContractRefs[request.consumerId])
   if (!consumer.ok) return { disposition: 'incompatible', diagnostics: consumer.issues }
@@ -2737,16 +2822,7 @@ export function loadPaperForConsumptionSync(request, store, onValidatedSource, v
     if (cacheable) {
       fingerprint = store.versionFingerprint(ref)
       if (fingerprint !== null) {
-        cacheKey = JSON.stringify([
-          store.validationCacheScope,
-          request.paperId,
-          request.consumerId ?? null,
-          request.consumerContract ?? null,
-          ref.paperId,
-          ref.versionName,
-          ref.publicationDigest,
-          ref.sourceAssetVersion,
-        ])
+        cacheKey = validationCacheKey(store, request, ref)
         const cached = validationCache.get(cacheKey, fingerprint, { requireSource })
         if (cached && requireSource) {
           onValidatedSource(cached.source)

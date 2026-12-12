@@ -30,7 +30,7 @@ import {
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
-import { createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
+import { completeCanonicalPrepare, createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
@@ -257,6 +257,7 @@ const serverContext = {
   openUserDatabase,
   readJsonBody,
   loadCanonicalConsumption,
+  withPreparedCanonicalConsumption,
   withQuestionGroupWorkset,
   withReadablePaperGroupWorkset,
   getPrintReadyByGroupId,
@@ -699,6 +700,34 @@ function withCanonicalConsumerRuntime(callback) {
 
 function loadCanonicalConsumption(input, onValidatedSource) {
   return withCanonicalConsumerRuntime((runtime) => runtime.load(input, onValidatedSource))
+}
+
+// BUB-503: a cold canonical validation (seconds of hashing and base64 checks on
+// a large paper) runs in a worker before `action`, whose synchronous load then
+// hits the validation cache. Visibility is checked first; any failure leaves the
+// synchronous load to validate in full as before. Inside a request, prepare and
+// action share one bank connection and read snapshot (one open per request).
+async function withPreparedCanonicalConsumption(input, action, { includeScreenSource = false } = {}) {
+  const plan = () => {
+    try {
+      return withCanonicalConsumerRuntime((runtime) => runtime.planPrepare(input, { includeSource: includeScreenSource }))
+    } catch {
+      return null
+    }
+  }
+  if (!hasPublicationRequest() || requestBankPublicationSnapshot()) {
+    await completeCanonicalPrepare(plan())
+    return action()
+  }
+  // The plan reads in one short snapshot that ends before the worker wait, so no
+  // read transaction (or SHARED lock in rollback-journal mode) spans the wait.
+  const db = openDatabase()
+  try {
+    await completeCanonicalPrepare(withBankPublicationSnapshot(db, plan))
+    return withBankPublicationSnapshot(db, () => action())
+  } finally {
+    db.close()
+  }
 }
 
 // BUB-481: playback bytes need only the digest-bound playback descriptor.

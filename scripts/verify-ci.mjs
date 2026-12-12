@@ -46,6 +46,7 @@ const storageScripts = [
   'server/import-ops/reviewFileParts.test.mjs',
   'server/paper-canonical/sourceCaptureAtRest.test.mjs',
   'server/paper-canonical/playbackBinding.test.mjs',
+  'server/paper-canonical/canonicalValidationWorker.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',

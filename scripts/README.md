@@ -23,6 +23,7 @@
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |
 | `sourceCaptureAtRest.test.mjs` (`server/paper-canonical/`) | 存储规则 ADR-0028：捕获 Source Capture 拆开存（at-rest）后读时拼回不逐字节一致、证据缺失或被改仍放行、整份文件不优先、非 source-capture 路径被误改 |
 | `playbackBinding.test.mjs` (`server/paper-canonical/`) | BUB-481：捕获音频请求又去全量校验整份 publication（读 Source Capture）、播放描述被替换或与数据库所选版本的摘要不符仍放行 |
+| `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
 | `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
 | `questionGroupListCache.test.mjs` (`server/question-bank/`) | BUB-477：捕获题库写入后整份题组列表仍用旧缓存（WAL 和普通日志两种模式、同一时刻连续写、WAL 检查点后重用）、题库没变时不重建、缓存条目数、BUB-487 同一份同一时间只建一次（建的时候来的请求等它）和建的时候发布不进缓存、草稿卷按钮状态和按草稿重建的结果不一致；员工和普通读者分开缓存的 HTTP 检查在 `verify-user-scope.mjs` |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
