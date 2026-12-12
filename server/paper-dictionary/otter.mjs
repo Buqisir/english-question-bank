@@ -199,9 +199,10 @@ function createOtterBuilder(rootDir) {
   const paperTitles = new Map()
   const senseEntries = new Map()
   function add(name, parsed) {
-    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [] } = parsed
+    const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [], yiwuLists = [] } = parsed
     const forms = allForms.filter(form => isStandardSearchForm(form.tags))
-    searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists,
+    // yiwuLists：词典第二档的已知词口径要它（worker 从这份拿词条投影，不再自己读词条目录）。
+    searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists, yiwuLists,
       positions: new Set(senses.map(sense => sense.pos)) })
     for (const sense of senses) {
       for (const { source } of sense.examples) {

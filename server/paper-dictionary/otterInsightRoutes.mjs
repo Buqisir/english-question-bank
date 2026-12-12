@@ -10,6 +10,7 @@
 import { defineRoute } from '../router/index.mjs'
 import { paperHidden } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
+import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { createInsightsWorkerClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
@@ -87,6 +88,8 @@ const PRECOMPUTE_CHECK_MS = 60 * 1000
 
 // 主线程每个请求里的同步部分超过这么久就记一条日志（从接口入口包到交给 worker / 返回）。
 const MAIN_THREAD_WARN_MS = 50
+// 投影前等词典载好最多这么久（接口已经在 api.mjs 等过 OTTER_WAIT_MS；这里主要是定时补扫在启动后不久就要它）。
+const OTTER_META_WAIT_MS = 30_000
 
 // insights：{ call(index, op, args, options) → Promise }，默认是 worker 客户端（第一次用时起 worker）。测试可传本线程实现。
 // metaRoutes：false 时这四个接口回 503 不带 Retry-After（应急开关，环境变量 QUESTION_BANK_OTTER_INSIGHTS=off）。
@@ -99,7 +102,25 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
   writerBusy = context => Boolean(context.otterIndex?.writerState?.()?.reconciling),
   isHidden = paperId => Boolean(paperHidden(paperId)) } = {}) {
   let client = insights
-  const insightsFor = context => (client ??= createInsightsWorkerClient({ rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, logger }))
+  // 词条元数据从主线程已载好的词典投影给 worker（规划线程定 C）：同一份词典只投影一次；没有运行时（脚本、部分测试）时 worker 自己读词条目录。
+  const projections = new WeakMap()
+  const projectionFrom = runtime => async () => {
+    if (await runtime.whenOtterReady?.(OTTER_META_WAIT_MS) !== 'ready') return null
+    const otter = runtime.otterDictionary?.()
+    if (!otter) return null
+    if (!projections.has(otter)) {
+      const stats = {}
+      const made = entryProjectionOf(otter, { stats }).then(bytes => {
+        logger.info?.(`[otter-insights] entry projection ${stats.entries} entries, ${stats.bytes} bytes in ${stats.ms} ms on the main thread (worst slice ${stats.worstSliceMs} ms)`)
+        return bytes
+      })
+      made.catch(() => projections.delete(otter))
+      projections.set(otter, made)
+    }
+    return projections.get(otter)
+  }
+  const insightsFor = context => (client ??= createInsightsWorkerClient({ rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, logger,
+    entryProjection: typeof context.paperDictionary?.otterDictionary === 'function' ? projectionFrom(context.paperDictionary) : null }))
   const ready = (context, response) => {
     if (context.otterIndex?.ready) return true
     send(response, 503, { error: '词典索引还没启用' })
@@ -189,8 +210,8 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
   const schedulePrecompute = context => {
     precomputeCheck(context)
     if (!pre.timer && timing.checkMs > 0) {
-      // 定时器只留这三项（不留第一个请求的 session）。
-      const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex }
+      // 定时器只留这四项（不留第一个请求的 session）。
+      const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex, paperDictionary: context.paperDictionary }
       pre.timer = setInterval(() => {
         try { precomputeCheck(kept) } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
       }, timing.checkMs)

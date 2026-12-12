@@ -5,9 +5,14 @@ import { readFileSync } from 'node:fs'
 import { GCProfiler, getHeapStatistics } from 'node:v8'
 import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
-import { LONG_OPS, NO_META_OPS, createInsightsEngine } from './otterInsightsEngine.mjs'
+import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 
-const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null } = workerData
+const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null, metaFromMain = false } = workerData
+// metaFromMain：服务里词条元数据由主线程从已载好的词典投影过来（'meta' 消息，transfer 的 JSON 字节），worker 不读词条目录。
+// 脚本和测试没有主线程词典时照旧自己读。
+let projection = null
+let projectionArrived = null
+const projectionReady = new Promise(resolve => { projectionArrived = resolve })
 // 本线程（worker 自己的 V8 isolate）的堆，用 v8.getHeapStatistics。rss 是整个进程的。分档日志带上，上线后看 worker 实际占多少。
 // 已用量的高峰大多是还没回收的垃圾（上限越宽 V8 回收越晚；12-12 实测补算加高频词搭配到 97 MB，强制完整回收后 18 MB），
 // 所以另记「最近一次完整回收（major GC）后的已用量」，看真实常驻以它为准。
@@ -30,7 +35,7 @@ const readMajorGc = ({ restart = true } = {}) => {
 const heapStats = () => {
   const { used_heap_size: used, total_heap_size: total, external_memory: external } = getHeapStatistics()
   return { heapUsedMb: mb(used), heapTotalMb: mb(total), afterMajorGcMb: afterMajorGc === null ? null : mb(afterMajorGc),
-    externalMb: mb(external), processRssMb: mb(process.memoryUsage.rss()) }
+    externalMb: mb(external), processRssMb: mb(process.memoryUsage.rss()), metaSource: metaFromMain ? 'main-thread projection' : 'entries dir' }
 }
 // 分档补算中每算完一卷记一次堆的高峰（已用、已分配、完整回收后的已用），随分档结果报给主线程写日志。
 let peak = null
@@ -110,7 +115,9 @@ async function drainNoMeta() {
   }
 }
 
-const engine = createInsightsEngine({ rootDir, cachePath, precomputedPath, paperAssetsDir, pause: async () => {
+const engine = createInsightsEngine({ rootDir, cachePath, precomputedPath, paperAssetsDir,
+  ...(metaFromMain ? { loadMeta: async (_rootDir, { pause }) => metaFromProjection(projection ?? await projectionReady, { pause }) } : {}),
+  pause: async () => {
   notePeak()
   await drainSmall()
   await new Promise(resolve => setImmediate(resolve))
@@ -134,6 +141,12 @@ async function pump() {
 }
 
 parentPort.on('message', message => {
+  // 词条投影不进队列：要元数据的请求可能已经在等它。
+  if (message?.op === 'meta') {
+    projection ??= message.bytes
+    projectionArrived(projection)
+    return
+  }
   if (message?.op === 'stop') {
     try { index?.close?.() } catch { /* closing anyway */ }
     process.exit(0)

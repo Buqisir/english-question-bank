@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
+import { LONG_OPS, NO_META_OPS } from './otterEntryProjection.mjs'
 import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
   scanEntryInsights } from './otterInsights.mjs'
 
@@ -35,12 +36,32 @@ export async function loadEntryMetaAsync(rootDir, { pause = () => new Promise(re
     }
   }
   const entries = await readMatchEntriesAsync(rootDir, { pause, onEntry, pauseEachBatch: true })
-  let lemmas = {}
-  try {
-    lemmas = JSON.parse(await readFile(path.join(import.meta.dirname, '../../shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas ?? {}
-  } catch { /* 没有词形表时只按规则还原（单测、本地缺数据） */ }
   await pause()
-  return metaFrom(entries, { pos, senseText, lemmas })
+  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+}
+
+// 服务里的 worker：主线程已载好的词典投影过来的字节（otterEntryProjection.mjs entryProjectionOf）→ 和 loadEntryMetaAsync 一样的元数据，
+// 不读词条目录（规划线程定 C）。投影里没有 textbookLists / pattern / version，已知词口径和搭配都不用它们。
+export async function metaFromProjection(bytes, { pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
+  const view = ArrayBuffer.isView(bytes) ? bytes : new Uint8Array(bytes)
+  const rows = JSON.parse(Buffer.from(view.buffer, view.byteOffset, view.byteLength).toString('utf8'))
+  const entries = new Map()
+  const pos = new Map()
+  const senseText = []
+  for (const [entryId, kind, headword, variants, lists, yiwuLists, forms, firstPos, english] of rows) {
+    entries.set(entryId, { entryId, kind, headword, variants, lists, yiwuLists, textbookLists: [], pattern: null, version: 0,
+      forms: forms.map(([form, tags]) => ({ form, tags })) })
+    pos.set(entryId, firstPos)
+    senseText.push(...english)
+  }
+  await pause()
+  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+}
+
+async function readLemmas() {
+  try {
+    return JSON.parse(await readFile(path.join(import.meta.dirname, '../../shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas ?? {}
+  } catch { return {} /* 没有词形表时只按规则还原（单测、本地缺数据） */ }
 }
 
 function metaFrom(entries, { pos, senseText, lemmas }) {
@@ -185,9 +206,8 @@ export function writePrecomputed(file, { header, staff, public: open }) {
 // 不需要词条元数据的方法（不调 metaOf）。worker 在元数据加载期间只先答这些；要元数据的方法放进来会在加载的让出点里
 // 等同一次加载，转圈。给方法加上元数据依赖时，记得从这里拿掉。
 // 搭配、完形同组只查预算结果（内存里，启动时读文件），也不要元数据。
-export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus'])
-// 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
-export const LONG_OPS = new Set(['bands', 'precompute'])
+// （定义在 otterEntryProjection.mjs：主线程客户端也要用，不必为此载整个计算模块。）
+export { LONG_OPS, NO_META_OPS }
 
 // scanParams：预算门槛（测试放低；文件里的参数和它对不上就当没有）。
 export function createInsightsEngine({ rootDir, cachePath = null, precomputedPath = null, paperAssetsDir = null, scanParams = ENTRY_SCAN_PARAMS,
