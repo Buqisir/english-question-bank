@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createIndexMatcher, indexPaper, indexPaperSliced, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -84,6 +84,47 @@ function counts(target) {
       .map(row => ({ ...row, by_year_json: sortKeys(row.by_year_json), by_group_type_json: sortKeys(row.by_group_type_json) })),
     sense_stat: read(target, 'SELECT * FROM sense_stat ORDER BY sense_id, audience'),
     flags: read(target, 'SELECT id, rep_public, rep_all FROM occurrence ORDER BY id'),
+    // The list tables (read side): kept by the same deltas.
+    entry_facet: read(target, 'SELECT * FROM entry_facet ORDER BY entry_id, audience, tier, year, group_type, sense_id, role, ambiguous'),
+    entry_group: read(target, 'SELECT * FROM entry_group ORDER BY entry_id, audience, paper_id, group_id'),
+  }
+}
+// The fast list readers answer exactly as the current ones: 4 viewers (staff × answers), filters, a second page.
+const VIEWERS = [{}, { answers: true }, { staff: true }, { staff: true, answers: true }]
+let readsCompared = 0
+function compareReaders(label) {
+  const db = index.db
+  const sample = new Set([
+    ...db.prepare("SELECT entry_id FROM entry_stat WHERE audience = 'all' ORDER BY gaokao + mock DESC LIMIT 3").all().map(row => row.entry_id),
+    // Entries with a shared-text representative elsewhere (alsoIn) and with answer rows.
+    ...db.prepare(`SELECT o.entry_id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE length(b.text) >= 40 AND o.rep_all = 0 GROUP BY o.entry_id ORDER BY COUNT(*) DESC LIMIT 2`).all().map(row => row.entry_id),
+    ...db.prepare("SELECT entry_id FROM occurrence WHERE role = 'answer' GROUP BY entry_id ORDER BY COUNT(*) DESC LIMIT 2").all().map(row => row.entry_id),
+    ...db.prepare('SELECT entry_id FROM occurrence WHERE ambiguous = 1 GROUP BY entry_id ORDER BY COUNT(*) DESC LIMIT 1').all().map(row => row.entry_id),
+  ])
+  const entryIds = [...db.prepare('SELECT DISTINCT entry_id FROM occurrence ORDER BY entry_id').all().map(row => row.entry_id)]
+  for (let k = 0; k < 4; k++) sample.add(pick(entryIds))
+  for (const entryId of sample) {
+    const groupType = db.prepare('SELECT group_type FROM occurrence WHERE entry_id = ? LIMIT 1').get(entryId)?.group_type
+    const senseId = db.prepare('SELECT sense_id FROM occurrence WHERE entry_id = ? AND sense_id IS NOT NULL LIMIT 1').get(entryId)?.sense_id
+    const filters = [{}, { tier: 'gaokao' }, { tier: 'mock' }, { yearFrom: 2020 }, { yearTo: 2019 }, { yearFrom: 2016, yearTo: 2022 },
+      { groupType }, { senseId: null }, ...(senseId ? [{ senseId }] : []), { role: 'passage' }, { role: 'answer' }, { role: 'option' },
+      { limit: 3 }, { limit: 3, cursor: Buffer.from('3').toString('base64url') }, { tier: 'gaokao', groupType, limit: 2 }]
+    for (const viewer of VIEWERS) {
+      for (const filter of filters) {
+        const want = index.listEntryOccurrences(entryId, { viewer, ...filter })
+        const have = index.listEntryOccurrencesFast(entryId, { viewer, ...filter })
+        assert.deepEqual(have, want, `${label}: occurrences ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
+        if (!viewer.answers) assert(want.items.every(item => item.role !== 'answer'), 'no answer row without answers')
+        readsCompared++
+      }
+      for (const filter of [{}, { tier: 'gaokao' }, { tier: 'mock' }, { groupType }, { yearFrom: 2020 }, { limit: 2 }]) {
+        const want = index.listEntryPassages(entryId, { viewer, ...filter })
+        const have = index.listEntryPassagesFast(entryId, { viewer, ...filter })
+        assert.deepEqual(have, want, `${label}: passages ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
+        readsCompared++
+      }
+    }
   }
 }
 let compared = 0
@@ -94,6 +135,12 @@ function compareWithFull(label) {
     WHERE status = 'indexed' ORDER BY paper_id`), read(index.db, `SELECT p.paper_id, COUNT(o.id) AS total,
     COUNT(o.id) - COUNT(o.sense_id) AS pending FROM paper_index p LEFT JOIN occurrence o ON o.paper_id = p.paper_id
     WHERE p.status = 'indexed' GROUP BY p.paper_id ORDER BY p.paper_id`), `${label}: paper counts match the rows`)
+  // Every row carries its paper's list keys.
+  assert.equal(index.db.prepare(`SELECT COUNT(*) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+    WHERE o.tier_rank IS NOT (CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END) OR o.year_key IS NOT COALESCE(-p.year, 1)`).get().n, 0,
+  `${label}: rows carry their paper's list keys`)
+  assert(index.tablesReady(), `${label}: list tables ready`)
+  compareReaders(label)
   const copy = path.join(tmp, `full-${++compared}.sqlite`)
   index.db.exec(`VACUUM INTO '${copy}'`)
   const full = openOtterIndex({ filePath: copy })
@@ -257,7 +304,18 @@ function senseRows(count) {
   assert.equal(index.db.prepare('SELECT COUNT(*) AS n FROM entry_stat WHERE gaokao < 0 OR mock < 0 OR papers < 0').get().n, 0, 'no negative count is stored')
   index.recomputeStats(index.dirtyEntryIds())
   compareWithFull('after a drift fallback')
-  ok('deltas: a count that would go negative marks the entry dirty, and the recompute restores it')
+  // The same for the list facets: rows gone behind the index's back, then a withdrawal that would take them below 0.
+  const other = [...live.values()][0]
+  const listed = index.db.prepare('SELECT entry_id FROM occurrence WHERE paper_id = ? AND rep_all = 1 LIMIT 1').get(other.paperId).entry_id
+  index.db.prepare('DELETE FROM entry_facet WHERE entry_id = ?').run(listed)
+  index.removePaper(other.paperId)
+  live.delete(other.paperId)
+  assert(index.dirtyEntryIds().includes(listed), 'an entry whose facet rows went missing is left for a whole recompute')
+  assert(JSON.parse(index.meta('list_drift')).recent.some(item => item.entryId === listed), 'the list drift is counted')
+  assert.equal(index.db.prepare('SELECT COUNT(*) AS n FROM entry_facet WHERE n <= 0').get().n, 0, 'no facet count below 1 is stored')
+  index.recomputeStats(index.dirtyEntryIds())
+  compareWithFull('after a list drift fallback')
+  ok('deltas: a count that would go negative marks the entry dirty, and the recompute restores it (stats and list facets)')
 }
 
 // 8. The writer: a reconcile in the audit hour withdraws papers by deltas, then audits the whole library once.
@@ -320,6 +378,133 @@ function senseRows(count) {
   check.close()
   ok(`writer: ${rows.length} sense write-backs in ${Math.ceil(rows.length / 500)} chunks equal a whole recompute`)
 }
+
+// 9. List tables backfill on a file from before them: keys, indexes, entries, cut short by deadlines (as the writer's
+// per-reconcile budget does), with writes in between; then a generation moved by older code starts it over.
+{
+  const copy = path.join(tmp, 'backfill.sqlite')
+  index.db.exec(`VACUUM INTO '${copy}'`)
+  const old = new DatabaseSync(copy)
+  old.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DELETE FROM entry_facet; DELETE FROM entry_group;
+    UPDATE occurrence SET tier_rank = NULL, year_key = NULL; DELETE FROM meta WHERE key LIKE 'list_%'`)
+  old.close()
+  const target = openOtterIndex({ filePath: copy })
+  assert.equal(target.tablesReady(), false)
+  assert.equal(target.listEntryOccurrencesFast('w:the').pending, true, 'fast lists wait for the backfill')
+  const drive = steps => { let step = steps.next(); while (!step.done) step = steps.next(); return step.value }
+  // Keys: one deadline already past gives up after the reset; the next run fills every paper.
+  const first = drive(target.fillListKeysSteps({ deadline: 0 }))
+  assert.deepEqual(first, { reset: true, keyed: 0, done: false })
+  const keys = drive(target.fillListKeysSteps())
+  assert.equal(keys.keyed, live.size, `keys for every paper: ${JSON.stringify(keys)}`)
+  assert.equal(target.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE tier_rank IS NULL').get().n, 0)
+  assert.equal(target.pendingListIndexes().length, 2)
+  assert.deepEqual(drive(target.fillListTablesSteps()), { entries: 0, done: false }, 'entries wait for the indexes')
+  for (const sql of target.pendingListIndexes()) target.db.exec(sql)
+  // Entries a few at a time, with publishes and sense write-backs between the runs.
+  let runs = 0
+  let written = 0
+  const papers = [...live.values()]
+  const senseFor = () => {
+    const row = target.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.role <> 'answer' ORDER BY random() LIMIT 1`).get()
+    return [{ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
+      entryId: row.entry_id, senseId: `${row.entry_id}#3`, blockHash: row.block_hash }]
+  }
+  for (;;) {
+    const result = drive(target.fillListTablesSteps({ deadline: performance.now() + 40 }))
+    written += result.entries
+    runs++
+    if (result.done) break
+    if (runs % 3 === 0) indexPaper(target, twin(pick(papers), `paper-backfill-${runs}`, { tier: 'gaokao', year: 2018, visibility: 'public' }), { match, matcherVersion })
+    else if (runs % 3 === 1) target.writeSenseAnnotations(senseFor(), { source: 'agent', ruleVersion: 'test' })
+    else target.removePaper(papers.splice(Math.floor(random() * papers.length), 1)[0].paperId)
+  }
+  assert(runs > 3, `the backfill took several runs: ${runs}`)
+  target.recomputeStats(target.dirtyEntryIds())
+  assert(target.tablesReady(), 'tables ready after the backfill')
+  const have = counts(target.db)
+  const full = path.join(tmp, 'backfill-full.sqlite')
+  target.db.exec(`VACUUM INTO '${full}'`)
+  const fresh = openOtterIndex({ filePath: full })
+  fresh.recomputeAllStats()
+  assert.deepEqual(have, counts(fresh.db), 'the backfilled tables equal a whole recompute')
+  fresh.close()
+  ok(`list tables backfill: keys for ${keys.keyed} papers, ${written} entries in ${runs} runs with writes between, equal to a whole recompute`)
+  // Older code bumps the generation without the tables: they are emptied and filled again.
+  target.setMeta('generation', Number(target.meta('generation')) + 1)
+  assert.equal(target.tablesReady(), false, 'a generation moved without the tables is not ready')
+  const again = drive(target.fillListKeysSteps())
+  assert.equal(again.reset, true)
+  assert.equal(again.keyed, 0, 'rows that kept their keys are not rewritten')
+  drive(target.fillListTablesSteps())
+  assert(target.tablesReady())
+  assert.deepEqual(counts(target.db), have, 'refilled after the generation moved')
+  target.close()
+  ok('list tables: a generation moved without them empties and refills them')
+
+  // Through the writer: one reconcile fills keys, indexes and entries, and logs it.
+  const viaWriter = path.join(tmp, 'backfill-writer.sqlite')
+  index.db.exec(`VACUUM INTO '${viaWriter}'`)
+  const prior = new DatabaseSync(viaWriter)
+  prior.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DELETE FROM entry_facet; DELETE FROM entry_group;
+    UPDATE occurrence SET tier_rank = NULL, year_key = NULL; DELETE FROM meta WHERE key LIKE 'list_%';
+    INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1'`)
+  prior.close()
+  const bankFile = path.join(tmp, 'bank-all.sqlite')
+  const bank = new DatabaseSync(bankFile)
+  bank.exec('CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, publication_digest TEXT, visibility TEXT, is_current INTEGER)')
+  for (const paper of live.values()) bank.prepare('INSERT INTO canonical_paper_publications VALUES (?, ?, ?, ?, 1)').run(paper.paperId, paper.versionName, paper.publicationDigest, paper.visibility)
+  bank.close()
+  const lines = []
+  const writer = createOtterWriter({ rootDir: tmp, openDatabase: () => new DatabaseSync(bankFile, { readOnly: true }), paperAssetsDir: tmp,
+    logger: { info: line => lines.push(line), warn: line => lines.push(line) }, pauseMs: 0, sliceRestMaxMs: 0, entries,
+    env: { QUESTION_BANK_OTTER_INDEX_PATH: viaWriter }, loadPaper: async () => null, clock: () => Date.parse('2026-12-12T20:30:00Z') })
+  await writer.reconcile()
+  await writer.stop()
+  assert(lines.some(line => /list keys written for \d+ papers/.test(line)), lines.join(' | '))
+  assert(lines.some(line => /built 2 list table indexes/.test(line)), lines.join(' | '))
+  assert(lines.some(line => /list tables: \d+ entries written, backfill done/.test(line)), lines.join(' | '))
+  const filled = openOtterIndex({ filePath: viaWriter })
+  assert(filled.tablesReady(), 'the writer finished the backfill')
+  const filledCounts = counts(filled.db)
+  filled.recomputeAllStats()
+  assert.deepEqual(counts(filled.db), filledCounts, 'the writer backfill equals a whole recompute')
+  filled.close()
+  ok('writer: one reconcile backfills the list tables (keys, indexes, entries) and logs each part')
+}
+
+// 10. Worst case for one slice: a gaokao public copy of the biggest paper takes every shared row over from it.
+{
+  // As the writer's connection (manualCheckpoint): checkpoints run between slices, never inside a commit.
+  index.db.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 0')
+  const biggest = index.db.prepare('SELECT paper_id, COUNT(*) AS n FROM occurrence GROUP BY paper_id ORDER BY n DESC LIMIT 1').get()
+  const source = live.get(biggest.paper_id)
+  let longest = 0
+  let last = performance.now()
+  const timed = { match, matcherVersion, recompute: true, sliceMs: 0, pause: async () => { const took = performance.now() - last; if (took > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  step ${took.toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`); longest = Math.max(longest, took); last = performance.now() } }
+  for (const [label, run] of [['publish', () => indexPaperSliced(index, twin(source, 'paper-worst-twin', { tier: 'gaokao', year: 2010, visibility: 'public' }), timed)]]) {
+    last = performance.now()
+    await run()
+    longest = Math.max(longest, performance.now() - last)
+    console.log(`  worst same-text ${label}: ${biggest.n} rows in ${biggest.paper_id}, longest step ${longest.toFixed(1)} ms`)
+  }
+  let removeLongest = 0
+  const steps = index.removePaperSteps('paper-worst-twin')
+  for (;;) {
+    const at = performance.now()
+    const step = steps.next()
+    if (performance.now() - at > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  withdraw step ${(performance.now() - at).toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`)
+    removeLongest = Math.max(removeLongest, performance.now() - at)
+    if (step.done) break
+  }
+  console.log(`  worst same-text withdraw: longest step ${removeLongest.toFixed(1)} ms`)
+  index.db.exec('PRAGMA wal_autocheckpoint = 1000')
+  compareWithFull('worst-case twin')
+  assert(Math.max(longest, removeLongest) < 50 * (Number(process.env.OTTER_SLICE_SLACK) || 3), 'a step stays under the 50 ms target (slack for a shared CI runner)')
+  ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${Math.max(longest, removeLongest).toFixed(1)} ms`)
+}
+console.log(`  fast list reads compared: ${readsCompared}`)
 
 index.close()
 rmSync(tmp, { recursive: true, force: true })

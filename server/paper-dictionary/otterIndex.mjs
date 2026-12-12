@@ -67,6 +67,19 @@ CREATE TABLE IF NOT EXISTS sense_gloss (
 CREATE TABLE IF NOT EXISTS sense_pin (
   sense_id TEXT NOT NULL, paper_id TEXT NOT NULL, block_key TEXT NOT NULL, sentence INTEGER NOT NULL,
   PRIMARY KEY (sense_id, paper_id, block_key, sentence));
+-- Entry list tables (read side, contract §8.3): one row per facet combination of an entry's representative rows
+-- (year 0 = none, sense_id '' = unassigned), and one row per question group the entry's non-ambiguous
+-- representative rows fall in. Kept by the same writes as entry_stat. One b-tree each (no rowid, no second index):
+-- a paper's write touches as few pages as possible; a reader takes an entry's rows by key prefix and sorts them.
+CREATE TABLE IF NOT EXISTS entry_facet (
+  entry_id TEXT NOT NULL, audience TEXT NOT NULL, tier TEXT NOT NULL, year INTEGER NOT NULL, group_type TEXT NOT NULL,
+  sense_id TEXT NOT NULL, role TEXT NOT NULL, ambiguous INTEGER NOT NULL, n INTEGER NOT NULL,
+  PRIMARY KEY (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS entry_group (
+  entry_id TEXT NOT NULL, audience TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL, group_type TEXT NOT NULL,
+  tier_rank INTEGER NOT NULL, year_key INTEGER NOT NULL, ordinal INTEGER, ordinal_any INTEGER NOT NULL,
+  hits INTEGER NOT NULL, answer_hits INTEGER NOT NULL, first_id INTEGER, first_any_id INTEGER NOT NULL,
+  PRIMARY KEY (entry_id, audience, paper_id, group_id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS entry_match_key (entry_id TEXT PRIMARY KEY, fp TEXT NOT NULL, keys_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS extra_entry (
   entry_id TEXT PRIMARY KEY, lemma TEXT NOT NULL, source TEXT NOT NULL, data_json TEXT NOT NULL,
@@ -156,6 +169,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const column of ['rep_public', 'rep_all']) {
         if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`)
       }
+      // The paper's list order copied onto its rows (tier_rank 0 gaokao / 1 mock, year_key −year or 1 for none), so the
+      // list indexes give an entry's rows in display order without reading them. NULL until fillListKeysSteps.
+      for (const column of ['tier_rank', 'year_key']) {
+        if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER`)
+      }
       // Each paper's occurrence count and how many still lack a sense, kept by every write of its rows, so the
       // sense queue's paper list reads ~300 rows instead of the whole occurrence table. NULL until the writer
       // fills it (fillPaperCountsSteps).
@@ -167,8 +185,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
       // the entry lists answer `pending` until that and the full stats recompute are done.
       if (!db.prepare('SELECT 1 FROM occurrence LIMIT 1').get()) {
-        for (const sql of LIST_INDEXES) db.exec(sql)
+        for (const sql of [...LIST_INDEXES, ...LIST_TABLE_INDEXES]) db.exec(sql)
         db.prepare("INSERT INTO meta (key, value) VALUES ('stats_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_STATS_VERSION)
+        const generation = db.prepare("SELECT value FROM meta WHERE key = 'generation'").get()?.value ?? '0'
+        for (const [key, value] of [['list_tables_version', OTTER_LIST_TABLES_VERSION], ['list_keys_done', '1'], ['list_tables_generation', generation]]) {
+          db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING').run(key, value)
+        }
       }
     }
   } catch (error) {
@@ -178,7 +200,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   const statements = new Map()
+  // The last statement fetched: the writer's slow-step line names it (the statement a long slice most likely ran).
+  let lastSql = null
   const q = sql => {
+    lastSql = sql
     if (!statements.has(sql)) statements.set(sql, db.prepare(sql))
     return statements.get(sql)
   }
@@ -214,8 +239,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // minimum, no sort), while every paper it appears in still counts towards papers.
   // Prepared on first use: a read-only connection to a file from before the flag columns must still open.
   const entryPapers = () => q('SELECT paper_id, COUNT(*) AS n FROM occurrence WHERE entry_id = ? GROUP BY paper_id ORDER BY paper_id')
-  const rowsFor = () => q(`SELECT o.id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
-      o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year, p.visibility
+  const rowsFor = () => q(`SELECT o.id, o.entry_id, o.sense_id, o.group_type, o.group_id, o.ordinal, o.paper_id, o.block_key,
+      o.sentence, o.start_cp, o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key, p.tier, p.year,
+      p.visibility
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
     JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     WHERE o.entry_id = ? AND o.paper_id >= ? AND o.paper_id <= ?`)
@@ -261,11 +287,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const flags = [...gains, ...losses]
     const fromYear = recentFrom()
     const totals = { public: blankStat(), all: blankStat() }
+    // The list tables: every representative row (answer and ambiguous rows too: the reader filters by role and
+    // ambiguous), and the question groups of the non-ambiguous ones.
+    const facets = new Map()
+    const groups = new Map()
     for (const audience of ['public', 'all']) {
       totals[audience].papers = papers[audience]
-      for (const row of reps[audience]) if (!row.ambiguous && row.role !== 'answer') addToStat(totals[audience], row, fromYear)
+      for (const row of reps[audience]) {
+        if (!row.ambiguous && row.role !== 'answer') addToStat(totals[audience], row, fromYear)
+        addFacet(facets, audience, row, 1)
+        addGroupRow(groups, audience, row)
+      }
     }
-    return { flags, totals }
+    return { flags, totals, facets, groups }
   }
 
   // Applies a plan in the caller's transaction: changed flags, and the entry's counts replaced whole.
@@ -273,11 +307,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const update = q('UPDATE occurrence SET rep_public = ?, rep_all = ? WHERE id = ?')
     for (const flag of flags) update.run(...flag)
   }
-  function applyPlan(entryId, { flags, totals }) {
-    setFlags(flags)
-    writeCounts(entryId, totals)
+  function applyPlan(entryId, plan) {
+    setFlags(plan.flags)
+    writeCounts(entryId, plan)
   }
-  function writeCounts(entryId, totals) {
+  function writeCounts(entryId, { totals, facets, groups }) {
+    writeLists(entryId, facets, groups)
     q('DELETE FROM stat_dirty WHERE entry_id = ?').run(entryId)
     q('DELETE FROM entry_stat WHERE entry_id = ?').run(entryId)
     q('DELETE FROM sense_stat WHERE entry_id = ?').run(entryId)
@@ -291,6 +326,82 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         q('INSERT INTO sense_stat (sense_id, audience, entry_id, gaokao, mock) VALUES (?, ?, ?, ?, ?)')
           .run(senseId, audience, entryId, counts.gaokao, counts.mock)
       }
+    }
+  }
+
+  // An entry's list rows replaced whole (caller's transaction).
+  function writeLists(entryId, facets, groups) {
+    q('DELETE FROM entry_facet WHERE entry_id = ?').run(entryId)
+    q('DELETE FROM entry_group WHERE entry_id = ?').run(entryId)
+    for (const [key, n] of facets) if (n) insertFacet().run(...JSON.parse(key), n)
+    for (const group of groups.values()) insertGroup(group)
+  }
+  const insertFacet = () => q(`INSERT INTO entry_facet (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous, n)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  const insertGroup = group => q(`INSERT OR REPLACE INTO entry_group (entry_id, audience, paper_id, group_id, group_type, tier_rank,
+      year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank, group.year_key,
+      group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id)
+
+  // Which entries' list rows a delta may move: all once the backfill is done, else those it has passed (by entry
+  // id, the backfill's order). The others are written whole when the backfill reaches them.
+  const listTablesDone = () => meta('list_tables_version') === OTTER_LIST_TABLES_VERSION
+  function listTablesFilled(entryId) {
+    if (listTablesDone()) return true
+    const cursor = meta('list_tables_cursor')
+    return Boolean(cursor) && compareText(entryId, cursor) <= 0
+  }
+  // Facet count changes (key → ±n) added to the stored rows; a count below zero is stored as 0, the entry is
+  // left dirty (the next reconcile rewrites it whole) and the drift is counted in meta list_drift.
+  function* applyFacetDeltaSteps(deltas) {
+    const drifted = new Set()
+    let done = 0
+    for (const [key, change] of deltas) {
+      if (!change) continue
+      if (++done % DELTA_WRITE_OPS === 0) yield
+      const parts = JSON.parse(key)
+      if (!listTablesFilled(parts[0])) continue
+      const held = q(`SELECT n FROM entry_facet WHERE entry_id = ? AND audience = ? AND tier = ? AND year = ? AND group_type = ?
+        AND sense_id = ? AND role = ? AND ambiguous = ?`).get(...parts)?.n ?? 0
+      let next = held + change
+      if (next < 0) { drifted.add(parts[0]); next = 0 }
+      if (next) {
+        q(`INSERT INTO entry_facet (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(entry_id, audience, tier, year, group_type, sense_id, role, ambiguous) DO UPDATE SET n = excluded.n`).run(...parts, next)
+      } else {
+        q(`DELETE FROM entry_facet WHERE entry_id = ? AND audience = ? AND tier = ? AND year = ? AND group_type = ? AND sense_id = ?
+          AND role = ? AND ambiguous = ?`).run(...parts)
+      }
+    }
+    if (drifted.size) {
+      markDirty([...drifted])
+      const log = JSON.parse(meta('list_drift') ?? '{"count":0,"recent":[]}')
+      log.count += drifted.size
+      log.recent = [...log.recent, ...[...drifted].map(entryId => ({ entryId, at: new Date(now()).toISOString() }))].slice(-20)
+      setMeta('list_drift', JSON.stringify(log))
+    }
+  }
+  // The group rows of the given (entry, paper, group) places, rebuilt from the rows' stored flags (caller's
+  // transaction, after the flags are written). One read per (entry, paper): a few rows through occurrence_entry.
+  const entryPaperRows = () => q(`SELECT ${scopeColumns} WHERE o.entry_id = ? AND o.paper_id = ?`)
+  function* rewriteGroupsSteps(places) {
+    const byPair = new Map()
+    for (const place of places.values()) {
+      const pair = `${place.entry_id}\u001f${place.paper_id}`
+      if (!byPair.has(pair)) byPair.set(pair, { entry_id: place.entry_id, paper_id: place.paper_id, groups: new Set() })
+      byPair.get(pair).groups.add(place.group_id)
+    }
+    let done = 0
+    for (const { entry_id: entryId, paper_id: paperId, groups: groupIds } of byPair.values()) {
+      if (++done % DELTA_WRITE_OPS === 0) yield
+      const groups = new Map()
+      for (const row of entryPaperRows().all(entryId, paperId)) {
+        if (!groupIds.has(row.group_id)) continue
+        if (row.rep_public && row.visibility === 'public') addGroupRow(groups, 'public', row)
+        if (row.rep_all) addGroupRow(groups, 'all', row)
+      }
+      for (const groupId of groupIds) q('DELETE FROM entry_group WHERE entry_id = ? AND paper_id = ? AND group_id = ?').run(entryId, paperId, groupId)
+      for (const group of groups.values()) insertGroup(group)
     }
   }
 
@@ -329,7 +440,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const steps = planEntry(entryId)
       let step = steps.next()
       while (!step.done) { yield; step = steps.next() }
-      const { flags, totals } = step.value
+      const { flags } = step.value
       let at = 0
       let stale = seq !== writeSeq
       for (; !stale && flags.length - at > FLAG_WRITE_ROWS; at += FLAG_WRITE_ROWS) {
@@ -342,7 +453,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       else {
         // generation keys consumers' caches: bumped at most once a second here, and once at the end.
         const bumpNow = performance.now() - bumpedAt > 1000
-        transaction(() => { setFlags(flags.slice(at)); writeCounts(entryId, totals); if (bumpNow) bump() })
+        transaction(() => { setFlags(flags.slice(at)); writeCounts(entryId, step.value); if (bumpNow) bump() })
         if (bumpNow) bumpedAt = performance.now()
         else unbumped = true
       }
@@ -358,7 +469,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // entry's paper count by whether this paper has a counted row for it before and after. Everything runs inside the
   // write's own transaction, so the rows and the counts commit together. A count that would go negative means the
   // stored counts had drifted: that entry is marked dirty and recomputed whole by the next reconcile.
-  const scopeColumns = `o.id, o.entry_id, o.sense_id, o.group_type, o.paper_id, o.block_key, o.sentence, o.start_cp,
+  const scopeColumns = `o.id, o.entry_id, o.sense_id, o.group_type, o.group_id, o.ordinal, o.paper_id, o.block_key, o.sentence, o.start_cp,
       o.end_cp, o.ambiguous, o.role, o.rep_public, o.rep_all, ${DEDUPE_KEY} AS dedupe_key,
       length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} AS shared, b.block_hash, p.tier, p.year, p.visibility
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
@@ -432,8 +543,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     // Old representatives: the stored flags of this paper's old rows and of the other papers' rows.
     let seen = 0
     const page = () => ++seen % DELTA_PAGE_ROWS === 0
+    // The list facets move the same way, over every representative row (answer and ambiguous rows included).
+    const facetDeltas = new Map()
     for (const row of [...before.rows, ...others]) {
       if (page()) yield
+      if (row.rep_public && row.visibility === 'public') addFacet(facetDeltas, 'public', row, -1)
+      if (row.rep_all) addFacet(facetDeltas, 'all', row, -1)
       if (!counted(row)) continue
       if (row.rep_public && row.visibility === 'public') addToStat(deltaOf(row.entry_id).public, row, fromYear, -1)
       if (row.rep_all) addToStat(deltaOf(row.entry_id).all, row, fromYear, -1)
@@ -452,11 +567,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const reps = { public: new Set(best.public.values()), all: new Set(best.all.values()) }
     const gains = []
     const losses = []
+    // Groups whose rows can change: the other papers' rows whose flags change here, and (a few positions) the
+    // written rows' own groups. A whole paper's groups are rebuilt from its new rows below.
+    const places = new Map()
+    const placeOf = row => places.set(`${row.entry_id}\u001f${row.paper_id}\u001f${row.group_id}`, row)
+    if (positions) for (const row of [...before.rows, ...after.rows]) placeOf(row)
+    const ownGroups = new Map()
     for (const row of [...after.rows, ...others]) {
       if (page()) yield
       const rep = [reps.public.has(row) ? 1 : 0, reps.all.has(row) ? 1 : 0]
       if (rep[0] !== row.rep_public || rep[1] !== row.rep_all) {
         (rep[0] < row.rep_public || rep[1] < row.rep_all ? losses : gains).push([rep[0], rep[1], row.id])
+        if (row.paper_id !== paperId || positions) placeOf(row)
+      }
+      if (rep[0]) addFacet(facetDeltas, 'public', row, 1)
+      if (rep[1]) addFacet(facetDeltas, 'all', row, 1)
+      if (!positions && row.paper_id === paperId) {
+        if (rep[0]) addGroupRow(ownGroups, 'public', row)
+        if (rep[1]) addGroupRow(ownGroups, 'all', row)
       }
       if (!counted(row)) continue
       if (rep[0]) addToStat(deltaOf(row.entry_id).public, row, fromYear, 1)
@@ -488,8 +616,24 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let written = 0
     for (const [entryId, delta] of deltas) {
       applyCountDelta(entryId, delta)
-      if (++written % 100 === 0) yield
+      if (++written % DELTA_WRITE_OPS === 0) yield
     }
+    yield* applyFacetDeltaSteps(facetDeltas)
+    yield
+    if (!positions) {
+      // The paper's old group rows, by key from its old rows (each entry's groups of this paper).
+      const old = new Map()
+      for (const row of before.rows) old.set(`${row.entry_id}\u001f${row.group_id}`, row)
+      for (const row of old.values()) {
+        q('DELETE FROM entry_group WHERE entry_id = ? AND paper_id = ? AND group_id = ?').run(row.entry_id, paperId, row.group_id)
+        if (++written % WRITE_STEP_ROWS === 0) yield
+      }
+      for (const group of ownGroups.values()) {
+        insertGroup(group)
+        if (++written % WRITE_STEP_ROWS === 0) yield
+      }
+    }
+    yield* rewriteGroupsSteps(places)
     return { entries: entries.size, flags: flags.length }
   }
 
@@ -583,8 +727,30 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     senses.sort((a, b) => compareText(a.sense_id, b.sense_id) || compareText(a.audience, b.audience))
     return JSON.stringify({ stats, senses })
   }
+  // The list rows, stored and planned, in one order (compared only for entries the backfill has filled).
+  const storedLists = entryId => JSON.stringify({
+    facets: q(`SELECT audience, tier, year, group_type, sense_id, role, ambiguous, n FROM entry_facet WHERE entry_id = ?
+      ORDER BY audience, tier, year, group_type, sense_id, role, ambiguous`).all(entryId).map(row => ({ ...row })),
+    groups: q(`SELECT audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits,
+      first_id, first_any_id FROM entry_group WHERE entry_id = ? ORDER BY audience, paper_id, group_id`).all(entryId).map(row => ({ ...row })),
+  })
+  const plannedLists = ({ facets, groups }) => {
+    const facetRows = [...facets].filter(([, n]) => n).map(([key, n]) => {
+      const [, audience, tier, year, groupType, senseId, role, ambiguous] = JSON.parse(key)
+      return { audience, tier, year, group_type: groupType, sense_id: senseId, role, ambiguous, n }
+    })
+    const order = (a, b, keys) => { for (const key of keys) { const c = typeof a[key] === 'number' ? a[key] - b[key] : compareText(a[key], b[key]); if (c) return c } return 0 }
+    facetRows.sort((a, b) => order(a, b, ['audience', 'tier', 'year', 'group_type', 'sense_id', 'role', 'ambiguous']))
+    const groupRows = [...groups.values()].map(group => ({ audience: group.audience, paper_id: group.paper_id, group_id: group.group_id,
+      group_type: group.group_type, tier_rank: group.tier_rank, year_key: group.year_key, ordinal: group.ordinal,
+      ordinal_any: group.ordinal_any, hits: group.hits, answer_hits: group.answer_hits, first_id: group.first?.id ?? null,
+      first_any_id: group.firstAny.id }))
+    groupRows.sort((a, b) => order(a, b, ['audience', 'paper_id', 'group_id']))
+    return JSON.stringify({ facets: facetRows, groups: groupRows })
+  }
   // Checks up to `limit` entries after the meta cursor (wrapping), fixing any that differ. Generator: yields
-  // between pages of rows; each fix is its own short transaction. Returns { checked, fixed, wrapped }.
+  // between pages of rows; each fix is its own short transaction. Returns { checked, fixed, listsFixed, wrapped }:
+  // listsFixed are the entries whose list rows (entry_facet, entry_group) differed.
   function* auditStatsSteps({ limit = 200 } = {}) {
     const cursor = meta('stat_audit_cursor') ?? ''
     let ids = q('SELECT DISTINCT entry_id FROM occurrence WHERE entry_id > ? ORDER BY entry_id LIMIT ?').all(cursor, limit).map(row => row.entry_id)
@@ -595,8 +761,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         .all(cursor, limit - ids.length).map(row => row.entry_id))
     }
     // Entries whose counts outlived their rows (an entry_stat row with no occurrence left).
-    const orphans = wrapped ? q('SELECT DISTINCT entry_id FROM entry_stat WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)').all().map(row => row.entry_id) : []
+    const orphans = wrapped ? q(`SELECT DISTINCT entry_id FROM entry_stat WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)
+      UNION SELECT DISTINCT entry_id FROM entry_facet WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)`).all().map(row => row.entry_id) : []
     const fixed = []
+    const listsFixed = []
     let checked = 0
     for (const entryId of [...new Set([...ids, ...orphans])]) {
       const seq = writeSeq
@@ -606,17 +774,18 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (seq !== writeSeq) continue
       checked++
       const { flags, totals } = step.value
-      if (flags.length || plannedCounts(entryId, totals) !== storedCounts(entryId)) {
-        fixed.push(entryId)
-        transaction(() => applyPlan(entryId, step.value))
-      }
+      const countsDiffer = flags.length || plannedCounts(entryId, totals) !== storedCounts(entryId)
+      const listsDiffer = listTablesFilled(entryId) && plannedLists(step.value) !== storedLists(entryId)
+      if (countsDiffer) fixed.push(entryId)
+      if (listsDiffer) listsFixed.push(entryId)
+      if (countsDiffer || listsDiffer) transaction(() => applyPlan(entryId, step.value))
       yield
     }
     // One generation bump for the batch: caches drop once, not once per fixed entry.
     if (fixed.length) transaction(bump)
     const last = ids.at(-1)
     transaction(() => setMeta('stat_audit_cursor', wrapped || last === undefined ? '' : last))
-    return { checked, fixed, wrapped }
+    return { checked, fixed, listsFixed, wrapped }
   }
 
   // List indexes a file with rows still lacks; the service builds them on another connection.
@@ -635,14 +804,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Every entry that has rows or still has counts, so entries that lost all rows are cleared too.
   function statEntryIds() {
     return q(`SELECT entry_id FROM occurrence UNION SELECT entry_id FROM entry_stat UNION SELECT entry_id FROM sense_stat
-      UNION SELECT entry_id FROM stat_dirty`)
+      UNION SELECT entry_id FROM stat_dirty UNION SELECT entry_id FROM entry_facet`)
       .all().map(row => row.entry_id)
   }
 
   function recomputeAllStats() {
     const ids = statEntryIds()
     transaction(() => {
-      db.exec('DELETE FROM entry_stat; DELETE FROM sense_stat;')
+      db.exec('DELETE FROM entry_stat; DELETE FROM sense_stat; DELETE FROM entry_facet; DELETE FROM entry_group;')
       recomputeStats(ids)
       setMeta('stats_from_year', recentFrom())
       setMeta('stats_version', OTTER_STATS_VERSION)
@@ -712,8 +881,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
       const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
       const insert = q(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start,
-        start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json, tier_rank, year_key)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const keys = [tierRank(paper.tier), yearKey(paper.year)]
       let group = 0
       for (const candidates of positions.values()) {
         const block = byKey.get(candidates[0].blockKey)
@@ -727,7 +897,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           insert.run(paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
             row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
             annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
-            row.parts ? JSON.stringify(row.parts) : null)
+            row.parts ? JSON.stringify(row.parts) : null, ...keys)
           if (tick()) yield
         }
       }
@@ -790,10 +960,118 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Bumped by every write, so consumers can key caches on one value.
   // paper_counts_generation follows it: code from before the per-paper counts bumps only generation, so after a
   // rollback and a redeploy the two differ and fillPaperCountsSteps refills every paper.
+  // list_tables_generation the same way for the list tables and the rows' list keys. Both follow only while they
+  // match: a generation that went ahead without them (older code) stays visible as a mismatch.
   const bump = () => {
-    const generation = Number(meta('generation') ?? 0) + 1
+    const previous = meta('generation') ?? '0'
+    const generation = Number(previous) + 1
     setMeta('generation', generation)
-    setMeta('paper_counts_generation', generation)
+    for (const key of ['paper_counts_generation', 'list_tables_generation']) {
+      if ((meta(key) ?? '0') === previous) setMeta(key, generation)
+    }
+  }
+
+  // ---- List tables backfill (read side): the rows' list keys, the list indexes, then every entry's list rows ----
+  // A generation that moved without this code (a rollback, then this code again) starts it all over: the tables are
+  // emptied, every paper's keys checked again. Rows written by this code carry their keys and keep the tables.
+  function* fillListKeysSteps({ deadline = Infinity } = {}) {
+    const generation = meta('generation') ?? '0'
+    let reset = false
+    if ((meta('list_tables_generation') ?? null) !== generation) {
+      // The marks go first, so no delta reads half-emptied tables as filled.
+      transaction(() => {
+        q("DELETE FROM meta WHERE key IN ('list_tables_version', 'list_keys_done', 'list_tables_cursor')").run()
+        setMeta('list_tables_generation', generation)
+      })
+      for (const table of ['entry_facet', 'entry_group']) {
+        const del = q(`DELETE FROM ${table} WHERE entry_id IN (SELECT DISTINCT entry_id FROM ${table} LIMIT 100)`)
+        while (transaction(() => Number(del.run().changes)) > 0) yield
+      }
+      reset = true
+      yield
+    }
+    let keyed = 0
+    if (meta('list_keys_done') !== '1') {
+      // A paper's rows are written together, so its first and last row (occurrence_paper order) tell whether all have
+      // the paper's current keys; a fill cut short leaves its last rows behind and is redone.
+      const keysOf = "COALESCE(tier_rank, '') || ',' || COALESCE(year_key, '')"
+      const ends = q(`SELECT (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal, sentence, start_cp LIMIT 1) AS first,
+        (SELECT ${keysOf} FROM occurrence WHERE paper_id = ?1 ORDER BY ordinal DESC, sentence DESC, start_cp DESC LIMIT 1) AS last`)
+      for (const paper of q("SELECT paper_id, tier, year FROM paper_index WHERE status = 'indexed' ORDER BY paper_id").all()) {
+        if (performance.now() > deadline) return { reset, keyed, done: false }
+        const want = `${tierRank(paper.tier)},${yearKey(paper.year)}`
+        const have = ends.get(paper.paper_id)
+        if (have.first === null || (have.first === want && have.last === want)) { yield; continue }
+        const ids = q('SELECT id FROM occurrence WHERE paper_id = ? ORDER BY ordinal, sentence, start_cp').all(paper.paper_id).map(row => row.id)
+        for (let at = 0; at < ids.length; at += LIST_FILL_ROWS) {
+          // The paper's keys read in each transaction: a rewrite in between has already written its own.
+          transaction(() => {
+            const current = q("SELECT tier, year FROM paper_index WHERE paper_id = ? AND status = 'indexed'").get(paper.paper_id)
+            if (!current) return
+            q('UPDATE occurrence SET tier_rank = ?, year_key = ? WHERE id IN (SELECT value FROM json_each(?)) AND paper_id = ?')
+              .run(tierRank(current.tier), yearKey(current.year), JSON.stringify(ids.slice(at, at + LIST_FILL_ROWS)), paper.paper_id)
+          })
+          yield
+        }
+        keyed++
+      }
+      transaction(() => setMeta('list_keys_done', '1'))
+    }
+    return { reset, keyed, done: true }
+  }
+  // List indexes still missing (built by the writer, after the keys are filled).
+  function pendingListIndexes() {
+    const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
+    return LIST_TABLE_INDEXES.filter(sql => !have.has(sql.match(/INDEX IF NOT EXISTS (\w+)/)[1]))
+  }
+  // Every entry's list rows, in entry id order from meta list_tables_cursor; each entry is planned whole and written
+  // with its cursor in one transaction (its flags and counts too, which only change if they had drifted). An entry
+  // that a write changed while it was read is tried again, then left dirty for the reconcile's recompute.
+  function* fillListTablesSteps({ deadline = Infinity } = {}) {
+    if (listTablesDone()) return { entries: 0, done: true }
+    if (meta('list_keys_done') !== '1' || pendingListIndexes().length) return { entries: 0, done: false }
+    let entries = 0
+    let flagged = false
+    const next = q('SELECT DISTINCT entry_id FROM occurrence WHERE entry_id > ? ORDER BY entry_id LIMIT 100')
+    for (;;) {
+      const ids = next.all(meta('list_tables_cursor') ?? '').map(row => row.entry_id)
+      if (!ids.length) break
+      for (const entryId of ids) {
+        if (performance.now() > deadline) {
+          if (flagged) transaction(bump)
+          return { entries, done: false }
+        }
+        for (let attempt = 0; ; attempt++) {
+          const seq = writeSeq
+          const steps = planEntry(entryId)
+          let step = steps.next()
+          while (!step.done) { yield; step = steps.next() }
+          if (seq !== writeSeq && attempt < 2) continue
+          const plan = step.value
+          transaction(() => {
+            if (seq !== writeSeq) markDirty([entryId])
+            else { applyPlan(entryId, plan); if (plan.flags.length) flagged = true }
+            setMeta('list_tables_cursor', entryId)
+          })
+          break
+        }
+        entries++
+        yield
+      }
+    }
+    // Rows of entries that no longer have any occurrence.
+    transaction(() => {
+      q('DELETE FROM entry_facet WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)').run()
+      q('DELETE FROM entry_group WHERE entry_id NOT IN (SELECT entry_id FROM occurrence)').run()
+      setMeta('list_tables_version', OTTER_LIST_TABLES_VERSION)
+      if (flagged) bump()
+    })
+    return { entries, done: true }
+  }
+  // The list tables can serve reads: rules current, keys filled, indexes built, every entry written.
+  function tablesReady() {
+    return listsReady() && listTablesDone() && meta('list_keys_done') === '1'
+      && (meta('list_tables_generation') ?? null) === (meta('generation') ?? '0') && pendingListIndexes().length === 0
   }
   const dirtyEntryIds = () => q('SELECT entry_id FROM stat_dirty').all().map(row => row.entry_id)
 
@@ -1104,7 +1382,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const ids = q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE ${where}
       ORDER BY CASE p.tier WHEN 'gaokao' THEN 0 ELSE 1 END, p.year IS NULL, p.year DESC, o.paper_id, o.ordinal,
-        o.sentence, o.start_cp LIMIT ? OFFSET ?`).all(...params, size, offset).map(row => row.id)
+        o.sentence, o.start_cp, o.end_cp, o.id LIMIT ? OFFSET ?`).all(...params, size, offset).map(row => row.id)
     const items = inOrder(ids, rowsById(ids)).map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row, viewer) }))
     return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
   }
@@ -1158,9 +1436,16 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     // Snippet: the group's first passage hit, else its first hit.
     const firstOf = q(`SELECT o.id FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE ${where} AND o.paper_id = ? AND o.group_id = ?
-      ORDER BY o.role <> 'passage', o.ordinal, o.sentence, o.start_cp LIMIT 1`)
-    // Other papers (that this viewer can see) holding the same long text at a place this group lists.
-    const copiesOfGroup = q(`SELECT DISTINCT p2.paper_id AS paperId, p2.short_title AS shortTitle
+      ORDER BY o.role <> 'passage', o.ordinal, o.sentence, o.start_cp, o.end_cp, o.id LIMIT 1`)
+    const copiesOfGroup = groupCopies(where, viewer)
+    const items = groups.map(group => {
+      const [first] = rowsById(firstOf.all(...filtered.params, group.paper_id, group.group_id).map(row => row.id))
+      return passageItem(group, first, copiesOfGroup.all(...filtered.params, group.paper_id, group.group_id), group.hits)
+    })
+    return { total, items }
+  }
+  // Other papers (that this viewer can see) holding the same long text at a place this group lists.
+  const groupCopies = (where, viewer) => q(`SELECT DISTINCT p2.paper_id AS paperId, p2.short_title AS shortTitle
       FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       JOIN block b2 ON b2.block_hash = b.block_hash AND b2.paper_id <> b.paper_id
@@ -1171,17 +1456,90 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       WHERE ${where} AND o.paper_id = ? AND o.group_id = ?
         AND length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS} AND ${visibleSql(viewer, 'p2')}
       ORDER BY p2.paper_id`)
-    const items = groups.map(group => {
-      const [first] = rowsById(firstOf.all(...filtered.params, group.paper_id, group.group_id).map(row => row.id))
-      const also = new Map(copiesOfGroup.all(...filtered.params, group.paper_id, group.group_id).map(item => [item.paperId, { ...item }]))
-      return {
-        paperId: group.paper_id, paperTitle: group.title, shortTitle: group.short_title, year: group.year ?? null,
-        tier: group.tier, groupId: group.group_id, groupType: group.group_type, hits: group.hits, visibility: group.visibility,
-        snippet: sentenceFrom(first.block_text, first.sentence_start, first.next_start ?? undefined),
-        alsoIn: [...also.values()].sort((a, b) => a.paperId.localeCompare(b.paperId)),
+  function passageItem(group, first, copies, hits) {
+    const also = new Map(copies.map(item => [item.paperId, { ...item }]))
+    return {
+      paperId: group.paper_id, paperTitle: group.title, shortTitle: group.short_title, year: group.year ?? null,
+      tier: group.tier, groupId: group.group_id, groupType: group.group_type, hits, visibility: group.visibility,
+      snippet: sentenceFrom(first.block_text, first.sentence_start, first.next_start ?? undefined),
+      alsoIn: [...also.values()].sort((a, b) => a.paperId.localeCompare(b.paperId)),
+    }
+  }
+
+  // ---- The same two lists from the list tables (read side step 2; not on a route yet) ----
+  // Same answers as listEntryOccurrences / listEntryPassages, row for row (verify-otter-list-tables), reading the
+  // entry's facet rows, its group rows and one page of the list index instead of every row of the entry.
+  function listFilters({ tier, yearFrom, yearTo, groupType, senseId, role } = {}) {
+    const year = value => Number.isInteger(Number(value)) && value !== null && value !== undefined && value !== '' ? Number(value) : null
+    return { tier: tier === 'gaokao' || tier === 'mock' ? tier : null, yearFrom: year(yearFrom), yearTo: year(yearTo),
+      groupType: GROUP_TYPES.includes(groupType) ? groupType : null,
+      senseId: senseId === null ? null : typeof senseId === 'string' && senseId ? senseId : undefined,
+      role: ['passage', 'stem', 'option', 'answer'].includes(role) ? role : null }
+  }
+  function listEntryOccurrencesFast(entryId, options = {}) {
+    const facets = { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }
+    if (!tablesReady()) return { total: 0, facets, items: [], nextCursor: null, pending: true }
+    const { viewer, cursor, limit } = options
+    const filter = listFilters(options)
+    const visible = q(`SELECT tier, year, group_type, sense_id, role, ambiguous, n FROM entry_facet WHERE entry_id = ? AND audience = ?`)
+      .all(entryId, audienceOf(viewer)).filter(row => viewer?.answers || row.role !== 'answer')
+    let total = 0
+    for (const row of visible) {
+      if (!row.ambiguous) {
+        facets.tier[row.tier] = (facets.tier[row.tier] ?? 0) + row.n
+        if (row.year) facets.years[row.year] = (facets.years[row.year] ?? 0) + row.n
+        facets.groupTypes[row.group_type] = (facets.groupTypes[row.group_type] ?? 0) + row.n
+        if (row.sense_id) facets.senses[row.sense_id] = (facets.senses[row.sense_id] ?? 0) + row.n
+        facets.roles[row.role] = (facets.roles[row.role] ?? 0) + row.n
       }
+      const year = row.year || null
+      if ((filter.tier && row.tier !== filter.tier) || (filter.groupType && row.group_type !== filter.groupType)
+        || (filter.role && row.role !== filter.role)
+        || (filter.yearFrom !== null && !(year !== null && year >= filter.yearFrom))
+        || (filter.yearTo !== null && !(year !== null && year <= filter.yearTo))
+        || (filter.senseId === null && row.sense_id) || (filter.senseId && row.sense_id !== filter.senseId)) continue
+      total += row.n
+    }
+    const rep = viewer?.staff ? 'all' : 'public'
+    const where = [`entry_id = ?`, `rep_${rep} = 1`]
+    const params = [entryId]
+    if (!viewer?.answers) where.push("role <> 'answer'")
+    if (filter.tier) { where.push('tier_rank = ?'); params.push(tierRank(filter.tier)) }
+    if (filter.yearFrom !== null) { where.push('year_key <= ?'); params.push(-filter.yearFrom) }
+    if (filter.yearTo !== null) { where.push('year_key >= ? AND year_key <> 1'); params.push(-filter.yearTo) }
+    if (filter.groupType) { where.push('group_type = ?'); params.push(filter.groupType) }
+    if (filter.senseId === null) where.push('sense_id IS NULL')
+    else if (filter.senseId) { where.push('sense_id = ?'); params.push(filter.senseId) }
+    if (filter.role) { where.push('role = ?'); params.push(filter.role) }
+    const size = pageSize(limit)
+    const offset = decodeCursor(cursor)
+    const ids = q(`SELECT id FROM occurrence INDEXED BY occurrence_list_${rep} WHERE ${where.join(' AND ')}
+      ORDER BY tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, id LIMIT ? OFFSET ?`)
+      .all(...params, size, offset).map(row => row.id)
+    const items = inOrder(ids, rowsById(ids)).map(row => ({ ...withSentence(row, viewer), alsoIn: alsoIn(row, viewer) }))
+    return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
+  }
+  function listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
+    if (!tablesReady()) return { total: 0, items: [], pending: true }
+    const filter = listFilters({ tier, groupType, yearFrom })
+    const answers = Boolean(viewer?.answers)
+    const where = ['g.entry_id = ?', 'g.audience = ?', answers ? 'g.hits + g.answer_hits > 0' : 'g.hits > 0']
+    const params = [entryId, audienceOf(viewer)]
+    if (filter.tier) { where.push('g.tier_rank = ?'); params.push(tierRank(filter.tier)) }
+    if (filter.groupType) { where.push('g.group_type = ?'); params.push(filter.groupType) }
+    if (filter.yearFrom !== null) { where.push('g.year_key <= ?'); params.push(-filter.yearFrom) }
+    const all = q(`SELECT g.*, p.tier, p.year, p.visibility, p.title, p.short_title FROM entry_group g
+        JOIN paper_index p ON p.paper_id = g.paper_id AND p.status = 'indexed'
+      WHERE ${where.join(' AND ')} ORDER BY g.tier_rank, g.year_key, g.paper_id, ${answers ? 'g.ordinal_any' : 'g.ordinal'}`).all(...params)
+    const groups = all.slice(0, pageSize(limit, 100))
+    const filtered = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
+    const copies = groupCopies(`${filtered.where} AND ${repSql(viewer)} AND o.ambiguous = 0`, viewer)
+    const items = groups.map(group => {
+      const [first] = rowsById([answers ? group.first_any_id : group.first_id])
+      return passageItem(group, first, copies.all(...filtered.params, group.paper_id, group.group_id),
+        answers ? group.hits + group.answer_hits : group.hits)
     })
-    return { total, items }
+    return { total: all.length, items }
   }
 
   function frequencyBoard({ viewer, sort = 'recent5', kind = null, entryIds = null, offset = 0, limit = 50 } = {}) {
@@ -1280,7 +1638,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },
+    fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, pageSenseOccurrences, senseOccurrencesById, listEntryPassages, frequencyBoard,
+    listEntryOccurrencesFast, listEntryPassagesFast,
     close() { db.close() },
   }
 }
@@ -1316,12 +1676,29 @@ const LIST_INDEXES = [
   'CREATE INDEX IF NOT EXISTS block_hash ON block (block_hash)',
   'CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence)',
 ]
+// The entry lists' own indexes (read side, contract §8.3): an entry's representative rows in list order, with every
+// column a filter reads, so a page of ids comes from the index alone. Built by the writer after the keys are filled.
+const LIST_TABLE_INDEXES = [
+  `CREATE INDEX IF NOT EXISTS occurrence_list_public ON occurrence (entry_id, rep_public, tier_rank, year_key, paper_id, ordinal,
+    sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`,
+  `CREATE INDEX IF NOT EXISTS occurrence_list_all ON occurrence (entry_id, rep_all, tier_rank, year_key, paper_id, ordinal,
+    sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`,
+]
+// Bumped when the list rows' meaning changes: the backfill writes every entry again.
+export const OTTER_LIST_TABLES_VERSION = 'list-tables-1'
+// Rows the list backfill updates or deletes per transaction.
+const LIST_FILL_ROWS = 500
+// List order of a paper, copied onto its rows: gaokao first, then the latest year, papers without a year last.
+const tierRank = tier => tier === 'gaokao' ? 0 : 1
+const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 250
 const RECOMPUTE_PAGE_ROWS = 500
 // Rows a position delta handles in memory before it yields.
 const DELTA_PAGE_ROWS = 1000
+// Entries (counts), facet keys or (entry, paper) group rebuilds a delta writes before it yields.
+const DELTA_WRITE_OPS = 25
 // Changed flags written per transaction (about 5 ms there).
 const FLAG_WRITE_ROWS = 500
 export const OTTER_STATS_VERSION = 'stats-5-dedupe-flags'
@@ -1331,6 +1708,36 @@ export const OTTER_DEDUPE_MIN_CHARS = 40
 const DEDUPE_KEY = `CASE WHEN length(b.text) >= ${OTTER_DEDUPE_MIN_CHARS}
     THEN (CASE WHEN b.block_kind = 'answer' THEN 'a' ELSE 't' END) || b.block_hash
   ELSE o.paper_id || char(31) || o.block_key END`
+
+// One representative row in an entry's facet counts (key: the entry_facet primary key, year 0 / sense '' for none).
+function addFacet(facets, audience, row, sign) {
+  const key = JSON.stringify([row.entry_id, audience, row.tier, row.year ?? 0, row.group_type, row.sense_id ?? '', row.role,
+    row.ambiguous ? 1 : 0])
+  facets.set(key, (facets.get(key) ?? 0) + sign)
+}
+// The snippet order of listEntryPassages: passage rows first, then by place.
+const firstBefore = (a, b) => (Number(a.role !== 'passage') - Number(b.role !== 'passage')) || (a.ordinal - b.ordinal)
+  || (a.sentence - b.sentence) || (a.start_cp - b.start_cp) || (a.end_cp - b.end_cp) || (a.id - b.id)
+// One representative row in its question group's entry_group row (ambiguous rows are not listed by group). Answer
+// rows are kept apart: ordinal, hits and first_id are without them, *_any and answer_hits for viewers with answers.
+function addGroupRow(groups, audience, row) {
+  if (row.ambiguous) return
+  const key = `${row.entry_id}\u001f${audience}\u001f${row.paper_id}\u001f${row.group_id}`
+  let group = groups.get(key)
+  if (!group) {
+    group = { entry_id: row.entry_id, audience, paper_id: row.paper_id, group_id: row.group_id, group_type: row.group_type,
+      tier_rank: tierRank(row.tier), year_key: yearKey(row.year), ordinal: null, ordinal_any: row.ordinal, hits: 0,
+      answer_hits: 0, first: null, firstAny: row }
+    groups.set(key, group)
+  }
+  if (compareText(row.group_type, group.group_type) < 0) group.group_type = row.group_type
+  group.ordinal_any = Math.min(group.ordinal_any, row.ordinal)
+  if (firstBefore(row, group.firstAny) < 0) group.firstAny = row
+  if (row.role === 'answer') { group.answer_hits++; return }
+  group.hits++
+  group.ordinal = group.ordinal === null ? row.ordinal : Math.min(group.ordinal, row.ordinal)
+  if (!group.first || firstBefore(row, group.first) < 0) group.first = row
+}
 
 function blankStat() {
   return { gaokao: 0, mock: 0, recent: 0, papers: new Set(), unassigned: { gaokao: 0, mock: 0 }, byYear: {},
@@ -1373,7 +1780,9 @@ export function emptyOtterIndex(reason) {
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
     indexedPapers: () => new Map(),
-    listsReady: () => false, pendingIndexes: () => [],
+    listEntryOccurrencesFast: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
+    listEntryPassagesFast: () => ({ total: 0, items: [] }),
+    listsReady: () => false, pendingIndexes: () => [], tablesReady: () => false,
     close() {},
   }
 }

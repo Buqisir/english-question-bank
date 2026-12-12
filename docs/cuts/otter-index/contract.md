@@ -190,6 +190,23 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 测试：`scripts/verify-otter-stat-deltas.mjs`：逐卷建库、发撤改三份卷、同文两卷换代表、判义写回、随机 200 步（每 20 步）都和整库重算逐行比对；改坏一个计数，自检能找到并修好。
 - 实测（289 卷 64.8 万出现行的合成库）：发一份真题卷建索引加差额共 0.41–0.43 s，写入线程最长单片 24 ms（改前建索引 0.35 s 加重算 4.5 s）；撤一份卷 0.17 s；判义写回 500 行 0.36 s。
 
+### 8.3 词条列表小表（读侧第二步，第一笔：只建表和回填）
+
+`listEntryOccurrences` / `listEntryPassages` 现在每次都扫这个词条的全部出现行（常用词冷读一百多 MB）。第一笔只把读它们要的东西预先存好、回填、核对，**读路径不切**（切换是下一笔，三处查询走 insights worker，主线程加防回退）。
+
+- occurrence 加列 `tier_rank`（真题 0、模拟 1）、`year_key`（−年份，无年份 1）：卷的列表顺序抄到行上。新写的行带上；老行由写入线程按卷补（每卷看首尾两行判断，500 行一个事务）。
+- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 留到切换那一笔再删。
+- `entry_facet(entry_id, audience, tier, year 0=无, group_type, sense_id ''=未判, role, ambiguous, n)`：这个词条每种分面组合的代表行数（答案行、歧义行也存，读时按 viewer 和 ambiguous 过滤）。总数 = 符合筛选的行相加，分面 = ambiguous=0 的行按列相加。
+- `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
+- 两张表都是 WITHOUT ROWID、只有主键一棵树（一份卷的写入少动页）；读时按 (entry_id, audience) 前缀取出后排序。
+- 维护：整条重算（`writeCounts`）整条替换；发卷/撤卷/改版/判义写回在 §8.2 同一个事务里：分面按旧代表 −1、新代表 +1；题组对这份卷整卷重建、对同文他卷里代表变了的 (词条, 卷, 题组) 和判义写回的位置按行重算。分面减成负数：存 0、整条重算、计数记 meta `list_drift`。
+- 回填（写入线程，每轮对账最多 60 s，没做完 1 秒后接着下一轮；`QUESTION_BANK_OTTER_LIST_TABLES=off` 暂停）：补列 → 建索引 → 按 entry_id 顺序逐个词条整条写（游标 meta `list_tables_cursor` 和这个词条同一事务，重启接着做；被写入打断的词条重试两次，仍不行标 dirty）。游标之前的词条差额照常维护，之后的不动。做完写 meta `list_tables_version`（`OTTER_LIST_TABLES_VERSION`）。
+- 回滚保护：meta `list_tables_generation` 只在等于 generation 时跟着 bump；旧代码写过（generation 走了它没跟）再上新代码，表清空、各卷首尾行核对后重来。`paper_counts_generation` 同样改成只在相等时跟。
+- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由。
+- 核对：每天 4:00 PT 的自检同时比小表（只比已回填的词条），不一致修正并告警 `ALERT list tables audit`；整库核对就是这次自检的整库版。
+- 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
+- 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。
+
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
 - 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。

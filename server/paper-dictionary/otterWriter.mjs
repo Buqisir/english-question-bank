@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
@@ -17,6 +17,14 @@ const BULK_THRESHOLD = 20
 const RECOMPUTE_SLICE_MS = 5
 // A step of the reconcile that holds the thread longer than this, without giving it back, gets a log line.
 const SLOW_STEP_MS = 100
+// The list tables backfill (keys, indexes, entries) runs at most this long per reconcile, then the next reconcile
+// (a second later) goes on: a publish waits for one budget, not for the whole backfill.
+const LIST_TABLES_BUDGET_MS = 60_000
+// Bytes this thread has read from disk (Linux), for the slow-step line: a cold read and a CPU-bound step look alike
+// by time alone.
+function threadReadBytes() {
+  try { return Number(/read_bytes:\s*(\d+)/.exec(readFileSync('/proc/thread-self/io', 'utf8'))[1]) } catch { return null }
+}
 // After each slice the writer rests as long as the slice ran, at most this long: a reconcile takes up to twice
 // as long, and its disk reads and writes are spread out instead of crowding the server's own reads (12-11
 // withdraw on prod: 18 s of full IO pressure in 4 minutes while the main thread stalled 442 and 867 ms).
@@ -112,23 +120,40 @@ export function createOtterWriter({
   // Each phase of a reconcile runs under a background stage name (otter:<phase>) that the event-loop monitor's
   // loop-stall line prints, and records its time and its longest stretch without giving the event loop back.
   let phases = null
-  function note(name, ms, sliceMs) {
+  function note(name, ms, sliceMs, slow = null) {
     if (phases) {
       const entry = phases[name] ??= { ms: 0, maxSliceMs: 0 }
       entry.ms += ms
       entry.maxSliceMs = Math.max(entry.maxSliceMs, sliceMs)
     }
-    if (sliceMs > SLOW_STEP_MS) logger.warn?.(`[otter-index] slow step ${name}: ${Math.round(sliceMs)} ms without yielding`)
+    if (sliceMs > SLOW_STEP_MS) {
+      const detail = slow ? `${slow.readKb === null ? '' : `, read ${slow.readKb} KB`}${slow.sql ? `, last statement: ${slow.sql}` : ''}` : ''
+      logger.warn?.(`[otter-index] slow step ${name}: ${Math.round(sliceMs)} ms without yielding${detail}`)
+    }
+  }
+  // The longest slice's disk reads and the statement fetched last before it ended.
+  function sliceDetail(readAt) {
+    const read = threadReadBytes()
+    const sql = index?.lastSql?.()
+    return { readKb: read === null || readAt === null ? null : Math.round((read - readAt) / 1024),
+      sql: sql ? sql.replace(/\s+/g, ' ').trim().slice(0, 200) : null }
   }
   function track(name) {
     const leave = enterBackgroundStage(`otter:${name}`)
     const started = performance.now()
     let resumed = started
+    let readAt = threadReadBytes()
     let maxSlice = 0
+    let slow = null
+    const endSlice = () => {
+      const slice = performance.now() - resumed
+      if (slice > SLOW_STEP_MS && slice > maxSlice) slow = sliceDetail(readAt)
+      maxSlice = Math.max(maxSlice, slice)
+      return slice
+    }
     return {
       async pause() {
-        const slice = performance.now() - resumed
-        maxSlice = Math.max(maxSlice, slice)
+        const slice = endSlice()
         await sleep(Math.min(sliceRestMaxMs, Math.round(slice)))
         if (stopping) throw stopped()
         midCheckpoint()
@@ -138,13 +163,14 @@ export function createOtterWriter({
           announce()
         }
         resumed = performance.now()
+        readAt = threadReadBytes()
       },
       // An awaited read came back: the wait was not time on the event loop.
-      waited() { resumed = performance.now() },
+      waited() { resumed = performance.now(); readAt = threadReadBytes() },
       done() {
-        maxSlice = Math.max(maxSlice, performance.now() - resumed)
+        endSlice()
         leave()
-        note(name, performance.now() - started, maxSlice)
+        note(name, performance.now() - started, maxSlice, slow)
       },
     }
   }
@@ -439,6 +465,7 @@ export function createOtterWriter({
       if (error.code === 'OTTER_WRITER_STOPPING') throw error
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
+    await fillListTables(target)
     await auditIfDue(target)
     // Deltas that would have gone negative (counts already drifted): counted in meta, raised until the audit clears it.
     const drift = JSON.parse(target.meta('stat_drift') ?? 'null')
@@ -451,6 +478,32 @@ export function createOtterWriter({
     return result
   }
 
+  // Read side step 2 (contract §8.3): the rows' list keys, the list indexes, then every entry's list rows, at most
+  // LIST_TABLES_BUDGET_MS per reconcile; an unfinished backfill schedules the next reconcile. Off with
+  // QUESTION_BANK_OTTER_LIST_TABLES=off (the tables then stay as they are and deltas keep the filled entries).
+  const listTablesOff = ['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_LIST_TABLES ?? '').toLowerCase())
+  async function fillListTables(target) {
+    if (listTablesOff || !target.listsReady() || target.tablesReady()) return
+    const deadline = performance.now() + LIST_TABLES_BUDGET_MS
+    const keys = await sliced('list-keys', target.fillListKeysSteps({ deadline }))
+    if (keys.reset) logger.info?.('[otter-index] list tables reset: the generation moved without them; refilling')
+    if (keys.keyed) logger.info?.(`[otter-index] list keys written for ${keys.keyed} papers`)
+    if (!keys.done) { again = true; return }
+    const pending = target.pendingListIndexes()
+    if (pending.length) {
+      buildingIndexes = true
+      const started = Date.now()
+      try { syncStep('build-list-indexes', () => { for (const sql of pending) target.db.exec(sql) }) } finally { buildingIndexes = false }
+      logger.info?.(`[otter-index] built ${pending.length} list table indexes in ${Date.now() - started} ms`)
+      if (performance.now() > deadline) { again = true; return }
+    }
+    const tables = await sliced('list-tables', target.fillListTablesSteps({ deadline }))
+    if (tables.entries || tables.done) {
+      logger.info?.(`[otter-index] list tables: ${tables.entries} entries written${tables.done ? ', backfill done' : ', continuing'} (cursor ${target.meta('list_tables_cursor') ?? '-'})`)
+    }
+    if (!tables.done) again = true
+  }
+
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,
   // logged by entry and raised as a condition. Sliced like any other step.
   let lastDriftCount = null
@@ -461,11 +514,13 @@ export function createOtterWriter({
     const started = performance.now()
     let checked = 0
     const fixed = []
+    const listsFixed = []
     if (whole) target.setMeta('stat_audit_cursor', '')
     for (;;) {
       const batch = await sliced('stats-audit', target.auditStatsSteps({ limit: whole ? 1000 : AUDIT_ENTRIES }))
       checked += batch.checked
       fixed.push(...batch.fixed)
+      listsFixed.push(...(batch.listsFixed ?? []))
       if (!whole || batch.wrapped) break
     }
     target.setMeta('stat_audit_day', day)
@@ -477,6 +532,13 @@ export function createOtterWriter({
     } else {
       logger.info?.(`[otter-index] stats audit (${scope}): ${checked} entries match in ${Math.round(performance.now() - started)} ms`)
       onCondition('otter-stats-drift', null)
+    }
+    // The list tables (filled entries only): a difference is fixed the same way; logged, and raised with the stats.
+    if (listsFixed.length) {
+      logger.warn?.(`[otter-index] ALERT list tables audit (${scope}): ${listsFixed.length} of ${checked} entries differed and were fixed: ${listsFixed.slice(0, 50).join(', ')}`)
+      onCondition('otter-stats-drift', { text: `词典列表小表自检（${whole ? '整库' : '轮转'}）发现 ${listsFixed.length} 个词条和整条重算不一致，已修正：${listsFixed.slice(0, 10).join('、')}` })
+    } else if (target.tablesReady()) {
+      logger.info?.(`[otter-index] list tables audit (${scope}): ${checked} entries match`)
     }
   }
 

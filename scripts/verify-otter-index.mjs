@@ -397,7 +397,10 @@ try {
     fresh.listEntryPassages('w:address', { viewer: { staff: true } }), fresh.entryStats(['w:address'])])
   fresh.close()
   const old = new DatabaseSync(migrateFile)
-  old.exec(`DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
+  old.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DROP TABLE entry_facet; DROP TABLE entry_group;
+    ALTER TABLE occurrence DROP COLUMN tier_rank; ALTER TABLE occurrence DROP COLUMN year_key;
+    DELETE FROM meta WHERE key LIKE 'list_%';
+    DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
     ALTER TABLE occurrence DROP COLUMN rep_public; ALTER TABLE occurrence DROP COLUMN rep_all;
     UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
   old.close()
