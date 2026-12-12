@@ -359,6 +359,9 @@ export function createOtterWriter({
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())
+    // Per-paper sense-queue counts for papers indexed before they were kept (once per file).
+    const counts = await sliced('fill-paper-counts', target.fillPaperCountsSteps())
+    if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
     for (const paperId of removed) await sliced('remove-paper', target.removePaperSteps(paperId))
     const todo = refs.filter(ref => {
       if (only && !only.has(ref.paper_id)) return false

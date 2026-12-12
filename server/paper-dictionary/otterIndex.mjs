@@ -156,6 +156,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const column of ['rep_public', 'rep_all']) {
         if (!columns.has(column)) db.exec(`ALTER TABLE occurrence ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 1`)
       }
+      // Each paper's occurrence count and how many still lack a sense, kept by every write of its rows, so the
+      // sense queue's paper list reads ~300 rows instead of the whole occurrence table. NULL until the writer
+      // fills it (fillPaperCountsSteps).
+      const paperColumns = new Set(db.prepare('PRAGMA table_info(paper_index)').all().map(column => column.name))
+      for (const column of ['occurrence_count', 'pending_count']) {
+        if (!paperColumns.has(column)) db.exec(`ALTER TABLE paper_index ADD COLUMN ${column} INTEGER`)
+      }
       // A new (empty) file gets its list indexes and current stats rules at once. On a file with rows,
       // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
       // the entry lists answer `pending` until that and the full stats recompute are done.
@@ -738,9 +745,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (recompute) yield* applyScopeDeltaSteps(paper.paperId, null, scopeBefore, captureScope(paper.paperId, null))
       else markDirty(touched)
       setMeta('last_indexed_at', new Date(now()).toISOString())
+      refreshPaperCounts(paper.paperId)
       bump()
       const result = { touched: touched.length,
-        occurrences: q('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(paper.paperId).n }
+        occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
       db.exec('COMMIT')
       committed = true
       writeSeq++
@@ -756,6 +764,21 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   function markDirty(ids) {
     const insert = q('INSERT INTO stat_dirty (entry_id) VALUES (?) ON CONFLICT(entry_id) DO NOTHING')
     for (const id of ids) insert.run(id)
+  }
+  // In the caller's transaction, after the paper's occurrence rows changed (one paper's rows, through its index).
+  function refreshPaperCounts(paperId) {
+    q(`UPDATE paper_index SET occurrence_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1),
+      pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) WHERE paper_id = ?1`).run(paperId)
+  }
+  // Fills the counts of papers indexed before the columns existed: one paper per transaction, a yield after each.
+  function* fillPaperCountsSteps() {
+    let filled = 0
+    for (const { paper_id: paperId } of q("SELECT paper_id FROM paper_index WHERE occurrence_count IS NULL AND status = 'indexed'").all()) {
+      transaction(() => refreshPaperCounts(paperId))
+      filled++
+      yield
+    }
+    return { filled }
   }
   // Bumped by every write, so consumers can key caches on one value.
   const bump = () => setMeta('generation', Number(meta('generation') ?? 0) + 1)
@@ -888,6 +911,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         const paperId = paperRows[0].paperId
         drain(applyScopeDeltaSteps(paperId, [...positions.values()], scope, captureScope(paperId, [...positions.values()])))
       }
+      if (paperRows[0].paperId) refreshPaperCounts(paperRows[0].paperId)
     }
     const write = () => {
       for (const paperRows of Map.groupBy(rows, input => input.paperId).values()) writePaper(paperRows)
@@ -1239,7 +1263,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
     indexesBuilt() { listsReadyCache = null },

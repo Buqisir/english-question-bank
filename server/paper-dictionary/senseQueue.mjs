@@ -50,10 +50,16 @@ export function singleSenseOf(entry, tier) {
 export function listQueuePapers(index) {
   const db = index.db
   if (!db) return []
-  return db.prepare(`SELECT p.paper_id, p.version_name, p.tier, p.year, p.visibility, p.indexed_at,
-      SUM(CASE WHEN o.sense_id IS NULL THEN 1 ELSE 0 END) AS pending, COUNT(o.id) AS total
-    FROM paper_index p LEFT JOIN occurrence o ON o.paper_id = p.paper_id
-    WHERE p.status = 'indexed' GROUP BY p.paper_id ORDER BY pending DESC, p.paper_id`).all()
+  // Counts the writer keeps on paper_index; a paper it has not filled yet (just after the column was added) is
+  // counted here through the paper index, never by joining the whole occurrence table.
+  const hasCounts = db.prepare('PRAGMA table_info(paper_index)').all().some(column => column.name === 'pending_count')
+  const count = db.prepare(`SELECT COUNT(*) AS total, SUM(CASE WHEN sense_id IS NULL THEN 1 ELSE 0 END) AS pending
+    FROM occurrence WHERE paper_id = ?`)
+  return db.prepare(`SELECT paper_id, version_name, tier, year, visibility, indexed_at,
+      ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'}
+    FROM paper_index WHERE status = 'indexed'`).all()
+    .map(row => (row.total === null ? { ...row, ...count.get(row.paper_id) } : row))
+    .sort((a, b) => (b.pending ?? 0) - (a.pending ?? 0) || (a.paper_id < b.paper_id ? -1 : a.paper_id > b.paper_id ? 1 : 0))
     .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
       visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending ?? 0, total: row.total ?? 0 }))
 }

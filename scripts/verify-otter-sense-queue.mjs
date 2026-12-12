@@ -68,6 +68,15 @@ try {
     'priority entries are not capped')
   assert.equal(pendingForPaper(index, senseEntries, 'paper-missing'), null)
   const before = listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue').pending
+  // A file from before the per-paper counts: the list counts unfilled papers itself, the writer fills them once.
+  const kept = JSON.stringify(listQueuePapers(index))
+  index.db.exec('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL')
+  assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'unfilled papers are counted through the paper index')
+  let filled
+  for (const steps = index.fillPaperCountsSteps(); !(filled = steps.next()).done;) { /* one paper per step */ }
+  assert(filled.value.filled >= 2, 'the writer fills every indexed paper')
+  assert.equal(index.db.prepare('SELECT COUNT(*) AS n FROM paper_index WHERE occurrence_count IS NULL AND status = ?').get('indexed').n, 0)
+  assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'filled counts give the same list')
   console.log('ok sense queue: pending items, ambiguous groups, budget, single-sense shortcut')
 
   // ---- write back ----

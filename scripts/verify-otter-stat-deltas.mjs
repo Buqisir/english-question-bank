@@ -89,6 +89,11 @@ function counts(target) {
 let compared = 0
 function compareWithFull(label) {
   assert.deepEqual(index.dirtyEntryIds(), [], `${label}: no entry left dirty`)
+  // The sense queue's per-paper counts follow every write too.
+  assert.deepEqual(read(index.db, `SELECT paper_id, occurrence_count AS total, pending_count AS pending FROM paper_index
+    WHERE status = 'indexed' ORDER BY paper_id`), read(index.db, `SELECT p.paper_id, COUNT(o.id) AS total,
+    COUNT(o.id) - COUNT(o.sense_id) AS pending FROM paper_index p LEFT JOIN occurrence o ON o.paper_id = p.paper_id
+    WHERE p.status = 'indexed' GROUP BY p.paper_id ORDER BY p.paper_id`), `${label}: paper counts match the rows`)
   const copy = path.join(tmp, `full-${++compared}.sqlite`)
   index.db.exec(`VACUUM INTO '${copy}'`)
   const full = openOtterIndex({ filePath: copy })
