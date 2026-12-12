@@ -451,13 +451,21 @@ export function createPaperDictionaryRuntime({
     const missing = new Set(found.senses
       .filter(sense => !sense.examples.some(example => paperAccess(example.source.paperId) !== 'gone'))
       .map(sense => sense.senseId))
-    return fillSenseExamples({
+    const viewer = paperVocabularyViewer(context)
+    const result = await fillSenseExamples({
       index: context.otterIndex,
       entryId: found.entryId,
       senseIds: senseIds.filter(id => missing.has(id)),
-      viewer: paperVocabularyViewer(context),
+      viewer,
       access: id => paperAccess(id),
     })
+    if (result.capped?.length) {
+      // 翻到上限也没补到例句（BUB-479）。上线一周后数这条，学生端多就调大上限或改成先取真题。
+      const requester = viewer.staff ? 'staff' : context?.agent ? 'agent' : context?.session?.userId ? 'member' : 'anonymous'
+      console.info(`[paper-dictionary] sense-examples page cap ${JSON.stringify({ entryId: found.entryId, senseIds: result.capped, requester })}`)
+    }
+    const { capped: _capped, ...response } = result
+    return response
   }
 
   function search({ surface, context, userId }) {

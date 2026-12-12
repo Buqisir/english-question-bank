@@ -53,10 +53,12 @@ const better = (a, b) => (a.role !== 'passage') - (b.role !== 'passage')
  * 取舍（规划线程认可）：「新卷优先」只在已读到的行里比；凑够即停后只看排在前面的 CANDIDATES 行，它们都打不开或太短时
  * 这个义项就不补，不再往后翻。
  * @param {{ index: any, entryId: string, senseIds: string[], viewer: { staff: boolean }, access: (paperId: string) => string }} input
- * @returns {Promise<{ pending: boolean, examples: Record<string, object> }>}
+ * @returns {Promise<{ pending: boolean, examples: Record<string, object>, capped?: string[] }>}
  */
 export async function fillSenseExamples({ index, entryId, senseIds, viewer, access }) {
   const examples = {}
+  // 翻到 MAX_PAGES 还没读完、最后也没补到例句的义项：调用方记日志，用来判断上限够不够（规划线程 2026-12-11）。
+  const capped = []
   if (!index?.ready || (typeof index.listsReady === 'function' && !index.listsReady())) return { pending: true, examples }
   // 例句不露答案：选项和正文都可以，答案块不要。
   const readViewer = { staff: Boolean(viewer?.staff), answers: false }
@@ -64,6 +66,7 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
   for (const senseId of [...new Set(senseIds)].slice(0, MAX_SENSES)) {
     const found = []
     let after = 0
+    let readOut = false
     for (let page = 0; page < MAX_PAGES; page += 1) {
       if (!first) await yieldToLoop()
       first = false
@@ -71,15 +74,20 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
       if (result?.pending) return { pending: true, examples }
       found.push(...(result?.rows ?? []))
       after = result?.after ?? after
-      if (result?.done || found.filter(row => row.role === 'passage' && row.tier === 'gaokao').length >= CANDIDATES) break
+      if (result?.done) { readOut = true; break }
+      if (found.filter(row => row.role === 'passage' && row.tier === 'gaokao').length >= CANDIDATES) { readOut = true; break }
     }
-    if (!found.length) continue
+    if (!found.length) {
+      if (!readOut) capped.push(senseId)
+      continue
+    }
     await yieldToLoop()
     const picked = found.sort(better).slice(0, CANDIDATES).map(row => row.id)
     const item = index.senseOccurrencesById(entryId, senseId, picked, { viewer: readViewer }).find(row => !row.ambiguous && access(row.paperId) === 'open'
       && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
     const example = item && exampleFrom(item)
     if (example) examples[senseId] = example
+    else if (!readOut) capped.push(senseId)
   }
-  return { pending: false, examples }
+  return { pending: false, examples, ...(capped.length ? { capped } : {}) }
 }

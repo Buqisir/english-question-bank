@@ -114,6 +114,7 @@ check('yields to the event loop between senses', ticks >= 1, `ticks ${ticks}`)
   check('paging stops once enough gaokao passage rows are found', pages.filter(p => p.senseId === 'w:p#s-many').length === 6, JSON.stringify(pages))
   check(`paging stops at ${MAX_PAGES} pages when nothing turns up`, pages.filter(p => p.senseId === 'w:p#s-none').length === MAX_PAGES
     && !r.examples['w:p#s-none'] && Boolean(r.examples['w:p#s-many']))
+  check('a sense that hit the page cap without an example is reported (for the log)', JSON.stringify(r.capped) === '["w:p#s-none"]', JSON.stringify(r.capped))
   check('paging yields between pages', pageTicks >= pages.length - 1, `ticks ${pageTicks}, pages ${pages.length}`)
 }
 
