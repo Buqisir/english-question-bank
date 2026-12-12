@@ -258,6 +258,28 @@ try {
   }
   console.log('ok dictionary not loaded or disabled: metadata routes answer 503 without Retry-After')
 
+  // ---- 2f. worker 自己退出后重起：新 worker 要元数据的第一个请求前会重送投影，结果和之前一样 ----
+  {
+    let clock = 0
+    let projected = 0
+    const respawnLogs = []
+    const { entryProjectionOf } = await import('../server/paper-dictionary/otterEntryProjection.mjs')
+    const client = createInsightsWorkerClient({ rootDir: emptyRoot, paperAssetsDir, now: () => (clock += 120_000),
+      logger: { info: line => respawnLogs.push(line), warn: line => respawnLogs.push(line) },
+      entryProjection: () => { projected += 1; return entryProjectionOf(otter) } })
+    const viewer = { staff: true, answers: false }
+    const before = await client.call(index, 'paperDifficulty', { paperId: 'paper-gaokao-2010-i', viewer })
+    assert(before?.passages?.length > 0, 'difficulty from the projection')
+    // worker 自己退出（走 exit 回调，和崩溃、内存超限同一条路）。
+    await assert.rejects(client.call(index, 'stop'), error => error.code === 'OTTER_INSIGHTS_DOWN')
+    const after = await client.call(index, 'paperDifficulty', { paperId: 'paper-gaokao-2010-i', viewer }, { timeoutMs: 60_000 })
+    assert.deepEqual(after, before, 'the respawned worker got the projection again and answers the same')
+    assert.equal((await client.call(index, 'stats')).metaSource, 'main-thread projection')
+    assert.equal(projected, 2, 'one projection send per worker')
+    await client.stop()
+    console.log('ok worker respawn: projection sent again, same answer')
+  }
+
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
   writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')
   logs = []
