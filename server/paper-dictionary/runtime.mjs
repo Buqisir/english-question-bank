@@ -447,8 +447,10 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && otter.entryById(entryId)
     if (!found) return null
-    const shown = withRelatedPhrases(found)
-    const missing = new Set(shown.senses.filter(sense => !sense.examples.length).map(sense => sense.senseId))
+    // 和词条页同一口径（撤下的卷的例句不算），但不算频次、短语，只看哪些义项没有可显示的例句。
+    const missing = new Set(found.senses
+      .filter(sense => !sense.examples.some(example => paperAccess(example.source.paperId) !== 'gone'))
+      .map(sense => sense.senseId))
     return fillSenseExamples({
       index: context.otterIndex,
       entryId: found.entryId,

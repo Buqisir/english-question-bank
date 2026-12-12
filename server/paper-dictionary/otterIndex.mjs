@@ -1072,17 +1072,20 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
   }
 
-  // 一个义项的几条例句候选（词条页补例句，BUB-479）。只走 (sense_id, entry_id) 索引、读够 scan 行就停，
+  // 一个义项的几条例句候选（词条页补例句，BUB-479）。只走 (sense_id, entry_id) 索引（occurrence_pending）、最多读 5×scan 行，
   // 不算分面、不数总数，高频词冷盘也只读这个义项的前几十行；排序（正文优先、真题优先、新的优先）在这几十行里做。
   // 可见性、答案隔离、同文去重和 listEntryOccurrences 同口径；判义有歧义的行不要。
   function sampleSenseOccurrences(entryId, senseId, { viewer, scan = 40, limit = 4 } = {}) {
     if (!listsReady()) return { pending: true, items: [] }
     if (typeof senseId !== 'string' || !senseId) return { pending: false, items: [] }
-    const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM occurrence o INDEXED BY occurrence_pending
+    // 先在义项索引上最多取 RAW 行（不管可见性），再在这些行里过滤：某个义项大多是看不到的行时也不会扫完全部。
+    const size = Math.max(1, Math.min(200, Number(scan) || 40))
+    const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM
+        (SELECT id FROM occurrence WHERE sense_id = ? AND entry_id = ? LIMIT ?) AS pick
+        JOIN occurrence o ON o.id = pick.id
         JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
-      WHERE o.sense_id = ? AND o.entry_id = ? AND o.ambiguous = 0
-        AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)} LIMIT ?`)
-      .all(senseId, entryId, Math.max(1, Math.min(200, Number(scan) || 40)))
+      WHERE o.ambiguous = 0 AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)} LIMIT ?`)
+      .all(senseId, entryId, size * 5, size)
     rows.sort((a, b) => (a.role !== 'passage') - (b.role !== 'passage')
       || (a.tier !== 'gaokao') - (b.tier !== 'gaokao') || (b.year ?? 0) - (a.year ?? 0) || a.id - b.id)
     const ids = rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 4))).map(row => row.id)
