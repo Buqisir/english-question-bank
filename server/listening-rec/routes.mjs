@@ -23,7 +23,8 @@ import { attemptedMaterials, currentMistakes, ensureFreshState, labelLookup, lab
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictationCause } from '../../shared/listening-rec/dictation.mjs'
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
-import { rankByStemType, rankMaterials, seedOf } from './rank.mjs'
+import { materialKey, rankByStemType, rankMaterials, seedOf } from './rank.mjs'
+import { logEvent } from '../observability.mjs'
 import { clamGrantFor, grantKeepsakeSafely, keepsakeEligible, requestTimeZone } from '../my-space/keepsakes.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
@@ -35,6 +36,12 @@ const RECOMMENDATIONS = 3
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const FINGERPRINT = /^[0-9a-f]{16}$/
 const MAX_UNIT_KEYS = 50
+// 话题算法（BUB-475）：rules 旧规则；shadow 出旧规则、另算向量排序只记日志；vector 出向量排序。
+// 环境变量 QUESTION_BANK_LISTENING_TOPIC_ENGINE，默认 shadow；切 vector 要 Owner 点头。
+export const LISTENING_TOPIC_ENGINES = Object.freeze(['rules', 'shadow', 'vector'])
+export function listeningTopicEngine(value) {
+  return LISTENING_TOPIC_ENGINES.includes(value) ? value : 'shadow'
+}
 
 function requestError(status, code, message) {
   return Object.assign(new Error(message), { status, code })
@@ -301,12 +308,36 @@ function recommendations({ context, url }) {
   // 同一类坑现在还错着几道（这一道 + 别的题；这一道的作答可能还在路上，不从库里数它）：到 2 道起，核对页温和提示一次。
   const trapMisses = seed.trap ? 1 + mistakes.filter(item => !(item.paperId === paperId && item.questionId === questionId)
     && trapOf(item) === seed.trap).length : 0
-  const materials = []
-  for (const candidate of rankMaterials(snapshot, seed, { mode, attempted, limit: RECOMMENDATIONS, sameTrapOnly: focus === 'trap', weakness })) {
-    if (!readable(candidate.material.paperId)) continue
-    materials.push(materialView(candidate.material, candidate.reasons))
-    if (materials.length === RECOMMENDATIONS) break
+  const engine = listeningTopicEngine(context.listeningTopicEngine)
+  const options = { mode, attempted, limit: RECOMMENDATIONS, sameTrapOnly: focus === 'trap', weakness }
+  const pick = ranked => {
+    const out = []
+    for (const candidate of ranked) {
+      if (!readable(candidate.material.paperId)) continue
+      out.push(candidate)
+      if (out.length === RECOMMENDATIONS) break
+    }
+    return out
   }
+  const served = rankMaterials(snapshot, seed, { ...options, engine: engine === 'vector' ? 'vector' : 'rules' })
+  const shown = pick(served)
+  if (engine === 'shadow') {
+    // 影子：给学生看的仍是旧规则；向量排序只记日志（材料编号和相似度，不记账号和作答）。
+    try {
+      const shadow = rankMaterials(snapshot, seed, { ...options, engine: 'vector' })
+      if (shadow.ranker !== 'rules') {
+        const keys = list => list.map(candidate => materialKey(candidate.material.paperId, candidate.material.segmentId))
+        logEvent('listening_rec_shadow', {
+          seed: materialKey(seed.material.paperId, seed.material.segmentId), focus, mode,
+          ranker: shadow.ranker, shown: keys(shown),
+          vector: pick(shadow).map(candidate => ({ key: materialKey(candidate.material.paperId, candidate.material.segmentId), similarity: candidate.similarity })),
+        })
+      }
+    } catch (error) {
+      logEvent('listening_rec_shadow_failed', { error: String(error?.message || error).slice(0, 200) })
+    }
+  }
+  const materials = shown.map(candidate => materialView(candidate.material, candidate.reasons))
   return {
     available: true,
     mode,

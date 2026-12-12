@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const result = spawnSync(process.execPath, ['--test', path.join(root, 'server/listening-rec/listeningRec.test.mjs'),
+  // BUB-475: listening topic vectors (side store, pending/upload by kind, ranking, recording clusters).
+  path.join(root, 'server/listening-rec/listeningVectors.test.mjs'),
   path.join(root, 'scripts/import-pipeline/listening-rec-labels.test.mjs'),
   path.join(root, 'server/listening-rec/state.test.mjs')], { cwd: root, stdio: 'inherit' })
 process.exit(result.status ?? 1)
