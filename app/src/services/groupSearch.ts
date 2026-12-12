@@ -19,9 +19,15 @@ export type GroupSearchResponse = {
   hits: Array<{ groupId: string; matchedFields: GroupSearchField[]; matchedSegments: string[] }>
 }
 
+// 服务器 3 秒没回就退回本地检索，不让老师干等（本地检索原来是即刻出结果的）。
+const GROUP_SEARCH_TIMEOUT_MS = 3000
+
 export async function fetchGroupSearch(query: string, signal?: AbortSignal): Promise<GroupSearchResponse | null> {
+  const timeout = AbortSignal.timeout(GROUP_SEARCH_TIMEOUT_MS)
   try {
-    const response = await apiFetch(apiPath(`/api/search/groups?q=${encodeURIComponent(query)}`), { signal })
+    const response = await apiFetch(apiPath(`/api/search/groups?q=${encodeURIComponent(query)}`), {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    })
     if (!response.ok) return null
     const data = (await response.json()) as GroupSearchResponse
     return Array.isArray(data?.hits) ? data : null

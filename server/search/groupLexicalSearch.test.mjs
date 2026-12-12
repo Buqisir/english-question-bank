@@ -110,7 +110,7 @@ test('只有口头语或空白：不列出任何题，由页面显示默认列�
   for (const query of ['的', '   ', '想找一篇', '有没有']) assert.deepEqual(searchLexicalIndex(index, query).hits, [], query)
 })
 
-test('分步建索引和一次建完结果一样，每 50 组让出一次', () => {
+test('分步建索引和一次建完结果一样，分步建（每 10 组、打包每 4 万条倒排让出一次）', () => {
   const documents = Array.from({ length: 120 }, (_, index) => doc(`d${index}`, { profile: index % 2 ? '海洋' : '森林' }))
   const steps = buildLexicalIndexSteps(documents)
   let yields = 0
