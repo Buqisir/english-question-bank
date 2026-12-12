@@ -224,8 +224,11 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
     /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey\s*\}\s*=\s*retrieval/.test(deskSource), '')
   // similar-entrypoints (E3): triggerSimilar retired along with the whole
   // text-search-fill 找类似 flow — Desk no longer destructures it.
+  // 全站过渡二期（BUB-500）：togglePaper 改名接过来，外面包一层先 armFlip（走位记位置）再开合。
   assert('Desk destructures setIntent/submit/togglePaper from actions',
-    /const\s*\{\s*setIntent,\s*submit,\s*togglePaper\s*\}\s*=\s*actions/.test(deskSource), '')
+    /const\s*\{\s*setIntent,\s*submit,\s*togglePaper(?::\s*\w+)?\s*\}\s*=\s*actions/.test(deskSource), '')
+  assert('Desk arms the shared FLIP before toggling a paper row (clicked row is the anchor; keyboard does not travel)',
+    /armFlip\(\{[\s\S]{0,200}anchor:\s*clicked,[\s\S]{0,80}instant:\s*input\?\.keyboard/.test(deskSource), '')
 
   // 9.2 Old V1 + Step-1 flat props are gone from the Desk surface.
   for (const removed of [
@@ -375,8 +378,10 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   assert('Paper row article uses concierge-paper-row class', /<article[\s\S]{0,200}className=\{`concierge-paper-row\$\{expanded \? ' is-expanded' : ''\}`\}/.test(paperRowSource), '')
   // 构件厂 2026-11-15：行头换成共用 Row，整行目标是真 <button>（action kind 'button'），「看整卷」是它的兄弟；
   // 原来 article 上的整行 onClick 和「点的是不是键」判断（target.closest(...)）删了，这条跟着改成查 Row。
-  assert('Paper row head is shared Row with a button whole-row target', /<Row[\s\S]{0,120}className="concierge-paper-row-head"[\s\S]{0,200}action=\{\{ kind: 'button'[\s\S]{0,120}onTogglePaper\(paper\.key\)[\s\S]{0,40}expanded, controls: detailId/.test(paperRowSource) && !/target\.closest\(/.test(paperRowSource), '')
-  assert('Paper row chevron toggles via onTogglePaper(paper.key)', /onClick=\{\(\)\s*=>\s*onTogglePaper\(paper\.key\)\}/.test(paperRowSource), '')
+  assert('Paper row head is shared Row with a button whole-row target', /<Row[\s\S]{0,120}className="concierge-paper-row-head"[\s\S]{0,200}action=\{\{ kind: 'button'[\s\S]{0,120}onTogglePaper\(paper\.key(?:, \{ keyboard: event\.detail === 0 \})?\)[\s\S]{0,40}expanded, controls: detailId/.test(paperRowSource) && !/target\.closest\(/.test(paperRowSource), '')
+  assert('Paper row chevron toggles via onTogglePaper(paper.key)', /onClick=\{\((?:event)?\)\s*=>\s*onTogglePaper\(paper\.key(?:, \{ keyboard: event\.detail === 0 \})?\)\}/.test(paperRowSource), '')
+  // 展开的内容是共享折叠块（全站过渡二期 BUB-500），不再是 {expanded && <section>}。
+  assert('Paper row detail is the shared Fold (open={expanded})', /<Fold as="section" open=\{expanded\} id=\{detailId\} className="concierge-paper-detail"/.test(paperRowSource), '')
   // 首页找题改版（Owner 2026-12-07）：搜索行不再说「命中 N 个篇章」，改成列出最多 2 篇命中的篇章 + 摘要（命中词用 shared-ui/HighlightText 标出）。
   assert('Search row lists hit passages with highlighted snippets (no 命中 N 个篇章 count)',
     /className="concierge-paper-hits"/.test(paperRowSource) && /<HighlightText[\s\S]{0,160}snippet=\{64\}/.test(paperRowSource) && !/个篇章['"]/.test(paperRowSource), '')

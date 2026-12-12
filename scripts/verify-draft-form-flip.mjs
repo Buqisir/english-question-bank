@@ -258,7 +258,10 @@ async function flipAndShoot(label, target) {
   }
   check(`${label}: took real 2x screenshots mid-flip`, shots.length >= 3, `shots ${shots.length}`)
   // 中缝落定后一个像素都不变（落定那一刻 vs 500ms 后，两半之间 ±30px）。
-  if (landShot?.rect) check(`${label}: the seam is already the fold line when it lands and does not change after`, landDiff?.changed === 0 && landDiff.deskColumnsAtLanding === 0, JSON.stringify(landDiff))
+  // 「缝里不剩桌面色」只对落在 A3 的成立（终态是对折线）；落在 A4 散页时终态本来就是散页之间的灰缝，只要求落定后不变。
+  // （BUB-500 全站给根滚动留槽后页面窄 8px，A3→A4 落定那一刻有时量得到一对页，原来的写法就把散页的正常缝当成错。）
+  const landsOnA3 = target.startsWith('A3')
+  if (landShot?.rect) check(`${label}: the seam is already the fold line when it lands and does not change after`, landDiff?.changed === 0 && (!landsOnA3 || landDiff.deskColumnsAtLanding === 0), JSON.stringify(landDiff))
   check(`${label}: no paper-white pixels on the desk where no page is yet (A3 sheet base, seam)`, worst.length === 0, `${worst.length} light points, e.g. ${JSON.stringify(worst.slice(0, 3))}`)
   if (target === 'A3 对折' || label.startsWith('A3→A4')) check(`${label}: seam margins ride with the pair of halves while they travel`, sawSeam)
   const log = await samplerResult()

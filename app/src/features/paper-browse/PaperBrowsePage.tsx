@@ -230,6 +230,7 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
+import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
 import { composePaperSheet, missingGlyphText, numberPaperSheet, paperPageHref, projectPaperSliceAsset, type PaperSheetItem,
   type PaperSheetSource } from './paperSheetComposite'
 
@@ -1590,6 +1591,67 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     hostRef: scrollerRef,
   })
   const dictionaryOpen = Boolean(paperSelection.dictionaryPanel)
+  // 讲评栏和纸同步（全站过渡二期 BUB-500，方案 R5「一起动的同时动」，只在 ≥1440 停靠讲评的电脑上）：
+  // 开：面板先按「还没来」的样子挂上（data-lecture-motion='before'，在右边 184px、透明），同一拍再换成 'shown'，
+  // 纸的让位（.paper-browse-shell--lecture-open）也在这一拍，两个过渡同一帧起步、同曲线、同时长（大位移档 --motion-travel-large）。
+  // 合：纸和面板一起回去（-exit，快一档），面板留到走完再卸（inert），卸之前画的是合上那一刻的内容。
+  // 题组操作条开时 120ms 淡出，合时走到最后 120ms 再淡回来。减少动态效果、窄屏抽屉、手机面板都不演。
+  const lectureMotionEnabled = (): boolean => typeof window !== 'undefined'
+    && window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches && !prefersReducedMotion()
+  const [lectureShown, setLectureShown] = useState(lectureOpen)
+  const [lectureLeaving, setLectureLeaving] = useState(false)
+  const [seenLectureOpen, setSeenLectureOpen] = useState(lectureOpen)
+  const [groupDockFading, setGroupDockFading] = useState(false)
+  if (seenLectureOpen !== lectureOpen) {
+    setSeenLectureOpen(lectureOpen)
+    const animate = lectureMotionEnabled()
+    if (lectureOpen) {
+      // 合到一半又开：从现在的位置直接走回去，不再从「还没来」起。
+      if (lectureLeaving || !animate) setLectureShown(true)
+      setLectureLeaving(false)
+      setGroupDockFading(animate)
+    } else {
+      setLectureShown(false)
+      setLectureLeaving(animate)
+      setGroupDockFading(false)
+    }
+  }
+  const lecturePanelCacheRef = useRef<ReactNode>(null)
+  useLayoutEffect(() => {
+    if (!lectureOpen || lectureShown) return
+    // 先让浏览器按「还没来」算一次面板的样式，再换成 'shown'，过渡才有起点；纸在同一拍让位。
+    // 量完样式再改状态，必须在 layout effect 里同一拍做（放到下一帧会晚 16ms，过了「100ms 内有回应」）。
+    if (rightPanelRef.current) void getComputedStyle(rightPanelRef.current).translate
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLectureShown(true)
+  }, [lectureOpen, lectureShown])
+  useEffect(() => {
+    if (!lectureLeaving) return
+    // 等面板退场的过渡演完再卸（跟着过渡走，不按定时器：动画被放慢或页面在后台时也对得上）。没有过渡就直接卸。
+    let current = true
+    const transitions = rightPanelRef.current?.getAnimations() ?? []
+    if (transitions.length === 0) setLectureLeaving(false)
+    else void Promise.all(transitions.map((transition) => transition.finished)).then(
+      () => { if (current) setLectureLeaving(false) },
+      // 过渡被取消（退场中缩窄窗口、换成词典面板）也要卸，不然 inert 的旧栏一直挂着（审查 Nit）。
+      () => { if (current) setLectureLeaving(false) },
+    )
+    return () => { current = false }
+  }, [lectureLeaving])
+  useLayoutEffect(() => {
+    const dock = groupDockRef.current
+    if (!dock) return
+    for (const animation of dock.getAnimations()) if (animation.id === 'pb-lecture-dock') animation.cancel()
+    const fade = readMotionRole('--motion-dismiss')
+    if (!fade) return
+    if (groupDockFading) {
+      const animation = dock.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fade.duration, easing: fade.easing, fill: 'forwards', id: 'pb-lecture-dock' })
+      animation.addEventListener('finish', () => setGroupDockFading(false), { once: true })
+    } else if (lectureLeaving && shellRef.current) {
+      const exit = readMotionRole('--motion-travel-large-exit', shellRef.current)
+      if (exit) dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade.duration, delay: Math.max(0, exit.duration - fade.duration), easing: fade.easing, fill: 'backwards', id: 'pb-lecture-dock' })
+    }
+  }, [groupDockFading, lectureLeaving])
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
   // 窄屏（<900，手机和竖着的小平板）讲评栏改放共享底部停靠面板（DockedSheet）：原来是 92vw 宽的抽屉，
   // 没选题时一整屏「选一道题看讲评」盖住卷面，点不到题（走查线程 12-10 线上自测报的）。
@@ -5051,8 +5113,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }))
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
   const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
-  const shellLectureOpen = lectureOpen || Boolean(paperSelection.dictionaryPanel)
+  const shellLectureOpen = (lectureOpen && lectureShown) || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
+  // 讲评栏开时题组操作条淡出的那 120ms 还画着（不再响应）。
+  const groupDockStillFading = groupDockFading && !reviewRevision && !dictionaryOpen && Boolean(activeDockGroup)
   return (
     <div ref={pageRef} className={`paper-browse-page${reviewRevision || isOwnerView ? ' paper-browse-page--review' : ''}${hasGroupDock ? ' paper-browse-page--group-dock' : ''}${lectureSheet ? ' paper-browse-page--lecture-sheet' : ''}${lectureSheet && lectureSheetSnap !== 'peek' ? ' paper-browse-page--lecture-sheet-raised' : ''}`}>
       {notebookSelection?.sourceKey === notebookSourceKey
@@ -5181,9 +5245,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               </div>
             )}
         </div>
-        {paperSelection.dictionaryPanel ?? (lectureOpen && (
-          <aside className="paper-browse-lecture-panel" aria-label="讲评" ref={rightPanelRef}>
-            {lectureSheet ? null : renderLecturePanel()}
+        {paperSelection.dictionaryPanel ?? ((lectureOpen || lectureLeaving) && (
+          <aside className="paper-browse-lecture-panel" aria-label="讲评" ref={rightPanelRef}
+            data-lecture-motion={lectureOpen ? (lectureShown ? 'shown' : 'before') : 'leaving'} inert={!lectureOpen || undefined}>
+            {lectureSheet ? null : lectureOpen ? (lecturePanelCacheRef.current = renderLecturePanel()) : lecturePanelCacheRef.current}
             {lectureRailFontError && <p className="paper-browse-lecture-empty" role="alert" data-paper-ui="">{lectureRailFontError}</p>}
           </aside>
         ))}
@@ -5231,7 +5296,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       */}
       {lectureOpen && !paperSelection.dictionaryPanel && <div className="paper-browse-lecture-backdrop" aria-hidden="true" />}
       {!reviewRevision && activeDockGroup && (
-        <div ref={groupDockRef} className="paper-browse-group-dock" role="region" aria-label="当前题组操作" hidden={!showGroupDock}>
+        <div ref={groupDockRef} className="paper-browse-group-dock" role="region" aria-label="当前题组操作" hidden={!showGroupDock && !groupDockStillFading}
+          inert={!showGroupDock || undefined}>
           <div className="paper-browse-group-dock-context" title={activeDockGroup.title}>
             {activeDockGroup.partLabel && (
               <>

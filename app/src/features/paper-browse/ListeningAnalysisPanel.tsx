@@ -5,6 +5,7 @@ import { ListeningSentenceFollow, scrollListeningTarget } from './ListeningSente
 import { QuestionMark } from '../paper-intelligence/QuestionMark'
 import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
 import { evidenceMarkOptions, findQuoteStart, listeningEvidenceMarks, spokenWords } from './listeningEvidence'
+import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 
 export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestionIds, activeQuestionId, segments,
   segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable }: {
@@ -111,8 +112,8 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
         {questions.map((question) => {
           const number = question.questionId.split(':').at(-1)
           const quoteStart = findQuoteStart(spokenWords(question.evidence.quote), sentenceWords)
-          return <details key={question.questionId} className="listening-analysis-question" data-question-number={number}>
-            <summary><b>{number}</b><span>答案 <b>{question.officialAnswer}</b></span></summary>
+          return <FoldSection key={question.questionId} className="listening-analysis-question" data-question-number={number}
+            summaryClassName="listening-analysis-question-summary" summary={<><b>{number}</b><span>答案 <b>{question.officialAnswer}</b></span></>}>
             <div className="listening-analysis-explanation">
               <p>{question.reasonZh}</p>
               {quoteStart !== undefined ? <button type="button" className="listening-quiet-control" onClick={() => setReviewedSentence({ index: quoteStart })}>
@@ -122,15 +123,14 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
                 <b>干扰项辨析</b>
                 {question.distractors.map((item) => <p key={item.label}><b>{item.label} 项</b>：{item.explanationZh}</p>)}
               </div> : null}
-              <details className="listening-analysis-translation">
-                <summary className="listening-quiet-control">题干与选项译文</summary>
+              <FoldSection className="listening-analysis-translation" summaryClassName="listening-quiet-control" summary="题干与选项译文">
                 <p>{question.stemTranslationZh}</p>
                 <ul>
                   {(['A', 'B', 'C'] as const).map((label) => <li key={label}><b>{label}</b> {question.optionTranslationsZh[label]}</li>)}
                 </ul>
-              </details>
+              </FoldSection>
             </div>
-          </details>
+          </FoldSection>
         })}
       </div>}
     </ListeningSentenceFollow>

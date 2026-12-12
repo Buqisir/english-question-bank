@@ -14,11 +14,12 @@
  * Cards carry server draft membership. DraftAddContext provides add/undo.
  */
 
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
+import { armFlip } from '../shared-ui/flip.ts'
 import { topicLeaf } from './passageText.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
@@ -230,7 +231,27 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     onOpenDraftPaper,
   } = props
   const { intent, state, liveHits, paperResults, expandedPaperKey } = retrieval
-  const { setIntent, submit, togglePaper } = actions
+  const { setIntent, submit, togglePaper: toggleExpandedPaper } = actions
+  // 展开 / 收起卷行（全站过渡二期 BUB-500）：改之前记下位置，被点的行不动（上面另一行同时收起时同一帧补滚动），
+  // 下面的行走过去，内容由折叠块（shared-ui/Fold）跟着露出来。键盘按的不走位。
+  // 卷行是 memo 的：展开一行只重画变了的两行（250 行的长列表上，点击到第一帧少重画 248 行）。传给卷行的回调都要稳定，
+  // 用到的当前值从 ref 里读。
+  const expandedPaperKeyRef = useRef(expandedPaperKey)
+  expandedPaperKeyRef.current = expandedPaperKey
+  const togglePaper = useCallback((paperKey: string, input?: { keyboard: boolean }) => {
+    const expandedPaperKey = expandedPaperKeyRef.current
+    const clicked = document.querySelector(`[data-paper-row-key="${CSS.escape(paperKey)}"]`)
+    const open = expandedPaperKey ? document.querySelector(`[data-paper-row-key="${CSS.escape(expandedPaperKey)}"]`) : null
+    if (clicked) {
+      armFlip({
+        origins: open && open !== clicked ? [clicked, open] : [clicked],
+        anchor: clicked,
+        instant: input?.keyboard ?? false,
+        exit: expandedPaperKey === paperKey,
+      })
+    }
+    toggleExpandedPaper(paperKey)
+  }, [toggleExpandedPaper])
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   // dataLoading：手里还没有真题（在连，或没连上），搜索、浏览、默认列表都先关着。
@@ -311,6 +332,19 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     similarSeenRef.current = { groupId: '', ids: [] }
     void loadSimilarPassages(groupId)
   }
+  const rowCallbacksRef = useRef({ handleToggleSimilar, handleRetrySimilar, handleRefreshSimilar, onOpenDetail })
+  rowCallbacksRef.current = { handleToggleSimilar, handleRetrySimilar, handleRefreshSimilar, onOpenDetail }
+  // App 每次重画都传一个新的 onOpenDetail：换成稳定的（有没有照旧跟着外面）。
+  const hasOpenDetail = Boolean(onOpenDetail)
+  const stableOpenDetail = useMemo(
+    () => (hasOpenDetail ? (group: QuestionGroupCard) => rowCallbacksRef.current.onOpenDetail?.(group) : undefined),
+    [hasOpenDetail],
+  )
+  const rowCallbacks = useMemo(() => ({
+    onToggleSimilar: (groupId: string) => rowCallbacksRef.current.handleToggleSimilar(groupId),
+    onRetrySimilar: () => rowCallbacksRef.current.handleRetrySimilar(),
+    onRefreshSimilar: () => rowCallbacksRef.current.handleRefreshSimilar(),
+  }), [])
   // home-blank — rotation gating state: the input's own focus, so typing (or
   // just focusing) stops the placeholder from changing under the caret.
   const [inputFocused, setInputFocused] = useState(false)
@@ -1158,7 +1192,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     paper={paper}
                     expanded={expandedPaperKey === paper.key}
                     onTogglePaper={togglePaper}
-                    onOpenDetail={onOpenDetail}
+                    onOpenDetail={stableOpenDetail}
                     onOpenPaperBrowse={onOpenPaperBrowse}
                     onPaperBrowseIntent={onPaperBrowseIntent}
                     highlightTerms={highlightTerms}
@@ -1167,9 +1201,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     hideHitName={hideHitName}
                     expandedSimilarGroupId={expandedSimilarGroupId}
                     similarPassagesRequest={similarPassagesRequest}
-                    onToggleSimilar={handleToggleSimilar}
-                    onRetrySimilar={handleRetrySimilar}
-                    onRefreshSimilar={handleRefreshSimilar}
+                    onToggleSimilar={rowCallbacks.onToggleSimilar}
+                    onRetrySimilar={rowCallbacks.onRetrySimilar}
+                    onRefreshSimilar={rowCallbacks.onRefreshSimilar}
                   />
                 </li>
               )
@@ -1206,16 +1240,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           showGroupCount={paper.hitCount !== usualGroupCount}
                           expanded={expandedPaperKey === paper.key}
                           onTogglePaper={togglePaper}
-                          onOpenDetail={onOpenDetail}
+                          onOpenDetail={stableOpenDetail}
                           onOpenPaperBrowse={onOpenPaperBrowse}
                           onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
                           topicFrequency={topicFrequency}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
-                          onToggleSimilar={handleToggleSimilar}
-                          onRetrySimilar={handleRetrySimilar}
-                          onRefreshSimilar={handleRefreshSimilar}
+                          onToggleSimilar={rowCallbacks.onToggleSimilar}
+                          onRetrySimilar={rowCallbacks.onRetrySimilar}
+                          onRefreshSimilar={rowCallbacks.onRefreshSimilar}
                         />
                       </li>
                     ))}
@@ -1247,16 +1281,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                           recentAddition
                           expanded={expandedPaperKey === paper.key}
                           onTogglePaper={togglePaper}
-                          onOpenDetail={onOpenDetail}
+                          onOpenDetail={stableOpenDetail}
                           onOpenPaperBrowse={onOpenPaperBrowse}
                           onPaperBrowseIntent={onPaperBrowseIntent}
                           questionGroupById={questionGroupById}
                           topicFrequency={topicFrequency}
                           expandedSimilarGroupId={expandedSimilarGroupId}
                           similarPassagesRequest={similarPassagesRequest}
-                          onToggleSimilar={handleToggleSimilar}
-                          onRetrySimilar={handleRetrySimilar}
-                          onRefreshSimilar={handleRefreshSimilar}
+                          onToggleSimilar={rowCallbacks.onToggleSimilar}
+                          onRetrySimilar={rowCallbacks.onRetrySimilar}
+                          onRefreshSimilar={rowCallbacks.onRefreshSimilar}
                         />
                       </li>
                     ))}

@@ -1084,7 +1084,7 @@ assert(
 )
 assert(
   'PaperBrowsePage renders the lecture panel and backdrop only when lecture is open and the dictionary panel is absent',
-  /\{paperSelection\.dictionaryPanel\s*\?\?\s*\(lectureOpen\s*&&\s*\(\s*<aside className="paper-browse-lecture-panel"/.test(pageSrc) &&
+  /\{paperSelection\.dictionaryPanel\s*\?\?\s*\(\(?lectureOpen(?:\s*\|\|\s*lectureLeaving\))?\s*&&\s*\(\s*<aside className="paper-browse-lecture-panel"/.test(pageSrc) &&
     /\{lectureOpen\s*&&\s*!paperSelection\.dictionaryPanel\s*&&\s*<div className="paper-browse-lecture-backdrop"/.test(pageSrc),
   'panel or backdrop missing the lecture and dictionary panel guards',
 )
@@ -1410,7 +1410,7 @@ assert(
 assert(
   '.paper-browse-shell carries ref={shellRef} and the 讲评栏 <aside> carries ref={rightPanelRef}',
   /className=\{`paper-browse-shell[\s\S]{0,120}`\}\s*\n\s*ref=\{shellRef\}/.test(pageSrc) &&
-    /<aside className="paper-browse-lecture-panel" aria-label="讲评" ref=\{rightPanelRef\}>/.test(pageSrc),
+    /<aside className="paper-browse-lecture-panel" aria-label="讲评" ref=\{rightPanelRef\}[\s>]/.test(pageSrc),
   'shellRef or rightPanelRef is not attached to the expected DOM node',
 )
 assert(
@@ -1914,7 +1914,7 @@ assert(
   /const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen/.test(pageSrc) &&
     /if \(pickingGroups\) setRailClickedAnchor\(targetGroupId\)/.test(pageSrc) &&
     /const showGroupDock = pickingGroups && Boolean\(activeDockGroup\)/.test(pageSrc) &&
-    /hidden=\{!showGroupDock\}/.test(pageSrc) &&
+    /hidden=\{!showGroupDock(?: && !groupDockStillFading)?\}/.test(pageSrc) &&
     /hidden=\{groupId !== activeDockGroup.groupId/.test(pageSrc) &&
     /\.paper-browse-group-dock\[hidden\],\s*\.paper-browse-group-dock-slot\[hidden\]\s*\{\s*display: none;/.test(pageCssSrc),
   'current-group actions must be reachable only in picking mode and only for the active group',
@@ -1976,7 +1976,7 @@ assert(
   !pageSrc.slice(pageSrc.indexOf('function computeZoom()'), pageSrc.indexOf('    computeZoom()')).includes('lectureOpen') &&
     /@media screen and \(min-width: 1440px\)\s*\{\s*\.paper-browse-shell(?:,\s*\.paper-browse-skeleton-shell)?\s*\{\s*grid-template-columns: 72px minmax\(0, 1fr\) 440px/.test(pageCssSrc) &&
     /const DOCKED_LECTURE_MIN_WIDTH = 1440/.test(pageSrc) &&
-    /transition: transform var\(--motion-reveal-drawer\)/.test(pageCssSrc),
+    /transition: transform var\(--motion-(?:reveal-drawer|travel-large(?:-exit)?)\)/.test(pageCssSrc),
   'lecture still resizes the paper instead of translating the fixed-width column',
 )
 assert(

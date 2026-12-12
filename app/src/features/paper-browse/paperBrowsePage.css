@@ -83,7 +83,7 @@
      Half the unequal outer columns (440 - 72) is the centering offset. */
   .paper-browse-shell:not(.paper-browse-shell--lecture-open) .paper-browse-content,
   .paper-browse-skeleton-content {
-    transform: translateX(184px);
+    transform: translateX(var(--pb-lecture-shift));
   }
 
   .paper-browse-shell:not(.paper-browse-shell--lecture-open) .paper-browse-rail {
@@ -91,11 +91,35 @@
   }
 }
 
+/* 讲评栏和纸同步（全站过渡二期 BUB-500，方案 R5）：开讲评时纸让位 184px、讲评栏从右边同样 184px 跟着进来并淡入，
+   同一帧起步、同一条曲线、同一个时长；合上反过来，快一档（-exit）。184 > 64，走「大位移」档。
+   演示站要和卷行展开分开调手感时，在 .paper-browse-page 上就近改 --motion-travel-large(-exit)，不另起名字。
+   起止状态由 PaperBrowsePage 的 data-lecture-motion 切（before → shown → leaving），过渡写在下面。 */
+.paper-browse-page {
+  --pb-lecture-shift: 184px;
+}
+
 @media screen and (min-width: 1440px) and (prefers-reduced-motion: no-preference) {
-  /* 动效角色「出现 · 侧边抽屉」：讲评抽屉从右边进来时整张卷让到一边，和抽屉同一条曲线一起走，
-     不用「移动」的 ease-in-out（起步慢，抽屉已经在走、卷还没动）。 */
+  /* 合上（去掉 --lecture-open）用 -exit；打开用整档。过渡取改变以后那一边的规则。 */
   .paper-browse-content {
-    transition: transform var(--motion-reveal-drawer);
+    transition: transform var(--motion-travel-large-exit);
+  }
+
+  .paper-browse-shell--lecture-open .paper-browse-content {
+    transition: transform var(--motion-travel-large);
+  }
+
+  .paper-browse-lecture-panel[data-lecture-motion] {
+    transition: translate var(--motion-travel-large-exit), opacity var(--motion-travel-large-exit);
+  }
+
+  .paper-browse-lecture-panel[data-lecture-motion='shown'] {
+    transition: translate var(--motion-travel-large), opacity var(--motion-travel-large);
+  }
+
+  .paper-browse-lecture-panel:is([data-lecture-motion='before'], [data-lecture-motion='leaving']) {
+    translate: var(--pb-lecture-shift) 0;
+    opacity: 0;
   }
 }
 
@@ -1926,7 +1950,7 @@
   border-top: 1px solid var(--paper-border);
 }
 
-.listening-analysis-question > summary {
+.listening-analysis-question-summary {
   display: flex;
   align-items: baseline;
   gap: var(--eqb-space-4);
@@ -1937,7 +1961,7 @@
   transition: background-color var(--motion-state);
 }
 
-.listening-analysis-question > summary:hover {
+.listening-analysis-question-summary:hover {
   background: var(--eqb-color-state-hover);
 }
 
@@ -1960,7 +1984,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .listening-analysis-panel :is(.listening-follow-line, .listening-quiet-control, .listening-analysis-question > summary) {
+  .listening-analysis-panel :is(.listening-follow-line, .listening-quiet-control, .listening-analysis-question-summary) {
     transition: none;
   }
 }

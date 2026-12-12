@@ -38,7 +38,7 @@
  *     header parsed from `group.section` (see `parseSectionGroupLabel`).
  */
 
-import { useEffect, useId, type ReactNode } from 'react'
+import { memo, useEffect, useId, type ReactNode } from 'react'
 import { ChevronDown, Eye, Paper } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
@@ -52,6 +52,7 @@ import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button } from '../shared-ui/Button.tsx'
 import { Row } from '../shared-ui/Row.tsx'
+import { Fold } from '../shared-ui/Fold.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
@@ -171,7 +172,8 @@ function bucketGroupsBySection(groups: PaperResultGroup[]): GroupBucket[] {
 export type ConciergePaperRowProps = {
   paper: PaperResult
   expanded: boolean
-  onTogglePaper: (key: string) => void
+  /** 第二个参数：这次是不是键盘按的（click 的 detail 为 0），键盘展开不走位。 */
+  onTogglePaper: (key: string, input?: { keyboard: boolean }) => void
   /** classic-retire-2-detail-view — opens the read-only detail view for a group. */
   onOpenDetail?: (group: QuestionGroupCard) => void
   /** paper-row-browse-entry — opens the whole-paper preview page for this row's paperId (no focusGroupId — from the paper's start). */
@@ -205,7 +207,7 @@ export type ConciergePaperRowProps = {
   onRefreshSimilar?: () => void
 }
 
-export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
+function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
   const {
     paper,
     expanded,
@@ -262,6 +264,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   return (
     <article
       className={`concierge-paper-row${expanded ? ' is-expanded' : ''}`}
+      data-paper-row-key={paper.key}
       data-variant={variant}
       data-recent={recentAddition || undefined}
       data-canonical={paper.key.startsWith('canonical:') || undefined}
@@ -275,7 +278,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
         className="concierge-paper-row-head"
         padding={recentAddition ? 'home' : variant === 'feed' ? 'dense' : 'paper'}
         size={!recentAddition && variant === 'feed' ? 'sm' : 'md'}
-        action={{ kind: 'button', label: rowLabel, onClick: () => onTogglePaper(paper.key), expanded, controls: detailId }}
+        action={{ kind: 'button', label: rowLabel, onClick: (event) => onTogglePaper(paper.key, { keyboard: event.detail === 0 }), expanded, controls: detailId }}
       >
 
       <div className="concierge-paper-anchor">
@@ -289,7 +292,7 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
         <button
           type="button"
           className={`concierge-row-expand${expanded ? ' open' : ''}`}
-          onClick={() => onTogglePaper(paper.key)}
+          onClick={(event) => onTogglePaper(paper.key, { keyboard: event.detail === 0 })}
           aria-expanded={expanded}
           aria-controls={detailId}
           aria-hidden="true"
@@ -404,12 +407,9 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
       </div>
       </Row>
 
-      {expanded && (
-        <section
-          className="concierge-paper-detail"
-          id={detailId}
-          aria-live="polite"
-        >
+      {/* 折叠块（全站过渡二期 BUB-500）：展开时这一行不动，内容原地淡入、跟着下面那一行的上边露出来，下面的行走过去；
+          收起反过来。改开合前由 ConciergeDesk 在点击处理里 armFlip。收起时外层留着（hidden），aria-controls 一直指得到。 */}
+      <Fold as="section" open={expanded} id={detailId} className="concierge-paper-detail" aria-live="polite">
           <FluidHoverList
             as="ul"
             className="concierge-group-index"
@@ -452,8 +452,10 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
               </li>
             ))}
           </FluidHoverList>
-        </section>
-      )}
+      </Fold>
     </article>
   )
 }
+
+// memo：长列表里展开一行只重画变了的行（全站过渡二期 BUB-500）。ConciergeDesk 传进来的回调都是稳定的。
+export const ConciergePaperRow = memo(ConciergePaperRowView)

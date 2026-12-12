@@ -347,8 +347,12 @@ assert(
     && conciergePaperRowRenderPoints.length === (conciergeDesk.match(/<ConciergePaperRow\b/g) ?? []).length,
   `found ${conciergePaperRowRenderPoints.length}`,
 )
+// BUB-500：卷行 memo 化后，ConciergeDesk 把 App 每次新给的 onOpenDetail 换成稳定包装 stableOpenDetail
+// （有没有照旧跟着外面，调用时转给最新的 onOpenDetail）。两种写法都算接上了。
+const stableOpenDetailWired = /const stableOpenDetail = useMemo\([\s\S]*?rowCallbacksRef\.current\.onOpenDetail\?\.\(group\)/.test(conciergeDesk)
+  && /rowCallbacksRef\.current = \{[^}]*onOpenDetail[^}]*\}/.test(conciergeDesk)
 const allRenderPointsPassOnOpenDetail = conciergePaperRowRenderPoints.every((match) =>
-  /onOpenDetail=\{onOpenDetail\}/.test(match[0]),
+  /onOpenDetail=\{onOpenDetail\}/.test(match[0]) || (stableOpenDetailWired && /onOpenDetail=\{stableOpenDetail\}/.test(match[0])),
 )
 assert(
   'ALL ConciergePaperRow render points in ConciergeDesk pass onOpenDetail through (SW-4 — no partial threading)',

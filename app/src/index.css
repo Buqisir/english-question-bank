@@ -89,6 +89,14 @@
 html {
   min-width: 320px;
   background: var(--surface);
+  /* 常显滚动条（Windows、Mac 设成「始终显示」）时先留好滚动条的槽：页面高度跨过一屏
+     （展开卷行、换一批、短页换长页）不再整页连顶栏横跳 8px（BUB-500，R1 壳不动 / R3 先留位置）。
+     覆盖式滚动条（手机、Mac 默认）不占槽，没有代价。只留一侧，不用 both-edges。
+     Dialog 锁滚动不碰 overflow（拦滚动输入），滚动条一直在。
+     Owner 的 Mac Chrome 148（常显滚动条）上 scrollbar-gutter 对根滚动没生效（诊断 htmlW 1470、按钮仍跳 8px），
+     所以再加 overflow-y: scroll 让滚动条一直在：不满一屏时只是一条空轨道（轨道透明，和留槽看起来一样）。 */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {

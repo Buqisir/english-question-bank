@@ -1541,8 +1541,10 @@ async function assertPlainListeningFonts(page, url, projection) {
     await page.goto(url.href)
     await page.locator('[data-paper-question-id="question:listening:1"]').click()
     const disclosure = page.locator('.listening-analysis-question[data-question-number="1"]')
-    await disclosure.locator(':scope > summary').waitFor()
-    if (await disclosure.getAttribute('open') === null) await disclosure.locator(':scope > summary').click()
+    // 听力讲评的每题是共享折叠块 FoldSection（全站过渡二期 BUB-500，原来是原生 details）：标题键是 .eqb-fold-summary，开着时根上有 data-open。
+    const summary = disclosure.locator(':scope > .eqb-fold-summary')
+    await summary.waitFor()
+    if (await disclosure.getAttribute('data-open') === null) await summary.click()
   }
 
   for (const { selector, asset, glyph } of fontCases) {

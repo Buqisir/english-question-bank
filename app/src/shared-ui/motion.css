@@ -12,8 +12,9 @@
  *   离开 --motion-dismiss   它们走：比出来快一档，只淡出、往回挪一点。
  *   换向 --motion-turn      小部件在原地转、滑：展开箭头、开关的钮、进度条、滑轨上的点。
  *   移动 --motion-travel    成块的东西走一段距离：翻牌、指针、草稿卷左栏换顺序时的行。
- *        --motion-travel-large  版面变换（大位移）：整页版面换位，如草稿卷 A4 ⇄ A3「原页归位」。
- *                           300ms 上限的唯一例外，只给这类整页大位移（DESIGN.md §5 Motion）。
+ *        --motion-travel-large  大位移 / 版面变换：草稿卷 A4 ⇄ A3「原页归位」、展开卷行时下面的行让位、讲评栏开时纸让位
+ *                           （64px 以上、一屏以内）；收起用 -exit。300ms 上限的唯一例外（DESIGN.md §5 Motion）。
+ *                           JS 里的走位用 shared-ui/flip.ts（按距离选档），不在页面里各写一套。
  *   等待                    灰块呼吸、所以点：不在这里，见 waiting.css 和 tokens.css 的 --wait-*。
  *
  * 这八个以外的动作（獭獭、图标状态动效、七选五跳卡、句子分析、加卷计数、配对成功）是「签名时刻」，
@@ -33,9 +34,12 @@
   --motion-base: 160ms;
   --motion-slow: 220ms;
   --motion-entrance: 260ms; /* 只给签名时刻（加卷计数、配对成功）；界面角色不用 */
+  --motion-long: 550ms;      /* 只给「大位移 / 版面变换」；收起用 --motion-long-exit */
+  --motion-long-exit: 385ms;
   --ease-hover: ease;                             /* 颜色 */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);     /* 出现、按下、小部件：一开始就快，马上有反应 */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* 成块移动：起得稳、停得稳 */
+  --ease-settle: cubic-bezier(0.25, 0, 0.5, 1);   /* 大位移：起步和落地都收着（Owner 12-12 02:42 PT 在草稿卷 A4/A3 上定稿） */
 
   /* ── 角色 ── */
   --motion-state: var(--motion-fast) var(--ease-hover);
@@ -56,8 +60,14 @@
 
   --motion-turn: var(--motion-fast) var(--ease-out);
   --motion-travel: var(--motion-slow) var(--ease-in-out);
-  /* 版面变换：起步稍缓、一路减速、尾巴短（Owner 2026-12-12 在真机上定「550 是可以的」「好了已经」）。 */
-  --motion-travel-large: 550ms cubic-bezier(0.25, 0, 0.5, 1);
+  /* 收起、合上时的「移动」：比走出去快一档（全站过渡二期 BUB-500，离开比进来快）。 */
+  --motion-travel-exit: var(--motion-base) var(--ease-in-out);
+
+  /* 大位移 / 版面变换：起步稍缓、一路减速、尾巴短。550ms cubic-bezier(.25, 0, .5, 1) 是 Owner 2026-12-12 在草稿卷 A4/A3
+   * 真机上定的（「550 是可以的」「好了已经」），卷行展开和讲评栏让位在演示站上手后沿用同一档（BUB-500，12-12 09:28 PT「可以」）。
+   * 原来试的 (.2, 0, 0, 1) 减速尾巴太长，看着像落地后又动了一下。收起用 -exit（385ms）。要换只换这里的档，不在组件里写数值。 */
+  --motion-travel-large: var(--motion-long) var(--ease-settle);
+  --motion-travel-large-exit: var(--motion-long-exit) var(--ease-settle);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,8 +81,10 @@
     --motion-glide: 1ms linear;
     --motion-turn: 1ms linear;
     --motion-travel: 1ms linear;
+    --motion-travel-exit: 1ms linear;
     /* 用它的地方在减少动态效果时不走位，改成整框淡变（草稿卷 startFormFlip），这里只是不留长过渡。 */
     --motion-travel-large: 1ms linear;
+    --motion-travel-large-exit: 1ms linear;
   }
 }
 

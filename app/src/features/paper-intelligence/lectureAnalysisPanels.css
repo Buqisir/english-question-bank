@@ -633,7 +633,7 @@ button.pi-ps-analysis-distractor--selected {
 }
 /* ─── Seven choices / Cloze / GrammarFill group intro (collapsible) ───
    The passage-level intro (overview + affective arc) renders as a native
-   <details>: open in the empty state, collapsed to this one summary line
+   shared FoldSection (was native <details>): open in the empty state, collapsed to this one summary line
    once a blank is focused. */
 .pi-cloze-group-overview,
 .pi-reading-group-overview,
@@ -665,12 +665,13 @@ button.pi-ps-analysis-distractor--selected {
   line-height: 1.6;
   margin: 8px 0 0;
 }
-/* Native ▸ marker → shared branch chevron (DisclosureIcon kind="branch",
-   quarter turn follows details[open]; icon-system motion-rules 第 4 轮 D4). */
+/* Shared branch chevron (DisclosureIcon kind="branch", quarter turn follows the
+   FoldSection's open state; icon-system motion-rules 第 4 轮 D4). These folds are
+   shared-ui/FoldSection since 全站过渡二期 BUB-500 (were native <details>). */
 .pi-cloze-group-overview-summary,
 .pi-seven-group-overview-summary,
 .pi-gf-group-overview-summary,
-.pi-objective-teaching-section > summary,
+.pi-objective-teaching-summary,
 .pi-cloze-evidence-summary,
 .pi-gf-evidence-summary {
   list-style: none;
@@ -678,21 +679,13 @@ button.pi-ps-analysis-distractor--selected {
   align-items: center;
   gap: 4px;
 }
-.pi-cloze-group-overview-summary::-webkit-details-marker,
-.pi-seven-group-overview-summary::-webkit-details-marker,
-.pi-gf-group-overview-summary::-webkit-details-marker,
-.pi-objective-teaching-section > summary::-webkit-details-marker,
-.pi-cloze-evidence-summary::-webkit-details-marker,
-.pi-gf-evidence-summary::-webkit-details-marker {
-  display: none;
-}
 .pi-objective-teaching {
   margin-bottom: 12px;
 }
 .pi-objective-teaching-section + .pi-objective-teaching-section {
   margin-top: 8px;
 }
-.pi-objective-teaching-section > summary {
+.pi-objective-teaching-summary {
   cursor: pointer;
   color: var(--pi-ps-insight-muted-ink, #5A6C75);
   font-size: 0.8125rem;
@@ -901,8 +894,8 @@ button.pi-ps-analysis-distractor--selected {
 .pi-gf-evidence-fold {
   margin-top: 2px;
 }
-.pi-cloze-evidence-fold[open] .pi-cloze-evidence-summary,
-.pi-gf-evidence-fold[open] .pi-gf-evidence-summary {
+.pi-cloze-evidence-fold[data-open] .pi-cloze-evidence-summary,
+.pi-gf-evidence-fold[data-open] .pi-gf-evidence-summary {
   margin-bottom: 6px;
 }
 .pi-cloze-evidence-block,

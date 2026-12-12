@@ -512,12 +512,8 @@
   padding: 0 var(--eqb-space-2);
 }
 
-/* 「…」里上移下移时行走过去（DraftPaperWorkbench.tsx useFlipRows）：transform 先挪回原处再放开，走「移动」角色；
+/* 「…」里上移下移时行走过去（共享走位钩子 shared-ui/useFlipItems.ts，JS 里按「移动」角色演）；
    撤销删回来的行只淡入（「出现」）。键盘挪的不演（有用才动）。 */
-.draft-paper-rail-item[data-flip='move'] {
-  transition: transform var(--motion-travel);
-}
-
 .draft-paper-rail-item[data-flip='enter'] {
   animation: draft-paper-rail-relocate var(--motion-reveal);
 }

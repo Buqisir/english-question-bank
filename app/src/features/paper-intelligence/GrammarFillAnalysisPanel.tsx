@@ -10,7 +10,7 @@
  *     - Non-finite badge: ordinary syntactic role (成分中文) when present
  *   Collapsed by default — NAMED folds only, no anonymous「展开细节」drawer
  *   (owner decision 2026-07-08: every fold says what it holds):
- *     - 证据定位 (native <details>): evidence rows as clickable buttons with
+ *     - 证据定位 (shared FoldSection, was native <details>): evidence rows as clickable buttons with
  *       data-pi-evidence-id, data-pi-evidence-kind="support",
  *       data-pi-question-id (no option-side branch — grammar fill has no options)
  *   Not rendered: teachingNote (restates 代入; owner cut 2026-07-08 — data kept)
@@ -26,8 +26,8 @@ import type {
 import { ROLE_LABELS } from './grammarFillAnalysisSurfaceAdapter.ts'
 import { ObjectiveTeachingContent } from './ObjectiveTeachingContent.tsx'
 import { DisclosureIcon } from '../../icons/MotionIcons'
-import { iconMotionInput } from '../../icons/motionInput'
 import { Chip } from '../../shared-ui/Chip.tsx'
+import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 
 export type GrammarFillAnalysisPanelProps = {
   /** The blank currently focused (null = none selected yet). */
@@ -50,10 +50,10 @@ export function GrammarFillAnalysisPanel({
       {groupView && (
         // Same intro-collapse behavior as ClozeAnalysisPanel: open in the
         // empty state, one collapsed line once a blank is focused.
-        <details className="pi-gf-group-overview" open={!hasActiveQuestion}>
-          <summary className="pi-gf-group-overview-summary" {...iconMotionInput}><DisclosureIcon kind="branch" size={12} />文章简介</summary>
+        <FoldSection className="pi-gf-group-overview" open={!hasActiveQuestion} summaryClassName="pi-gf-group-overview-summary"
+          summary={(open) => <><DisclosureIcon kind="branch" size={12} expanded={open} />文章简介</>}>
           <p className="pi-gf-group-overview-text">{groupView.overview}</p>
-        </details>
+        </FoldSection>
       )}
       <ObjectiveTeachingContent content={groupView?.teachingContent ?? null} />
 
@@ -110,8 +110,8 @@ export function GrammarFillAnalysisPanel({
               are passage-side (grammar fill has no options); the fold's real
               value is the click-to-highlight interaction. */}
           {analysis.evidenceRows.length > 0 && (
-            <details className="pi-gf-evidence-fold" key={`ev-${analysis.questionId}`}>
-              <summary className="pi-gf-evidence-summary" {...iconMotionInput}><DisclosureIcon kind="branch" size={12} />证据定位</summary>
+            <FoldSection className="pi-gf-evidence-fold" key={`ev-${analysis.questionId}`} summaryClassName="pi-gf-evidence-summary"
+              summary={(open) => <><DisclosureIcon kind="branch" size={12} expanded={open} />证据定位</>}>
               <div className="pi-gf-evidence-block">
                 {analysis.evidenceRows.map((row) => (
                     <button
@@ -136,7 +136,7 @@ export function GrammarFillAnalysisPanel({
                     </button>
                   ))}
               </div>
-            </details>
+            </FoldSection>
           )}
 
           {/* 解题提示 (teachingNote) is deliberately NOT rendered for

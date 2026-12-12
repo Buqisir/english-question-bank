@@ -7,8 +7,8 @@ import type {
 import { ObjectiveTeachingContent } from './ObjectiveTeachingContent.tsx'
 import type { ObjectiveTeachingView } from './objectiveTeachingContentAdapter.ts'
 import { DisclosureIcon } from '../../icons/MotionIcons'
-import { iconMotionInput } from '../../icons/motionInput'
 import { Button } from '../../shared-ui/Button.tsx'
+import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 
 type Props = {
   overview: string
@@ -114,10 +114,10 @@ export function SevenChoicesAnalysisPanel({
         </Button>
       </div>
       {overview && (
-        <details className="pi-seven-group-overview" open>
-          <summary className="pi-seven-group-overview-summary" {...iconMotionInput}><DisclosureIcon kind="branch" size={12} />文章简介</summary>
+        <FoldSection className="pi-seven-group-overview" defaultOpen summaryClassName="pi-seven-group-overview-summary"
+          summary={(open) => <><DisclosureIcon kind="branch" size={12} expanded={open} />文章简介</>}>
           <p className="pi-seven-group-overview-text">{overview}</p>
-        </details>
+        </FoldSection>
       )}
       <ObjectiveTeachingContent content={teachingContent ?? null} />
       <div className="pi-seven-option-jump" aria-label="A-G 选项跳转">

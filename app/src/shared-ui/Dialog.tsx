@@ -9,7 +9,7 @@
  *   正文里没有（确认框）就落在底部第一个键上，也就是「取消」那一侧，按回车不会误删。
  * - Esc 关；关上以后焦点回到打开它的那个键。打开它的键在打开时已经不在了（菜单项、下拉列表里的项），
  *   调用处用 returnFocus 指一个还在的键（一般是那个菜单的触发键）。
- * - 开着时背后页面不能滚（把根元素的 overflow 关掉，关上时还原）。
+ * - 开着时背后页面不能滚（拦滚动输入，不动版面和滚动条；关上那一下就解锁，退场动画期间不再拦）。
  * - 点遮罩关不关：closeOnBackdrop，默认不关。确认、填表这类防误关；只有调用处原来就点遮罩关的才打开。
  * - busy：正在做（保存、生成、作废中），Esc、点遮罩、右上角关闭、「取消」都不关，「取消」和关闭键变禁用。
  * - 入场：遮罩淡入，面板淡入并从 0.97 放大（侧边抽屉从右边滑进来）；退场快一档。用全站动效角色
@@ -112,20 +112,86 @@ function firstFocusable(root: Element | null | undefined): HTMLElement | null {
 }
 
 // 背后页面不能滚：几个对话框叠着开时只锁一次、全关了才还原。
+// 不再给 html 设 overflow:hidden：那会让常显滚动条消失、整页横跳 8px（Mac Chrome 上 scrollbar-gutter 对根滚动不生效，
+// BUB-500）。改成拦滚动的输入：滚轮、触摸拖动、滚动键，只放行对话框里自己还能往那个方向滚的容器；
+// 拖滚动条这类拦不住的，滚了就同一帧拉回原位。版面一点不变，滚动条一直在。
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '])
 let scrollLocks = 0
-let savedOverflow = ''
+let lockedAt: { x: number; y: number } | null = null
+let touchY = 0
+let touchX = 0
+
+// 从 target 往上找到打开的对话框为止，有没有哪个容器还能往 (dx, dy) 方向滚。
+function canScrollInside(target: EventTarget | null, dx: number, dy: number): boolean {
+  let node = target instanceof Element ? target : null
+  while (node && node !== document.body && node !== document.documentElement) {
+    if (node instanceof HTMLElement) {
+      const style = getComputedStyle(node)
+      const scrollsY = /(auto|scroll|overlay)/.test(style.overflowY) && node.scrollHeight > node.clientHeight
+      const scrollsX = /(auto|scroll|overlay)/.test(style.overflowX) && node.scrollWidth > node.clientWidth
+      if (scrollsY && ((dy < 0 && node.scrollTop > 0) || (dy > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1))) return true
+      if (scrollsX && ((dx < 0 && node.scrollLeft > 0) || (dx > 0 && node.scrollLeft + node.clientWidth < node.scrollWidth - 1))) return true
+    }
+    if (node instanceof HTMLDialogElement) return false
+    node = node.parentElement
+  }
+  return false
+}
+
+function onLockedWheel(event: WheelEvent): void {
+  if (event.ctrlKey) return // 捏合缩放不拦
+  if (!canScrollInside(event.target, event.deltaX, event.deltaY)) event.preventDefault()
+}
+
+function onLockedTouchStart(event: TouchEvent): void {
+  touchX = event.touches[0]?.clientX ?? 0
+  touchY = event.touches[0]?.clientY ?? 0
+}
+
+function onLockedTouchMove(event: TouchEvent): void {
+  if (event.touches.length !== 1) return
+  const dx = touchX - event.touches[0].clientX
+  const dy = touchY - event.touches[0].clientY
+  if (!canScrollInside(event.target, dx, dy)) event.preventDefault()
+}
+
+function onLockedKeyDown(event: globalThis.KeyboardEvent): void {
+  if (!SCROLL_KEYS.has(event.key) || event.defaultPrevented) return
+  const target = event.target
+  // 输入框、按钮、下拉、单选这些自己用这些键（空格点按钮、方向键挪光标），不拦。
+  if (target instanceof Element && target.closest('input, textarea, select, button, summary, audio, video, a[href], [contenteditable]:not([contenteditable="false"]), [role="radio"], [role="tab"], [role="option"], [role="slider"], [role="spinbutton"]')) return
+  const up = event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Home' || (event.key === ' ' && event.shiftKey)
+  const dy = up ? -1 : event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? 0 : 1
+  const dx = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+  if (!canScrollInside(target, dx, dy)) event.preventDefault()
+}
+
+function onLockedScroll(): void {
+  if (lockedAt && (scrollX !== lockedAt.x || scrollY !== lockedAt.y)) scrollTo(lockedAt.x, lockedAt.y)
+}
 
 function lockScroll(): void {
   if (scrollLocks === 0) {
-    savedOverflow = document.documentElement.style.overflow
-    document.documentElement.style.overflow = 'hidden'
+    lockedAt = { x: scrollX, y: scrollY }
+    addEventListener('wheel', onLockedWheel, { passive: false, capture: true })
+    addEventListener('touchstart', onLockedTouchStart, { passive: true, capture: true })
+    addEventListener('touchmove', onLockedTouchMove, { passive: false, capture: true })
+    addEventListener('keydown', onLockedKeyDown, { capture: false })
+    // 拉回只给精确指针（拖滚动条、中键自动滚）：触屏上 iOS 弹键盘会滚文档露出输入框，不能和它打架。
+    if (matchMedia('(pointer: fine)').matches) addEventListener('scroll', onLockedScroll, { passive: true })
   }
   scrollLocks += 1
 }
 
 function unlockScroll(): void {
   scrollLocks = Math.max(0, scrollLocks - 1)
-  if (scrollLocks === 0) document.documentElement.style.overflow = savedOverflow
+  if (scrollLocks > 0) return
+  lockedAt = null
+  removeEventListener('wheel', onLockedWheel, { capture: true })
+  removeEventListener('touchstart', onLockedTouchStart, { capture: true })
+  removeEventListener('touchmove', onLockedTouchMove, { capture: true })
+  removeEventListener('keydown', onLockedKeyDown)
+  removeEventListener('scroll', onLockedScroll)
 }
 
 export function Dialog(props: DialogProps) {
@@ -170,11 +236,13 @@ export function Dialog(props: DialogProps) {
     // 只在打开那一下定焦点；之后的渲染不抢（initialFocus 是 ref，不进依赖）。
   }, [presence.mounted, initialFocus])
 
+  // 只在 open 时锁：关上那一下就解，退场的 120ms 里程序回位（比如删题组后回列表的 scrollTo）不被拉回（审查 Must Fix）。
+  const locked = presence.mounted && open
   useEffect(() => {
-    if (!presence.mounted) return
+    if (!locked) return
     lockScroll()
     return unlockScroll
-  }, [presence.mounted])
+  }, [locked])
 
   if (!presence.mounted) return null
 

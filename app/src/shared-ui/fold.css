@@ -1,0 +1,45 @@
+/* 折叠块（shared-ui/Fold.tsx，全站过渡二期 BUB-500）。动效全在 JS 里（Web Animations，时长读 motion.css 的角色）；
+ * 这里只管收起路上的样子：外层脱离版面、留在原处（top/left/width 由 Fold 按收起前量到的位置写），内容 inert。 */
+/* 裁切用位移做（Fold.tsx animateReveal）：走位期间外层把挪出去的部分裁掉。overflow: clip 不新建滚动容器、不改版面。
+ * 外层往上挪时盖在上面那一行（被点的行头）上：外层自己不接指针，点得到行头；里面的内容照常能点（:where 不加特指度，
+ * 内容自己写了 pointer-events 的照旧）。 */
+.eqb-fold[data-revealing] {
+  overflow: clip;
+  pointer-events: none;
+}
+
+:where(.eqb-fold[data-revealing]) > * {
+  pointer-events: auto;
+}
+
+.eqb-fold[data-state='leaving'] {
+  position: absolute;
+  z-index: 0;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* FoldSection 的标题键：长得像一行字，样子交给调用处的 summaryClassName（:where 不占权重，调用处的类一律盖得过）。 */
+:where(.eqb-fold-summary) {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* 可查找的收起态（Fold findable）：hidden="until-found" 在支持的浏览器里是 content-visibility: hidden（盒子还在），
+ * 把外层自己的边距、内距、边框去掉，收起时和 display: none 一样不占地方。 */
+.eqb-fold[hidden='until-found'] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

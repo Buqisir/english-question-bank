@@ -112,7 +112,7 @@ const ROLE_EXEMPT_FILES = [
   'app/src/icons/', // 图标状态动效（design/icon-system-2026-09-15/motion-rules.md）
   'app/src/features/paper-browse/selection/sentence-analysis/', // 句子分析的签名动效（--sa-*）
 ]
-const ROLES = ['state', 'press', 'glide', 'reveal', 'reveal-panel', 'reveal-drawer', 'dismiss', 'turn', 'travel']
+const ROLES = ['state', 'press', 'glide', 'reveal', 'reveal-panel', 'reveal-drawer', 'dismiss', 'turn', 'travel', 'travel-exit', 'travel-large', 'travel-large-exit']
 const ROLE_RE = new RegExp(`var\\(--motion-(?:${ROLES.join('|')})\\)`)
 
 // 小解析：按字符走一遍，记下每条声明所在的规则（含它外面的 @media）和这条规则里出现过的注释。
@@ -207,7 +207,10 @@ assert(
     /--motion-reveal-scale:\s*1;/.test(reduceBlock) &&
     /--motion-glide:\s*1ms linear;/.test(reduceBlock) &&
     /--motion-turn:\s*1ms linear;/.test(reduceBlock) &&
-    /--motion-travel:\s*1ms linear;/.test(reduceBlock),
+    /--motion-travel:\s*1ms linear;/.test(reduceBlock) &&
+    /--motion-travel-exit:\s*1ms linear;/.test(reduceBlock) &&
+    /--motion-travel-large:\s*1ms linear;/.test(reduceBlock) &&
+    /--motion-travel-large-exit:\s*1ms linear;/.test(reduceBlock),
   reduceBlock,
 )
 const appCss = readFileSync(path.join(rootDir, 'app/src/App.css'), 'utf8')
