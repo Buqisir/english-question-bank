@@ -392,8 +392,14 @@ test('the identity warm-up runs in the worker; the daily schedule reports audit 
   assert.equal(warm, null)
   const identity = await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('the hint is already known') })
   assert.equal(identity, computeValidatorIdentity().identity)
+  const { resetCanonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
+  resetCanonicalValidatorIdentityHint()
   configureCanonicalValidatedCache({ dir: null })
-  await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('cache off: no worker') })
+  assert.equal(await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('cache off: no worker') }), null)
+  configureCanonicalValidatedCache({ dir: cacheDir })
+  let sent = null
+  await prewarmCanonicalValidatorIdentity({ runWorker: async (key, job) => { sent = job; return null } })
+  assert.deepEqual(sent, { identityOnly: true })
   configureCanonicalValidatedCache({ dir: cacheDir })
 
   const { startValidatedCacheSchedule } = await import('./validatedCacheSchedule.mjs')
