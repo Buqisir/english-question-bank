@@ -30,7 +30,7 @@ import {
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
-import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime } from './paper-canonical/consumerRuntime.mjs'
+import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
 import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
@@ -4661,6 +4661,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   // BUB-504: cold paper opens reuse validated consumptions stored on this host's
   // disk (derived data, outside backups; deleting it only means full validation).
   configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
+  // The validator identity (~0.5 s of file hashing) is computed in the worker after startup settles.
+  setTimeout(() => { void prewarmCanonicalValidatorIdentity().catch(() => {}) }, 20_000).unref()
   const validatedCachePass = startValidatedCacheSchedule({
     rootDir,
     onMismatch(audit) {

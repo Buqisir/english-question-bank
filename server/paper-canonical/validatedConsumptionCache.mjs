@@ -149,6 +149,10 @@ export function computeValidatorIdentity({ root = repositoryRoot } = {}) {
     }
   }
   for (const tree of IDENTITY_TREES) walk(path.join(root, tree))
+  // Package name@version misses transitive dependency upgrades: the lock covers them.
+  for (const lock of ['server/package-lock.json', 'package-lock.json']) {
+    if (existsSync(path.join(root, lock))) addFile(path.join(root, lock))
+  }
   const descriptor = [
     VALIDATED_CACHE_FORMAT,
     process.version,
@@ -369,6 +373,12 @@ export function removeValidatedEntry(file) {
 export function validatedCacheDirFromEnv(rootDir, env = process.env) {
   const value = String(env.QUESTION_BANK_CANONICAL_VALIDATED_CACHE ?? '').trim()
   if (value === 'off') return null
-  if (value) return path.isAbsolute(value) ? value : null
-  return path.join(rootDir, 'data/cache/canonical-validated')
+  const dir = value ? (path.isAbsolute(value) ? path.resolve(value) : null) : path.join(rootDir, 'data/cache/canonical-validated')
+  if (!dir) return null
+  // The daily pass deletes whatever it does not recognise under the cache: never
+  // let it overlap the paper assets (a misconfiguration disables the cache).
+  const assets = path.resolve(env.QUESTION_BANK_PAPER_ASSET_ROOT || path.join(rootDir, 'app/public/paper-assets'))
+  const within = (child, parent) => child === parent || child.startsWith(`${parent}${path.sep}`)
+  if (within(dir, assets) || within(assets, dir)) return null
+  return dir
 }

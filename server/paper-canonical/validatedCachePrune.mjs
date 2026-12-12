@@ -41,10 +41,14 @@ function listEntries(cacheDir) {
   for (const paper of papers) {
     if (!paper.isDirectory()) continue
     const paperDir = path.join(cacheDir, paper.name)
-    for (const version of readdirSync(paperDir, { withFileTypes: true })) {
+    // A directory removed during the pass (by hand or by another pass) is skipped.
+    const list = directory => {
+      try { return readdirSync(directory, { withFileTypes: true }) } catch { return [] }
+    }
+    for (const version of list(paperDir)) {
       if (!version.isDirectory()) continue
       const versionDir = path.join(paperDir, version.name)
-      for (const file of readdirSync(versionDir, { withFileTypes: true })) {
+      for (const file of list(versionDir)) {
         if (!file.isFile()) continue
         const full = path.join(versionDir, file.name)
         let stat

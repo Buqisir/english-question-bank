@@ -346,3 +346,63 @@ test('the daily pass expires, budgets and audits entries; a mismatching entry is
   // Paper assets are untouched.
   for (const paperId of papers.slice(0, 3)) assert.ok(existsSync(versionDir(paperId)))
 })
+
+test('a disk hit whose source bytes no longer hash right is a miss for callers that need them', async () => {
+  const { readValidatedSourceRecord } = await import('./publication.mjs')
+  const paperId = papers[0]
+  const store = createFileSystemCanonicalPublicationStore({ rootDir: assets, db })
+  const ref = store.readPublishedRefs(paperId).current
+  const reference = referenceLoad({ paperId, consumerId: 'screen' })
+  const publicationSource = immutablePublicationSourceForConsumption(reference.consumption)
+  const sourceAssetDigest = reference.consumption.sourceAssetDigest ?? null
+  assert.ok(readValidatedSourceRecord(store, ref, { sourceAssetDigest, publicationSource }))
+  assert.equal(readValidatedSourceRecord(store, ref, { sourceAssetDigest, publicationSource: { ...publicationSource, sha256: `sha256:${'0'.repeat(64)}` } }), null)
+  assert.equal(readValidatedSourceRecord(store, ref, { sourceAssetDigest: `sha256:${'0'.repeat(64)}`, publicationSource }), null)
+  assert.equal(readValidatedSourceRecord({ ...store, readSourceAsset: () => null }, ref, { sourceAssetDigest, publicationSource }), null)
+})
+
+test('the cache directory is off, absolute, or never overlapping the paper assets', async () => {
+  const { validatedCacheDirFromEnv } = await import('./validatedConsumptionCache.mjs')
+  assert.equal(validatedCacheDirFromEnv('/r', {}), '/r/data/cache/canonical-validated')
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: 'off' }), null)
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: 'rel/dir' }), null)
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/c/a' }), null)
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/a/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/a' }), null)
+  assert.equal(validatedCacheDirFromEnv('/r', { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: '/x/c', QUESTION_BANK_PAPER_ASSET_ROOT: '/x/a' }), '/x/c')
+})
+
+test('the identity warm-up runs in the worker; the daily schedule reports audit mismatches', async () => {
+  const { prewarmCanonicalValidatorIdentity } = await import('./consumerRuntime.mjs')
+  const identity = await prewarmCanonicalValidatorIdentity()
+  assert.match(identity, /^sha256:[a-f0-9]{64}$/)
+  assert.equal(identity, computeValidatorIdentity().identity)
+
+  const { startValidatedCacheSchedule } = await import('./validatedCacheSchedule.mjs')
+  const { EventEmitter } = await import('node:events')
+  const spawned = []
+  assert.doesNotThrow(() => startValidatedCacheSchedule({ rootDir: repositoryRoot, env: { QUESTION_BANK_CANONICAL_VALIDATED_CACHE: 'off' },
+    spawnProcess: (...args) => spawned.push(args) }).stop())
+  const mismatches = []
+  const logs = []
+  const schedule = startValidatedCacheSchedule({ rootDir: repositoryRoot, env: {}, firstDelayMs: 1, intervalMs: 60_000,
+    log: line => logs.push(line), onMismatch: audit => mismatches.push(audit),
+    spawnProcess: (...args) => {
+      spawned.push(args)
+      const child = new EventEmitter()
+      child.pid = undefined
+      child.stdout = new EventEmitter()
+      child.stderr = new EventEmitter()
+      child.kill = () => {}
+      setImmediate(() => {
+        child.stdout.emit('data', JSON.stringify({ event: 'canonical-validated-cache-pass', audit: { checked: 2, mismatched: 1, mismatchedEntries: [] } }))
+        child.emit('close', 0, null)
+      })
+      return child
+    } })
+  await sleep(50)
+  schedule.stop()
+  assert.equal(spawned.length, 1)
+  assert.ok(spawned[0][1].at(-1).endsWith('scripts/prune-canonical-validated-cache.mjs'))
+  assert.equal(mismatches.length, 1)
+  assert.ok(logs.some(line => line.includes('canonical-validated-cache-pass')))
+})
