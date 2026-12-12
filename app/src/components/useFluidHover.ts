@@ -263,12 +263,20 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     return !!container && container.contains(event.target as Node)
   }, [])
 
+  // 指针正停在列表里一个被排除的键上（顶栏的当前页键，aria-current）：不点亮，免得高亮跳到旁边那一键。
+  // 换页后顶栏重挂在静止的指针下（BUB-499），浏览器补发的 mouseover 会走到这里。
+  const overExcluded = useCallback((event: MouseEvent<HTMLElement>): boolean => {
+    const hit = (event.target as Element | null)?.closest?.('button, a, [role="button"]')
+    return !!hit && !!containerRef.current?.contains(hit) && !itemsRef.current.some((item) => item.contains(hit))
+  }, [])
+
   const handlers = useMemo<FluidHoverHandlers>(() => ({
     onMouseEnter: (event: MouseEvent<HTMLElement>) => {
       if (!isOwnEvent(event)) return
       insideRef.current = true
       pointerRef.current = { x: event.clientX, y: event.clientY }
       measure()
+      if (overExcluded(event)) { paint(null); return }
       const local = toLocal(event.clientX, event.clientY)
       if (!local) return
       const next = pick(...local)
@@ -277,6 +285,7 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     onMouseMove: (event: MouseEvent<HTMLElement>) => {
       if (!insideRef.current || !isOwnEvent(event)) return
       pointerRef.current = { x: event.clientX, y: event.clientY }
+      if (overExcluded(event)) { if (activeRef.current !== null || shownRef.current) paint(null); return }
       const local = toLocal(event.clientX, event.clientY)
       if (!local) return
       const next = pick(...local)
@@ -302,7 +311,7 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
       if (hitArea && hitArea(item).contains(target)) return
       if (axisDistance(rect, ...local, axis) <= gapClickPx) item.click()
     },
-  }), [measure, paint, pick, toLocal, inExtraArea, isOwnEvent, axis, itemSelector, hitArea, gapClickPx])
+  }), [measure, paint, pick, toLocal, inExtraArea, isOwnEvent, overExcluded, axis, itemSelector, hitArea, gapClickPx])
 
   return { containerRef, handlers, remeasure }
 }

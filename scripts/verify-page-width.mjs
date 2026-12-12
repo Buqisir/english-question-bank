@@ -10,7 +10,9 @@
  * 这个检查管两件事：
  * 1. app/src 的 CSS 里，width / max-width / min-width 不许出现 ≥ 640px 的字面量（版心宽度只能来自 token）。
  *    已有的（纸面 A4、草稿卷栏、弹层、印刷等不是版心的地方）按文件 × 个数记在 BASELINE，只许减不许加。
- * 2. 每个 <AppTopbar> 都要传 pageWidth，纸面页（PAPER_TOPBAR_FILES：整卷、草稿卷）除外，顶栏铺满。
+ * 2. 每个 <AppTopbar> 都要传 pageWidth，纸面页（PAPER_TOPBAR_FILES：整卷、草稿卷）除外，顶栏铺满；
+ *    App.tsx 里纸面页的占位顶栏写 pageWidth={PAPER_PAGE_TOPBAR}（undefined，照样铺满）。
+ *    传了 pageWidth 的顶栏都按宽版心 1200 对齐（AppTopbar 的 TOPBAR_COLUMN，BUB-499 D3）。
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -94,6 +96,12 @@ for (const file of walk(srcDir, ['.tsx'])) {
       topbarMissing.push(`${rel}:${line} <AppTopbar> 没传 pageWidth（纸面页才铺满，记进 PAPER_TOPBAR_FILES）`)
     }
   }
+}
+
+// 全站过渡一期 D3（BUB-499，Owner 2026-12-11）：传了 pageWidth 的顶栏一律按宽版心对齐，换页时顶栏一帧不动。
+const topbarSource = readFileSync(path.join(srcDir, 'components/AppTopbar.tsx'), 'utf8')
+if (!/const TOPBAR_COLUMN: PageWidth = 'wide'/.test(topbarSource) || (topbarSource.match(/pageColumnProps\(TOPBAR_COLUMN\b/g) ?? []).length < 2) {
+  topbarMissing.push('components/AppTopbar.tsx 顶栏不再固定按宽版心（TOPBAR_COLUMN = \'wide\'）对齐，换页时顶栏会跳')
 }
 
 console.log('verify: 版心 Page Width (DESIGN.md §5)')

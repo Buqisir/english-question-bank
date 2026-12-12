@@ -30,6 +30,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
 import { Skeleton, SkeletonOver } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import type { VocabularySetEntry } from '../../domain/vocabulary'
 import {
@@ -1068,7 +1069,7 @@ export function VocabularyDictationWorkbench({
   // libraryLoadedFor 只在第一页词组到了以后才不是 null；之后换学生、翻页、筛选不再画整页灰块。读出错就不等了。
   const openingPending = loadState === 'loading'
     || (loadState === 'ready' && activeStudentId !== '' && libraryLoadedFor === null && !error)
-  const openingPhase = useDelayedBusy(openingPending)
+  const openingPhase = useDelayedBusy(openingPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
 
   const topbar = (
     <AppTopbar

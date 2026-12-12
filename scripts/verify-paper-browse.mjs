@@ -326,7 +326,8 @@ assert(
   /navigate\('paper-browse', \{\s*paperId,/.test(openPaperBrowseBody) &&
     /navigate\(null, \{[^}]*\}, \{ replace: true \}\)/.test(backBody) &&
     /options\.replace \? 'replaceState' : 'pushState'/.test(appSrc) &&
-    /setRoute\(parseAppRoute\(url\.search\)\)/.test(appSrc),
+    // 全站过渡一期（BUB-499）：navigate 交给 commitRoute（换块走过渡，同块同步）。
+    /commitRoute\(parseAppRoute\(url\.search\), \{ urgent: Boolean\(options\.returnOrigin\) \}\)/.test(appSrc),
 )
 assert(
   'Paper Browse route changes do not trigger a reload',
@@ -1528,7 +1529,7 @@ const popstateBody = appSrc.match(/function onPopState\(\) \{([\s\S]*?)\n    \}/
 assert(
   'App.tsx uses the shared parser on browser Back/Forward',
   /window\.addEventListener\('popstate', onPopState\)/.test(appSrc) &&
-    /const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(popstateBody) &&
+    /const next = parseAppRoute\(\)[\s\S]{0,240}commitRoute\(next,/.test(popstateBody) &&
     /case 'admin': return isOwnerView \? route\.view : null/.test(appSrc) &&
     /const adminRouteActive = view === 'admin'/.test(appSrc),
   'missing popstate route sync or admin permission gate',

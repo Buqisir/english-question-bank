@@ -32,6 +32,7 @@ import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/
 import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { NotebookCollection } from '../listening-notebook/NotebookCollection'
 import { MySpaceBackLink } from './MySpaceBackLink.tsx'
@@ -317,7 +318,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
   const restoreInlineFocus = useRef(false)
   const fileListRef = useRef<HTMLElement>(null)
   const listPending = loadState === 'loading'
-  const listPhase = useDelayedBusy(listPending)
+  const listPhase = useDelayedBusy(listPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
   const listWaiting = listPending || listPhase === 'waiting'
   useEffect(() => {
     onReturnContentReady?.(listWaiting ? 'pending' : loadState === 'loaded' ? 'ready' : 'unavailable')

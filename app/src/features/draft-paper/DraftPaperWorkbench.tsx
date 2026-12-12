@@ -19,6 +19,7 @@ import { Toast } from '../../shared-ui/Toast.tsx'
 import { Tooltip } from '../../shared-ui/Tooltip.tsx'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { PaperGroupSkeleton, Skeleton, SkeletonOver } from '../../shared-ui/Skeleton.tsx'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
@@ -1728,7 +1729,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const sheetPending = loadStatus === 'loading'
     || (loadStatus === 'loaded' && draftPaper !== null && draftPaper.items.length > 0 && !previewHtml
       && !(renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError))
-  const sheetPhase = useDelayedBusy(sheetPending)
+  const sheetPhase = useDelayedBusy(sheetPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
 
   function enqueueDraftWrite(id: string, run: () => Promise<void>) {
     const previous = draftWritesRef.current

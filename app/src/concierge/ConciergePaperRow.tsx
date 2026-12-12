@@ -14,9 +14,8 @@
  *   - Badge wording is driven by `paper.hitContext.scope`, not by reason text.
  *   - Every inner <li> for a hit group carries `data-hit="true"` so the
  *     stylesheet can highlight it with a small accent (left rule + warm tint).
- *   - On expand, if a `primaryGroupId` is known, the row scrolls that
- *     `<li>` into view with a single smooth `scrollIntoView` call. The
- *     scroll runs once per expand (gated by a ref) — never on every render.
+ *   - (Retired by BUB-499: expanding no longer scrolls the primary hit
+ *     into view — the clicked row is the eye's anchor and must not move.)
  *
  * home-editorial additions:
  *   - A dedicated year column (行首独立列) replaces the year prefix that used
@@ -39,7 +38,7 @@
  *     header parsed from `group.section` (see `parseSectionGroupLabel`).
  */
 
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
 import { ChevronDown, Eye, Paper } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
@@ -245,35 +244,9 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
   const rowLabel = paper.year ? `${paper.year} 年 ${headline}` : headline
   const detailId = `concierge-paper-detail-${paper.key}`
 
-  // Cut 6 — auto-scroll the first hit passage into view on expand.
-  //
-  // We hold a ref to the actual <li> element of the primary hit group and
-  // run a small effect that fires only on the false→true transition of
-  // `expanded`. Re-renders while already expanded (e.g. basket toggling)
-  // do not re-trigger the scroll. Collapsing clears the gating ref so
-  // the next expand fires again.
-  const primaryHitRef = useRef<HTMLLIElement | null>(null)
-  // 挂载时就已展开（从详情「返回找题」或浏览器后退回来，列表重新挂上）不算「刚展开」：
-  // 这时页面要回到离开时的位置（App 的 returnScroll），再滚到命中题组会把它冲掉
-  // （实测回到 218，原来在 298；UI 名词调研 2026-12-06「滚动位置恢复」）。
-  const lastScrolledForExpandRef = useRef(expanded)
-  useEffect(() => {
-    if (!expanded) {
-      lastScrolledForExpandRef.current = false
-      return
-    }
-    if (lastScrolledForExpandRef.current) return
-    if (!paper.hitContext.primaryGroupId) return
-    const el = primaryHitRef.current
-    if (!el) return
-    lastScrolledForExpandRef.current = true
-    // Fire on the next frame so the freshly-rendered <li> has its layout
-    // box before we scroll. `block: 'nearest'` keeps a row at the top
-    // from over-scrolling the page when it's already in view.
-    requestAnimationFrame(() => {
-      el.scrollIntoView({ behavior: 'auto', block: 'nearest' })
-    })
-  }, [expanded, paper.hitContext.primaryGroupId])
+  // 展开后不再自动滚到命中篇章（全站过渡一期 BUB-499，规矩「被点的那一行不动」）：原来展开后
+  // 再滚一帧（手机实测 14ms 变高、24ms 又滚 244px，两帧错位），被点的行跑出眼睛的位置。
+  // 命中篇章仍有 data-hit 底色和 data-primary-hit 标记，用户自己往下看。
 
   const hitIds = new Set(paper.hitContext.hitGroupIds)
   // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
@@ -436,7 +409,6 @@ export function ConciergePaperRow(props: ConciergePaperRowProps): ReactNode {
                         key={group.id}
                         data-hit={isHit ? 'true' : undefined}
                         data-primary-hit={isPrimaryHit ? 'true' : undefined}
-                        ref={isPrimaryHit ? primaryHitRef : null}
                       >
                         <ConciergeGroupCard
                           group={group}

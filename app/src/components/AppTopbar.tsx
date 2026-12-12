@@ -10,17 +10,9 @@ import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts
    2x and above get the vector. Decorative: the site name beside it is the
    accessible label. */
 function BrandMark(): ReactNode {
-  return (
-    <img
-      className="topbar-brand-mark"
-      src="/brand/mark-32.png"
-      srcSet="/brand/mark-32.png 1x, /brand/mark.svg 2x"
-      width={32}
-      height={20}
-      alt=""
-      aria-hidden="true"
-    />
-  )
+  // 画成背景图，不用 <img>（全站过渡一期 BUB-499，Fable 验收 A）：换页时顶栏会跟着新页重挂，新挂的 <img>
+  // 哪怕图在缓存里也要空一帧（手机胶片 843ms 标志和头像都没了）；背景图在缓存里时第一帧就画上。1x / 2x 照旧，见 App.css。
+  return <span className="topbar-brand-mark" aria-hidden="true" />
 }
 
 /* BRAND.md §3.1, 第 121 条: the home topbar's site name is the wordmark image.
@@ -29,16 +21,7 @@ function BrandMark(): ReactNode {
    mark, so the glyphs land on whole pixels next to it. Sub pages keep the
    plain-text site name (muted 13px, the paper title leads there). */
 function BrandWordmark(): ReactNode {
-  return (
-    <img
-      className="topbar-brand-wordmark"
-      src="/brand/wordmark-15.png"
-      srcSet="/brand/wordmark-15.png 1x, /brand/wordmark.svg 2x"
-      width={31}
-      height={20}
-      alt="獭石"
-    />
-  )
+  return <span className="topbar-brand-wordmark" role="img" aria-label="獭石" />
 }
 
 /* ui-shell-unify CR MF-1 disposition: the topbar deliberately does NOT
@@ -75,6 +58,9 @@ export type AppTopbarNav = {
 const MY_SPACE_SECTION: ReadonlySet<NonNullable<AppTopbarNav['currentNav']>> = new Set([
   'my-space', 'my-space-section', 'vocabulary-notebook', 'vocabulary-review', 'listening-notebooks',
 ])
+
+/** 顶栏对齐的版心档：全站固定宽档 1200（D3，BUB-499），换页时顶栏不横移。 */
+const TOPBAR_COLUMN: PageWidth = 'wide'
 
 export type AppTopbarProps = AppTopbarNav & {
   variant?: 'home' | 'sub'
@@ -116,8 +102,9 @@ export type AppTopbarProps = AppTopbarNav & {
      AppTopbar does not interpret this content. undefined (every page but
      the draft workbench) = no divider, no extra markup, zero change. */
   actionsSlot?: ReactNode
-  /* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：顶栏和本页正文栏同宽同左边线，传和正文 PageColumn 同一档。
-     不传 = 铺满整页、左右各 24：只给纸面页（整卷、草稿卷、生词本打开的那张纸）。 */
+  /* 版心（DESIGN.md §5「版心」）：传了 = 顶栏在版心里；不传 = 铺满整页、左右各 24，只给纸面页（整卷、草稿卷、生词本打开的那张纸）。
+     顶栏一律对齐宽档 1200，不跟本页正文栏走（全站过渡 D3，Owner 2026-12-11 定）：标准页（1040）和宽页之间换页时顶栏不横移。
+     值仍照本页正文栏的档写（检查 verify-page-width 认它），只是不再改顶栏的宽度。 */
   pageWidth?: PageWidth
   /* 任务模式（Owner 2026-12-07 定「任务中收起」）：进了一件连续的事（过词进行中、趣味练习），顶栏只留
      「← 退出 · 任务名 · 进度」，主导航、头像和「退出登录」都收起来；回到入口页时照常显示。
@@ -196,7 +183,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
     const task = props.task
     const taskClass = 'topbar topbar-sub topbar-task'
     return (
-      <header {...(props.pageWidth ? pageColumnProps(props.pageWidth, taskClass) : { className: taskClass })}>
+      <header {...(props.pageWidth ? pageColumnProps(TOPBAR_COLUMN, taskClass) : { className: taskClass })}>
         <div className="topbar-brand">
           <Button className="topbar-task-exit" tone="subtle" size="sm" icon={<ArrowLeft size={16} />}
             onClick={task.onExit} disabled={task.exitDisabled}>
@@ -219,7 +206,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
 
   return (
     <header {...(props.pageWidth
-      ? pageColumnProps(props.pageWidth, variant === 'home' ? 'topbar' : 'topbar topbar-sub')
+      ? pageColumnProps(TOPBAR_COLUMN, variant === 'home' ? 'topbar' : 'topbar topbar-sub')
       : { className: variant === 'home' ? 'topbar' : 'topbar topbar-sub' })}>
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
@@ -306,6 +293,17 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             <span aria-hidden="true" className="topbar-actions-divider" />
           </>
         )}
+        {/* 「管理」只在首页出现，放在导航最左（全站过渡一期 BUB-499）：离开首页它消失时，右边的键不跟着横移。 */}
+        {props.showAdmin && props.onToggleAdmin && (
+          <Button
+            size={navSize}
+            icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
+            onClick={props.onToggleAdmin}
+            aria-pressed={props.adminActive}
+          >
+            {props.adminActive ? '退出管理' : '管理'}
+          </Button>
+        )}
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
@@ -331,20 +329,10 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             试卷审核
           </Button>
         )}
-        {props.showAdmin && props.onToggleAdmin && (
-          <Button
-            size={navSize}
-            icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
-            onClick={props.onToggleAdmin}
-            aria-pressed={props.adminActive}
-          >
-            {props.adminActive ? '退出管理' : '管理'}
-          </Button>
-        )}
         {props.user && (
           <span className="topbar-user-group">
             {/* BRAND.md §7 第 105 条：默认头像是獭獭，不再用深薄荷底的首字母。 */}
-            <img className="topbar-avatar" src="/brand/avatar.svg" alt="" aria-hidden="true" />
+            <span className="topbar-avatar" aria-hidden="true" />
             <span className="topbar-username">{props.user.username}</span>
             <Button size={navSize} icon={<LogOut size={16} />} onClick={props.onLogout}>
               退出

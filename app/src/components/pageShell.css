@@ -1,0 +1,49 @@
+/* 页面壳（PageShell.tsx，BUB-499）：换页的过渡在等时，100ms 内有回应（S1）。
+ *
+ * 不给 main 设透明度：长页（浏览页 250 套卷，一万多像素高）整页重新合成，4× 降速下压暗期间的帧 41–50ms。
+ * 改成一层固定在视口上的薄纱（Fable 第二轮定）：页面底色 40%，看上去和正文压到 60% 一样，开销只有一屏大，
+ * 和页面多长无关。薄纱一直在、平时透明，挂上 data-page-veil 时用「状态」角色淡入；不接点击。
+ * 顶栏在薄纱上面（壳不动，R1）。换成新页的壳以后薄纱揭掉（pageShellMotion.ts）。 */
+html[data-page-pending] {
+  cursor: progress;
+}
+
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--eqb-color-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 只在盖上时淡入；揭掉是一帧揭掉（Fable 收尾逐帧截图：淡出那 200ms 顶栏已经落回薄纱下面，新页的壳顶栏被盖灰了两帧）。 */
+html[data-page-veil]::after {
+  opacity: 0.4;
+  transition: opacity var(--motion-state);
+}
+
+html[data-page-veil] header.topbar {
+  position: relative;
+  z-index: 21;
+}
+
+/* 新页壳的等待点：放在页标题的位置（正文栏左上）。 */
+.page-shell-wait {
+  display: block;
+  margin-block-start: var(--eqb-space-5);
+}
+
+/* 整卷页的壳：整卷页的样式（paperBrowsePage.css）跟着整卷页的代码块一起到，壳先出来时还没有它，
+ * 等待点会先贴在左上角、样式一到再挪 24px（手机 12px）（Fable 复量，浏览→整卷冷开）。
+ * 这里先给出和 .paper-browse-skeleton-shell 一样的内边距（值以 paperBrowsePage.css 为准，改那边要一起改）。 */
+main[data-page-shell-placeholder].paper-browse-skeleton-shell {
+  padding: 24px 24px 96px;
+}
+
+@media screen and (max-width: 700px) {
+  main[data-page-shell-placeholder].paper-browse-skeleton-shell {
+    padding: 12px 12px 80px;
+  }
+}

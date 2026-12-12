@@ -493,7 +493,8 @@ console.log('\nTest 29: home-blank — browseActive/onEnterBrowse/onExitBrowse p
   assert('App.tsx derives browse mode from the shared URL route', /useState\(parseAppRoute\)/.test(app) && /browseRouteActive = route\.view === 'browse'/.test(app), '')
   const popstateBody = app.match(/function onPopState\(\) \{([\s\S]*?)\n    \}/)?.[1] || ''
   assert('App.tsx popstate handler replays the URL route',
-    /const next = parseAppRoute\(\)\s*setRoute\(next\)/.test(popstateBody)
+    // 全站过渡一期（BUB-499）：换到另一块页面走过渡（commitRoute），同一块里照旧同步。
+    /const next = parseAppRoute\(\)[\s\S]{0,240}commitRoute\(next,/.test(popstateBody)
       && /window\.addEventListener\('popstate', onPopState\)/.test(app), '')
   assert('ConciergeDesk receives browseActive={browseRouteActive}', /browseActive=\{browseRouteActive\}/.test(app), '')
   assert('ConciergeDesk receives onEnterBrowse={enterBrowse}', /onEnterBrowse=\{enterBrowse\}/.test(app), '')
@@ -567,7 +568,7 @@ console.log('\nTest 32: Detail #362 — full-route open/back handlers leave the 
       && /const destination = parseAppRoute\(origin\.search\)/.test(draftBack)
       && /navigate\(destination\.view, \{\}, \{ replace: true, returnOrigin: origin \}\)/.test(draftBack)
       && /if \(options\.returnOrigin\) \{\s*url\.search = options\.returnOrigin\.search\s*url\.hash = options\.returnOrigin\.hash/.test(navigate)
-      && /setRoute\(parseAppRoute\(url\.search\)\)/.test(navigate), '')
+      && /commitRoute\(parseAppRoute\(url\.search\), \{ urgent: Boolean\(options\.returnOrigin\) \}\)/.test(navigate), '')
 }
 
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)

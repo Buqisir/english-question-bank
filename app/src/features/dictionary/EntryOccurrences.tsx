@@ -8,11 +8,12 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { DisclosureIcon } from '../../icons/MotionIcons'
-import { Button } from '../../shared-ui/Button'
+import { Button, ButtonLink } from '../../shared-ui/Button'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton'
 import { Notice } from '../../shared-ui/Notice'
-import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { SkeletonOver } from '../../shared-ui/Skeleton'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import type { QuestionGroupCard } from '../../domain/questionBank'
 import {
@@ -35,6 +36,56 @@ function sentenceSpan(sentence: OtterPassageSentence, forms: string[]) {
 }
 
 type Source = 'all' | 'real' | 'mock'
+
+/**
+ * 出处还没回来时的灰块（全站过渡一期 R3「占位不变形」，BUB-499）：照真列表的几何画，并且一挂上就占好位置，
+ * 只是过 300ms 门槛才看得见（和 SkeletonOver 同一个做法）。原来是两行灰条，数据回来列表一下长出约 300px，
+ * 把下面的「相关短语」、词的用法顶下去。行数照词条自带的频次估：出处最多先列 FIRST_PAGE 篇，多了还有一个「更多篇章」键。
+ */
+function OccurrencesSkeleton({ entry }: { entry: OtterEntry }) {
+  const phase = useDelayedBusy(true)
+  const counts = entry.frequency?.counts
+  const hits = counts ? counts.real + counts.mock : entry.counts.gaokao + entry.counts.mock
+  const rows = Math.min(FIRST_PAGE, hits)
+  const typeRow = counts ? Object.values(counts.byType).filter(Boolean).length > 1 : rows > 1
+  const senseRow = entry.senses.filter(sense => sense.counts.gaokao + sense.counts.mock > 0).length > 1
+  // 垫底的是同款控件和一句同样长短的字（SkeletonOver）：胶囊、行高、手机上的折行都和真的一样，不另抄高度。
+  const chips = (labels: string[]) => <div className="otter-occurrence-filters">
+    {labels.map((label, index) => <SkeletonOver key={index} className="otter-occurrences-skeleton-chip">
+      <ChipToggle pressed={false} onClick={() => {}}>{label}</ChipToggle>
+    </SkeletonOver>)}
+  </div>
+  return (
+    <div className="eqb-skeleton-region otter-occurrences-skeleton" role="status" aria-busy="true"
+      data-reserved={phase === 'waiting' ? undefined : ''}>
+      <span className="visually-hidden">正在找这个词的出处</span>
+      <div aria-hidden="true" className="otter-occurrences">
+        {chips(['全部 00', '真题 00', '模拟 00'])}
+        {typeRow && chips(['全部题型', '阅读 00', '完形 00', '七选五 0'])}
+        {senseRow && chips(['全部意思', '提高 00', '改进 00'])}
+        {rows > 0 && <div className="eqb-source-lines">
+          {Array.from({ length: rows }, (_, index) => <div key={index} className="eqb-source-line" data-layout="kwic">
+            <p className="eqb-source-line-text"><SkeletonOver>{SKELETON_SENTENCES[index % SKELETON_SENTENCES.length]}</SkeletonOver></p>
+            <span className="eqb-source-line-source"><SkeletonOver className="otter-occurrences-skeleton-chip">
+              <ButtonLink size="sm" href="#" tabIndex={-1}>2024 新高考 I 卷 · 阅读 C</ButtonLink>
+            </SkeletonOver></span>
+          </div>)}
+        </div>}
+        {hits > FIRST_PAGE && <SkeletonOver className="otter-occurrences-skeleton-chip">
+          <Button size="sm">更多篇章 00</Button>
+        </SkeletonOver>}
+      </div>
+    </div>
+  )
+}
+
+// 出处灰块垫底的字：电脑上一行截断（和真出处一样），手机上折成两行左右（真出处多是一句十来个词）。
+const SKELETON_SENTENCES = [
+  'Here are some tips to help students improve their reading speed.',
+  'There is no better way to make progress than to practise daily.',
+  'Many young people believe that hard work is the key to success.',
+  'The new library has already become popular with local families.',
+]
 
 export function EntryOccurrences({ entry, groupById }: {
   entry: OtterEntry
@@ -75,7 +126,7 @@ export function EntryOccurrences({ entry, groupById }: {
   }
   if (data === undefined) {
     return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
-      <SkeletonGate pending label="正在找这个词的出处" skeleton={<><Skeleton height={12} /><Skeleton width="72%" height={12} /></>} />
+      <OccurrencesSkeleton entry={entry} />
     </section>
   }
   if (!data || (data.total === 0 && source === 'all' && !type && !senseId)) return null

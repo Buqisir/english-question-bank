@@ -68,6 +68,8 @@ async function within(promise, label) {
 const tick = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
 const cards = page => page.locator('.paper-browse-group-card[data-paper-browse-anchor]')
 async function ready(page, title, groupCount = 9) {
+  // 全站过渡一期（BUB-499）：换一套卷走过渡更新，旧卷会多留几毫秒；先等顶栏换成这一套的卷名，再数题组。
+  await page.waitForFunction(expected => document.querySelector('.topbar-page-title')?.textContent === expected, title)
   await cards(page).first().waitFor()
   assert.equal(await cards(page).count(), groupCount)
   assert.equal(await page.locator('.topbar-page-title').textContent(), title)
@@ -701,8 +703,9 @@ try {
     })
     assert.ok(await page.evaluate(start => performance.now() - start, prefetchAt) < 2000)
     await button.evaluate(element => element.click())
+    // 全站过渡一期（BUB-499）：点了以后列表页会留到整卷页能画，列表上相似篇章那条「登录后再试」不算，要等整卷页自己的提示。
     await page.waitForFunction(() => document.querySelector('.paper-browse-content')
-      || document.body.textContent.includes('登录后再试'))
+      || document.querySelector('.paper-browse-error')?.textContent.includes('登录后再试'))
     assert.equal(calls.open, 2, 'click after the protected 401 should send a fresh open')
     assert.deepEqual(await page.evaluate(() => window.__eqbAstraPrivatePaint), [])
   }, '?view=browse')
@@ -744,8 +747,9 @@ try {
     })
     assert.ok(await page.evaluate(start => performance.now() - start, prefetchAt) < 2000)
     await button.evaluate(element => element.click())
+    // 全站过渡一期（BUB-499）：点了以后列表页会留到整卷页能画，列表上相似篇章那条「登录后再试」不算，要等整卷页自己的提示。
     await page.waitForFunction(() => document.querySelector('.paper-browse-content')
-      || document.body.textContent.includes('登录后再试'))
+      || document.querySelector('.paper-browse-error')?.textContent.includes('登录后再试'))
     assert.equal(calls.open, 2, 'click after the protected asset 401 should send a fresh open')
     assert.deepEqual(await page.evaluate(() => window.__eqbAstraAssetPaint), [])
   }, '?view=browse')

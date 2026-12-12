@@ -149,3 +149,9 @@
   .otter-family dt { margin-block-start: var(--eqb-space-1); }
   .otter-senses .eqb-source-line-source > .eqb-pronunciation { min-height: 44px; }
 }
+
+/* 出处灰块（EntryOccurrences 的 OccurrencesSkeleton，BUB-499）：一挂上就占好位置，过门槛前看不见。 */
+.otter-occurrences-skeleton[data-reserved] { visibility: hidden; }
+.otter-occurrences-skeleton > .otter-occurrences { gap: var(--eqb-space-2); }
+.otter-occurrences-skeleton-chip { flex: none; justify-self: start; }
+.otter-occurrences-skeleton .eqb-source-line-text > .eqb-skeleton-over { grid-column: 1 / -1; overflow: hidden; }

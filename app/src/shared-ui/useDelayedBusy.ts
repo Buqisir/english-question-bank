@@ -19,6 +19,7 @@
  * 扫码听写用它接上启动壳（等待第六轮）：启动壳的灰块（CSS 门槛）在 pendingSince + 300ms 出，页面挂上时如果已经过了，
  * 第一拍就是 'waiting'（不会「灰块 → 空 → 灰块」）；数据来得再快也留满 500ms，从启动壳的灰块出来那一刻算。
  * 只管挂上以后的第一段等待；之后再等，照常从那一刻算。
+ * options.minVisibleFromMount：接上的那段等待出的是另一种样子（换页壳的等待点），挂上就出的灰块从挂上这一刻留满 500ms。
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -35,14 +36,18 @@ function waitMinVisibleMs(): number {
   return readMotionMs('--wait-min-visible') ?? 0
 }
 
-export function useDelayedBusy(pending: boolean, options?: { pendingSince?: number }): WaitPhase {
+export function useDelayedBusy(pending: boolean, options?: { pendingSince?: number; minVisibleFromMount?: boolean }): WaitPhase {
   // 挂上那一下：第一段等待从哪一刻算起、是不是已经过了门槛（接上更早开始的那段时）。
   const [initial] = useState(() => {
     const since = pending ? options?.pendingSince : undefined
     const showDelay = waitShowDelayMs()
-    const shown = since !== undefined && performance.now() - since >= showDelay
+    const now = performance.now()
+    const shown = since !== undefined && now - since >= showDelay
     // 等待的样子是哪一刻出来的：接上更早开始的那段时，算它本该出来的那一刻（since + 门槛），不是挂上这一刻。
-    return { since, phase: (shown ? 'waiting' : 'idle') as WaitPhase, shownAt: shown ? since + showDelay : 0 }
+    // minVisibleFromMount（接换页壳，BUB-499）：壳上出的是等待点，页面这里出的是灰块，样子换了，
+    // 「至少留 500ms」从灰块挂上这一刻算，免得数据一到灰块只闪一两帧。
+    const shownAt = shown ? (options?.minVisibleFromMount ? now : since + showDelay) : 0
+    return { since, phase: (shown ? 'waiting' : 'idle') as WaitPhase, shownAt }
   })
   // 第一段等待的起点；第一段等完就作废。
   const sinceRef = useRef(initial.since)

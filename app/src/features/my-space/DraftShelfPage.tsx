@@ -16,6 +16,7 @@ import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice, type NoticeKind } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { relativeTimeLabel } from '../../concierge/recentlyOpened.ts'
 import { updateDraftPaper } from '../../services/draftPapers.ts'
 import { deleteDraftPaper, fetchDraftShelf, type DraftShelfItem } from '../../services/mySpaceOverview.ts'
@@ -69,7 +70,7 @@ export function DraftShelfPage({ shellNav, onBack, onOpenHome, onOpenDraft, onFi
   }
 
   const pending = load.state === 'loading'
-  const phase = useDelayedBusy(pending)
+  const phase = useDelayedBusy(pending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
   const waiting = pending || phase === 'waiting'
   useLayoutEffect(() => { if (!waiting && load.state === 'loaded') headingRef.current?.removeAttribute('tabindex') }, [waiting, load.state])
 

@@ -12,6 +12,7 @@ import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip.tsx'
 import { FIRST_USE_TIPS } from '../../shared-ui/firstUseTips.ts'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import type { VocabularySetDto } from '../../services/vocabulary'
 import { getVocabularySet } from '../../services/vocabulary'
 import {
@@ -80,7 +81,7 @@ export function VocabularyPracticePage({ setId, onBackToSet, shellNav }: Vocabul
   const [loadRetryable, setLoadRetryable] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
   // 灰块走门槛（等待第四轮）：300ms 内什么都不出，出了至少留 500ms，这期间真牌桌（或出错那一段）先不换上。
-  const openingPhase = useDelayedBusy(loadState === 'loading')
+  const openingPhase = useDelayedBusy(loadState === 'loading', { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
   const opening = loadState === 'loading' || openingPhase === 'waiting'
   const [roundIndex, setRoundIndex] = useState(0)
   const [game, setGame] = useState<VocabularyMatchGameState | null>(null)

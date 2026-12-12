@@ -2,7 +2,7 @@ import {
   QuestionGroup,
   BoardList,
 } from './icons'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import './App.css'
 import {
   type DraftPaper,
@@ -29,7 +29,9 @@ import {
 import type { AddGroupsOutcome } from './features/paper-browse/PaperBrowsePage'
 import { loadPaperBrowsePage, paperBrowsePageForLazy } from './features/paper-browse/paperBrowsePageLoader.ts'
 import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from './services/vocabulary'
-import { AppTopbar, type AppTopbarNav } from './components/AppTopbar'
+import { AppTopbar, type AppTopbarNav, type AppTopbarProps } from './components/AppTopbar'
+import { PageShellBoundary, PageShellPlaceholder } from './components/PageShell.tsx'
+import { clearPageNavigationStart, createPageTransitionStore, fadeInPageContent, markPageNavigationStart, PageTransitionHost, type PageTransitionStore } from './components/pageShellMotion.ts'
 import { backLabel, backOriginState, originName, readBackOrigin } from './components/backOrigin'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { EntryOccurrences } from './features/dictionary/EntryOccurrences'
@@ -147,6 +149,36 @@ function isMissingPage(route: ReturnType<typeof parseAppRoute>, isOwnerView: boo
   return route.view !== null && displayedAppView(route, isOwnerView) === null
 }
 
+// 纸面页（整卷、草稿卷、生词本打开的那张纸）的占位顶栏照真页铺满：不给版心（scripts/verify-page-width.mjs 认这个名字）。
+const PAPER_PAGE_TOPBAR = undefined
+
+type AppRoute = ReturnType<typeof parseAppRoute>
+
+/**
+ * 换页的「页」（BUB-499）：App 下面哪一块在画。同一块里换参数（找题 ↔ 浏览 ↔ 题组详情、整卷里开讲评）不算换页。
+ * 用来定：换页走过渡更新、过渡等过 300ms 换成新页的壳、新页正文淡入。
+ */
+function routePageKey(route: AppRoute): string {
+  switch (route.view) {
+    case 'my-space': return route.spaceSection === 'drafts' ? 'my-space:drafts' : route.spaceSection ? 'my-space:section' : 'my-space'
+    case 'listening-notebook': return route.notebookId === MISTAKES_NOTEBOOK_ID ? 'mistakes' : 'listening-notebook:' + (route.notebookId ?? '')
+    case 'paper-browse': return route.paperId ? 'paper-browse:' + route.paperId : 'home'
+    case 'paper-vocabulary': return route.paperId ? 'paper-vocabulary:' + route.paperId : 'home'
+    case 'draft-paper': return 'draft-paper:' + (route.draftPaperId ?? '')
+    case 'vocabulary-notebook': return 'vocabulary-notebook:' + (route.paperId ?? '')
+    case 'word': return 'word:' + (route.word ?? '')
+    case 'detail': return route.groupId ? 'detail:' + route.groupId : 'home'
+    case 'browse': return 'home:browse'
+    case null: case 'admin': return 'home'
+    default: return route.view
+  }
+}
+
+/** 换页时整块换掉的页（找题台以外的页都是）；找题台里列表、浏览、详情之间切换不算。 */
+function routeBlock(key: string): string {
+  return key.startsWith('home') || key.startsWith('detail:') ? 'home' : key
+}
+
 type DraftReturnOrigin = {
   scope: string
   search: string
@@ -213,7 +245,7 @@ function withDraftMembership<T extends QuestionGroupCard>(group: T, draftPaperId
   return { ...group, currentDraftPaperId: draftPaperId, draftPaperButtonState: state, canAddToDraftPaper }
 }
 
-function App() {
+function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute> }) {
   const currentUser = useCurrentUser()
   const notebookUserId = currentUser?.accountKind !== 'import_agent' ? currentUser?.id : undefined
   // M0-3 (docs/cuts/m0-3-role-gate/plan.md 2b): AuthGate is the only place that
@@ -221,6 +253,43 @@ function App() {
   // never re-derive from `currentUser`.
   const isOwnerView = useIsOwnerView()
   const [route, setRoute] = useState(parseAppRoute)
+  // 换页（BUB-499，规矩 R1/R2）：换到另一块页面走过渡更新，新页的代码没到之前旧页留着、旧正文变淡；
+  // 等过 300ms 换成新页的壳（usePageShellWaiting）。连点只认最后一次：过渡更新本来就只留最后一次的 setRoute。
+  const pageShellTarget = useSyncExternalStore(pageTransition.subscribe, pageTransition.getShellTarget)
+  const routeRef = useRef(route)
+  useLayoutEffect(() => {
+    routeRef.current = route
+    // 新路由的页面已经挂上（它们在渲染时读过起点）：清掉，之后挂上的等待照常从自己算。
+    clearPageNavigationStart()
+  }, [route])
+  // 后退、前进回到的那一页（onPopState 记）：换上时不淡入。别的换页一开始就清掉。
+  const skipFadeKeyRef = useRef<string | null>(null)
+  const commitRoute = useCallback((next: AppRoute, options: { urgent?: boolean } = {}) => {
+    skipFadeKeyRef.current = null
+    markPageNavigationStart(routePageKey(next))
+    const crossesPage = routeBlock(routePageKey(next)) !== routeBlock(routePageKey(routeRef.current))
+    // 找题台里（列表 ↔ 浏览）也走过渡：浏览全部要画一大张表，过渡更新先把薄纱画出来（S1）。
+    // 带回位的（返回找题恢复滚动位置）和详情页进出照旧同步：它们和 viewMode、回位这几件同一拍改，拆开会先画错一帧。
+    if (options.urgent || (!crossesPage && (next.view === 'detail' || routeRef.current.view === 'detail'
+      || next.view === 'admin' || routeRef.current.view === 'admin'))) {
+      pageTransition.cancel()
+      setRoute(next)
+      return
+    }
+    // 过渡的 isPending 在 PageTransitionHost 里：点击这一拍 App 不重画（Fable 验收：点击帧回到 main 的水平）。
+    pageTransition.start(next, () => setRoute(next))
+  }, [pageTransition])
+  // 新页画出来：正文 120ms 淡入，不位移（D2）。第一次打开不演（那是启动，不是换页）。
+  const pageKey = routePageKey(route)
+  const shownPageKeyRef = useRef(pageKey)
+  useLayoutEffect(() => {
+    if (shownPageKeyRef.current === pageKey) return
+    const crossedBlock = routeBlock(shownPageKeyRef.current) !== routeBlock(pageKey) && skipFadeKeyRef.current !== pageKey
+    shownPageKeyRef.current = pageKey
+    skipFadeKeyRef.current = null
+    // 找题台里（首页 ↔ 浏览 ↔ 详情）不淡：同一块里搜索框、筛选都留在原地，只是列表换了。
+    if (crossedBlock) fadeInPageContent()
+  }, [pageKey])
   const [draftReadClock] = useState(() => initialPaperBrowseDraftClock(route.paperBrowseTarget) ?? createPaperBrowseDraftClock())
   const authLease = useAuthLease()
   const [paperPrefetch] = useState(() => new PaperBrowsePrefetch(draftReadClock))
@@ -301,8 +370,8 @@ function App() {
       // Keep the in-app transition usable even if history is unavailable.
     }
     if (view !== 'detail' && view !== 'admin') returnToBrowse.current = false
-    setRoute(parseAppRoute(url.search))
-  }, [])
+    commitRoute(parseAppRoute(url.search), { urgent: Boolean(options.returnOrigin) })
+  }, [commitRoute])
 
   const [loadedQuestionGroups, setQuestionGroups] = useState<QuestionGroupCard[]>([])
   const [paperCards, setPaperCards] = useState<{ url: string; cards: QuestionGroupCard[]; membershipPending: boolean } | null>(null)
@@ -962,7 +1031,10 @@ function App() {
       setReturnScroll(null)
       setDestinationReturnState('pending')
       const next = parseAppRoute()
-      setRoute(next)
+      // 浏览器后退、前进：换到另一块页面时同样走过渡（旧页留着）；同一块里照旧同步，回位逻辑紧跟在后面。
+      // 后退、前进回到看过的页：直接出来，不淡入（淡入第一帧正文几乎透明，回去时像闪了一下空页；Fable 收尾逐帧截图）。
+      commitRoute(next, { urgent: routeBlock(routePageKey(next)) === routeBlock(routePageKey(routeRef.current)) })
+      skipFadeKeyRef.current = routePageKey(next)
       returnToBrowse.current = false
       if (next.view === 'detail' && next.groupId) {
         void loadDetail(next.groupId)
@@ -977,7 +1049,7 @@ function App() {
       detailRequestRef.current += 1
       window.removeEventListener('popstate', onPopState)
     }
-  }, [loadDetail])
+  }, [commitRoute, loadDetail])
 
   // 浏览器后退回到列表：上面的 onPopState 先把恢复清空（它先注册、先跑），这里再按列表那条记录上记的位置恢复。
   // 两个监听在同一次 popstate 里依次跑，React 合并更新，以后跑的这个为准。
@@ -1111,8 +1183,10 @@ function App() {
 
   const returnView = returnScroll ? parseAppRoute(returnScroll.search).view : null
   const waitsForDestination = returnView === 'paper-browse' || returnView === 'my-space' || returnView === 'listening-notebook' || returnView === MISTAKES_VIEW
-  const returnReady = waitsForDestination ? destinationReturnState === 'ready'
-    : returnView === 'detail' ? detailStatus === 'loaded' : dataStatus !== 'loading'
+  // 换页走过渡时（BUB-499），旧页会留到新页能画：要等路由真换到目的页，再按记下的位置滚，不然滚的是还留着的旧页。
+  const returnCommitted = returnScroll ? routePageKey(parseAppRoute(returnScroll.search)) === routePageKey(route) : false
+  const returnReady = returnCommitted && (waitsForDestination ? destinationReturnState === 'ready'
+    : returnView === 'detail' ? detailStatus === 'loaded' : dataStatus !== 'loading')
   const returnUnavailable = (waitsForDestination && destinationReturnState === 'unavailable')
     || (returnView === 'detail' && detailStatus === 'error')
 
@@ -1147,7 +1221,7 @@ function App() {
     }
     function restore() {
       if (!returnScroll || !returnScrollPendingRef.current) return
-      if (returnScroll.top > 0 && !returnReady) return
+      if (!returnCommitted || (returnScroll.top > 0 && !returnReady)) return
       const maxTop = Math.max(0, (scrollingRoot?.scrollHeight ?? 0) - (scrollingRoot?.clientHeight ?? window.innerHeight))
       if (returnScroll.top > maxTop && checkedMaxTop !== maxTop) {
         checkedMaxTop = maxTop
@@ -1180,7 +1254,7 @@ function App() {
     window.addEventListener('keydown', onKeyDown)
     schedule()
     return release
-  }, [draftReturnScope, returnReady, returnScroll, returnUnavailable])
+  }, [draftReturnScope, returnCommitted, returnReady, returnScroll, returnUnavailable])
 
   const openPaperBrowse = useCallback((paperId: string, focusGroupId?: string | null, options?: {
     questionId?: string | null
@@ -1196,8 +1270,25 @@ function App() {
 
   const openPaperBrowseFromList = useCallback((paperId: string) => {
     listPaperIntent.current = paperBrowseOpenUrl({ paperId, version: null, reviewRevision: null })
-    openPaperBrowse(paperId)
-  }, [openPaperBrowse])
+    // 列表进整卷再后退，回到原来那一行（BUB-499 验收「后退回原位置」）：和 openDetail 一样把列表的位置记在
+    // 列表那条 history 记录上，onListPopState 按它恢复。原来只靠浏览器自己恢复，手机上整卷页高、首页还没画好时
+    // 被夹回 0（实测 200 → 0）。
+    const { search, hash } = window.location
+    const origin = readDraftReturnOrigin({ scope: draftReturnScope, search, hash, top: window.scrollY }, draftReturnScope)
+    if (origin) {
+      try {
+        window.history.replaceState({ ...window.history.state, listReturnOrigin: origin }, '')
+      } catch {
+        // 记不下就照旧交给浏览器。
+      }
+    }
+    const entryState = { ...window.history.state }
+    delete entryState.listReturnOrigin
+    navigate('paper-browse', {
+      paperId, focusGroupId: null, focusParagraphId: null, questionId: null,
+      version: null, reviewRevision: null, groupId: null, lecture: null, similar: null,
+    }, { state: entryState })
+  }, [navigate, draftReturnScope])
   const claimListPrefetch = useCallback<PaperBrowsePrefetch['claim']>((target, lease, signal) => {
     if (listPaperIntent.current !== paperBrowseOpenUrl(target)) return null
     listPaperIntent.current = null
@@ -1400,9 +1491,54 @@ function App() {
     onOpenOpsReview: canOpenOpsReview ? openOpsReview : undefined,
   }
 
+  // 新页的壳（PageShell，BUB-499）：顶栏和页面自己画的同一套属性，正文栏空着、带读屏的一句。
+  // 用在两处：冷启动时按需加载的那一段（边界的 fallback），换页的过渡等过 300ms 还没好时。
+  function renderPageShell(target: AppRoute): ReactNode {
+    const key = routePageKey(target)
+    if (key.startsWith('paper-browse:')) {
+      return <PageShellPlaceholder root="paper-browse-page" className="paper-browse-skeleton-shell" label="正在打开整卷"
+        topbar={<AppTopbar {...shellNav} pageTitle="整卷预览" onBack={paperBrowseOnBackToWorkbench} pageWidth={PAPER_PAGE_TOPBAR} />} />
+    }
+    if (key.startsWith('draft-paper:')) {
+      return <PageShellPlaceholder root={null} className="draft-workbench-shell" label="正在打开草稿卷"
+        topbar={<AppTopbar {...shellNav} pageTitle="草稿卷" onBack={draftPaperOnBackToWorkbench} pageWidth={PAPER_PAGE_TOPBAR}
+          backLabel={backLabel(originName(readDraftReturnOrigin(window.history.state?.draftReturnOrigin, draftReturnScope)?.search ?? ''))} />} />
+    }
+    const sub = (props: Partial<AppTopbarProps>, label: string, width: 'standard' | 'wide' = 'wide') => (
+      <PageShellPlaceholder width={width} label={label}
+        topbar={<AppTopbar {...shellNav} onBack={mySpaceOnBackToWorkbench} {...props} pageWidth={width} />} />
+    )
+    const notebookNav = notebookUserId ? 'listening-notebooks' : 'my-space'
+    switch (key.split(':')[0]) {
+      case 'my-space':
+        return sub({ currentNav: key === 'my-space:section'
+          ? (notebookUserId && target.spaceSection === 'listening-notebooks' ? 'listening-notebooks' : 'my-space-section') : 'my-space',
+        ...(key === 'my-space:section' && { onOpenMySpace: openMySpace }) }, '正在打开个人空间')
+      case 'mistakes': return sub({ currentNav: notebookNav, pageTitle: '我的错题' }, '正在打开我的错题')
+      case 'listening-notebook': return sub({ currentNav: notebookNav, pageTitle: '听力题本', onBack: enterBrowse }, '正在打开听力题本')
+      case 'vocabulary-notebook': return target.paperId
+        ? <PageShellPlaceholder root="notebook-page" label="正在打开生词本"
+          topbar={<AppTopbar {...shellNav} currentNav="vocabulary-notebook" pageTitle="生词本" onBack={paperBrowseOnBackToWorkbench} pageWidth={PAPER_PAGE_TOPBAR} />} />
+        : sub({ currentNav: 'vocabulary-notebook', pageTitle: '生词本', onBack: paperBrowseOnBackToWorkbench }, '正在打开生词本', 'standard')
+      case 'vocabulary-review': return sub({ currentNav: 'vocabulary-review', pageTitle: '过生词', onBack: vocabularyReviewOnBackToWorkbench }, '正在打开过生词', 'standard')
+      case 'vocabulary-dictation-workbench': return sub({ currentNav: 'vocabulary-review', pageTitle: '单词复习', backLabel: '返回过生词' }, '正在打开单词复习')
+      case 'vocabulary-practice': return sub({ currentNav: 'vocabulary-review', pageTitle: '趣味练习' }, '正在准备卡片')
+      case 'paper-vocabulary': return sub({ pageTitle: '本卷词汇' }, '正在整理本卷词汇', 'standard')
+      default: return sub({ pageTitle: undefined }, '正在打开')
+    }
+  }
+
+  // 所有页面都挂在同一个 Suspense 边界下（PageShellBoundary）：每个分支返回的根都是它，React 认作同一个边界，
+  // 换页的过渡更新里它一直显示着内容，按需加载不会退回 fallback（React startTransition 的规矩）。
+  const pageFallback = renderPageShell(route)
+  // 过渡在等、过了 300ms 还没好：先换成新页的壳（顶栏在、正文栏空着），新页的代码到了再换真页。
+  if (pageShellTarget && routeBlock(routePageKey(pageShellTarget)) !== routeBlock(routePageKey(route))) {
+    return <PageShellBoundary fallback={pageFallback}>{renderPageShell(pageShellTarget)}</PageShellBoundary>
+  }
+
   if (view === 'draft-paper') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <DraftPaperWorkbench
           draftPaperId={route.draftPaperId}
           focusGroupId={route.focusGroupId}
@@ -1415,13 +1551,13 @@ function App() {
           shellNav={shellNav}
           questionGroupById={questionGroupById}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'vocabulary-notebook') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <VocabularyNotebookPage
           paperId={route.paperId}
           shellNav={{ ...shellNav, currentNav: 'vocabulary-notebook' }}
@@ -1431,24 +1567,24 @@ function App() {
           onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}
           onOpenWordReview={openWordReview}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'word-review') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <WordReviewPage
           onBack={() => openVocabularyNotebook(null)}
           onOpenOrigin={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'vocabulary-review') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <VocabularyReviewPage
           onBackToWorkbench={vocabularyReviewOnBackToWorkbench}
           onOpenVocabularyPractice={openVocabularyPractice}
@@ -1457,7 +1593,7 @@ function App() {
           requestedSetId={route.setId}
           shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
@@ -1465,7 +1601,7 @@ function App() {
     const programId = route.programId || DEFAULT_VOCABULARY_PROGRAM_ID
     const student = window.history.state?.vocabularyDictationStudent
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <VocabularyDictationWorkbench
           key={programId}
           programId={programId}
@@ -1476,26 +1612,26 @@ function App() {
           onRequestedSetOpened={clearMeaningRecallSet}
           shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'vocabulary-practice') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <VocabularyPracticePage
           key={route.setId ?? 'missing-set'}
           setId={route.setId ?? ''}
           onBackToSet={() => vocabularyPracticeOnBackToSet(route.setId ?? '')}
           shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'my-space' && route.spaceSection === 'drafts') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <DraftShelfPage
           shellNav={{ ...shellNav, currentNav: 'my-space' }}
           onBack={mySpaceOnBackToWorkbench}
@@ -1504,14 +1640,14 @@ function App() {
           onFindQuestions={mySpaceOnBackToWorkbench}
           onCurrentDraftChanged={() => onDraftChanged()}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
   if (view === 'my-space' && !route.spaceSection) {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <MySpaceHome
           key={currentUser?.id ?? 'local'}
           userId={currentUser?.id ?? 'local'}
@@ -1536,14 +1672,14 @@ function App() {
             onOpenPdfs: openMySpaceFiles,
           }}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'my-space') {
     const listeningActive = Boolean(notebookUserId && route.spaceSection === 'listening-notebooks')
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <MySpacePage
           onBackToWorkbench={mySpaceOnBackToWorkbench}
           onReturnContentReady={returnView === 'my-space' ? setDestinationReturnState : undefined}
@@ -1562,13 +1698,13 @@ function App() {
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
           })}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === MISTAKES_VIEW || legacyMistakes) {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <MistakesPage
           key={notebookUserId}
           userId={notebookUserId}
@@ -1577,7 +1713,7 @@ function App() {
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
           openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
@@ -1596,7 +1732,7 @@ function App() {
 
   if (view === 'listening-notebook') {
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <ListeningNotebookPage
           key={JSON.stringify([notebookUserId, route.notebookId])}
           userId={notebookUserId} notebookId={route.notebookId ?? ''}
@@ -1605,14 +1741,14 @@ function App() {
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
           onBrowse={enterBrowse}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'paper-vocabulary' && route.paperId) {
     const paperId = route.paperId
     return (
-      <Suspense fallback={routeFallback}>
+      <PageShellBoundary fallback={pageFallback}>
         <PaperVocabularyPage
           paperId={paperId}
           version={route.paperVersion}
@@ -1622,7 +1758,7 @@ function App() {
             paperId: null, setId: null, meaningRecallSetId: null, programId: PAPER_VOCABULARY_DICTATION_PROGRAM_ID,
           }, { state: { vocabularyDirectInput: words.join('，') } })}
         />
-      </Suspense>
+      </PageShellBoundary>
     )
   }
 
@@ -1630,6 +1766,7 @@ function App() {
     const source = appRouteUrl('paper-browse', { w: null, wordSense: null })
     const wordSearch = window.history.state?.wordSearch
     return (
+      <PageShellBoundary fallback={pageFallback}>
       <div className="app-shell">
         <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="獭獭词典" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
         <main {...pageColumnProps('standard', 'otter-page')}>
@@ -1658,11 +1795,13 @@ function App() {
           </Surface>}
         </main>
       </div>
+      </PageShellBoundary>
     )
   }
 
   if (view === 'word-frequency') {
     return (
+      <PageShellBoundary fallback={pageFallback}>
       <div className="app-shell">
         <AppTopbar {...shellNav} currentNav="dictionary" variant="sub" pageTitle="真题词频" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
         <main {...pageColumnProps('standard')}>
@@ -1671,6 +1810,7 @@ function App() {
           })} />
         </main>
       </div>
+      </PageShellBoundary>
     )
   }
 
@@ -1682,9 +1822,9 @@ function App() {
     // A malformed sheet address is an invalid target, not the whole source paper.
     const invalidSheet = sheetParams.has('sheet') && !sheetItems
     return (
+      <PageShellBoundary fallback={pageFallback}>
       <DraftAddContext.Provider value={draftAddActions}>
-      {/* 代码块还没到时：和整卷页自己的首屏一样，300ms 门槛内只有读屏那一句（BUB-332）。 */}
-      <Suspense fallback={<main className="paper-browse-skeleton-shell" role="status" aria-busy="true"><span className="visually-hidden">正在打开整卷</span></main>}>
+      {/* 代码块还没到时：页面壳的 fallback 画整卷的顶栏和首屏容器（PageShell，BUB-499），300ms 门槛内只有读屏那一句（BUB-332）。 */}
       <PaperBrowsePage
         paperId={route.paperId}
         sheet={sheet}
@@ -1712,12 +1852,13 @@ function App() {
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
-      </Suspense>
       </DraftAddContext.Provider>
+      </PageShellBoundary>
     )
   }
 
   return (
+    <PageShellBoundary fallback={pageFallback}>
     <DraftAddContext.Provider value={draftAddActions}>
     <div className="app-shell home-mode-ai">
       <AppTopbar
@@ -1872,7 +2013,19 @@ function App() {
       )}
     </div>
     </DraftAddContext.Provider>
+    </PageShellBoundary>
   )
 }
 
-export default App
+// 换页过渡的等待状态挂在 App 旁边（PageTransitionHost），isPending 变了不连带整页重画。
+function AppRoot() {
+  const [pageTransition] = useState(() => createPageTransitionStore<AppRoute>())
+  return (
+    <>
+      <PageTransitionHost store={pageTransition} />
+      <App pageTransition={pageTransition} />
+    </>
+  )
+}
+
+export default AppRoot

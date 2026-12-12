@@ -95,8 +95,8 @@
   width: 32px;
   height: 20px;
   /* The vector is 1.56:1, the pixel version 1.6:1; contain keeps the 2x
-     vector from stretching into the 32px box. */
-  object-fit: contain;
+     vector from stretching into the 32px box. 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
+  background: image-set(url('/brand/mark-32.png') 1x, url('/brand/mark.svg') 2x) center / contain no-repeat;
 }
 
 .topbar-brand-wordmark {
@@ -104,6 +104,7 @@
   width: 31px;
   height: 20px;
   flex-shrink: 0;
+  background: image-set(url('/brand/wordmark-15.png') 1x, url('/brand/wordmark.svg') 2x) center / contain no-repeat;
 }
 
 .topbar-brand-title {
@@ -123,6 +124,7 @@
   display: block;
   flex-shrink: 0;
   object-fit: cover;
+  background: url('/brand/avatar.svg') center / cover no-repeat;
 }
 
 /* ui-shell-unify: unified AppTopbar vocabulary. `.topbar-sub` is the
@@ -2577,6 +2579,11 @@ button:disabled {
   display: none;
 }
 
+.concierge-desk[data-screen='browse'] .concierge-browse-chips-reserved {
+  /* 月份那一排的占位（ConciergeDesk，BUB-499）：看不见、点不到，只撑出一排胶囊的高。 */
+  visibility: hidden;
+}
+
 .concierge-desk[data-screen='browse'] .concierge-browse-chips {
   flex: 0 0 auto;
 }
@@ -3265,7 +3272,9 @@ p.concierge-empty {
   .concierge-browse-chips > * {
     flex: 0 0 auto;
   }
-  .app-shell.home-mode-ai .concierge-desk[data-screen='home'] {
+  /* 浏览页跟首页同一高度（全站过渡一期 BUB-499 D 项：原来手机上进浏览全部搜索框一帧下移 16px）。 */
+  .app-shell.home-mode-ai .concierge-desk[data-screen='home'],
+  .app-shell.home-mode-ai .concierge-desk[data-screen='browse'] {
     padding-top: 24px;
   }
 }

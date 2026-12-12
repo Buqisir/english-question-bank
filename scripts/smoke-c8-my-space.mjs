@@ -1074,6 +1074,8 @@ async function main() {
       await capture(page, `${index ? '390' : '1440'}-home`)
       await clickAtNaturalPosition(page, space, index === 1, false)
       await page.waitForURL(/view=my-space(?!.*spaceSection)/)
+      // 全站过渡一期（BUB-499）：地址先变，旧页留到个人空间能画才换，所以等顶栏换成个人空间这一页的样子再看。
+      await topbar.locator('button[aria-current="page"]').filter({ hasText: '个人空间' }).waitFor()
       assert.equal(await space.getAttribute('aria-current'), 'page')
       const listening = page.getByRole('link', { name: '听力题本', exact: true }).first()
       await clickAtNaturalPosition(page, listening, index === 1)

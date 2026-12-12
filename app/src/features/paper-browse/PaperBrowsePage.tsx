@@ -62,6 +62,7 @@ import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
@@ -1517,7 +1518,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [loadingAsset, setLoading] = useState(true)
   // 等待第四轮（2026-11-15）：首屏灰块走门槛。灰块出了要留够 500ms，这期间真卷面先不挂，
   // 所以 loading 在门槛的 'waiting' 段里也算「还在开」，下面跟着 loading 的副作用和真卷面一起晚这一点点。
-  const openingPhase = useDelayedBusy(loadingAsset || targetPending)
+  const openingPhase = useDelayedBusy(loadingAsset || targetPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
   const loading = loadingAsset || targetPending || openingPhase === 'waiting'
   const [error, setError] = useState<string | null>(null)
   // 拒绝的原文（英文契约原因、接口原话）不给老师看，只挂在出错区的 data-error-reason 上，给控制台和校验脚本对照。

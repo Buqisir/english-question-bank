@@ -388,9 +388,10 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
     /function showFilterDim[\s\S]{0,240}dimension === 'region' \|\| dimension === 'sourceType' \? 2 : 1/.test(readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')), '')
   assert('Desk results bar states papers + passages found', /找到 \$\{[^}]+\} 套卷里的 \$\{[^}]+\} 个篇章/.test(readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')), '')
   // High-frequency expansion navigation is immediate for pointer and keyboard.
+  // 全站过渡一期（BUB-499）：展开后不再自动滚到命中篇章，被点的那一行不动。
   assert(
-    'Paper row scrolls primary hit into view on expand',
-    /scrollIntoView\(\{\s*behavior:\s*['"]auto['"]\s*,\s*block:\s*['"]nearest['"]\s*\}\)/.test(paperRowSource),
+    'Paper row does NOT auto-scroll on expand (BUB-499: clicked row stays put)',
+    !/scrollIntoView|scrollTo\(|scrollBy\(/.test(paperRowSource),
     '',
   )
   assert('Paper row tags hit <li> with data-hit', /data-hit=\{isHit\s*\?\s*['"]true['"]\s*:\s*undefined\}/.test(paperRowSource), '')

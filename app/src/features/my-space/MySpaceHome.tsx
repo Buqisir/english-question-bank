@@ -20,6 +20,7 @@ import { Surface } from '../../shared-ui/Surface.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
+import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { relativeTimeLabel } from '../../concierge/recentlyOpened.ts'
 import {
   fetchMySpaceOverview, readCachedOverview, writeCachedOverview,
@@ -296,7 +297,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
   }, [run])
 
   const pending = load.state === 'loading'
-  const phase = useDelayedBusy(pending)
+  const phase = useDelayedBusy(pending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
   const waiting = pending || phase === 'waiting'
 
   useLayoutEffect(() => {

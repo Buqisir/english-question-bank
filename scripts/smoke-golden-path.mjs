@@ -36,6 +36,8 @@ const waitForDraftGroup = (page, groupId) => page.waitForFunction((id) => (docum
 async function selectSwappableDraftGroup(page) {
   const swap = page.getByRole('button', { name: '换篇：换一篇相似篇章', exact: true })
   const groups = page.frameLocator('.draft-a4-sheet iframe:not(.draft-preview-loader)').locator('[data-group-id]')
+  // 换页走过渡以后（BUB-499），卷面 iframe 可能比左栏晚一拍挂上：先等到第一组，再数。
+  await groups.first().waitFor()
   const total = await groups.count()
   for (let index = 0; index < total; index += 1) {
     await groups.nth(index).click({ position: { x: 40, y: 12 } })
@@ -873,6 +875,8 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
       await deepLink.scrollIntoViewIfNeeded()
       await deepLink.click()
       await page.waitForURL(url => url.searchParams.get('view') === 'draft-paper' && url.searchParams.get('draftPaperId') === first.id)
+      // 换页走过渡（BUB-499）：地址先换，旧页（个人空间）留到草稿卷能画为止；等草稿卷真换上再点它的返回键。
+      await page.locator('.draft-workbench-layout').waitFor()
       const originalTop = await page.evaluate(() => history.state.draftReturnOrigin.top)
       if (originalTop < 2000) fail('My Space artifact did not exercise a deep scroll', String(originalTop))
       await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'auto' })

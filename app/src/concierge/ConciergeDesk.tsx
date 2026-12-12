@@ -206,6 +206,9 @@ function groupFeedByYear(papers: PaperResult[]): FeedYearGroup[] {
   return groups
 }
 
+/** 浏览页那排胶囊自己就显示着的筛选（见 summaryFilterEntries）。 */
+const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month'])
+
 export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const {
     retrieval,
@@ -582,6 +585,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // filters, as it did when filters alone meant browse.
   const feedShowsCatalog = isBrowseScreen || hasActiveFilters
   const isHomeScreen = !isBrowseScreen && state.kind === 'empty'
+  // 浏览页上面那排胶囊（全部 / 真题 / 模拟 / 年份 / 月份）已经按下了，就不在列表上方再列一遍「来源：真题 ×」：
+  // 原来点一下胶囊，列表上方多出这一行，整张列表一帧下移 48px（全站过渡一期 BUB-499，「列表顶边不动」）。
+  // 别的筛选（题型、地区……，从搜索的「筛选」面板设的）照旧列出来。
+  const browseChipsShown = isBrowseScreen && !dataLoading && state.kind === 'empty'
+  const summaryFilterEntries = browseChipsShown
+    ? activeFilterEntries.filter((entry) => !BROWSE_CHIP_FILTERS.has(entry.key))
+    : activeFilterEntries
   // C2: filters narrow the corpus BEFORE it goes into buildDefaultFeed, so
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
   // defines them — this cut only narrows the input set.
@@ -616,6 +626,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const browseRecentYears = browseYears.slice(0, 4)
   const browseOlderCutoff = browseRecentYears[browseRecentYears.length - 1]
   const browseMonths = filterOptions.month.filter(option => option.count > 0 || Number(option.value) === filters.month)
+  // 题库里有没有带月份的卷：有才给月份那一排留位置（BUB-499）。没有的话这一排永远不会长出来，不必空着。
+  const catalogHasMonths = useMemo(
+    () => questionGroups.some(group => Number.isInteger(group.month) && group.month! >= 1 && group.month! <= 12),
+    [questionGroups],
+  )
 
   // Browse-all and search recovery refer to the full, unfiltered catalog.
   const catalogFeed = useMemo(() => buildDefaultFeed(questionGroups), [questionGroups])
@@ -818,6 +833,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 )}
               </FluidHoverList>
             )}
+            {/* 月份这一排的位置一直留着（全站过渡一期 BUB-499「筛选行预留位置」）：原来点了年份才长出来，列表一帧下移。
+                题库里有带月份的卷时，没选年份、或这一年没有月份，就垫一个看不见的同高胶囊占住这一排。 */}
+            {browseChipsShown && catalogHasMonths && !(filters.year !== undefined && browseMonths.length > 0) && (
+              <div className="concierge-browse-chips concierge-browse-chips-reserved" aria-hidden="true">
+                <ChipToggle className="concierge-browse-chip-sizer" pressed={false} onClick={() => {}}>全部月份</ChipToggle>
+              </div>
+            )}
             {isBrowseScreen && !dataLoading && state.kind === 'empty' && filters.year !== undefined && browseMonths.length > 0 && (
               <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
                 <ChipToggle className="concierge-browse-chip" pressed={filters.month === undefined} onClick={() => selectBrowseMonth(undefined)}>全部月份</ChipToggle>
@@ -884,12 +906,12 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       {!dataLoading &&
         (state.kind === 'empty' || state.kind === 'results') &&
         !filterPanelExpanded &&
-        hasActiveFilters && (
+        summaryFilterEntries.length > 0 && (
           <ul className="concierge-active-filter-chips" aria-label="已激活筛选">
             {/* 胶囊第二轮（2026-11-14）：已选筛选点了是「移除这个筛选」，是动作，不是标记也不是开关，
                 照「胶囊只给标签类」归 Button（墨字小号 28），不再是胶囊；一直垫桌色底（Button「打开着」的样子，App.css）。
                 读屏名以看得见的字开头，后面补上点了会怎样（「×」是装饰，不念）。 */}
-            {activeFilterEntries.map((entry) => (
+            {summaryFilterEntries.map((entry) => (
               <li key={entry.key}>
                 <Button
                   tone="strong"
