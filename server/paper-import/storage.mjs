@@ -21,7 +21,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { assertListeningPlaybackUi, PUBLISHED_LISTENING_PLAYBACK_UI_FILE } from '../../shared/paper-canonical/listeningPlayback.mjs'
 import { loadBoundPaperPaginationPlan } from './paginationPlan.mjs'
-import { SOURCE_REFERENCES_FILE } from './sourceReferences.mjs'
+import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles } from './sourceReferences.mjs'
+import { figureFileReader, SOURCE_REFERENCE_FIGURE_DIRECTORY } from './sourceReferenceImages.mjs'
 import { PRODUCT_MANIFEST, readFrozenProducts } from './frozenProducts.mjs'
 import { SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes } from '../paper-canonical/sourceCaptureAtRest.mjs'
 import {
@@ -285,6 +286,22 @@ function makeVersionedArtifacts(packageData, version, sealedNormalizedGroupsSide
   }
 }
 
+function sourceReferenceFigureOutputs(packageData) {
+  const supplied = packageData.sourceReferenceFigureFiles ?? {}
+  if (!packageData.sourceReferencesBytes) {
+    if (Object.keys(supplied).length) outputRejected('UNDECLARED_PUBLICATION_OUTPUT', Object.keys(supplied)[0])
+    return {}
+  }
+  let expected
+  try {
+    expected = sourceReferenceDetachedFigureFiles(parseSourceReferencesBytes(packageData.sourceReferencesBytes),
+      figureFileReader(supplied))
+  } catch { outputRejected('PUBLICATION_OUTPUT_DESCRIPTOR_MISMATCH', SOURCE_REFERENCES_FILE) }
+  const extra = Object.keys(supplied).find(file => !Object.hasOwn(expected, file))
+  if (extra) outputRejected('UNDECLARED_PUBLICATION_OUTPUT', extra)
+  return expected
+}
+
 function outputRejected(reasonCode, relativePath) {
   throw Object.assign(new Error(`Publication output rejected: ${reasonCode}: ${relativePath}`), {
     code: 'PAPER_IMPORT_OUTPUT_REJECTED', reasonCode, differences: [relativePath],
@@ -341,6 +358,11 @@ function enumeratePaperImportOutputs({
     ['publicSearchMetadataBytes', publicSearchMetadataFileName],
     ['sourceReferencesBytes', SOURCE_REFERENCES_FILE],
   ]) if (artifacts[key]) add(file, artifacts[key], `package.${key}`)
+  // BUB-493: figure PNGs stored by hash beside the sidecar, exactly the set it
+  // names (each SHA/size-checked), published in the same version directory.
+  for (const [file, bytes] of Object.entries(sourceReferenceFigureOutputs(packageData))) {
+    add(file, bytes, 'package.sourceReferenceFigureFiles')
+  }
   if (packageData.frozenProducts) {
     for (const [file, bytes] of Object.entries(packageData.frozenProducts.bytes)) add(file, bytes, 'package.frozenProducts')
   }
@@ -500,6 +522,12 @@ export function assertPaperImportSourceReferences({ baseDir, packageData }) {
   }
   if (!existsSync(filePath) || !readFileSync(filePath).equals(Buffer.from(packageData.sourceReferencesBytes))) {
     throw new Error('Published source references differ from the exact Review bytes')
+  }
+  for (const [file, bytes] of Object.entries(sourceReferenceFigureOutputs(packageData))) {
+    const figurePath = path.join(baseDir, ...file.split('/'))
+    if (!existsSync(figurePath) || !readFileSync(figurePath).equals(bytes)) {
+      throw new Error(`Published source reference figure differs from the exact Review bytes: ${file}`)
+    }
   }
   return `sha256:${createHash('sha256').update(packageData.sourceReferencesBytes).digest('hex')}`
 }
@@ -831,6 +859,15 @@ export function swapPaperImportLatest({
     const sourceReferencesPath = path.join(versionDir, SOURCE_REFERENCES_FILE)
     if (existsSync(sourceReferencesPath)) {
       writeFileSync(path.join(tempLatest, SOURCE_REFERENCES_FILE), readFileSync(sourceReferencesPath))
+      // BUB-493: the sidecar's figure PNGs (named by SHA) stay beside it.
+      const figureDirectory = path.join(versionDir, ...SOURCE_REFERENCE_FIGURE_DIRECTORY.split('/'))
+      if (existsSync(figureDirectory)) {
+        mkdirSync(path.join(tempLatest, ...SOURCE_REFERENCE_FIGURE_DIRECTORY.split('/')), { recursive: true })
+        for (const name of readdirSync(figureDirectory).sort()) {
+          const relative = `${SOURCE_REFERENCE_FIGURE_DIRECTORY}/${name}`
+          writeFileSync(path.join(tempLatest, ...relative.split('/')), readFileSync(path.join(versionDir, ...relative.split('/'))))
+        }
+      }
     }
     const paginationPlanPath = path.join(versionDir, 'pagination-plan.json')
     if (existsSync(paginationPlanPath)) {

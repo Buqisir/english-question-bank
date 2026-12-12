@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../paper-import/sourceReferenceImages.mjs'
 import path from 'node:path'
 import { configuredPaperHeader } from '../../shared/paper-canonical/headerTitle.mjs'
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -166,7 +167,7 @@ export const REVIEW_PUBLICATION_PACKAGE_FIELDS = Object.freeze([
   'paragraphSummariesBytes', 'publicSearchMetadataBytes', 'sourceReferencesBytes',
   'paginationPlan', 'frozenProducts', 'importMeta', 'sourceAssetDigest', 'paperHeader',
   'sourceReferenceApproval', 'pdfProductApproval', 'fileStorage', 'paginationPlanBinding',
-  'normalizedGroupsSidecar', 'answerCorrectionsJson', 'practiceQuestionCorrectionsJson',
+  'normalizedGroupsSidecar', 'answerCorrectionsJson', 'practiceQuestionCorrectionsJson', 'sourceReferenceFigureFiles',
 ])
 
 export function compareReviewPublicationContent({ subject, packageData, consumption, sealedManifest, version,
@@ -251,6 +252,15 @@ export function compareReviewPublicationContent({ subject, packageData, consumpt
       }
       result.coverage.push(field)
     }
+    // BUB-493: figure PNGs beside the sidecar are exactly the subject's figure files.
+    const figureFiles = subject.components.inventory.filter(file => file.path.startsWith(`${SOURCE_REFERENCE_FIGURE_DIRECTORY}/`))
+    const suppliedFigures = packageData.sourceReferenceFigureFiles ?? {}
+    if (!record(suppliedFigures) || Object.keys(suppliedFigures).length !== figureFiles.length
+      || figureFiles.some(file => !(suppliedFigures[file.path] instanceof Uint8Array)
+        || byteDigest(suppliedFigures[file.path]) !== file.sha256)) {
+      result.differences.push('/packageData/sourceReferenceFigureFiles')
+    }
+    if (figureFiles.length) result.coverage.push('sourceReferenceFigureFiles')
     const pagination = sidecarJson(subject, sidecarContents, 'pagination-plan.json')
     if (!same(packageData.paginationPlan ?? null, pagination)) result.differences.push('/packageData/paginationPlan')
     const frozen = packageData.frozenProducts

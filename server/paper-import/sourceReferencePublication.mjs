@@ -6,7 +6,11 @@ import { validateCanonicalPublicationBundle } from '../paper-canonical/publicati
 import { applySpellingReview } from './spellingReview.mjs'
 import { applyListeningInstructionCorrection } from './listeningInstructionCorrection.mjs'
 import { validateAnswerCorrections } from './answerCorrections.mjs'
-import { SOURCE_REFERENCES_FILE, assertSourceReferences, parseSourceReferencesBytes } from './sourceReferences.mjs'
+import {
+  SOURCE_REFERENCES_FILE, assertSourceReferences, hydrateSourceReferenceFigures, parseSourceReferencesBytes,
+  sourceReferenceDetachedFigureFiles,
+} from './sourceReferences.mjs'
+import { figureFileReader } from './sourceReferenceImages.mjs'
 import { deriveNck1AnalyzedPackageBundle, NCK1_ANALYZED_PACKAGE_INPUT_KIND, parseStrictPackageJson } from '../paper-canonical/nck1AnalyzedPackageAdapter.mjs'
 
 function reject(message) {
@@ -104,13 +108,22 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
     if (matches.length !== 1) reject('原文档身份不唯一或缺失')
     return { documentId: document.documentId, bytes: decoded(matches[0]) }
   })
-  const sourceReferences = parseSourceReferencesBytes(referenceBytes)
+  const storedReferences = parseSourceReferencesBytes(referenceBytes)
+  // BUB-493: figures stored beside the sidecar are read (SHA/size-checked) from
+  // this same version directory; consumers see the historical embedded view.
+  let sourceReferenceFigureFiles, sourceReferences
+  try {
+    sourceReferenceFigureFiles = Object.freeze(sourceReferenceDetachedFigureFiles(storedReferences, figureRelative =>
+      /^source-references\/figures\/[a-f0-9]{64}\.png$/u.test(figureRelative) ? read(figureRelative) : null))
+    sourceReferences = hydrateSourceReferenceFigures(storedReferences, figureFileReader(sourceReferenceFigureFiles))
+  } catch { reject('源参考答案配图缺失或已改变') }
   const correction = correctionFromReport(report, consumption)
   const answerCorrections = correction ? validateAnswerCorrections(correction,
     materialization, sha256(sourceBytes)) : null
   const onWarning = message => console.warn(`${consumption.paperId}: ${message}`)
   assertSourceReferences({ sidecar: sourceReferences, materialization,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, sourceDocuments, sourceInput, onWarning })
-  return { canonicalPlan: validated.plan, authorityRef: consumption.authorityRef, paperName: commitment.paperName, materialization, sourceReferences, sourceReferencesBytes: referenceBytes, sourceDocuments,
+  return { canonicalPlan: validated.plan, authorityRef: consumption.authorityRef, paperName: commitment.paperName, materialization, sourceReferences, sourceReferencesBytes: referenceBytes,
+    ...(Object.keys(sourceReferenceFigureFiles).length ? { sourceReferenceFigureFiles } : {}), sourceDocuments,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, commitment, answerCorrections, onWarning, ...(sourceInput ? { sourceInput } : {}) }
 }

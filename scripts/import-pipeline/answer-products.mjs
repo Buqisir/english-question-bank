@@ -11,7 +11,9 @@ import {
   prepareSourceReferences, SOURCE_REFERENCES_FILE, sourceReferencesSchema,
   sourceReferenceBlocks, structuredSourceReferencesSchema, figureSourceReferencesSchema, scoringFigureSourceReferencesSchema,
   exclusionSourceReferencesSchema, currentSourceReferencesSchema, cellContinuationSourceReferencesSchema,
+  detachSidecarFigures, hydrateSourceReferenceFigures,
 } from '../../server/paper-import/sourceReferences.mjs'
+import { directoryFigureReader } from './source-reference-figure-files.mjs'
 import { assertSourceReferenceAdmission } from '../../server/paper-import/sourceReferenceAdmission.mjs'
 import { loadReferenceOcrSourceBytes } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { wholeDocumentAbsenceSubject, WHOLE_DOCUMENT_ABSENCE_KIND } from '../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
@@ -55,6 +57,8 @@ try {
   const referencePath = command === 'prepare' ? path.join(paperDir, SOURCE_REFERENCES_FILE)
     : option(command === 'finalize' ? '--input' : '--references')
   const referenceBytes = existsSync(referencePath) ? readFileSync(referencePath) : null
+  // BUB-493: a finalized sidecar's figures rest beside it, named by SHA.
+  const readFigureFile = directoryFigureReader(path.dirname(referencePath))
   let sourceReferences = referenceBytes ? JSON.parse(referenceBytes.toString('utf8')) : null
   const imported = importLocalReviewCandidate(paperDir, loaded,
     command === 'prepare' && hydratedEvidenceBase(paperDir) ? null : sourceReferences?.candidateDigest)
@@ -142,7 +146,7 @@ try {
   } else {
     const onWarning = message => console.warn(`${loaded.materialization.paperId}: ${message}`)
     const skippedScoringFigures = withLocalReviewEvidence(paperDir, () => assertSourceReferenceAdmission({ ...binding, sidecar: sourceReferences, sourceInput: loaded.sourceInput,
-      onWarning,
+      onWarning, readFigureFile,
       referenceSourceManifest: loaded.manifest,
       referenceOcrSourceBytes: loadReferenceOcrSourceBytes(paperDir, {
         producerVersion: sourceReferences?.producerVersion, canonicalOcrSourceBytes: loaded.sourceInput.ocrSourceBytes,
@@ -151,12 +155,25 @@ try {
       console.log(JSON.stringify({ status: 'local_capture_verified', paperId: loaded.materialization.paperId,
         sourceReferencesDigest: sha256(referenceBytes) }))
     } else if (command === 'finalize') {
-      writeFinalized(output, `${stableStringify(sourceReferences)}\n`)
+      // Storage rules S1/S2: current-producer figures leave the JSON as
+      // source-references/figures/<sha>.png beside it (content-addressed, so an
+      // existing identical file is kept).
+      const { sidecar: finalized, files } = detachSidecarFigures(sourceReferences, readFigureFile)
+      for (const [relative, bytes] of Object.entries(files)) {
+        const target = path.join(path.dirname(output), relative)
+        if (existsSync(target) && !readFileSync(target).equals(bytes)) throw new Error(`Figure file ${relative} exists with other bytes`)
+        if (!existsSync(target)) writeFinalized(target, bytes)
+      }
+      writeFinalized(output, `${stableStringify(finalized)}\n`)
+      const readBack = hydrateSourceReferenceFigures(JSON.parse(readFileSync(output, 'utf8')), directoryFigureReader(path.dirname(output)))
+      if (stableStringify(readBack) !== stableStringify(hydrateSourceReferenceFigures(sourceReferences, readFigureFile))) {
+        throw new Error('Finalized source references do not read back to the admitted sidecar')
+      }
       console.log(JSON.stringify({ status: 'local_capture_finalized', output, sourceReferencesDigest: sha256(readFileSync(output)), sourceFidelity: 'native_docx_paragraphs_replayed_pdf_text_requires_source_review' }))
     } else {
       if (existsSync(output)) throw new Error('QA output must be a new directory; preserve previous evidence')
       const includeScoring = process.argv.includes('--include-scoring')
-      const html = buildAnswerOnlyHtml({ ...binding, sourceReferences,
+      const html = buildAnswerOnlyHtml({ ...binding, sourceReferences: hydrateSourceReferenceFigures(sourceReferences, readFigureFile),
         answerCorrections: loaded.answerCorrections,
         ...(['zhejiang-legacy', 'national-legacy'].includes(loaded.materialization.profileId)
           ? { canonicalPlan: withLocalReviewEvidence(paperDir, () =>

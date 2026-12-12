@@ -11,6 +11,7 @@ import { reviewedPlaybackSegments } from '../paper-import/listeningReview.mjs'
 import { buildNck1CompatibilityPackage } from './revisionProjection.mjs'
 import { buildProductPreviewPayload, validReviewRelativePath } from './reviewSubject.mjs'
 import { withSealedReviewSnapshot } from './sealedReviewFiles.mjs'
+import { sourceReferenceFigureEntries } from '../paper-import/sourceReferenceImages.mjs'
 import {
   SOURCE_CAPTURE_ARTIFACT_PATH, SOURCE_CAPTURE_AT_REST_PATH, detachSourceCaptureBytes, readArtifactAtRest,
 } from '../paper-canonical/sourceCaptureAtRest.mjs'
@@ -113,6 +114,7 @@ export function sealReviewPublication(directory, revision, projection, blobStore
       delete packageData[key]
     }
     for (const key of Object.keys(byteFiles)) delete packageData[key]
+    delete packageData.sourceReferenceFigureFiles
     delete packageData.frozenProducts
     const manifest = {
       revisionId: revision.id, bundleDigest: revision.bundleDigest,
@@ -212,6 +214,8 @@ export function restoreSealedReviewPublication({ directory, revision, commitment
           for (const [key, file] of Object.entries(byteFiles)) {
             packageData[key] = original.some(item => item.path === file) ? bytes(file, 'revision') : null
           }
+          // BUB-493: figure PNGs stored beside the sidecar are revision files.
+          Object.assign(packageData, sourceReferenceFigureEntries(original, file => bytes(file, 'revision')))
           const products = original.find(file => file.path === 'products/manifest-v1.json')
           packageData.frozenProducts = products ? { manifest: json(products.path, 'revision'), digest: products.sha256,
             bytes: Object.fromEntries(original.filter(file => file.path.startsWith('products/'))

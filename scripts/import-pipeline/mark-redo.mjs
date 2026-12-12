@@ -11,6 +11,7 @@ import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIG
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { ANALYSIS_PDF_EDITION } from '../../server/paper-import/pdfProductSet.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
+import { SOURCE_REFERENCE_FIGURE_DIRECTORY } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
@@ -145,7 +146,9 @@ function merge(work, sealed, base) {
       { stdio: 'inherit' })
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     const mutable = new Set([confirmationFile, ...bindingFiles, LISTENING_REVIEW_FILE])
-    const unchanged = files => files.filter(file => !mutable.has(file.path) && !file.path.startsWith('products/'))
+    // Rebinding rewrites source references; their figures then rest beside them (BUB-493).
+    const unchanged = files => files.filter(file => !mutable.has(file.path) && !file.path.startsWith('products/')
+      && !file.path.startsWith(`${SOURCE_REFERENCE_FIGURE_DIRECTORY}/`))
       .sort((a, b) => a.path.localeCompare(b.path))
     deepStrictEqual(unchanged(manifest.files), unchanged(base.manifest.files), '题文、源文件、媒体或讲评字节有变化')
     const local = { ...manifest, manifest, id: 'rev-local-mark-redo', reviewKind: 'candidate',

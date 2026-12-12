@@ -3,7 +3,11 @@ import Ajv from 'ajv/dist/2020.js'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { extractDocxDocumentParagraphs, extractDocxDocumentStructure } from '../paper-canonical/docxSourceAdapter.mjs'
 import { deriveNck1AnalyzedPackageBundle, parseStrictPackageJson } from '../paper-canonical/nck1AnalyzedPackageAdapter.mjs'
-import { decodeSourceReferencePng, SOURCE_REFERENCE_IMAGE_LIMITS } from './sourceReferenceImages.mjs'
+import {
+  decodeSourceReferencePng, detachSourceReferenceFigures, embeddedSourceReferenceRaster, isDetachedSourceReferenceRaster,
+  sourceReferenceFigureFiles,
+  SOURCE_REFERENCE_IMAGE_LIMITS,
+} from './sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../scripts/import-pipeline/ocr-source-references-version.mjs'
 
 export const SOURCE_REFERENCES_FILE = 'source-references-v1.json'
@@ -151,6 +155,32 @@ export function sourceReferenceFigures(sidecar) {
     ]))) ?? []
 }
 
+// {path: bytes} of the sidecar's detached figures, each verified by SHA/size.
+export function sourceReferenceDetachedFigureFiles(sidecar, readFile) {
+  return sidecar ? sourceReferenceFigureFiles(sidecar, sourceReferenceFigures, readFile) : {}
+}
+
+// The finalized form of a current-producer sidecar: figure PNGs leave the JSON.
+export function detachSidecarFigures(sidecar, readFile = null) {
+  return detachSourceReferenceFigures(sidecar, sourceReferenceFigures, readFile)
+}
+
+// Reads a stored sidecar's detached figures back into an in-memory embedded
+// view (never written back), so every schema, replay and renderer sees the
+// historical shape. Bytes must match each raster's SHA and size. A sidecar
+// without detached figures is returned unchanged (same object). Any producer
+// version may rest detached once rewritten: the stored form is storage only
+// (rules S1/S2), the hydrated view is byte-identical to the embedded one.
+export function hydrateSourceReferenceFigures(sidecar, readFile) {
+  let figures
+  // A malformed sidecar is left for its schema to report.
+  try { figures = sourceReferenceFigures(sidecar) } catch { return sidecar }
+  if (!figures.some(({ figure }) => isDetachedSourceReferenceRaster(figure.raster))) return sidecar
+  const hydrated = structuredClone(sidecar)
+  for (const { figure } of sourceReferenceFigures(hydrated)) figure.raster = embeddedSourceReferenceRaster(figure.raster, readFile)
+  return hydrated
+}
+
 // Preparing never infers absence or converts legacy/AI modelAnswer into source.
 export function prepareSourceReferences({ materialization, sourceDigest, candidateDigest, structuredScoring = false }) {
   return {
@@ -171,8 +201,11 @@ export function prepareSourceReferences({ materialization, sourceDigest, candida
 
 export function validateSourceReferences({
   sidecar, materialization, sourceDigest, candidateDigest, requireComplete = true, sourceDocuments = null, sourceInput = null,
-  onWarning = null,
+  onWarning = null, readFigureFile = null,
 }) {
+  try { sidecar = hydrateSourceReferenceFigures(sidecar, readFigureFile) } catch (error) {
+    return [{ code: error.code || 'SOURCE_REFERENCES_FIGURE_PNG_INVALID', path: '$', message: error.message }]
+  }
   const supplemented = sidecar?.schemaVersion === 'source-references-v7' ? sidecar : null
   if (supplemented) {
     if (!validateV7(sidecar)) return validateV7.errors.map(error => ({

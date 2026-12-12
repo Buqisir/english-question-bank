@@ -58,6 +58,22 @@
   blob 若被发布回执、主库或导题库其他记录引用（以前发布时复用了上传的 blob），就是正式存储，整份跳过不压（`skip_blob_recorded`）。
 - 已知：旧卷正式发布时 `archiveReviewFiles` 会把原文重新写进正式存储（每卷约 40 MiB），本步不改。
 
+## 写作配图按哈希另存（BUB-493，协调 2026-12-11 定，不开豁免）
+
+- 起因：写作评分带原卷配图的卷，`source-references-v1.json` 的 `figure.raster` 内嵌 PNG base64（约 575 KB 一段），
+  送审时 S7 拒收，这些卷任何返修都传不上去（苏北八市 2025-05、成都零诊）。
+- 存放：PNG 存成 `source-references/figures/<sha256 hex>.png`（登记 `source_reference_figure`，publication 层，单图 2 MiB），
+  raster 只留 `profile/mediaType/sha256/byteLength/pixelWidth/pixelHeight/path`，`path` 必须等于由 sha256 推出的名字。
+  身份仍是图片字节的 sha256，sidecar 字节的 sha256 仍是答案承诺。
+- 谁来拆：`answer-products finalize`、`freeze-products` 冻结 PDF 前、`prepareReviewPush` 送审前（`restSourceReferenceFigures`），
+  所以任何改写过 sidecar 的返修工具都不会再带 base64 送审；与恢复出的封存基线逐字节相同的旧 sidecar 原样保留（retained，不是新上传）。
+- 统一取字节：`sourceReferenceFigureBytes(raster, readFile)`（新版按 path 读并核对 sha256/长度，旧版解码 base64）。
+  读口一律先 `hydrateSourceReferenceFigures` 还原成历史内嵌形态（只在内存，不写回），所以 schema、准入回放、
+  比对、答案页 dataUrl 走原来的代码；准入、发布读取（版本目录）、审卷投影都只经由这个函数拿字节。
+- 发布：配图和 sidecar 一起进版本目录与 latest，发布前核对“sidecar 点名的图恰好这些、字节一致”，多一张少一张都拒。
+  返修 sidecar 只是拆图（拼回后与封存字节相同）时，仍用封存基线回执回放。
+- 旧格式（schema v3–v6、producer ≤ v26，以及已封存的 v27 内嵌版）只读，不改写、不迁移生产数据；返修自然换新格式。
+
 ## 借鉴
 
 OCI 镜像 descriptor 与仓库 GC、Git LFS 指针与 clean/smudge、BagIt（RFC 8493）、Nix GC roots、

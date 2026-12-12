@@ -18,6 +18,7 @@ import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalys
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { restSourceReferenceFigures } from './source-reference-figure-files.mjs'
 
 const usage = 'Use freeze-products.mjs --paper-dir <local workspace> [--parallel | --replay-references-from-revision <revision id>]'
 
@@ -77,6 +78,8 @@ async function freeze(args) {
     && /^rev-[a-z0-9-]+$/iu.test(args[3]) ? args[3] : null
   if ((args.length !== 2 && !parallel && !replayReferencesFromRevisionId) || args[0] !== '--paper-dir') throw new Error(usage)
   const rootDir = path.resolve(args[1])
+  // BUB-493: products bind the stored sidecar bytes, so figures rest first.
+  restSourceReferenceFigures(rootDir)
   const productsDir = path.join(rootDir, 'products')
   const refreshing = existsSync(productsDir)
   if (replayReferencesFromRevisionId && !refreshing) throw new Error('回放历史源参考需要已有 PDF 产品')

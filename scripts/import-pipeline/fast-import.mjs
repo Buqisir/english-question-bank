@@ -33,6 +33,7 @@ import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview 
 import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { sourceReferenceCellContinuations, refreshSourceReferenceCellContinuations } from '../../server/paper-import/sourceReferenceCellContinuation.mjs'
 import { assertSourceReferenceAdmission } from '../../server/paper-import/sourceReferenceAdmission.mjs'
+import { directoryFigureReader } from './source-reference-figure-files.mjs'
 import {
   PAPER_PAGINATION_PLAN_FILE_NAME, validatePaperPaginationPlan, productPlanVersion, productPlanAuthorization,
 } from '../../server/paper-import/paginationPlan.mjs'
@@ -1712,7 +1713,7 @@ function referencesCurrent(ctx) {
         const refreshed = refreshSourceReferenceCellContinuations(
           { ...input, producerVersion: finalized.producerVersion }, draft ?? finalized)
         if (refreshed.pending || digestJson(refreshed.sidecar) !== digestJson(finalized)) return false
-        assertSourceReferenceAdmission({ ...input, sidecar: finalized })
+        assertSourceReferenceAdmission({ ...input, sidecar: finalized, readFigureFile: directoryFigureReader(ctx.paperDir) })
         return true
       })
       if (!current) return false

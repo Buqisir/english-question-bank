@@ -1898,7 +1898,7 @@ function prepareUniversalNck1ImportSnapshot({
     for (const file of manifest.files) {
       // Publish the already validated snapshot for this file, not a second read.
       const bytes = file.path === SOURCE_REFERENCES_FILE ? projection.sourceReferencesBytes
-        : projection.frozenProducts?.bytes[file.path]
+        : projection.sourceReferenceFigureFiles?.[file.path] || projection.frozenProducts?.bytes[file.path]
           || readReviewFileSync(resolveReviewFile(reviewRootDir, file.path), file.path, file)
       if (bytes.byteLength !== file.byteLength || `sha256:${createHash('sha256').update(bytes).digest('hex')}` !== file.sha256) {
         throw new Error(`Approved Review file bytes changed: ${file.path}`)
@@ -1984,6 +1984,7 @@ function prepareUniversalNck1ImportSnapshot({
     paragraphSummariesBytes: projection.paragraphSummariesBytes,
     publicSearchMetadataBytes: projection.publicSearchMetadataBytes,
     sourceReferencesBytes: projection.sourceReferencesBytes,
+    sourceReferenceFigureFiles: projection.sourceReferenceFigureFiles,
     sourceReferenceApproval,
     frozenProducts: projection.frozenProducts,
     pdfProductApproval,

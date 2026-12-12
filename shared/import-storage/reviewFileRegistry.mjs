@@ -32,6 +32,9 @@ export const REVIEW_FILE_REGISTRY = Object.freeze([
   { path: /^materialization\/nck1-ocr-source-evidence-v\d+\.json$/, ...entry('ocr_evidence', 'review', 32 * MiB) },
   { path: /^materialization\/media\/[^/]+$/, ...entry('content_media', 'publication', 16 * MiB) },
   { path: /^materialization\/[^/]+\.json$/, ...entry('materialization', 'review', 16 * MiB) },
+  // Writing reference figures cropped from the official answers PDF, named by
+  // their SHA beside source-references-v1.json (BUB-493, rule S1/S2; was base64).
+  { path: /^source-references\/figures\/[a-f0-9]{64}\.png$/, ...entry('source_reference_figure', 'publication', 2 * MiB) },
   { path: /^products\/[^/]+\.pdf$/, ...entry('pdf_product', 'publication', 32 * MiB) },
   { path: /^products\/[^/]+\.json$/, ...entry('pdf_product_manifest', 'publication', 1 * MiB) },
   // Current producers upload only the rule summary (listening-rule-evidence-v2);

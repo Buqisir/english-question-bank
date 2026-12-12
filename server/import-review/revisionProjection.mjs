@@ -19,7 +19,11 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { LEGACY_LISTENING_WAVEFORM_FILE } from '../../shared/paper-canonical/listeningPlayback.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, readListeningReview, readRetainedListeningReview, readSealedListeningReview } from '../paper-import/listeningReview.mjs'
 import { alignReviewedListeningSentences } from '../../scripts/import-pipeline/listening-sentence-align.mjs'
-import { SOURCE_REFERENCES_FILE, parseSourceReferencesBytes } from '../paper-import/sourceReferences.mjs'
+import {
+  SOURCE_REFERENCES_FILE, hydrateSourceReferenceFigures, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles,
+  sourceReferenceFigures,
+} from '../paper-import/sourceReferences.mjs'
+import { figureFileReader, isDetachedSourceReferenceRaster } from '../paper-import/sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../paper-import/sourceReferenceSemantics.mjs'
 import { assertSourceReferenceAdmission, assertSealedSourceReferenceReplay } from '../paper-import/sourceReferenceAdmission.mjs'
 import { PRODUCT_MANIFEST, PRODUCT_FILES, assertFrozenProductPagePolicy, matchesSealedPrintInputs, productInputDigest, readFrozenProducts, validateFrozenProductManifest } from '../paper-import/frozenProducts.mjs'
@@ -663,6 +667,23 @@ export function importNck1ReviewCandidate(rootDir, loaded, expectedCandidateDige
   return imported
 }
 
+function sourceReferenceFigureInventory(rootDir) {
+  const file = resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE)
+  if (!existsSync(file)) return []
+  return [...new Set(sourceReferenceFigures(parseSourceReferencesBytes(readFileSync(file)))
+    .map(({ figure }) => figure.raster).filter(isDetachedSourceReferenceRaster).map(raster => raster.path))]
+    .map(relativePath => ({ path: normalizedRelativePath(relativePath, 'Source reference figure'),
+      mediaType: 'image/png', role: 'source_reference_figure' }))
+}
+
+// BUB-493: exact figure bytes beside a revision's sidecar, read once per use.
+export function revisionFigureReader(rootDir) {
+  return relativePath => {
+    const file = resolveReviewFile(rootDir, relativePath, 'Source reference figure')
+    return existsSync(file) ? readFileSync(file) : null
+  }
+}
+
 export function reviewBundleFilePaths(rootDir, candidate = null, evidenceBase = null) {
   return withRetainedReviewEvidence(rootDir, evidenceBase, retainedBytes => {
     const loaded = loadNck1ReviewSource(rootDir)
@@ -863,6 +884,8 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
       mediaType: 'application/json',
       role: 'source_references',
     }] : []),
+    // BUB-493: figure PNGs stored by hash beside the sidecar travel with it.
+    ...sourceReferenceFigureInventory(rootDir),
     ...(loaded.config.pdfProductsRequired || existsSync(resolveReviewFile(rootDir, PRODUCT_MANIFEST)) ? [
       { path: PRODUCT_MANIFEST, mediaType: 'application/json', role: 'pdf_products_manifest' },
       ...(loaded.config.listening === undefined ? PRODUCT_FILES : productFiles(sourceProductEditions(
@@ -1682,6 +1705,7 @@ export function buildNck1CompatibilityPackage({
   paragraphSummariesBytes = null,
   publicSearchMetadataBytes = null,
   sourceReferencesBytes = null,
+  sourceReferenceFigureFiles = null,
   sourceReferenceApproval = null,
   frozenProducts = null,
   pdfProductApproval = null,
@@ -1763,6 +1787,8 @@ export function buildNck1CompatibilityPackage({
     paragraphSummariesBytes,
     publicSearchMetadataBytes,
     sourceReferencesBytes,
+    // BUB-493: {path: bytes} of figure PNGs stored beside the sidecar.
+    ...(sourceReferenceFigureFiles && Object.keys(sourceReferenceFigureFiles).length ? { sourceReferenceFigureFiles } : {}),
     sourceReferenceApproval,
     frozenProducts,
     pdfProductApproval,
@@ -2040,8 +2066,13 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   const referencesPath = resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE)
   const sourceReferencesBytes = existsSync(referencesPath) ? readFileSync(referencesPath) : null
   const sourceReferences = sourceReferencesBytes ? parseSourceReferencesBytes(sourceReferencesBytes) : null
+  // BUB-493: verified {path: bytes} of figures stored beside the sidecar; the
+  // same bytes travel to sealing/publication with the sidecar bytes.
+  const sourceReferenceFigureFiles = Object.freeze(sourceReferenceDetachedFigureFiles(sourceReferences, revisionFigureReader(rootDir)))
+  const readFigureFile = figureFileReader(sourceReferenceFigureFiles)
   const referenceBinding = {
     sidecar: sourceReferences,
+    readFigureFile,
     onWarning: message => console.warn(`${loaded.materialization.paperId}: ${message}`),
     materialization: loaded.materialization,
     sourceDigest: preview.candidate.source.sha256,
@@ -2054,11 +2085,17 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     }),
   }
   const baseline = evidenceBase?.revision
-  const receipt = referenceReceipt ?? (replayReferencesFromRevisionId && baseline?.id === replayReferencesFromRevisionId
-    && retainedBytes(SOURCE_REFERENCES_FILE)?.equals(sourceReferencesBytes ?? Buffer.alloc(0))
-    ? sealedReferenceReceipt(baseline) : null)
+  // A sealed sidecar whose figures now rest beside it (finalize serialization)
+  // still replays through the base receipt when its hydrated view is exactly
+  // the sealed bytes; the replay then reads the sealed bytes themselves.
+  const sealedReferenceBytes = replayReferencesFromRevisionId && baseline?.id === replayReferencesFromRevisionId
+    ? retainedBytes(SOURCE_REFERENCES_FILE) : null
+  const replayBytes = sealedReferenceBytes && sourceReferencesBytes && (sealedReferenceBytes.equals(sourceReferencesBytes)
+    || sealedReferenceBytes.equals(Buffer.from(`${stableStringify(hydrateSourceReferenceFigures(sourceReferences, readFigureFile))}\n`)))
+    ? sealedReferenceBytes : null
+  const receipt = referenceReceipt ?? (replayBytes ? sealedReferenceReceipt(baseline) : null)
   if (receipt) assertSealedSourceReferenceReplay({ ...referenceBinding,
-    sourceReferencesBytes, receipt })
+    sourceReferencesBytes: referenceReceipt ? sourceReferencesBytes : replayBytes, receipt })
   else assertSourceReferenceAdmission(referenceBinding)
   const slotBindings = paginationSlotBindings(consumption)
   // Historical analyzed packages without a PDF commitment retain their separate
@@ -2163,8 +2200,10 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     publicSearchMetadata: publicSearchMetadata?.sidecar || null,
     publicSearchMetadataBytes: publicSearchMetadata?.bytes || null,
     publicSearchMetadataDigest: publicSearchMetadata?.digest,
-    sourceReferences,
+    // Consumers (review answer-only preview, JSON route) read the embedded view.
+    sourceReferences: sourceReferences && hydrateSourceReferenceFigures(sourceReferences, readFigureFile),
     sourceReferencesBytes,
+    sourceReferenceFigureFiles,
     sourceReferencesDigest: sourceReferencesBytes ? sha256(sourceReferencesBytes) : null,
     ocrCorrectionReport,
     paginationPlan: paginationPlan?.plan || null,

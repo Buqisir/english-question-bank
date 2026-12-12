@@ -49,6 +49,7 @@ const storageScripts = [
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',
   'shared/import-storage/reviewFileRegistry.test.mjs',
+  'server/paper-import/sourceReferenceFigureFiles.test.mjs',
   'scripts/import-pipeline/review-upload.test.mjs',
   'scripts/import-pipeline/review-soft-publish.test.mjs',
   'scripts/import-pipeline/repair.test.mjs',

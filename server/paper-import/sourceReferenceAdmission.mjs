@@ -2,7 +2,8 @@ import { sourceReferenceScoringScopes, sourceReferenceObjectiveFigures, sourceRe
 import { sourceReferenceExplanationFigures } from './sourceReferenceFigureExclusions.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { assertSourceReferences, sourceReferenceBlocks, sourceReferenceFigures,
-  SOURCE_REFERENCE_REGION_TOLERANCE, parseSourceReferencesBytes, sourceReferenceSourceView, correctedEssayText } from './sourceReferences.mjs'
+  SOURCE_REFERENCE_REGION_TOLERANCE, parseSourceReferencesBytes, sourceReferenceSourceView, correctedEssayText,
+  hydrateSourceReferenceFigures } from './sourceReferences.mjs'
 import { resolveConfirmedNck1OcrEvidence, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION,
   NCK1_OCR_EVIDENCE_SCHEMA_VERSION, nck1ReferenceOcrSourceDocuments, resolveReferenceSourceDocuments } from './nck1OcrSourceEvidence.mjs'
 import { assertSourceReferenceFigureReplay } from './sourceReferenceImages.mjs'
@@ -92,15 +93,17 @@ function survivingConfirmedText(confirmation, evidence, referenceFigures) {
 // Acceptance/finalize boundary. This always uses exact input bytes, and has no
 // bypass flag. Published consumers use the separate integrity validator and
 // SQLite's approved sidecar-byte commitment; they never recrop during export.
-export function assertSourceReferenceAdmission(input) {
-  return assertSourceReferenceContent(input, sourceReferenceProducerVersion(input.sidecar))
+export function assertSourceReferenceAdmission({ readFigureFile = null, ...input }) {
+  // BUB-493: detached figures are read back (SHA-checked) before any replay.
+  const sidecar = input.sidecar && hydrateSourceReferenceFigures(input.sidecar, readFigureFile)
+  return assertSourceReferenceContent({ ...input, sidecar }, sourceReferenceProducerVersion(input.sidecar))
 }
 
 // Replay only: receipt must come from an already persisted/validated revision,
 // never from a new draft, request options or a digest computed at first finalize.
 // Parse the exact committed bytes here; do not accept a separately supplied
 // sidecar object whose semantics could disagree with the verified byte stream.
-export function assertSealedSourceReferenceReplay({ sourceReferencesBytes, receipt, ...input }) {
+export function assertSealedSourceReferenceReplay({ sourceReferencesBytes, receipt, readFigureFile = null, ...input }) {
   const bytes = sourceReferencesBytes instanceof Uint8Array ? Buffer.from(sourceReferencesBytes) : null
   if (!bytes || !receipt?.revisionId || !/^sha256:[a-f0-9]{64}$/u.test(receipt.bundleDigest || '')
     || !/^sha256:[a-f0-9]{64}$/u.test(receipt.sourceReferencesDigest || '')
@@ -116,7 +119,7 @@ export function assertSealedSourceReferenceReplay({ sourceReferencesBytes, recei
     && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
   const producerVersion = legacy ? LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION
     : assertSourceReferenceProducerVersion(sidecar.producerVersion)
-  return assertSourceReferenceContent({ ...input, sidecar }, producerVersion)
+  return assertSourceReferenceContent({ ...input, sidecar: hydrateSourceReferenceFigures(sidecar, readFigureFile) }, producerVersion)
 }
 
 function assertSourceReferenceContent({

@@ -34,6 +34,7 @@ import { inspectSealedReviewFiles } from './sealedReviewFiles.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../paper-import/paginationPlan.mjs'
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
+import { sourceReferenceFigureEntries } from '../paper-import/sourceReferenceImages.mjs'
 import { readPublishedProducts } from '../paper-import/frozenProducts.mjs'
 import { archiveReviewFiles, configuredBlobStore } from '../paper-import/blobStore.mjs'
 import {
@@ -87,6 +88,7 @@ function originalPromotionEvidence(store, revision, { allowProjection = true } =
       sourceAssetVersion: projection.candidate.interpretation.sourceAssetVersion,
       analysisSidecars: projection.analysisSidecars, paragraphSummariesBytes: projection.paragraphSummariesBytes,
       publicSearchMetadataBytes: projection.publicSearchMetadataBytes, sourceReferencesBytes: projection.sourceReferencesBytes,
+      sourceReferenceFigureFiles: projection.sourceReferenceFigureFiles,
       frozenProducts: projection.frozenProducts, paginationPlan: projection.paginationPlan,
       paginationBindingIdentity: projection,
     })
@@ -116,6 +118,7 @@ function originalPromotionEvidence(store, revision, { allowProjection = true } =
     paragraphSummariesBytes: bytes('paragraph-summaries-v1.json'),
     publicSearchMetadataBytes: bytes('public-search-metadata-v1.json'),
     sourceReferencesBytes: bytes('source-references-v1.json'),
+    ...sourceReferenceFigureEntries(revision.manifest.files, bytes),
     frozenProducts: subject.components.products?.manifestFile
       ? { digest: subject.components.products.manifestFile.sha256 } : null,
     paginationPlan,
@@ -335,6 +338,7 @@ function preparePromotionContent({ store, paperId, promotion, revision, reviewRo
     paragraphSummariesBytes: projection.paragraphSummariesBytes,
     publicSearchMetadataBytes: projection.publicSearchMetadataBytes,
     sourceReferencesBytes: projection.sourceReferencesBytes,
+    sourceReferenceFigureFiles: projection.sourceReferenceFigureFiles,
     frozenProducts: projection.frozenProducts,
     paginationPlan: projection.paginationPlan,
     paginationBindingIdentity: projection,

@@ -95,6 +95,7 @@ import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { auditReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
+import { baseRevisionRetained, restSourceReferenceFigures } from './source-reference-figure-files.mjs'
 import { LISTENING_RENDITIONS } from '../../shared/listening-renditions/format.mjs'
 import { applyListeningInstructionCorrection, correctedListeningCount, LISTENING_INSTRUCTION_CORRECTION_FILE, LISTENING_INSTRUCTION_CORRECTION_POLICY } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import {
@@ -447,7 +448,12 @@ export function reboundProductManifestBytes(manifest, inputDigest) {
 }
 
 export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBaseRevisionId, retainedFiles = null } = {}) {
-  const retained = retainedFiles ? Object.fromEntries(retainedFiles.map(file => [file.path, file.sha256])) : null
+  // A restored repair bundle's sealed base revision is the default retained set:
+  // its byte-identical files are not new uploads (storage rules S3/S7).
+  const retained = retainedFiles ? Object.fromEntries(retainedFiles.map(file => [file.path, file.sha256]))
+    : baseRevisionRetained(paperDir)
+  // BUB-493 / storage rule S1: figure PNGs leave source references before the projection reads them.
+  restSourceReferenceFigures(paperDir, retained)
   const loaded = loadNck1ReviewSource(paperDir)
   assertImportSubmissionReady(paperDir, loaded.materialization, loaded)
   const options = { requireAnalyses: true, replayReferencesFromRevisionId: expectedBaseRevisionId }

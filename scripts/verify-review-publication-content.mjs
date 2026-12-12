@@ -20,7 +20,8 @@ import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1M
 import { archiveReviewFiles, createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { manifestProductFiles } from '../server/paper-import/pdfProductSet.mjs'
 import { productInputDigest } from '../server/paper-import/frozenProducts.mjs'
-import { SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../server/paper-import/sourceReferences.mjs'
+import { SOURCE_REFERENCES_FILE, detachSidecarFigures, sourceReferenceFigures } from '../server/paper-import/sourceReferences.mjs'
+import { sourceReferenceFigurePath } from '../server/paper-import/sourceReferenceImages.mjs'
 import { syntheticReviewReferences } from './lib/syntheticReviewAnswerFixture.mjs'
 import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 import { productPdfBytes } from '../test-fixtures/paper-import/frozen-products-v1/fixture.mjs'
@@ -193,7 +194,17 @@ try {
         'v2 fixture conversion preserves every scoring paragraph and source locator')
     }
   }
-  json(path.join(source, SOURCE_REFERENCES_FILE), references)
+  // BUB-493: the current producer stores v3 figure PNGs beside the sidecar by
+  // SHA; the v4 run keeps the historical embedded form (read-only compatibility).
+  const detachedFigures = Boolean(figureReferences) && !scoringFigures
+  if (detachedFigures) {
+    const { sidecar, files } = detachSidecarFigures(references)
+    for (const [file, bytes] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(source, file)), { recursive: true })
+      writeFileSync(path.join(source, file), bytes)
+    }
+    json(path.join(source, SOURCE_REFERENCES_FILE), sidecar)
+  } else json(path.join(source, SOURCE_REFERENCES_FILE), references)
   const questionId = 'question:listening:20'
   const grammarAnswer = projection.materialization.answers.find(answer => answer.canonicalNumber === 56)
   const grammarCorrection = { questionId: grammarAnswer.questionId, officialAnswer: grammarAnswer.value,
@@ -534,7 +545,11 @@ try {
       change(scoringFigures ? references.groups[0].scoring.entries[0] : references.groups[0].essays.entries[0])
       packageData.sourceReferencesBytes = Buffer.from(JSON.stringify(references))
     }
-    rejected(`${scoringFigures ? 'v4' : 'v3'} approved PNG bytes cannot change`, mutateReferences(entry => {
+    if (detachedFigures) rejected('v3 approved figure file bytes cannot change', ({ packageData }) => {
+      packageData.sourceReferenceFigureFiles = Object.fromEntries(Object.entries(packageData.sourceReferenceFigureFiles)
+        .map(([file, bytes]) => { const changed = Buffer.from(bytes); changed[changed.length - 1] ^= 1; return [file, changed] }))
+    }, 'PUBLICATION_OUTPUT_DESCRIPTOR_MISMATCH')
+    else rejected(`${scoringFigures ? 'v4' : 'v3'} approved PNG bytes cannot change`, mutateReferences(entry => {
       const raster = (scoringFigures ? entry.blocks.find(block => block.kind === 'figure') : entry.figures[0]).raster
       const bytes = Buffer.from(raster.base64, 'base64')
       bytes[bytes.length - 1] ^= 1
@@ -551,7 +566,7 @@ try {
     rejected(`${scoringFigures ? 'v4' : 'v3'} approved figure cannot be deleted`, mutateReferences(entry => {
       if (scoringFigures) entry.blocks = entry.blocks.filter(block => block.kind !== 'figure')
       else delete entry.figures
-    }))
+    }), detachedFigures ? 'UNDECLARED_PUBLICATION_OUTPUT' : undefined)
   }
   if (!process.argv.includes('--references-only') || scoringFigures) {
   rejected('preview unchanged but actual admission consumer changes a question', ({ admission }) => {
@@ -697,6 +712,17 @@ try {
     }] })
     assert.match(assembled, /data-answer-number="20" aria-label="第20题 B">B</u)
     assert.equal(html.includes('data-reference-figure='), Boolean(figureReferences) && !scoringFigures)
+    if (detachedFigures) {
+      const versionDir = published.publish.versionDir
+      assert(!readFileSync(path.join(versionDir, SOURCE_REFERENCES_FILE), 'utf8').includes('"base64"'))
+      for (const { figure } of sourceReferenceFigures(references)) {
+        assert(readFileSync(path.join(versionDir, sourceReferenceFigurePath(figure.raster.sha256))).equals(Buffer.from(figure.raster.base64, 'base64')))
+        assert(readFileSync(path.join(path.dirname(path.dirname(versionDir)), 'latest', sourceReferenceFigurePath(figure.raster.sha256)))
+          .equals(Buffer.from(figure.raster.base64, 'base64')), 'latest keeps the figure beside the sidecar')
+        assert(html.includes(`data:image/png;base64,${figure.raster.base64}`), 'answer page embeds the exact stored PNG')
+      }
+      pass('v3 detached figure PNGs publish beside the sidecar and render the same dataUrl')
+    }
     if (scoringFigures) {
       const included = buildAnswerOnlyHtml({ ...frozen, includeScoring: true })
       for (const { figure } of sourceReferenceFigures(references)) assert(included.includes(figure.raster.base64))

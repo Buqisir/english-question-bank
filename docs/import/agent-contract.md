@@ -604,6 +604,9 @@ producer-v27 继承 v26 的来源分区、retained-v1 OCR、跨页续格及已�
 items 中同文档、同页紧邻完整 `Text 1`，不能跳过页眉、正文或被视觉消费的 item。
 已开始写作后的新听力边界关闭范文捕获；只有既有完整评分附录相邻证据可恢复
 scoring-only，之后出现写作 task／范文必须拒绝。前置听力不阻止其后首次真实写作。
+答案配图（figure raster）不再内嵌 base64：finalize／冻结 PDF／送审前自动拆成
+`source-references/figures/<sha256>.png`，raster 只留描述和 `path`，送审清单自动带上这些图
+（BUB-493，ADR-0028）。不要手工把 base64 写回 sidecar；已封存的旧内嵌版照读不改。
 「参考范文（略）」仅在已有明确 current task 时声明该 task 的 essays 缺省，
 不能推断 task 或整文缺省，不能与该 task 的真实范文并存，评分继续完整保留。
 「评分细则（格式错扣1分）：」仅在已有 task 内作评分标签，完整括号和原文定位保留。

@@ -76,17 +76,105 @@ function inspectPng(bytes) {
   return { width, height }
 }
 
-export function decodeSourceReferencePng(raster) {
+// Storage rule S1/S2 (ADR-0028, BUB-493): a current-producer sidecar names
+// each figure PNG by its content hash beside the sidecar instead of embedding
+// base64. Historical sidecars keep their embedded form and stay readable as is.
+export const SOURCE_REFERENCE_FIGURE_DIRECTORY = 'source-references/figures'
+const DETACHED_RASTER_KEYS = ['byteLength', 'mediaType', 'path', 'pixelHeight', 'pixelWidth', 'profile', 'sha256']
+
+export function sourceReferenceFigurePath(digest) {
+  const hex = /^sha256:([a-f0-9]{64})$/u.exec(digest || '')?.[1]
+  if (!hex) invalid('Figure SHA must be sha256:<64 hex>')
+  return `${SOURCE_REFERENCE_FIGURE_DIRECTORY}/${hex}.png`
+}
+
+export function isDetachedSourceReferenceRaster(raster) {
+  return Boolean(raster) && typeof raster === 'object' && Object.hasOwn(raster, 'path') && !Object.hasOwn(raster, 'base64')
+}
+
+// The one way to obtain a figure's exact PNG bytes. readFile(relativePath)
+// returns the bytes stored beside the sidecar, or null when absent.
+export function sourceReferenceFigureBytes(raster, readFile = null) {
   const limits = SOURCE_REFERENCE_IMAGE_LIMITS
-  if (raster?.profile !== SOURCE_REFERENCE_IMAGE_PROFILE || raster.mediaType !== 'image/png'
-    || typeof raster.base64 !== 'string' || !raster.base64.length
-    || raster.base64.length > 4 * Math.ceil(limits.pngBytes / 3)
-    || raster.base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/u.test(raster.base64)) {
-    invalid('Figure requires bounded canonical PNG base64 and the fixed crop profile')
+  if (raster?.profile !== SOURCE_REFERENCE_IMAGE_PROFILE || raster.mediaType !== 'image/png') {
+    invalid('Figure requires the fixed crop profile and PNG media type')
   }
-  const bytes = Buffer.from(raster.base64, 'base64')
-  if (bytes.toString('base64') !== raster.base64 || bytes.length > limits.pngBytes
-    || bytes.length !== raster.byteLength || sha256(bytes) !== raster.sha256) invalid('PNG base64, byte length or SHA disagrees')
+  let bytes
+  if (isDetachedSourceReferenceRaster(raster)) {
+    if (Object.keys(raster).sort().join(',') !== DETACHED_RASTER_KEYS.join(',')
+      || raster.path !== sourceReferenceFigurePath(raster.sha256)) invalid('Detached figure must be named by its own SHA')
+    const found = typeof readFile === 'function' ? readFile(raster.path) : null
+    if (!found) throw Object.assign(new Error(`Figure file ${raster.path} is unavailable`),
+      { code: 'SOURCE_REFERENCES_FIGURE_FILE_MISSING' })
+    bytes = Buffer.from(found.buffer ?? found, found.byteOffset ?? 0, found.byteLength ?? found.length)
+  } else {
+    // Historical shape checks unchanged (schemas own their key sets).
+    if (typeof raster.base64 !== 'string' || !raster.base64.length
+      || raster.base64.length > 4 * Math.ceil(limits.pngBytes / 3)
+      || raster.base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/u.test(raster.base64)) {
+      invalid('Figure requires bounded canonical PNG base64 and the fixed crop profile')
+    }
+    bytes = Buffer.from(raster.base64, 'base64')
+    if (bytes.toString('base64') !== raster.base64) invalid('PNG base64, byte length or SHA disagrees')
+  }
+  if (bytes.length > limits.pngBytes || bytes.length !== raster.byteLength || sha256(bytes) !== raster.sha256) {
+    invalid('PNG base64, byte length or SHA disagrees')
+  }
+  return bytes
+}
+
+// Writes no files: returns the detached sidecar and the {path: bytes} to store.
+// Embedded figures move out; already detached ones must be readable through
+// readFile. All other fields stay in place.
+export function detachSourceReferenceFigures(sidecar, figures, readFile = null) {
+  const detached = structuredClone(sidecar)
+  const files = {}
+  for (const raster of figures(detached).map(item => item.figure.raster)) {
+    if (isDetachedSourceReferenceRaster(raster)) {
+      files[raster.path] = sourceReferenceFigureBytes(raster, readFile)
+      continue
+    }
+    const bytes = sourceReferenceFigureBytes(raster)
+    const file = sourceReferenceFigurePath(raster.sha256)
+    delete raster.base64
+    raster.path = file
+    files[file] = bytes
+  }
+  return { sidecar: detached, files }
+}
+
+// Exact {path: bytes} of every detached figure, verified against its raster.
+export function sourceReferenceFigureFiles(sidecar, figures, readFile) {
+  const files = {}
+  for (const { figure } of figures(sidecar)) {
+    if (isDetachedSourceReferenceRaster(figure.raster)) files[figure.raster.path] = sourceReferenceFigureBytes(figure.raster, readFile)
+  }
+  return files
+}
+
+// In-memory embedded view of one raster (the historical shape and key order),
+// so admission replay, comparisons and dataUrl rendering read one form.
+export function embeddedSourceReferenceRaster(raster, readFile) {
+  if (!isDetachedSourceReferenceRaster(raster)) return raster
+  const bytes = sourceReferenceFigureBytes(raster, readFile)
+  return { profile: raster.profile, mediaType: raster.mediaType, sha256: raster.sha256, byteLength: raster.byteLength,
+    pixelWidth: raster.pixelWidth, pixelHeight: raster.pixelHeight, base64: bytes.toString('base64') }
+}
+
+// {sourceReferenceFigureFiles} from a revision inventory's figure entries;
+// bytes(path) must return that inventory's verified bytes. Empty when none.
+export function sourceReferenceFigureEntries(files, bytes) {
+  const figures = files.filter(file => file.path.startsWith(`${SOURCE_REFERENCE_FIGURE_DIRECTORY}/`))
+  return figures.length ? { sourceReferenceFigureFiles: Object.freeze(Object.fromEntries(
+    figures.map(file => [file.path, bytes(file.path)]))) } : {}
+}
+
+export const figureFileReader = files => relativePath =>
+  files && Object.hasOwn(files, relativePath) ? files[relativePath] : null
+
+export function decodeSourceReferencePng(raster, readFile = null) {
+  const limits = SOURCE_REFERENCE_IMAGE_LIMITS
+  const bytes = sourceReferenceFigureBytes(raster, readFile)
   const { width, height } = inspectPng(bytes)
   if (width !== raster.pixelWidth || height !== raster.pixelHeight) invalid('PNG dimensions disagree with the raster descriptor')
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-reference-png-'))
@@ -175,14 +263,14 @@ export function captureSourceReferenceFigure({ pdfBytes, page, region, resourceL
   return raster
 }
 
-export function assertSourceReferenceFigureReplay({ figure, document }) {
+export function assertSourceReferenceFigureReplay({ figure, document, readFigureFile = null }) {
   if (document?.role !== 'official_answers' || document.mediaType !== 'application/pdf'
     || !(document.bytes instanceof Uint8Array) || sha256(document.bytes) !== figure.source.documentSha256
     || figure.source.documentSha256 !== document.sha256) {
     throw Object.assign(new Error('Reference figures require exact captured official_answers PDF bytes'),
       { code: 'SOURCE_REFERENCES_FIGURE_SOURCE_INVALID' })
   }
-  const frozen = decodeSourceReferencePng(figure.raster)
+  const frozen = decodeSourceReferencePng(figure.raster, readFigureFile)
   const locator = figure.source.locator
   const replay = decodeSourceReferencePng(captureSourceReferenceFigure({
     pdfBytes: document.bytes, page: locator.page, region: locator.region,

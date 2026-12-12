@@ -26,6 +26,7 @@
 | `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
 | `questionGroupListCache.test.mjs` (`server/question-bank/`) | BUB-477：捕获题库写入后整份题组列表仍用旧缓存（WAL 和普通日志两种模式、同一时刻连续写、WAL 检查点后重用）、题库没变时不重建、缓存条目数、BUB-487 同一份同一时间只建一次（建的时候来的请求等它）和建的时候发布不进缓存、草稿卷按钮状态和按草稿重建的结果不一致；员工和普通读者分开缓存的 HTTP 检查在 `verify-user-scope.mjs` |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
+| `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
 | `verify-review-build-identity.mjs` | 构建身份失配仍可复用 |
 | `verify-review-compatibility-store.mjs` | 兼容性状态与持久化不一致 |
