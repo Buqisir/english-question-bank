@@ -9,6 +9,8 @@ import { readCurriculumLevels } from './frequency.mjs'
 import { readSenseEntries } from './senseQueue.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
 import { otterGateAnswer, otterGated } from './otterGate.mjs'
+import { entryProjectionOf } from './otterEntryProjection.mjs'
+import { loadEntryMetaAsync, metaFromProjection } from './otterInsightsEngine.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -50,6 +52,23 @@ test('the shared projections equal what the sense queue and the board read thems
     { headword: 'plum', curriculumTag: 'initial' }, { headword: 'fig' },
   ] })
   assert.deepEqual([...levels.keys()].sort(), ['apple', 'plum'])
+})
+
+// 词典第二档的 worker 不再读词条目录，从这一份拿投影（规划线程定 C）：还原出的元数据必须和读词条目录的一字不差。
+test('the insights worker projection equals the entries-dir metadata', async () => {
+  const loaded = await openOtterDictionaryAsync(rootDir)
+  const stats = {}
+  const bytes = await entryProjectionOf(loaded, { stats })
+  assert.ok(stats.worstSliceMs < 50, `projection slices stay short (${stats.worstSliceMs} ms)`)
+  const copy = new Uint8Array(bytes).buffer
+  const [projected, own] = await Promise.all([metaFromProjection(copy), loadEntryMetaAsync(rootDir)])
+  assert.equal(projected.lexicon.version, own.lexicon.version)
+  assert.deepEqual([...projected.lexicon.knownEntries].sort(), [...own.lexicon.knownEntries].sort())
+  assert.deepEqual(projected.phrases, own.phrases)
+  for (const { entryId } of loaded.listEntries()) {
+    assert.equal(projected.posOf(entryId), own.posOf(entryId), entryId)
+    assert.equal(projected.headwordOf(entryId), own.headwordOf(entryId), entryId)
+  }
 })
 
 test('opening never holds the event loop for long', async () => {

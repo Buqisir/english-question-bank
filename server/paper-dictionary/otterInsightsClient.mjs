@@ -2,6 +2,7 @@
 // 下一次请求再起（两次之间至少隔 RESPAWN_MS，防止一直崩一直起）。主线程只收发消息，不读词条、不按卷算。
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
+import { NO_META_OPS } from './otterEntryProjection.mjs'
 
 const RESPAWN_MS = 60_000
 const CALL_TIMEOUT_MS = 30_000
@@ -27,8 +28,13 @@ export function otterIndexFilePath(index) {
   }
 }
 
+// entryProjection：() → Promise<Buffer | null>，主线程已载好的词典的词条投影（见 otterInsightsEngine entryProjectionOf）。
+// 给了它，worker 就不读词条目录；要元数据的请求先把投影送过去（每个 worker 一次）。拿不到投影（词典停用、没载好）时
+// 这些请求失败（code OTTER_META_UNAVAILABLE），接口按止血处理回 503。
 export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now = () => Date.now(), logger = console,
-  workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB } = {}) {
+  workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB, entryProjection = null } = {}) {
+  let metaSent = null
+  let metaWorker = null
   let worker = null
   let workerIndexPath = null
   let lastSpawn = -Infinity
@@ -53,7 +59,7 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
     const spawned = new Worker(workerUrl, {
       name: 'otter-insights',
       workerData: { rootDir, paperAssetsDir, indexPath, cachePath: path.join(path.dirname(indexPath), BAND_CACHE_FILE),
-        precomputedPath: path.join(path.dirname(indexPath), PRECOMPUTED_FILE) },
+        precomputedPath: path.join(path.dirname(indexPath), PRECOMPUTED_FILE), metaFromMain: Boolean(entryProjection) },
       resourceLimits: { maxOldGenerationSizeMb: maxOldGenerationMb },
     })
     spawned.on('message', message => {
@@ -83,6 +89,7 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
     spawned.unref()
     worker = spawned
     workerIndexPath = indexPath
+    metaSent = null
     return spawned
   }
 
@@ -102,6 +109,19 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         if (!worker) spawn(indexPath)
       } catch (error) {
         return Promise.reject(error)
+      }
+      if (entryProjection && metaWorker !== worker && !NO_META_OPS.has(op)) {
+        const target = worker
+        // 每个 worker 送一次（失败了下次再试）；送的是一份副本，transfer 之后主线程这边的缓存还在。
+        metaSent ??= Promise.resolve(entryProjection()).then(bytes => {
+          if (!bytes) throw Object.assign(new Error('词典还没载好，词条元数据暂不可用'), { code: 'OTTER_META_UNAVAILABLE' })
+          if (worker !== target) return
+          const copy = new Uint8Array(bytes).buffer
+          target.postMessage({ op: 'meta', bytes: copy }, [copy])
+          metaWorker = target
+        }).catch(error => { if (worker === target) metaSent = null; throw error })
+        const sending = metaSent
+        return sending.then(() => this.call(index, op, args, { timeoutMs }))
       }
       const id = nextId++
       return new Promise((resolve, reject) => {

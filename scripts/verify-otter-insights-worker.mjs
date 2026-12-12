@@ -6,6 +6,9 @@
 // - worker 在算全库分档时，词条页的搭配请求要排几十秒。
 // - 搭配、完形同组在请求时现算（高频词冷盘十几秒）：改成 worker 全库一遍预算、落盘，请求只查结果。
 // - 重启后第一次「听里怎么读」(heard) 在主线程上查 occurrence、同步读几十份听力讲评文件（生产冷盘卡 3.2 s）。
+// - worker 自己再读一遍词条目录（生产冷盘 19.9 s）：服务里改从主线程已载好的词典拿投影（规划线程定 C）。这里给 worker 的
+//   rootDir 是一个没有词条的空目录，结果仍然对，说明它没读词条目录；之后换成自己读词条目录的 worker，分档缓存不重算，
+//   说明两种来源的已知词口径一字不差。
 // 合成库按生产规模：真实词条目录（worker 读的就是它），约 300 份卷、每卷 4 篇阅读、一段听力原文（60 句），每份卷一个
 // listening-analysis-v1 讲评文件（和发布目录同样的路径和格式）。
 import assert from 'node:assert/strict'
@@ -15,6 +18,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { BAND_CACHE_FILE, PRECOMPUTED_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
@@ -131,7 +135,12 @@ try {
   const connectedSpeechStore = { readForPaper: paperId => JSON.parse(readFileSync(path.join(marksDir, `${paperId}.json`), 'utf8')) }
   const index = openOtterIndex({ filePath: file, readOnly: true })
   assert(index.ready)
-  const context = { rootDir, paperAssetsDir, connectedSpeechStore, otterIndex: index, session: { role: 'owner', accountKind: 'human' } }
+  // 服务里的样子：词典由运行时载好（BUB-491），worker 从它拿词条投影；worker 的 rootDir 下没有词条目录。
+  const emptyRoot = path.join(directory, 'no-dictionary')
+  mkdirSync(emptyRoot)
+  const otter = openOtterDictionary(rootDir)
+  const paperDictionary = { whenOtterReady: async () => 'ready', otterDictionary: () => otter }
+  const context = { rootDir: emptyRoot, paperDictionary, paperAssetsDir, connectedSpeechStore, otterIndex: index, session: { role: 'owner', accountKind: 'human' } }
   const cachePath = path.join(directory, BAND_CACHE_FILE)
 
   // ---- 1. 冷启动、缓存为空：分档在 worker 里补算，主线程不卡；补算期间词条页的搭配照常回来 ----
@@ -165,6 +174,11 @@ try {
   assert(existsSync(cachePath), 'band cache written to disk')
   assert(!readdirSync(directory).some(name => name.endsWith('.tmp')), 'no temp file left behind')
   assert(!logs.some(line => line.includes('[otter-insights] main thread')), 'no slow main-thread warning')
+  const projectionLine = logs.find(line => line.includes('[otter-insights] entry projection'))
+  const projectionSlice = Number(projectionLine?.match(/worst slice (\d+) ms/u)?.[1])
+  assert(projectionSlice < MAIN_LIMIT_MS, `entry metadata projected from the main-thread dictionary, sliced (${projectionLine})`)
+  assert.equal(logs.filter(line => line.includes('[otter-insights] entry projection')).length, 1, 'projected once per dictionary')
+  console.log(`ok cold start: ${projectionLine}`)
   console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); ${scanLine}; main thread worst ${coldWorst.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
   const publicCount = Object.keys((await call(routes, '/api/paper-dictionary/group-difficulty', { ...context, session: null }, timings)).body.groups).length
   assert(publicCount > 0 && publicCount < Object.keys(bands.body.groups).length, 'the public map leaves staff papers out')
@@ -217,6 +231,24 @@ try {
   const pageWorst = Math.max(...timings.map(item => item.ms))
   assert(pageWorst < MAIN_LIMIT_MS, `word page after a restart: worst handler ${pageWorst.toFixed(1)} ms`)
   console.log(`ok word page after a restart: ${page.map(item => `${item.pathname.split('/').pop()} ${item.status} ${item.ms.toFixed(0)} ms`).join(', ')}; main thread worst ${pageWorst.toFixed(1)} ms`)
+
+  // ---- 2d. 换成自己读词条目录的 worker（脚本、没有运行时的情况）：已知词口径和投影一样，分档缓存一份不重算 ----
+  logs = []
+  routes = makeRoutes(logs)
+  const fromDir = await untilBands(routes, { ...context, rootDir, paperDictionary: undefined }, [], { limitMs: 60_000 })
+  assert.deepEqual(fromDir.body.groups, bands.body.groups)
+  assert(!logs.some(line => line.includes('[otter-bands] worker computed')), `entries-dir metadata keeps the same lexicon version: ${logs.join(' | ')}`)
+  assert(!logs.some(line => line.includes('[otter-insights] entry projection')), 'no projection without a runtime')
+  console.log('ok entries-dir worker: same lexicon version as the projection, band cache reused')
+
+  // ---- 2e. 词典没载好（运行时 failed）：要元数据的请求回 503 不带 Retry-After，不在 worker 里读词条目录 ----
+  logs = []
+  routes = makeRoutes(logs)
+  const notLoaded = await call(routes, '/api/paper-dictionary/papers/paper-gaokao-2010-i/difficulty',
+    { ...context, paperDictionary: { whenOtterReady: async () => 'failed', otterDictionary: () => null } }, [])
+  assert.equal(notLoaded.status, 503)
+  assert.equal(notLoaded.headers['retry-after'], undefined)
+  console.log('ok dictionary not loaded: metadata routes answer 503 without Retry-After')
 
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
   writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')

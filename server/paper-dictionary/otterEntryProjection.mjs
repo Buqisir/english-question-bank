@@ -1,0 +1,41 @@
+// 主线程这边：把已载好的词典（runtime.otterDictionary()）投影成 worker 要的词条元数据字节，以及 worker 方法的分类。
+// 这里不载计算模块（otterInsightsEngine.mjs 只在 worker 里用）。
+
+// 不需要词条元数据的方法（不调 metaOf）。worker 在元数据加载期间只先答这些；要元数据的方法放进来会在加载的让出点里
+// 等同一次加载，转圈。给方法加上元数据依赖时，记得从这里拿掉。
+// 搭配、完形同组只查预算结果（内存里，启动时读文件），也不要元数据。
+export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus'])
+// 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
+export const LONG_OPS = new Set(['bands', 'precompute'])
+
+// 单词词条里写成义项的短语（「短语 空调（air conditioning）」）的英文部分（和 loadEntryMetaAsync 同一条正则）。
+const senseEnglish = glossZh => [...String(glossZh ?? '').matchAll(/[（(]([A-Za-z][A-Za-z '’/-]+)[）)]/gu)].map(match => match[1])
+
+/**
+ * 词条投影（规划线程定 C，BUB-491 之后）：主线程已经异步载好词典，从那一份里取 worker 要的字段，编成 JSON 字节交给 worker
+ * （transfer），worker 不再自己读词条目录（生产 169 MB、冷盘十几秒）。
+ * 每条：[entryId, kind, headword, variants, lists, yiwuLists, forms[[form, tags]], 首义项词性, 义项里的英文短语]。
+ * 分片做（每 sliceMs 让出一次），主线程不卡。真实词典 6218 条：35 ms、最长一片 9 ms、749 KB。
+ */
+export async function entryProjectionOf(otter, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)), stats = {} } = {}) {
+  const started = performance.now()
+  const senses = otter.senseEntries ?? new Map()
+  const list = otter.listEntries()
+  const parts = []
+  let sliceStart = performance.now()
+  let worstSlice = 0
+  for (const entry of list) {
+    const senseList = senses.get(entry.entryId)?.senses ?? []
+    parts.push(JSON.stringify([entry.entryId, entry.kind ?? 'word', entry.headword, entry.variants ?? [], entry.lists ?? [], entry.yiwuLists ?? [],
+      (entry.forms ?? []).map(({ form, tags }) => [form, tags ?? []]), senseList[0]?.pos ?? null, senseList.flatMap(sense => senseEnglish(sense.glossZh))]))
+    if (performance.now() - sliceStart >= sliceMs) {
+      worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
+      await pause()
+      sliceStart = performance.now()
+    }
+  }
+  const bytes = Buffer.from(`[${parts.join(',')}]`, 'utf8')
+  worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
+  Object.assign(stats, { ms: Math.round(performance.now() - started), worstSliceMs: Math.round(worstSlice), entries: list.length, bytes: bytes.length })
+  return bytes
+}
