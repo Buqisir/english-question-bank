@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { statSync } from 'node:fs'
 import { publicationNotFound, requireReadablePublication } from './visibility.mjs'
 import { consumerContractRefs, resolveConsumerContract } from '../../shared/paper-canonical/consumers.mjs'
 import {
@@ -62,6 +63,14 @@ export function configureCanonicalValidatedCache({ dir = null } = {}) {
  */
 const SERVING_THREAD_MAX_BYTES = 4 * 1024 * 1024
 
+function compatibilityAssetBytes(versionDir) {
+  try {
+    return statSync(path.join(versionDir, 'paper-asset.json')).size
+  } catch (error) {
+    return error?.code === 'ENOENT' ? 0 : Infinity
+  }
+}
+
 export function admitCanonicalFromDisk({ rootDir, store, validationCache: cache, cacheDir, identity, state, includeSource }) {
   if (!cacheDir || typeof identity !== 'string' || !state?.ref) return false
   try {
@@ -72,6 +81,9 @@ export function admitCanonicalFromDisk({ rootDir, store, validationCache: cache,
     let source = null
     if (includeSource) {
       if (!(hit.publicationSource.byteLength <= SERVING_THREAD_MAX_BYTES)) return false
+      // The source file's size is pinned by the fingerprint checked above; the
+      // compatibility asset is read and parsed too, so bound it as well.
+      if (!(compatibilityAssetBytes(versionDir) <= SERVING_THREAD_MAX_BYTES)) return false
       source = readValidatedSourceRecord(store, state.ref, { sourceAssetDigest: hit.sourceAssetDigest, publicationSource: hit.publicationSource })
       if (!source) return false
     }
