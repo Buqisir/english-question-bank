@@ -12,6 +12,12 @@ const NOT_ENGLISH_END = /[^\x00-\x7F‘’“”…—–]\s*$/u
 const SPEAKER_LABEL = /^[ \t]*(?:[A-Z]\d?|Speaker \d+|Man|Woman):/u
 /** 折行两边的录音间隔超过这么多秒就不合（口语里一行没句末标点很常见）。 */
 export const LINE_WRAP_MAX_PAUSE_SECONDS = 1.5
+/**
+ * 服务端合并句的规则版本。改这个文件里会改变合并结果的判断（标点、标签、间隔秒数等）时加一：
+ * 獭獭词典索引用它做听力原文的输入版本，变了只重建有听力原文的卷（otterIndexer.mjs）。
+ * 推这类提交前先告诉「搭好獭獭词典存储和自动进词」线程定上线时机。
+ */
+export const LINE_WRAP_RULE_VERSION = 'listening-input-1'
 
 /** before 以换行前的一行结尾、after 以换行后的一行开头；返回这个换行是不是印刷折行。 */
 export function isLineWrapBreak(before, after) {

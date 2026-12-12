@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isStandardSearchForm } from './store.mjs'
 import { blocksOf, fold, indexedWordEntry, matcherSteps, phraseWinners, tokens } from './otterMatch.mjs'
@@ -10,8 +11,8 @@ import { shortPaperTitle } from './otter.mjs'
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
 export const OTTER_MATCHER_VERSION = 'otter-match-3'
-// 听力原文切句的输入版本（BUB-478 这类改动）：加一时只重建有听力原文块的卷。
-export const OTTER_LISTENING_INPUT_VERSION = 'listening-input-1'
+// 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
+export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {

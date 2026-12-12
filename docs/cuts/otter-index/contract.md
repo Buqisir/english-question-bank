@@ -164,7 +164,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
 - 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。默认只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建：白天不让 13 分钟的全量自己跑。放行办法：挑低峰在生产 .env 加 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0` 并重启服务（属于生产配置变更，按授权规矩办），全量跑完（对账日志结束）后去掉再重启。改 `OTTER_MATCHER_VERSION` 的提交要在上线说明里写「需要放行全量」。
 - 一次性迁移：没有 key 表、但 meta 的 `matcher_version` 正好等于当前词条摘要时，直接写 key 表，并把各卷的 matcher_version 改成算法版本，不重建，日志 `match keys written for N entries; M papers kept, no rebuild`。
-- 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION`（BUB-478 这类改动）加一时，只重建有 `block_kind='transcript'` 块的卷。meta 里还没有这个值的库，直接记下当前版本，不重建。
+- 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION` 取自 `shared/listening-sentences/lineWraps.mjs` 的 `LINE_WRAP_RULE_VERSION`（服务端合并句规则，BUB-478）。改合并规则的人在那里加一，只重建有 `block_kind='transcript'` 块的卷。BUB-478 的合并在 12-11 06:10 PT 那次全量重建前已上线，生产索引已经是合并后的句子，所以首版不重建。meta 里还没有这个值的库，直接记下当前版本，不重建。
 - 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。
 
 ### 7.4 近邻判义复核（review-2）
