@@ -55,3 +55,5 @@ Owner 2026-12-10 同意（方案「检索、相似篇章与听力推荐算法完
 | 算不了画像的卷数变了 | 和上次检查不同（首次只记基线） | ntfy |
 
 收到「向量待补」后，在能跑模型的地方（Mac 或云端，先 `npm ci --prefix scripts/similar`）运行 `node scripts/similar/fill-pending.mjs --all`。它只算服务器 `GET /api/similar-vectors/pending` 列出的组，`PUT ?merge=1` 合并上传，再跑一次应为 0。导题（`fast-import.mjs`）和返修（`repair.mjs`）软发布并记完回执后，会自动对该卷跑一次（`scripts/similar/after-publish.mjs`，`EQB_SKIP_SIMILAR_FILL=1` 跳过）；失败只告警，不挡发布。
+
+搜法（BUB-382，kind `search-phrases`）用同一套计数和提醒，待补清单是 `GET /api/similar-vectors/pending?kind=search-phrases`（带 `cursor` 翻页，每页 ≤200）。搜法要 Haiku worker 写，服务器和脚本都不跑模型：收到「搜法待补」后按 `scripts/search-phrases/backfill.mjs` 开头的步骤补（`review.mjs search-phrases-pending` 取清单 → 两个 worker 写 → `assemble` → `review.mjs backfill-search-phrases` 逐卷 `PUT ?merge=1`）。返修软发布后 `repair.mjs` 会取该卷的待补组、切好 worker 输入并打印这几步（`EQB_SKIP_SEARCH_PHRASES_FILL=1` 跳过）；失败只告警。

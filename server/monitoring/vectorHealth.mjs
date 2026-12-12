@@ -21,6 +21,12 @@ export const VECTOR_HEALTH_INTERVAL_MS = 24 * HOUR_MS
 export const PENDING_ALERT_AFTER_MS = 23 * HOUR_MS
 const FIRST_CHECK_DELAY_MS = 10 * 60 * 1000
 
+// 每类待补的东西叫什么、怎么补（提醒里只写命令，不带卷名和文字）。
+const PENDING_FIX = {
+  passage: { what: '向量', how: '运行 node scripts/similar/fill-pending.mjs --all' },
+  'search-phrases': { what: '搜法', how: '按 scripts/search-phrases/backfill.mjs 开头的步骤补写（review.mjs search-phrases-pending 取清单，两个 Haiku worker 写，逐卷上传）' },
+}
+
 /**
  * Pure: next state + the notes to send for one daily check.
  * @param state  { pendingSince: {kind: ms|null}, pendingNotifiedAt: {kind: ms}, noSources: {kind: n} }
@@ -40,7 +46,8 @@ export function evaluateVectorHealth(state, counts, at) {
       const lasting = at - next.pendingSince[kind] >= PENDING_ALERT_AFTER_MS
       const notifiedRecently = at - (next.pendingNotifiedAt[kind] ?? -Infinity) < PENDING_ALERT_AFTER_MS
       if (lasting && !notifiedRecently) {
-        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} 组向量待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。运行 node scripts/similar/fill-pending.mjs --all` })
+        const fix = PENDING_FIX[kind] || PENDING_FIX.passage
+        notes.push({ key: `pending:${kind}`, text: `${kind}：${pending} 组${fix.what}待补（过期 ${c.stale || 0}，缺失 ${c.missing || 0}，涉及 ${c.papersPending || 0} 卷），已超过一天。${fix.how}` })
         next.pendingNotifiedAt[kind] = at
       }
     } else {

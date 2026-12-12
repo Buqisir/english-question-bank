@@ -6,6 +6,7 @@ import { defineRoute } from '../router/index.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { analysisConfigs, readPublicFacetEntries } from './teachingFacets.mjs'
 import { listPendingVectors, rankByVector } from './similarVectors.mjs'
+import { SEARCH_PHRASES_KIND, listPendingSearchPhrases } from './searchPhrases.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
 
 /**
@@ -1183,13 +1184,28 @@ async function handleSimilarVectorsPending({ response, url, context }) {
     context.sendJson(response, 403, { error: 'forbidden' })
     return
   }
+  const kind = url?.searchParams?.get('kind') || 'passage'
+  const paperId = url?.searchParams?.get('paperId') || null
+  // 搜法（BUB-382）是同一条「待补 → 写 → 上传 → 体检」的另一类，存在自己的侧库里；分页带 cursor。
+  if (kind === SEARCH_PHRASES_KIND) {
+    if (!context.searchPhraseStore) {
+      context.sendJson(response, 503, { error: '搜法存储未启用' })
+      return
+    }
+    try {
+      const cursor = url?.searchParams?.get('cursor') || null
+      const limit = url?.searchParams?.get('limit') || undefined
+      context.sendJson(response, 200, listPendingSearchPhrases(context.searchPhraseStore.getSnapshot(), { paperId, cursor, limit }))
+    } catch (error) {
+      context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
+    }
+    return
+  }
   if (!context.similarVectorStore) {
     context.sendJson(response, 503, { error: '相似篇章向量存储未启用' })
     return
   }
   try {
-    const kind = url?.searchParams?.get('kind') || 'passage'
-    const paperId = url?.searchParams?.get('paperId') || null
     const result = listPendingVectors(context.similarVectorStore.getSnapshot(), { kind, paperId })
     context.sendJson(response, 200, result)
   } catch (error) {

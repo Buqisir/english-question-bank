@@ -616,6 +616,31 @@ async function pushSearchPhrases(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'search_phrases_uploaded' }))
 }
 
+// 搜法待补清单（BUB-382，待补清单的 search-phrases 一类）：串行翻页，页间至少 3 秒，写成回补输入
+// （每行一组：paperId、groupId、family、reason、profileText、profileHash、hasKeywords）。
+// --paper <id> 只取一卷（返修后补写用）。任何一页出错就停，不重试。
+export async function fetchSearchPhrasesPending({ paperId = null, out, request, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), gapMs = 3000, log = () => {} }) {
+  const rows = []
+  let cursor = null
+  let pages = 0
+  let total = null
+  do {
+    if (pages > 0) await wait(gapMs)
+    const query = new URLSearchParams({ kind: 'search-phrases', ...(paperId ? { paperId } : {}), ...(cursor ? { cursor } : {}) })
+    const page = await request(`/api/similar-vectors/pending?${query}`)
+    pages += 1
+    total ??= page.total
+    rows.push(...page.items)
+    cursor = page.nextCursor || null
+    log({ page: pages, items: page.items.length, total: page.total })
+  } while (cursor)
+  if (out) {
+    mkdirSync(path.dirname(path.resolve(out)), { recursive: true })
+    writeFileSync(path.resolve(out), rows.map(row => JSON.stringify(row)).join('\n') + (rows.length ? '\n' : ''))
+  }
+  return { pages, total, groups: rows.length, papers: new Set(rows.map(row => row.paperId)).size, rows }
+}
+
 // 读回一卷存着的搜法条数和各组现状（回补逐卷核对用，只读）。
 async function readSearchPhrases(paperId) {
   const result = await api(`/api/search-phrases/${encodeURIComponent(paperId)}`)
@@ -2231,16 +2256,27 @@ async function main() {
     await similarPending(paperId)
     return
   }
+  if (command === 'search-phrases-pending') {
+    const paper = option('--paper')
+    if (paper) paperDirectory(paper)
+    const out = option('--out')
+    if (!out) fail('search-phrases-pending requires --out <profiles.jsonl>')
+    const result = await fetchSearchPhrasesPending({ paperId: paper, out, request: route => api(route, { signal: AbortSignal.timeout(30_000) }),
+      log: entry => console.error(JSON.stringify(entry)) })
+    console.log(JSON.stringify({ status: 'search_phrases_pending_written', out: path.resolve(out), pages: result.pages, total: result.total, groups: result.groups, papers: result.papers }))
+    return
+  }
   if (command === 'backfill-search-phrases') {
     // BUB-382 搜法回补：一个进程、一次登录，逐卷 PUT + GET 读回核对（规矩见 scripts/search-phrases/backfill.mjs）。
     const dir = option('--dir')
     if (!dir) fail('backfill-search-phrases requires --dir <outDir>')
     const interval = Math.max(3, Number(option('--interval')) || 3)
     const { upload } = await import('../search-phrases/backfill.mjs')
-    const route = (id) => `/api/search-phrases/${encodeURIComponent(id)}`
+    // merge=1：只传待补的组，这卷已有、画像没变的组保留。
+    const route = (id, merge = false) => `/api/search-phrases/${encodeURIComponent(id)}${merge ? '?merge=1' : ''}`
     const timed = async (request) => { const started = Date.now(); const json = await request(); return { json, seconds: (Date.now() - started) / 1000 } }
     const call = ([verb, id, , file]) => timed(() => (verb === 'push-search-phrases'
-      ? api(route(id), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(file), signal: AbortSignal.timeout(30_000) })
+      ? api(route(id, true), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(file), signal: AbortSignal.timeout(30_000) })
       : api(route(id), { signal: AbortSignal.timeout(30_000) })))
     console.log(JSON.stringify(await upload(path.resolve(dir), { firstOnly: process.argv.includes('--first-only'), interval, call })))
     return

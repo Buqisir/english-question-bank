@@ -23,6 +23,12 @@ export { SearchPhrasesError }
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
 
+/** 待补清单和每日体检里搜法这一类的名字（相似向量是 passage）。 */
+export const SEARCH_PHRASES_KIND = 'search-phrases'
+export const SEARCH_PHRASES_PENDING_LIMIT = 200
+
+const pendingKey = item => `${item.paperId}\u0000${item.groupId}`
+
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
 }
@@ -41,15 +47,23 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
 
   function build() {
     const groups = new Map()
-    const stats = { papers: 0, papersWithPhrases: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0 }
+    const stats = {
+      papers: 0, papersWithPhrases: 0, groups: 0, stale: 0, missing: 0, invalidFiles: 0,
+      papersPending: 0, papersWithoutProfileSources: 0, orphanFiles: 0,
+    }
+    // 待补清单（BUB-384 的 kind 维度）：缺搜法或画像变了的组。只有画像文本（中文大意、话题、体裁）
+    // 和哈希，不带题面和答案。hasKeywords = 导题时写的 6–8 个关键词在不在（只给个布尔）。
+    const pending = []
+    const publishedPaperIds = new Set()
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
         if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
         const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
         if (!paths || !existsSync(paths.assetPath)) continue
+        publishedPaperIds.add(entry.name)
         const summariesPath = path.join(paths.baseDir, 'paragraph-summaries-v1.json')
         const metadataPath = path.join(paths.baseDir, 'public-search-metadata-v1.json')
-        if (!existsSync(metadataPath)) continue
+        if (!existsSync(metadataPath)) { stats.papersWithoutProfileSources += 1; continue }
         stats.papers += 1
         try {
           const publicSearchMetadata = readJson(metadataPath)
@@ -67,22 +81,38 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
             }
           }
           let used = 0
+          let keywordGroups = null
+          const pendingBefore = pending.length
           for (const [groupId, profile] of profiles) {
             const entry = stored?.groups[groupId]
-            if (!entry) { stats.missing += 1; continue }
-            if (entry.profileHash !== profile.profileHash) { stats.stale += 1; continue }
+            if (!entry || entry.profileHash !== profile.profileHash) {
+              const reason = entry ? 'stale' : 'missing'
+              stats[reason] += 1
+              keywordGroups ??= new Set((publicSearchMetadata.groups || [])
+                .filter(group => Array.isArray(group?.keywords) && group.keywords.length > 0).map(group => String(group.groupId)))
+              pending.push({ kind: SEARCH_PHRASES_KIND, paperId, groupId, family: profile.family, reason,
+                profileText: profile.profileText, profileHash: profile.profileHash, hasKeywords: keywordGroups.has(groupId) })
+              continue
+            }
             groups.set(groupId, { paperId, family: profile.family, phrases: entry.phrases, phrasesEn: entry.phrasesEn, runs: entry.runs, promptVersion: stored.promptVersion })
             used += 1
           }
           if (used) stats.papersWithPhrases += 1
+          if (pending.length > pendingBefore) stats.papersPending += 1
         } catch (error) {
           warn(`[search-phrases] 忽略 ${entry.name}：${error.message}`)
         }
       }
     }
+    if (existsSync(phrasesDir)) {
+      for (const name of readdirSync(phrasesDir)) {
+        if (name.endsWith('.json') && !publishedPaperIds.has(name.slice(0, -5))) stats.orphanFiles += 1
+      }
+    }
+    pending.sort((a, b) => pendingKey(a) < pendingKey(b) ? -1 : pendingKey(a) > pendingKey(b) ? 1 : 0)
     stats.groups = groups.size
     generation += 1
-    return { generation, groups, stats }
+    return { generation, groups, stats, pending }
   }
 
   let warnedNoReader = false
@@ -103,22 +133,37 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
     return cache
   }
 
+  // 后台（体检、定时器）一律走自己的读者：定时器里 hasPublicationRequest() 可能继承了
+  // 已经结束的请求上下文（库已关），所以有 runWithReader 就不用请求分支。
   async function readSnapshot() {
+    if (runWithReader) return runWithReader(() => getSnapshot())
     if (hasPublicationRequest()) return getSnapshot()
-    if (!runWithReader) throw new Error('[search-phrases] 请求之外读快照要传 runWithReader')
-    return runWithReader(() => getSnapshot())
+    throw new Error('[search-phrases] 请求之外读快照要传 runWithReader')
   }
 
   function invalidate() {
     cache = null
   }
 
-  /** 原子写入一卷上传的搜法。不要求这卷已发布（送审后、发布前就会上传）。 */
-  function writePaperPhrases(paperId, document) {
+  /**
+   * 原子写入一卷上传的搜法。不要求这卷已发布（送审后、发布前就会上传）。
+   * merge: 上传里没有的组沿用已存的（只补待补的几组时用：回补、返修后补写）；已存文件坏了就整份换掉。
+   * 顶层 promptVersion / generator 取这次上传的（目前只有一个提示词版本）；返修删掉的组留在文件里，
+   * 读的时候按 no-profile 忽略，不影响检索。
+   */
+  function writePaperPhrases(paperId, document, { merge = false } = {}) {
     if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new SearchPhrasesError('paperId 格式不对')
-    const normalized = validateSearchPhrasesDocument(document, paperId)
+    let normalized = validateSearchPhrasesDocument(document, paperId)
     mkdirSync(phrasesDir, { recursive: true })
     const file = path.join(phrasesDir, `${paperId}.json`)
+    if (merge && existsSync(file)) {
+      let stored = null
+      try { stored = validateSearchPhrasesDocument(readJson(file), paperId) } catch { stored = null }
+      if (stored) {
+        const groups = { ...stored.groups, ...normalized.groups }
+        normalized = validateSearchPhrasesDocument({ ...normalized, groups }, paperId)
+      }
+    }
     const temp = `${file}.tmp-${process.pid}-${Date.now()}`
     try {
       writeFileSync(temp, `${JSON.stringify(normalized)}\n`)
@@ -163,6 +208,54 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
   return { getSnapshot, readSnapshot, invalidate, writePaperPhrases, readPaperPhrases }
 }
 
+/**
+ * 搜法待补清单的一页（从快照里现成的列表读，不扫盘）。按 paperId、groupId 排好；cursor 是上一页
+ * nextCursor（最后一条的 paperId + groupId），中间有卷补好或变了也不会跳过、重复别的组。
+ * 指定 paperId 时一次给完这卷。
+ */
+export function listPendingSearchPhrases(snapshot, { paperId = null, cursor = null, limit = SEARCH_PHRASES_PENDING_LIMIT } = {}) {
+  if (paperId != null && !PAPER_ID_PATTERN.test(String(paperId))) throw new SearchPhrasesError('paperId 格式不对')
+  let after = null
+  if (cursor != null && cursor !== '') {
+    let decoded = null
+    try { decoded = JSON.parse(Buffer.from(String(cursor), 'base64url').toString('utf8')) } catch { decoded = null }
+    if (!Array.isArray(decoded) || decoded.length !== 2 || !decoded.every(part => typeof part === 'string')) throw new SearchPhrasesError('cursor 不对')
+    after = pendingKey({ paperId: decoded[0], groupId: decoded[1] })
+  }
+  const size = Math.min(SEARCH_PHRASES_PENDING_LIMIT, Math.max(1, Number.parseInt(limit, 10) || SEARCH_PHRASES_PENDING_LIMIT))
+  const all = (snapshot?.pending || []).filter(item => paperId == null || item.paperId === paperId)
+  const rest = after == null ? all : all.filter(item => pendingKey(item) > after)
+  const items = paperId == null ? rest.slice(0, size) : rest
+  const last = items.at(-1)
+  return {
+    kind: SEARCH_PHRASES_KIND,
+    total: all.length,
+    papers: new Set(all.map(item => item.paperId)).size,
+    items: items.map(({ paperId: id, groupId, family, reason, profileText, profileHash, hasKeywords }) => ({
+      paperId: id, groupId, family, reason, profileText, profileHash, hasKeywords,
+    })),
+    nextCursor: items.length < rest.length && last ? Buffer.from(JSON.stringify([last.paperId, last.groupId])).toString('base64url') : null,
+  }
+}
+
+/** 每日体检里搜法这一类的计数（不带 id、不带文字），字段和相似向量的 vectorHealthCounts 一致。 */
+export function searchPhraseHealthCounts(snapshot) {
+  const stats = snapshot?.stats || {}
+  return {
+    kind: SEARCH_PHRASES_KIND,
+    papers: stats.papers ?? 0,
+    papersWithPhrases: stats.papersWithPhrases ?? 0,
+    groups: (stats.groups ?? 0) + (stats.stale ?? 0) + (stats.missing ?? 0),
+    fresh: stats.groups ?? 0,
+    stale: stats.stale ?? 0,
+    missing: stats.missing ?? 0,
+    papersPending: stats.papersPending ?? 0,
+    invalidFiles: stats.invalidFiles ?? 0,
+    papersWithoutProfileSources: stats.papersWithoutProfileSources ?? 0,
+    orphanFiles: stats.orphanFiles ?? 0,
+  }
+}
+
 const UPLOAD_MAX_BYTES = 512_000
 
 function routeErrorMessage(error) {
@@ -196,9 +289,10 @@ async function handleRead({ response, match, context }) {
   }
 }
 
-// PUT /api/search-phrases/:paperId —— 导题账号或 Owner 上传一卷的搜法（送审后由 fast-import 调）。
+// PUT /api/search-phrases/:paperId[?merge=1] —— 导题账号或 Owner 上传一卷的搜法（送审后由 fast-import 调；
+// 回补和返修后补写只传待补的组，带 merge=1 保留这卷别的组）。
 // 写完只把快照标成作废，下次有人读时才重建（目前还没有消费方），连续上传不会连续重建。
-async function handleUpload({ request, response, match, context }) {
+async function handleUpload({ request, response, match, url, context }) {
   if (refuse(context, response)) return
   let body
   try {
@@ -215,7 +309,8 @@ async function handleUpload({ request, response, match, context }) {
     return
   }
   try {
-    context.sendJson(response, 200, { ok: true, ...context.searchPhraseStore.writePaperPhrases(paperId, body) })
+    const merge = url?.searchParams?.get('merge') === '1'
+    context.sendJson(response, 200, { ok: true, merge, ...context.searchPhraseStore.writePaperPhrases(paperId, body, { merge }) })
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
   }

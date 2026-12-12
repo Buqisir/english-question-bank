@@ -66,7 +66,15 @@ test('upload goes one paper at a time, checks the read-back, waits between paper
   broken = 'paper-c'
   await assert.rejects(upload(out, options), /paper-c 读回核对不符/)
   assert.deepEqual(waits, [3000, 3000], 'paper-a is skipped; every later paper waits first')
-  assert.deepEqual(compareReadBack(doc('paper-a'), { groups: {} }), ['组数 0 ≠ 1', 'group:paper-a:reading-a 没读回来'])
+  assert.deepEqual(compareReadBack(doc('paper-a'), { groups: {} }), ['group:paper-a:reading-a 没读回来'])
+  // merge=1: the read-back is the whole paper; groups not uploaded must still be fresh.
+  const uploaded = doc('paper-a')
+  const [[gid, g]] = Object.entries(uploaded.groups)
+  const mine = { profileHash: g.profileHash, phrases: g.phrases.length, phrasesEn: g.phrasesEn.length, status: 'fresh' }
+  assert.deepEqual(compareReadBack(uploaded, { groups: { [gid]: mine, 'group:paper-a:kept': { status: 'fresh' } } }), [])
+  assert.deepEqual(compareReadBack(uploaded, { groups: { [gid]: mine, 'group:paper-a:old': { status: 'stale' } } }), ['group:paper-a:old（没上传的原有组）状态 stale'])
+  assert.deepEqual(compareReadBack(uploaded, { groups: { [gid]: mine, 'group:paper-a:removed': { status: 'no-profile' } } }), [], 'a group the repair removed is ignored')
+  assert.deepEqual(compareReadBack(uploaded, { groups: { [gid]: mine, 'group:paper-a:x': { status: 'unpublished' } } }), ['group:paper-a:x（没上传的原有组）状态 unpublished'])
   // A read-back far slower than the earlier papers (median restored from the log) stops the run too.
   const slow = mkdtempSync(path.join(tmpdir(), 'phrases-slow-'))
   t.after(() => rmSync(slow, { recursive: true, force: true }))
@@ -75,4 +83,45 @@ test('upload goes one paper at a time, checks the read-back, waits between paper
   const slowCall = async (args) => (args[0] === 'push-search-phrases' ? { json: { ok: true }, seconds: 0.3 } : { json: { groups: { [`group:${args[1]}:reading-a`]: { profileHash: 'sha256:1', phrases: 8, phrasesEn: 1, status: 'fresh' } } }, seconds: 9 })
   await assert.rejects(upload(slow, { ...options, call: slowCall }), /明显变慢/)
   await assert.rejects(upload(slow, { wait: options.wait, log: () => {} }), /review\.mjs/)
+})
+
+test('pending fetch pages by cursor, at least 3 s apart, and writes the backfill input; repair prints the worker steps', async (t) => {
+  const { fetchSearchPhrasesPending } = await import('../import-pipeline/review.mjs')
+  const { prepareSearchPhrasesAfterPublish } = await import('./after-publish.mjs')
+  const work = mkdtempSync(path.join(tmpdir(), 'phrases-pending-'))
+  t.after(() => rmSync(work, { recursive: true, force: true }))
+  const items = [row('paper-a', 'reading-a', '海洋污染'), row('paper-b', 'reading-a', '植树造林'), row('paper-b', 'reading-b', '城市养蜂')]
+  const asked = []
+  const waits = []
+  const request = async (route) => {
+    asked.push(route)
+    const cursor = new URL(`http://x${route}`).searchParams.get('cursor')
+    const start = cursor ? Number(cursor) : 0
+    const page = items.slice(start, start + 2)
+    return { kind: 'search-phrases', total: items.length, items: page, nextCursor: start + 2 < items.length ? String(start + 2) : null }
+  }
+  const out = path.join(work, 'profiles.jsonl')
+  const result = await fetchSearchPhrasesPending({ out, request, wait: async ms => { waits.push(ms) } })
+  assert.deepEqual({ pages: result.pages, total: result.total, groups: result.groups, papers: result.papers }, { pages: 2, total: 3, groups: 3, papers: 2 })
+  assert.deepEqual(waits, [3000], 'one gap between two pages, none before the first')
+  assert.ok(asked.every(route => route.startsWith('/api/similar-vectors/pending?kind=search-phrases')))
+  assert.deepEqual(readFileSync(out, 'utf8').trim().split('\n').map(line => JSON.parse(line).groupId), items.map(item => item.groupId))
+  await assert.rejects(fetchSearchPhrasesPending({ request: async () => { throw new Error('HTTP 502') }, wait: async () => {} }), /502/)
+
+  // Repair: nothing pending → nothing to do; pending → inputs cut and three steps printed; failure only warns.
+  const warned = []
+  const warn = message => warned.push(message)
+  const none = prepareSearchPhrasesAfterPublish('paper-a', work, { warn, env: {}, exec: () => JSON.stringify({ groups: 0 }) })
+  assert.deepEqual(none, { status: 'none' })
+  const calls = []
+  const pending = prepareSearchPhrasesAfterPublish('paper-a', work, { warn, env: {}, exec: (_node, args) => { calls.push(args.slice(1, 2)[0]); return JSON.stringify({ groups: 2 }) } })
+  assert.equal(pending.status, 'pending')
+  assert.equal(pending.groups, 2)
+  assert.deepEqual(calls, ['search-phrases-pending', 'inputs'])
+  assert.equal(pending.steps.length, 3)
+  assert.match(warned.at(-1), /2 组搜法待补/u)
+  const failed = prepareSearchPhrasesAfterPublish('paper-a', work, { warn, env: {}, exec: () => { throw new Error('HTTP 503') } })
+  assert.equal(failed.status, 'failed')
+  assert.match(warned.at(-1), /不影响软发布/u)
+  assert.equal(prepareSearchPhrasesAfterPublish('paper-a', work, { warn, env: { EQB_SKIP_SEARCH_PHRASES_FILL: '1' }, exec: () => assert.fail('no run') }).status, 'skipped')
 })

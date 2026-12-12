@@ -12,7 +12,11 @@ import {
 import { buildProfileText, profileHash } from '../../shared/similar/profile.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { runRoutes } from '../router/index.mjs'
-import { createSearchPhraseRoutes, createSearchPhraseStore } from './searchPhrases.mjs'
+import {
+  createSearchPhraseRoutes, createSearchPhraseStore, listPendingSearchPhrases, searchPhraseHealthCounts,
+} from './searchPhrases.mjs'
+import { createSimilarQuestionsRoutes } from './similarQuestions.mjs'
+import { compareReadBack } from '../../scripts/search-phrases/backfill.mjs'
 
 const phrases = ['手机上瘾', '怎么戒手机', '刷短视频', '智能手机', '青少年', '自律教育', '讲手机成瘾的说明文', '屏幕时间']
 
@@ -239,6 +243,75 @@ test('store: uploads are stored normalized; groups whose published profile chang
   }
 })
 
+test('pending list (kind search-phrases): missing and stale groups page by cursor; merge keeps the other groups; health counts', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'search-phrases-pending-'))
+  try {
+    const assets = path.join(root, 'assets')
+    const phrasesDir = path.join(root, 'similar-vectors', 'search-phrases')
+    publish(assets)
+    // keywords from the summary worker: only a boolean reaches the list.
+    const metaFile = path.join(assets, paperId, 'versions', VERSION, 'public-search-metadata-v1.json')
+    const meta = JSON.parse(readFileSync(metaFile, 'utf8'))
+    meta.groups[0].keywords = ['手机', '青少年', '规则', '家长', '时间', '睡眠']
+    writeFileSync(metaFile, JSON.stringify(meta))
+    mkdirSync(phrasesDir, { recursive: true })
+    writeFileSync(path.join(phrasesDir, 'paper-gone.json'), '{}') // orphan: no publication
+    const runWithReader = publicationReaderFor(root)
+    const store = createSearchPhraseStore({ paperAssetsDir: assets, phrasesDir, runWithReader, warn: () => {} })
+
+    let snapshot = await store.readSnapshot()
+    const all = listPendingSearchPhrases(snapshot)
+    assert.equal(all.kind, 'search-phrases')
+    assert.equal(all.total, 2)
+    assert.deepEqual(all.items.map(item => [item.groupId, item.reason, item.hasKeywords]), [[reading, 'missing', true], [continuation, 'missing', false]])
+    assert.ok(all.items.every(item => item.profileText && /^sha256:/u.test(item.profileHash)))
+    assert.equal(all.nextCursor, null)
+    const first = listPendingSearchPhrases(snapshot, { limit: 1 })
+    assert.deepEqual(first.items.map(item => item.groupId), [reading])
+    const second = listPendingSearchPhrases(snapshot, { limit: 1, cursor: first.nextCursor })
+    assert.deepEqual(second.items.map(item => item.groupId), [continuation])
+    assert.equal(second.nextCursor, null)
+    assert.throws(() => listPendingSearchPhrases(snapshot, { cursor: 'nope' }), /cursor/)
+    assert.equal(listPendingSearchPhrases(snapshot, { limit: 9999 }).items.length, 2, 'limit is capped, not refused')
+    assert.deepEqual(searchPhraseHealthCounts(snapshot), { kind: 'search-phrases', papers: 1, papersWithPhrases: 0, groups: 2, fresh: 0,
+      stale: 0, missing: 2, papersPending: 1, invalidFiles: 0, papersWithoutProfileSources: 0, orphanFiles: 1 })
+
+    // Write reading in full, then fill only continuation with merge: reading stays.
+    store.writePaperPhrases(paperId, goodDocument())
+    const { document: storyDoc } = buildSearchPhrasesDocument({ paperId, generator: 'test', ...inputs(),
+      runs: [[{ groupId: continuation, searchPhrases: story }], []] })
+    assert.deepEqual(Object.keys(storyDoc.groups), [continuation])
+    assert.equal(store.writePaperPhrases(paperId, storyDoc, { merge: true }).groups, 2)
+    // The backfill's read-back check accepts a merged paper: uploaded groups match, kept ones are fresh.
+    assert.deepEqual(compareReadBack(storyDoc, await runWithReader(() => store.readPaperPhrases(paperId))), [])
+    snapshot = await store.readSnapshot()
+    assert.equal(listPendingSearchPhrases(snapshot).total, 0)
+    assert.equal(searchPhraseHealthCounts(snapshot).fresh, 2)
+    // Without merge an upload replaces the paper's file.
+    store.writePaperPhrases(paperId, storyDoc)
+    snapshot = await store.readSnapshot()
+    assert.deepEqual(listPendingSearchPhrases(snapshot, { paperId }).items.map(item => item.groupId), [reading])
+
+    // The pending route serves this kind from the phrase store, for the owner or an import agent only.
+    const pendingCall = async (query, session) => {
+      let status = null
+      let payload = null
+      await runWithReader(() => runRoutes(createSimilarQuestionsRoutes(), {
+        request: { method: 'GET' }, response: {}, url: new URL(`http://x/api/similar-vectors/pending?${query}`),
+        context: { authMode: 'enforced', session, searchPhraseStore: store, sendJson: (_r, code, value) => { status = code; payload = value } },
+      }))
+      return { status, payload }
+    }
+    const agent = await pendingCall('kind=search-phrases', { role: 'member', accountKind: 'import_agent' })
+    assert.equal(agent.status, 200)
+    assert.deepEqual(agent.payload.items.map(item => item.groupId), [reading])
+    assert.equal((await pendingCall('kind=search-phrases', { role: 'member', accountKind: 'human' })).status, 403)
+    assert.equal((await pendingCall('kind=search-phrases&cursor=bad', { role: 'owner' })).status, 400)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 async function call(pathname, body, context) {
   let status = null
   let payload = null
@@ -268,6 +341,9 @@ test('route: only the owner or an import agent can upload', async () => {
     const agent = await call(`/api/search-phrases/${paperId}`, doc, { session: { role: 'member', accountKind: 'import_agent' }, searchPhraseStore })
     assert.equal(agent.status, 200)
     assert.equal(agent.payload.groups, 1)
+    assert.equal(agent.payload.merge, false)
+    const merged = await call(`/api/search-phrases/${paperId}?merge=1`, doc, { session: { role: 'owner', accountKind: 'human' }, searchPhraseStore })
+    assert.equal(merged.payload.merge, true)
     const mismatch = await call('/api/search-phrases/paper-b', doc, { session: { role: 'owner', accountKind: 'human' }, searchPhraseStore })
     assert.equal(mismatch.status, 400)
     const disabled = await call(`/api/search-phrases/${paperId}`, doc, { session: { role: 'owner' } })

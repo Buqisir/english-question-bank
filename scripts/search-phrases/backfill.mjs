@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // 搜法回补（BUB-382）：给已发布的旧卷补写「可能的搜法」。输入是待补清单的条目（每行一组：paperId、groupId、
-// family、profileText、profileHash；待补清单接口在第二个提交里和向量体检一起做，回补和返修后补写走同一条路），
-// 产出是每卷一个 search-phrases-v1.json 和一份干跑报告。
+// family、reason、profileText、profileHash、hasKeywords），产出是每卷一个 search-phrases-v1.json 和一份干跑报告。
+// 旧卷回补和返修后补写（repair.mjs 软发布后，scripts/search-phrases/after-publish.mjs）走同一条路。
+//
+//   node scripts/import-pipeline/review.mjs search-phrases-pending --out <profiles.jsonl> [--paper <paperId>]
+//     → 用导题账号串行翻 GET /api/similar-vectors/pending?kind=search-phrases（每页 ≤200，页间至少 3 秒，出错即停）。
 //
 //   node scripts/search-phrases/backfill.mjs inputs <profiles.jsonl> <workDir> [--shards 8]
 //     → workDir/in-<k>.jsonl，每行 {"i", "groupId", "text": 画像文本}；按 prompts/group-search-phrases-v1.md
@@ -11,7 +14,7 @@
 //     → outDir/<paperId>.json（两次取并集、已校验）+ outDir/report.json（多少卷、多少组、清理掉多少、要重写的组）。
 //       要重写的组写进 workDir/run-<r>/rewrite.jsonl，派那一次的 worker 重写成 run-<r>/rewrite-out.jsonl 后再 assemble。
 //   node scripts/import-pipeline/review.mjs backfill-search-phrases --dir <outDir> [--first-only] [--interval 3]
-//     → 用导题账号（一个进程、一次登录）逐卷 PUT，再 GET 读回核对（组数、哈希、条数、fresh）。串行，卷间至少间隔
+//     → 用导题账号（一个进程、一次登录）逐卷 PUT ?merge=1（只传待补的组，这卷别的组保留），再 GET 读回核对（组数、哈希、条数、fresh）。串行，卷间至少间隔
 //       --interval 秒；每次请求 30 秒超时；任何失败、核对不符或单次明显变慢（PUT 或 GET 超过已传各卷中位数 3 倍且超过
 //       5 秒；不满 3 卷时超过 15 秒；续跑时中位数从日志恢复）立刻停，不重试。--first-only 只传第一卷。
 //       进度记在 outDir/upload-log.jsonl，重跑跳过已核对的卷。Owner 同意（12-10 20:14 PT，逐卷上传）只覆盖那一次回补。
@@ -111,7 +114,11 @@ export function assemble(rows, workDir, outDir, generator) {
 export function compareReadBack(document, back) {
   const issues = []
   const local = Object.entries(document.groups)
-  if (Object.keys(back.groups || {}).length !== local.length) issues.push(`组数 ${Object.keys(back.groups || {}).length} ≠ ${local.length}`)
+  // 上传带 merge=1：读回是整卷，本地没传的组是这卷原来就有的，必须仍然 fresh；返修删掉的组读回是
+  // no-profile（读的时候本来就忽略），不算问题。stale / unpublished 算问题。
+  for (const [groupId, remote] of Object.entries(back.groups || {})) {
+    if (!document.groups[groupId] && !['fresh', 'no-profile'].includes(remote.status)) issues.push(`${groupId}（没上传的原有组）状态 ${remote.status}`)
+  }
   for (const [groupId, group] of local) {
     const remote = back.groups?.[groupId]
     if (!remote) { issues.push(`${groupId} 没读回来`); continue }

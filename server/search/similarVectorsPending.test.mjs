@@ -250,6 +250,16 @@ test('daily health: pending notes only after 23 h, once a day; missing sources o
   assert.equal(state.pendingSince.passage, null)
   ;({ state, notes } = evaluateVectorHealth(state, counts(0, 0, 6), t += 30 * HOUR))
   assert.deepEqual(notes, [])
+
+  // Search phrases (BUB-382) run on their own clock and name their own fix.
+  const phrases = { 'search-phrases': { stale: 0, missing: 4, papersPending: 2, papersWithoutProfileSources: 0 } }
+  ;({ state, notes } = evaluateVectorHealth(state, phrases, t += HOUR))
+  assert.deepEqual(notes, [])
+  ;({ state, notes } = evaluateVectorHealth(state, phrases, t += PENDING_ALERT_AFTER_MS))
+  assert.deepEqual(notes.map(note => note.key), ['pending:search-phrases'])
+  assert.match(notes[0].text, /4 组搜法待补/u)
+  assert.match(notes[0].text, /search-phrases-pending/u)
+  assert.doesNotMatch(notes[0].text, /fill-pending/u)
 })
 
 test('daily health monitor: runs once per 24 h across restarts, logs counts, persists state', async () => {

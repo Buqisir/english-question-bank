@@ -85,7 +85,7 @@ import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
 import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
-import { createSearchPhraseRoutes, createSearchPhraseStore } from './search/searchPhrases.mjs'
+import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCounts } from './search/searchPhrases.mjs'
 import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
@@ -4652,7 +4652,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       collect: async () => {
         const snapshot = await similarVectorStore.buildInBackground()
         if (!snapshot) throw new Error('similar vector snapshot unavailable (no publication reader)')
-        return { passage: vectorHealthCounts(snapshot) }
+        // 搜法（BUB-382）走自己的只读发布读者建快照，和请求无关；它出错不拖累向量的计数。
+        let phrases = null
+        try {
+          phrases = searchPhraseHealthCounts(await searchPhraseStore.readSnapshot())
+        } catch (error) {
+          console.warn(`[vector-health] 搜法计数失败：${error?.message || error}`)
+        }
+        return { passage: vectorHealthCounts(snapshot), ...(phrases ? { 'search-phrases': phrases } : {}) }
       },
     })
   }
