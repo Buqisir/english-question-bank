@@ -93,9 +93,8 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
     return spawned
   }
 
-  return {
-    // op 见 otterInsightsWorker.mjs；timeoutMs: Infinity 给分档（全库首算可能要几十秒）。
-    call(index, op, args = {}, { timeoutMs = CALL_TIMEOUT_MS } = {}) {
+  // op 见 otterInsightsWorker.mjs；timeoutMs: Infinity 给分档（全库首算可能要几十秒）。
+  function call(index, op, args = {}, { timeoutMs = CALL_TIMEOUT_MS } = {}) {
       const indexPath = otterIndexFilePath(index)
       if (!indexPath) return Promise.reject(Object.assign(new Error('词典索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' }))
       if (worker && workerIndexPath !== indexPath) {
@@ -121,7 +120,7 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
           metaWorker = target
         }).catch(error => { if (worker === target) metaSent = null; throw error })
         const sending = metaSent
-        return sending.then(() => this.call(index, op, args, { timeoutMs }))
+        return sending.then(() => call(index, op, args, { timeoutMs }))
       }
       const id = nextId++
       return new Promise((resolve, reject) => {
@@ -133,7 +132,10 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         hold()
         worker.postMessage({ id, op, args })
       })
-    },
+  }
+
+  return {
+    call,
     // 多次内存超限后为真：路由按停用处理（503 paused，不带 Retry-After）。
     halted: () => halted,
     async stop() {

@@ -248,7 +248,15 @@ try {
     { ...context, paperDictionary: { whenOtterReady: async () => 'failed', otterDictionary: () => null } }, [])
   assert.equal(notLoaded.status, 503)
   assert.equal(notLoaded.headers['retry-after'], undefined)
-  console.log('ok dictionary not loaded: metadata routes answer 503 without Retry-After')
+  // 词典整个停用：分档也按停用回（不带 Retry-After，首页不反复重取）。
+  const off = { ...context, paperDictionary: { whenOtterReady: async () => 'disabled', otterStatus: () => 'disabled', otterDictionary: () => null } }
+  for (const pathname of ['/api/paper-dictionary/group-difficulty', '/api/paper-dictionary/entries/w:time/collocations']) {
+    const out = await call(routes, pathname, off, [])
+    assert.equal(out.status, 503, pathname)
+    assert.equal(out.body.paused, true, pathname)
+    assert.equal(out.headers['retry-after'], undefined, pathname)
+  }
+  console.log('ok dictionary not loaded or disabled: metadata routes answer 503 without Retry-After')
 
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----
   writeFileSync(cachePath, '{"version":"otter-band-cache-1","papers":[{"paperId":')

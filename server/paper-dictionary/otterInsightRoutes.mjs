@@ -245,7 +245,9 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     let work = null
     try {
       if (!ready(context, response)) return
-      if ((needsMeta && !metaRoutes) || (needsWorker && insightsFor(context).halted?.())) {
+      // 词典整个停用（QUESTION_BANK_PAPER_DICTIONARY_ENABLED=off）：worker 拿不到词条投影，要元数据的几项按停用回。
+      const dictionaryOff = context.paperDictionary?.otterStatus?.() === 'disabled'
+      if ((needsMeta && (!metaRoutes || dictionaryOff)) || (needsWorker && insightsFor(context).halted?.())) {
         return send(response, 503, { error: '这一项暂时停用', paused: true })
       }
       work = handler({ response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsWorker ? insightsFor(context) : null, cached })
