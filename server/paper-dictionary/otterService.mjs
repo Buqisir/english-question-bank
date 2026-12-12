@@ -217,6 +217,12 @@ export function createOtterIndexService({
     return request('writeSenseAnnotations', [rows, options])
   }
 
+  // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other
+  // heavy background work (bands, vectors) can wait for it to end. Also on the facade, for route consumers.
+  const writerState = () => ({ inProcess, running: inProcess ? Boolean(local) : Boolean(worker), crashes, gaveUp, pending: pending.size,
+    reconciling: Boolean(activity.reconciling && (worker || local)), since: activity.since })
+  facade.writerState = writerState
+
   return {
     index: facade,
     schedule: delayMs => notify('schedule', delayMs === undefined ? [] : [delayMs]),
@@ -228,10 +234,7 @@ export function createOtterIndexService({
     },
     // The writer thread's heap, for the rollout note and the health page.
     memory: () => request('memory', [], { timeoutMs: 5000 }),
-    // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other
-    // heavy background work (bands, vectors) can wait for it to end.
-    writerState: () => ({ inProcess, running: inProcess ? Boolean(local) : Boolean(worker), crashes, gaveUp, pending: pending.size,
-      reconciling: Boolean(activity.reconciling && (worker || local)), since: activity.since }),
+    writerState,
     // Tests: end the worker the way a crash would.
     terminateWorkerForTest: () => worker?.terminate(),
     async stop() {

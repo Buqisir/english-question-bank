@@ -722,6 +722,7 @@ async function verifyWriterWorker() {
   assert.equal(cutResult.status, 503)
   assert(service.index.status().papers < papers.length, 'it was cut before the last paper')
   await until(() => service.writerState().running, 'the restart')
+  assert.deepEqual(service.index.writerState(), service.writerState(), 'route consumers read the writer state off the index facade')
   const redone = await service.reconcile()
   assert.equal(redone.failed, 0)
   assert.equal(redone.indexed + service.index.status().papers - redone.indexed, papers.length)
