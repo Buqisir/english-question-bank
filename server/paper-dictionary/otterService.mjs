@@ -157,8 +157,10 @@ export function createOtterIndexService({
     if (pending.size >= maxPending) return Promise.reject(writerError('otter writer queue is full', 'OTTER_WRITER_BUSY'))
     return new Promise((resolve, reject) => {
       const id = nextId++
-      // The worker drops a write still waiting past this, so timed-out writes do not pile up behind the cap.
-      if (op === 'writeSenseAnnotations' && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs }]
+      // The worker drops a write still waiting past this, so timed-out writes do not pile up behind the cap. It is
+      // half the reply timeout: a batch that starts by then (5,000 rows: ten chunks of about 0.35 s, each perhaps after
+      // one paper write) still answers before the caller gives up.
+      if (op === 'writeSenseAnnotations' && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs / 2 }]
       const timer = Number.isFinite(timeoutMs) ? setTimeout(() => {
         pending.delete(id)
         holdWhilePending()

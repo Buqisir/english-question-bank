@@ -29,6 +29,8 @@ const MID_CHECKPOINT_INTERVAL_MS = 60_000
 // TRUNCATE checkpoint right after the reconcile.
 const WAL_ALERT_BYTES = 256 * 1024 * 1024
 const AUDIT_HOUR_PT = 4
+// Sense write-back rows per transaction.
+const SENSE_WRITE_ROWS = 500
 const AUDIT_ENTRIES = 200
 const AUDIT_FULL_EVERY_MS = 7 * 24 * 60 * 60_000
 const PT_PARTS = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
@@ -504,19 +506,30 @@ export function createOtterWriter({
 
   // A sense write waits until no paper transaction is open and no index is being built (the reconcile gives the
   // thread back between its steps), then runs whole. The caller gets the generation it committed.
+  // A batch is written SENSE_WRITE_ROWS rows per transaction (about 0.35 s each on a production-size file), giving
+  // the thread back in between, so a paper being published waits for one chunk, not for the whole batch. The deadline
+  // only bounds the wait before the first chunk: once a batch has started it is finished, so a caller's timeout never
+  // leaves half a batch behind on purpose (sense writes are upserts, a retry after a timeout is safe anyway).
   async function writeSenseAnnotations(rows, options, { deadline = Infinity } = {}) {
-    for (;;) {
-      if (stopping) throw stopped()
-      if (Date.now() > deadline) throw Object.assign(new Error('otter sense write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
-      const target = current()
-      if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
-      if (!buildingIndexes && !target.writeOpen()) {
-        const result = target.writeSenseAnnotations(rows, options)
-        announce()
-        return { ...result, generation: target.generation }
+    const total = { accepted: 0, rejected: [], touched: 0 }
+    let target = null
+    for (let at = 0; at < rows.length || at === 0; at += SENSE_WRITE_ROWS) {
+      for (;;) {
+        if (stopping) throw stopped()
+        if (at === 0 && Date.now() > deadline) throw Object.assign(new Error('otter sense write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
+        target = current()
+        if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+        if (!buildingIndexes && !target.writeOpen()) break
+        await sleep(5)
       }
-      await sleep(5)
+      const result = target.writeSenseAnnotations(rows.slice(at, at + SENSE_WRITE_ROWS), options)
+      total.accepted += result.accepted
+      total.rejected.push(...result.rejected)
+      total.touched += result.touched
+      announce()
+      if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
     }
+    return { ...total, generation: target.generation }
   }
 
   return {
