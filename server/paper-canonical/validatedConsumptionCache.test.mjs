@@ -71,7 +71,10 @@ let planCount = 0
 function coldPlan(paperId, { includeSource = false } = {}) {
   const plan = runtime().planPrepare({ paperId, consumerId: 'screen' }, { includeSource })
   if (plan) return { ...plan, key: `${plan.key}\n${++planCount}` }
-  // Already in memory: rebuild the job the same way planPrepare would.
+  return forcedPlan(paperId, { includeSource })
+}
+// Already in memory (or kept out of planPrepare on purpose): build the job the same way planPrepare would.
+function forcedPlan(paperId, { includeSource = false } = {}) {
   const store = createFileSystemCanonicalPublicationStore({ rootDir: assets, db })
   const refs = store.readPublishedRefs(paperId)
   return { key: `forced\n${paperId}\n${++planCount}`, ref: refs.current, cacheKey: null,
@@ -96,10 +99,15 @@ test('fixtures settle past the racy window first', async () => {
   assert.ok(papers.length >= 5, `seeded ${papers.length} papers`)
   // Freshly seeded files are inside the 2 s racy window: nothing is written for them.
   configureCanonicalValidatedCache({ dir: cacheDir })
+  // A future mtime keeps the directory inside the window however slowly the worker starts.
+  const ahead = new Date(Date.now() + 60_000)
+  utimesSync(versionDir(papers[5] ?? papers[4]), ahead, ahead)
   const racy = await runJob(papers[5] ?? papers[4])
   assert.ok(racy, 'the worker still validates')
   assert.equal(racy.persisted, 'racy')
   assert.equal(entryFiles(papers[5] ?? papers[4]).length, 0)
+  const settled = new Date(Date.now() - 10_000)
+  utimesSync(versionDir(papers[5] ?? papers[4]), settled, settled)
   await sleep(2100)
 })
 
@@ -126,6 +134,10 @@ test('a full validation writes the entry and a restarted worker serves it from d
 test('a disk hit is admitted and served by the synchronous load', async () => {
   const paperId = papers[1]
   assert.equal((await runJob(paperId, { includeSource: true })).persisted, 'written')
+  // Without a known identity the serving thread cannot read the disk: the worker serves the hit.
+  const { canonicalValidatorIdentityHint, resetCanonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
+  const knownIdentity = canonicalValidatorIdentityHint()
+  resetCanonicalValidatorIdentityHint()
   const plan = runtime().planPrepare({ paperId, consumerId: 'screen' }, { includeSource: true })
   assert.ok(plan, 'still cold in this process')
   assert.equal(plan.job.cacheDir, cacheDir)
@@ -148,6 +160,36 @@ test('a disk hit is admitted and served by the synchronous load', async () => {
   assert.ok(Buffer.from(source.sourceAsset).equals(Buffer.from(reference.source.sourceAsset)))
   assert.deepEqual(source.compatibilityAsset, reference.source.compatibilityAsset)
   assert.equal(source.compatibilityIsSealed, reference.source.compatibilityIsSealed)
+  assert.ok(knownIdentity)
+})
+
+test('with the identity known, the serving thread admits a disk hit without a worker', async () => {
+  const { canonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
+  const paperId = papers[4]
+  for (const includeSource of [false, true]) {
+    const plan = forcedPlan(paperId, { includeSource })
+    const job = await runCanonicalValidationWorker(plan.key, plan.job)
+    assert.ok(['written', 'hit'].includes(job.persisted))
+  }
+  assert.ok(canonicalValidatorIdentityHint(), 'a worker reported the identity')
+  // A damaged entry is not admitted: the plan goes to the worker.
+  const [file] = entryFiles(paperId)
+  const original = readFileSync(file)
+  flipLastByte(file)
+  assert.ok(runtime().planPrepare({ paperId, consumerId: 'screen' }, { includeSource: true }), 'damaged entry: worker plan')
+  writeFileSync(file, original)
+  assert.ok(readValidatedEntryFile(file), 'intact')
+  assert.equal(readValidatedEntryFile(file, { maxBytes: 1024 }), null, 'over the serving-thread size cap: left to the worker')
+  assert.equal(runtime().planPrepare({ paperId, consumerId: 'screen' }, { includeSource: true }), null, 'admitted from disk')
+  const before = canonicalValidationCacheStats()
+  let source = null
+  const consumption = runtime().load({ paperId, consumerId: 'screen' }, value => { source = value })
+  assert.equal(canonicalValidationCacheStats().hits, before.hits + 1)
+  const reference = referenceLoad({ paperId, consumerId: 'screen' })
+  assert.deepEqual(consumption, reference.consumption)
+  assert.deepEqual(immutablePublicationSourceForConsumption(consumption), immutablePublicationSourceForConsumption(reference.consumption))
+  assert.ok(Buffer.from(source.sourceAsset).equals(Buffer.from(reference.source.sourceAsset)))
+  assert.ok(Object.isFrozen(consumption))
 })
 
 test('changing the bytes of any version file falls back to a full validation, which rejects it', async () => {

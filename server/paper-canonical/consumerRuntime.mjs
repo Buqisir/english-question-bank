@@ -4,6 +4,8 @@ import { consumerContractRefs, resolveConsumerContract } from '../../shared/pape
 import {
   admitValidatedConsumption,
   canonicalValidationCacheState,
+  canonicalVersionDirectory,
+  readValidatedSourceRecord,
   createCanonicalValidationCache,
   createFileSystemCanonicalPublicationStore,
   loadPaperForConsumptionSync,
@@ -11,6 +13,7 @@ import {
 } from './publication.mjs'
 import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
 import { canonicalValidatorIdentityHint, runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
+import { readValidatedConsumption, versionStatFingerprint } from './validatedConsumptionCache.mjs'
 import {
   selectedFamilyContractIdForGroup,
   selectConsumerGroupMode,
@@ -47,6 +50,42 @@ export function configureCanonicalValidatedCache({ dir = null } = {}) {
 }
 
 /**
+ * BUB-504: serves a cold paper from the on-disk validated cache on the calling
+ * thread. Production measurement (largest paper, 80 MB version directory):
+ * reading and checking the 525 KB entry and the source bytes takes ~10 ms, while
+ * a fresh validation worker spends ~2 s just importing the validation modules.
+ * So a hit never starts a worker. `state` comes from canonicalValidationCacheState.
+ * Entries or source bytes over 4 MiB stay with the worker, so a hit never holds
+ * the event loop for long (the largest production entry is 525 KB).
+ * Returns true when the entry was admitted into `validationCache`; any doubt is
+ * false and the caller falls back to the worker (which validates in full).
+ */
+const SERVING_THREAD_MAX_BYTES = 4 * 1024 * 1024
+
+export function admitCanonicalFromDisk({ rootDir, store, validationCache: cache, cacheDir, identity, state, includeSource }) {
+  if (!cacheDir || typeof identity !== 'string' || !state?.ref) return false
+  try {
+    const versionDir = canonicalVersionDirectory(rootDir, state.ref)
+    if (!versionDir) return false
+    const hit = readValidatedConsumption({ cacheDir, identity, cacheKey: state.key, ref: state.ref, versionDir, maxBytes: SERVING_THREAD_MAX_BYTES })
+    if (!hit) return false
+    let source = null
+    if (includeSource) {
+      if (!(hit.publicationSource.byteLength <= SERVING_THREAD_MAX_BYTES)) return false
+      source = readValidatedSourceRecord(store, state.ref, { sourceAssetDigest: hit.sourceAssetDigest, publicationSource: hit.publicationSource })
+      if (!source) return false
+    }
+    // Nothing changed while the entry and the source bytes were read; admit
+    // re-checks the in-memory fingerprint taken when the request was planned.
+    if (versionStatFingerprint(versionDir)?.text !== hit.fingerprint) return false
+    return admitValidatedConsumption(cache, store, { key: state.key, fingerprint: state.fingerprint, ref: state.ref,
+      consumption: hit.consumption, publicationSource: hit.publicationSource, source })
+  } catch {
+    return false
+  }
+}
+
+/**
  * BUB-504: computes the validator identity in the validation worker soon after
  * startup, so the first cold open does not pay for it. Never throws.
  */
@@ -67,7 +106,7 @@ export async function completeCanonicalPrepare(plan, { runWorker = runCanonicalV
   const result = await runWorker(plan.key, plan.job)
   recordServerPhase('canonical_worker', performance.now() - waited)
   if (!result) return 'fallback'
-  if (result.persisted === 'hit') recordServerPhase('canonical_disk_hit', 0)
+  if (result.persisted === 'hit') recordServerPhase('canonical_worker_disk_hit', 0)
   if (result.key !== plan.cacheKey) return 'stale'
   const started = performance.now()
   try {
@@ -271,6 +310,14 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
     const request = { paperId, consumerId, ...(version ? { version } : {}) }
     const state = canonicalValidationCacheState(request, store, validationCache, { requireSource: includeSource })
     if (!state || state.cached) return null
+    // BUB-504: an on-disk hit is admitted here (~10 ms) instead of starting a worker.
+    const identity = validatedCacheDir ? canonicalValidatorIdentityHint() : null
+    if (identity) {
+      const started = performance.now()
+      const admitted = admitCanonicalFromDisk({ rootDir, store, validationCache, cacheDir: validatedCacheDir, identity, state, includeSource })
+      recordServerPhase(admitted ? 'canonical_disk_hit' : 'canonical_disk_miss', performance.now() - started)
+      if (admitted) return null
+    }
     return {
       key: `${state.key}\n${includeSource ? 'source' : 'plain'}`,
       ref: state.ref,

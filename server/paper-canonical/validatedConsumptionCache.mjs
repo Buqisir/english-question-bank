@@ -271,11 +271,11 @@ export function readValidatedEntryHeader(file) {
 }
 
 /** Parses a whole entry file and checks its own digest. Returns the body or null. */
-export function readValidatedEntryFile(file) {
+export function readValidatedEntryFile(file, { maxBytes = VALIDATED_CACHE_LIMITS.maxEntryBytes } = {}) {
   let bytes
   try {
     const stat = statSync(file)
-    if (!stat.isFile() || stat.size > VALIDATED_CACHE_LIMITS.maxEntryBytes + 512) return null
+    if (!stat.isFile() || stat.size > maxBytes + 512) return null
     bytes = readFileSync(file)
   } catch {
     return null
@@ -305,10 +305,10 @@ function sameRef(left, right) {
  * publicationSource, sourceAssetDigest, file } only when every check passes and
  * the version directory's current fingerprint equals the stored one; else null.
  */
-export function readValidatedConsumption({ cacheDir, identity, cacheKey, ref, versionDir }) {
+export function readValidatedConsumption({ cacheDir, identity, cacheKey, ref, versionDir, maxBytes }) {
   const file = validatedEntryPath(cacheDir, ref, cacheKey)
   if (!file || typeof identity !== 'string') return null
-  const body = readValidatedEntryFile(file)
+  const body = readValidatedEntryFile(file, maxBytes ? { maxBytes } : undefined)
   if (!body || body.identity !== identity || body.cacheKey !== cacheKey || !sameRef(body.ref, ref)) return null
   const current = versionStatFingerprint(versionDir)
   if (!current || current.text !== body.fingerprint) return null
