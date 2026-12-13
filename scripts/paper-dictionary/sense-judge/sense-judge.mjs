@@ -78,7 +78,7 @@ async function writeBack(source, rows, { dryRun }) {
   rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
   // 先记账再发：当天（PT）发出的总行数由代码自己扣，不靠人传数（Owner 上限每天 ≤5000）。
-  if (existsSync(LIBRARY)) appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
+  appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
     JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: rows.length }) + '\n')
   let accepted = 0
   const rejected = []
@@ -149,6 +149,7 @@ function libraryMajority() {
 }
 
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
+  requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
   if (!takeQueueRead(paperId)) throw queueReadsExhausted()
@@ -206,6 +207,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
 
 async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   if (!Number.isInteger(maxRows) || maxRows < 0 || maxRows > 5000) throw new Error('--max-rows 要是 0 到 5000 的整数')
+  if (!dryRun) requireLedgers()
   const sentBefore = readSentToday().total
   if (maxRows > DAILY_CAP - sentBefore) {
     maxRows = Math.max(0, DAILY_CAP - sentBefore)
@@ -285,6 +287,10 @@ export function sentToday(lines, day = ptDay()) {
   for (const line of lines) if (line.day === day) { by[line.source] = (by[line.source] ?? 0) + line.rows; by.total += line.rows }
   return by
 }
+// 两本账（写回行数、读卷次数）都在样本库目录里：目录不在就不跑（fail closed），不让上限悄悄失效。
+function requireLedgers() {
+  if (!existsSync(LIBRARY)) throw new Error(`样本库目录 ${LIBRARY} 不存在：每日上限的账本记不了，不跑（检查 /mnt/project-files 是否挂载或 OTTER_SENSE_LIBRARY）`)
+}
 const readSentToday = () => sentToday(readLines(path.join(LIBRARY, 'sent-ledger.ndjson')))
 
 // 单卷待判队列接口在主线程同步执行、最大约 1.6 MB（12-13 实测），修好前 daily 和短语题包合计每天（PT）最多读 12 份卷
@@ -306,6 +312,7 @@ const queueReadsExhausted = () => Object.assign(new Error(`今天已读 ${QUEUE_
 async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false, dryRun = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  requireLedgers()
   // 当天已发出的行（短语题包 apply 等）先从上限里扣掉，按账本算，不靠人传数。
   const before = readSentToday()
   maxRows = Math.min(maxRows, DAILY_CAP - before.total)
@@ -363,12 +370,14 @@ const PHRASE_SLOW_MS = 1000
 const PHRASE_GAP_MS = 3000
 async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > PHRASE_MAX_PAPERS) throw new Error(`--max 要是 1 到 ${PHRASE_MAX_PAPERS} 的整数`)
-  const hour = ptHour()
-  if (hour < 2 || hour >= 6) throw new Error(`短语题包只在 PT 2:00–6:00 低峰跑，现在 PT ${hour} 点`)
+  requireLedgers()
+  const inWindow = () => { const hour = ptHour(); return hour >= 2 && hour < 6 }
+  if (!inWindow()) throw new Error(`短语题包只在 PT 2:00–6:00 低峰跑，现在 PT ${ptHour()} 点`)
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const dir = work ?? mkdtempSync(path.join(tmpdir(), 'otter-sense-phrases-'))
   mkdirSync(path.join(dir, 'queues'), { recursive: true })
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  if (lastHeaderMs > PHRASE_SLOW_MS) throw new Error(`读卷列表用了 ${lastHeaderMs} ms（> 1 秒），今天不读`)
   await sleep(PHRASE_GAP_MS)
   const packet = []
   const perPaper = []
@@ -377,6 +386,7 @@ async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
   const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
   for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId)).slice(0, max)) {
     if (packet.length >= maxRows) break
+    if (!inWindow()) { say('过了 PT 6:00，今天停止读取'); break }
     if (!takeQueueRead(paper.paperId)) { say(queueReadsExhausted().message); break }
     let queue
     try {
@@ -384,6 +394,7 @@ async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       if (error.status >= 500 || !error.status) { say('服务端出错或没有回应，今天到此为止'); break }
+      if (lastHeaderMs > PHRASE_SLOW_MS) { say(`这次用了 ${lastHeaderMs} ms（> 1 秒），今天停止读取`); break }
       await sleep(PHRASE_GAP_MS)
       continue
     }
@@ -597,7 +608,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
