@@ -267,5 +267,45 @@ try {
   const now = Date.parse('2026-12-20T11:00:00Z')
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
+  await verifyPhraseSweep()
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
+}
+
+// markPhraseSwept：只认 phrases 题包（summary.papers），写回出问题或有 deferred 时不记已扫过；跑在子进程里，样本库指向临时目录。
+async function verifyPhraseSweep() {
+  const { execFileSync } = await import('node:child_process')
+  const { mkdirSync, readFileSync, writeFileSync, existsSync } = await import('node:fs')
+  const root = mkdtempSync(path.join(tmpdir(), 'otter-sweep-'))
+  try {
+    const library = path.join(root, 'library')
+    mkdirSync(library)
+    const item = (idx, paperId) => ({ idx, paperId, blockKey: 'b', sentence: idx, start: 0, end: 3, blockHash: 'h', entries: [{ entryId: 'w:kind-of', senses: [] }] })
+    const packet = [item(0, 'p1'), item(1, 'p1'), item(2, 'p2')]
+    const answers = [{ idx: 0, pick: 'NONE' }, { idx: 1, pick: 's1' }]
+    const work = name => {
+      const dir = path.join(root, name)
+      mkdirSync(dir)
+      return dir
+    }
+    const phraseDir = work('phrases')
+    writeFileSync(path.join(phraseDir, 'summary.json'), JSON.stringify({ papers: [{ paperId: 'p1', complete: true }, { paperId: 'p2', complete: true }] }))
+    const runDir = work('run')
+    writeFileSync(path.join(runDir, 'summary.json'), JSON.stringify({ paperId: 'p1' }))
+    const call = (dir, opts) => execFileSync(process.execPath, ['--input-type=module', '-e',
+      `const m = await import(${JSON.stringify(fileURLToPath(new URL('./paper-dictionary/sense-judge/sense-judge.mjs', import.meta.url)))});` +
+      `m.markPhraseSwept(${JSON.stringify(dir)}, ${JSON.stringify(packet)}, ${JSON.stringify(answers)}, ${JSON.stringify(opts)})`],
+      { env: { ...process.env, OTTER_SENSE_LIBRARY: library }, stdio: ['ignore', 'ignore', 'inherit'] })
+    const lines = name => existsSync(path.join(library, name))
+      ? readFileSync(path.join(library, name), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
+    call(runDir, {})
+    assert.equal(lines('phrase-skip.ndjson').length, 0, 'run/daily work dirs never feed the phrase skip list')
+    call(phraseDir, { incomplete: true })
+    assert.equal(lines('phrase-skip.ndjson').length, 1, 'NONE anchors are skipped even when the write-back had a problem')
+    assert.equal(lines('phrase-swept.ndjson').length, 0, 'a problem or deferred rows keep papers unswept')
+    call(phraseDir, {})
+    assert.deepEqual(lines('phrase-swept.ndjson').map(line => line.paperId), ['p1'], 'only papers whose phrase rows all have answers are swept')
+    console.log('ok phrase sweep marks only fully answered phrase packets')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 }

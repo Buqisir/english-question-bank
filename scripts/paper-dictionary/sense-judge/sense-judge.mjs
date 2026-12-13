@@ -244,7 +244,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
       { stdio: ['ignore', 'inherit', 'inherit'] })
   }
   say(`写回 ${result.accepted} 处，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
-  markPhraseSwept(dir, packet, answers, dryRun)
+  markPhraseSwept(dir, packet, answers, { dryRun, incomplete: Boolean(result.problem) || deferred.length > 0 })
   failWriteBack(result)
   return { accepted: result.accepted, rejected: result.rejected.length, newSenses: newSenses.length }
 }
@@ -424,9 +424,13 @@ export function recentlySwept(lines, now = Date.now()) {
 }
 
 // 短语题包（phrases 出的，目录里有 summary.json 的 papers）apply 后：整份卷的短语行都在题包里、且都有答案的，记为已扫过。
-function markPhraseSwept(dir, packet, answers, dryRun) {
+// 写回出问题（大批拒收）或有答案因额度留在 deferred.ndjson 时，不记已扫过，下次照常读这些卷。
+export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomplete = false } = {}) {
   const summaryPath = path.join(dir, 'summary.json')
   if (dryRun || !existsSync(summaryPath)) return
+  // run/daily 的目录也有 summary.json，但没有 papers：只处理 phrases 出的短语题包。
+  const papers = readJson(summaryPath).papers
+  if (!Array.isArray(papers)) return
   // 误配（NONE）、拿不准（UNSURE）的处记进跳过清单（规划线程 12-13 定：误配标记上线前每天跳过，清单落文件）。
   const byIdx = new Map(packet.map(item => [item.idx, item]))
   const skip = answers.filter(answer => answer.pick === 'NONE' || answer.pick === 'UNSURE').map(answer => {
@@ -435,8 +439,7 @@ function markPhraseSwept(dir, packet, answers, dryRun) {
       ...anchorOf(item) })
   })
   if (skip.length) appendFileSync(path.join(LIBRARY, 'phrase-skip.ndjson'), skip.join('\n') + '\n')
-  const papers = readJson(summaryPath).papers
-  if (!Array.isArray(papers)) return
+  if (incomplete) return
   const answered = new Set(answers.map(answer => answer.idx))
   const at = new Date().toISOString()
   const lines = papers.filter(paper => paper.complete && packet.filter(item => item.paperId === paper.paperId)
