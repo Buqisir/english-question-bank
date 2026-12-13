@@ -6,15 +6,19 @@
  *
  * - 样子：桌面底色、顶上 1px 分隔线；每项一个 20px 图标在上、12px 字在下，整项至少 44 高。
  *   当前项：图标换实心（variant="fill"）、字变正文墨 600，图标后面垫一块选中灰（选中另带不靠灰的标记，DESIGN §5）。
- * - 动效：直接切，不滑（方案「最终的手感表」：手机三个标签直接切）；只有底色走 --motion-state。
+ * - 动效：不滑（方案「最终的手感表」：手机三个标签直接切）；底色走 --motion-state。
+ *   换标签时高亮当场换，新面板（aria-controls 指的那块）原地淡入 --motion-reveal（120ms），不横滑、不硬切
+ *   （全站过渡三期 BUB-505：Material 底部导航也是交叉淡变不横移）。连点只认最后一次：上一段淡入当场停掉。
+ *   减少动态效果时照样淡入（淡入不算「动」，motion.css 开头的约定）。
  * - 键盘和读屏：role=tablist，项是 role=tab + aria-selected，←→ / Home / End 换项（WAI-ARIA tabs，自动激活）；
  *   调用处给每个面板 role=tabpanel，用 panelId 连上 aria-controls。
  *
  * 调研：Reactive Resume 手机上底部四个标签（写、设计、检查、分享）；iOS / Material 底部导航栏的 3–5 项、图标加字、
  * 安全区。没用：可横滑的标签（三项用不着，滑动还和纸的横向滚动抢手势）。
  */
-import { useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
 import type { EqbIconProps } from '../icons'
+import { readMotionRole } from './flip'
 import './bottomTabs.css'
 
 export type BottomTab = {
@@ -36,6 +40,20 @@ export type BottomTabsProps = {
 
 export function BottomTabs({ label, items, value, onChange, className }: BottomTabsProps): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null)
+  const shown = useRef(value)
+  const fade = useRef<Animation | null>(null)
+  // 换了标签：在新面板挂上的同一帧起淡入（layout effect，不会先闪一帧全亮的新内容）。第一次挂上不演。
+  const panelId = items.find((item) => item.value === value)?.panelId
+  useLayoutEffect(() => {
+    if (shown.current === value) return
+    shown.current = value
+    fade.current?.cancel()
+    fade.current = null
+    const panel = panelId ? document.getElementById(panelId) : null
+    const timing = readMotionRole('--motion-reveal')
+    if (!panel || !timing || typeof panel.animate !== 'function') return
+    fade.current = panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: timing.duration, easing: timing.easing, id: 'eqb-bottom-tabs-panel' })
+  }, [value, panelId])
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const at = items.findIndex((item) => item.value === value)
     let next = -1

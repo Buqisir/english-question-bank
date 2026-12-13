@@ -1,6 +1,14 @@
 /* 底部停靠面板（DockedSheet.tsx）。颜色、间距、影子、圆角只用 tokens.css 的变量；换档和拖完松手用 motion.css 的
  * --motion-reveal-drawer（抽屉出场的 ease-out），减少动态效果时改用 --motion-travel（1ms，直接到位）。 */
 
+/* 第一次挂上时从底边升起（DockedSheet.tsx 用 WAAPI 演）：
+ * --eqb-docked-sheet-rise 是时长和曲线，默认用抽屉出场；演示站在 :root 上改它比 220 / 300 / 550，定了只改这里。
+ * --eqb-docked-sheet-rise-overshoot 是起点比面板自己的高再往下压多少，够把 --elev-3 往上漫出的影子也藏到屏幕外。 */
+:root {
+  --eqb-docked-sheet-rise: var(--motion-reveal-drawer);
+  --eqb-docked-sheet-rise-overshoot: var(--eqb-space-4);
+}
+
 .eqb-docked-sheet {
   position: fixed;
   inset-inline: 0;
@@ -15,8 +23,9 @@
   background: var(--eqb-color-paper);
   box-shadow: var(--elev-3);
   color: var(--eqb-color-text);
-  /* 点把手换档：一开始就快、慢慢停（和侧边抽屉同一条曲线），不用先慢后快的 travel，免得像黏住了才动。 */
-  transition: height var(--motion-reveal-drawer);
+  /* 换档不用高度过渡（收起档是 auto 高演不了）：DockedSheet.tsx 用 translate 演（FLIP），曲线是抽屉出场 --motion-reveal-drawer。
+   * none 不能省：默认是 all，松手撤掉 data-settling 时，拖动留下的 translate 会接着再滑一遍（面板先掉下去再升回来）。 */
+  transition: none;
   /* 面板里的滚动区滚到头，也不把滚动交给整页（配合 DockedSheet.tsx 里拦 touchmove，防下拉刷新）。 */
   overscroll-behavior: contain;
 }
@@ -84,6 +93,14 @@
   touch-action: none;
 }
 
+/* 升起、换档、下沉和卸掉后的替身（DockedSheet.tsx）都用面板自己落定时的层级，不在这里另改 z-index（Fable 12-12 11:35 PT）：
+ * 调用处把面板放在底部标签（20）后面的（比如草稿卷操作面板 19），就从标签后面升、沉到标签后面；放在前面的（默认 30，换篇面板）就从前面盖上来、在前面沉下去。
+ * 替身克隆时把原件算出来的层级写成行内。 */
+.eqb-docked-sheet--ghost {
+  pointer-events: none;
+  transition: none;
+}
+
 /* 拖动中：面板撑到全屏高、靠 translate 跟手，不要过渡；收起档拖出来时正文也露出来（仍然 inert，松手定档后才可操作）。 */
 .eqb-docked-sheet[data-dragging] {
   transition: none;
@@ -98,10 +115,6 @@
 
 /* 减少动态效果时 --motion-travel 是 1ms linear，直接到位（仍会发 transitionend）。 */
 @media (prefers-reduced-motion: reduce) {
-  .eqb-docked-sheet {
-    transition: height var(--motion-travel);
-  }
-
   .eqb-docked-sheet[data-settling] {
     transition: translate var(--motion-travel);
   }
@@ -158,7 +171,7 @@
   overflow: hidden;
 }
 
-.eqb-docked-sheet[data-snap='peek']:not([data-dragging]) .eqb-docked-sheet-body {
+.eqb-docked-sheet[data-snap='peek']:not([data-dragging], [data-snapping]) .eqb-docked-sheet-body {
   display: none;
 }
 
@@ -167,7 +180,7 @@
  * 才滚得到面板上面（Owner 12-08：平常被挡住）。高度由 DockedSheet.tsx 量好写进 --eqb-docked-sheet-height，
  * 收起时空白就小，半屏时就大，不再固定留半屏。
  */
-body:has(.eqb-docked-sheet) {
+body:has(.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)) {
   padding-bottom: calc(var(--eqb-docked-sheet-height, 52dvh) + var(--eqb-space-3));
 }
 
