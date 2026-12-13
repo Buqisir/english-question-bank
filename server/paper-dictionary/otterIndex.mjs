@@ -1024,20 +1024,26 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { reset, keyed, done: true }
   }
   // List indexes still missing (built by the writer, after the keys are filled).
-  // Reads a replaced index once, page by page (entries in order, a yield per page), so DROP INDEX then frees pages
-  // that are already in the page cache: on a cold production file a bare DROP reads every page of it in one step.
+  // Reads a replaced index once, in key order, WARM_INDEX_ROWS index rows per step (keyset on the full index key plus
+  // rowid, so a frequent word's run is split too), so DROP INDEX then frees pages already in the page cache: on a cold
+  // production file a bare DROP reads every page of it in one step.
   function* warmIndexSteps(name) {
     if (!OBSOLETE_INDEXES.includes(name)) return 0
-    const pageOf = q(`SELECT entry_id, COUNT(*) AS n FROM occurrence INDEXED BY ${name} WHERE entry_id > ? GROUP BY entry_id ORDER BY entry_id LIMIT 50`)
-    let after = ''
+    const rep = name === 'occurrence_rep_public' ? 'rep_public' : 'rep_all'
+    const cols = `entry_id, ${rep}, paper_id, rowid`
+    const keyOf = row => [row.entry_id, row[rep], row.paper_id, row.rid]
+    const pick = `entry_id, ${rep}, paper_id, rowid AS rid`
+    const first = q(`SELECT ${pick} FROM occurrence INDEXED BY ${name} ORDER BY ${cols} LIMIT ${WARM_INDEX_ROWS}`)
+    const next = q(`SELECT ${pick} FROM occurrence INDEXED BY ${name} WHERE (${cols}) > (?, ?, ?, ?) ORDER BY ${cols} LIMIT ${WARM_INDEX_ROWS}`)
     let rows = 0
-    for (;;) {
-      const page = pageOf.all(after)
-      if (!page.length) return rows
-      for (const row of page) rows += row.n
-      after = page.at(-1).entry_id
+    let page = first.all()
+    while (page.length) {
+      rows += page.length
+      if (page.length < WARM_INDEX_ROWS) break
       yield
+      page = next.all(...keyOf(page.at(-1)))
     }
+    return rows
   }
   // Replaced indexes still in the file, droppable once the list table indexes are there.
   function obsoleteIndexes() {
@@ -1721,6 +1727,8 @@ const LIST_TABLE_INDEXES = [
 // every statement the otter checks run). Each row write kept them up to date for nothing, so the writer drops them
 // once the list table indexes exist.
 const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
+// Index rows read per step when warming a replaced index before its DROP (about 100–200 KB of index pages).
+const WARM_INDEX_ROWS = 2000
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
 export const OTTER_LIST_TABLES_VERSION = 'list-tables-1'
 // Rows the list backfill updates or deletes per transaction.

@@ -184,7 +184,8 @@ export function createOtterWriter({
   // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
   // Steps yield early once HEAVY_STEP_BYTES have been read from disk since the last such yield (the index checks this
   // between rows; every 16th call reads /proc). The count starts lazily, so every way a step is driven (sliced phases,
-  // indexPaperSliced, drains) is bounded the same: at least one yield per 2 MB read.
+  // indexPaperSliced, drains) is bounded the same: at least one yield per 2 MB read. Reads between steps and yields
+  // for time also count, which only makes the next yield come earlier.
   let heavyFrom = null
   let heavyCalls = 0
   const heavyStep = () => {

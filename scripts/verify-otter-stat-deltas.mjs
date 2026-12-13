@@ -503,10 +503,15 @@ if (runs('rest')) {
   assert(lines.some(line => /list keys written for \d+ papers/.test(line)), lines.join(' | '))
   assert(lines.some(line => /built 2 list table indexes/.test(line)), lines.join(' | '))
   assert(lines.some(line => /list tables: \d+ entries written, backfill done/.test(line)), lines.join(' | '))
-  for (const name of ['occurrence_rep_public', 'occurrence_rep_all']) {
-    assert(lines.some(line => new RegExp(`dropped ${name} \\(\\d+ rows read in \\d+ ms, drop \\d+ ms\\)`).test(line)), lines.join(' | '))
-  }
   const filled = openOtterIndex({ filePath: viaWriter })
+  const occurrenceRows = filled.db.prepare('SELECT COUNT(*) AS n FROM occurrence').get().n
+  assert(occurrenceRows > 2000, 'more rows than one warm page, so paging is exercised')
+  for (const name of ['occurrence_rep_public', 'occurrence_rep_all']) {
+    const line = lines.find(text => text.includes(`dropped ${name} (`)) ?? ''
+    const read = line.match(/\((\d+) rows read in \d+ ms, drop \d+ ms\)/)
+    assert(read, lines.join(' | '))
+    assert.equal(Number(read[1]), occurrenceRows, `${name}: the warm pass read every index row once`)
+  }
   assert.deepEqual(filled.obsoleteIndexes(), [], 'the replaced indexes are gone')
   assert.equal(filled.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE 'occurrence_rep_%'").get().n, 0)
   assert(filled.tablesReady(), 'the writer finished the backfill')
