@@ -283,6 +283,14 @@ try {
   const shown = packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 1, blockHash: 'hhhhhhhh', sentenceText: 'I', candidates: ['w:i'] }, foldedQueue, 0)
   assert.deepEqual(shown.entries[0].senses.map(sense => sense.senseId), ['w:i#s1', 'w:i#s2'], 'packets show folded senses too, open senses first')
   console.log('ok folded senses: shown in packets after the open ones; no single-sense shortcut on entries that have them')
+  const { thinContext } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const at = (sentenceText, surface) => ({ sentenceText, start: [...sentenceText].indexOf(surface[0]) >= 0 ? sentenceText.indexOf(surface) : 0,
+    end: sentenceText.indexOf(surface) + surface.length })
+  assert.equal(thinContext(at('Excited.', 'Excited')), true)
+  assert.equal(thinContext(at('In a hotel.', 'hotel')), true)
+  assert.equal(thinContext(at('We stayed in a hotel.', 'hotel')), false)
+  assert.equal(thinContext({}), false, 'no sentence text: leave the decision to the usual rules')
+  console.log('ok thin context: bare option words skip the automatic paths')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
