@@ -235,6 +235,12 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。
 - 每日任务上限：每轮 ≤20 卷、按已发出行数计 ≤5000 处写回，串行，5xx 或无响应、单次接口 >30 秒即停。
 
+### 7.5 误配标记（「不是这个词条」，2026-12-13 规划线程定）
+- 表：`sense_misfit`（锚点同 sense_annotation：paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id 为主键；surface、block_hash、status `active`/`revoked`、reason、actor、rule_version、updated_at）和只追加的 `sense_misfit_log`（每次 mark / revoke 一行）。不在 occurrence 上加列：重建索引会删掉整份卷的出现行。
+- 建索引：套判义结果的同一处，先去掉 active 误配的候选（block_hash 优先，否则比 surface，含七选五 aliases）；歧义组只剩一个候选时不再算歧义。统计、出处、例句、搭配、分级都从出现行来，误配行一起退出，读侧不另加过滤。
+- 写：`await index.writeSenseMisfits(rows, { action, actor, reason, ruleVersion, expect })`，rows 每行 `{ paperId, blockKey, sentence, start, end, entryId, blockHash }`。mark：每份卷 captureScope → 记表和日志 → 删这一处这个词条的出现行 → applyScopeDeltaSteps 差额 → refreshPaperCounts，同一事务；写入线程每 500 行一个事务。revoke：改 revoked、记日志，把卷的 `matcher_version` 置空，排一次对账重新匹配这份卷（5–9 s；同卷多处只重排一次），重排完以前读侧仍是误配状态，返回 `pendingRematch: true`。预演：`planSenseMisfits(db, rows, action)`（只读，主线程只读连接即可），返回 `{ rows, papers, digest, rejected }`；执行时带 `expect: { rows, digest }`，写入线程重算对不上就整批 409 `OTTER_MISFIT_PLAN_CHANGED`，什么也不写，所以执行量不会超过预演。拒收 reason：`incomplete` / `duplicate` / `unknownBlock` / `blockHashMismatch` / `alreadyMarked` / `notACandidate` / `notMarked`。
+- HTTP：`POST /api/paper-dictionary/sense-misfits`（`server/paper-dictionary/senseMisfitRoutes.mjs`）`{ action, reason, ruleVersion?, rows, dryRun?, expect? }`，只给 Owner 人类账号和导题账号，一次 1–2000 行，reason 必填。`dryRun: true` 只读、不进写入线程、不改 generation；不是预演就必须带 expect。actor 记 `owner:<userId>` / `import:<userId>`。清理流程：先预演，把行数报规划线程，确认后带 expect 执行。
+
 ### 7.6 Agent 单词判义：虚词不判、盲审（2026-12-16）
 - Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」。名单是 `scripts/paper-dictionary/sense-judge/agent-skip-entries.json`（版本 `agent-skip-1`，89 个词条：冠词，人称/物主/反身代词，指示/不定代词，疑问词和关系词，基本介词 of/to/in/on/at/for/with/from/by/about/than，连词 and/or/but/nor/if/because/though/although/unless，be，not/yes）。have/do、情态动词、as、one/other、up/out/off 等带方向的小词照常判。
 - 名单只管 Agent 题包：名单里的词条不出 Agent 题包，不写任何标记，从名单删掉就放回队列。近邻（和单义项）对这些词条有把握时照常写回，不拦；所以虚词有一部分判义是正常的，不是漏网。

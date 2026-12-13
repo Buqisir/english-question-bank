@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// 误配标记接口（契约 §7.5）：只给 Owner 和导题账号；reason 必填；执行前必须预演并带 expect；
+// 预演只读、不改 generation；预演之后数据变了就 409、什么也不写；标记后读侧不再出这一处，撤销后排重新匹配。
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createSenseMisfitRoutes, parseMisfitBody } from '../server/paper-dictionary/senseMisfitRoutes.mjs'
+
+const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-misfits-')))
+const word = (headword, forms = [], kind = 'word') => [`w:${headword.replaceAll(' ', '-')}`, { entryId: `w:${headword.replaceAll(' ', '-')}`,
+  kind, headword, variants: [], forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1 }]
+const matchEntries = new Map([word('kind'), word('of'), word('sky'), word('kind of', [], 'phrase')])
+const text = 'It is kind of cold. The sky is kind of grey. What kind of sky is it?'
+const paper = { paperId: 'paper-mock-misfit', title: '误配 英语', versionName: 'v1', publicationDigest: 'sha256:misfit', visibility: 'public',
+  tier: 'mock', year: 2026, groups: [{ groupId: 'group:paper-mock-misfit:reading-a', groupType: 'reading',
+    passage: { paragraphs: [{ paragraphId: 'block:paper-mock-misfit:reading-a:1', text }] }, questions: [] }] }
+
+try {
+  const match = createIndexMatcher(matchEntries)
+  const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite'), now: () => Date.UTC(2026, 11, 13) })
+  index.syncEntries(matchEntries)
+  indexPaper(index, paper, { match, matcherVersion: 'test-1' })
+  index.setMeta('index_enabled', '1')
+  const phraseRows = () => index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:kind-of' ORDER BY o.id`).all()
+  const all = phraseRows()
+  assert(all.length >= 3, `kind of matched ${all.length} times`)
+  // 「What kind of sky」 is not the phrase kind of (= 有点): that row is the misfit.
+  const misfit = all.at(-1)
+  const row = { paperId: misfit.paper_id, blockKey: misfit.block_key, sentence: misfit.sentence, start: misfit.start_cp, end: misfit.end_cp,
+    entryId: misfit.entry_id, blockHash: misfit.block_hash }
+
+  const routes = createSenseMisfitRoutes()
+  const call = async (session, body) => {
+    const sent = {}
+    await routes[0].handle({ request: {}, response: { setHeader() {} }, url: new URL('http://x/api/paper-dictionary/sense-misfits'),
+      context: { authMode: 'enforced', session, otterIndex: index, readJsonBody: async () => body,
+        sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }) } })
+    return sent
+  }
+  const owner = { role: 'owner', accountKind: 'human', userId: 'u1' }
+  const body = over => ({ action: 'mark', reason: 'kind of 在 what kind of 里不是短语', rows: [row], ...over })
+  assert.equal((await call({ role: 'member', accountKind: 'human' }, body({ dryRun: true }))).status, 403)
+  assert.equal((await call({ role: 'owner', accountKind: 'agent' }, body({ dryRun: true }))).status, 403, 'agent-cloud is not an import account')
+  assert.equal((await call(owner, body({ dryRun: true, reason: ' ' }))).status, 400, 'reason is required')
+  assert.equal((await call(owner, body({}))).status, 400, 'execution without a dry run is refused')
+  assert.throws(() => parseMisfitBody(body({ action: 'delete', dryRun: true })), /action/)
+
+  const generation = index.generation
+  const dry = await call({ role: 'member', accountKind: 'import_agent', userId: 'agent-1' }, body({ dryRun: true }))
+  assert.equal(dry.status, 200)
+  assert.equal(dry.payload.rows, 1)
+  assert.equal(index.generation, generation, 'a dry run does not write')
+  assert.equal(phraseRows().length, all.length)
+
+  const stale = await call(owner, body({ expect: { rows: 1, digest: `sha256:${'0'.repeat(64)}` } }))
+  assert.equal(stale.status, 409, 'an execution that differs from its dry run is refused')
+  assert.equal(phraseRows().length, all.length, 'and writes nothing')
+
+  const done = await call(owner, body({ expect: { rows: dry.payload.rows, digest: dry.payload.digest } }))
+  assert.equal(done.status, 200)
+  assert.equal(done.payload.accepted, 1)
+  assert.equal(phraseRows().length, all.length - 1, 'the misfit row left the index')
+  const listed = index.listEntryOccurrences('w:kind-of', { viewer: { staff: true, answers: true } })
+  assert(listed.items.every(item => !(item.sentence === row.sentence && item.start === row.start)), 'occurrence lists drop it')
+  const logged = index.db.prepare('SELECT action, actor, reason FROM sense_misfit_log').all()
+  assert.deepEqual(JSON.parse(JSON.stringify(logged)), [{ action: 'mark', actor: 'owner:u1', reason: 'kind of 在 what kind of 里不是短语' }])
+  assert.deepEqual((await call(owner, body({ dryRun: true }))).payload.rejected.map(item => item.reason), ['alreadyMarked'])
+
+  indexPaper(index, { ...paper, versionName: 'v2', publicationDigest: 'sha256:misfit-2' }, { match, matcherVersion: 'test-1' })
+  assert.equal(phraseRows().length, all.length - 1, 'a re-index keeps it out')
+
+  const revokeDry = await call(owner, body({ action: 'revoke', dryRun: true }))
+  const revoked = await call(owner, body({ action: 'revoke', expect: { rows: revokeDry.payload.rows, digest: revokeDry.payload.digest } }))
+  assert.equal(revoked.status, 200)
+  assert.deepEqual(revoked.payload.rematch, ['paper-mock-misfit'])
+  assert.equal(index.db.prepare('SELECT matcher_version FROM paper_index WHERE paper_id = ?').get('paper-mock-misfit').matcher_version, '',
+    'the paper is queued for a re-match')
+  indexPaper(index, { ...paper, versionName: 'v3', publicationDigest: 'sha256:misfit-3' }, { match, matcherVersion: 'test-1' })
+  assert.equal(phraseRows().length, all.length, 'after the re-match the row is back')
+  // clear: only automatic sources (neighbor / single-sense); the row goes back to pending, the paper is re-matched, the
+  // old sense is kept in the log.
+  const skyRow = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:sky' ORDER BY o.id`).all()
+  const anchorOf = r => ({ paperId: r.paper_id, blockKey: r.block_key, sentence: r.sentence, start: r.start_cp, end: r.end_cp, entryId: r.entry_id, blockHash: r.block_hash })
+  index.writeSenseAnnotations([{ ...anchorOf(skyRow[0]), senseId: 'w:sky#s1' }], { source: 'single-sense', ruleVersion: 'single-sense-v1' })
+  index.writeSenseAnnotations([{ ...anchorOf(skyRow[1]), senseId: 'w:sky#s1' }], { source: 'agent', ruleVersion: 'agent-v1' })
+  const pendingBefore = index.db.prepare('SELECT pending_count FROM paper_index WHERE paper_id = ?').get('paper-mock-misfit').pending_count
+  const clearBody = over => ({ action: 'clear', reason: 'BUB-509 单义项直判没看折叠义', rows: skyRow.slice(0, 2).map(anchorOf), ...over })
+  const clearDry = await call(owner, clearBody({ dryRun: true }))
+  assert.equal(clearDry.payload.rows, 1, 'only the single-sense annotation can be cleared')
+  assert.deepEqual(clearDry.payload.rejected.map(item => item.reason), ['protectedSource'], 'an Agent annotation is protected')
+  const cleared = await call(owner, clearBody({ expect: { rows: clearDry.payload.rows, digest: clearDry.payload.digest } }))
+  assert.equal(cleared.status, 200)
+  assert.deepEqual(cleared.payload.rematch, ['paper-mock-misfit'])
+  assert.equal(index.db.prepare('SELECT pending_count FROM paper_index WHERE paper_id = ?').get('paper-mock-misfit').pending_count, pendingBefore + 1,
+    'the cleared row is pending again')
+  assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM sense_annotation WHERE entry_id = 'w:sky'").get().n, 1, 'the Agent annotation stays')
+  const clearLog = index.db.prepare("SELECT detail FROM sense_misfit_log WHERE action = 'clear'").all()
+  assert.deepEqual(clearLog.map(row => JSON.parse(row.detail)), [{ senseId: 'w:sky#s1', source: 'single-sense', ruleVersion: 'single-sense-v1' }])
+  indexPaper(index, { ...paper, versionName: 'v4', publicationDigest: 'sha256:misfit-4' }, { match, matcherVersion: 'test-1' })
+  assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:sky' AND sense_id IS NULL").get().n, skyRow.length - 1,
+    'after the re-match the cleared row stays pending')
+  console.log('ok sense misfits: Owner/import only, dry run first and read-only, stale plans refused, marked rows leave and come back on revoke; clear touches only automatic senses')
+  index.close()
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}

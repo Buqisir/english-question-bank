@@ -50,6 +50,7 @@ import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createPassageLocateService } from './search/passageLocateService.mjs'
 import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
+import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -734,6 +735,7 @@ const serverRoutes = [
   ...createPaperDictionaryRoutes(),
   ...createPassageLocateRoutes({ getService: () => passageLocateService, sharedState: runtimeState() }),
   ...createSenseQueueRoutes({ rootDir }),
+  ...createSenseMisfitRoutes(),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   ...createWordReviewRoutes(),

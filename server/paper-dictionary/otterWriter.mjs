@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
-import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
+import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
@@ -817,10 +817,45 @@ export function createOtterWriter({
     return { ...total, generation: target.generation }
   }
 
+  // 误配标记 / 撤销：等同 writeSenseAnnotations 的空档；先对整批重算预演、和 expect 对不上就不写；然后每 500 行一个事务，
+  // 中间让出。撤销的卷置空了 matcher_version，写完排一次对账重新匹配（每份卷只重排一次，5–9 s）。
+  async function writeSenseMisfits(rows, options, { deadline = Infinity } = {}) {
+    const total = { action: options?.action, accepted: 0, rejected: [], removed: 0, rematch: [] }
+    let target = null
+    for (let at = 0; at < rows.length || at === 0; at += SENSE_WRITE_ROWS) {
+      for (;;) {
+        if (stopping) throw stopped()
+        if (at === 0 && Date.now() > deadline) throw Object.assign(new Error('otter misfit write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
+        target = current()
+        if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+        if (!buildingIndexes && !target.writeOpen()) break
+        await sleep(5)
+      }
+      if (at === 0 && options?.expect) {
+        const plan = planSenseMisfits(target.db, rows, options.action)
+        if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
+          throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
+            { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
+        }
+      }
+      const result = target.writeSenseMisfits(rows.slice(at, at + SENSE_WRITE_ROWS), { ...options, expect: null })
+      total.accepted += result.accepted
+      total.rejected.push(...result.rejected)
+      total.removed += result.removed
+      total.rematch.push(...result.rematch)
+      announce()
+      if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
+    }
+    total.rematch = [...new Set(total.rematch)]
+    if (total.rematch.length) schedule(0)
+    return { ...total, pendingRematch: total.rematch.length > 0, generation: target.generation }
+  }
+
   return {
     schedule,
     reconcile: run,
     writeSenseAnnotations,
+    writeSenseMisfits,
     // The generation the read side should key its caches on (null before the file is open).
     generation() { return current()?.generation ?? null },
     memory() {
