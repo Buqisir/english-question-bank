@@ -8,6 +8,7 @@ import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { timeServerPhase } from '../serverTiming.mjs'
 import { materialKey } from '../listening-rec/rank.mjs'
 import { localDay, planToday } from './plan.mjs'
 
@@ -102,10 +103,10 @@ function dictationStep(context, userId, timeZone) {
 
 export function buildToday(context, { timeZone, now = new Date() } = {}) {
   const { dayKey, dayStart, timeZone: zone } = localDay(now, timeZone)
-  const { userId, history } = readHistory(context)
+  const { userId, history } = timeServerPhase('today_history', () => readHistory(context))
   const snapshot = context.listeningRecLabelStore?.getSnapshot() ?? { materials: [], labels: new Map() }
-  const plan = planToday({ snapshot, history, dayStart, dayKey, userKey: userId, readable: readableFor(snapshot) })
-  const dictation = dictationStep(context, userId, zone)
+  const plan = timeServerPhase('today_plan', () => planToday({ snapshot, history, dayStart, dayKey, userKey: userId, readable: readableFor(snapshot) }))
+  const dictation = timeServerPhase('today_dictation', () => dictationStep(context, userId, zone))
   const items = [
     plan.fresh && { kind: 'fresh', ...plan.fresh },
     dictation && { kind: 'dictation', ...dictation, done: dictation.doneCount >= dictation.target },

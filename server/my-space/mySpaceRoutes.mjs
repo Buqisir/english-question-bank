@@ -11,6 +11,7 @@ import {
 import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
 import { ensureFreshState } from '../listening-rec/state.mjs'
 import { todayListeningSummary } from '../listening-today/routes.mjs'
+import { timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import {
   FIRST_VISIT_STONE,
   coveOverview,
@@ -119,7 +120,9 @@ export function createMySpaceRoutes() {
     }),
 
     // 个人空间首页汇总（第一期）：一个请求拿齐「今天」「我的东西」两层要的数。learner 现在只认 self。
-    defineRoute('GET', /^\/api\/my-space\/overview$/, ({ request, response, url, context }) => {
+    // BUB-506: the first overview after each restart blocks the serving thread for 3–4.5 s; the
+    // phases in the request log name the part that pays it.
+    defineRoute('GET', /^\/api\/my-space\/overview$/, ({ request, response, url, context }) => withServerTiming(response, () => {
       response.setHeader('cache-control', 'private, no-store')
       let learnerId
       try {
@@ -130,7 +133,7 @@ export function createMySpaceRoutes() {
       }
       const timeZone = requestTimeZone(request)
       // 小海湾：第一次进个人空间给一块石头。服务端判、幂等（来源键唯一），失败不影响首页（规划线程 2026-12-10）。
-      if (keepsakeEligible(context)) {
+      if (keepsakeEligible(context)) timeServerPhase('overview_keepsake', () => {
         let has = true
         try {
           const probe = context.openUserDatabase({ readOnly: true })
@@ -139,37 +142,37 @@ export function createMySpaceRoutes() {
           console.warn(`[keepsakes] first-visit probe skipped: ${error?.message ?? error}`)
         }
         if (!has) grantKeepsakeWithContext(context, learnerId, FIRST_VISIT_STONE, { timeZone })
-      }
+      })
       const listening = context.session?.accountKind !== 'import_agent'
-      const labelSnapshot = context.listeningRecLabelStore?.getSnapshot() ?? null
+      const labelSnapshot = timeServerPhase('overview_labels', () => context.listeningRecLabelStore?.getSnapshot() ?? null)
       // 听力那一行用今日听力的数（还剩几项）；读不出来就退回原来的临时逻辑，不挡首页。
       let listeningToday
       if (listening) {
         try {
-          listeningToday = todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined })
+          listeningToday = timeServerPhase('overview_today', () => todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined }))
         } catch { listeningToday = undefined }
       }
-      const db = context.openUserDatabase({ readOnly: true })
+      const db = timeServerPhase('overview_open_db', () => context.openUserDatabase({ readOnly: true }))
       try {
         // 我的进展读听力派生状态：标签或规则变了、这个人还没按新的重算过时，先重算（只在要算时才开可写库）。
-        if (listening && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'practice_state_meta'").get()) ensureFreshState(db, learnerId, labelSnapshot, () => context.openUserDatabase({ readOnly: false }))
-        const overview = buildMySpaceOverview({
+        if (listening && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'practice_state_meta'").get()) timeServerPhase('overview_fresh_state', () => ensureFreshState(db, learnerId, labelSnapshot, () => context.openUserDatabase({ readOnly: false })))
+        const overview = timeServerPhase('overview_build', () => buildMySpaceOverview({
           db,
           learnerId,
           // 导题账号没有听力题本（前端 notebookUserId 同一条件）。
           listening,
           listeningToday,
           labelSnapshot,
-        })
+        }))
         let cove = null
-        try { cove = coveOverview(db, learnerId, { timeZone }) } catch (error) {
+        try { cove = timeServerPhase('overview_cove', () => coveOverview(db, learnerId, { timeZone })) } catch (error) {
           console.warn(`[keepsakes] overview cove skipped: ${error?.message ?? error}`)
         }
         context.sendJson(response, 200, cove ? { ...overview, cove } : overview)
       } finally {
         db.close()
       }
-    }),
+    })),
 
     // 小海湾整页：自己的全部纪念物。只认自己，没有 learner 参数，老师和管理台也看不到别人的（八条底线：不比较）。
     defineRoute('GET', /^\/api\/my-space\/keepsakes$/, ({ request, response, context }) => {
