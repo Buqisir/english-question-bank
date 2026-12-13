@@ -233,10 +233,16 @@ try {
   {
     const client = createInsightsWorkerClient({ rootDir: root, logger: { info() {}, warn: console.warn } })
     const a = senseProjectionOf(senseEntries)
-    const b = senseProjectionOf(new Map([...senseEntries].map(([id, entry]) => [id, { ...entry }])))
-    const calls = [a, b, a, b].map(senses => client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses }))
+    // 新投影（词典重载后）：词头改了，能分出回的是哪一份。旧的那份故意慢一点到。
+    const b = senseProjectionOf(new Map([...senseEntries].map(([id, entry]) => [id, { ...entry, headword: `${entry.headword}-new` }])))
+    const slowA = new Promise(resolve => setTimeout(() => resolve(a), 50))
+    const calls = [slowA, b, slowA, b].map(senses => client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses }))
     const settled = await Promise.race([Promise.all(calls), new Promise((_, reject) => setTimeout(() => reject(new Error('stuck')), 15_000).unref())])
     assert(settled.every(value => value.status === 200), 'every call answers while two projections race')
+    // 之后带新投影的调用必须按新投影算（worker 最后收到的是最后发起的那一份）。
+    const later = await client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses: b })
+    const body = JSON.parse(Buffer.from(later.body).toString('utf8'))
+    assert(Object.values(body.entries).every(entry => entry.headword.endsWith('-new')), 'a later call with the new projection is answered with it')
     await client.stop()
   }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {

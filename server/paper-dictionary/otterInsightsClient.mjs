@@ -41,8 +41,12 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
   workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB, entryProjection = null } = {}) {
   let metaSent = null
   let metaWorker = null
-  // 判义队列义项投影：送给了哪个 worker、哪一份、送的过程（Promise）。
-  let sensesSend = null
+  // 判义队列义项投影。sensesPosted：worker 最后收到的是哪一份（postMessage 那一刻记）。sendChain：所有送按发起顺序
+  // 排成一串，后发起的一定后到，worker 最后拿到的就是最近一次发起的那份（词典重载后的新投影）。
+  // sendFor：正在排队的同一 worker、同一份投影只送一次。
+  let sensesPosted = null
+  let sendChain = Promise.resolve()
+  let sendFor = null
   let worker = null
   let workerIndexPath = null
   let lastSpawn = -Infinity
@@ -131,25 +135,25 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         const sending = metaSent
         return sending.then(() => call(index, op, args, { timeoutMs }))
       }
-      if (senses) {
-        // 送完只核对 worker 没换就发请求，不再比投影是不是同一份：并发的两份投影（词典重载前后）各送各的、不互相抢，
-        // worker 那边以最后收到的为准。
+      if (senses && !(sensesPosted?.worker === worker && sensesPosted.senses === senses)) {
         const target = worker
-        let send = sensesSend
-        if (!(send?.worker === target && send.senses === senses)) {
-          send = { worker: target, senses, sent: false, promise: null }
-          send.promise = Promise.resolve(senses).then(bytes => {
+        if (!(sendFor?.worker === target && sendFor.senses === senses)) {
+          const send = { worker: target, senses, promise: null }
+          send.promise = sendChain.catch(() => {}).then(() => senses).then(bytes => {
             if (worker !== target) return
             const copy = new Uint8Array(bytes).buffer
             target.postMessage({ op: 'senses', bytes: copy }, [copy])
-            send.sent = true
-          }).catch(error => { if (sensesSend === send) sensesSend = null; throw error })
-          sensesSend = send
+            sensesPosted = { worker: target, senses }
+          }).finally(() => { if (sendFor === send) sendFor = null })
+          sendChain = send.promise
+          sendFor = send
         }
-        if (!send.sent) {
-          return send.promise.then(() => (worker === target && send.sent ? post(op, args, timeoutMs)
-            : call(index, op, args, { timeoutMs, senses })))
-        }
+        // 送完直接发请求，不再回头比投影（并发两份时不互抢）；送完之前 worker 换了就让调用方重试（503）。
+        // 两份几乎同时送到时，先发起的请求可能按后一份算：以 worker 最后收到的为准。
+        return sendFor.promise.then(() => {
+          if (worker !== target) throw Object.assign(new Error('词典计算线程退出了'), { code: 'OTTER_INSIGHTS_DOWN' })
+          return post(op, args, timeoutMs)
+        })
       }
       return post(op, args, timeoutMs)
   }
