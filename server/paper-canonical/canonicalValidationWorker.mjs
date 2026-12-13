@@ -6,7 +6,9 @@
 // BUB-504: with a cache directory, the worker first looks for an on-disk entry
 // written by an earlier full validation of the same files under the same
 // validator identity (validatedConsumptionCache.mjs). A hit skips the full
-// validation; anything else validates in full and stores the result.
+// validation; anything else validates in full and stores the result. The
+// validator identity comes with the job (the serving thread's hint from the
+// startup warm-up): a request never waits for it to be computed.
 import { parentPort } from 'node:worker_threads'
 import {
   canonicalValidationCacheKey,
@@ -67,14 +69,12 @@ parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir 
       readPublishedRefs: () => refs,
     }
     let persisted = 'off'
-    let identity = null
-    // Only an identity this worker computed itself is reported back as the hint.
-    let computedIdentity = null
+    const identity = typeof givenIdentity === 'string' && givenIdentity ? givenIdentity : null
     let persistent = null
     const ref = refs?.current ?? null
-    if (cacheDir && ref) {
+    if (cacheDir && ref && !identity) persisted = 'no_identity'
+    if (cacheDir && ref && identity) {
       try {
-        identity = givenIdentity || (computedIdentity = validatorIdentity())
         const versionDir = canonicalVersionDirectory(rootDir, ref)
         persistent = versionDir ? { cacheKey: canonicalValidationCacheKey(store, request, ref), versionDir } : null
       } catch {
@@ -87,7 +87,7 @@ parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir 
       if (hit) {
         const transfer = []
         const source = transferableSource(hit.source, transfer)
-        parentPort.postMessage({ id, persisted: 'hit', validatorIdentity: computedIdentity,
+        parentPort.postMessage({ id, persisted: 'hit',
           result: { key: hit.key, fingerprint: hit.fingerprint, consumption: hit.consumption, publicationSource: hit.publicationSource, source } }, transfer)
         return
       }
@@ -97,7 +97,7 @@ parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir 
     const result = loadPaperForConsumptionSync(request, store, includeSource ? () => {} : undefined, cache)
     const captured = result?.disposition === 'ready' ? cache.captured() : null
     if (!captured) {
-      parentPort.postMessage({ id, result: null, disposition: result?.disposition ?? null, persisted, validatorIdentity: computedIdentity })
+      parentPort.postMessage({ id, result: null, disposition: result?.disposition ?? null, persisted })
       return
     }
     const publicationSource = immutablePublicationSourceForConsumption(captured.consumption)
@@ -110,7 +110,7 @@ parentPort.on('message', ({ id, rootDir, request, refs, includeSource, cacheDir 
     }
     const transfer = []
     const source = transferableSource(captured.source, transfer)
-    parentPort.postMessage({ id, persisted, validatorIdentity: computedIdentity, result: {
+    parentPort.postMessage({ id, persisted, result: {
       key: captured.key,
       fingerprint: captured.fingerprint,
       consumption: captured.consumption,

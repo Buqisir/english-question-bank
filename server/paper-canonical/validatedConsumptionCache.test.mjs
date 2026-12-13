@@ -17,6 +17,7 @@ import {
   completeCanonicalPrepare,
   configureCanonicalValidatedCache,
   createCanonicalConsumerRuntime,
+  prewarmCanonicalValidatorIdentity,
 } from './consumerRuntime.mjs'
 import {
   createCanonicalValidationCache,
@@ -24,7 +25,7 @@ import {
   immutablePublicationSourceForConsumption,
   loadPaperForConsumptionSync,
 } from './publication.mjs'
-import { runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
+import { canonicalValidatorIdentityHint, resetCanonicalValidatorIdentityHint, runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
 import {
   computeValidatorIdentity,
   readValidatedEntryFile,
@@ -78,7 +79,8 @@ function forcedPlan(paperId, { includeSource = false } = {}) {
   const store = createFileSystemCanonicalPublicationStore({ rootDir: assets, db })
   const refs = store.readPublishedRefs(paperId)
   return { key: `forced\n${paperId}\n${++planCount}`, ref: refs.current, cacheKey: null,
-    job: { rootDir: assets, request: { paperId, consumerId: 'screen' }, refs, includeSource, cacheDir } }
+    job: { rootDir: assets, request: { paperId, consumerId: 'screen' }, refs, includeSource, cacheDir,
+      validatorIdentity: canonicalValidatorIdentityHint() } }
 }
 async function runJob(paperId, options) {
   const plan = coldPlan(paperId, options)
@@ -99,6 +101,7 @@ test('fixtures settle past the racy window first', async () => {
   assert.ok(papers.length >= 5, `seeded ${papers.length} papers`)
   // Freshly seeded files are inside the 2 s racy window: nothing is written for them.
   configureCanonicalValidatedCache({ dir: cacheDir })
+  assert.ok(await prewarmCanonicalValidatorIdentity(), 'the startup warm-up computes the identity in the worker')
   // A future mtime keeps the directory inside the window however slowly the worker starts.
   const ahead = new Date(Date.now() + 60_000)
   utimesSync(versionDir(papers[5] ?? papers[4]), ahead, ahead)
@@ -131,16 +134,15 @@ test('a full validation writes the entry and a restarted worker serves it from d
   assert.equal(second.fingerprint, first.fingerprint)
 })
 
-test('a disk hit is admitted and served by the synchronous load', async () => {
+test('before the identity is known a cold open validates in full and never computes it on the request path', async () => {
   const paperId = papers[1]
   assert.equal((await runJob(paperId, { includeSource: true })).persisted, 'written')
-  // Without a known identity the serving thread cannot read the disk: the worker serves the hit.
-  const { canonicalValidatorIdentityHint, resetCanonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
   const knownIdentity = canonicalValidatorIdentityHint()
   resetCanonicalValidatorIdentityHint()
   const plan = runtime().planPrepare({ paperId, consumerId: 'screen' }, { includeSource: true })
   assert.ok(plan, 'still cold in this process')
   assert.equal(plan.job.cacheDir, cacheDir)
+  assert.equal(plan.job.validatorIdentity, null)
   let persisted = null
   const outcome = await completeCanonicalPrepare(plan, {
     runWorker: async (key, job) => {
@@ -149,7 +151,8 @@ test('a disk hit is admitted and served by the synchronous load', async () => {
       return result
     },
   })
-  assert.equal(persisted, 'hit')
+  assert.equal(persisted, 'no_identity')
+  assert.equal(canonicalValidatorIdentityHint(), null, 'the worker did not compute it for the request')
   assert.equal(outcome, 'admitted')
   const before = canonicalValidationCacheStats()
   let source = null
@@ -160,18 +163,16 @@ test('a disk hit is admitted and served by the synchronous load', async () => {
   assert.ok(Buffer.from(source.sourceAsset).equals(Buffer.from(reference.source.sourceAsset)))
   assert.deepEqual(source.compatibilityAsset, reference.source.compatibilityAsset)
   assert.equal(source.compatibilityIsSealed, reference.source.compatibilityIsSealed)
-  assert.ok(knownIdentity)
+  assert.equal(await prewarmCanonicalValidatorIdentity(), knownIdentity)
 })
 
 test('with the identity known, the serving thread admits a disk hit without a worker', async () => {
-  const { canonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
   const paperId = papers[4]
   for (const includeSource of [false, true]) {
     const plan = forcedPlan(paperId, { includeSource })
     const job = await runCanonicalValidationWorker(plan.key, plan.job)
     assert.ok(['written', 'hit'].includes(job.persisted))
   }
-  assert.ok(canonicalValidatorIdentityHint(), 'a worker reported the identity')
   // A damaged entry is not admitted: the plan goes to the worker.
   const [file] = entryFiles(paperId)
   const original = readFileSync(file)
@@ -428,13 +429,11 @@ test('the cache directory is off, absolute, or never overlapping the paper asset
 })
 
 test('the identity warm-up runs in the worker; the daily schedule reports audit mismatches', async () => {
-  const { prewarmCanonicalValidatorIdentity } = await import('./consumerRuntime.mjs')
   // The warm-up message: the worker computes the identity itself and admits nothing.
   const warm = await runCanonicalValidationWorker(`identity-test-${Date.now()}`, { identityOnly: true })
   assert.equal(warm, null)
   const identity = await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('the hint is already known') })
   assert.equal(identity, computeValidatorIdentity().identity)
-  const { resetCanonicalValidatorIdentityHint } = await import('./runCanonicalValidationWorker.mjs')
   resetCanonicalValidatorIdentityHint()
   configureCanonicalValidatedCache({ dir: null })
   assert.equal(await prewarmCanonicalValidatorIdentity({ runWorker: () => assert.fail('cache off: no worker') }), null)
