@@ -242,6 +242,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
       { stdio: ['ignore', 'inherit', 'inherit'] })
   }
   say(`写回 ${result.accepted} 处，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
+  markPhraseSwept(dir, packet, answers, dryRun)
   failWriteBack(result)
   return { accepted: result.accepted, rejected: result.rejected.length, newSenses: newSenses.length }
 }
@@ -371,7 +372,10 @@ async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
   await sleep(PHRASE_GAP_MS)
   const packet = []
   const perPaper = []
-  for (const paper of queueOrder(papers).slice(0, max)) {
+  // 已扫过短语的卷（短语行都答过：判义、误配或拿不准）7 天内不再读，免得每天读的 12 份都花在同一批剩下的误配行上。
+  const swept = recentlySwept(readLines(path.join(LIBRARY, 'phrase-swept.ndjson')))
+  const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
+  for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId)).slice(0, max)) {
     if (packet.length >= maxRows) break
     if (!takeQueueRead(paper.paperId)) { say(queueReadsExhausted().message); break }
     let queue
@@ -384,10 +388,13 @@ async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
       continue
     }
     writeFileSync(path.join(dir, 'queues', `${paper.paperId}.json`), JSON.stringify(queue))
-    const items = queue.items.filter(item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase'))
-      .slice(0, maxRows - packet.length)
+    const all = queue.items.filter(item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase'))
+      .filter(item => !skipped.has(skipKey(item)))
+    const items = all.slice(0, maxRows - packet.length)
     for (const item of items) packet.push(packetItem(item, queue, packet.length))
-    perPaper.push({ paperId: paper.paperId, tier: paper.tier, phraseRows: items.length, headerMs: lastHeaderMs })
+    // complete：这份卷的短语行全进了题包；apply 后据此记「已扫过」。
+    perPaper.push({ paperId: paper.paperId, tier: paper.tier, phraseRows: items.length, complete: items.length === all.length,
+      headerMs: lastHeaderMs })
     if (lastHeaderMs > PHRASE_SLOW_MS) { say(`读 ${paper.paperId} 用了 ${lastHeaderMs} ms（> 1 秒），今天停止读取`); break }
     await sleep(PHRASE_GAP_MS)
   }
@@ -397,6 +404,33 @@ async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
   say(`短语题包 ${packet.length} 处，来自 ${perPaper.filter(row => row.phraseRows).length} 份卷：${path.join(dir, 'packet.ndjson')}；`
     + `答案写 answers.ndjson，再跑 sense-judge.mjs apply ${dir}`)
   return summary
+}
+
+export const skipKey = row => [row.paperId, row.blockKey, row.sentence, row.start, row.end, row.blockHash].join('|')
+export const PHRASE_SWEEP_DAYS = 7
+export function recentlySwept(lines, now = Date.now()) {
+  return new Set(lines.filter(line => now - Date.parse(line.at) < PHRASE_SWEEP_DAYS * 86400_000).map(line => line.paperId))
+}
+
+// 短语题包（phrases 出的，目录里有 summary.json 的 papers）apply 后：整份卷的短语行都在题包里、且都有答案的，记为已扫过。
+function markPhraseSwept(dir, packet, answers, dryRun) {
+  const summaryPath = path.join(dir, 'summary.json')
+  if (dryRun || !existsSync(summaryPath)) return
+  // 误配（NONE）、拿不准（UNSURE）的处记进跳过清单（规划线程 12-13 定：误配标记上线前每天跳过，清单落文件）。
+  const byIdx = new Map(packet.map(item => [item.idx, item]))
+  const skip = answers.filter(answer => answer.pick === 'NONE' || answer.pick === 'UNSURE').map(answer => {
+    const item = byIdx.get(answer.idx)
+    return JSON.stringify({ at: new Date().toISOString(), pick: answer.pick, entryIds: item.entries.map(entry => entry.entryId),
+      ...anchorOf(item) })
+  })
+  if (skip.length) appendFileSync(path.join(LIBRARY, 'phrase-skip.ndjson'), skip.join('\n') + '\n')
+  const papers = readJson(summaryPath).papers
+  if (!Array.isArray(papers)) return
+  const answered = new Set(answers.map(answer => answer.idx))
+  const at = new Date().toISOString()
+  const lines = papers.filter(paper => paper.complete && packet.filter(item => item.paperId === paper.paperId)
+    .every(item => answered.has(item.idx))).map(paper => JSON.stringify({ at, paperId: paper.paperId }))
+  if (lines.length) appendFileSync(path.join(LIBRARY, 'phrase-swept.ndjson'), lines.join('\n') + '\n')
 }
 
 // 复核 review-2（2026-12-11 规划线程定）：只抽近邻结果；不一致的交第二次盲裁（看不到哪边是近邻），裁定近邻错才算错，

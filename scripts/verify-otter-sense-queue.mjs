@@ -263,5 +263,9 @@ try {
   const reads = n => Array.from({ length: n }, (_, i) => ({ day: '2026-12-13', paperId: `p${i}` }))
   assert.equal(queueReadsLeft([...reads(5), { day: '2026-12-12', paperId: 'x' }], '2026-12-13'), 7)
   assert.equal(queueReadsLeft(reads(14), '2026-12-13'), 0, 'daily and phrases share 12 queue reads a day')
+  const { recentlySwept } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const now = Date.parse('2026-12-20T11:00:00Z')
+  assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
+    'a swept paper is skipped for 7 days')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
