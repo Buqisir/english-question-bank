@@ -40,11 +40,10 @@ export function readSensePriority(rootDir) {
 }
 
 // 真题 single-sense 捷径不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）。
+// 折叠义也算义项（BUB-509）：1 个常见义加几个折叠义的词条不是单义项，否则卷里用的折叠义会被直写成常见义。
 export function singleSenseOf(entry, tier) {
   if (tier === 'gaokao' || !entry) return null
-  const open = entry.senses.filter(sense => !sense.folded)
-  const senses = open.length ? open : entry.senses
-  return senses.length === 1 ? senses[0].senseId : null
+  return entry.senses.length === 1 ? entry.senses[0].senseId : null
 }
 
 export function listQueuePapers(index) {

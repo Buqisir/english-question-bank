@@ -70,6 +70,9 @@ try {
   assert(gaokao.items.every(item => item.inBudget), 'gaokao: everything goes to the Agent')
   assert(gaokao.items.every(item => item.singleSense === null), 'gaokao never takes the single-sense shortcut')
   assert.equal(singleSenseOf(senseEntries.get('w:sky'), 'gaokao'), null)
+  const withFolded = { entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: false }, { senseId: 'w:sky#s2', folded: true }] }
+  assert.equal(singleSenseOf(withFolded, 'mock'), null, 'a folded sense still counts: one open sense plus folded ones is not single-sense')
+  assert.equal(singleSenseOf({ entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: true }] }, 'mock'), 'w:sky#s1')
   const withPriority = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: new Set(['w:address']) })
   assert(withPriority.items.filter(item => item.candidates.includes('w:address')).every(item => item.inBudget),
     'priority entries are not capped')
@@ -302,7 +305,7 @@ try {
   const line = JSON.parse(JSON.stringify(packetItem(item, queue, 0)))
   assert.equal(line.sentence, 3, 'packet keeps the numeric sentence anchor')
   assert.equal(line.marked, 'The 【cat】 sat.')
-  assert.deepEqual(line.entries[0].senses.map(sense => sense.senseId), ['w:cat#s1'], 'folded senses stay out')
+  assert.deepEqual(line.entries[0].senses.map(sense => sense.senseId), ['w:cat#s1', 'w:cat#s2'], 'folded senses are shown after the open ones (BUB-509)')
   assert.deepEqual(agentRow(line, 'w:cat', 'w:cat#s1'), { paperId: 'p', blockKey: 'b', sentence: 3, start: 4, end: 7,
     blockHash: 'h', surface: 'cat', entryId: 'w:cat', senseId: 'w:cat#s1', sentenceText: 'The cat sat.' })
   assert.throws(() => agentRow({ ...line, sentence: 'The 【cat】 sat.' }, 'w:cat', 'w:cat#s1'), /sentence 不是整数/,
@@ -355,6 +358,16 @@ try {
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
   await verifyPhraseSweep()
+  const { dropFoldedSingleSense, packetItem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const foldedQueue = { paper: { tier: 'mock' }, entries: {
+    'w:i': { headword: 'I', senses: [{ senseId: 'w:i#s2', folded: true }, { senseId: 'w:i#s1', folded: false }] },
+    'w:sky': { headword: 'sky', senses: [{ senseId: 'w:sky#s1', folded: false }] } },
+  items: [{ candidates: ['w:i'], singleSense: 'w:i#s1' }, { candidates: ['w:sky'], singleSense: 'w:sky#s1' }] }
+  assert.deepEqual(dropFoldedSingleSense(foldedQueue).items.map(item => item.singleSense), [null, 'w:sky#s1'],
+    'entries with a folded sense never take the single-sense shortcut, whatever the server says')
+  const shown = packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 1, blockHash: 'hhhhhhhh', sentenceText: 'I', candidates: ['w:i'] }, foldedQueue, 0)
+  assert.deepEqual(shown.entries[0].senses.map(sense => sense.senseId), ['w:i#s1', 'w:i#s2'], 'packets show folded senses too, open senses first')
+  console.log('ok folded senses: shown in packets after the open ones; no single-sense shortcut on entries that have them')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
