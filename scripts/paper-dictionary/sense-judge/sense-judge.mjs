@@ -148,6 +148,14 @@ function libraryMajority() {
   return new Map([...counts].map(([entry, senses]) => [entry, [...senses].sort((a, b) => b[1] - a[1])[0][0]]))
 }
 
+// 原句去掉这个词以后剩下的英文词数 < 3：上下文不够，自动判义不可靠（选项、答案块里的孤词，如「Excited.」「In a hotel.」）。
+export function thinContext(item) {
+  const chars = [...(item.sentenceText ?? '')]
+  if (!chars.length || !Number.isInteger(item.start) || !Number.isInteger(item.end)) return false
+  const rest = `${chars.slice(0, item.start).join('')} ${chars.slice(item.end).join('')}`
+  return (rest.match(/[A-Za-z]+/g) ?? []).length < 3
+}
+
 // 单义项直判不碰有折叠义的词条（BUB-509，规划线程 12-13 定）：服务端 singleSenseOf 修好之前，旧服务会把
 // 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
 export function dropFoldedSingleSense(queue) {
@@ -185,9 +193,16 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const inPhrase = item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
     .some(([start, end]) => start <= item.start && item.end <= end)
   const held = queue.items.filter(inPhrase).length
+  // 原句去掉这个词后不到 3 个词的（选项、答案块里的孤词）不走近邻和单义项（规划线程 12-13 定），退回给 Agent 题包。
+  const keyOf = row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end])
+  const indexOf = new Map(queue.items.map((item, i) => [keyOf(item), i]))
+  const thinPicks = judged.picks.filter(pick => thinContext(queue.items[indexOf.get(keyOf(pick))] ?? {}))
+  const thin = new Set(thinPicks.map(keyOf))
   // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
-  const picks = judged.picks.filter(pick => !inPhrase(pick)).slice(0, Math.max(0, rowBudget))
-  const rest = judged.rest.filter(i => !inPhrase(queue.items[i]))
+  const picks = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick))).slice(0, Math.max(0, rowBudget))
+  const rest = [...judged.rest, ...[...new Set(thinPicks.map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
+    .filter(i => !inPhrase(queue.items[i]))
+  if (thin.size) say(`原句太短（孤词）的 ${thin.size} 处不走近邻/单义项，交 Agent 题包`)
   const written = {}
   for (const source of ['single-sense', 'neighbor']) {
     const rows = picks.filter(pick => pick.source === source)
