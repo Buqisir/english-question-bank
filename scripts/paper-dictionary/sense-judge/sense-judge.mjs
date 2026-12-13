@@ -151,7 +151,11 @@ function libraryMajority() {
 // 单义项直判不碰有折叠义的词条（BUB-509，规划线程 12-13 定）：服务端 singleSenseOf 修好之前，旧服务会把
 // 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
 export function dropFoldedSingleSense(queue) {
-  const folded = entryId => (queue.entries?.[entryId]?.senses ?? []).some(sense => sense.folded)
+  // 只有一个义项（哪怕是折叠义）的词条照常直判；有两个以上义项且其中有折叠义的才去掉。
+  const folded = entryId => {
+    const senses = queue.entries?.[entryId]?.senses ?? []
+    return senses.length > 1 && senses.some(sense => sense.folded)
+  }
   return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && (item.candidates ?? []).some(folded)
     ? { ...item, singleSense: null } : item) }
 }
