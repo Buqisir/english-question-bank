@@ -31,7 +31,7 @@
 // 19. 共享 Dialog 锁滚动（常显滚动条）：短页/长页开关对话框，背后每帧不动、滚轮翻页键滚不动背后、对话框正文能滚、关后位置不变。
 // 帧间隔只打印不判（CI 机器忙闲不定）；4× 降速下的帧长在交付记录里手测。
 import { spawn, spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -361,7 +361,9 @@ async function checkDraftRail(browser) {
     // 19. 共享 Dialog 锁滚动（常显滚动条的浏览器）：开、关时背后的顶栏、正文、浮件每帧 0 位移，滚动条不出现也不消失；
     // 开着时滚轮、翻页键滚不动背后，对话框里自己的长正文照样能滚；关掉后滚动位置不变。
     // WebKit 也跑一遍（Safari 内核上拦截成立；它的无头版没有常显滚动条）。
+    // CI 只装 chromium（verify.yml），没装 WebKit 的机器上跳过 WebKit 这一遍（本机和云端装了照跑）。
     for (const engine of ['chromium', 'webkit']) {
+    if (engine === 'webkit' && !existsSync(webkit.executablePath())) { console.log('SKIP 对话框锁滚动 webkit：这台机器没装 WebKit'); continue }
     const classic = engine === 'chromium'
       ? await chromium.launch({ headless: true, channel: 'chromium', ignoreDefaultArgs: ['--hide-scrollbars'] })
       : await webkit.launch({ headless: true })
