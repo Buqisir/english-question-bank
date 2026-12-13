@@ -297,7 +297,10 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, agentUsed = 
     await sleep(3000)
   }
   // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results, failed }, null, 2))
+  // 各档剩余待判（取自本次列表，不另调接口）：每日记一行，12-20 报规划线程。
+  const pendingByTier = {}
+  for (const paper of papers) pendingByTier[paper.tier ?? 'unknown'] = (pendingByTier[paper.tier ?? 'unknown'] ?? 0) + (paper.pending ?? 0)
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, results, failed }, null, 2))
   if (failed) throw new Error(failed)
 }
 
