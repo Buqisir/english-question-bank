@@ -223,7 +223,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held }
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
   say(`${paperId}：待判 ${summary.pending} 处，单义项 ${picks.filter(p => p.source === 'single-sense').length}，`
     + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}，`
