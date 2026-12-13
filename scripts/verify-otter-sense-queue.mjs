@@ -16,6 +16,8 @@ import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { listQueuePapers, pendingForPaper, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
+import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
 import { findHomographs, readSharedForms, sharedFormProblems } from '../server/paper-dictionary/sharedForms.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -215,7 +217,7 @@ try {
   }
   assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '', 'paper-missing')).status, 404, 'a paper the index lacks: 404 from the worker')
   // 一个出错的 worker 调用：可重试的回 503 + retry-after，别的照旧 500。
-  for (const [code, status] of [['OTTER_INSIGHTS_DOWN', 503], ['OTTER_INSIGHTS_TIMEOUT', 503], [null, 500]]) {
+  for (const [code, status] of [['OTTER_INSIGHTS_DOWN', 503], ['OTTER_INSIGHTS_TIMEOUT', 503], ['OTTER_INSIGHTS_HALTED', 503], [null, 500]]) {
     const failing = { call: async () => { throw Object.assign(new Error('boom'), { code }) } }
     const route = createSenseQueueRoutes({ rootDir: root, insights: failing, logger: { info() {} } }).find(item => item.method === 'GET' && /:paperId|\(\[\^\/\]\+\)/.test(String(item.pattern)))
     const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
@@ -225,7 +227,17 @@ try {
       context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary: { otter: { senseEntries }, otterStatus: () => 'ready' },
         sendJson: (_r, st) => Object.assign(sent, { status: st }) } })
     assert.equal(sent.status, status, `${code}: ${status}`)
-    assert.equal(headers['retry-after'], status === 503 ? '1' : undefined)
+    assert.equal(headers['retry-after'], status === 503 && code !== 'OTTER_INSIGHTS_HALTED' ? '1' : undefined)
+  }
+  // 两份义项投影（词典重载前后）同时在送：各送各的，请求都答，不互相抢着重送（审查 Must Fix）。
+  {
+    const client = createInsightsWorkerClient({ rootDir: root, logger: { info() {}, warn: console.warn } })
+    const a = senseProjectionOf(senseEntries)
+    const b = senseProjectionOf(new Map([...senseEntries].map(([id, entry]) => [id, { ...entry }])))
+    const calls = [a, b, a, b].map(senses => client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses }))
+    const settled = await Promise.race([Promise.all(calls), new Promise((_, reject) => setTimeout(() => reject(new Error('stuck')), 15_000).unref())])
+    assert(settled.every(value => value.status === 200), 'every call answers while two projections race')
+    await client.stop()
   }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
     assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)

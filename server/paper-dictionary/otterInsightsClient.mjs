@@ -131,20 +131,30 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         const sending = metaSent
         return sending.then(() => call(index, op, args, { timeoutMs }))
       }
-      if (senses && !(sensesSend?.worker === worker && sensesSend.senses === senses && sensesSend.sent)) {
+      if (senses) {
+        // 送完只核对 worker 没换就发请求，不再比投影是不是同一份：并发的两份投影（词典重载前后）各送各的、不互相抢，
+        // worker 那边以最后收到的为准。
         const target = worker
-        if (!(sensesSend?.worker === target && sensesSend.senses === senses)) {
-          const send = { worker: target, senses, sent: false, promise: null }
+        let send = sensesSend
+        if (!(send?.worker === target && send.senses === senses)) {
+          send = { worker: target, senses, sent: false, promise: null }
           send.promise = Promise.resolve(senses).then(bytes => {
-            if (worker !== target) throw Object.assign(new Error('词典计算线程退出了'), { code: 'OTTER_INSIGHTS_DOWN' })
+            if (worker !== target) return
             const copy = new Uint8Array(bytes).buffer
             target.postMessage({ op: 'senses', bytes: copy }, [copy])
             send.sent = true
           }).catch(error => { if (sensesSend === send) sensesSend = null; throw error })
           sensesSend = send
         }
-        return sensesSend.promise.then(() => call(index, op, args, { timeoutMs, senses }))
+        if (!send.sent) {
+          return send.promise.then(() => (worker === target && send.sent ? post(op, args, timeoutMs)
+            : call(index, op, args, { timeoutMs, senses })))
+        }
       }
+      return post(op, args, timeoutMs)
+  }
+
+  function post(op, args, timeoutMs) {
       const id = nextId++
       return new Promise((resolve, reject) => {
         const timer = Number.isFinite(timeoutMs)

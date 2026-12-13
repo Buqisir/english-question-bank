@@ -26,7 +26,7 @@ const sendBody = (response, status, body) => {
   response.end(Buffer.from(body))
 }
 // worker 这边可重试的失败回 503 + retry-after；别的（SQL 错误、代码问题）照旧 500。
-const RETRYABLE = new Set(['OTTER_INSIGHTS_DOWN', 'OTTER_INSIGHTS_TIMEOUT', 'OTTER_INDEX_NOT_READY', 'OTTER_META_UNAVAILABLE', 'OTTER_INSIGHTS_HALTED'])
+const RETRYABLE = new Set(['OTTER_INSIGHTS_DOWN', 'OTTER_INSIGHTS_TIMEOUT', 'OTTER_INDEX_NOT_READY', 'OTTER_META_UNAVAILABLE'])
 
 export function createSenseQueueRoutes({ rootDir, logger = console, insights = null }) {
   let ownEntries = null
@@ -77,7 +77,7 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
       await handler({ ...args, index })
     } catch (error) {
       const status = error.status || 500
-      if (status === 503) response.setHeader('retry-after', '1')
+      if (status === 503 && !error.noRetry) response.setHeader('retry-after', '1')
       context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
     }
   }
@@ -107,6 +107,8 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
           value = await client.call(index, 'senseQueuePaper', { paperId, ...page }, { senses: projectionOf(loaded) })
         } catch (error) {
           if (RETRYABLE.has(error.code)) throw Object.assign(new Error(error.message), { status: 503, code: error.code })
+          // 多次内存超限停用：要等服务重启，503 但不带 Retry-After（和词条接口一致）。
+          if (error.code === 'OTTER_INSIGHTS_HALTED') throw Object.assign(new Error(error.message), { status: 503, code: error.code, noRetry: true })
           throw error
         }
         if (value.status === 404) context.sendJson(response, 404, { error: '这份卷还没建索引' })

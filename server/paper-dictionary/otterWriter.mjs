@@ -587,7 +587,13 @@ export function createOtterWriter({
   async function writeSenseAnnotations(rows, options, { deadline = Infinity } = {}) {
     const total = { accepted: 0, rejected: [], touched: 0 }
     let target = null
+    // 一批的耗时分解（规划线程 12-13：写回一次 3.6 s 在等什么）：等写入口的时间、各块事务的时间。超过 1 s 记一行。
+    const started = performance.now()
+    let waited = 0
+    let worstChunk = 0
+    let chunks = 0
     for (let at = 0; at < rows.length || at === 0; at += SENSE_WRITE_ROWS) {
+      const waitStart = performance.now()
       for (;;) {
         if (stopping) throw stopped()
         if (at === 0 && Date.now() > deadline) throw Object.assign(new Error('otter sense write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
@@ -596,12 +602,20 @@ export function createOtterWriter({
         if (!buildingIndexes && !target.writeOpen()) break
         await sleep(5)
       }
+      waited += performance.now() - waitStart
+      const chunkStart = performance.now()
       const result = target.writeSenseAnnotations(rows.slice(at, at + SENSE_WRITE_ROWS), options)
+      worstChunk = Math.max(worstChunk, performance.now() - chunkStart)
+      chunks++
       total.accepted += result.accepted
       total.rejected.push(...result.rejected)
       total.touched += result.touched
       announce()
       if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
+    }
+    const ms = performance.now() - started
+    if (ms > 1000) {
+      logger.info?.(`[otter-index] sense write ${rows.length} rows (${total.touched} touched) in ${Math.round(ms)} ms: ${chunks} chunks, worst ${Math.round(worstChunk)} ms, waited ${Math.round(waited)} ms for the writer`)
     }
     return { ...total, generation: target.generation }
   }
