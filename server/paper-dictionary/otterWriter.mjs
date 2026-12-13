@@ -31,6 +31,9 @@ function threadReadBytes() {
 const SLICE_REST_MAX_MS = 50
 // Disk reads after which a step yields early (12-13 prod: cold steps read 6–12 MB at about 12 MB/s, 0.66–1.0 s).
 const HEAVY_STEP_BYTES = 2 * 1024 * 1024
+// An entry dirty this long raises an alert (planning 12-13); one left after a reconcile brings the next one this soon.
+const DIRTY_ALERT_MS = 10 * 60_000
+const DIRTY_RETRY_MS = 30_000
 // A long reconcile (a full rebuild runs for minutes) copies the WAL back this often, between steps with no write
 // transaction open, so the WAL does not grow until the end (12-11 prod: 1.8 GB after a 14-minute rebuild that a
 // deploy cut short before its closing checkpoint).
@@ -583,6 +586,32 @@ export function createOtterWriter({
     }
   }
 
+  // Dirty entries answer `updating` on the list reads until their recompute (contract §8.3), so they must not stay:
+  // every reconcile redoes them, one left at its end brings the next reconcile in 30 s, and any entry dirty for more
+  // than DIRTY_ALERT_MS raises an alert with the count (first seen per entry, in this worker's memory).
+  const dirtySince = new Map()
+  let dirtyAlerted = false
+  function watchDirty() {
+    const target = current()
+    if (!target) return 0
+    let ids
+    try { ids = target.dirtyEntryIds() } catch { return 0 }
+    const now = clock()
+    const live = new Set(ids)
+    for (const id of dirtySince.keys()) if (!live.has(id)) dirtySince.delete(id)
+    for (const id of ids) if (!dirtySince.has(id)) dirtySince.set(id, now)
+    const stale = ids.filter(id => now - dirtySince.get(id) > DIRTY_ALERT_MS)
+    if (stale.length) {
+      logger.warn?.(`[otter-index] ALERT dirty entries: ${stale.length} entries dirty for over ${DIRTY_ALERT_MS / 60_000} minutes (${ids.length} dirty): ${stale.slice(0, 20).join(', ')}`)
+      onCondition('otter-stat-dirty', { text: `词典有 ${stale.length} 个词条超过 ${DIRTY_ALERT_MS / 60_000} 分钟还在「更新中」（共 ${ids.length} 个待重算）：${stale.slice(0, 5).join('、')}` })
+      dirtyAlerted = true
+    } else if (dirtyAlerted) {
+      onCondition('otter-stat-dirty', null)
+      dirtyAlerted = false
+    }
+    return ids.length
+  }
+
   function run(options) {
     if (running) {
       again = true
@@ -596,9 +625,12 @@ export function createOtterWriter({
       })
       .finally(() => {
         running = null
+        const dirtyLeft = stopping ? 0 : watchDirty()
         if (again && !stopping) {
           again = false
           schedule(1000)
+        } else if (dirtyLeft) {
+          schedule(DIRTY_RETRY_MS)
         }
       })
     return running
@@ -646,6 +678,8 @@ export function createOtterWriter({
       announce()
       if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
     }
+    // A write-back whose delta went below zero leaves its entries dirty: the next reconcile redoes them.
+    if (!running && watchDirty()) schedule(DIRTY_RETRY_MS)
     const ms = performance.now() - started
     if (ms > 1000) {
       logger.info?.(`[otter-index] sense write ${rows.length} rows (${total.touched} touched) in ${Math.round(ms)} ms: ${chunks} chunks, worst ${Math.round(worstChunk)} ms, waited ${Math.round(waited)} ms for the writer`)
@@ -690,6 +724,7 @@ export function createOtterWriter({
       index?.close()
       index = null
       onCondition('otter-wal', null)
+      if (dirtyAlerted) onCondition('otter-stat-dirty', null)
     },
   }
 }

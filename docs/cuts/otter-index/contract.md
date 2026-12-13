@@ -82,10 +82,10 @@ index.entryStats(entryIds, { viewer })
 // （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（列表索引 occurrence_list_* 以 rep_x 开头，旧的 occurrence_rep_* 已删），列表按标记读；
 // 写入后到下一轮 reconcile 重算之前，新行先当代表、被删卷的副本暂不显示，几秒内恢复。
 // 升级到带标记的版本后，列表索引在后台线程建、全量重算分片让出（单次阻塞几十毫秒内）；这之前
-// listEntryOccurrences / listEntryPassages 返回空结果加 `pending: true`（status().listsReady 为 false），
+// 列表读（快读函数）返回空结果加 `pending: true`（status().listsReady 为 false；词条更新中另加 `updating: true`，见 §8.3），
 // 调用方照「index 没就绪」处理（退回 git 数据）。entryStats 一直可用：每个词条的计数整条换新，不会读到一半。
 
-index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
+index.listEntryOccurrencesFast(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })  // 旧名 listEntryOccurrences 只在 index.reference
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
 //     items: [{ paperId, versionName, paperTitle, shortTitle, tier, year, visibility, groupId, groupType, blockKind,
 //               paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts, surface,
@@ -94,7 +94,7 @@ index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType,
 // 同文去重（同上）：同一位置在多份卷里只列代表那一条，其余（只限 viewer 看得到的卷）放 alsoIn；代表在
 // tier/year 等筛选之前选定，所以 tier: 'mock' 不会列出照搬真题原文的模拟卷。total 和 facets 也按去重后数。
 
-index.listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+index.listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit })  // 旧名 listEntryPassages 只在 index.reference
 // → { items: [{ paperId, paperTitle, shortTitle, year, tier, groupId, groupType, hits, snippet, visibility,
 //               alsoIn: [{ paperId, shortTitle }] }] }
 // 按题组去重，一组一行；snippet 是第一处命中的整句。同文去重后只剩代表所在的题组，alsoIn 汇总组内各处的其他卷。
@@ -195,14 +195,16 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 `listEntryOccurrences` / `listEntryPassages` 现在每次都扫这个词条的全部出现行（常用词冷读一百多 MB）。第一笔只把读它们要的东西预先存好、回填、核对，**读路径不切**（切换是下一笔，三处查询走 insights worker，主线程加防回退）。
 
 - occurrence 加列 `tier_rank`（真题 0、模拟 1）、`year_key`（−年份，无年份 1）：卷的列表顺序抄到行上。新写的行带上；老行由写入线程按卷补（每卷看首尾两行判断，500 行一个事务）。
-- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 在列表表索引建好后由写入线程删掉（规划 12-13 定，从「切换那一笔」提前）：EXPLAIN 核过 560 条语句，写入和核对路径都不用它们，只有没有生产路由的旧读法（listEntryOccurrences / Passages / 计数）会用，删后这些读法改走 occurrence_list_*。每次 reconcile 只删一个：先分片按索引顺序读一遍（每片让出，避免冷盘一条 DROP 超过写入超时），再单条 DROP。删前打快照，按侧库迁移报备。
+- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 在列表表索引建好后由写入线程删掉（规划 12-13 定，从「切换那一笔」提前）：EXPLAIN 核过 560 条语句，写入和核对路径都不用它们，只有没有生产路由的旧读法（listEntryOccurrences / Passages）会用；删后例句回退仍走 occurrence_list_*，篇章回退改走 occurrence_entry（本机冷读 w:the 98→135 MB），所以快读遇到 dirty 改为返回「更新中」，旧读法只留给测试（见下）。每次 reconcile 只删一个：先分片按索引顺序读一遍（每片让出，避免冷盘一条 DROP 超过写入超时），再单条 DROP。删前打快照，按侧库迁移报备。
 - `entry_facet(entry_id, audience, tier, year 0=无, group_type, sense_id ''=未判, role, ambiguous, n)`：这个词条每种分面组合的代表行数（答案行、歧义行也存，读时按 viewer 和 ambiguous 过滤）。总数 = 符合筛选的行相加，分面 = ambiguous=0 的行按列相加。
 - `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
 - 两张表都是 WITHOUT ROWID、只有主键一棵树（一份卷的写入少动页）；读时按 (entry_id, audience) 前缀取出后排序。
 - 维护：整条重算（`writeCounts`）整条替换；发卷/撤卷/改版/判义写回在 §8.2 同一个事务里：分面按旧代表 −1、新代表 +1；题组对这份卷整卷重建、对同文他卷里代表变了的 (词条, 卷, 题组) 和判义写回的位置按行重算。分面减成负数：存 0、整条重算、计数记 meta `list_drift`。
 - 回填（写入线程，每轮对账最多 60 s，没做完 1 秒后接着下一轮；`QUESTION_BANK_OTTER_LIST_TABLES=off` 暂停）：补列 → 建索引 → 按 entry_id 顺序逐个词条整条写（游标 meta `list_tables_cursor` 和这个词条同一事务，重启接着做；被写入打断的词条重试两次，仍不行标 dirty）。游标之前的词条差额照常维护，之后的不动。做完写 meta `list_tables_version`（`OTTER_LIST_TABLES_VERSION`）。
 - 回滚保护：meta `list_tables_generation` 只在等于 generation 时跟着 bump；旧代码写过（generation 走了它没跟）再上新代码，表清空、各卷首尾行核对后重来。`paper_counts_generation` 同样改成只在相等时跟。
-- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由；词条在 `stat_dirty` 里（批量写、失败卷，标记和改行同事务）或题组首行已不在时，按现读法回答。分面漂移另打 `ALERT list tables drift`。
+- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由。分面漂移另打 `ALERT list tables drift`。
+- **更新中（规划 12-13 定）**：词条在 `stat_dirty` 里（批量写、失败卷、差额减成负数；标记和改行同事务）或题组首行已不在时，快读不再按现读法回读整条（常用词冷读几百 MB），返回空结果加 `pending: true, updating: true`（例句 `{ total: 0, facets, items: [], nextCursor: null, pending, updating }`，篇章 `{ total: 0, items: [], pending, updating }`）。dirty 不能久留：每轮对账开头、每卷之后和结尾都重算 dirty 词条；对账结束或判义写回后仍有 dirty，30 s 后再对账一次；任何词条 dirty 超过 10 分钟告警 `ALERT dirty entries`（条件 `otter-stat-dirty`，带词条数），清掉后撤销。**切读路径那一笔的验收项**：词条页「在卷子里」一节和词频看板接住 `updating`，显示「更新中，稍后刷新」，用现有加载或空状态样式，不新增组件。
+- 旧读法 `listEntryOccurrences` / `listEntryPassages`（每次读该词条全部行，没有列表索引撑着）已从对外接口拿掉，只留在 `index.reference` 给测试当对照（verify-otter-index、verify-otter-stat-deltas）；otterService 的只读门面也不再转发。server/ 下除 otterIndex.mjs 外不得引用（verify-otter-index 检查）。
 - 核对：每天 4:00 PT 的自检同时比小表（只比已回填的词条），不一致修正并告警 `ALERT list tables audit`；整库核对就是这次自检的整库版。
 - 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
 - 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。

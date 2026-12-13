@@ -112,14 +112,14 @@ function compareReaders(label) {
       { limit: 3 }, { limit: 3, cursor: Buffer.from('3').toString('base64url') }, { tier: 'gaokao', groupType, limit: 2 }]
     for (const viewer of VIEWERS) {
       for (const filter of filters) {
-        const want = index.listEntryOccurrences(entryId, { viewer, ...filter })
+        const want = index.reference.listEntryOccurrences(entryId, { viewer, ...filter })
         const have = index.listEntryOccurrencesFast(entryId, { viewer, ...filter })
         assert.deepEqual(have, want, `${label}: occurrences ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
         if (!viewer.answers) assert(want.items.every(item => item.role !== 'answer'), 'no answer row without answers')
         readsCompared++
       }
       for (const filter of [{}, { tier: 'gaokao' }, { tier: 'mock' }, { groupType }, { yearFrom: 2020 }, { limit: 2 }]) {
-        const want = index.listEntryPassages(entryId, { viewer, ...filter })
+        const want = index.reference.listEntryPassages(entryId, { viewer, ...filter })
         const have = index.listEntryPassagesFast(entryId, { viewer, ...filter })
         assert.deepEqual(have, want, `${label}: passages ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
         readsCompared++
@@ -327,8 +327,8 @@ if (runs('rest')) {
   ok('deltas: a count that would go negative marks the entry dirty, and the recompute restores it (stats and list facets)')
 }
 
-// 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer as the current ones
-// (they read such an entry the current way until its recompute), with no staff row for a student and no throw.
+// 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer `updating` (no old-way
+// read of the entry's rows), then the same as the reference once the recompute has run.
 if (runs('rest')) {
   const papers = [...live.values()]
   const flipped = variant(papers[0], { visibility: papers[0].visibility === 'public' ? 'staff' : 'public' })
@@ -339,16 +339,32 @@ if (runs('rest')) {
   live.delete(failed.paperId)
   const dirty = index.dirtyEntryIds()
   assert(dirty.length > 0, 'the bulk write and the failed paper left entries dirty')
-  for (const entryId of dirty.slice(0, 40)) {
+  // The most frequent dirty entry (the fixture's "the") first.
+  const busiest = index.db.prepare(`SELECT entry_id FROM occurrence WHERE entry_id IN (SELECT entry_id FROM stat_dirty)
+    GROUP BY entry_id ORDER BY COUNT(*) DESC LIMIT 1`).get().entry_id
+  const checked = [busiest, ...dirty.filter(id => id !== busiest).slice(0, 39)]
+  for (const entryId of checked) {
     for (const viewer of VIEWERS) {
-      assert.deepEqual(index.listEntryOccurrencesFast(entryId, { viewer }), index.listEntryOccurrences(entryId, { viewer }), `dirty ${entryId}`)
-      assert.deepEqual(index.listEntryPassagesFast(entryId, { viewer }), index.listEntryPassages(entryId, { viewer }), `dirty passages ${entryId}`)
+      const occurrences = index.listEntryOccurrencesFast(entryId, { viewer })
+      assert.equal(occurrences.updating, true, `dirty ${entryId}`)
+      assert.equal(occurrences.items.length, 0)
+      const passages = index.listEntryPassagesFast(entryId, { viewer })
+      assert.equal(passages.updating, true, `dirty passages ${entryId}`)
+      assert.equal(passages.items.length, 0)
     }
   }
   index.recomputeStats(index.dirtyEntryIds())
+  for (const entryId of checked) {
+    for (const viewer of VIEWERS) {
+      const occurrences = index.listEntryOccurrencesFast(entryId, { viewer })
+      assert.equal(occurrences.updating, undefined, `recomputed ${entryId}`)
+      assert.deepEqual(occurrences, index.reference.listEntryOccurrences(entryId, { viewer }), `recomputed ${entryId}`)
+      assert.deepEqual(index.listEntryPassagesFast(entryId, { viewer }), index.reference.listEntryPassages(entryId, { viewer }), `recomputed passages ${entryId}`)
+    }
+  }
   index.db.prepare("DELETE FROM paper_index WHERE status = 'failed'").run()
   compareWithFull('after a bulk write and a failed paper')
-  ok(`fast lists: ${Math.min(40, dirty.length)} dirty entries (bulk write, failed paper) read the current way, then match after the recompute`)
+  ok(`fast lists: ${checked.length} dirty entries (bulk write, failed paper; busiest ${busiest}) answer updating, then match the reference after the recompute`)
 }
 
 // 8. The writer: a reconcile in the audit hour withdraws papers by deltas, then audits the whole library once.
@@ -389,6 +405,46 @@ if (runs('rest')) {
   assert.equal(after.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n, 0)
   after.close()
   ok(`writer: withdrew ${result.removed} papers by deltas, then the 4:00 PT audit checked the whole library clean`)
+
+  // Dirty entries (they answer `updating`): watched after every reconcile and write-back, alert past 10 minutes with
+  // the count, cleared by the next reconcile.
+  {
+    const dirtyFile = path.join(tmp, 'dirty.sqlite')
+    index.db.exec(`VACUUM INTO '${dirtyFile}'`)
+    const marked = index.db.prepare('SELECT DISTINCT entry_id FROM occurrence ORDER BY entry_id LIMIT 3').all().map(row => row.entry_id)
+    {
+      const made = openOtterIndex({ filePath: dirtyFile })
+      made.setMeta('index_enabled', '1')
+      made.close()
+    }
+    let now = Date.parse('2026-12-12T18:00:00Z')
+    const dirtyLines = []
+    const dirtyConditions = []
+    const watcher = createOtterWriter({ rootDir: tmp, openDatabase: () => new DatabaseSync(bankFile, { readOnly: true }), paperAssetsDir: tmp,
+      logger: { info: line => dirtyLines.push(line), warn: line => dirtyLines.push(line) }, pauseMs: 0, sliceRestMaxMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: dirtyFile }, loadPaper: async () => null, clock: () => now,
+      onCondition: (key, value) => { if (key === 'otter-stat-dirty') dirtyConditions.push(value) } })
+    await watcher.reconcile()
+    // Left dirty outside a reconcile (as a write-back whose delta went below zero does).
+    const side = new DatabaseSync(dirtyFile)
+    for (const entryId of marked) side.prepare('INSERT OR IGNORE INTO stat_dirty (entry_id) VALUES (?)').run(entryId)
+    side.close()
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    now += 9 * 60_000
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    assert.equal(dirtyConditions.length, 0, 'no alert within 10 minutes')
+    now += 2 * 60_000
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    assert(dirtyLines.some(line => line.includes(`ALERT dirty entries: ${marked.length} entries dirty for over 10 minutes`)), dirtyLines.join(' | '))
+    assert.match(dirtyConditions.at(-1)?.text ?? '', new RegExp(`${marked.length} 个词条超过 10 分钟`))
+    await watcher.reconcile()
+    assert.equal(dirtyConditions.at(-1), null, 'the reconcile redid them and cleared the alert')
+    await watcher.stop()
+    const checkedFile = new DatabaseSync(dirtyFile, { readOnly: true })
+    assert.equal(checkedFile.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n, 0)
+    checkedFile.close()
+    ok('writer: entries dirty over 10 minutes alert with their count; the next reconcile redoes them and clears it')
+  }
 
   // A big sense batch through the writer goes in chunks of 500 and still equals a whole recompute.
   const db = new DatabaseSync(copy, { readOnly: true })

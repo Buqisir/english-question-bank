@@ -1026,7 +1026,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // List indexes still missing (built by the writer, after the keys are filled).
   // Reads a replaced index once, in key order, WARM_INDEX_ROWS index rows per step (keyset on the full index key plus
   // rowid, so a frequent word's run is split too), so DROP INDEX then frees pages already in the page cache: on a cold
-  // production file a bare DROP reads every page of it in one step.
+  // production file a bare DROP reads every page of it in one step. SQLite seeks on the three index columns and skips
+  // rowids within the run, so each page of one long (entry, rep, paper) run rescans it from its start: cached, a few ms.
   function* warmIndexSteps(name) {
     if (!OBSOLETE_INDEXES.includes(name)) return 0
     const rep = name === 'occurrence_rep_public' ? 'rep_public' : 'rep_all'
@@ -1507,13 +1508,17 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       senseId: senseId === null ? null : typeof senseId === 'string' && senseId ? senseId : undefined,
       role: ['passage', 'stem', 'option', 'answer'].includes(role) ? role : null }
   }
-  // An entry left dirty (a bulk write, a failed paper) has stale flags and list rows until its recompute: read it the
-  // current way meanwhile (its dirty mark commits with the row change).
+  // An entry left dirty (a bulk write, a failed paper, a delta that went below zero) has stale flags and list rows
+  // until its recompute (the next reconcile; the writer alerts past 10 minutes). Its lists answer `updating` meanwhile
+  // (contract §8.3): no reading the entry's rows the old way, which on a frequent word reads hundreds of MB cold.
+  const UPDATING_OCCURRENCES = () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [],
+    nextCursor: null, pending: true, updating: true })
+  const UPDATING_PASSAGES = () => ({ total: 0, items: [], pending: true, updating: true })
   const isDirty = entryId => Boolean(q('SELECT 1 FROM stat_dirty WHERE entry_id = ?').get(entryId))
   function listEntryOccurrencesFast(entryId, options = {}) {
     const facets = { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }
     if (!tablesReady()) return { total: 0, facets, items: [], nextCursor: null, pending: true }
-    if (isDirty(entryId)) return listEntryOccurrences(entryId, options)
+    if (isDirty(entryId)) return UPDATING_OCCURRENCES()
     const { viewer, cursor, limit } = options
     const filter = listFilters(options)
     const visible = q(`SELECT tier, year, group_type, sense_id, role, ambiguous, n FROM entry_facet WHERE entry_id = ? AND audience = ?`)
@@ -1556,7 +1561,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   function listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
     if (!tablesReady()) return { total: 0, items: [], pending: true }
-    if (isDirty(entryId)) return listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+    if (isDirty(entryId)) return UPDATING_PASSAGES()
     const filter = listFilters({ tier, groupType, yearFrom })
     const answers = Boolean(viewer?.answers)
     const where = ['g.entry_id = ?', 'g.audience = ?', answers ? 'g.hits + g.answer_hits > 0' : 'g.hits > 0']
@@ -1571,8 +1576,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const filtered = entryFilters(entryId, { viewer, tier, groupType, yearFrom })
     const copies = groupCopies(`${filtered.where} AND ${repSql(viewer)} AND o.ambiguous = 0`, viewer)
     const firsts = groups.map(group => rowsById([answers ? group.first_any_id : group.first_id])[0])
-    // A group row whose first row is gone means the tables are behind the rows: answer the current way.
-    if (firsts.some(first => !first)) return listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+    // A group row whose first row is gone means the tables are behind the rows: updating until the entry is redone.
+    if (firsts.some(first => !first)) return UPDATING_PASSAGES()
     const items = groups.map((group, at) => {
       const first = firsts[at]
       return passageItem(group, first, copies.all(...filtered.params, group.paper_id, group.group_id),
@@ -1679,8 +1684,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, pageSenseOccurrences, senseOccurrencesById, listEntryPassages, frequencyBoard,
+    listPaperOccurrences, listPaperStrays, getSentence, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     listEntryOccurrencesFast, listEntryPassagesFast,
+    // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
+    // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
+    reference: { listEntryOccurrences, listEntryPassages },
     close() { db.close() },
   }
 }
@@ -1819,8 +1827,6 @@ export function emptyOtterIndex(reason) {
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
     listPaperOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
-    listEntryOccurrences: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
-    listEntryPassages: () => ({ total: 0, items: [] }),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

@@ -17,8 +17,8 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // - inProcess runs the writer on this thread: tests and nothing else (the server forbids main-thread writes,
 //   forbidMainThreadOtterWrites, so in the server it fails at its first write).
 // Rollback switch: QUESTION_BANK_OTTER_INDEX_ENABLED=0 stops every write (reads keep the file as it is).
-const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats', 'listEntryOccurrences',
-  'pageSenseOccurrences', 'senseOccurrencesById', 'listEntryPassages', 'frequencyBoard', 'listsReady']
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats',
+  'pageSenseOccurrences', 'senseOccurrencesById', 'frequencyBoard', 'listsReady']
 const RESTART_DELAYS_MS = [1000, 5000, 30_000, 30_000, 30_000]
 // A worker that stays up this long has recovered: its crash count starts over.
 const HEALTHY_AFTER_MS = 5 * 60_000
@@ -267,6 +267,7 @@ export function createOtterIndexService({
       view = null
       readDb = null
       onCondition('otter-wal', null)
+      onCondition('otter-stat-dirty', null)
       onCondition('otter-writer', null)
     },
   }
