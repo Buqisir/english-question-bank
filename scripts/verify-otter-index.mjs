@@ -400,7 +400,7 @@ try {
   old.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DROP TABLE entry_facet; DROP TABLE entry_group;
     ALTER TABLE occurrence DROP COLUMN tier_rank; ALTER TABLE occurrence DROP COLUMN year_key;
     DELETE FROM meta WHERE key LIKE 'list_%';
-    DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
+    DROP INDEX IF EXISTS occurrence_rep_public; DROP INDEX IF EXISTS occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
     ALTER TABLE occurrence DROP COLUMN rep_public; ALTER TABLE occurrence DROP COLUMN rep_all;
     UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
   old.close()
@@ -410,7 +410,7 @@ try {
   assert.equal(probe.status().listsReady, false)
   probe.close()
   const migrated = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
-  assert.equal(migrated.pendingIndexes().length, 4, 'opening an existing file builds no index on the main thread')
+  assert.equal(migrated.pendingIndexes().length, 2, 'opening an existing file builds no index on the main thread')
   assert.equal(migrated.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')
   assert.equal(migrated.listEntryPassages('w:address').pending, true)
   for (const sql of migrated.pendingIndexes()) migrated.db.exec(sql)

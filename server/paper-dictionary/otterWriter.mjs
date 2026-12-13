@@ -29,6 +29,8 @@ function threadReadBytes() {
 // as long, and its disk reads and writes are spread out instead of crowding the server's own reads (12-11
 // withdraw on prod: 18 s of full IO pressure in 4 minutes while the main thread stalled 442 and 867 ms).
 const SLICE_REST_MAX_MS = 50
+// Disk reads after which a step yields early (12-13 prod: cold steps read 6–12 MB at about 12 MB/s, 0.66–1.0 s).
+const HEAVY_STEP_BYTES = 2 * 1024 * 1024
 // A long reconcile (a full rebuild runs for minutes) copies the WAL back this often, between steps with no write
 // transaction open, so the WAL does not grow until the end (12-11 prod: 1.8 GB after a 14-minute rebuild that a
 // deploy cut short before its closing checkpoint).
@@ -114,6 +116,7 @@ export function createOtterWriter({
       if (!ready) return null
     }
     index = openOtterIndex({ filePath, manualCheckpoint: true })
+    index.setHeavyStep?.(heavyStep)
     return index
   }
 
@@ -179,11 +182,21 @@ export function createOtterWriter({
     try { return action() } finally { phase.done() }
   }
   // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
+  // A step that has read HEAVY_STEP_BYTES from disk ends early (the index checks this between rows, every 16th call
+  // reads /proc). Set on each index the writer opens.
+  let stepStartBytes = null
+  let heavyCalls = 0
+  const heavyStep = () => {
+    if (stepStartBytes === null || ++heavyCalls % 16) return false
+    const now = threadReadBytes()
+    return now !== null && now - stepStartBytes > HEAVY_STEP_BYTES
+  }
   async function sliced(name, steps) {
     const phase = track(name)
     try {
       let sliceStart = performance.now()
       for (;;) {
+        stepStartBytes = threadReadBytes()
         const step = steps.next()
         if (step.done) return step.value
         if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
@@ -466,6 +479,7 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
     await fillListTables(target)
+    if (!listTablesOff) dropObsoleteIndexes(target)
     await auditIfDue(target)
     // Deltas that would have gone negative (counts already drifted): counted in meta, raised until the audit clears it.
     const drift = JSON.parse(target.meta('stat_drift') ?? 'null')
@@ -509,6 +523,15 @@ export function createOtterWriter({
       logger.info?.(`[otter-index] list tables: ${tables.entries} entries written${tables.done ? ', backfill done' : ', continuing'} (cursor ${target.meta('list_tables_cursor') ?? '-'})`)
     }
     if (!tables.done) again = true
+  }
+  // The indexes the list table indexes replaced (contract §8.3): dropped once, on this thread, sense writes waiting.
+  function dropObsoleteIndexes(target) {
+    const names = target.obsoleteIndexes()
+    if (!names.length) return
+    buildingIndexes = true
+    const started = Date.now()
+    try { syncStep('drop-old-indexes', () => { for (const name of names) target.db.exec(`DROP INDEX IF EXISTS ${name}`) }) } finally { buildingIndexes = false }
+    logger.info?.(`[otter-index] dropped ${names.join(', ')} in ${Date.now() - started} ms`)
   }
 
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,

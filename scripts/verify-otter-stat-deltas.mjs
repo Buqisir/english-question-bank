@@ -483,7 +483,9 @@ if (runs('rest')) {
   const prior = new DatabaseSync(viaWriter)
   prior.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DELETE FROM entry_facet; DELETE FROM entry_group;
     UPDATE occurrence SET tier_rank = NULL, year_key = NULL; DELETE FROM meta WHERE key LIKE 'list_%';
-    INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1'`)
+    INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1';
+    CREATE INDEX occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id);
+    CREATE INDEX occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id)`)
   prior.close()
   const bankFile = path.join(tmp, 'bank-all.sqlite')
   const bank = new DatabaseSync(bankFile)
@@ -499,7 +501,10 @@ if (runs('rest')) {
   assert(lines.some(line => /list keys written for \d+ papers/.test(line)), lines.join(' | '))
   assert(lines.some(line => /built 2 list table indexes/.test(line)), lines.join(' | '))
   assert(lines.some(line => /list tables: \d+ entries written, backfill done/.test(line)), lines.join(' | '))
+  assert(lines.some(line => /dropped occurrence_rep_public, occurrence_rep_all in \d+ ms/.test(line)), lines.join(' | '))
   const filled = openOtterIndex({ filePath: viaWriter })
+  assert.deepEqual(filled.obsoleteIndexes(), [], 'the replaced indexes are gone')
+  assert.equal(filled.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE 'occurrence_rep_%'").get().n, 0)
   assert(filled.tablesReady(), 'the writer finished the backfill')
   const filledCounts = counts(filled.db)
   filled.recomputeAllStats()

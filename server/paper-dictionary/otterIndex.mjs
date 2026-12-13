@@ -202,6 +202,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const statements = new Map()
   // The last statement fetched: the writer's slow-step line names it (the statement a long slice most likely ran).
   let lastSql = null
+  // Steps also end early once they have read a lot from disk (the writer passes how: its thread's read bytes since
+  // the step began). On a cold production file a step's time follows its reads (12-13: 6–12 MB, 0.66–1.0 s).
+  let heavyStep = () => false
+  const heavy = () => heavyStep()
   const q = sql => {
     lastSql = sql
     if (!statements.has(sql)) statements.set(sql, db.prepare(sql))
@@ -282,7 +286,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (rep[0] !== row.rep_public || rep[1] !== row.rep_all) {
         (rep[0] < row.rep_public || rep[1] < row.rep_all ? losses : gains).push([rep[0], rep[1], row.id])
       }
-      if (at % RECOMPUTE_PAGE_ROWS === RECOMPUTE_PAGE_ROWS - 1) yield
+      if (at % RECOMPUTE_PAGE_ROWS === RECOMPUTE_PAGE_ROWS - 1 || heavy()) yield
     }
     const flags = [...gains, ...losses]
     const fromYear = recentFrom()
@@ -358,7 +362,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let done = 0
     for (const [key, change] of deltas) {
       if (!change) continue
-      if (++done % DELTA_WRITE_OPS === 0) yield
+      if (++done % DELTA_WRITE_OPS === 0 || heavy()) yield
       const parts = JSON.parse(key)
       if (!listTablesFilled(parts[0])) continue
       const held = q(`SELECT n FROM entry_facet WHERE entry_id = ? AND audience = ? AND tier = ? AND year = ? AND group_type = ?
@@ -393,7 +397,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }
     let done = 0
     for (const { entry_id: entryId, paper_id: paperId, groups: groupIds } of byPair.values()) {
-      if (++done % DELTA_WRITE_OPS === 0) yield
+      if (++done % DELTA_WRITE_OPS === 0 || heavy()) yield
       const groups = new Map()
       for (const row of entryPaperRows().all(entryId, paperId)) {
         if (!groupIds.has(row.group_id)) continue
@@ -532,7 +536,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let read = 0
     for (const hash of hashes) {
       for (const row of sharedTextRows().all(hash)) if (!inScope.has(row.id) && slots.has(slotKey(row))) others.push(row)
-      if (++read % 4 === 0) yield
+      if (++read % 4 === 0 || heavy()) yield
     }
     const deltas = new Map()
     const deltaOf = entryId => {
@@ -542,7 +546,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const fromYear = recentFrom()
     // Old representatives: the stored flags of this paper's old rows and of the other papers' rows.
     let seen = 0
-    const page = () => ++seen % DELTA_PAGE_ROWS === 0
+    const page = () => ++seen % DELTA_PAGE_ROWS === 0 || heavy()
     // The list facets move the same way, over every representative row (answer and ambiguous rows included).
     const facetDeltas = new Map()
     for (const row of [...before.rows, ...others]) {
@@ -616,7 +620,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let written = 0
     for (const [entryId, delta] of deltas) {
       applyCountDelta(entryId, delta)
-      if (++written % DELTA_WRITE_OPS === 0) yield
+      if (++written % DELTA_WRITE_OPS === 0 || heavy()) yield
     }
     yield* applyFacetDeltaSteps(facetDeltas)
     yield
@@ -626,11 +630,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const row of before.rows) old.set(`${row.entry_id}\u001f${row.group_id}`, row)
       for (const row of old.values()) {
         q('DELETE FROM entry_group WHERE entry_id = ? AND paper_id = ? AND group_id = ?').run(row.entry_id, paperId, row.group_id)
-        if (++written % WRITE_STEP_ROWS === 0) yield
+        if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
       for (const group of ownGroups.values()) {
         insertGroup(group)
-        if (++written % WRITE_STEP_ROWS === 0) yield
+        if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
     }
     yield* rewriteGroupsSteps(places)
@@ -853,7 +857,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     stepsOpen = true
     let committed = false
     let since = 0
-    const tick = () => ++since >= WRITE_STEP_ROWS ? (since = 0, true) : false
+    const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
       const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
@@ -1020,6 +1024,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { reset, keyed, done: true }
   }
   // List indexes still missing (built by the writer, after the keys are filled).
+  // Replaced indexes still in the file, droppable once the list table indexes are there.
+  function obsoleteIndexes() {
+    if (pendingListIndexes().length) return []
+    const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
+    return OBSOLETE_INDEXES.filter(name => have.has(name))
+  }
   function pendingListIndexes() {
     const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
     return LIST_TABLE_INDEXES.filter(sql => !have.has(sql.match(/INDEX IF NOT EXISTS (\w+)/)[1]))
@@ -1644,7 +1654,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
-    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, listsReady,
+    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
+    setHeavyStep: fn => { heavyStep = fn ?? (() => false) },
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, pageSenseOccurrences, senseOccurrencesById, listEntryPassages, frequencyBoard,
@@ -1677,10 +1688,8 @@ function representativeBefore(a, b) {
     || compareText(a.paper_id, b.paper_id) || compareText(a.block_key, b.block_key)
     || (a.sentence - b.sentence) || (a.start_cp - b.start_cp) || (a.end_cp - b.end_cp)
 }
-// Indexes the entry lists need (representative flags, alsoIn lookups by block hash, next sentence start).
+// Indexes the entry lists need (alsoIn lookups by block hash, next sentence start).
 const LIST_INDEXES = [
-  'CREATE INDEX IF NOT EXISTS occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id)',
-  'CREATE INDEX IF NOT EXISTS occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id)',
   'CREATE INDEX IF NOT EXISTS block_hash ON block (block_hash)',
   'CREATE INDEX IF NOT EXISTS occurrence_block ON occurrence (paper_id, block_key, sentence)',
 ]
@@ -1692,6 +1701,11 @@ const LIST_TABLE_INDEXES = [
   `CREATE INDEX IF NOT EXISTS occurrence_list_all ON occurrence (entry_id, rep_all, tier_rank, year_key, paper_id, ordinal,
     sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`,
 ]
+// Indexes the list table indexes replaced (12-13, planning thread): (entry_id, rep_x, paper_id) only served the old
+// entry readers, which the list indexes (same prefix) serve too; no write or audit statement uses them (EXPLAIN over
+// every statement the otter checks run). Each row write kept them up to date for nothing, so the writer drops them
+// once the list table indexes exist.
+const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
 export const OTTER_LIST_TABLES_VERSION = 'list-tables-1'
 // Rows the list backfill updates or deletes per transaction.
@@ -1701,10 +1715,10 @@ const tierRank = tier => tier === 'gaokao' ? 0 : 1
 const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
-const WRITE_STEP_ROWS = 250
+const WRITE_STEP_ROWS = 100
 const RECOMPUTE_PAGE_ROWS = 500
 // Rows a position delta handles in memory before it yields.
-const DELTA_PAGE_ROWS = 1000
+const DELTA_PAGE_ROWS = 400
 // Entries (counts), facet keys or (entry, paper) group rebuilds a delta writes before it yields.
 const DELTA_WRITE_OPS = 25
 // Changed flags written per transaction (about 5 ms there).
@@ -1790,7 +1804,7 @@ export function emptyOtterIndex(reason) {
     indexedPapers: () => new Map(),
     listEntryOccurrencesFast: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
     listEntryPassagesFast: () => ({ total: 0, items: [] }),
-    listsReady: () => false, pendingIndexes: () => [], tablesReady: () => false,
+    listsReady: () => false, pendingIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
     close() {},
   }
 }
