@@ -11,6 +11,7 @@
 // - 回音只在修好的版本真的上线（当前 public 版本 ≥ fixed_in_source_version）以后才出；
 //   「核对后没改」（declined）也回一行，不演致谢动效。duplicate 跟着它合并去的那条走，不单独回。
 import { randomUUID } from 'node:crypto'
+export { ensureMemberReportsShape } from '../user-data/memberReportsSchema.mjs'
 
 export const MEMBER_REPORT_KINDS = Object.freeze(['answer', 'text', 'audio', 'layout', 'analysis'])
 export const MEMBER_REPORT_STATUSES = Object.freeze(['open', 'fixed', 'changed', 'declined', 'duplicate'])
@@ -18,37 +19,6 @@ export const MEMBER_REPORT_DAILY_LIMIT = 20
 export const MEMBER_REPORT_NOTE_MAX = 200
 export const MEMBER_REPORT_QUOTE_MAX = 300
 export const MEMBER_REPORT_LABEL_MAX = 80
-
-export function ensureMemberReportsShape(db) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS member_reports (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL,
-      paper_id TEXT NOT NULL,
-      group_id TEXT NOT NULL,
-      question_id TEXT,
-      kind TEXT NOT NULL CHECK (kind IN ('answer', 'text', 'audio', 'layout', 'analysis')),
-      location_json TEXT NOT NULL DEFAULT '{}',
-      note TEXT NOT NULL DEFAULT '',
-      label TEXT NOT NULL DEFAULT '',
-      source_asset_version INTEGER NOT NULL,
-      times INTEGER NOT NULL DEFAULT 1,
-      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'fixed', 'changed', 'declined', 'duplicate')),
-      fixed_in_source_version INTEGER,
-      resolution_note TEXT NOT NULL DEFAULT '',
-      resolved_by TEXT,
-      resolved_at TEXT,
-      echo_seen_at TEXT,
-      -- 提交时的账号类型（student / teacher），账号类型规划还没定，现在不填；纠错代码里不判断身份。
-      account_type TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_member_reports_user ON member_reports(user_id, created_at);
-    CREATE INDEX IF NOT EXISTS idx_member_reports_status ON member_reports(status, paper_id);
-    CREATE INDEX IF NOT EXISTS idx_member_reports_paper ON member_reports(paper_id, status);
-  `)
-}
 
 export function memberReportError(status, code, message) {
   return Object.assign(new Error(message), { status, code })
