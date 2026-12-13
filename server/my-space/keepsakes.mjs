@@ -18,6 +18,7 @@ import {
   keepsakeDay,
   normalizeTimeZone,
 } from '../../shared/keepsakes/keepsakes.mjs'
+export { ensureKeepsakesShape } from '../user-data/keepsakesSchema.mjs'
 
 export const KEEPSAKES_SCHEMA = 1
 /** 整页一次最多给多少件（一个人一辈子也难到这个数；到了再加翻页）。 */
@@ -25,32 +26,6 @@ export const KEEPSAKES_LIST_MAX = 1000
 const DETAIL_TEXT_MAX = 120
 const SOURCE_KEY = /^[a-z][a-z-]{0,23}(?::[A-Za-z0-9][A-Za-z0-9:._-]{0,399})?$/
 const ID = /^[0-9a-f-]{36}$/
-
-export function ensureKeepsakesShape(db) {
-  // kind 不加 CHECK：种类在 shared/keepsakes 里校验，以后加种类不用重建表（规划线程 2026-12-10；
-  // 起因：12-09 group_type 的 CHECK 卡住发布）。
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS keepsakes (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL,
-      kind TEXT NOT NULL,
-      source_key TEXT NOT NULL,
-      paper_id TEXT,
-      group_id TEXT,
-      question_id TEXT,
-      detail_json TEXT NOT NULL DEFAULT '{}',
-      rule_version INTEGER NOT NULL,
-      occurred_at TEXT NOT NULL,
-      local_day TEXT NOT NULL,
-      time_zone TEXT NOT NULL,
-      seen_at TEXT,
-      created_at TEXT NOT NULL,
-      UNIQUE (user_id, source_key)
-    );
-    CREATE INDEX IF NOT EXISTS idx_keepsakes_user ON keepsakes(user_id, occurred_at);
-    CREATE INDEX IF NOT EXISTS idx_keepsakes_user_kind_day ON keepsakes(user_id, kind, local_day);
-  `)
-}
 
 /** 请求头里的时区；没有或不合法时回退。 */
 export function requestTimeZone(request) {
