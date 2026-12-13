@@ -126,7 +126,12 @@ async function draftWorld(label, { listening }) {
       return { prepared: [...prepared].sort(), loaded: [...loadedPapers].sort() }
     } finally { userDb.close(); bankDb.close() }
   }
-  return { paperId, sourceGroupIds, render, preparedAndLoaded }
+  // An added group's paper (insert/restore/replace prepare it): the same paper a draft holding
+  // only that group would load.
+  function addedGroupPrepared(groupId) {
+    return { added: store.groupCanonicalSourcePaperIds(groupId), alone: preparedAndLoaded([groupId]).loaded }
+  }
+  return { paperId, sourceGroupIds, render, preparedAndLoaded, addedGroupPrepared }
 }
 
 // Visible numbers in the paginated 学生卷, read through a real DOM. paged.js
@@ -238,6 +243,14 @@ try {
     assert.deepEqual(writingOnly.prepared, writingOnly.loaded)
     const none = listening.preparedAndLoaded(['group-without-card'])
     assert.deepEqual(none, { prepared: [], loaded: [] })
+  })
+
+  await check('BUB-495: an added group prepares exactly the paper opening it would load (every item type, a missing card)', () => {
+    for (const groupId of [...reordered, 'group-without-card']) {
+      const { added, alone } = listening.addedGroupPrepared(groupId)
+      assert.deepEqual(added, alone, groupId)
+    }
+    assert.deepEqual(listening.addedGroupPrepared(id('reading-a')).added, [listening.paperId])
   })
 
   await check('reordered draft: 学生卷 and 答案 number every Question 1..N in draft order (qnum and blank numbers)', () =>

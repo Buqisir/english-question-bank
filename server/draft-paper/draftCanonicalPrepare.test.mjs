@@ -1,5 +1,5 @@
 // BUB-495: opening a draft validates each source paper's canonical publication.
-// The detail and current-draft routes prepare those papers off the serving thread
+// The detail, current-draft and edit routes prepare those papers off the serving thread
 // first (print_pdf), and an open never fails because preparing did.
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -71,4 +71,115 @@ test('an invalid version type answers 400 before any preparing', async () => {
   await found.handle({ response: {}, url: new URL('http://x/api/draft-papers/draft-1?versionType=bogus'), match, context })
   assert.deepEqual(context.events.map(event => event[0]), ['send'])
   assert.equal(context.events[0][1], 400)
+})
+
+test('every draft edit prepares the draft\'s source papers before the synchronous edit', async () => {
+  const edits = [
+    ['PATCH', '/api/draft-papers/draft-1', 'updateDraftPaper'],
+    ['POST', '/api/draft-papers/draft-1/items', 'insertDraftPaperItem'],
+    ['POST', '/api/draft-papers/draft-1/items/restore', 'restoreDraftPaperItem'],
+    ['POST', '/api/draft-papers/draft-1/items/item-1/replace', 'replaceDraftPaperItem'],
+    ['PATCH', '/api/draft-papers/draft-1/items/item-1', 'patchDraftPaperItem'],
+    ['DELETE', '/api/draft-papers/draft-1/items/item-1', 'deleteDraftPaperItem', { body: false }],
+    ['POST', '/api/draft-papers/draft-1/copy', 'copyDraftPaper', { body: false }],
+  ]
+  for (const [method, path, storeMethod, { body = true } = {}] of edits) {
+    const context = contextFor()
+    context.readJsonBody = async () => { context.events.push(['body']); return { groupId: 'g-1' } }
+    context.draftPaperStore[storeMethod] = (_userId, id) => { context.events.push(['edit', id]); return { id, items: [] } }
+    const { found, match } = route(method, path)
+    await found.handle({ request: {}, response: {}, match, context })
+    const expected = ['list', 'prepare', 'edit', 'send']
+    assert.deepEqual(context.events.map(event => event[0]), body ? ['body', ...expected] : expected, `${method} ${path}`)
+    const events = context.events.filter(event => event[0] !== 'body')
+    assert.deepEqual(events[0], ['list', 'user-1', 'draft-1'])
+    assert.deepEqual(events[1], ['prepare', ['paper-a', 'paper-b'], 'print_pdf'])
+  }
+})
+
+test('an edit still runs when listing its source papers fails', async () => {
+  const context = contextFor({ listThrows: true })
+  context.readJsonBody = async () => ({ title: 'x' })
+  context.draftPaperStore.updateDraftPaper = (_userId, id) => { context.events.push(['edit', id]); return { id, items: [] } }
+  const { found, match } = route('PATCH', '/api/draft-papers/draft-1')
+  await found.handle({ request: {}, response: {}, match, context })
+  assert.deepEqual(context.events.map(event => event[0]), ['edit', 'send'])
+})
+
+// The edit validates every source paper plus the added group's paper synchronously; a paper
+// the worker did not prepare first counts as a cold validation on the serving thread.
+function coldCountingContext() {
+  const context = contextFor()
+  const warm = new Set()
+  context.coldValidations = []
+  context.prepareCanonicalPapers = async (paperIds) => { for (const paperId of paperIds) warm.add(paperId) }
+  context.draftPaperStore.groupCanonicalSourcePaperIds = groupId => (groupId === 'g-cold' ? ['paper-cold'] : [])
+  const editOpens = papers => { for (const paperId of papers) if (!warm.has(paperId)) context.coldValidations.push(paperId) }
+  for (const name of ['insertDraftPaperItem', 'restoreDraftPaperItem', 'replaceDraftPaperItem']) {
+    context.draftPaperStore[name] = (_userId, id) => { editOpens(['paper-a', 'paper-b', 'paper-cold']); return { id, items: [] } }
+  }
+  context.draftPaperStore.addGroupToCurrentDraftPaper = () => {
+    editOpens(['paper-a', 'paper-b', 'paper-cold'])
+    return { draftPaper: { id: 'current', items: [] }, addedItemId: 'x' }
+  }
+  return context
+}
+
+test('adding a group from a cold paper validates nothing cold on the serving thread', async () => {
+  const adds = [
+    ['POST', '/api/draft-papers/draft-1/items', { groupId: 'g-cold' }],
+    ['POST', '/api/draft-papers/draft-1/items/restore', { groupId: 'g-cold' }],
+    ['POST', '/api/draft-papers/draft-1/items/item-1/replace', { targetGroupId: 'g-cold' }],
+    ['POST', '/api/draft-papers/current/items', { groupId: 'g-cold' }],
+  ]
+  for (const [method, path, body] of adds) {
+    const context = coldCountingContext()
+    context.readJsonBody = async () => body
+    const { found, match } = route(method, path)
+    await found.handle({ request: {}, response: {}, match, context })
+    assert.deepEqual(context.coldValidations, [], `${method} ${path}`)
+    assert.ok(context.events.some(event => event[0] === 'send' && event[1] < 300), `${method} ${path} answers`)
+  }
+})
+
+test('a failing group lookup still prepares the draft\'s own sources', async () => {
+  const context = coldCountingContext()
+  context.draftPaperStore.groupCanonicalSourcePaperIds = () => { throw new Error('bank unavailable') }
+  context.readJsonBody = async () => ({ groupId: 'g-cold' })
+  const { found, match } = route('POST', '/api/draft-papers/draft-1/items')
+  await found.handle({ request: {}, response: {}, match, context })
+  assert.deepEqual(context.coldValidations, ['paper-cold'])
+})
+
+test('a malformed draft id answers as before: the edit route reports it, nothing throws', async () => {
+  for (const [method, path, storeMethod] of [
+    ['PATCH', '/api/draft-papers/%E0', 'updateDraftPaper'],
+    ['POST', '/api/draft-papers/%E0/items', 'insertDraftPaperItem'],
+    ['POST', '/api/draft-papers/%E0/items/restore', 'restoreDraftPaperItem'],
+    ['POST', '/api/draft-papers/%E0/items/x/replace', 'replaceDraftPaperItem'],
+    ['PATCH', '/api/draft-papers/%E0/items/x', 'patchDraftPaperItem'],
+    ['DELETE', '/api/draft-papers/%E0/items/x', 'deleteDraftPaperItem'],
+    ['POST', '/api/draft-papers/%E0/copy', 'copyDraftPaper'],
+  ]) {
+    const context = contextFor()
+    context.readJsonBody = async () => ({})
+    context.draftPaperStore[storeMethod] = () => { throw new Error('unreachable') }
+    const { found, match } = route(method, path)
+    await found.handle({ request: {}, response: {}, match, context })
+    const sends = context.events.filter(event => event[0] === 'send')
+    assert.equal(sends.length, 1, `${method} ${path}`)
+    assert.equal(sends[0][1], 400, `${method} ${path}`)
+    assert.ok(!context.events.some(event => event[0] === 'prepare'), `${method} ${path}`)
+  }
+})
+
+test('a failing prepare never stops the edit', async () => {
+  const context = contextFor()
+  context.readJsonBody = async () => ({ title: 'x' })
+  context.prepareCanonicalPapers = async () => { throw new Error('bank busy') }
+  context.draftPaperStore.updateDraftPaper = (_userId, id) => { context.events.push(['edit', id]); return { id, items: [] } }
+  const { found, match } = route('PATCH', '/api/draft-papers/draft-1')
+  await found.handle({ request: {}, response: {}, match, context })
+  assert.deepEqual(context.events.map(event => event[0]), ['list', 'edit', 'send'])
+  assert.equal(context.events.at(-1)[1], 200)
 })

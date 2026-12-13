@@ -1108,6 +1108,21 @@ export function createDraftPaperStore({
     })
   }
 
+  // The paper a group being added comes from, when opening the draft would validate it
+  // (BUB-495): read from the bank only, so the route can prepare it before the edit.
+  function groupCanonicalSourcePaperIds(groupId) {
+    if (typeof groupId !== 'string' || !groupId.trim()) return []
+    const bankDb = openDatabase({ readOnly: true })
+    try {
+      return withQuestionGroupWorkset(bankDb, () => {
+        const detail = getQuestionGroupDetail(groupId.trim())
+        return detail && isActiveCanonicalItem({ detail }) && typeof detail.paperId === 'string' ? [detail.paperId] : []
+      })
+    } finally {
+      bankDb.close()
+    }
+  }
+
   function currentCanonicalSourcePaperIds(userId) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: true })
@@ -2395,6 +2410,7 @@ export function createDraftPaperStore({
     openDraftPaper,
     canonicalSourcePaperIds,
     currentCanonicalSourcePaperIds,
+    groupCanonicalSourcePaperIds,
     migrateAssemblyBasketToDraftPaper,
     patchDraftPaperItem,
     replaceDraftPaperItem,
