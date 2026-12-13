@@ -1222,10 +1222,14 @@ type ZoomCapture = {
   fromZoom: ZoomSetting
   restore: { y: number; left: number } | null
   opacity: Map<number, number>
+  // 纸以外那几样（ZOOM_STILL_CHROME）换档前的纵向位置：滚动纠正以后要和它一样。
+  chromeTops: number[]
 }
 // 淡入的单位：A4 是每一页，A3 是每一张对折纸（连同面签）。
 const ZOOM_FADE_UNIT = '.a3-face, .preview-page:not(.a3-face .preview-page)'
 // 新露出来的页淡入的时间段（时间比）：和 A4/A3 新出现的页同一段（10% 起、70% 到齐）。
+// 换档时滚动纠正定点不许带动的东西（纸以外 0 位移）：操作带、页轨、视图条、两边钉住的栏。
+const ZOOM_STILL_CHROME = '.draft-band, .draft-page-rail, .eqb-view-dock, .draft-structure-panel, .draft-side-panel'
 const ZOOM_FADE_IN: [number, number] = [0.1, 0.7]
 const ZOOM_PRESETS = [
   { value: 'fit', label: '适合页宽' },
@@ -1985,6 +1989,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }, [structureDocked, structureOpen, settingsOpen, addPanelOpen, swapSeedItemId, swapRequest, previewScale, shownA3])
   // 放大到比纸栏宽：纸栏横着滚（.draft-paper-col.is-wide），纸从左边起排。
   const paperOverflows = previewBoxWidth > 0 && (shownA3 ? A3_FACE_NATIVE_WIDTH_PX : 794) * previewScale > previewBoxWidth + 1
+  // 操作带里那条工具挪到纸的中线上。换缩放档那一次提交里档已经换了、框宽还没同步重排（zoomTravelRef 还挂着），
+  // paperOverflows 按旧框宽算是错的：沿用上一次的偏移，不然那一帧没有过渡地跳过去、再带着过渡走回来（Fable 12-13）。
+  const bandShiftRef = useRef(0)
+  const bandShift = zoomTravelRef.current ? bandShiftRef.current : (paperCenterShift && !paperOverflows ? paperCenterShift : 0)
+  bandShiftRef.current = bandShift
 
   // 视图条的 −、+：从现在的比例起，每次 10%，落在 40%–200%。
   function stepZoom(dir: -1 | 1, instant = false) {
@@ -2024,6 +2033,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         fromZoom: zoom,
         restore,
         opacity,
+        chromeTops: Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME), (element) => element.getBoundingClientRect().top),
       }
     }
     // 正在走的停在眼前这一帧（上面已经量好），接下来从这里走向新终点。
@@ -2866,8 +2876,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // Named inner function (matches the scrollspy effect's updateActive shape
     // above) rather than a bare top-level setState call.
     // 「原页归位」走着的时候页在半路上，量出来不对；落定后 measureVersion 会加一再量（startFormFlip）。
-    // 换缩放档的走位在布局效果里刚开始时，这次提交的被动效果还拿着 zoomTravelling=false：看句柄。
-    if (formFlipping || zoomTravelling || zoomTravelHandleRef.current) return
+    // 换缩放档：档已经换了、框宽还没同步重排的那一次提交（zoomTravelRef 还在），纸按旧框宽摆着，量了是错的；
+    // 走位在布局效果里刚开始时，这次提交的被动效果还拿着 zoomTravelling=false：两个都看 ref。
+    if (formFlipping || zoomTravelling || zoomTravelRef.current || zoomTravelHandleRef.current) return
     function updateAnchors() {
       if (!surfaceReady || nonMissingItems.length === 0) {
         geometryMeasuredAtRef.current = performance.now()
@@ -3372,7 +3383,22 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const dx = box.left + capture.focus.nativeX * unit - capture.focus.x
       if (Math.abs(dx) >= 0.5 && col.scrollWidth > col.clientWidth) col.scrollLeft += dx
       const dy = box.top + capture.focus.nativeY * unit - capture.focus.y
-      if (Math.abs(dy) >= 0.5) window.scrollTo({ top: window.scrollY + dy, behavior: 'instant' })
+      if (Math.abs(dy) >= 0.5) {
+        // 纸以外 0 位移优先于定点（Fable 12-13）：页面顶上还没吸顶的操作带、页轨等会被这次滚动带着挪的，不滚，
+        // 改以纸的上边为定点（滚动不变），纸连续走完；来回一次照样回到原处（restore）。
+        // 比的是换档前的位置（纸变矮时吸底的视图条要靠滚动纠正才回原处，所以不能比滚之前）：滚到定点处纸以外挪了、
+        // 不滚反而不挪，就不滚；两样都挪，照定点滚。
+        const chrome = Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME))
+        const moved = () => chrome.length === capture.chromeTops.length
+          && chrome.some((element, index) => Math.abs(element.getBoundingClientRect().top - capture.chromeTops[index]) >= 0.5)
+        const startY = window.scrollY
+        window.scrollTo({ top: startY + dy, behavior: 'instant' })
+        if (moved()) {
+          const focalY = window.scrollY
+          window.scrollTo({ top: startY, behavior: 'instant' })
+          if (moved()) window.scrollTo({ top: focalY, behavior: 'instant' })
+        }
+      }
     }
     zoomReturnRef.current = { back: capture.fromZoom, scrollY: capture.scrollY, scrollLeft: capture.scrollLeft, landedY: window.scrollY, landedLeft: col.scrollLeft }
     setStructureFits(measureStructureFits())
@@ -5171,7 +5197,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           <div className="draft-desk-center" ref={deskCenterRef}>
             {/* 操作带在纸栏外面（纸栏放大时会横着滚，带子不跟着滚）。手机上没有：操作走底部面板，概况写在结构标签顶上。 */}
             {!phone && (
-            <div className="draft-band" style={paperCenterShift && !paperOverflows ? { '--draft-band-shift': `${paperCenterShift}px` } as CSSProperties : undefined}>
+            <div className="draft-band" style={bandShift ? { '--draft-band-shift': `${bandShift}px` } as CSSProperties : undefined}>
               {/* 操作带（2026-12-10，方案「操作带」）：纸外面固定的一条（高 44、吸顶、和纸同一条中线），位置和高度永远不变。
                   没选中时写整卷概况；选中一组时换成这一组的名字和换篇 / 上移 / 下移 / 前置分页 / 移除，最右一个叉取消选中。
                   12-06 那条是压在卷面上方、滚动时停在窗口顶上 12px 的浮条，会压住一行正文（方案 D3）。

@@ -610,7 +610,7 @@ async function checkDraftZoom() {
         z.frames.push({ t: performance.now() - z.t0, sy: scrollY, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
           travelling: Boolean(document.querySelector('.draft-preview-desk.is-zoom-travelling')),
           opacity: [...g.contentDocument.querySelectorAll('.a3-face, .preview-page:not(.a3-face .preview-page)')].map((e) => e.style.opacity),
-          chrome: { dock: r('.eqb-view-dock'), rail: r('.draft-page-rail'), band: r('.draft-band'), side: r('.draft-side-panel'), structure: r('.draft-structure-panel'), tabs: r('.eqb-bottom-tabs') } })
+          chrome: { dock: r('.eqb-view-dock'), rail: r('.draft-page-rail'), band: r('.draft-band'), tools: r('.draft-object-toolbar'), side: r('.draft-side-panel'), structure: r('.draft-structure-panel'), tabs: r('.eqb-bottom-tabs') } })
         requestAnimationFrame(snap)
       }
       requestAnimationFrame(snap)
@@ -645,12 +645,18 @@ async function checkDraftZoom() {
       for (const f of after) if (before.chrome[key] && f.chrome[key]) m = Math.max(m, ...f.chrome[key].map((v, i) => Math.abs(v - before.chrome[key][i])))
       chrome[key] = Math.round(m * 100) / 100
     }
-    return { before, after, end, total, stepShare: total ? step / total : 0, monotonic, firstMs, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
+    // 工具条横着挪的最快一帧占它全程的比例（A3 纸中线要挪时用）；没挪是 null。
+    const toolsX = [before, ...after].map((f) => f.chrome.tools?.[0]).filter((v) => v !== undefined)
+    const toolsTotal = toolsX.length ? Math.abs(toolsX.at(-1) - toolsX[0]) : 0
+    let toolsMax = 0
+    for (let i = 1; i < toolsX.length; i += 1) toolsMax = Math.max(toolsMax, Math.abs(toolsX[i] - toolsX[i - 1]))
+    const toolsStep = toolsTotal > 0.5 ? toolsMax / toolsTotal : null
+    return { toolsStep, before, after, end, total, stepShare: total ? step / total : 0, monotonic, firstMs, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
       still, landedMs: lastMove >= 0 ? Math.round(after[lastMove].t - t) : 0, deviation, chrome, ms: Math.round(after.at(-1).t - landed[0].t) }
   }
   const button = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.eqb-view-dock button')]
     .find((b) => b.textContent.trim() === name || b.getAttribute('aria-label')?.startsWith(name)).click(), name)
-  const chromeStill = (m) => Object.values(m.chrome).every((v) => v <= 0.5)
+  const chromeStill = (m, except = []) => Object.entries(m.chrome).every(([key, v]) => except.includes(key) || v <= 0.5)
   const brief = (m) => JSON.stringify({ first: m.firstMs, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
   try {
     for (const form of ['a4', 'a3']) {
@@ -658,13 +664,17 @@ async function checkDraftZoom() {
       const label = (name) => `草稿卷换缩放档 ${form.toUpperCase()}（常显滚动条 1470×801）：${name}`
       await page.evaluate(() => scrollTo(0, 1500))
       await page.waitForTimeout(400)
+      // 选中一组：操作带里那条工具（看得见的那条，不是外层带子）也要每帧不动（Fable 12-13 第一轮：A4 第一帧横跳 120–200px）。
+      await page.evaluate((sel) => document.querySelector(sel).contentDocument.querySelector('[data-group-id="group-Z-4"]').click(), shown)
+      await page.waitForTimeout(600)
+      check(label('选中一组，操作带出现工具条'), await page.locator('.draft-object-toolbar').count() === 1)
       for (const [from, to] of [['适合页宽', '整页'], ['整页', '适合页宽'], ['适合页宽', '放大'], ['放大', '适合页宽']]) {
         const m = await measure(page, () => button(page, to))
         const name = `${from} → ${to === '放大' ? '+' : to}`
         check(label(`${name} 100ms 内起步、连续走（最快一帧 ≤ 全程 15%）、单调`), m.firstMs <= 100 && m.moves >= 8 && m.stepShare <= 0.15 && m.monotonic, brief(m))
         check(label(`${name} 定点每一帧偏差 ≤ 1px`), m.deviation <= 1, brief(m))
         check(label(`${name} 落定后不再动（≥ 300ms）`), m.still && m.ms >= 300, brief(m))
-        check(label(`${name} 视图条、页轨、操作带、两边面板每一帧不动`), chromeStill(m), brief(m))
+        check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), chromeStill(m), brief(m))
         // A4 六页：适合页宽时屏幕上一两页，整页时多露出来的页随纸淡入（A3 三面这里本来就都看得见，不量）。
         if (to === '整页' && from === '适合页宽' && form === 'a4') {
           const faded = m.after.some((f) => f.opacity.some((o) => o !== '' && Number(o) < 1)) && m.end.opacity.every((o) => o === '')
@@ -711,6 +721,18 @@ async function checkDraftZoom() {
         const wide = await measure(page, () => button(page, '适合页宽'))
         check(label('纸比纸栏宽 → 适合页宽：页轨、操作带每一帧不动，定点不丢'), chromeStill(wide) && wide.deviation <= 1 && wide.still, brief(wide))
       }
+      // 页面顶上（刚打开草稿卷就换档，最常见的起点）：操作带、页轨还没吸顶，滚动纠正会带着它们挪 → 不滚，以纸的上边为定点。
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.waitForTimeout(400)
+      for (const to of ['整页', '100%', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        const topStill = m.after.every((f) => Math.abs(f.frame[1] - m.before.frame[1]) < 0.5 && f.sy === m.before.sy)
+        // A3 纸中线真要挪时（纸比纸栏宽 ⇄ 不宽），工具条横着跟纸同一段走位过去（Fable 12-13 允许），只要求连续。
+        const shifts = (form === 'a3' && m.toolsStep !== null) ? m.toolsStep <= 0.15 : m.chrome.tools <= 0.5
+        check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} toolsStep ${m.toolsStep} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
+      }
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
       // 落定那一刻的画面和 300ms 后一样（纸是终态，不是半路换上来的）。
       await page.evaluate(() => document.activeElement?.blur())
       await button(page, '整页')
