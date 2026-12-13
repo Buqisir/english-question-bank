@@ -34,6 +34,7 @@ const HEAVY_STEP_BYTES = 2 * 1024 * 1024
 // An entry dirty this long raises an alert (planning 12-13); one left after a reconcile brings the next one this soon.
 const DIRTY_ALERT_MS = 10 * 60_000
 const DIRTY_RETRY_MS = 30_000
+const DIRTY_RETRY_LIMIT = 3
 // A long reconcile (a full rebuild runs for minutes) copies the WAL back this often, between steps with no write
 // transaction open, so the WAL does not grow until the end (12-11 prod: 1.8 GB after a 14-minute rebuild that a
 // deploy cut short before its closing checkpoint).
@@ -590,7 +591,6 @@ export function createOtterWriter({
   // every reconcile redoes them, one left at its end brings the next reconcile in 30 s, and any entry dirty for more
   // than DIRTY_ALERT_MS raises an alert with the count (first seen per entry, in this worker's memory).
   const dirtySince = new Map()
-  let dirtyAlerted = false
   function watchDirty() {
     const target = current()
     if (!target) return 0
@@ -604,10 +604,9 @@ export function createOtterWriter({
     if (stale.length) {
       logger.warn?.(`[otter-index] ALERT dirty entries: ${stale.length} entries dirty for over ${DIRTY_ALERT_MS / 60_000} minutes (${ids.length} dirty): ${stale.slice(0, 20).join(', ')}`)
       onCondition('otter-stat-dirty', { text: `词典有 ${stale.length} 个词条超过 ${DIRTY_ALERT_MS / 60_000} 分钟还在「更新中」（共 ${ids.length} 个待重算）：${stale.slice(0, 5).join('、')}` })
-      dirtyAlerted = true
-    } else if (dirtyAlerted) {
+    } else {
+      // Cleared unconditionally (like otter-wal): a restarted worker does not know it had raised it.
       onCondition('otter-stat-dirty', null)
-      dirtyAlerted = false
     }
     return ids.length
   }
@@ -629,18 +628,32 @@ export function createOtterWriter({
         if (again && !stopping) {
           again = false
           schedule(1000)
-        } else if (dirtyLeft) {
-          schedule(DIRTY_RETRY_MS)
+        } else {
+          retryDirty(dirtyLeft)
         }
       })
     return running
   }
 
+  let timerDue = null
   function schedule(delayMs = 5000) {
     if (disabled || stopping) return
     clearTimeout(timer)
-    timer = setTimeout(() => run(), delayMs)
+    timerDue = Date.now() + delayMs
+    timer = setTimeout(() => { timerDue = null; run() }, delayMs)
     timer.unref?.()
+  }
+  // A dirty retry only ever brings a reconcile forward: a sooner one already set (a publish) is kept. After
+  // DIRTY_RETRY_LIMIT retries that cleared nothing it stops; the 5-minute interval goes on and the alert shows it.
+  let dirtyRetries = 0
+  let dirtyBefore = Infinity
+  function retryDirty(count) {
+    if (!count) { dirtyRetries = 0; dirtyBefore = Infinity; return }
+    dirtyRetries = count < dirtyBefore ? 1 : dirtyRetries + 1
+    dirtyBefore = count
+    if (dirtyRetries > DIRTY_RETRY_LIMIT) return
+    if (timerDue !== null && timerDue <= Date.now() + DIRTY_RETRY_MS) return
+    schedule(DIRTY_RETRY_MS)
   }
 
   // A sense write waits until no paper transaction is open and no index is being built (the reconcile gives the
@@ -679,7 +692,7 @@ export function createOtterWriter({
       if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
     }
     // A write-back whose delta went below zero leaves its entries dirty: the next reconcile redoes them.
-    if (!running && watchDirty()) schedule(DIRTY_RETRY_MS)
+    if (!running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
     const ms = performance.now() - started
     if (ms > 1000) {
       logger.info?.(`[otter-index] sense write ${rows.length} rows (${total.touched} touched) in ${Math.round(ms)} ms: ${chunks} chunks, worst ${Math.round(worstChunk)} ms, waited ${Math.round(waited)} ms for the writer`)
@@ -724,7 +737,7 @@ export function createOtterWriter({
       index?.close()
       index = null
       onCondition('otter-wal', null)
-      if (dirtyAlerted) onCondition('otter-stat-dirty', null)
+      onCondition('otter-stat-dirty', null)
     },
   }
 }

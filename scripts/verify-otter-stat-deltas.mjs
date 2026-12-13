@@ -432,13 +432,30 @@ if (runs('rest')) {
     await watcher.writeSenseAnnotations([], { source: 'editor' })
     now += 9 * 60_000
     await watcher.writeSenseAnnotations([], { source: 'editor' })
-    assert.equal(dirtyConditions.length, 0, 'no alert within 10 minutes')
+    assert.equal(dirtyConditions.filter(Boolean).length, 0, 'no alert within 10 minutes')
     now += 2 * 60_000
     await watcher.writeSenseAnnotations([], { source: 'editor' })
     assert(dirtyLines.some(line => line.includes(`ALERT dirty entries: ${marked.length} entries dirty for over 10 minutes`)), dirtyLines.join(' | '))
     assert.match(dirtyConditions.at(-1)?.text ?? '', new RegExp(`${marked.length} 个词条超过 10 分钟`))
     await watcher.reconcile()
     assert.equal(dirtyConditions.at(-1), null, 'the reconcile redid them and cleared the alert')
+    // A write-back with dirty entries left never pushes back a sooner reconcile (a publish's).
+    {
+      const again = new DatabaseSync(dirtyFile)
+      again.prepare('INSERT OR IGNORE INTO stat_dirty (entry_id) VALUES (?)').run(marked[0])
+      again.close()
+      watcher.schedule(300)
+      await watcher.writeSenseAnnotations([], { source: 'editor' })
+      const until = Date.now() + 5000
+      for (;;) {
+        const look = new DatabaseSync(dirtyFile, { readOnly: true })
+        const left = look.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n
+        look.close()
+        if (!left) break
+        assert(Date.now() < until, 'the publish reconcile ran at its own time, not 30 s later')
+        await new Promise(resolve => setTimeout(resolve, 100))
+      }
+    }
     await watcher.stop()
     const checkedFile = new DatabaseSync(dirtyFile, { readOnly: true })
     assert.equal(checkedFile.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n, 0)
