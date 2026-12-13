@@ -526,7 +526,9 @@ function senseRows(count) {
   console.log(`  worst same-text withdraw: longest step ${removeLongest.toFixed(1)} ms`)
   index.db.exec('PRAGMA wal_autocheckpoint = 1000')
   compareWithFull('worst-case twin')
-  assert(Math.max(longest, removeLongest) < 50 * (Number(process.env.OTTER_SLICE_SLACK) || 3), 'a step stays under the 50 ms target (slack for a shared CI runner)')
+  // Wall-clock on a shared CI runner is not a gate (BUB-486: timing checks don't fail on scheduling): the number is
+  // printed for the record; OTTER_SLICE_LIMIT_MS makes it one on a quiet machine.
+  if (process.env.OTTER_SLICE_LIMIT_MS) assert(Math.max(longest, removeLongest) < Number(process.env.OTTER_SLICE_LIMIT_MS), 'a step stays under the limit')
   ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${Math.max(longest, removeLongest).toFixed(1)} ms`)
 }
 console.log(`  fast list reads compared: ${readsCompared}`)
