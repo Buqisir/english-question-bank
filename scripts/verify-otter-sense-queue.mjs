@@ -213,6 +213,20 @@ try {
       'after a write-back between pages the next page starts right after the last item seen')
     assert.equal(rest.payload.nextCursor, null)
   }
+  assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '', 'paper-missing')).status, 404, 'a paper the index lacks: 404 from the worker')
+  // 一个出错的 worker 调用：可重试的回 503 + retry-after，别的照旧 500。
+  for (const [code, status] of [['OTTER_INSIGHTS_DOWN', 503], ['OTTER_INSIGHTS_TIMEOUT', 503], [null, 500]]) {
+    const failing = { call: async () => { throw Object.assign(new Error('boom'), { code }) } }
+    const route = createSenseQueueRoutes({ rootDir: root, insights: failing, logger: { info() {} } }).find(item => item.method === 'GET' && /:paperId|\(\[\^\/\]\+\)/.test(String(item.pattern)))
+    const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
+    const sent = {}
+    const headers = {}
+    await route.handle({ request: {}, url, match: url.pathname.match(route.pattern), response: { setHeader: (n, v) => { headers[n] = v } },
+      context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary: { otter: { senseEntries }, otterStatus: () => 'ready' },
+        sendJson: (_r, st) => Object.assign(sent, { status: st }) } })
+    assert.equal(sent.status, status, `${code}: ${status}`)
+    assert.equal(headers['retry-after'], status === 503 ? '1' : undefined)
+  }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
     assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)
   }

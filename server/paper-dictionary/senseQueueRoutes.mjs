@@ -2,14 +2,15 @@
 //   GET  /api/paper-dictionary/sense-queue            已建索引的卷及各自待判处数
 //   GET  /api/paper-dictionary/sense-queue/:paperId   一份卷的待判清单（原句、候选词条和义项、是否在预算内）
 //        可选 ?kind=phrase|word&limit=N&cursor=C：筛短语/单词处、按位置分页（返回带 nextCursor；kind=word 每处带 inPhrase）。
-//        查库、拼装、序列化都在判义队列 worker 里（主线程只转发字节）；词典停用时（脚本、测试）照旧在本线程算。
+//        查库、拼装、序列化都在词典第二档 worker 里（和词条接口合用一个 worker，主线程只转发字节）；
+//        词典停用时（脚本）照旧在本线程算。
 //   POST /api/paper-dictionary/sense-annotations      写回义项 { source, ruleVersion, rows }
 // 导题账号能看软发布卷和答案，所以这里按员工、能看答案的口径读库。
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { otterIndexFilePath } from './otterInsightsClient.mjs'
+import { senseProjectionOf } from './otterEntryProjection.mjs'
+import { createInsightsWorkerClient, otterIndexFilePath, sharedInsightsClient } from './otterInsightsClient.mjs'
 import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
-import { createSenseQueueWorkerClient, senseProjectionOf } from './senseQueueWorkerClient.mjs'
 
 const WRITE_MAX_BYTES = 4_000_000
 const PAPER_ID_PATTERN = /^paper-[a-zA-Z0-9-]{1,160}$/
@@ -22,13 +23,15 @@ function allowed(context) {
 
 const sendBody = (response, status, body) => {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
-  response.end(body)
+  response.end(Buffer.from(body))
 }
+// worker 这边可重试的失败回 503 + retry-after；别的（SQL 错误、代码问题）照旧 500。
+const RETRYABLE = new Set(['OTTER_INSIGHTS_DOWN', 'OTTER_INSIGHTS_TIMEOUT', 'OTTER_INDEX_NOT_READY', 'OTTER_META_UNAVAILABLE', 'OTTER_INSIGHTS_HALTED'])
 
-export function createSenseQueueRoutes({ rootDir, logger = console, worker = null }) {
+export function createSenseQueueRoutes({ rootDir, logger = console, insights = null }) {
   let ownEntries = null
   let priority = null
-  let client = worker
+  let ownClient = null
   // 义项投影按词典对象（senseEntries）做一次；词典重载了就重做。
   const projections = new WeakMap()
   const projectionOf = senseEntries => {
@@ -97,12 +100,14 @@ export function createSenseQueueRoutes({ rootDir, logger = console, worker = nul
       const loaded = context.paperDictionary?.otter?.senseEntries
       const indexPath = loaded ? otterIndexFilePath(index) : null
       if (loaded && indexPath) {
-        client ??= createSenseQueueWorkerClient({ rootDir, logger })
+        // 服务里用词条接口建好的那个 worker；没有登记时（测试、只开判义接口）自己起一个同样的。
+        const client = insights ?? sharedInsightsClient(context) ?? (ownClient ??= createInsightsWorkerClient({ rootDir, logger }))
         let value
         try {
-          value = await client.paper(indexPath, projectionOf(loaded), { paperId, ...page })
+          value = await client.call(index, 'senseQueuePaper', { paperId, ...page }, { senses: projectionOf(loaded) })
         } catch (error) {
-          throw Object.assign(new Error(error.message), { status: 503, code: error.code })
+          if (RETRYABLE.has(error.code)) throw Object.assign(new Error(error.message), { status: 503, code: error.code })
+          throw error
         }
         if (value.status === 404) context.sendJson(response, 404, { error: '这份卷还没建索引' })
         else sendBody(response, 200, value.body)

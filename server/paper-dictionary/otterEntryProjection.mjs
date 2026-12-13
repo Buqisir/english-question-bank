@@ -4,7 +4,8 @@
 // 不需要词条元数据的方法（不调 metaOf）。worker 在元数据加载期间只先答这些；要元数据的方法放进来会在加载的让出点里
 // 等同一次加载，转圈。给方法加上元数据依赖时，记得从这里拿掉。
 // 搭配、完形同组只查预算结果（内存里，启动时读文件），也不要元数据。
-export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus'])
+// senseQueuePaper（判义队列单卷清单）用的是另送的义项投影（'senses' 消息），也不要元数据。
+export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus', 'senseQueuePaper'])
 // 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
 export const LONG_OPS = new Set(['bands', 'precompute'])
 
@@ -38,4 +39,38 @@ export async function entryProjectionOf(otter, { sliceMs = 5, pause = () => new 
   worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
   Object.assign(stats, { ms: Math.round(performance.now() - started), worstSliceMs: Math.round(worstSlice), entries: list.length, bytes: bytes.length })
   return bytes
+}
+
+/**
+ * 义项投影：[entryId, kind, headword, [[senseId, pos, glossZh, folded], ...]] 的 JSON 字节。主线程分片编（每 sliceMs 让出一次）。
+ * 和 senseEntryOf 的字段一一对应（值原样放，null 还是 null），worker 里还原成同样的 Map（senseEntriesFromProjection）。
+ */
+export async function senseProjectionOf(senseEntries, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)), stats = {} } = {}) {
+  const started = performance.now()
+  const parts = []
+  let sliceStart = performance.now()
+  let worstSlice = 0
+  for (const entry of senseEntries.values()) {
+    parts.push(JSON.stringify([entry.entryId, entry.kind, entry.headword,
+      entry.senses.map(sense => [sense.senseId, sense.pos, sense.glossZh, sense.folded ? 1 : 0])]))
+    if (performance.now() - sliceStart >= sliceMs) {
+      worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
+      await pause()
+      sliceStart = performance.now()
+    }
+  }
+  const bytes = Buffer.from(`[${parts.join(',')}]`, 'utf8')
+  worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
+  Object.assign(stats, { entries: parts.length, bytes: bytes.length, ms: Math.round(performance.now() - started), worstSliceMs: Math.round(worstSlice) })
+  return bytes
+}
+
+export function senseEntriesFromProjection(bytes) {
+  const map = new Map()
+  for (const [entryId, kind, headword, senses] of JSON.parse(Buffer.from(bytes).toString('utf8'))) {
+    // headword 缺失时 JSON 里是 null，还原成 undefined（原来序列化时这个字段不出现）。
+    map.set(entryId, { entryId, kind, headword: headword ?? undefined, senses: senses.map(([senseId, pos, glossZh, folded]) =>
+      ({ senseId, pos, glossZh, folded: Boolean(folded) })) })
+  }
+  return map
 }

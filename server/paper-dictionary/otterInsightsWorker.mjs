@@ -6,6 +6,8 @@ import { GCProfiler, getHeapStatistics } from 'node:v8'
 import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
+import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
+import { pendingForPaper, queuePage, readSensePriority } from './senseQueue.mjs'
 
 const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null, metaFromMain = false } = workerData
 // metaFromMain：服务里词条元数据由主线程从已载好的词典投影过来（'meta' 消息，transfer 的 JSON 字节），worker 不读词条目录。
@@ -72,6 +74,23 @@ async function profiled(work) {
   const io = ioBefore && ioAfter ? { readMb: mb(ioAfter.readBytes - ioBefore.readBytes), rcharMb: mb(ioAfter.rchar - ioBefore.rchar) } : null
   return result && { ...result, io, heap: { ...heapStats(), peakUsedMb: mb(peak.used), peakTotalMb: mb(peak.total), peakAfterMajorGcMb: mb(peak.live) } }
 }
+// 判义队列（规划线程 12-13，合用本 worker）：义项投影由主线程送一次（'senses' 消息），单卷清单在这里查库、拼装、编成
+// JSON 字节，transfer 回主线程，主线程只转发。每次送来的投影都换上（词典重载时主线程会再送一份）。
+let senses = null
+let sensePriority = null
+function senseQueuePaper(args) {
+  if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
+  sensePriority ??= readSensePriority(rootDir)
+  const opened = indexNow()
+  if (!opened.ready || !opened.db) throw Object.assign(new Error('獭獭词典出现索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' })
+  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority }), args)
+  if (!result) return { status: 404, body: null }
+  const bytes = Buffer.from(JSON.stringify(result), 'utf8')
+  // 独占一块 ArrayBuffer 才能 transfer（小 Buffer 可能在共享池里）。
+  const body = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes.buffer : new Uint8Array(bytes).buffer
+  return { status: 200, body }
+}
+
 const queue = []
 let busy = false
 let index = null
@@ -93,8 +112,9 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'coOptions') value = engine.coOptions(null, args)
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
+    else if (op === 'senseQueuePaper') value = senseQueuePaper(args)
     else throw new Error(`unknown op ${op}`)
-    parentPort.postMessage({ id, ok: true, value })
+    parentPort.postMessage({ id, ok: true, value }, value?.body instanceof ArrayBuffer ? [value.body] : [])
   } catch (error) {
     parentPort.postMessage({ id, ok: false, error: { message: error.message, code: error.code ?? null } })
   }
@@ -145,6 +165,10 @@ parentPort.on('message', message => {
   if (message?.op === 'meta') {
     projection ??= message.bytes
     projectionArrived(projection)
+    return
+  }
+  if (message?.op === 'senses') {
+    senses = senseEntriesFromProjection(message.bytes)
     return
   }
   if (message?.op === 'stop') {
