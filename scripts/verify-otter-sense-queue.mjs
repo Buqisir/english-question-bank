@@ -24,18 +24,21 @@ const word = (headword, forms = [], senses = 1) => [`w:${headword}`, { entryId: 
   variants: [], forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1 }]
 const matchEntries = new Map([
   word('address', ['addresses', 'addressed']), word('leave', ['leaves', 'left']), word('leaf', ['leaves']),
-  word('left'), word('sky'), word('problem'),
+  word('left'), word('sky'), word('problem'), word('look'), word('forward'),
+  ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
+    forms: [], lists: [], pattern: null, version: 1 }],
 ])
 matchEntries.sharedForms = { left: ['w:left', 'w:leave'] }
 const senseEntry = (id, count, kind = 'word') => [id, { entryId: id, kind, headword: id.slice(2),
   senses: Array.from({ length: count }, (_, i) => ({ senseId: `${id}#s${i + 1}`, pos: 'v.', glossZh: `义${i + 1}`, folded: false })) }]
 const senseEntries = new Map([senseEntry('w:address', 3), senseEntry('w:leave', 2), senseEntry('w:leaf', 1),
-  senseEntry('w:left', 2), senseEntry('w:sky', 1), senseEntry('w:problem', 1)])
+  senseEntry('w:left', 2), senseEntry('w:sky', 1), senseEntry('w:problem', 1), senseEntry('w:look', 2), senseEntry('w:forward', 2),
+  senseEntry('w:look-forward-to', 1, 'phrase')])
 const text = 'We must address the leaves. Address it now. They address it again and address it more. The sky left.'
-const paperFor = (paperId, tier) => ({
+const paperFor = (paperId, tier, body = text) => ({
   paperId, title: `${paperId} 英语`, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility: 'staff', tier,
   year: 2026, groups: [{ groupId: `group:${paperId}:reading-a`, groupType: 'reading',
-    passage: { paragraphs: [{ paragraphId: `block:${paperId}:reading-a:1`, text }] }, questions: [] }],
+    passage: { paragraphs: [{ paragraphId: `block:${paperId}:reading-a:1`, text: body }] }, questions: [] }],
 })
 
 try {
@@ -44,6 +47,8 @@ try {
   index.syncEntries(matchEntries)
   indexPaper(index, paperFor('paper-mock-queue', 'mock'), { match, matcherVersion: 'test-1' })
   indexPaper(index, paperFor('paper-gaokao-2026-queue', 'gaokao'), { match, matcherVersion: 'test-1' })
+  indexPaper(index, paperFor('paper-mock-phrase', 'mock', 'We look forward to the sky. Look at the sky and look forward. They look forward to it.'),
+    { match, matcherVersion: 'test-1' })
   index.setMeta('index_enabled', '1')
 
   // ---- pending list ----
@@ -145,22 +150,72 @@ try {
 
   // BUB-491: the paper route takes its entries from the dictionary the server loaded; while that is loading or
   // failed it answers 503 + retry-after; only with the dictionary switched off does it read the entries itself.
-  const paperCall = async paperDictionary => {
+  const queueRoutes = createSenseQueueRoutes({ rootDir: root, logger: { info() {}, warn: console.warn } })
+  const paperCall = async (paperDictionary, query = '', paperId = 'paper-mock-queue') => {
     const sent = {}
     const headers = {}
-    const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
-    const route = createSenseQueueRoutes({ rootDir: root }).find(item => item.method === 'GET' && item.pattern.test(url.pathname)
+    const url = new URL(`http://x/api/paper-dictionary/sense-queue/${paperId}${query}`)
+    const route = queueRoutes.find(item => item.method === 'GET' && item.pattern.test(url.pathname)
       && url.pathname.match(item.pattern)[1])
     await route.handle({ request: {}, url, match: url.pathname.match(route.pattern),
-      response: { setHeader: (name, value) => { headers[name] = value } },
+      response: { setHeader: (name, value) => { headers[name] = value },
+        writeHead: (status, head) => Object.assign(sent, { status, head }),
+        end: body => Object.assign(sent, { payload: JSON.parse(body), bytes: body.length }) },
       context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary,
         sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }) } })
     return { ...sent, headers }
   }
   const fromDictionary = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
   assert.equal(fromDictionary.status, 200)
-  assert.deepEqual(fromDictionary.payload, pendingForPaper(index, senseEntries, 'paper-mock-queue',
-    { priority: readSensePriority(root) }), 'the route uses the loaded dictionary\'s sense entries')
+  const whole = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: readSensePriority(root) })
+  assert.deepEqual(fromDictionary.payload, JSON.parse(JSON.stringify(whole)), 'the route uses the loaded dictionary\'s sense entries')
+  assert(fromDictionary.bytes > 0 && fromDictionary.head['content-type'].startsWith('application/json'), 'the worker\'s bytes go out as JSON')
+  // kind / limit / cursor（规划线程 12-13）：worker 里筛选分页；inBudget 按整份卷算，翻完等于整份筛出来的。
+  const phrasePaper = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
+  const isPhrase = item => item.candidates.some(id => phrasePaper.entries[id]?.kind === 'phrase')
+  for (const [kind, keep] of [['phrase', isPhrase], ['word', item => !isPhrase(item)], [null, () => true]]) {
+    const pages = []
+    let cursor = null
+    for (let turn = 0; turn < 500; turn++) {
+      const query = `?limit=3${kind ? `&kind=${kind}` : ''}${cursor ? `&cursor=${cursor}` : ''}`
+      const page = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query, 'paper-mock-phrase')
+      assert.equal(page.status, 200, query)
+      assert(page.payload.items.length <= 3)
+      for (const item of page.payload.items) for (const id of item.candidates) assert(id in page.payload.entries, 'entries cover the page')
+      assert.equal(Object.keys(page.payload.entries).length, new Set(page.payload.items.flatMap(item => item.candidates)).size, 'entries only for the page')
+      pages.push(...page.payload.items)
+      cursor = page.payload.nextCursor
+      if (!cursor) break
+    }
+    const want = phrasePaper.items.filter(keep)
+    assert(want.length > 0, `the sample paper has ${kind ?? 'any'} items`)
+    assert.deepEqual(pages.map(({ inPhrase, ...item }) => item), JSON.parse(JSON.stringify(want)), `${kind ?? 'all'}: pages add up to the whole list`)
+    if (kind === 'word') {
+      const spans = phrasePaper.items.filter(isPhrase)
+      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && item.start >= span.start && item.end <= span.end))
+      assert(pages.some(item => item.inPhrase), 'some word sits inside a pending phrase in the sample')
+    }
+  }
+  // 翻页中间判掉前面的处：游标按位置续，不跳不重。
+  {
+    const ready = { otter: { senseEntries }, otterStatus: () => 'ready' }
+    const first = await paperCall(ready, '?limit=2', 'paper-mock-phrase')
+    const judged = first.payload.items.find(item => item.candidates.length === 1)
+    const id = judged.candidates[0]
+    const written = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'test-1',
+      rows: [{ ...anchor(judged), entryId: id, senseId: `${id}#s1` }] })
+    assert.equal(written.accepted, 1)
+    const rest = await paperCall(ready, `?cursor=${first.payload.nextCursor}`, 'paper-mock-phrase')
+    const after = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
+    const key = item => `${item.blockKey}|${item.sentence}|${item.start}|${item.candidates.join()}`
+    const firstKeys = new Set(first.payload.items.map(key))
+    assert.deepEqual(rest.payload.items.map(key), after.items.map(key).filter(k => !firstKeys.has(k)),
+      'after a write-back between pages the next page starts right after the last item seen')
+    assert.equal(rest.payload.nextCursor, null)
+  }
+  for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
+    assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)
+  }
   for (const status of ['loading', 'failed']) {
     const busy = await paperCall({ otter: null, otterStatus: () => status })
     assert.equal(busy.status, 503, `${status}: 503`)
@@ -168,7 +223,7 @@ try {
   }
   const disabled = await paperCall({ otter: null, otterStatus: () => 'disabled' })
   assert.equal(disabled.status, 200, 'dictionary switched off: the route reads the entries itself')
-  console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed')
+  console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed; the paper list comes from the worker, kind/limit/cursor pages add up to the whole list, write-backs between pages skip nothing')
 
   // ---- shared homograph forms stay complete against the real entry data ----
   const real = readMatchEntries(root)

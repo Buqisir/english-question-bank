@@ -1,11 +1,15 @@
 // 判义队列接口（獭獭词典第 4 期，只给 Owner 和导题账号）：
 //   GET  /api/paper-dictionary/sense-queue            已建索引的卷及各自待判处数
 //   GET  /api/paper-dictionary/sense-queue/:paperId   一份卷的待判清单（原句、候选词条和义项、是否在预算内）
+//        可选 ?kind=phrase|word&limit=N&cursor=C：筛短语/单词处、按位置分页（返回带 nextCursor；kind=word 每处带 inPhrase）。
+//        查库、拼装、序列化都在判义队列 worker 里（主线程只转发字节）；词典停用时（脚本、测试）照旧在本线程算。
 //   POST /api/paper-dictionary/sense-annotations      写回义项 { source, ruleVersion, rows }
 // 导题账号能看软发布卷和答案，所以这里按员工、能看答案的口径读库。
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { listQueuePapers, pendingForPaper, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
+import { otterIndexFilePath } from './otterInsightsClient.mjs'
+import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
+import { createSenseQueueWorkerClient, senseProjectionOf } from './senseQueueWorkerClient.mjs'
 
 const WRITE_MAX_BYTES = 4_000_000
 const PAPER_ID_PATTERN = /^paper-[a-zA-Z0-9-]{1,160}$/
@@ -16,9 +20,29 @@ function allowed(context) {
     || (session?.role === 'owner' && session?.accountKind === 'human') || session?.accountKind === 'import_agent'
 }
 
-export function createSenseQueueRoutes({ rootDir }) {
+const sendBody = (response, status, body) => {
+  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
+  response.end(body)
+}
+
+export function createSenseQueueRoutes({ rootDir, logger = console, worker = null }) {
   let ownEntries = null
   let priority = null
+  let client = worker
+  // 义项投影按词典对象（senseEntries）做一次；词典重载了就重做。
+  const projections = new WeakMap()
+  const projectionOf = senseEntries => {
+    if (!projections.has(senseEntries)) {
+      const stats = {}
+      const made = senseProjectionOf(senseEntries, { stats }).then(bytes => {
+        logger.info?.(`[sense-queue] sense projection ${stats.entries} entries, ${stats.bytes} bytes in ${stats.ms} ms on the main thread (worst slice ${stats.worstSliceMs} ms)`)
+        return bytes
+      })
+      made.catch(() => projections.delete(senseEntries))
+      projections.set(senseEntries, made)
+    }
+    return projections.get(senseEntries)
+  }
   // BUB-491: the entries come from the otter dictionary the server already loaded asynchronously; reading the
   // ~6,200 entry files here on the first request held the event loop ~0.5 s cold. Only with the dictionary
   // switched off does this route read them itself, as before.
@@ -58,15 +82,34 @@ export function createSenseQueueRoutes({ rootDir }) {
     defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue$/, guard(({ response, context, index }) => {
       context.sendJson(response, 200, { papers: listQueuePapers(index) })
     })),
-    defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue\/([^/]+)$/, guard(({ response, context, match, index }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue\/([^/]+)$/, guard(async ({ response, context, match, url, index }) => {
       let paperId = ''
       try { paperId = decodeURIComponent(match[1]) } catch { /* 坏的 URL 编码按格式不对处理 */ }
       if (!PAPER_ID_PATTERN.test(paperId)) {
         context.sendJson(response, 400, { error: 'paperId 格式不对' })
         return
       }
+      let page
+      try { page = queuePageOptions(url?.searchParams) } catch (error) {
+        context.sendJson(response, 400, { error: error.message })
+        return
+      }
+      const loaded = context.paperDictionary?.otter?.senseEntries
+      const indexPath = loaded ? otterIndexFilePath(index) : null
+      if (loaded && indexPath) {
+        client ??= createSenseQueueWorkerClient({ rootDir, logger })
+        let value
+        try {
+          value = await client.paper(indexPath, projectionOf(loaded), { paperId, ...page })
+        } catch (error) {
+          throw Object.assign(new Error(error.message), { status: 503, code: error.code })
+        }
+        if (value.status === 404) context.sendJson(response, 404, { error: '这份卷还没建索引' })
+        else sendBody(response, 200, value.body)
+        return
+      }
       const { entries: all, priority: first } = load(context)
-      const result = pendingForPaper(index, all, paperId, { priority: first })
+      const result = queuePage(pendingForPaper(index, all, paperId, { priority: first }), page)
       if (!result) context.sendJson(response, 404, { error: '这份卷还没建索引' })
       else context.sendJson(response, 200, result)
     })),
