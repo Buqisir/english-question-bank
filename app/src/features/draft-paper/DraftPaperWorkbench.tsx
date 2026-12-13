@@ -1224,6 +1224,8 @@ type ZoomCapture = {
   opacity: Map<number, number>
   // 纸以外那几样（ZOOM_STILL_CHROME）换档前的纵向位置：滚动纠正以后要和它一样。
   chromeTops: number[]
+  // 换档前离文档底还有多远（页面底部换档时用：滚到底的还滚到底）。
+  fromBottom: number
 }
 // 淡入的单位：A4 是每一页，A3 是每一张对折纸（连同面签）。
 const ZOOM_FADE_UNIT = '.a3-face, .preview-page:not(.a3-face .preview-page)'
@@ -1465,6 +1467,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [hoverGroupId, setHoverGroupId] = useState<string | null>(null)
   // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
   const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
+  // 换缩放档落定、按新版面重量过以后（选中框位置已经是新的）才放开 data-zoom-hold（requestZoom 挂上）。
+  useLayoutEffect(() => {
+    if (zoomTravelRef.current || zoomTravelHandleRef.current) return
+    paperColRef.current?.removeAttribute('data-zoom-hold')
+  }, [groupGeometry])
   // A4 ⇄ A3「原页归位」：换页那一刻记下旧框里每页的屏幕位置和视线定点（视口上三分之一处那一行在哪一页、页内多高），
   // 新框换上的同一帧滚好、演走位。来回切且中间没滚过，回到出发时的滚动位置（formReturnRef）。
   const formFlipRef = useRef<{ toA3: boolean; rects: ScreenRect[]; focal: { page: number; frac: number; y: number } | null; scrollY: number; restoreScrollY: number | null } | null>(null)
@@ -1474,8 +1481,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 换缩放档（BUB-508）：点下那一刻记下纸在屏幕上看得见的位置和定点（视口上三分之一处、纸栏看得见部分的中线下面那一点），
   // 新档排好的同一帧把定点滚回原处，再让整张纸从旧位置刚性缩放走到新位置。来回一次且中间没滚过，回到出发时的滚动位置。
   const zoomTravelRef = useRef<ZoomCapture | null>(null)
+  const zoomWidthHoldRef = useRef<HTMLDivElement | null>(null)
   const zoomReturnRef = useRef<{ back: ZoomSetting; scrollY: number; scrollLeft: number; landedY: number; landedLeft: number } | null>(null)
-  const zoomTravelHandleRef = useRef<{ travel: FrameTravel; large: boolean; until: number } | null>(null)
+  const zoomTravelHandleRef = useRef<{ travel: FrameTravel } | null>(null)
   const [zoomTravelling, setZoomTravelling] = useState(false)
   // 走位的时长和曲线（「550ms cubic-bezier(...)」）：操作带里的条跟着纸的中线同一段走（A3 对中缝，见 paperCenterShift）。
   const [zoomTravelMotion, setZoomTravelMotion] = useState('')
@@ -2034,12 +2042,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         restore,
         opacity,
         chromeTops: Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME), (element) => element.getBoundingClientRect().top),
+        fromBottom: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
       }
     }
     // 正在走的停在眼前这一帧（上面已经量好），接下来从这里走向新终点。
     zoomTravelHandleRef.current?.travel.cancel()
     if (col) col.style.clipPath = ''
+    if (zoomWidthHoldRef.current) zoomWidthHoldRef.current.style.width = ''
+    if (a4SheetRef.current) a4SheetRef.current.style.overflowY = ''
     zoomTravelRef.current = capture
+    // 选中框按旧比例量的位置一直挂到落定重量：走位期间（含这次排版、滚动纠正）收成 0 高（CSS），不把文档撑高。
+    col?.setAttribute('data-zoom-hold', '')
     setZoom(next)
   }
   // 手机卷面：双指缩放、双击放大（useMobilePaperZoom.ts），落在「适合页宽」到 200% 之间。
@@ -2796,6 +2809,25 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     else measure()
   }
 
+  // 视口上方那条线（TRIGGER_Y）过了哪一组，就是页轨上的当前位置。换缩放档时在布局效果里按落定版面量一次（点下那帧就换）。
+  function measureActiveRailGroup(): string {
+    const TRIGGER_Y = 160
+    let candidate: string | null = null
+    let candidateTop = -Infinity
+    for (const item of nonMissingItems) {
+      const clientTop = groupClientTop(item.groupId)
+      if (clientTop == null) continue
+      if (clientTop <= TRIGGER_Y && clientTop > candidateTop) {
+        candidate = item.groupId
+        candidateTop = clientTop
+      }
+    }
+    // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
+    return candidate
+      || nonMissingItems.find((item) => groupClientTop(item.groupId) != null)?.groupId
+      || nonMissingItems[0].groupId
+  }
+
   // scrollspy: highlight the rail item whose group has scrolled past a fixed
   // trigger line near the top of the viewport. Recomputed on every scroll
   // tick (rAF-throttled) rather than cached, since the desk (not the iframe)
@@ -2808,21 +2840,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       ticking = false
       // 换缩放档走位时纸在半路上（预览框挂着临时的缩放），量出来的位置不对：等落定（measureVersion 加一时这里重跑）。
       if (zoomTravelHandleRef.current || zoomTravelRef.current) return
-      const TRIGGER_Y = 160
-      let candidate: string | null = null
-      let candidateTop = -Infinity
-      for (const item of nonMissingItems) {
-        const clientTop = groupClientTop(item.groupId)
-        if (clientTop == null) continue
-        if (clientTop <= TRIGGER_Y && clientTop > candidateTop) {
-          candidate = item.groupId
-          candidateTop = clientTop
-        }
-      }
-      // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
-      setActiveRailGroupId(candidate
-        || nonMissingItems.find((item) => groupClientTop(item.groupId) != null)?.groupId
-        || nonMissingItems[0].groupId)
+      setActiveRailGroupId(measureActiveRailGroup())
     }
     function handleScroll() {
       if (ticking) return
@@ -3384,19 +3402,37 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       if (Math.abs(dx) >= 0.5 && col.scrollWidth > col.clientWidth) col.scrollLeft += dx
       const dy = box.top + capture.focus.nativeY * unit - capture.focus.y
       if (Math.abs(dy) >= 0.5) {
-        // 纸以外 0 位移优先于定点（Fable 12-13）：页面顶上还没吸顶的操作带、页轨等会被这次滚动带着挪的，不滚，
-        // 改以纸的上边为定点（滚动不变），纸连续走完；来回一次照样回到原处（restore）。
-        // 比的是换档前的位置（纸变矮时吸底的视图条要靠滚动纠正才回原处，所以不能比滚之前）：滚到定点处纸以外挪了、
-        // 不滚反而不挪，就不滚；两样都挪，照定点滚。
+        // 纸以外 0 位移优先于定点（Fable 12-13）：定点滚动会让操作带、页轨、视图条、两边栏和换档前不在一处时（页面顶上还没吸顶、
+        // 页面底下纸变矮），依次试「纸下边不动」「离文档底一样远」「纸上边不动」，取第一个让它们都不挪的；都不行才照定点滚（单列）。
+        // 比的是换档前的位置：纸变矮时吸底的视图条要靠滚动才回得到原处，所以不能比滚之前。滚动目标都按落定的范围夹（这时纸还没挂变换，
+        // 文档就是落定的高度）。
         const chrome = Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME))
         const moved = () => chrome.length === capture.chromeTops.length
           && chrome.some((element, index) => Math.abs(element.getBoundingClientRect().top - capture.chromeTops[index]) >= 0.5)
-        const startY = window.scrollY
-        window.scrollTo({ top: startY + dy, behavior: 'instant' })
-        if (moved()) {
-          const focalY = window.scrollY
-          window.scrollTo({ top: startY, behavior: 'instant' })
-          if (moved()) window.scrollTo({ top: focalY, behavior: 'instant' })
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+        const now = window.scrollY
+        const targets = [
+          now + dy,
+          now + (box.top + box.height) - (capture.from.top + capture.from.height),
+          maxY - capture.fromBottom,
+          now + box.top - capture.from.top,
+        ].map((y) => Math.round(Math.min(maxY, Math.max(0, y)) * window.devicePixelRatio) / window.devicePixelRatio)
+        const pick = targets.find((y) => {
+          window.scrollTo({ top: y, behavior: 'instant' })
+          return !moved()
+        })
+        window.scrollTo({ top: pick ?? targets[0], behavior: 'instant' })
+        // 纸高带小数，吸底的视图条可能还差零点几 px：按它差的再补一下滚动（补完更差就退回）。
+        if (pick !== undefined) {
+          const offBy = () => chrome.map((element, index) => element.getBoundingClientRect().top - capture.chromeTops[index])
+          const worst = (list: number[]) => Math.max(0, ...list.map(Math.abs))
+          const before = offBy()
+          const shift = before.find((value) => Math.abs(value) >= 0.05)
+          if (shift !== undefined) {
+            const dpr = window.devicePixelRatio || 1
+            window.scrollTo({ top: Math.round((pick + shift) * dpr) / dpr, behavior: 'instant' })
+            if (worst(offBy()) >= worst(before)) window.scrollTo({ top: pick, behavior: 'instant' })
+          }
         }
       }
     }
@@ -3406,19 +3442,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (surfaceReady && nonMissingItems.length) {
       setRailFaces(measureRailFaces())
       setPaperCenterShift(measurePaperCenterShift())
+      // 页轨的当前面也按落定版面、点下那帧就换（Fable 12-13 第二轮：原来落定那帧才换）。
+      setActiveRailGroupId(measureActiveRailGroup())
     }
 
     const box = iframeEl.getBoundingClientRect()
     const to: Rect = { left: box.left, top: box.top, width: box.width, height: box.height }
     const from = capture.from
-    // 选档：看得见的内容最远挪多远（共享引擎的规矩：≤64px「移动」，更大「大位移」，超过一屏不走位）。上一次大位移还没走完就又换档，仍按大位移走。
-    const previous = zoomTravelHandleRef.current
-    const interruptsLarge = Boolean(previous && previous.large && performance.now() < previous.until)
+    // 选档：换缩放档一律走大位移档（Fable 12-13 第二轮：同一个键不该一会儿 550 一会儿 220）；看得见的内容几乎没挪（<0.5px）不演，
+    // 超过一屏不走位（共享引擎的规矩，travelTiming 管）。
     zoomTravelHandleRef.current = null
     const distance = rigidTravelDistance(from, to)
     const timing = capture.instant || (Math.abs(from.left - to.left) < 0.5 && Math.abs(from.top - to.top) < 0.5 && Math.abs(from.width - to.width) < 0.5)
       ? null
-      : travelTiming(distance, { atLeastLarge: interruptsLarge })
+      : travelTiming(distance, { atLeastLarge: true })
     if (!timing) {
       setZoomTravelling(false)
       setMeasureVersion((version) => version + 1)
@@ -3445,6 +3482,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       const colBox = col.getBoundingClientRect()
       col.style.clipPath = `inset(-100000px ${colBox.right - Math.max(clipX.right, colBox.right)}px -100000px ${Math.min(clipX.left, colBox.left) - colBox.left}px)`
     }
+    // 纸栏横着滚时，可滚宽度来自纸（变换会改它）：走位一开始纸按旧比例画，比落定窄，浏览器会把 scrollLeft 夹回去，
+    // 第一帧纸就横跳（Fable 12-13 第二轮：A3 顶上 整页→100% 跳 102px）。走位期间让纸框撑住落定时的可滚宽度。
+    // 撑的是纸栏里一个不占位的绝对定位空块（不是纸框：纸框变宽会改「纸比纸栏宽」的判断）。
+    const widthHold = zoomWidthHoldRef.current
+    const holdWidth = Boolean(widthHold) && col.classList.contains('is-wide') && col.scrollWidth > col.clientWidth
+    if (holdWidth && widthHold) widthHold.style.width = `${col.scrollWidth}px`
+    // 竖着同理：纸从大缩小时，按旧比例画的纸比落定高，会把文档撑高（滚动条滑块落定时再变一次、页面底部滚动越界）。
+    // 走位期间纸框竖着按落定的高裁（横着不裁）：纸框外那截纸在页面最上、最下，走位时本来就不在屏幕上（页面底部换档以纸下边为定点）。
+    sheet.style.overflowY = 'clip'
     setZoomTravelling(true)
     setZoomTravelMotion(`${timing.duration}ms ${timing.easing}`)
     const travel = playRigidTravel({
@@ -3459,13 +3505,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         || (event.type === 'keydown' && ['+', '=', '-'].includes((event as KeyboardEvent).key)),
       land: () => {
         if (clipX) col.style.clipPath = ''
+        if (holdWidth && widthHold) widthHold.style.width = ''
+        sheet.style.overflowY = ''
         if (zoomTravelHandleRef.current?.travel === travel) zoomTravelHandleRef.current = null
         setZoomTravelling(false)
         // 走位时量到的是半路上的位置：落定以后重新量选中框和页轨。
         setMeasureVersion((version) => version + 1)
       },
     })
-    zoomTravelHandleRef.current = { travel, large: timing.duration > (readMotionRole('--motion-travel')?.duration ?? 0), until: performance.now() + timing.duration }
+    zoomTravelHandleRef.current = { travel }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom, previewBoxWidth])
 
@@ -5289,10 +5337,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             className={`draft-paper-col${shownA3 ? ' is-a3' : ''}${zoom !== 'fit' ? ' is-zoomed' : ''}${paperOverflows ? ' is-wide' : ''}`}
             ref={paperColRef}
           >
+            {/* 换缩放档走位期间撑住纸栏的可滚宽度（见换档的布局效果）；平时 0 宽。 */}
+            <div className="draft-zoom-width-hold" ref={zoomWidthHoldRef} aria-hidden="true" />
             <div
               className={`draft-a4-sheet${shownA3 ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
-              style={{ height: `${nativeContentHeight * previewScale}px` }}
+              // 取整：纸高带小数时文档高也带小数，页面底部换档时吸底的视图条会差零点几 px（滚动只能滚到整数的底）。
+              style={{ height: `${Math.round(nativeContentHeight * previewScale)}px` }}
             >
               <PaperTitleTip register={registerTitleHint} sheetRef={a4SheetRef} />
               {draftPaper.items.length === 0 ? (

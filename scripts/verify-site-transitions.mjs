@@ -607,7 +607,9 @@ async function checkDraftZoom() {
         const g = frame()
         const b = g.getBoundingClientRect()
         const u = b.width / g.offsetWidth
-        z.frames.push({ t: performance.now() - z.t0, sy: scrollY, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
+        z.frames.push({ t: performance.now() - z.t0, sy: scrollY, sh: document.documentElement.scrollHeight,
+          current: document.querySelector('.draft-page-rail-face.is-current')?.textContent ?? null,
+          pageText: document.querySelector('.eqb-view-dock-page')?.textContent ?? null, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
           travelling: Boolean(document.querySelector('.draft-preview-desk.is-zoom-travelling')),
           opacity: [...g.contentDocument.querySelectorAll('.a3-face, .preview-page:not(.a3-face .preview-page)')].map((e) => e.style.opacity),
           chrome: { dock: r('.eqb-view-dock'), rail: r('.draft-page-rail'), band: r('.draft-band'), tools: r('.draft-object-toolbar'), side: r('.draft-side-panel'), structure: r('.draft-structure-panel'), tabs: r('.eqb-bottom-tabs') } })
@@ -621,7 +623,10 @@ async function checkDraftZoom() {
     await page.waitForTimeout(ms)
     const probe = await page.evaluate(() => { window.__zoomProbe.stop = true; return window.__zoomProbe })
     const before = probe.frames.filter((f) => f.t <= t).at(-1)
-    const after = probe.frames.filter((f) => f.t > t)
+    // 动作从脚本发到页面要一点时间：开头和动作前一模一样的帧是还没点下的，不算。
+    const same = (f) => f.sy === before.sy && f.sh === before.sh && JSON.stringify(f.frame) === JSON.stringify(before.frame) && f.current === before.current && f.pageText === before.pageText
+    const firstChange = probe.frames.findIndex((f) => f.t > t && !same(f))
+    const after = probe.frames.filter((f, i) => f.t > t && (firstChange < 0 || i >= firstChange))
     const end = after.at(-1)
     const widths = [before.frame[2], ...after.map((f) => f.frame[2])]
     const total = Math.abs(end.frame[2] - before.frame[2])
@@ -656,6 +661,9 @@ async function checkDraftZoom() {
   }
   const button = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.eqb-view-dock button')]
     .find((b) => b.textContent.trim() === name || b.getAttribute('aria-label')?.startsWith(name)).click(), name)
+  // 落定以后才知道的东西从点下那帧就是终值：文档可滚高度（滚动条滑块只变一次）、页轨的当前面、视图条「第 n 页」。
+  const finalFromStart = (m) => m.after.every((f) => f.sh === m.end.sh && f.current === m.end.current && f.pageText === m.end.pageText)
+  const finalBrief = (m) => JSON.stringify([...new Set(m.after.map((f) => `${f.sh}|${f.current}|${f.pageText}`))].slice(0, 4))
   const chromeStill = (m, except = []) => Object.entries(m.chrome).every(([key, v]) => except.includes(key) || v <= 0.5)
   const brief = (m) => JSON.stringify({ first: m.firstMs, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
   try {
@@ -675,6 +683,8 @@ async function checkDraftZoom() {
         check(label(`${name} 定点每一帧偏差 ≤ 1px`), m.deviation <= 1, brief(m))
         check(label(`${name} 落定后不再动（≥ 300ms）`), m.still && m.ms >= 300, brief(m))
         check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), chromeStill(m), brief(m))
+        check(label(`${name} 文档高度、页轨当前面、视图条页码从点下那帧就是落定值`), finalFromStart(m), finalBrief(m))
+        check(label(`${name} 走大位移档（≥ 450ms 才落定）`), m.landedMs >= 450, brief(m))
         // A4 六页：适合页宽时屏幕上一两页，整页时多露出来的页随纸淡入（A3 三面这里本来就都看得见，不量）。
         if (to === '整页' && from === '适合页宽' && form === 'a4') {
           const faded = m.after.some((f) => f.opacity.some((o) => o !== '' && Number(o) < 1)) && m.end.opacity.every((o) => o === '')
@@ -724,24 +734,36 @@ async function checkDraftZoom() {
       // 页面顶上（刚打开草稿卷就换档，最常见的起点）：操作带、页轨还没吸顶，滚动纠正会带着它们挪 → 不滚，以纸的上边为定点。
       await page.evaluate(() => scrollTo(0, 0))
       await page.waitForTimeout(400)
-      for (const to of ['整页', '100%', '适合页宽']) {
+      // A3 这里每一对都跨「纸比纸栏宽」⇄「不宽」（is-wide）：纸栏横滚和走位起点要对上，第一帧不横跳。
+      for (const to of ['整页', '100%', '整页', '放大', '适合页宽', '100%', '适合页宽']) {
         const m = await measure(page, () => button(page, to))
         const topStill = m.after.every((f) => Math.abs(f.frame[1] - m.before.frame[1]) < 0.5 && f.sy === m.before.sy)
         // A3 纸中线真要挪时（纸比纸栏宽 ⇄ 不宽），工具条横着跟纸同一段走位过去（Fable 12-13 允许），只要求连续。
         const shifts = (form === 'a3' && m.toolsStep !== null) ? m.toolsStep <= 0.15 : m.chrome.tools <= 0.5
         check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} toolsStep ${m.toolsStep} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
       }
+      // 页面底部（滚到底）：缩小、放大、来回。纸变矮时滚动落在落定范围里，视图条、页轨不挪；走位期间文档高度就是落定的高度。
+      await page.evaluate(() => scrollTo(0, 1e6))
+      await page.waitForTimeout(400)
+      const bottomStart = await page.evaluate(() => scrollY)
+      for (const to of ['整页', '适合页宽', '放大', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        check(label(`页面底部换到「${to}」：纸以外每帧不动、文档高度和页码从点下那帧就是落定值、连续走完、落定不动`),
+          chromeStill(m, ['tools']) && finalFromStart(m) && m.monotonic && m.still && m.stepShare <= 0.15, `${brief(m)} ${finalBrief(m)}`)
+      }
+      check(label('页面底部来回（整页、放大各一次）滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - bottomStart) <= 1, `${bottomStart} → ${await page.evaluate(() => scrollY)}`)
       await page.evaluate(() => scrollTo(0, 1500))
       await page.waitForTimeout(400)
-      // 落定那一刻的画面和 300ms 后一样（纸是终态，不是半路换上来的）。
+      // 落定以后 80ms 和 500ms 的整屏画面一样（纸是终态，不是半路换上来的）。选中框落定后按 --motion-state 淡回（Fable 允许），遮掉。
       await page.evaluate(() => document.activeElement?.blur())
       await button(page, '整页')
       await page.waitForFunction(() => !document.querySelector('.draft-preview-desk.is-zoom-travelling'), null, { polling: 'raf' })
-      const mask = [page.locator('.draft-selection-ring'), page.locator('.draft-object-toolbar-anchor')]
+      const mask = [page.locator('.draft-selection-ring')]
+      await page.waitForTimeout(80)
       const a = await page.screenshot({ mask })
-      await page.waitForTimeout(300)
+      await page.waitForTimeout(420)
       const b = await page.screenshot({ mask })
-      check(label('落定那一刻的画面和 300ms 后逐像素相同'), a.equals(b))
+      check(label('落定后 80ms 和 500ms 的整屏画面逐像素相同'), a.equals(b))
       await button(page, '适合页宽')
       await page.waitForTimeout(900)
       check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
