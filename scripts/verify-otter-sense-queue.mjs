@@ -204,3 +204,21 @@ try {
   assert.equal(rollingDecision([day(200, 2, 20, 3)], day(200, 2, 20, 3)).stop, true, 'minority senses under 90% stop')
   console.log('ok neighbor review-2: adjudicated errors, 7-day rolling stop, daily floor')
 }
+
+// Agent 题包：句号留整数锚点，加了【】的句子在 marked；锚点不完整的旧题包写回前就报错，不再整批被服务器静默拒收。
+{
+  const { packetItem, agentRow } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const item = { paperId: 'p', blockKey: 'b', sentence: 3, start: 4, end: 7, blockHash: 'h', surface: 'cat',
+    sentenceText: 'The cat sat.', candidates: ['w:cat'] }
+  const queue = { paper: { tier: 'mock' }, entries: { 'w:cat': { headword: 'cat',
+    senses: [{ senseId: 'w:cat#s1', glossZh: '猫' }, { senseId: 'w:cat#s2', glossZh: '旧义', folded: true }] } } }
+  const line = JSON.parse(JSON.stringify(packetItem(item, queue, 0)))
+  assert.equal(line.sentence, 3, 'packet keeps the numeric sentence anchor')
+  assert.equal(line.marked, 'The 【cat】 sat.')
+  assert.deepEqual(line.entries[0].senses.map(sense => sense.senseId), ['w:cat#s1'], 'folded senses stay out')
+  assert.deepEqual(agentRow(line, 'w:cat', 'w:cat#s1'), { paperId: 'p', blockKey: 'b', sentence: 3, start: 4, end: 7,
+    blockHash: 'h', surface: 'cat', entryId: 'w:cat', senseId: 'w:cat#s1', sentenceText: 'The cat sat.' })
+  assert.throws(() => agentRow({ ...line, sentence: 'The 【cat】 sat.' }, 'w:cat', 'w:cat#s1'), /sentence 不是整数/,
+    'an old packet with a string sentence fails before write-back')
+  console.log('ok agent packet keeps integer anchors; marked text in its own field')
+}

@@ -85,6 +85,25 @@ async function writeBack(source, rows, { dryRun }) {
   return { accepted, rejected }
 }
 
+// Agent 题包的一行。sentence 是句号（整数锚点，写回要用），加了【】的句子放 marked；
+// 两者曾共用 sentence 字段，句号被覆盖成字符串，写回全部被拒（incomplete）。
+export function packetItem(item, queue, idx) {
+  return {
+    idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
+    entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
+      senses: (queue.entries[entryId]?.senses ?? []).filter(sense => !sense.folded) })),
+  }
+}
+
+// 题包行 + Agent 选的义项 → 写回行。锚点不完整就当场报错，不让服务器静默拒收整批。
+export function agentRow(item, entryId, senseId) {
+  const anchor = anchorOf(item)
+  for (const key of ['sentence', 'start', 'end']) {
+    if (!Number.isInteger(anchor[key])) throw new Error(`题包 idx ${item.idx} 的 ${key} 不是整数（旧题包？用 queue.json 重建）`)
+  }
+  return { ...anchor, entryId, senseId, sentenceText: item.sentenceText }
+}
+
 export function markSentence(item) {
   const points = [...(item.sentenceText ?? '')]
   return `${points.slice(0, item.start).join('')}【${points.slice(item.start, item.end).join('')}】${points.slice(item.end).join('')}`
@@ -145,11 +164,8 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   }
   // 短语行排在前面：短语只走 Agent，积压期间先判它们，挂起的单词行才能放行。
   const packetItems = rest.map(i => queue.items[i]).filter(item => item.inBudget)
-  const packet = [...packetItems.filter(isPhrase), ...packetItems.filter(item => !isPhrase(item))].map((item, idx) => ({
-    idx, ...anchorOf(item), sentenceText: item.sentenceText, sentence: markSentence(item), tier: queue.paper.tier,
-    entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
-      senses: (queue.entries[entryId]?.senses ?? []).filter(sense => !sense.folded) })),
-  }))
+  const packet = [...packetItems.filter(isPhrase), ...packetItems.filter(item => !isPhrase(item))]
+    .map((item, idx) => packetItem(item, queue, idx))
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
@@ -176,7 +192,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (answer.pick === 'UNSURE') continue
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
-    rows.push({ ...anchorOf(item), entryId: entry.entryId, senseId: answer.pick, sentenceText: item.sentenceText })
+    rows.push(agentRow(item, entry.entryId, answer.pick))
   }
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const deferred = rows.splice(maxRows)
