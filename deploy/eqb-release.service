@@ -27,8 +27,11 @@ TimeoutStopSec=90
 # seconds, leaving ~1 GB for the kernel, Caddy, journald and the TAT agent.
 # MemoryHigh reclaims/throttles first; MemorySwapMax keeps swap a small buffer.
 # Post-fix readout 2026-12-08: anon 122 MB, peak 1.19 GB (mostly page cache).
+# 2026-12-12: MemoryHigh 2200M -> 2611M (first set live with systemctl set-property,
+# now recorded here). The BUB-503 canonical-validation worker adds ~410 MB RSS per run,
+# which pushed the unit into MemoryHigh throttling at 2200M. MemoryMax is unchanged.
 MemoryAccounting=yes
-MemoryHigh=2200M
+MemoryHigh=2611M
 MemoryMax=2700M
 MemorySwapMax=256M
 OOMPolicy=stop

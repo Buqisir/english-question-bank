@@ -155,7 +155,7 @@ assert(unit.includes('WorkingDirectory=/opt/eqb/english-question-bank'), 'eqb.se
 // 2026-12-07 incident: the production unit caps its cgroup so a runaway Node
 // is OOM-killed and restarted instead of swap-thrashing the 4 GB host.
 const releaseUnit = readText(ROOT, 'deploy/eqb-release.service')
-for (const line of ['MemoryHigh=2200M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=stop', 'Restart=always']) {
+for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=stop', 'Restart=always']) {
   assert(new RegExp(`^${line}$`, 'm').test(releaseUnit), `eqb-release.service sets ${line}`)
 }
 
