@@ -18,7 +18,7 @@
 // OTTER_SENSE_PYTHON（默认 python3，需装 requirements.txt）。
 // 写回是生产写入：只有 Owner 授权后才在导题流程和定时任务里启用（2026-12-10 线程「提速判义并收录超纲词」）。
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -82,9 +82,12 @@ async function writeBack(source, rows, { dryRun }) {
     accepted += result.accepted
     rejected.push(...result.rejected)
   }
-  const problem = writeBackProblem(source, rows.length, accepted, rejected)
-  if (problem) throw Object.assign(new Error(problem), { writeBack: true })
-  return { accepted, rejected }
+  // 出问题也先返回：调用方记完账本、样本库（已被接受的行确实进了生产）再调 failWriteBack 抛错。
+  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
+}
+
+const failWriteBack = result => {
+  if (result.problem) throw Object.assign(new Error(result.problem), { writeBack: true })
 }
 
 // 写回硬检查：任何一路提交了却 0 接受，或拒收超过 5%，就以失败结束，原因（服务端 reason 计数）写进错误。
@@ -94,6 +97,7 @@ export function writeBackProblem(source, sent, accepted, rejected) {
   const reasons = {}
   for (const item of rejected) reasons[item.reason ?? 'unknown'] = (reasons[item.reason ?? 'unknown'] ?? 0) + 1
   const detail = Object.entries(reasons).map(([reason, count]) => `${reason} ${count}`).join('，') || '无拒收原因'
+  if (!Number.isFinite(accepted)) return `写回失败：${source} 提交 ${sent} 处、服务端没回接受数（${detail}）`
   if (accepted === 0) return `写回失败：${source} 提交 ${sent} 处、接受 0 处（${detail}）`
   if (rejected.length / sent > 0.05) return `写回失败：${source} 提交 ${sent} 处、拒收 ${rejected.length} 处，超过 5%（${detail}）`
   return null
@@ -175,6 +179,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
         sentenceText: queue.items.find(item => item.blockKey === row.blockKey && item.sentence === row.sentence
           && item.start === row.start && item.end === row.end)?.sentenceText ?? null })).join('\n') + (rows.length ? '\n' : ''))
     }
+    failWriteBack(written[source])
   }
   // 短语行排在前面：短语只走 Agent，积压期间先判它们，挂起的单词行才能放行。
   const packetItems = rest.map(i => queue.items[i]).filter(item => item.inBudget)
@@ -212,10 +217,12 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const deferred = rows.splice(maxRows)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
-  const result = await writeBack('agent', rows, { dryRun })
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
+  const result = await writeBack('agent', rows, { dryRun })
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
   const accepted = rows.filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
+  // 上次 apply 留下的 agent-rows 不留着冒充这次的结果。
+  rmSync(path.join(dir, 'agent-rows.ndjson'), { force: true })
   if (!dryRun && accepted.length && existsSync(path.join(LIBRARY, 'manifest.json'))) {
     const file = path.join(dir, 'agent-rows.ndjson')
     writeLines(file, accepted)
@@ -223,20 +230,53 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
       { stdio: ['ignore', 'inherit', 'inherit'] })
   }
   say(`写回 ${result.accepted} 处，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
+  failWriteBack(result)
   return { accepted: result.accepted, rejected: result.rejected.length, newSenses: newSenses.length }
 }
 
+// 判义先后（规划线程 12-13 定）：真题卷优先（词条页、词频看板、教学功能用的是它），真题清完再轮到模拟卷；
+// 模拟卷里已公开的在前，再按最近建索引的在前。同档内待判多的在前。
+export function queueOrder(papers) {
+  const rank = paper => [paper.tier === 'gaokao' ? 0 : 1, paper.visibility === 'public' ? 0 : 1]
+  return papers.filter(paper => paper.pending > 0).sort((a, b) => {
+    const [ra, rb] = [rank(a), rank(b)]
+    return ra[0] - rb[0] || ra[1] - rb[1] || String(b.indexedAt ?? '').localeCompare(String(a.indexedAt ?? ''))
+      || b.pending - a.pending || a.paperId.localeCompare(b.paperId)
+  })
+}
+
+// 自动两路（近邻、单义项）的额度 = 上限 − Agent 当天已发出的行（规划线程 12-13 定）；
+// 前提是 review-2 最近一次结算的 7 天滚动 ≥ 95% 且没停用，否则仍按 Owner 批的自动 3000 封顶。
+export const AUTO_CAP_WHEN_UNPROVEN = 3000
+export function autoBudget(maxRows, agentUsed, latest) {
+  const room = Math.max(0, maxRows - agentUsed)
+  const healthy = Boolean(latest?.decision) && !latest.decision.stop && latest.decision.agreement !== null
+    && latest.decision.agreement >= REVIEW_MIN_AGREEMENT
+  return { maxAuto: healthy ? room : Math.min(room, AUTO_CAP_WHEN_UNPROVEN), healthy, room }
+}
+
+const latestReview = () => readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === REVIEW_RULE).at(-1) ?? null
+
 // Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
 // --max-auto：近邻和单义项合计的上限，其余额度留给当天 Agent（短语积压期间 3000，给 Agent 留 2000）。
-async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = false } = {}) {
+async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, agentUsed = null, dryRun = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  // --agent-used N：当天 Agent 已发出 N 行；总额度扣掉它，自动两路按 autoBudget 定（不再用 --max-auto）。
+  if (agentUsed !== null) {
+    if (!Number.isInteger(agentUsed) || agentUsed < 0 || agentUsed > maxRows) throw new Error('--agent-used 要是 0 到 --max-rows 的整数')
+    const budget = autoBudget(maxRows, agentUsed, latestReview())
+    say(`Agent 已用 ${agentUsed}，自动两路额度 ${budget.maxAuto}（7 天滚动${budget.healthy ? '达标' : '未达标或没有记录，封顶 3000'}）`)
+    maxRows = budget.room
+    maxAuto = budget.maxAuto
+    if (maxRows < 1) { say('今天额度已用完'); return }
+  }
   if (!Number.isInteger(maxAuto) || maxAuto < 0 || maxAuto > maxRows) throw new Error('--max-auto 要是 0 到 --max-rows 的整数')
   const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
   const sentBefore = rowsSent
   const autoLeft = () => maxAuto - (rowsSent - sentBefore)
   const left = () => maxRows - (rowsSent - sentBefore)
-  const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
+  const todo = queueOrder(papers).slice(0, max)
   const results = []
   let failed = null
   for (const paper of todo) {
@@ -259,6 +299,43 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = fal
   // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
   console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results, failed }, null, 2))
   if (failed) throw new Error(failed)
+}
+
+// 短语专用题包（规划线程 12-13 定）：只出短语行，一包跨多份卷，按 queueOrder（真题先）。短语判完，
+// 挂在它范围里的单词行下次 run 才放行，这是积压的瓶颈。题包格式同 run 的 Agent 题包（每行带 paperId 锚点），
+// 照常用 apply <work> --max-rows 写回。只读每份卷的待判队列，不写回；串行，5xx/超时/变慢即停。
+async function phrases({ max = 20, maxRows = 1500, work } = {}) {
+  if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
+  if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  const dir = work ?? mkdtempSync(path.join(tmpdir(), 'otter-sense-phrases-'))
+  mkdirSync(path.join(dir, 'queues'), { recursive: true })
+  const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  const packet = []
+  const perPaper = []
+  for (const paper of queueOrder(papers).slice(0, max)) {
+    if (packet.length >= maxRows) break
+    let queue
+    try {
+      queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}`)
+    } catch (error) {
+      say(`${paper.paperId} 失败：${error.message}`)
+      if (error.status >= 500 || !error.status) { say('服务端出错或没有回应，今天到此为止'); break }
+      continue
+    }
+    writeFileSync(path.join(dir, 'queues', `${paper.paperId}.json`), JSON.stringify(queue))
+    const items = queue.items.filter(item => item.candidates.some(id => queue.entries[id]?.kind === 'phrase'))
+      .slice(0, maxRows - packet.length)
+    for (const item of items) packet.push(packetItem(item, queue, packet.length))
+    perPaper.push({ paperId: paper.paperId, tier: paper.tier, phraseRows: items.length })
+    if (slowSeen) { say('接口单次超过 30 秒，站点变慢，今天到此为止'); break }
+    await sleep(3000)
+  }
+  writeLines(path.join(dir, 'packet.ndjson'), packet)
+  const summary = { work: dir, rows: packet.length, papers: perPaper }
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
+  say(`短语题包 ${packet.length} 处，来自 ${perPaper.filter(row => row.phraseRows).length} 份卷：${path.join(dir, 'packet.ndjson')}；`
+    + `答案写 answers.ndjson，再跑 sense-judge.mjs apply ${dir}`)
+  return summary
 }
 
 // 复核 review-2（2026-12-11 规划线程定）：只抽近邻结果；不一致的交第二次盲裁（看不到哪边是近邻），裁定近邻错才算错，
@@ -415,14 +492,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     run: () => run(target, { work: option(args, '--work'), dryRun }),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
-      maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))), dryRun }),
+      maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
+      agentUsed: option(args, '--agent-used', null) === null ? null : Number(option(args, '--agent-used')), dryRun }),
+    phrases: () => phrases({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 1500)),
+      work: option(args, '--work') }),
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
       since: option(args, '--since', null) }),
     'review-apply': () => reviewApply(target),
     'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--agent-used N] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

@@ -233,5 +233,26 @@ try {
   assert.match(writeBackProblem('agent', 434, 0, rejected(434)), /agent 提交 434 处、接受 0 处（incomplete 434）/)
   assert.match(writeBackProblem('neighbor', 100, 94, [...rejected(5), { reason: 'unknownSense' }]), /超过 5%（incomplete 5，unknownSense 1）/)
   assert.match(writeBackProblem('agent', 10, 0, []), /接受 0 处（无拒收原因）/, 'zero accepted fails even without reasons')
+  assert.match(writeBackProblem('agent', 10, Number.NaN, []), /服务端没回接受数/, 'a reply without accepted fails')
   console.log('ok write-back health: zero accepted or >5% rejected fails with reasons')
+}
+
+// 判义先后：真题先，模拟卷已公开的、最近建索引的在前；自动额度 = 上限 − Agent 用量，7 天滚动不达标封顶 3000。
+{
+  const { queueOrder, autoBudget } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const paper = (paperId, tier, visibility, indexedAt, pending) => ({ paperId, tier, visibility, indexedAt, pending })
+  const order = queueOrder([
+    paper('mock-old-public', 'mock', 'public', '2026-12-01', 9000), paper('mock-staff', 'mock', 'staff', '2026-12-12', 9000),
+    paper('gk-small', 'gaokao', 'public', '2026-12-01', 10), paper('mock-new-public', 'mock', 'public', '2026-12-10', 10),
+    paper('gk-done', 'gaokao', 'public', '2026-12-12', 0), paper('gk-null', 'gaokao', 'public', '2026-12-12', null),
+  ]).map(row => row.paperId)
+  assert.deepEqual(order, ['gk-small', 'mock-new-public', 'mock-old-public', 'mock-staff'],
+    'gaokao first, then public mocks by recency; finished or uncounted papers drop out')
+  const healthy = { decision: { stop: false, agreement: 0.975 } }
+  assert.deepEqual(autoBudget(5000, 876, healthy), { maxAuto: 4124, healthy: true, room: 4124 })
+  assert.equal(autoBudget(5000, 876, { decision: { stop: false, agreement: 0.94 } }).maxAuto, 3000, 'below 95% keeps the 3000 cap')
+  assert.equal(autoBudget(5000, 876, { decision: { stop: true, agreement: 0.96 } }).maxAuto, 3000, 'a stopped neighbor keeps the cap')
+  assert.equal(autoBudget(5000, 876, null).maxAuto, 3000, 'no review record keeps the cap')
+  assert.equal(autoBudget(5000, 4500, healthy).maxAuto, 500, 'never past the total cap')
+  console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
