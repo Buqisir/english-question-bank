@@ -219,6 +219,68 @@ function senseRows(count) {
   ok(`deltas: 60 sense write-backs (${ambiguous} ambiguous rows before) match a whole recompute`)
 }
 
+// 4b. Misfits (「不是这个词条」, contract §7.5): marked rows leave the index with the same deltas, stay out after a
+// re-index, and come back after a revoke and re-match; answer rows and ambiguous candidates included.
+{
+  const { planSenseMisfits } = await import('../server/paper-dictionary/otterIndex.mjs')
+  const paper = [...live.values()].sort((a, b) => index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(b.paperId).n
+    - index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ?').get(a.paperId).n)[0]
+  const rowsOf = where => index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.paper_id = ? AND ${where} ORDER BY o.id`).all(paper.paperId)
+  const asInput = row => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
+    entryId: row.entry_id, blockHash: row.block_hash })
+  const answers = rowsOf("o.role = 'answer'").slice(0, 4)
+  const ambiguous = rowsOf('o.ambiguous = 1').slice(0, 3)
+  const plain = rowsOf("o.role <> 'answer' AND o.ambiguous = 0")
+  const chosen = [...answers, ...ambiguous, ...Array.from({ length: 20 }, () => plain.splice(Math.floor(random() * plain.length), 1)[0])].filter(Boolean)
+  const input = chosen.map(asInput)
+  const key = row => JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId])
+  const present = rows => rows.filter(row => index.db.prepare(`SELECT 1 FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+    AND start_cp = ? AND end_cp = ? AND entry_id = ?`).get(row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId)).length
+  const plan = planSenseMisfits(index.db, [...input.slice(1), input[2], { ...input[0], blockHash: 'sha256:stale-hash' }], 'mark')
+  assert.equal(plan.rows, input.length - 1, 'the duplicate and the stale block hash are not planned')
+  assert.deepEqual(plan.rejected.map(item => item.reason).sort(), ['blockHashMismatch', 'duplicate'])
+  const generation = index.generation
+  assert.throws(() => index.writeSenseMisfits(input, { action: 'mark', actor: 'test', reason: 'test', expect: { rows: plan.rows, digest: plan.digest } }),
+    error => error.code === 'OTTER_MISFIT_PLAN_CHANGED', 'execution differing from the dry run writes nothing')
+  assert.equal(index.generation, generation, 'a refused execution does not move the generation')
+  assert.equal(present(input), input.length)
+  const exact = planSenseMisfits(index.db, input, 'mark')
+  const marked = index.writeSenseMisfits(input, { action: 'mark', actor: 'test', reason: 'kind-of is not 一种', expect: { rows: exact.rows, digest: exact.digest } })
+  assert.equal(marked.accepted, input.length)
+  assert.equal(present(input), 0, 'marked rows leave the index')
+  assert.equal(index.db.prepare(`SELECT COUNT(*) AS n FROM occurrence o WHERE o.paper_id = ? AND o.candidate_group IS NOT NULL
+    AND (SELECT COUNT(*) FROM occurrence p WHERE p.paper_id = o.paper_id AND p.candidate_group = o.candidate_group) < 2`).get(paper.paperId).n, 0,
+  'no ambiguous group is left with one candidate')
+  assert.deepEqual(planSenseMisfits(index.db, input.slice(0, 2), 'mark').rejected.map(item => item.reason), ['alreadyMarked', 'alreadyMarked'])
+  compareWithFull('misfits marked')
+  write(variant(paper, { visibility: paper.visibility }))
+  assert.equal(present(input), 0, 'a re-index keeps marked rows out')
+  compareWithFull('misfits re-indexed')
+  const revokePlan = planSenseMisfits(index.db, input.slice(0, 5), 'revoke')
+  const revoked = index.writeSenseMisfits(input.slice(0, 5), { action: 'revoke', actor: 'test', reason: 'test', expect: { rows: revokePlan.rows, digest: revokePlan.digest } })
+  assert.deepEqual(revoked.rematch, [paper.paperId], 'the paper is queued for one re-match')
+  assert.equal(index.db.prepare('SELECT matcher_version FROM paper_index WHERE paper_id = ?').get(paper.paperId).matcher_version, '')
+  assert.equal(present(input), 0, 'until the re-match the rows stay out')
+  write(variant(paper, { visibility: paper.visibility }))
+  assert.equal(present(input.slice(0, 5)), 5, 'revoked rows come back after the re-match')
+  assert.equal(present(input.slice(5)), 0, 'the rest stay out')
+  const log = index.db.prepare('SELECT action, COUNT(*) AS n FROM sense_misfit_log GROUP BY action ORDER BY action').all()
+  assert.deepEqual(JSON.parse(JSON.stringify(log)), [{ action: 'mark', n: input.length }, { action: 'revoke', n: 5 }], 'every mark and revoke is logged')
+  compareWithFull('misfits revoked')
+  // clear: automatic senses go back to pending by the same deltas (BUB-509 cleanup).
+  const autos = rowsOf("o.role <> 'answer' AND o.sense_id IS NULL").slice(0, 12).map(asInput)
+  index.writeSenseAnnotations(autos.map(row => ({ ...row, senseId: `${row.entryId}#s1` })), { source: 'single-sense', ruleVersion: 'test' })
+  compareWithFull('single-sense written')
+  const clearPlan = planSenseMisfits(index.db, autos, 'clear')
+  const clearedRows = index.writeSenseMisfits(autos, { action: 'clear', actor: 'test', reason: 'test', expect: { rows: clearPlan.rows, digest: clearPlan.digest } })
+  assert.equal(clearedRows.accepted, autos.length)
+  compareWithFull('single-sense cleared')
+  write(variant(paper, { visibility: paper.visibility }))
+  compareWithFull('cleared paper re-matched')
+  ok(`misfits: ${input.length} rows (${answers.length} answer, ${ambiguous.length} ambiguous) marked, re-indexed, 5 revoked; dry run guards execution; match a whole recompute`)
+}
+
 // 5. 200 random steps: publish, withdraw, revise, change visibility, twin, sense write-back; compared every 20.
 {
   let lastOp = null

@@ -211,3 +211,9 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
 - 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。
 - 每日任务上限：每轮 ≤20 卷、按已发出行数计 ≤5000 处写回，串行，5xx 或无响应、单次接口 >30 秒即停。
+
+### 7.5 误配标记（「不是这个词条」，2026-12-13 规划线程定）
+- 表：`sense_misfit`（锚点同 sense_annotation：paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id 为主键；surface、block_hash、status `active`/`revoked`、reason、actor、rule_version、updated_at）和只追加的 `sense_misfit_log`（每次 mark / revoke 一行）。不在 occurrence 上加列：重建索引会删掉整份卷的出现行。
+- 建索引：套判义结果的同一处，先去掉 active 误配的候选（block_hash 优先，否则比 surface，含七选五 aliases）；歧义组只剩一个候选时不再算歧义。统计、出处、例句、搭配、分级都从出现行来，误配行一起退出，读侧不另加过滤。
+- 写：`await index.writeSenseMisfits(rows, { action, actor, reason, ruleVersion, expect })`，rows 每行 `{ paperId, blockKey, sentence, start, end, entryId, blockHash }`。mark：每份卷 captureScope → 记表和日志 → 删这一处这个词条的出现行 → applyScopeDeltaSteps 差额 → refreshPaperCounts，同一事务；写入线程每 500 行一个事务。revoke：改 revoked、记日志，把卷的 `matcher_version` 置空，排一次对账重新匹配这份卷（5–9 s；同卷多处只重排一次），重排完以前读侧仍是误配状态，返回 `pendingRematch: true`。预演：`planSenseMisfits(db, rows, action)`（只读，主线程只读连接即可），返回 `{ rows, papers, digest, rejected }`；执行时带 `expect: { rows, digest }`，写入线程重算对不上就整批 409 `OTTER_MISFIT_PLAN_CHANGED`，什么也不写，所以执行量不会超过预演。拒收 reason：`incomplete` / `duplicate` / `unknownBlock` / `blockHashMismatch` / `alreadyMarked` / `notACandidate` / `notMarked`。
+- HTTP：`POST /api/paper-dictionary/sense-misfits`（`server/paper-dictionary/senseMisfitRoutes.mjs`）`{ action, reason, ruleVersion?, rows, dryRun?, expect? }`，只给 Owner 人类账号和导题账号，一次 1–2000 行，reason 必填。`dryRun: true` 只读、不进写入线程、不改 generation；不是预演就必须带 expect。actor 记 `owner:<userId>` / `import:<userId>`。清理流程：先预演，把行数报规划线程，确认后带 expect 执行。

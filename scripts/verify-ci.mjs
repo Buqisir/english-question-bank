@@ -318,6 +318,7 @@ const registry = {
   'scripts/verify-passage-locate.mjs',
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',
+  'scripts/verify-otter-sense-misfits.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
   'scripts/verify-stray-word.mjs',
   'scripts/verify-otter-insights.mjs',
