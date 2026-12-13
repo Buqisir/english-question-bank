@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "out of",
   "senses": [
     {
@@ -470,6 +470,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:out-of#s-new-00c5c9598eb9370f",
+      "pos": "短语",
+      "glossZh": "（表示比例或评分）……之中的",
+      "note": "如 3 stars out of 4、nine out of ten。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

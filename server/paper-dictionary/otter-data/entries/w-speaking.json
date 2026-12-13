@@ -35,8 +35,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "… speaking",
   "senses": [
     {
@@ -86,6 +86,19 @@
         "gaokao": 1,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:speaking#s-new-8f4f5335881972e1",
+      "pos": "短语",
+      "glossZh": "（电话用语）我就是；我是……",
+      "note": "Hello, X speaking.",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

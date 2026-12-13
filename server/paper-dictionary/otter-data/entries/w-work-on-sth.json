@@ -57,8 +57,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "work on sth",
   "senses": [
     {
@@ -170,6 +170,18 @@
         "gaokao": 8,
         "mock": 82
       }
+    },
+    {
+      "senseId": "w:work-on-sth#s-new-a60c28fe75c8c91e",
+      "pos": "短语",
+      "glossZh": "对……起作用；对……有效",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

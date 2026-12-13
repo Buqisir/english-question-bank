@@ -57,8 +57,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "turn to sb/sth",
   "senses": [
     {
@@ -430,6 +430,18 @@
         "gaokao": 0,
         "mock": 5
       }
+    },
+    {
+      "senseId": "w:turn-to-sb-sth#s-new-4e4d464abfc076d3",
+      "pos": "短语",
+      "glossZh": "翻到（书刊的某一页）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
