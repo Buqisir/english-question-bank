@@ -222,3 +222,16 @@ try {
     'an old packet with a string sentence fails before write-back')
   console.log('ok agent packet keeps integer anchors; marked text in its own field')
 }
+
+// 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
+{
+  const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const rejected = n => Array.from({ length: n }, () => ({ reason: 'incomplete' }))
+  assert.equal(writeBackProblem('agent', 0, 0, []), null, 'nothing sent is fine')
+  assert.equal(writeBackProblem('agent', 100, 100, []), null)
+  assert.equal(writeBackProblem('agent', 100, 95, rejected(5)), null, '5% exactly still passes')
+  assert.match(writeBackProblem('agent', 434, 0, rejected(434)), /agent 提交 434 处、接受 0 处（incomplete 434）/)
+  assert.match(writeBackProblem('neighbor', 100, 94, [...rejected(5), { reason: 'unknownSense' }]), /超过 5%（incomplete 5，unknownSense 1）/)
+  assert.match(writeBackProblem('agent', 10, 0, []), /接受 0 处（无拒收原因）/, 'zero accepted fails even without reasons')
+  console.log('ok write-back health: zero accepted or >5% rejected fails with reasons')
+}

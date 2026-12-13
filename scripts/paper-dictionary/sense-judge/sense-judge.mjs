@@ -9,7 +9,7 @@
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
 //   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
 //
-// Agent 题包 packet.ndjson 每行 { idx, sentence（目标词用【】标出）, entries: [{ entryId, headword, senses }] }，
+// Agent 题包 packet.ndjson 每行 { idx, marked（目标词用【】标出的句子）, sentence（句号，整数锚点）, start, end, ..., entries: [{ entryId, headword, senses }] }，
 // 答案 answers.ndjson 每行 { idx, pick: senseId | "NONE" | "UNSURE", newSense?: { pos, glossZh }, note? }。
 // NONE 的行不写回，进 new-senses.ndjson 交 Medium 复核（同 dict-update）。
 //
@@ -82,7 +82,21 @@ async function writeBack(source, rows, { dryRun }) {
     accepted += result.accepted
     rejected.push(...result.rejected)
   }
+  const problem = writeBackProblem(source, rows.length, accepted, rejected)
+  if (problem) throw Object.assign(new Error(problem), { writeBack: true })
   return { accepted, rejected }
+}
+
+// 写回硬检查：任何一路提交了却 0 接受，或拒收超过 5%，就以失败结束，原因（服务端 reason 计数）写进错误。
+// 12-13 Agent 一路因锚点被覆盖整批被拒 incomplete，之前只打印「拒收 N 处」、任务照常算跑完。
+export function writeBackProblem(source, sent, accepted, rejected) {
+  if (!sent) return null
+  const reasons = {}
+  for (const item of rejected) reasons[item.reason ?? 'unknown'] = (reasons[item.reason ?? 'unknown'] ?? 0) + 1
+  const detail = Object.entries(reasons).map(([reason, count]) => `${reason} ${count}`).join('，') || '无拒收原因'
+  if (accepted === 0) return `写回失败：${source} 提交 ${sent} 处、接受 0 处（${detail}）`
+  if (rejected.length / sent > 0.05) return `写回失败：${source} 提交 ${sent} 处、拒收 ${rejected.length} 处，超过 5%（${detail}）`
+  return null
 }
 
 // Agent 题包的一行。sentence 是句号（整数锚点，写回要用），加了【】的句子放 marked；
@@ -224,6 +238,7 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = fal
   const left = () => maxRows - (rowsSent - sentBefore)
   const todo = papers.filter(paper => paper.pending > 0).slice(0, max)
   const results = []
+  let failed = null
   for (const paper of todo) {
     if (autoLeft() <= 0) { say(`近邻和单义项已发出 ${maxAuto} 处写回，今天到此为止`); break }
     try {
@@ -231,6 +246,8 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = fal
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
+      // 写回被大批拒收：当天停下，任务以失败结束（见 writeBackProblem）。
+      if (error.writeBack) { failed = error.message; break }
       // 服务端出错（5xx）就停下，不接着压生产。
       if (error.status >= 500) { say('服务端 5xx，今天到此为止'); break }
       // 没有状态码（超时中断、断网）也停：不知道站点怎样了。
@@ -240,7 +257,8 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, dryRun = fal
     await sleep(3000)
   }
   // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results }, null, 2))
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), results, failed }, null, 2))
+  if (failed) throw new Error(failed)
 }
 
 // 复核 review-2（2026-12-11 规划线程定）：只抽近邻结果；不一致的交第二次盲裁（看不到哪边是近邻），裁定近邻错才算错，
