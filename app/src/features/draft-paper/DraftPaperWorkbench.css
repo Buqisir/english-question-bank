@@ -1287,3 +1287,15 @@
   top: 0;
   z-index: -1;
 }
+
+/* 换缩放档的走位（BUB-508，DraftPaperWorkbench.tsx requestZoom）：选中框按落定位置量，走位时藏起来，落定后重新量、按 selection.css 的过渡淡回。 */
+.draft-preview-desk.is-zoom-travelling .draft-selection-ring {
+  opacity: 0;
+  transition: none;
+}
+
+
+/* 操作带里的条对着纸的中线（A3 对中缝）：换缩放档时中线跟着纸走，条用同一段时长和曲线跟过去，不在点下那一帧跳。 */
+.draft-preview-desk.is-zoom-travelling .draft-object-toolbar-anchor {
+  transition: transform var(--draft-zoom-travel, 0s);
+}

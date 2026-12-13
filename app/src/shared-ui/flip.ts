@@ -389,3 +389,212 @@ export function takeArmedFlip(): FlipSession | null {
   if (pending && performance.now() - pending.at <= ARM_TTL_MS) return playFlip(pending.before, pending.options, pending.foldBoxes, pending.surfaces)
   return currentFlipSession()
 }
+
+// ── 主线程逐帧走位（BUB-508）──
+// 草稿卷换纸型（A4 ⇄ A3「原页归位」）和换缩放档用这一套：走位由主线程每帧写变换，不交给合成器的动画。
+// Chromium 的合成层一进入「变换动画中」就按动画里的比例栅格（cc/layers/picture_layer_impl.cc ShouldAdjustRasterScale），
+// 缩放类走位会走到一半突然换图、落地时字挪一下（Owner 12-12 真机录屏）。每帧写就按每帧真实的比例画，落定那一帧和落定后一模一样。
+
+export type Rect = { left: number; top: number; width: number; height: number }
+
+const EASE_KEYWORDS: Record<string, [number, number, number, number]> = {
+  linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1],
+}
+
+/** 曲线：时间比 → 走过的比例。认 cubic-bezier(...) 和常用关键字（读 token 得到的 easing）。 */
+export function easingCurve(easing: string): (time: number) => number {
+  const match = /cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(easing)
+  const keyword = Object.keys(EASE_KEYWORDS).sort((a, b) => b.length - a.length).find((name) => new RegExp(`(^|\\s)${name}(\\s|$)`).test(easing))
+  const [x1, y1, x2, y2] = match ? match.slice(1).map(Number) : EASE_KEYWORDS[keyword ?? 'ease']
+  const at = (a: number, b: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
+  return (time) => {
+    if (time <= 0) return 0
+    if (time >= 1) return 1
+    let low = 0
+    let high = 1
+    for (let step = 0; step < 30; step += 1) { const mid = (low + high) / 2; if (at(x1, x2, mid) < time) low = mid; else high = mid }
+    return at(y1, y2, (low + high) / 2)
+  }
+}
+
+export function lerpRect(a: Rect, b: Rect, progress: number): Rect {
+  return { left: a.left + (b.left - a.left) * progress, top: a.top + (b.top - a.top) * progress, width: a.width + (b.width - a.width) * progress, height: a.height + (b.height - a.height) * progress }
+}
+
+/**
+ * 把版面上在 target 的东西摆到 rect（左上角对齐、等比缩放，transform-origin 要是左上角）。
+ * unit：这东西所在坐标里 1px 在屏幕上多大（内嵌框里的页 = 框的缩放比例；外面页面上的 = 1）。
+ */
+export function placeTransform(rect: Rect, target: Rect, unit = 1): string {
+  return `translate(${(rect.left - target.left) / unit}px, ${(rect.top - target.top) / unit}px) scale(${rect.width / target.width})`
+}
+
+/**
+ * 一次缩放类走位的距离：改之前看得见、改之后也看得见的那部分内容，最远的一点在屏幕上挪了多远（按它选档）。
+ * from → to 是同一块内容的刚性缩放（左上角对左上角）。都看不见时返回 0。
+ */
+export function rigidTravelDistance(from: Rect, to: Rect, viewport: Rect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }): number {
+  const k = to.width / from.width
+  if (!Number.isFinite(k) || k <= 0) return 0
+  const map = (x: number, y: number) => [to.left + (x - from.left) * k, to.top + (y - from.top) * k] as const
+  const unmap = (x: number, y: number) => [from.left + (x - to.left) / k, from.top + (y - to.top) / k] as const
+  // 改之前看得见的那块，挪到改之后的位置，再裁到视口里。
+  const left = Math.max(from.left, viewport.left)
+  const top = Math.max(from.top, viewport.top)
+  const right = Math.min(from.left + from.width, viewport.left + viewport.width)
+  const bottom = Math.min(from.top + from.height, viewport.top + viewport.height)
+  if (right <= left || bottom <= top) return 0
+  const [l2, t2] = map(left, top)
+  const [r2, b2] = map(right, bottom)
+  const L = Math.max(l2, viewport.left), T = Math.max(t2, viewport.top)
+  const R = Math.min(r2, viewport.left + viewport.width), B = Math.min(b2, viewport.top + viewport.height)
+  if (R <= L || B <= T) return 0
+  let distance = 0
+  for (const [x, y] of [[L, T], [R, T], [L, B], [R, B]] as const) {
+    const [x0, y0] = unmap(x, y)
+    distance = Math.max(distance, Math.hypot(x - x0, y - y0))
+  }
+  return distance
+}
+
+export type FrameTravel = {
+  /** 立刻到终态并收尾（动画中被打断、或者调用方要换下一段）。 */
+  finish: () => void
+  /** 停下、撤掉临时样式，不调 land：调用方已经量好眼前看得见的位置，要从那里接着走向新终点。 */
+  cancel: () => void
+  phase: () => 'playing' | 'landed' | 'done'
+}
+
+export type FrameTravelOptions = {
+  timing: MotionTiming
+  /** 每帧：time 是时间比（0–1），progress 是按曲线走过的比例。 */
+  frame: (progress: number, time: number) => void
+  /** 走完（或被打断）时：画面已在终态。 */
+  land?: () => void
+  /** 收尾（撤临时样式）。不给 tidyOnNextInteraction 时和 land 同一帧。 */
+  tidy?: () => void
+  /** 落定后不马上收尾，等下一次滚动、点击、按键、触摸（A4/A3：落定后什么都不发生，Fable 12-12）。 */
+  tidyOnNextInteraction?: boolean
+  /** 算「落定」的时刻（毫秒，从开始算）；默认走位时长。淡入淡出比走位长时给大一点。 */
+  landAfter?: number
+  /** 也在这些窗口上听打断（内嵌框的窗口）。 */
+  windows?: Window[]
+  /** 这些输入不算打断（比如又点了一档：调用方自己接着走）。 */
+  ignore?: (event: Event) => boolean
+  /** cancel() 时：撤临时样式。 */
+  cancelled?: () => void
+}
+
+const INTERRUPT_TYPES = ['pointerdown', 'wheel', 'keydown'] as const
+const TIDY_TYPES = ['wheel', 'scroll', 'pointerdown', 'keydown', 'touchstart'] as const
+
+/**
+ * 主线程逐帧驱动一段走位：每帧按时间比和曲线调 frame；滚动、点、按键立刻到终态（land + tidy）。
+ * 开了「减少动态效果」不该调它（调用方直接到位）。
+ */
+export function runFrameTravel(options: FrameTravelOptions): FrameTravel {
+  const { timing, frame, land, tidy, tidyOnNextInteraction = false, windows = [], ignore } = options
+  const ease = easingCurve(timing.easing)
+  const targets: Array<Window> = [window, ...windows.filter((target) => target !== window)]
+  let phase: 'playing' | 'landed' | 'done' = 'playing'
+  let raf = 0
+  let timer = 0
+  const startedAt = performance.now()
+  const listen = (types: readonly string[], handler: (event: Event) => void, on: boolean) => {
+    for (const target of targets) {
+      for (const type of types) {
+        if (on) target.addEventListener(type, handler, { capture: true, passive: true })
+        else target.removeEventListener(type, handler, true)
+      }
+    }
+  }
+  const onInterrupt = (event: Event) => { if (!ignore?.(event)) finish() }
+  const onTidy = (event: Event) => { if (!ignore?.(event)) finish() }
+  function stop() {
+    if (raf) window.cancelAnimationFrame(raf)
+    raf = 0
+    window.clearTimeout(timer)
+    listen(INTERRUPT_TYPES, onInterrupt, false)
+    listen(TIDY_TYPES, onTidy, false)
+  }
+  function cancel() {
+    if (phase === 'done') return
+    phase = 'done'
+    stop()
+    options.cancelled?.()
+  }
+  function finish() {
+    if (phase === 'done') return
+    const landed = phase === 'landed'
+    phase = 'done'
+    stop()
+    if (!landed) {
+      frame(1, 1)
+      land?.()
+    }
+    tidy?.()
+  }
+  const settle = () => {
+    if (phase !== 'playing') return
+    if (!tidyOnNextInteraction) { finish(); return }
+    phase = 'landed'
+    listen(INTERRUPT_TYPES, onInterrupt, false)
+    land?.()
+    listen(TIDY_TYPES, onTidy, true)
+  }
+  const step = (now: number) => {
+    raf = 0
+    if (phase !== 'playing') return
+    const time = timing.duration > 0 ? Math.min(1, Math.max(0, now - startedAt) / timing.duration) : 1
+    frame(ease(time), time)
+    if (time < 1) raf = window.requestAnimationFrame(step)
+    else if (options.landAfter == null || options.landAfter <= timing.duration) settle()
+  }
+  frame(0, 0)
+  raf = window.requestAnimationFrame(step)
+  if (options.landAfter != null && options.landAfter > timing.duration) timer = window.setTimeout(settle, options.landAfter)
+  listen(INTERRUPT_TYPES, onInterrupt, true)
+  return { finish, cancel, phase: () => phase }
+}
+
+export type RigidTravelOptions = {
+  /** 整块一起刚性缩放走位的东西（草稿卷的预览框）。用独立的 translate / scale 属性，不碰它自己的 transform。 */
+  element: HTMLElement
+  /** 屏幕上的起止矩形（终点就是它现在排好的位置）。 */
+  from: Rect
+  to: Rect
+  timing: MotionTiming
+  /** 走位中途淡入的东西（新露出来的页）：time 区间 [start, end] 里从 from（一般是 0）线性到 1。 */
+  fadeIn?: { items: Array<{ element: HTMLElement; from: number }>; start: number; end: number }
+  land?: () => void
+  windows?: Window[]
+  ignore?: (event: Event) => boolean
+}
+
+/** 一整块（比如一张纸的预览框）从 from 刚性缩放走到 to；落定那一帧撤掉临时样式，和落定后一样。 */
+export function playRigidTravel(options: RigidTravelOptions): FrameTravel {
+  const { element, from, to, timing, fadeIn } = options
+  const saved = { translate: element.style.translate, scale: element.style.scale, transformOrigin: element.style.transformOrigin }
+  const fading = fadeIn?.items ?? []
+  const fadeStart = fadeIn?.start ?? 0
+  const fadeSpan = Math.max(0.001, (fadeIn?.end ?? 1) - fadeStart)
+  element.style.transformOrigin = '0 0'
+  const restore = () => {
+    element.style.translate = saved.translate
+    element.style.scale = saved.scale
+    element.style.transformOrigin = saved.transformOrigin
+    for (const item of fading) item.element.style.opacity = ''
+  }
+  const draw = (progress: number, time: number) => {
+    if (progress >= 1) { restore(); return }
+    const rect = lerpRect(from, to, progress)
+    element.style.translate = `${rect.left - to.left}px ${rect.top - to.top}px`
+    element.style.scale = `${rect.width / to.width}`
+    const share = Math.max(0, Math.min(1, (time - fadeStart) / fadeSpan))
+    for (const item of fading) {
+      const opacity = item.from + (1 - item.from) * share
+      item.element.style.opacity = opacity >= 1 ? '' : String(opacity)
+    }
+  }
+  return runFrameTravel({ timing, frame: draw, land: options.land, windows: options.windows, ignore: options.ignore, cancelled: restore })
+}
