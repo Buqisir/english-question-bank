@@ -505,11 +505,11 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 | 状态 | `--motion-state` | 悬停、选中、焦点：只变颜色、底、边、影子、透明度 | 120 · ease | 照常（颜色变化不算动） |
 | 按下 | `--motion-press` + `--motion-press-scale*` | `:active` 缩一点；图标键 0.94、有字的键 0.97、能点的卡片 0.99，三档缩下去都约 2px | 120 · ease-out | 不缩 |
 | 滑块 | `--motion-glide` | 当前位置挪到相邻一格：整卷 / 草稿卷左栏的当前格（跳远了不滑，原地「出现」）。只有这一处 | 120 · ease-out | 直接到位 |
-| 出现 | `--motion-reveal`（贴着键的：菜单、浮层、工具条）/ `-panel`（自己占一块的：对话框、底部提示、卡片、筛选行）/ `-drawer`（侧边抽屉） | 淡入，再从锚点方向挪 `--motion-reveal-shift`（4px）；居中的对话框、定了 `transform-origin` 从键边上长出来的浮层从 `--motion-reveal-scale`（0.97）放大。讲评抽屉打开时卷面让位也走 `-drawer`，和抽屉一起走 | 120 / 160 / 220 · ease-out | 只淡入，不挪不放大 |
+| 出现 | `--motion-reveal`（贴着键的：菜单、浮层、工具条）/ `-panel`（自己占一块的：对话框、底部提示、卡片、筛选行）/ `-drawer`（侧边抽屉） | 淡入，再从锚点方向挪 `--motion-reveal-shift`（4px）；居中的对话框、定了 `transform-origin` 从键边上长出来的浮层从 `--motion-reveal-scale`（0.97）放大。讲评抽屉打开时卷面让位也走 `-drawer`，和抽屉一起走。手机底部面板（DockedSheet）第一次挂上从底边升起、卸掉时沉下、换档，都走 `-drawer`（经 `--eqb-docked-sheet-rise`，2026-12-12，BUB-505）；底部标签（BottomTabs）换标签时新面板原地淡入 `--motion-reveal`，不横滑 | 120 / 160 / 220 · ease-out | 只淡入，不挪不放大 |
 | 离开 | `--motion-dismiss` | 上面那些走 | 120 · ease-out（比出来快或一样快） | 只淡出 |
 | 换向 | `--motion-turn` | 小部件在原地转、滑、伸：展开箭头、开关圆钮、进度条、拖把手 | 120 · ease-out | 直接到位 |
 | 移动 | `--motion-travel` | 成块的东西走一段：翻牌、听力倍速指针、草稿卷左栏换顺序时的行（2026-11-20） | 220 · ease-in-out | 直接到位 |
-| 版面变换 | `--motion-travel-large` | 整页版面换位这类大位移：草稿卷 A4 ⇄ A3「原页归位」（2026-12-12） | 550 · cubic-bezier(.25,0,.5,1) | 不走位，整框淡变（`--motion-state`） |
+| 版面变换 | `--motion-travel-large` / `-exit`（收起） | 整页版面换位这类大位移：草稿卷 A4 ⇄ A3「原页归位」（2026-12-12）；收起用 `--motion-travel-large-exit` | 550（收起 385）· cubic-bezier(.25,0,.5,1) | 不走位，整框淡变（`--motion-state`） |
 
 - **有用才动（The Earned-Motion Rule，Owner 2026-12-06 定，BUB-376）**：每个动效都要答得出「为什么动」：给反馈、表示状态、交代东西去了哪、防止整块突然跳变。答不出就不动。再按老师一天碰它几次定强弱：
   - 一天上百次，或键盘触发的（快捷键、方向键、Alt+↑↓、/ 打开目录）：不动，直接到位。

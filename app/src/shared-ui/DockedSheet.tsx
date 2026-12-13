@@ -22,10 +22,27 @@
  *
  * 只给窄屏用：宽屏上调用处自己排成两栏，不渲染它。高度变化用全站动效角色「成块移动」（motion.css 的
  * --motion-travel），系统设了「减少动态效果」时直接到位。底部让出手机的安全区。
+ *
+ * 第一次挂上（全站过渡三期 BUB-505，2026-12-12）：从屏幕底边升起，不再一帧到位。只动 translate（交给合成器），
+ * 影子跟着面板一起走（起点多压下去一截，影子也藏在屏幕外，不提前冒出来）。时长曲线读 dockedSheet.css 的
+ * --eqb-docked-sheet-rise（默认 = 抽屉出场 --motion-reveal-drawer；演示站按 220 / 300 / 550 三档在真机上比，
+ * 定了以后只改这一个变量）。升到一半按住把手就从当前位置跟手拖，不跳回；轻点照常换档，升起接着走完。
+ * 减少动态效果：不升起，原地淡入（--motion-reveal）。
+ *
+ * 卸掉时（BUB-505 第二轮，Fable 12-12 10:40 PT）：不一帧消失。React 卸掉面板的那一刻，原地留一个看得见、摸不到的替身
+ * （克隆，aria-hidden + inert，去掉 id），按同一条曲线沉到底边下面再拿掉（减少动态效果时 120ms 淡出）。同一次提交里
+ * 又挂上了一块新面板（比如草稿卷「换篇」接替操作面板），替身就不沉，垫在新面板后面原地等它升完再拿掉，中间不露出后面的页面；
+ * 新面板比它矮、盖不住它时（关掉全屏的换篇、回到操作面板），反过来：新面板不升，原地不动，它沉下去把新面板让出来。
+ * 层级一律用各自落定时的 z-index（替身照抄原件的），不在动的时候另改。
+ * 沉到一半又挂上新面板：新面板从替身现在的位置接着升，不回到底边重来。
+ *
+ * 换档（BUB-505 第二轮）：收起档是按内容的高度（auto），CSS 的高度过渡演不了，原来收起 ↔ 半屏一帧跳。现在一律用
+ * translate 演（FLIP）：先把面板撑到新旧两档里高的那个，再从旧的顶边移到新的顶边，走完换回按档的高度。
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { ChevronDown } from '../icons'
+import { prefersReducedMotion, readMotionRole } from './flip'
 import './dockedSheet.css'
 
 export type DockedSheetSnap = 'peek' | 'half' | 'full'
@@ -37,6 +54,117 @@ const DRAG_SLOP = 6
 const FLING_SPEED = 0.5
 /** 给了 onDismiss 时，在最低档再往下拖过这么多像素（或面板高的 35%，取小）松手就关。 */
 const DISMISS_DRAG = 64
+
+/** 卸掉的面板留下的替身。pending：刚卸，这一次提交里还没人接；covered：垫在新面板后面等它升完；sinking：正在沉。 */
+type Ghost = { node: HTMLElement; source: HTMLElement; mode: 'pending' | 'covered' | 'sinking'; animation: Animation | null }
+const ghosts = new Set<Ghost>()
+
+function translateY(node: Element): number {
+  const parts = getComputedStyle(node).translate.split(/\s+/)
+  const y = Number.parseFloat(parts[1] ?? '0')
+  return Number.isFinite(y) ? y : 0
+}
+
+function dropGhost(ghost: Ghost) {
+  ghosts.delete(ghost)
+  ghost.animation?.cancel()
+  ghost.node.remove()
+}
+
+/** 面板要卸掉了（节点还在页面上）：原地留一个替身，等这次提交结束再决定沉下去还是垫在新面板后面。 */
+function leaveGhost(node: HTMLElement) {
+  if (!node.isConnected || typeof node.animate !== 'function') return
+  const rect = node.getBoundingClientRect()
+  // 已经整块在屏幕外（拖走滑出去了）或者看不见：没什么可演的。
+  if (rect.height < 1 || rect.top >= window.innerHeight - 1) return
+  const style = getComputedStyle(node)
+  const y = translateY(node)
+  const opacity = style.opacity
+  const zIndex = style.zIndex
+  const ghost = node.cloneNode(true) as HTMLElement
+  ghost.classList.add('eqb-docked-sheet--ghost')
+  ghost.removeAttribute('aria-labelledby')
+  ghost.setAttribute('aria-hidden', 'true')
+  ghost.inert = true
+  for (const key of ['dragging', 'settling', 'snapping']) delete ghost.dataset[key]
+  // 替身不许和真东西重名：id 会让 aria 关系、getElementById 找错人；单选框同名会把真的那组的选中抢走。
+  for (const el of [ghost, ...ghost.querySelectorAll<HTMLElement>('[id], [name]')]) {
+    el.removeAttribute('id')
+    el.removeAttribute('name')
+  }
+  ghost.style.height = `${rect.height}px`
+  ghost.style.translate = `0 ${y}px`
+  ghost.style.opacity = opacity
+  // 替身留在原件自己的那一层：原件在底部标签后面的仍在后面，在前面的仍在前面。
+  ghost.style.zIndex = zIndex
+  node.after(ghost)
+  // 克隆不带滚动位置：把面板里滚过的区域对上，替身第一帧和原来的一模一样。
+  const from = node.querySelectorAll<HTMLElement>('*')
+  const to = ghost.querySelectorAll<HTMLElement>('*')
+  from.forEach((el, index) => {
+    const copy = to[index]
+    if (!copy) return
+    if (el.scrollTop > 0) copy.scrollTop = el.scrollTop
+    freezeMedia(el, copy)
+  })
+  const entry: Ghost = { node: ghost, source: node, mode: 'pending', animation: null }
+  ghosts.add(entry)
+  queueMicrotask(() => {
+    if (entry.mode !== 'pending') return
+    // 原来的面板还在页面上：不是真卸掉（开发时 StrictMode 的假卸载）。
+    if (entry.source.isConnected) { dropGhost(entry); return }
+    sinkGhost(entry)
+  })
+}
+
+/**
+ * 克隆不会带上画面和播放：canvas 是空的、video 是黑的、iframe 会重新加载、audio/video 会重新去取文件。
+ * 替身里一律换成「这一刻的样子」：canvas 照原样画一张；video 画当前帧（跨域画不了就留同尺寸的空块）；iframe 换成同尺寸的空块；
+ * audio 去掉来源不再加载。原件随 React 卸载离开页面，浏览器会自己停掉它的播放。
+ */
+function freezeMedia(original: Element, copy: Element) {
+  if (original instanceof HTMLCanvasElement && copy instanceof HTMLCanvasElement) {
+    try { copy.getContext('2d')?.drawImage(original, 0, 0) } catch { /* 画不了就留空 */ }
+    return
+  }
+  if (original instanceof HTMLVideoElement || original instanceof HTMLIFrameElement) {
+    const rect = original.getBoundingClientRect()
+    const still = document.createElement('canvas')
+    still.width = Math.max(1, Math.round(rect.width))
+    still.height = Math.max(1, Math.round(rect.height))
+    still.className = copy.className
+    still.setAttribute('style', `${copy.getAttribute('style') ?? ''};width:${rect.width}px;height:${rect.height}px;display:block`)
+    if (original instanceof HTMLVideoElement) {
+      try { still.getContext('2d')?.drawImage(original, 0, 0, still.width, still.height) } catch { /* 跨域的帧画不了 */ }
+    }
+    copy.replaceWith(still)
+    return
+  }
+  if (copy instanceof HTMLAudioElement) {
+    copy.removeAttribute('src')
+    copy.querySelectorAll('source').forEach((source) => source.remove())
+    copy.preload = 'none'
+  }
+}
+
+function sinkGhost(entry: Ghost) {
+  const ghost = entry.node
+  // 整棵树一起卸了（换页）：替身跟着父元素离开了页面，不用演。
+  if (!ghost.isConnected) { dropGhost(entry); return }
+  entry.mode = 'sinking'
+  const reduced = prefersReducedMotion()
+  const timing = readMotionRole(reduced ? '--motion-reveal' : '--eqb-docked-sheet-rise', ghost)
+  if (!timing) { dropGhost(entry); return }
+  const overshoot = Number.parseFloat(getComputedStyle(ghost).getPropertyValue('--eqb-docked-sheet-rise-overshoot')) || 0
+  const height = ghost.getBoundingClientRect().height
+  const opacity = Number.parseFloat(ghost.style.opacity) || 1
+  const keyframes: Keyframe[] = reduced
+    ? [{ opacity }, { opacity: 0 }]
+    : [{ translate: ghost.style.translate || '0 0' }, { translate: `0 ${height + overshoot}px` }]
+  const animation = ghost.animate(keyframes, { duration: timing.duration, easing: timing.easing, fill: 'forwards', id: 'eqb-docked-sheet-leave' })
+  entry.animation = animation
+  animation.addEventListener('finish', () => { if (ghosts.has(entry)) dropGhost(entry) }, { once: true })
+}
 
 type Drag = {
   id: number; startY: number; startHeight: number; lastY: number; lastTime: number; speed: number; moved: boolean
@@ -90,8 +218,95 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
   // 最新的档位。收尾期间档位可能被外部改掉（点「收起」、按 Esc、点「听原句」），finish 要和最新的比。
   const latestSnap = useRef(snap)
 
+  // 第一次挂上时的升起（或减少动态效果时的淡入），拖动开始时要停掉它、从它当前的位置接手。
+  const entrance = useRef<Animation | null>(null)
+  // 换档时的移动（FLIP），同上：拖动开始时停掉、从当前位置接手。
+  const snapMotion = useRef<Animation | null>(null)
+  // 上一次的档位，换档时临时换回去量旧高度用。
+  const shownSnap = useRef(snap)
+
   /** 上一次处在收起档时量到的真实高度（把手 + 收起那一行），没量过就按一行播放条估。 */
   const peekHeight = useRef(0)
+
+  /** 升起或换档还没走完的那一段（像素）：面板现在比定好的位置低多少。没在动就是 0。 */
+  function entranceOffset(): number {
+    const node = sheet.current
+    const moving = [entrance.current, snapMotion.current].some((animation) => animation && animation.playState !== 'finished')
+    if (!node || !moving) return 0
+    return translateY(node)
+  }
+  /** 停掉换档的移动，换回按档的高度。 */
+  function stopSnapMotion() {
+    const node = sheet.current
+    const animation = snapMotion.current
+    snapMotion.current = null
+    animation?.cancel()
+    if (node) {
+      node.style.height = ''
+      delete node.dataset.snapping
+    }
+  }
+
+  // 第一次挂上：从底边升起（减少动态效果时原地淡入）。在 layout effect 里起步，和挂上是同一帧，不会先闪一帧到位的面板。
+  useLayoutEffect(() => {
+    const node = sheet.current
+    if (!node || typeof node.animate !== 'function') return
+    const reduced = prefersReducedMotion()
+    const timing = readMotionRole(reduced ? '--motion-reveal' : '--eqb-docked-sheet-rise', node)
+    if (!timing) return
+    // 起点：整块压到自己落脚处的下面，再多压一截（--eqb-docked-sheet-rise-overshoot），顶上的影子也看不见。
+    // 升起、下沉都用面板自己落定时的层级（见 dockedSheet.css）：放在底部标签后面的面板就从标签后面长出来，放在前面的就从前面盖上来。
+    // 换成像素再给动画：关键帧里的 var()、calc(100%) 不是每家都认。
+    const overshoot = Number.parseFloat(getComputedStyle(node).getPropertyValue('--eqb-docked-sheet-rise-overshoot')) || 0
+    const rect = node.getBoundingClientRect()
+    let below = rect.height + overshoot
+    // 卸掉的面板还留着替身（见 leaveGhost）：
+    // - 同一次提交里刚卸的、新面板盖得住它：它垫在新面板后面原地不动，新面板升完再拿掉，中间不露出后面的页面；
+    // - 同一次提交里刚卸的、新面板比它矮（关掉全屏的换篇、回到一行高的操作面板）：和打开反过来，新面板不升，
+    //   直接在自己的位置垫在它下面，它沉下去把新面板让出来（一次只一个主动作，Fable 12-12 11:15 PT）；
+    // - 正在沉的：新面板从它现在的顶边接着升（不回到底边重来），它马上拿掉。
+    const covered: Ghost[] = []
+    const over: Ghost[] = []
+    for (const ghost of ghosts) {
+      if (ghost.source === node) { dropGhost(ghost); continue }
+      if (ghost.mode === 'pending') {
+        if (ghost.node.getBoundingClientRect().top < rect.top - 1) {
+          sinkGhost(ghost)
+          over.push(ghost)
+          continue
+        }
+        ghost.mode = 'covered'
+        covered.push(ghost)
+      } else if (ghost.mode === 'sinking') {
+        if (!reduced) below = Math.min(below, Math.max(0, ghost.node.getBoundingClientRect().top - rect.top))
+        dropGhost(ghost)
+      }
+    }
+    if (over.length > 0) {
+      // 原地不动，让替身（换篇这种在前面那层的面板）在前面沉下去把它让出来。
+      return () => {
+        leaveGhost(node)
+        snapMotion.current?.cancel()
+      }
+    }
+    const keyframes: Keyframe[] = reduced
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ translate: `0 ${below}px` }, { translate: '0 0' }]
+    const animation = node.animate(keyframes, { duration: timing.duration, easing: timing.easing, id: 'eqb-docked-sheet-enter' })
+    entrance.current = animation
+    const clear = () => {
+      if (entrance.current === animation) entrance.current = null
+      covered.forEach((ghost) => { if (ghosts.has(ghost)) dropGhost(ghost) })
+    }
+    animation.addEventListener('finish', clear, { once: true })
+    animation.addEventListener('cancel', clear, { once: true })
+    return () => {
+      // 卸掉：先留替身（读的是这一刻的位置和透明度），再停掉自己的动画。
+      leaveGhost(node)
+      animation.cancel()
+      snapMotion.current?.cancel()
+    }
+  }, [])
 
   // 每一档对应的高度（像素）。半屏、全屏直接量 CSS 里同一个写法的探针（52dvh、100dvh - 56px），
   // 不用 window.innerHeight 去估：手机地址栏伸缩时两者会差几十像素，松手后换回 CSS 高度就会跳一下。
@@ -106,7 +321,10 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     if (drag.current?.settling) return
     // 上一次拖动没收到松开（iOS 上手势被系统拿走时可能既不发 pointerup 也不发 pointercancel）：先收拾干净再开始。
     if (drag.current) resetDrag()
-    drag.current = { id: event.pointerId, startY: event.clientY, startHeight: sheet.current.getBoundingClientRect().height,
+    // 还在升起：先停在这一帧（真拖起来再接手，只是轻点就接着升）。
+    if (entrance.current?.playState === 'running') entrance.current.pause()
+    if (snapMotion.current?.playState === 'running') snapMotion.current.pause()
+    drag.current = { id: event.pointerId, startY: event.clientY, startHeight: sheet.current.getBoundingClientRect().height - entranceOffset(),
       lastY: event.clientY, lastTime: event.timeStamp, speed: 0, moved: false, height: 0, full: 0, peek: 0, top: 0, bottom: 0 }
     // 一按下就抓住指针：鼠标拖出把手这一条以后也还收得到移动和松开（触屏本来就是这样）。
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -119,6 +337,14 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     if (!state.moved) {
       if (Math.abs(dy) < DRAG_SLOP) return
       state.moved = true
+      // 升到一半就拖：升起的动画到此为止，从现在看得见的高度（扣掉还没升上来的那段）接着跟手。
+      // 在这里量，不在按下时量：pause() 要到下一帧才真停，按下那一刻量的会差一帧。
+      if (entrance.current || snapMotion.current) {
+        state.startHeight = node.getBoundingClientRect().height - entranceOffset()
+        entrance.current?.cancel()
+        entrance.current = null
+        stopSnapMotion()
+      }
       const heights = snapHeights()
       state.full = heights.full
       state.peek = heights.peek
@@ -163,6 +389,8 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
     if (!state || state.id !== event.pointerId || state.settling) return
     if (!state.moved) {
       drag.current = null
+      if (entrance.current?.playState === 'paused') entrance.current.play()
+      if (snapMotion.current?.playState === 'paused') snapMotion.current.play()
       // 没拖动就是点了一下：在这里换档，不等 click（触屏拖过以后有的浏览器不再补发 click）。只有一档时不换。
       if (event.type === 'pointerup' && !fixed) onSnapChange(nextSnap(snap))
       return
@@ -309,13 +537,59 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
   }, [])
   useLayoutEffect(() => {
     latestSnap.current = snap
+    const previous = shownSnap.current
+    shownSnap.current = snap
+    // 拖完松手定档（已经滑到位了）不再演换档。
+    const fromDrag = Boolean(drag.current?.settling) || pendingReset.current
     // 收尾中档位被外部改了：不再等滑动结束，直接按新档位收尾，不然拖动标记会一直留着、把手按不动。
     if (drag.current?.settling) {
       stopSettling.current()
       resetDrag()
     } else if (pendingReset.current) resetDrag()
-    if (snap === 'peek' && sheet.current) peekHeight.current = sheet.current.getBoundingClientRect().height
+    const node = sheet.current
+    if (!node) return
+    if (!fromDrag && !drag.current && previous !== snap) playSnap(node, previous)
+    if (snap === 'peek' && !snapMotion.current) peekHeight.current = node.getBoundingClientRect().height
+    // 只在档位变时演；playSnap 读的都是 ref 和当时的 DOM，不随别的 props 变。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snap])
+
+  /** 换档：从旧档看得见的顶边移到新档的顶边（translate），不靠高度过渡——收起档是 auto 高，过渡演不了。 */
+  function playSnap(node: HTMLElement, previous: DockedSheetSnap) {
+    if (typeof node.animate !== 'function' || prefersReducedMotion()) { stopSnapMotion(); return }
+    const timing = readMotionRole('--motion-reveal-drawer', node)
+    if (!timing) return
+    // 旧档现在看得见的高度：上一段换档还在走就按它现在的位置；否则把档位临时换回去量一次。
+    let oldHeight: number
+    if (snapMotion.current) {
+      oldHeight = node.getBoundingClientRect().height - translateY(node)
+      stopSnapMotion()
+    } else {
+      node.dataset.snap = previous
+      oldHeight = node.getBoundingClientRect().height
+      node.dataset.snap = snap
+    }
+    const newHeight = node.getBoundingClientRect().height
+    if (Math.abs(newHeight - oldHeight) < 1) return
+    // 升起还在走：顶边算进去，接着走，不另起一段。
+    const lift = entrance.current ? translateY(node) : 0
+    entrance.current?.cancel()
+    const tall = Math.max(newHeight, oldHeight)
+    node.style.height = `${tall}px`
+    // 演的时候正文一直画着（收起档平常把正文藏掉，往下收的那一段里还要看得见它沉下去）。
+    node.dataset.snapping = ''
+    const animation = node.animate(
+      [{ translate: `0 ${tall - oldHeight + lift}px` }, { translate: `0 ${tall - newHeight}px` }],
+      // 停在终点（fill）直到 finish 里换回按档的高度，同一帧换，不会先闪一帧「撑高了却没下移」的样子。
+      { duration: timing.duration, easing: timing.easing, fill: 'forwards', id: 'eqb-docked-sheet-snap' },
+    )
+    snapMotion.current = animation
+    animation.addEventListener('finish', () => {
+      if (snapMotion.current !== animation) return
+      stopSnapMotion()
+      if (latestSnap.current === 'peek') peekHeight.current = node.getBoundingClientRect().height
+    }, { once: true })
+  }
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== 'Escape' || event.defaultPrevented) return
     // 能拖走的面板，Esc 和拖走一样：交给调用处关。
