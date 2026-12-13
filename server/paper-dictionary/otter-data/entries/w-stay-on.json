@@ -43,8 +43,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "stay on",
   "senses": [
     {
@@ -151,6 +151,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:stay-on#s-new-04d3a674809632c3",
+      "pos": "短语",
+      "glossZh": "不偏离（话题、正轨等）",
+      "note": "stay on topic。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -40,8 +40,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "get sth back",
   "senses": [
     {
@@ -302,6 +302,19 @@
         "gaokao": 0,
         "mock": 9
       }
+    },
+    {
+      "senseId": "w:get-sth-back#s-new-233cfa6109e2a2d7",
+      "pos": "短语",
+      "glossZh": "回来；回到（某处）",
+      "note": "不带宾语：get back (home)。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [

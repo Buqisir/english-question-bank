@@ -409,11 +409,24 @@
         }
       ],
       "note": "常用 go on about sth。"
+    },
+    {
+      "senseId": "w:go-on#s-new-6f8badcf0c3229c6",
+      "pos": "短语",
+      "glossZh": "去（旅行、跑步等）；参加（活动）",
+      "note": "后接名词：go on a trip / a run / a tour。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "origin": "gaokao",
   "folded": false
 }
