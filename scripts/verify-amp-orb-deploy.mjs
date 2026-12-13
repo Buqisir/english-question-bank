@@ -5466,6 +5466,8 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // Otter dictionary index (otter.sqlite, 2026-12-10): rebuilt from published papers; sense
   // annotations also stay in git until the backfill is verified.
   'server/paper-dictionary/otterIndex.mjs',
+  // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
+  'server/search/passageLocateIndex.mjs',
 ])
 const schemaModules = execFileSync('git', ['-C', ROOT, 'grep', '-lE',
   'CREATE (TABLE|INDEX|UNIQUE INDEX|TRIGGER|VIEW)|ALTER TABLE|PRAGMA user_version *=', '--', 'server/*.mjs'],
