@@ -366,7 +366,7 @@ try {
   items: [{ candidates: ['w:i'], singleSense: 'w:i#s1' }, { candidates: ['w:sky'], singleSense: 'w:sky#s1' },
     { candidates: ['w:p.m.'], singleSense: 'w:p.m.#s1' }] }
   assert.deepEqual(dropFoldedSingleSense(foldedQueue).items.map(item => item.singleSense), [null, 'w:sky#s1', 'w:p.m.#s1'],
-    'entries with a folded sense never take the single-sense shortcut, whatever the server says')
+    'entries with more than one sense, one of them folded, never take the single-sense shortcut, whatever the server says')
   const shown = packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 1, blockHash: 'hhhhhhhh', sentenceText: 'I', candidates: ['w:i'] }, foldedQueue, 0)
   assert.deepEqual(shown.entries[0].senses.map(sense => sense.senseId), ['w:i#s1', 'w:i#s2'], 'packets show folded senses too, open senses first')
   console.log('ok folded senses: shown in packets after the open ones; no single-sense shortcut on entries that have them')
