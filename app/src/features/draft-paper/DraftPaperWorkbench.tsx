@@ -4775,7 +4775,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const range = groupPageRange(railFaces, item.groupId)
     return (
       <DraftPhoneGroupSheet
-        key={item.id}
+        key="phone-group-sheet"
         groupId={item.groupId}
         title={draftItemLabel(draftPaper.items, item)}
         meta={[draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', range ? `第 ${range} 页` : ''].filter(Boolean).join(' · ')}
