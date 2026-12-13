@@ -206,6 +206,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 核对：每天 4:00 PT 的自检同时比小表（只比已回填的词条），不一致修正并告警 `ALERT list tables audit`；整库核对就是这次自检的整库版。
 - 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
 - 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。
+- 写入线程上单条迁移语句不让出（生产建两个列表索引一步 5.2 s）。主线程等写入线程：写请求默认 30 s，reconcile 不限，memory() 5 s（只给健康页，排在这类步骤后会超时一次，不影响写入）。以后若有单条语句可能超过 30 s 的迁移，要给对应请求单独放宽超时。
 
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。

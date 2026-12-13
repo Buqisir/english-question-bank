@@ -514,31 +514,35 @@ if (runs('rest')) {
   index.db.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 0')
   const biggest = index.db.prepare('SELECT paper_id, COUNT(*) AS n FROM occurrence GROUP BY paper_id ORDER BY n DESC LIMIT 1').get()
   const source = live.get(biggest.paper_id)
-  let longest = 0
-  let last = performance.now()
-  const timed = { match, matcherVersion, recompute: true, sliceMs: 0, pause: async () => { const took = performance.now() - last; if (took > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  step ${took.toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`); longest = Math.max(longest, took); last = performance.now() } }
-  for (const [label, run] of [['publish', () => indexPaperSliced(index, twin(source, 'paper-worst-twin', { tier: 'gaokao', year: 2010, visibility: 'public' }), timed)]]) {
+  // Guards the slicing of a same-text publish/withdraw: without it (facet and group writes in one step) the worst step
+  // was 136–158 ms locally and over 1 s on the production file; sliced it is 22–35 ms locally, 170 ms once on a busy
+  // CI runner. The gate has room for a shared runner (300 ms, OTTER_SLICE_LIMIT_MS to change it), and an attempt
+  // over it is retried (up to 3, the best attempt counts), so one scheduling hiccup does not fail the check.
+  const limitMs = Number(process.env.OTTER_SLICE_LIMIT_MS ?? 300)
+  let worst = Infinity
+  for (let attempt = 1; attempt <= 3 && worst >= limitMs; attempt++) {
+    let longest = 0
+    let last = performance.now()
+    const timed = { match, matcherVersion, recompute: true, sliceMs: 0, pause: async () => { const took = performance.now() - last; if (took > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  step ${took.toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`); longest = Math.max(longest, took); last = performance.now() } }
     last = performance.now()
-    await run()
+    await indexPaperSliced(index, twin(source, 'paper-worst-twin', { tier: 'gaokao', year: 2010, visibility: 'public' }), timed)
     longest = Math.max(longest, performance.now() - last)
-    console.log(`  worst same-text ${label}: ${biggest.n} rows in ${biggest.paper_id}, longest step ${longest.toFixed(1)} ms`)
+    let removeLongest = 0
+    const steps = index.removePaperSteps('paper-worst-twin')
+    for (;;) {
+      const at = performance.now()
+      const step = steps.next()
+      if (performance.now() - at > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  withdraw step ${(performance.now() - at).toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`)
+      removeLongest = Math.max(removeLongest, performance.now() - at)
+      if (step.done) break
+    }
+    console.log(`  worst same-text (attempt ${attempt}): ${biggest.n} rows in ${biggest.paper_id}, longest publish step ${longest.toFixed(1)} ms, withdraw ${removeLongest.toFixed(1)} ms`)
+    worst = Math.min(worst, Math.max(longest, removeLongest))
   }
-  let removeLongest = 0
-  const steps = index.removePaperSteps('paper-worst-twin')
-  for (;;) {
-    const at = performance.now()
-    const step = steps.next()
-    if (performance.now() - at > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  withdraw step ${(performance.now() - at).toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`)
-    removeLongest = Math.max(removeLongest, performance.now() - at)
-    if (step.done) break
-  }
-  console.log(`  worst same-text withdraw: longest step ${removeLongest.toFixed(1)} ms`)
   index.db.exec('PRAGMA wal_autocheckpoint = 1000')
   compareWithFull('worst-case twin')
-  // Wall-clock on a shared CI runner is not a gate (BUB-486: timing checks don't fail on scheduling): the number is
-  // printed for the record; OTTER_SLICE_LIMIT_MS makes it one on a quiet machine.
-  if (process.env.OTTER_SLICE_LIMIT_MS) assert(Math.max(longest, removeLongest) < Number(process.env.OTTER_SLICE_LIMIT_MS), 'a step stays under the limit')
-  ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${Math.max(longest, removeLongest).toFixed(1)} ms`)
+  assert(worst < limitMs, `the worst step of a same-text publish/withdraw stays under ${limitMs} ms (best of 3: ${worst.toFixed(1)} ms)`)
+  ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${worst.toFixed(1)} ms (limit ${limitMs})`)
 }
 console.log(`  fast list reads compared: ${readsCompared}`)
 
