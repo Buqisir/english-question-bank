@@ -115,7 +115,7 @@ export function packetItem(item, queue, idx) {
   return {
     idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
-      senses: (queue.entries[entryId]?.senses ?? []).filter(sense => !sense.folded) })),
+      senses: judgeSenses(queue.entries[entryId]?.senses) })),
   }
 }
 
@@ -148,12 +148,20 @@ function libraryMajority() {
   return new Map([...counts].map(([entry, senses]) => [entry, [...senses].sort((a, b) => b[1] - a[1])[0][0]]))
 }
 
+// 单义项直判不碰有折叠义的词条（BUB-509，规划线程 12-13 定）：服务端 singleSenseOf 修好之前，旧服务会把
+// 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
+export function dropFoldedSingleSense(queue) {
+  const folded = entryId => (queue.entries?.[entryId]?.senses ?? []).some(sense => sense.folded)
+  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && (item.candidates ?? []).some(folded)
+    ? { ...item, singleSense: null } : item) }
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
   if (!takeQueueRead(paperId)) throw queueReadsExhausted()
-  const queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`)
+  const queue = dropFoldedSingleSense(await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`))
   writeFileSync(path.join(dir, 'queue.json'), JSON.stringify(queue))
   const picksFile = path.join(dir, 'picks.json')
   const library = existsSync(path.join(LIBRARY, 'manifest.json')) ? ['--library', LIBRARY] : []
@@ -473,7 +481,7 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
     ...open.filter(row => !picked.has(JSON.stringify(row.anchor))).slice(0, Math.max(0, count - picked.size))]
   const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-review-'))
   const catalog = senseCatalog()
-  const sensesOf = entryId => (catalog.get(entryId)?.senses ?? []).filter(sense => !sense.folded)
+  const sensesOf = entryId => judgeSenses(catalog.get(entryId)?.senses)
   writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
     entries: [{ entryId: row.entryId, headword: catalog.get(row.entryId)?.headword ?? null, senses: sensesOf(row.entryId) }] })))
   writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row,
@@ -481,6 +489,12 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
   say(`复核题包 ${path.join(dir, 'packet.ndjson')}（近邻 ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
     + `答完写 answers.ndjson（pick: senseId | UNSURE | MATCH 挂错词条），再跑 review-apply ${dir}`)
   return dir
+}
+
+// 题包给全部义项：常见义在前，词典里有、卷里还没计过数的折叠义排后面并带 folded: true，同样可选（BUB-509）。
+// 只给未折叠义项时，全折叠的短语词条出空列表，Agent 只能填 NONE/UNSURE，折叠义永远判不到、也就永远展开不了。
+function judgeSenses(senses = []) {
+  return [...senses.filter(sense => !sense.folded), ...senses.filter(sense => sense.folded)]
 }
 
 function senseCatalog() {
