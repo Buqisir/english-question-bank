@@ -182,21 +182,25 @@ export function createOtterWriter({
     try { return action() } finally { phase.done() }
   }
   // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
-  // A step that has read HEAVY_STEP_BYTES from disk ends early (the index checks this between rows, every 16th call
-  // reads /proc). Set on each index the writer opens.
-  let stepStartBytes = null
+  // Steps yield early once HEAVY_STEP_BYTES have been read from disk since the last such yield (the index checks this
+  // between rows; every 16th call reads /proc). The count starts lazily, so every way a step is driven (sliced phases,
+  // indexPaperSliced, drains) is bounded the same: at least one yield per 2 MB read.
+  let heavyFrom = null
   let heavyCalls = 0
   const heavyStep = () => {
-    if (stepStartBytes === null || ++heavyCalls % 16) return false
+    if (++heavyCalls % 16) return false
     const now = threadReadBytes()
-    return now !== null && now - stepStartBytes > HEAVY_STEP_BYTES
+    if (now === null) return false
+    if (heavyFrom === null) { heavyFrom = now; return false }
+    if (now - heavyFrom <= HEAVY_STEP_BYTES) return false
+    heavyFrom = null
+    return true
   }
   async function sliced(name, steps) {
     const phase = track(name)
     try {
       let sliceStart = performance.now()
       for (;;) {
-        stepStartBytes = threadReadBytes()
         const step = steps.next()
         if (step.done) return step.value
         if (performance.now() - sliceStart < RECOMPUTE_SLICE_MS) continue
@@ -479,7 +483,7 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
     await fillListTables(target)
-    if (!listTablesOff) dropObsoleteIndexes(target)
+    if (!listTablesOff) await dropObsoleteIndexes(target)
     await auditIfDue(target)
     // Deltas that would have gone negative (counts already drifted): counted in meta, raised until the audit clears it.
     const drift = JSON.parse(target.meta('stat_drift') ?? 'null')
@@ -524,14 +528,19 @@ export function createOtterWriter({
     }
     if (!tables.done) again = true
   }
-  // The indexes the list table indexes replaced (contract §8.3): dropped once, on this thread, sense writes waiting.
-  function dropObsoleteIndexes(target) {
-    const names = target.obsoleteIndexes()
-    if (!names.length) return
-    buildingIndexes = true
+  // The indexes the list table indexes replaced (contract §8.3): one per reconcile, read into the page cache in slices
+  // first, then dropped on this thread (sense writes wait for the drop only, not for the reading).
+  async function dropObsoleteIndexes(target) {
+    const [name, ...rest] = target.obsoleteIndexes()
+    if (!name) return
     const started = Date.now()
-    try { syncStep('drop-old-indexes', () => { for (const name of names) target.db.exec(`DROP INDEX IF EXISTS ${name}`) }) } finally { buildingIndexes = false }
-    logger.info?.(`[otter-index] dropped ${names.join(', ')} in ${Date.now() - started} ms`)
+    const rows = await sliced('warm-old-index', target.warmIndexSteps(name))
+    const warmed = Date.now() - started
+    buildingIndexes = true
+    const dropStart = Date.now()
+    try { syncStep('drop-old-index', () => target.db.exec(`DROP INDEX IF EXISTS ${name}`)) } finally { buildingIndexes = false }
+    logger.info?.(`[otter-index] dropped ${name} (${rows} rows read in ${warmed} ms, drop ${Date.now() - dropStart} ms)`)
+    if (rest.length) again = true
   }
 
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,

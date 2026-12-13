@@ -497,11 +497,15 @@ if (runs('rest')) {
     logger: { info: line => lines.push(line), warn: line => lines.push(line) }, pauseMs: 0, sliceRestMaxMs: 0, entries,
     env: { QUESTION_BANK_OTTER_INDEX_PATH: viaWriter }, loadPaper: async () => null, clock: () => Date.parse('2026-12-12T20:30:00Z') })
   await writer.reconcile()
+  // The replaced indexes go one per reconcile (read in slices first, then dropped).
+  await writer.reconcile()
   await writer.stop()
   assert(lines.some(line => /list keys written for \d+ papers/.test(line)), lines.join(' | '))
   assert(lines.some(line => /built 2 list table indexes/.test(line)), lines.join(' | '))
   assert(lines.some(line => /list tables: \d+ entries written, backfill done/.test(line)), lines.join(' | '))
-  assert(lines.some(line => /dropped occurrence_rep_public, occurrence_rep_all in \d+ ms/.test(line)), lines.join(' | '))
+  for (const name of ['occurrence_rep_public', 'occurrence_rep_all']) {
+    assert(lines.some(line => new RegExp(`dropped ${name} \\(\\d+ rows read in \\d+ ms, drop \\d+ ms\\)`).test(line)), lines.join(' | '))
+  }
   const filled = openOtterIndex({ filePath: viaWriter })
   assert.deepEqual(filled.obsoleteIndexes(), [], 'the replaced indexes are gone')
   assert.equal(filled.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE 'occurrence_rep_%'").get().n, 0)

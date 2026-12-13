@@ -286,7 +286,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (rep[0] !== row.rep_public || rep[1] !== row.rep_all) {
         (rep[0] < row.rep_public || rep[1] < row.rep_all ? losses : gains).push([rep[0], rep[1], row.id])
       }
-      if (at % RECOMPUTE_PAGE_ROWS === RECOMPUTE_PAGE_ROWS - 1 || heavy()) yield
+      if (at % RECOMPUTE_PAGE_ROWS === RECOMPUTE_PAGE_ROWS - 1) yield
     }
     const flags = [...gains, ...losses]
     const fromYear = recentFrom()
@@ -1024,6 +1024,21 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { reset, keyed, done: true }
   }
   // List indexes still missing (built by the writer, after the keys are filled).
+  // Reads a replaced index once, page by page (entries in order, a yield per page), so DROP INDEX then frees pages
+  // that are already in the page cache: on a cold production file a bare DROP reads every page of it in one step.
+  function* warmIndexSteps(name) {
+    if (!OBSOLETE_INDEXES.includes(name)) return 0
+    const pageOf = q(`SELECT entry_id, COUNT(*) AS n FROM occurrence INDEXED BY ${name} WHERE entry_id > ? GROUP BY entry_id ORDER BY entry_id LIMIT 50`)
+    let after = ''
+    let rows = 0
+    for (;;) {
+      const page = pageOf.all(after)
+      if (!page.length) return rows
+      for (const row of page) rows += row.n
+      after = page.at(-1).entry_id
+      yield
+    }
+  }
   // Replaced indexes still in the file, droppable once the list table indexes are there.
   function obsoleteIndexes() {
     if (pendingListIndexes().length) return []
@@ -1655,7 +1670,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
-    setHeavyStep: fn => { heavyStep = fn ?? (() => false) },
+    setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, listEntryOccurrences, pageSenseOccurrences, senseOccurrencesById, listEntryPassages, frequencyBoard,

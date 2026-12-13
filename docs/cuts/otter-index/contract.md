@@ -79,7 +79,7 @@ index.entryStats(entryIds, { viewer })
 // 只有原文 ≥ OTTER_DEDUPE_MIN_CHARS（40 个字符）的块参与去重；更短的块（完形、七选五的单词选项，短题干，
 // 听力短句）各卷各算，「当过几次完形选项」才数得对。≥40 字符的套话题干（如 "Which of the following is the best
 // title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。文字答案只和文字答案合并，不和同字的正文合并
-// （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（各有索引），列表按标记读；
+// （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（列表索引 occurrence_list_* 以 rep_x 开头，旧的 occurrence_rep_* 已删），列表按标记读；
 // 写入后到下一轮 reconcile 重算之前，新行先当代表、被删卷的副本暂不显示，几秒内恢复。
 // 升级到带标记的版本后，列表索引在后台线程建、全量重算分片让出（单次阻塞几十毫秒内）；这之前
 // listEntryOccurrences / listEntryPassages 返回空结果加 `pending: true`（status().listsReady 为 false），
@@ -195,7 +195,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 `listEntryOccurrences` / `listEntryPassages` 现在每次都扫这个词条的全部出现行（常用词冷读一百多 MB）。第一笔只把读它们要的东西预先存好、回填、核对，**读路径不切**（切换是下一笔，三处查询走 insights worker，主线程加防回退）。
 
 - occurrence 加列 `tier_rank`（真题 0、模拟 1）、`year_key`（−年份，无年份 1）：卷的列表顺序抄到行上。新写的行带上；老行由写入线程按卷补（每卷看首尾两行判断，500 行一个事务）。
-- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 留到切换那一笔再删。
+- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 在列表表索引建好后由写入线程删掉（规划 12-13 定，从「切换那一笔」提前）：EXPLAIN 核过 560 条语句，写入和核对路径都不用它们，只有没有生产路由的旧读法（listEntryOccurrences / Passages / 计数）会用，删后这些读法改走 occurrence_list_*。每次 reconcile 只删一个：先分片按索引顺序读一遍（每片让出，避免冷盘一条 DROP 超过写入超时），再单条 DROP。删前打快照，按侧库迁移报备。
 - `entry_facet(entry_id, audience, tier, year 0=无, group_type, sense_id ''=未判, role, ambiguous, n)`：这个词条每种分面组合的代表行数（答案行、歧义行也存，读时按 viewer 和 ambiguous 过滤）。总数 = 符合筛选的行相加，分面 = ambiguous=0 的行按列相加。
 - `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
 - 两张表都是 WITHOUT ROWID、只有主键一棵树（一份卷的写入少动页）；读时按 (entry_id, audience) 前缀取出后排序。
