@@ -254,5 +254,14 @@ try {
   assert.equal(autoBudget(5000, 876, { decision: { stop: true, agreement: 0.96 } }).maxAuto, 3000, 'a stopped neighbor keeps the cap')
   assert.equal(autoBudget(5000, 876, null).maxAuto, 3000, 'no review record keeps the cap')
   assert.equal(autoBudget(5000, 4500, healthy).maxAuto, 500, 'never past the total cap')
+  const { sentToday, ptDay } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const lines = [{ day: '2026-12-13', source: 'agent', rows: 876 }, { day: '2026-12-13', source: 'neighbor', rows: 2121 },
+    { day: '2026-12-12', source: 'neighbor', rows: 5000 }]
+  assert.deepEqual(sentToday(lines, '2026-12-13'), { total: 2997, agent: 876, neighbor: 2121 }, 'only the PT day counts')
+  assert.equal(ptDay(new Date('2026-12-13T07:59:00Z')), '2026-12-12', 'PT day, not UTC')
+  const { queueReadsLeft } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const reads = n => Array.from({ length: n }, (_, i) => ({ day: '2026-12-13', paperId: `p${i}` }))
+  assert.equal(queueReadsLeft([...reads(5), { day: '2026-12-12', paperId: 'x' }], '2026-12-13'), 7)
+  assert.equal(queueReadsLeft(reads(14), '2026-12-13'), 0, 'daily and phrases share 12 queue reads a day')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
