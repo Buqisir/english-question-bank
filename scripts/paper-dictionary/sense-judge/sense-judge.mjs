@@ -168,12 +168,23 @@ export function dropFoldedSingleSense(queue) {
     ? { ...item, singleSense: null } : item) }
 }
 
+// phrase-skip 里的短语处（短语题包判成误配 NONE 或拿不准 UNSURE）在 run/daily 里也拿掉（12-14 发现近邻照样判了 8 处）：
+// 不交近邻、单义项、Agent；拿掉后范围内的单词行不再挂起，照常判（短语误配 → 单词放回）。
+export function dropSkippedPhrases(queue, skipped) {
+  const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries?.[id]?.kind === 'phrase')
+  return { ...queue, items: (queue.items ?? []).filter(item => !(isPhrase(item) && skipped.has(skipKey(item)))) }
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
   if (!takeQueueRead(paperId)) throw queueReadsExhausted()
-  const queue = dropFoldedSingleSense(await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`))
+  const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
+  const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`)
+  const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped)
+  const skippedPhrases = (fetched.items ?? []).length - queue.items.length
+  if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
   writeFileSync(path.join(dir, 'queue.json'), JSON.stringify(queue))
   const picksFile = path.join(dir, 'picks.json')
   const library = existsSync(path.join(LIBRARY, 'manifest.json')) ? ['--library', LIBRARY] : []
@@ -393,9 +404,11 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
 // 护栏（规划线程 12-13 定，写在代码里）：只在凌晨低峰（PT 2:00–6:00）跑；串行，两次读之间隔 ≥3 秒；
 // 任何一次读到响应头超过 1 秒、5xx 或没有回应就停当天的读取；头两天最多 10 份卷（PHRASE_MAX_PAPERS），没问题再放到 20。
 export const PHRASE_MAX_PAPERS = 10
+// 默认 5 份（规划线程 12-14 定）：每天 12 次单卷读取里留 7 次给 daily 读真题卷；放回 10 要规划线程确认。
+export const PHRASE_DEFAULT_PAPERS = 5
 const PHRASE_SLOW_MS = 1000
 const PHRASE_GAP_MS = 3000
-async function phrases({ max = PHRASE_MAX_PAPERS, maxRows = 1500, work } = {}) {
+async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > PHRASE_MAX_PAPERS) throw new Error(`--max 要是 1 到 ${PHRASE_MAX_PAPERS} 的整数`)
   requireLedgers()
   const inWindow = () => { const hour = ptHour(); return hour >= 2 && hour < 6 }
@@ -636,7 +649,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
       fill: args.includes('--fill'), dryRun }),
-    phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_MAX_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
+    phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_DEFAULT_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
       work: option(args, '--work') }),
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
       since: option(args, '--since', null) }),
