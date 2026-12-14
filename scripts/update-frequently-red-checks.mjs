@@ -42,6 +42,29 @@ const gh = (...parts) => {
 // cache: runId -> { createdAt, event, scripts: [failed script names] } for finished runs.
 const cache = cacheFile && existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {}
 
+// Checks with a non-zero settled status in one job's log; empty when the log expired.
+function failedScriptsOfJob(jobId) {
+  let log
+  try {
+    log = gh(`repos/${repo}/actions/jobs/${jobId}/logs`)
+  } catch {
+    return [] // expired or unavailable log
+  }
+  const failed = []
+  for (const line of log.split('\n')) {
+    const at = line.indexOf('VERIFY PROGRESS {"event":"settled"')
+    if (at < 0) continue
+    let event
+    try {
+      event = JSON.parse(line.slice(at + 'VERIFY PROGRESS '.length))
+    } catch {
+      continue
+    }
+    if (event.status !== 0) failed.push(event.script)
+  }
+  return failed
+}
+
 const runs = []
 for (let page = 1; ; page += 1) {
   const { workflow_runs: batch } = JSON.parse(gh(
@@ -58,23 +81,7 @@ for (const run of runs) {
   for (let page = 1; ; page += 1) {
     const { jobs } = JSON.parse(gh(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100&page=${page}`))
     for (const job of jobs.filter(job => job.conclusion === 'failure')) {
-      let log
-      try {
-        log = gh(`repos/${repo}/actions/jobs/${job.id}/logs`)
-      } catch {
-        continue // expired or unavailable log
-      }
-      for (const line of log.split('\n')) {
-        const at = line.indexOf('VERIFY PROGRESS {"event":"settled"')
-        if (at < 0) continue
-        let event
-        try {
-          event = JSON.parse(line.slice(at + 'VERIFY PROGRESS '.length))
-        } catch {
-          continue
-        }
-        if (event.status !== 0) failed.add(event.script)
-      }
+      for (const script of failedScriptsOfJob(job.id)) failed.add(script)
     }
     if (jobs.length < 100) break
   }
@@ -116,6 +123,34 @@ for (const run of retryRuns) {
   if (cacheFile) writeFileSync(cacheFile, `${JSON.stringify(cache, null, 1)}\n`)
 }
 
+// Manual "re-run failed jobs": the run ends green (or red on its last attempt only), so the failures
+// of its earlier attempts never reach the failed-run list above. Read every earlier attempt's failed
+// jobs. (2026-12-14: review-compatibility-store went red on 12-09, was rerun green and went uncounted.)
+const rerunRuns = []
+for (let page = 1; ; page += 1) {
+  const { workflow_runs: batch } = JSON.parse(gh(
+    `repos/${repo}/actions/workflows/verify.yml/runs?status=completed&created=%3E%3D${since}&per_page=100&page=${page}`))
+  rerunRuns.push(...batch.filter(run => run.run_attempt > 1))
+  if (batch.length < 100) break
+}
+for (const run of rerunRuns) {
+  const key = `rerun:${run.id}`
+  if (cache[key]?.attempts === run.run_attempt) continue
+  const failed = new Set()
+  for (let attempt = 1; attempt < run.run_attempt; attempt += 1) {
+    for (let page = 1; ; page += 1) {
+      const { jobs } = JSON.parse(gh(`repos/${repo}/actions/runs/${run.id}/attempts/${attempt}/jobs?per_page=100&page=${page}`))
+      for (const job of jobs.filter(job => job.conclusion === 'failure')) {
+        for (const script of failedScriptsOfJob(job.id)) failed.add(script)
+      }
+      if (jobs.length < 100) break
+    }
+  }
+  cache[key] = { createdAt: run.created_at, event: run.event, branch: run.head_branch, attempts: run.run_attempt, scripts: [...failed].sort() }
+  fetched += 1
+  if (cacheFile) writeFileSync(cacheFile, `${JSON.stringify(cache, null, 1)}\n`)
+}
+
 const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
   { cwd: root, encoding: 'utf8' }))
 const registered = new Set(listing.scripts)
@@ -132,27 +167,37 @@ const week = new Map()
 const dropped = new Set()
 const bump = (map, script) => map.set(script, (map.get(script) ?? 0) + 1)
 const retriedWeek = new Map()
-for (const [runId, entry] of Object.entries(cache)) {
+// One count per run and check, whichever way it showed up: final failure, earlier attempt, or retry.
+const perRun = new Map()
+const runEntry = (id, createdAt) => {
+  if (!perRun.has(id)) perRun.set(id, { createdAt, scripts: new Set(), retried: new Set() })
+  return perRun.get(id)
+}
+const failedIds = new Set(runs.map(run => String(run.id)))
+const retryIds = new Set(retryRuns.map(run => String(run.id)))
+const rerunIds = new Set(rerunRuns.map(run => String(run.id)))
+for (const [key, entry] of Object.entries(cache)) {
   if (entry.createdAt < since) continue
-  const retryKey = runId.startsWith('retry:')
-  if (retryKey && !retryRuns.some(run => `retry:${run.id}` === runId)) continue
-  if (!retryKey && !runs.some(run => String(run.id) === runId)) continue
-  // A run's final failures and its passed retries are different checks of one run: count each once.
-  const failedInRun = retryKey ? [] : entry.scripts
-  // Skip a passed retry when the same run is red and its logs already counted that check.
-  const countedFailures = retryKey ? new Set(cache[runId.slice('retry:'.length)]?.scripts ?? []) : new Set()
-  const retriedInRun = retryKey ? entry.retried.filter(script => !countedFailures.has(script)) : []
+  const [kind, id] = key.includes(':') ? key.split(':') : ['failed', key]
+  if (kind === 'failed' && failedIds.has(id)) entry.scripts.forEach(script => runEntry(id, entry.createdAt).scripts.add(script))
+  if (kind === 'rerun' && rerunIds.has(id)) entry.scripts.forEach(script => runEntry(id, entry.createdAt).scripts.add(script))
+  if (kind === 'retry' && retryIds.has(id)) entry.retried.forEach(script => runEntry(id, entry.createdAt).retried.add(script))
+}
+for (const entry of perRun.values()) {
+  const thisWeek = Date.parse(entry.createdAt) >= weekStart
+  // A passed retry is reported as a retry only when the logs did not already count that check.
+  const retriedInRun = [...entry.retried].filter(script => !entry.scripts.has(script))
   for (const script of retriedInRun) {
-    if (Date.parse(entry.createdAt) >= weekStart) bump(retriedWeek, canonical(script))
+    if (thisWeek) bump(retriedWeek, canonical(script))
   }
-  const names = new Set([...failedInRun, ...retriedInRun].map(canonical))
+  const names = new Set([...entry.scripts, ...retriedInRun].map(canonical))
   for (const script of names) {
     if (!known(script)) {
       dropped.add(script)
       continue
     }
     bump(total, script)
-    if (Date.parse(entry.createdAt) >= weekStart) bump(week, script)
+    if (thisWeek) bump(week, script)
   }
 }
 
@@ -164,7 +209,7 @@ const retriedLastWeek = sortCounts(retriedWeek)
 const today = new Date().toISOString().slice(0, 10)
 const previous = existsSync(output) ? JSON.parse(readFileSync(output, 'utf8')).failures ?? {} : {}
 const next = {
-  note: `Checks that failed at least ${minFailures} times in Verify (main and PR runs) ${since}..${today}, counted from job logs and from passed-on-retry annotations by scripts/update-frequently-red-checks.mjs (split parts count toward their parent; unregistered checks dropped). ship-main.mjs runs the fast ones before every push. Refreshed weekly (Monday scheduled task).`,
+  note: `Checks that failed at least ${minFailures} times in Verify (main and PR runs) ${since}..${today}, counted from job logs (every attempt of manually rerun runs too) and from passed-on-retry annotations by scripts/update-frequently-red-checks.mjs (split parts count toward their parent; unregistered checks dropped). ship-main.mjs runs the fast ones before every push. Refreshed weekly (Monday scheduled task).`,
   asOf: today,
   failures,
   lastWeek,
@@ -180,6 +225,7 @@ const changed = Object.keys(failures)
   .map(script => `${script} ${previous[script]}->${failures[script]}`)
 console.log(JSON.stringify({
   failedRuns: runs.length,
+  rerunRuns: rerunRuns.length,
   fetchedRuns: fetched,
   listed: Object.keys(failures).length,
   added,
