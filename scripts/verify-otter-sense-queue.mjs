@@ -378,6 +378,15 @@ try {
   assert.equal(thinContext(at('We stayed in a hotel.', 'hotel')), false)
   assert.equal(thinContext({}), false, 'no sentence text: leave the decision to the usual rules')
   console.log('ok thin context: bare option words skip the automatic paths')
+  const { dropSkippedPhrases, skipKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const anchor = { paperId: 'p', blockKey: 'b', sentence: 1, blockHash: 'h' }
+  const skipQueue = { entries: { 'w:you-know': { kind: 'phrase' }, 'w:know': { kind: 'word' } }, items: [
+    { ...anchor, start: 3, end: 11, entryId: 'w:you-know', candidates: ['w:you-know'] },
+    { ...anchor, start: 7, end: 11, entryId: 'w:know', candidates: ['w:know'] },
+    { ...anchor, start: 20, end: 28, entryId: 'w:you-know', candidates: ['w:you-know'] }] }
+  const kept = dropSkippedPhrases(skipQueue, new Set([skipKey({ ...anchor, start: 3, end: 11 }), skipKey({ ...anchor, start: 7, end: 11 })]))
+  assert.deepEqual(kept.items.map(item => item.start), [7, 20], 'skipped phrase rows leave; word rows at a skip key and other phrase rows stay')
+  console.log('ok phrase-skip: misfit phrase rows stay out of run/daily, their words go back to the usual paths')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
