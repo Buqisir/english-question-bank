@@ -232,7 +232,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const packet = [...packetItems.filter(isPhrase), ...packetItems.filter(item => !isPhrase(item))]
     .map((item, idx) => packetItem(item, queue, idx))
   writeLines(path.join(dir, 'packet.ndjson'), packet)
-  const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length,
+  const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
     outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
