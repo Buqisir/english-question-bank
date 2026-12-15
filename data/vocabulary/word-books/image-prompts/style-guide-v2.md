@@ -19,6 +19,7 @@
 4. **衣服**：素面，褶皱极少；不画徽章、图案、纽扣排、领带等小细节，身份只靠一两件道具（围裙、帽子、挂牌）。
 5. **线条**：手绘墨线感，粗细有轻微变化、略微松弛，不要机械得过于工整。
 6. **留白**：背景道具更少更淡，画面至少三分之一是白的。
+7. **能少则少**：只留讲清词义必需的人和物，一个人能讲清就不画两个，一个道具能交代地点就不画三个。两格对比图每格也只画主体。
 
 **参考图**（在 `app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/`，画之前先打开看）：
 `gaokao-frequency-2344-romantic.svg`、`gaokao-frequency-1909-slice.svg`、`gaokao-frequency-0567-key.svg`、`gaokao-frequency-0209-however.svg`、`gaokao-frequency-0276-later.svg`、`gaokao-frequency-0318-local.svg`、`gaokao-frequency-0433-dream.svg`、`gaokao-frequency-0414-expect.svg`。
