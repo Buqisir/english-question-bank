@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
-import { isStandardSearchForm } from './store.mjs'
+import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { blocksOf, fold, indexedWordEntry, matcherSteps, phraseWinners, tokens } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 
@@ -115,7 +115,12 @@ export function matchKeysFor(entries) {
 export function* matchKeysSteps(entries) {
   const keys = new Map()
   let done = 0
-  const formsOf = entry => [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+  const formsOf = entry => [entry.headword, ...entry.variants,
+    ...entry.forms.filter(({ tags }) => !isPartsOnlyForm(tags)).map(({ form }) => form)]
+  // A parts-only form stays in the fingerprint (tagging or untagging one changes what the matcher searches),
+  // marked so it differs from the same text untagged; entries without one keep their old fingerprint.
+  const fingerprintForms = entry => [entry.headword, ...entry.variants,
+    ...entry.forms.map(({ form, tags }) => isPartsOnlyForm(tags) ? `${form}#parts-only` : form)]
   const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
   const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
@@ -125,7 +130,7 @@ export function* matchKeysSteps(entries) {
       const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
         tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
       keys.set(entry.entryId, {
-        fp: digest(['phrase', entry.headword, entry.variants, formsOf(entry), patterns]),
+        fp: digest(['phrase', entry.headword, entry.variants, fingerprintForms(entry), patterns]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {

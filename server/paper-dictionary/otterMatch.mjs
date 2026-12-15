@@ -4,7 +4,7 @@ import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { isStandardSearchForm } from './store.mjs'
+import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
 export const tokens = text => [...text.matchAll(/[ap]\.\s*m\.?(?!\.?[\p{L}\p{M}\p{N}])|\p{L}[\p{L}\p{M}\p{N}]*(?:['‘’-][\p{L}\p{M}\p{N}]+)*(?:['’](?<=s['’]))?|\p{N}+|[^\s]/giu)]
@@ -36,7 +36,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const wordIndex = new Map()
   const phraseIndex = new Map()
   const formsOf = entry => [entry.headword, ...entry.variants,
-    ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags)).map(({ form }) => form)]
+    ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
   let built = 0
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield

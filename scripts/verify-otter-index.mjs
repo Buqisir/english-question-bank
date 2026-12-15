@@ -13,8 +13,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
-import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
+import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { blocksOf, matcher, phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
+import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
@@ -58,6 +59,20 @@ import { healthConditions } from '../server/observability.mjs'
   for (; !matchedBlock.done; matchedBlock = blockSteps.next()) sentenceYields++
   assert(sentenceYields >= 60, `one yield per sentence (${sentenceYields})`)
   assert.deepEqual(matchedBlock.value, built.value('paper-x', merged))
+  // A parts-only form only checks the fixed words of a slotted pattern: "so that" (purpose) goes to
+  // w:so-that-phrase, not to w:so-that (so … that …) by the entryId tie-break; so tired that still does.
+  const twinMatch = createIndexMatcher(real)
+  const twinText = 'She saved money so that she could travel. He was so tired that he slept. I went up to her.'
+  const twins = phraseWinners(twinMatch('paper-x', { ...sample, raw: twinText, hash: hashPhraseBlock(twinText) })
+    .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
+  assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
+    JSON.stringify(twins))
+  const soThat = real.get('w:so-that')
+  const untagged = new Map([['w:so-that', { ...soThat, forms: soThat.forms.map(form => ({ ...form, tags: [] })) }]])
+  const tagged = matchKeysFor(new Map([['w:so-that', soThat]])).get('w:so-that')
+  assert.notEqual(tagged.fp, matchKeysFor(untagged).get('w:so-that').fp, 'tagging a form parts-only changes the fingerprint')
+  const formless = matchKeysFor(new Map([['w:so-that', { ...soThat, forms: [] }]])).get('w:so-that')
+  assert.deepEqual(tagged.keys, formless.keys, 'a parts-only form adds no match keys')
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
