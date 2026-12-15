@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-15",
   "headword": "mean to",
   "senses": [
     {
@@ -278,6 +278,34 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:mean-to#s-new-0991a2141ec7047d",
+      "pos": "短语",
+      "glossZh": "注定要……",
+      "note": "be meant to do。",
+      "origin": "dictionary",
+      "folded": false,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:mean-to#s-new-a8659a83dd41f7ba",
+      "pos": "短语",
+      "glossZh": "按规定或约定应该做……",
+      "note": "be meant to do，近 be supposed to do。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
     }
   ],
   "droppedSenses": [],

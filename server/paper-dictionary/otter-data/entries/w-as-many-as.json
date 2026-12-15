@@ -39,8 +39,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "as many … as",
   "senses": [
     {
@@ -185,6 +185,20 @@
       "legacySenseIds": [
         "w:many#s5"
       ],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:as-many-as#s-new-99e9b02e1081178e",
+      "pos": "短语",
+      "glossZh": "多达（某一数量）",
+      "note": "后接数字，强调数量多；不可数用 as much as。",
+      "origin": "dictionary",
+      "folded": false,
+      "legacySenseIds": [],
       "examples": [],
       "counts": {
         "gaokao": 0,

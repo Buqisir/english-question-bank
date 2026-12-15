@@ -30,6 +30,38 @@
         "brought",
         "to",
         "life"
+      ],
+      [
+        "bring",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "brings",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "bringing",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "brought",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
       ]
     ]
   },
@@ -46,10 +78,22 @@
     {
       "form": "brought to life",
       "tags": []
+    },
+    {
+      "form": "bring to life",
+      "tags": []
+    },
+    {
+      "form": "brings to life",
+      "tags": []
+    },
+    {
+      "form": "bringing to life",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "bring sb/sth to life",
   "senses": [
     {
@@ -117,10 +161,23 @@
       "pos": "短语",
       "glossZh": "使变得生动或有活力；使虚构形象栩栩如生",
       "origin": "dictionary",
-      "folded": true,
+      "folded": false,
       "legacySenseIds": [
         "w:bring#s10"
       ],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:bring-to-life#s-new-8676231da62af059",
+      "pos": "短语",
+      "glossZh": "把（构想、设想等）变成现实",
+      "origin": "dictionary",
+      "folded": false,
+      "legacySenseIds": [],
       "examples": [],
       "counts": {
         "gaokao": 0,

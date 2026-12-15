@@ -86,6 +86,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
+    if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
     if (entry.kind === 'phrase') {
       const { patterns, checkForms } = phrasePatternsOf(entry, verbForms, formsOf)
       const check = checkForms.length ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry

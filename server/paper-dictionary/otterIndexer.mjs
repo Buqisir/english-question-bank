@@ -20,6 +20,7 @@ export function readMatchEntries(rootDir) {
   const entries = new Map()
   for (const name of entryFileNames(dir)) addMatchEntry(entries, readFileSync(path.join(dir, name), 'utf8'))
   entries.sharedForms = sharedFormsOf(readSharedForms(dir))
+  markRedirects(entries, readOptional(path.join(dir, '..', 'entry-redirects.json')))
   return entries
 }
 
@@ -51,8 +52,13 @@ export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise
   try { shared = await readFile(path.join(dir, '..', 'shared-forms.json'), 'utf8') } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
+  let redirects = null
+  try { redirects = await readFile(path.join(dir, '..', 'entry-redirects.json'), 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
   waited()
   entries.sharedForms = sharedFormsOf(shared)
+  markRedirects(entries, redirects)
   return entries
 }
 
@@ -81,6 +87,23 @@ function readSharedForms(dir) {
   }
 }
 
+function readOptional(file) {
+  try { return readFileSync(file, 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  }
+}
+
+// otter-data/entry-redirects.json：并进别的词条的旧词条（源）。词条文件、查词都留着，但它不再参与匹配，
+// 出处自然为空；读侧跳到保留词条由 BUB-512 做。标在词条对象上（redirectTo），传给写入线程时跟着结构化克隆走。
+export function markRedirects(entries, text) {
+  if (text === null) return
+  for (const [from, { to }] of Object.entries(JSON.parse(text).redirects ?? {})) {
+    const entry = entries.get(from)
+    if (entry) entry.redirectTo = to
+  }
+}
+
 function sharedFormsOf(text) {
   if (text === null) return {}
   const forms = JSON.parse(text).forms ?? {}
@@ -92,7 +115,8 @@ export function matcherVersionFor(entries) {
   const hash = createHash('sha256')
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
-      entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form)]))
+      entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
@@ -128,6 +152,8 @@ export function* matchKeysSteps(entries) {
   yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
+    // A redirected entry has no key, like a deleted one: changedMatchKeys scans its old keys, which covers its old rows.
+    if (entry.redirectTo) continue
     if (entry.kind === 'phrase') {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
       const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)

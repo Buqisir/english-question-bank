@@ -65,5 +65,39 @@
     "pos": "短语",
     "glossZh": "在世界上；在地球上",
     "note": "常放在名词或最高级后。"
+  },
+  "w:mean-to#s-new-0991a2141ec7047d": {
+    "entryId": "w:mean-to",
+    "senseId": "w:mean-to#s-new-0991a2141ec7047d",
+    "pos": "短语",
+    "glossZh": "注定要……",
+    "note": "be meant to do。"
+  },
+  "w:mean-to#s-new-a8659a83dd41f7ba": {
+    "entryId": "w:mean-to",
+    "senseId": "w:mean-to#s-new-a8659a83dd41f7ba",
+    "pos": "短语",
+    "glossZh": "按规定或约定应该做……",
+    "note": "be meant to do，近 be supposed to do。"
+  },
+  "w:as-many-as#s-new-99e9b02e1081178e": {
+    "entryId": "w:as-many-as",
+    "senseId": "w:as-many-as#s-new-99e9b02e1081178e",
+    "pos": "短语",
+    "glossZh": "多达（某一数量）",
+    "note": "后接数字，强调数量多；不可数用 as much as。"
+  },
+  "w:bring-to-life#s-new-8676231da62af059": {
+    "entryId": "w:bring-to-life",
+    "senseId": "w:bring-to-life#s-new-8676231da62af059",
+    "pos": "短语",
+    "glossZh": "把（构想、设想等）变成现实"
+  },
+  "w:leave-over#s-new-9585b1987caacb22": {
+    "entryId": "w:leave-over",
+    "senseId": "w:leave-over#s-new-9585b1987caacb22",
+    "pos": "短语",
+    "glossZh": "剩下的；没用完的",
+    "note": "常用 be left over 或作后置定语。"
   }
 }

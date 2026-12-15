@@ -8,7 +8,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -116,6 +116,36 @@ import { healthConditions } from '../server/observability.mjs'
     .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
   assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
     JSON.stringify(twins))
+  // otter-data/entry-redirects.json: a merged entry stays a file but makes no rows; every sense it had goes
+  // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
+  const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')
+  const { redirects } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
+  const { rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
+  const sensesOf = id => JSON.parse(readFileSync(path.join(dataDir, 'entries', `${id.replace(':', '-')}.json`), 'utf8')).senses
+  for (const [from, { to, notMoved = [] }] of Object.entries(redirects)) {
+    assert(real.has(from) && real.has(to), `redirect ${from} -> ${to}: both entries exist`)
+    assert(!redirects[to] && from !== to, `redirect ${from} -> ${to} is not a chain or a loop`)
+    assert.equal(real.get(from).redirectTo, to, 'readMatchEntries marks the redirect')
+    for (const { senseId } of sensesOf(from)) {
+      assert(Object.hasOwn(rehome, senseId) || notMoved.includes(senseId), `redirect ${from}: sense ${senseId} has no rehome target and is not notMoved`)
+      const target = rehome[senseId]
+      if (target) assert(sensesOf(target.split('#')[0]).some(sense => sense.senseId === target), `rehome ${senseId} -> ${target} exists`)
+    }
+  }
+  assert.deepEqual(sliced.get('w:how-about-doing-sth').redirectTo, 'w:how-about-sth', 'readMatchEntriesAsync marks redirects too')
+  const mergedText = 'How about going out tonight? She brought these old ideas to life.'
+  const mergedRows = entries => {
+    const match = createIndexMatcher(entries)
+    return match('paper-x', { ...sample, raw: mergedText, hash: hashPhraseBlock(mergedText) })
+      .filter(row => match.phraseIds.has(row.entryId)).map(row => row.entryId)
+  }
+  const unmarked = new Map([...real].map(([id, entry]) => [id, { ...entry, redirectTo: undefined }]))
+  unmarked.sharedForms = real.sharedForms
+  assert(mergedRows(unmarked).includes('w:how-about-doing-sth'), 'without the redirect the source entry matches')
+  const redirectedRows = mergedRows(real)
+  assert(!redirectedRows.some(id => redirects[id]), `redirected entries make no rows: ${redirectedRows}`)
+  assert(redirectedRows.includes('w:how-about-sth') && redirectedRows.includes('w:bring-to-life'), `the kept entries take them: ${redirectedRows}`)
+  assert(!matchKeysFor(real).has('w:how-about-doing-sth'), 'a redirected entry has no match key')
   const soThat = real.get('w:so-that')
   const untagged = new Map([['w:so-that', { ...soThat, forms: soThat.forms.map(form => ({ ...form, tags: [] })) }]])
   const tagged = matchKeysFor(new Map([['w:so-that', soThat]])).get('w:so-that')

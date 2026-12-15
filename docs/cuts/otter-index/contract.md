@@ -45,6 +45,7 @@
 - 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。
 - 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
 - 带 `one's` 空位的短语模式（`pattern.alternatives`），首词也按同拼写动词词条的标准形态匹配（标签含 past / participle / third-person）：shake {one's} head 也匹配 shook his head、shaking her head。不带 one's 的模式不展开（全展开时 all sorts of → sort-of、seen you → see-you 这类误配约三成）。展开的模式进该短语的匹配指纹和词集，走增量重建，不升算法版本；没有展开的短语指纹不变。
+- 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧把源 id 跳到保留词条由 BUB-512 做，已落库的 entryId 不改写。
 
 ## 5. 读函数
 

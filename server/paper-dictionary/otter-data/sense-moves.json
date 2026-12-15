@@ -31,5 +31,29 @@
     "w:used#s4": "w:use#s1",
     "w:disappointed#s2": "w:disappoint#s1",
     "w:gifted#s3": "w:gift#s4"
+  },
+  "rehome": {
+    "w:used-to-do#s1": "w:used-to#s1",
+    "w:feel-like-doing-sth#s1": "w:feel-like#s2", "w:feel-like-doing-sth#s2": "w:feel-like#s1",
+    "w:look-to-do#s1": "w:look-to#s2",
+    "w:set-about-doing-sth#s1": "w:set-about#s1",
+    "w:set-about-doing#s1": "w:set-about#s1",
+    "w:meant-to#s1": "w:mean-to#s2", "w:meant-to#s2": "w:mean-to#s1", "w:meant-to#s3": "w:mean-to#s-new-0991a2141ec7047d", "w:meant-to#s4": "w:mean-to#s-new-a8659a83dd41f7ba",
+    "w:how-about-doing-sth#s1": "w:how-about-sth#s1",
+    "w:heat-up-sth#s1": "w:heat-up#s2",
+    "w:as-many-as-phrase#s1": "w:as-many-as#s-new-99e9b02e1081178e",
+    "w:no-such-thing-as-slot#s1": "w:no-such-thing-as#s1",
+    "w:cant-help-doing-sth#s1": "w:cant-help#s1",
+    "w:bring-sth-to-life#s1": "w:bring-to-life#s3", "w:bring-sth-to-life#s2": "w:bring-to-life#s-new-8676231da62af059",
+    "w:get-out-of-doing-sth#s1": "w:get-out-of#s3",
+    "w:had-better-do-sth#s1": "w:had-better#s1",
+    "w:be-based-on#s1": "w:base-on#s1",
+    "w:look-forward-to-doing-sth#s1": "w:look-forward-to#s1",
+    "w:turn-sb-off#s1": "w:turn-off#s2",
+    "w:take-sb-in#s1": "w:take-in#s3", "w:take-sb-in#s2": "w:take-in#s4",
+    "w:keep-sth-in-mind#s1": "w:keep-in-mind#s1",
+    "w:free-up#s1": "w:free-sb-sth-up#s1",
+    "w:little-ones#s1": "w:little-one#s1",
+    "w:left-over#s1": "w:leave-over#s-new-9585b1987caacb22"
   }
 }

@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "had better",
   "senses": [
     {
@@ -35,7 +35,7 @@
       "pos": "短语",
       "glossZh": "最好做……（表示提醒或警告）",
       "origin": "dictionary",
-      "folded": true,
+      "folded": false,
       "legacySenseIds": [],
       "examples": [],
       "note": "接动词原形，否定式为 had better not。",

@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "no such thing as",
   "senses": [
     {
@@ -39,7 +39,7 @@
       "pos": "短语",
       "glossZh": "根本没有……这种事物；没有……这回事",
       "origin": "dictionary",
-      "folded": true,
+      "folded": false,
       "legacySenseIds": [
         "w:thing#s7"
       ],

@@ -30,6 +30,38 @@
         "kept",
         "in",
         "mind"
+      ],
+      [
+        "keep",
+        {
+          "slot": "sth"
+        },
+        "in",
+        "mind"
+      ],
+      [
+        "keeps",
+        {
+          "slot": "sth"
+        },
+        "in",
+        "mind"
+      ],
+      [
+        "keeping",
+        {
+          "slot": "sth"
+        },
+        "in",
+        "mind"
+      ],
+      [
+        "kept",
+        {
+          "slot": "sth"
+        },
+        "in",
+        "mind"
       ]
     ]
   },
@@ -46,10 +78,22 @@
     {
       "form": "keep in mind",
       "tags": []
+    },
+    {
+      "form": "keeps in mind",
+      "tags": []
+    },
+    {
+      "form": "keeping in mind",
+      "tags": []
+    },
+    {
+      "form": "kept in mind",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "keep (sth) in mind",
   "senses": [
     {
