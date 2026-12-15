@@ -74,7 +74,8 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
   group.questions = []
   group.passage.paragraphs = [
     { paragraphId: 'p-writing-1', text: 'Paragraph 1: Noah looked at the school board and smiled.' },
-    { paragraphId: 'p-writing-2', text: 'Paragraph 2： The next morning, his brother read the last paragraph aloud.' }]
+    { paragraphId: 'p-writing-2', text: 'Paragraph 2： The next morning, his brother read the last paragraph aloud.' },
+    { paragraphId: 'p-writing-3', text: 'Paragraph 3 It was late, and nobody said a word.' }]
   papers.set('paper-mock-incremental-writing', { ...base, groups: [group], paperId: 'paper-mock-incremental-writing', tier: 'mock',
     title: 'writing', listeningAnalysis: null })
 }
@@ -209,7 +210,7 @@ try {
     const headingSql = `FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.group_type = 'writing' AND lower(substr(b.text, o.sentence_start + 1, 12)) GLOB 'paragraph [0-9]*'`
     const sentences = read(base, `SELECT DISTINCT o.paper_id, o.block_key, o.sentence ${headingSql}`)
-    assert(sentences.length >= 2, `the sample papers have continuation headings: ${sentences.length}`)
+    assert(sentences.length >= 3, `the sample papers have continuation headings: ${sentences.length}`)
     assert.equal(read(base, `SELECT COUNT(*) AS n ${headingSql} AND o.start_cp = 0 AND lower(o.surface) = 'paragraph'`)[0].n, 0,
       'a clean build indexes no heading')
     assert.equal(read(base, `SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = 'paper-mock-incremental-writing'

@@ -221,7 +221,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 - 读法：`realPapers({viewer})`（看得到的真题卷数、年份范围、近五年起点）、`entrySummaries(ids, {viewer})`、`boardRowsSteps({viewer})`（生成器，分步让出）、`entryPassageGroups(id, {viewer, tier, groupType, senseId, limit 50, sentences 5})`。计数从 `entry_facet`（`ambiguous=0 AND role IN ('passage','option')`）加；卷数从 `entry_group` 的 `hits > stem_hits`；篇章组的次数 = `hits − stem_hits`，句子和「考过」（选项行）只取 passage/option。未就绪返回 `pending`，词条 dirty 返回 `updating`。
 - `entry_group.stem_hits`：`OTTER_LIST_TABLES_VERSION` 升到 `list-tables-2`，上线后写入线程清空小表重新回填（生产上次约 107 s，期间读侧返回 pending，前端显示「更新中，稍后刷新」）。
-- 续写段首提示：建索引时不收（`isWritingPromptHeading`：写作题组、句首、词形 paragraph、句头符合 `^\s*paragraph\s+\d+\s*[:：]`）。已建的库靠 meta `writing_prompt_rule`（现 `paragraph-heading-1`）：规则变了的那次对账，写入线程用同一判断就地删掉这些行（同一事务标 dirty、刷每卷计数、bump），不整卷重建。12-15 生产快照：w:paragraph 563 行、282 份卷，句首之外没有别的词条落在这些位置。
+- 续写段首提示：建索引时不收（`isWritingPromptHeading`：写作题组、句首、词形 paragraph、句头符合 `^\s*paragraph\s+\d+(?:\s*[:：.]|\s)`，冒号可有可无：2021 浙江 1 月卷两处没有冒号）。已建的库靠 meta `writing_prompt_rule`（现 `paragraph-heading-2`）：规则变了的那次对账，写入线程用同一判断就地删掉这些行（同一事务标 dirty、刷每卷计数、bump），不整卷重建。12-15 生产快照副本演练：563 行、282 份卷（快照 561 行 / 281 卷带冒号 + 2 行无冒号），每卷一个事务，总 3.5 s，最长一步 272 ms；句首之外没有别的词条落在这些位置。
 - 例句（`senseExamples`）同样跳过题干行。
 - 只在 insights worker 里读：`otterSummary` / `otterBoard` / `otterPassages`（`otterReads.mjs` 整形成 git 版同样的形状；看板每个受众一份缓存，generation 变了且距上次 ≥60 s 才重建，重建期间先给旧的）。主线程调这些读法抛 `OTTER_MAIN_THREAD_LIST_READ`。
 - 回退开关：`QUESTION_BANK_OTTER_READS=git` 回到 git 聚合（留一个发布周期）。

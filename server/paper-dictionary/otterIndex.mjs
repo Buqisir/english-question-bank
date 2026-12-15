@@ -4,6 +4,10 @@ import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { fold, tokens } from './otterMatch.mjs'
 
+// A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
+// (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
+export const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+(?:\s*[:：.]|\s)/iu
+
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
 // 重新算出；判义结果 sense_annotation 按锚点保存，重建索引不丢。接口口径见
 // docs/cuts/otter-index/contract.md。表设计不用 SQLite 特有类型，以后可原样搬到 Postgres。
@@ -1661,7 +1665,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const rows = q(`SELECT o.id, o.entry_id, o.paper_id, substr(b.text, o.sentence_start + 1, 24) AS head FROM entry e
         JOIN occurrence o ON o.entry_id = e.entry_id JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE lower(e.headword) = 'paragraph' AND o.group_type = 'writing' AND o.start_cp = 0 AND lower(o.surface) = 'paragraph'`).all()
-      .filter(row => /^\s*paragraph\s+\d+\s*[:：]/iu.test(row.head ?? ''))
+      .filter(row => PARAGRAPH_HEADING.test(row.head ?? ''))
     if (!rows.length) return { rows: 0, entries: 0, papers: 0 }
     const entries = [...new Set(rows.map(row => row.entry_id))]
     const byPaper = Map.groupBy(rows, row => row.paper_id)
