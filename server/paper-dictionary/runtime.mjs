@@ -46,6 +46,8 @@ import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
+// 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
+const BADGE_WAIT_MS = 3000
 
 function serviceError(code, message, status) {
   const error = new Error(message)
@@ -457,7 +459,8 @@ export function createPaperDictionaryRuntime({
       // 读路径切换后（契约 §8.3）：词典底座的计数，在 insights worker 里查。底座没就绪、这个词在更新中或 worker 出错时
       // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
       try {
-        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] })
+        // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
         const counts = summary.entries?.[entry.entryId]?.counts
         if (counts) frequency = { counts, years: summary.years, realPapers: summary.realPapers }
       } catch {
@@ -492,9 +495,9 @@ export function createPaperDictionaryRuntime({
     const client = index?.ready ? sharedInsightsClient(context) : null
     return client ? { index, client, staff: Boolean(paperVocabularyViewer(context)?.staff) } : null
   }
-  async function callSide(side, op, args) {
+  async function callSide(side, op, args, options) {
     try {
-      return await side.client.call(side.index, op, { ...args, staff: side.staff })
+      return await side.client.call(side.index, op, { ...args, staff: side.staff }, options)
     } catch (error) {
       throw Object.assign(new Error(error.message), { status: 503, code: error.code === 'OTTER_INSIGHTS_HALTED' ? error.code : 'DICTIONARY_UNAVAILABLE' })
     }

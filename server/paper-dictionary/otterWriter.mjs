@@ -485,7 +485,7 @@ export function createOtterWriter({
     // Rows from before the writing-prompt rule go once, without rebuilding the papers (12-15 prod: 563 rows of
     // w:paragraph in 282 of 306 papers; a rebuild of those would take about half an hour).
     if (target.meta('writing_prompt_rule') !== WRITING_PROMPT_RULE) {
-      const dropped = syncStep('writing-prompts', () => target.dropWritingPromptRows())
+      const dropped = await sliced('writing-prompts', target.dropWritingPromptRowsSteps())
       target.setMeta('writing_prompt_rule', WRITING_PROMPT_RULE)
       if (dropped.rows) logger.info?.(`[otter-index] writing prompts ${WRITING_PROMPT_RULE}: ${dropped.rows} rows of ${dropped.entries} entries dropped in ${dropped.papers} papers`)
     }

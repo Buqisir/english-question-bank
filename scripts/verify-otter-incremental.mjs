@@ -177,6 +177,11 @@ function assertSameIndex(actual, expected, what) {
       + `  incremental ${JSON.stringify(a[name][index])}\n  full        ${JSON.stringify(b[name][index])}`)
   }
 }
+const listTables = file => ({
+  entry_group: read(file, 'SELECT * FROM entry_group ORDER BY entry_id, audience, paper_id, group_id'),
+  entry_facet: read(file, 'SELECT * FROM entry_facet ORDER BY 1, 2, 3, 4, 5, 6, 7, 8'),
+  version: read(file, "SELECT value FROM meta WHERE key = 'list_tables_version'")[0]?.value,
+})
 const rebuiltLine = lines => lines.find(line => /changed the matcher: rebuilding/.test(line))
 
 try {
@@ -226,9 +231,26 @@ try {
     assert(line?.includes(`${sentences.length} rows of 1 entries dropped`), run.lines.join(' | '))
     assert.equal(run.indexed, 0, 'no paper is rebuilt for it')
     assertSameIndex(file, base, 'writing headings dropped in place')
+    assert.deepEqual(listTables(file), listTables(base), 'writing headings dropped in place: list tables')
     const again = await reconcile(file, entries)
     assert(!again.lines.some(text => /writing prompts/.test(text)), 'the rule runs once')
     console.log(`ok writing headings: ${sentences.length} 「Paragraph N:」 rows dropped in place, the file equals a clean build`)
+  }
+
+  // A file whose list tables were filled under the previous version (list-tables-1: no stem_hits, cursor left at the
+  // last entry) is filled again on the next reconcile and then equals a clean build.
+  {
+    const file = copyOf(base)
+    {
+      const db = new DatabaseSync(file)
+      db.exec("UPDATE entry_group SET stem_hits = 0; UPDATE meta SET value = 'list-tables-1' WHERE key = 'list_tables_version'")
+      db.prepare("INSERT INTO meta (key, value) VALUES ('list_tables_cursor', (SELECT MAX(entry_id) FROM occurrence)) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run()
+      db.close()
+    }
+    assert(read(base, 'SELECT COUNT(*) AS n FROM entry_group WHERE stem_hits > 0')[0].n > 0, 'the sample papers have stems')
+    await reconcile(file, entries)
+    assert.deepEqual(listTables(file), listTables(base), 'an older list tables version is refilled whole')
+    console.log('ok list tables version: a backfill done under the old version is redone from the first entry')
   }
 
   // Each case: build with the old entries, reconcile with the new ones, compare with a clean build of the new.

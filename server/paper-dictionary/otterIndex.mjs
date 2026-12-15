@@ -997,7 +997,16 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // ---- List tables backfill (read side): the rows' list keys, the list indexes, then every entry's list rows ----
   // A generation that moved without this code (a rollback, then this code again) starts it all over: the tables are
   // emptied, every paper's keys checked again. Rows written by this code carry their keys and keep the tables.
+  // A backfill done under an older OTTER_LIST_TABLES_VERSION left its cursor at the last entry: a new version (a new
+  // column, list-tables-2 stem_hits) starts the cursor over, so every entry is written again (eqb-reviewer 12-15).
+  function restartStaleListTables() {
+    const stored = meta('list_tables_version')
+    if (stored && stored !== OTTER_LIST_TABLES_VERSION) {
+      transaction(() => q("DELETE FROM meta WHERE key IN ('list_tables_version', 'list_tables_cursor')").run())
+    }
+  }
   function* fillListKeysSteps({ deadline = Infinity } = {}) {
+    restartStaleListTables()
     const generation = meta('generation') ?? '0'
     let reset = false
     if ((meta('list_tables_generation') ?? null) !== generation) {
@@ -1079,6 +1088,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // with its cursor in one transaction (its flags and counts too, which only change if they had drifted). An entry
   // that a write changed while it was read is tried again, then left dirty for the reconcile's recompute.
   function* fillListTablesSteps({ deadline = Infinity } = {}) {
+    restartStaleListTables()
     if (listTablesDone()) return { entries: 0, done: true }
     if (meta('list_keys_done') !== '1' || pendingListIndexes().length) return { entries: 0, done: false }
     let entries = 0
@@ -1643,7 +1653,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Rows indexed before the writing-prompt rule (otterIndexer WRITING_PROMPT_RULE): the paragraph headings of
   // continuation-writing prompts. Dropped in one transaction, their entries marked dirty (the writer recomputes them
   // whole) and their papers' counts refreshed: the same rows a rebuild under the rule would not make.
-  function dropWritingPromptRows() {
+  // One paper per transaction, a yield after each (12-15 prod snapshot: 561 rows in 281 papers took 23 s as one
+  // transaction, mostly the per-paper counts). The entries are marked dirty first, so reads answer 「更新中」 until the
+  // reconcile's recompute; each paper's rows, counts and generation bump go together.
+  function* dropWritingPromptRowsSteps() {
     // The same test as the indexer's (isWritingPromptHeading), on the sentence's first 24 code points.
     const rows = q(`SELECT o.id, o.entry_id, o.paper_id, substr(b.text, o.sentence_start + 1, 24) AS head FROM entry e
         JOIN occurrence o ON o.entry_id = e.entry_id JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
@@ -1651,15 +1664,20 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       .filter(row => /^\s*paragraph\s+\d+\s*[:：]/iu.test(row.head ?? ''))
     if (!rows.length) return { rows: 0, entries: 0, papers: 0 }
     const entries = [...new Set(rows.map(row => row.entry_id))]
-    const papers = [...new Set(rows.map(row => row.paper_id))]
-    transaction(() => {
-      const drop = q('DELETE FROM occurrence WHERE id = ?')
-      for (const row of rows) drop.run(row.id)
-      markDirty(entries)
-      for (const paperId of papers) refreshPaperCounts(paperId)
-      bump()
-    })
-    return { rows: rows.length, entries: entries.length, papers: papers.length }
+    const byPaper = Map.groupBy(rows, row => row.paper_id)
+    transaction(() => markDirty(entries))
+    yield
+    const drop = q('DELETE FROM occurrence WHERE id = ?')
+    for (const [paperId, paperRows] of byPaper) {
+      transaction(() => {
+        for (const row of paperRows) drop.run(row.id)
+        markDirty(entries)
+        refreshPaperCounts(paperId)
+        bump()
+      })
+      yield
+    }
+    return { rows: rows.length, entries: entries.length, papers: byPaper.size }
   }
 
   // ---- Read switch (contract §8.3): the entry badge, the frequency board and the passages, from the counts and
@@ -1903,7 +1921,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
-    dropWritingPromptRows, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
+    dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
     reference: { listEntryOccurrences, listEntryPassages },
