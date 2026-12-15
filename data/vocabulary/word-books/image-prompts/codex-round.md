@@ -1,0 +1,26 @@
+# 给本地 Codex 的提示词（第 002 批，每轮 25 张）
+
+Owner 每轮只发一句话（例：「按 codex-round.md 画第 1 轮」）。第 N 轮 = drawQueue 第 25(N-1)+1 到 25N 个。
+
+---
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作。先 git pull 到最新。
+
+本轮：Owner 说第 N 轮，就画 data/vocabulary/word-books/image-prompts/batch-002.json 里 drawQueue 的第 25(N-1)+1 到 25N 个（按 drawQueue 顺序数）。画完这 25 张就停，不要往下画。
+
+开工前必读：
+1. data/vocabulary/word-books/image-prompts/style-guide-v2.md 全文，尤其是「人物要像原装图」和「交付」两节。
+2. 打开 style-guide 里列的 8 张原装参考图（eqb-original-svg-v1 里的 romantic、slice、key、however、later、local、dream、expect），渲染成 PNG，作为每张图的风格参考。
+
+每张图的做法（一张一张来，不要批量套模板）：
+1. 读这一条的 sentence（例句）、draw.scene（画面）、draw.avoid（避免）。画面必须让人一眼看出例句里高亮的那个词的意思。
+2. 用图像模型（gpt-image / ChatGPT 画图）按这一条的 prompt 字段出 PNG，横版，至少 1536×1024，带上参考图。
+3. 自己看一遍再交：人和原装图像不像（3/4 侧脸、钩线鼻子、小黑椭圆眼、头发一整块黑）；人和道具是不是够少；有没有字；看图能不能猜到这个词。不合格就重新生成，不要手改路径，也绝不手写 SVG。
+4. 用 potrace 转成 SVG：viewBox 0 0 1024 768，四周留约 48 边距，只用黑白两色，不带 width/height，没有文字、<image>、外部字体，每个文件不超过 60 KB。
+5. 存到 app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/，文件名用这一条的 draw.outputFile。
+
+本轮做完后：
+1. 在 data/vocabulary/word-books/image-prompts/batch-002-done.json 里追加这 25 条（格式同 batch-001-done.json：seq、outputFile、note；没把握的写进 note）。
+2. 把 25 张拼成一张联系表 PNG（每格下面写序号和单词），放进提交里：data/vocabulary/word-books/image-prompts/review/batch-002-round-NN.png（NN 是轮次）。
+3. 提交一次，提交信息写「词图第 002 批第 NN 轮：drawQueue 第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+4. 回报：画了几张、哪几张没把握、文件大小范围、提交号。
