@@ -2155,6 +2155,10 @@ const WARM_INDEX_ROWS = 2000
 // 'clear'：清掉自动判义（只认 neighbor / single-sense）的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。
 export const MISFIT_ACTIONS = Object.freeze(['mark', 'revoke', 'clear'])
 export const CLEARABLE_SOURCES = Object.freeze(['neighbor', 'single-sense'])
+// revoke / clear 让整卷排重新匹配。对账一次超过 20 份卷（otterWriter BULK_THRESHOLD）就走整库重算（生产十几分钟、
+// 快读全返回 updating），所以等重新匹配的卷（含之前批次还没跑完的）最多 15 份，留 5 份余量给同时发卷；
+// 超出的行预演时就拒收为 tooManyPapers，分批再来。
+export const MISFIT_REMATCH_MAX_PAPERS = 15
 export function planSenseMisfits(db, rows, action) {
   if (!MISFIT_ACTIONS.includes(action)) throw new TypeError(`unknown misfit action ${action}`)
   const blockAt = db.prepare('SELECT group_id, locator, block_hash FROM block WHERE paper_id = ? AND block_key = ?')
@@ -2193,6 +2197,17 @@ export function planSenseMisfits(db, rows, action) {
     } else {
       if (mark?.status !== 'active') { rejected.push({ row, reason: 'notMarked' }); continue }
       accepted.push(anchor)
+    }
+  }
+  if (action !== 'mark') {
+    const waiting = new Set(db.prepare("SELECT paper_id FROM paper_index WHERE matcher_version = ''").all().map(row => row.paper_id))
+    for (let i = 0; i < accepted.length; i++) {
+      const paperId = accepted[i].paperId
+      if (waiting.has(paperId)) continue
+      if (waiting.size < MISFIT_REMATCH_MAX_PAPERS) { waiting.add(paperId); continue }
+      const [row] = accepted.splice(i--, 1)
+      rejected.push({ row: { paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
+        entryId: row.entryId, blockHash: row.blockHash }, reason: 'tooManyPapers' })
     }
   }
   const keys = accepted.map(row => JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId, row.blockHash])).sort()

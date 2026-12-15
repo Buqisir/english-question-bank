@@ -57,6 +57,26 @@ const WAL_ALERT_BYTES = 256 * 1024 * 1024
 const AUDIT_HOUR_PT = 4
 // Sense write-back rows per transaction.
 const SENSE_WRITE_ROWS = 500
+// 误配写入每个事务最多这么多份卷：每份卷都要同步 captureScope + 差额，几百份卷挤在一个事务里会到秒级（存储线程审查 12-15）。
+export const MISFIT_CHUNK_PAPERS = 4
+// 把一批误配行按卷分块：每块 ≤ maxRows 行、≤ maxPapers 份卷，同一份卷的行尽量在同一块。
+export function misfitChunks(rows, { maxRows = SENSE_WRITE_ROWS, maxPapers = MISFIT_CHUNK_PAPERS } = {}) {
+  const byPaper = new Map()
+  for (const row of rows) byPaper.set(row?.paperId, [...byPaper.get(row?.paperId) ?? [], row])
+  const chunks = []
+  let chunk = [], papers = 0
+  for (const group of byPaper.values()) {
+    for (let at = 0; at < group.length;) {
+      if (chunk.length >= maxRows || papers >= maxPapers) { chunks.push(chunk); chunk = []; papers = 0 }
+      const take = group.slice(at, at + maxRows - chunk.length)
+      chunk.push(...take)
+      papers++
+      at += take.length
+    }
+  }
+  if (chunk.length || !chunks.length) chunks.push(chunk)
+  return chunks
+}
 const AUDIT_ENTRIES = 200
 const AUDIT_FULL_EVERY_MS = 7 * 24 * 60 * 60_000
 const PT_PARTS = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit',
@@ -114,6 +134,8 @@ export function createOtterWriter({
   const holdFullRebuild = !['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_HOLD_FULL_REBUILD ?? '').toLowerCase())
   let running = null
   let again = false
+  // planMatchChanges 上一次的结果：全量重建等放行时 true（误配撤销/清理据此告诉调用方重新匹配要等放行）。
+  let rebuildHeld = false
   let timer = null
   let interval = null
 
@@ -491,6 +513,7 @@ export function createOtterWriter({
       if (dropped.rows) logger.info?.(`[otter-index] writing prompts ${WRITING_PROMPT_RULE}: ${dropped.rows} rows of ${dropped.entries} entries dropped in ${dropped.papers} papers`)
     }
     const held = await planMatchChanges(target)
+    rebuildHeld = held
     // The entry table (headwords, lists) follows every entry change; the old whole-set version stays in meta
     // as its digest, written only after the papers it reaches are marked.
     if (!held && target.meta('matcher_version') !== entriesDigest) {
@@ -822,33 +845,37 @@ export function createOtterWriter({
   async function writeSenseMisfits(rows, options, { deadline = Infinity } = {}) {
     const total = { action: options?.action, accepted: 0, rejected: [], removed: 0, rematch: [] }
     let target = null
-    for (let at = 0; at < rows.length || at === 0; at += SENSE_WRITE_ROWS) {
+    const chunks = misfitChunks(rows)
+    for (let i = 0; i < chunks.length; i++) {
       for (;;) {
         if (stopping) throw stopped()
-        if (at === 0 && Date.now() > deadline) throw Object.assign(new Error('otter misfit write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
+        if (i === 0 && Date.now() > deadline) throw Object.assign(new Error('otter misfit write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
         target = current()
         if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
         if (!buildingIndexes && !target.writeOpen()) break
         await sleep(5)
       }
-      if (at === 0 && options?.expect) {
+      // expect 只在第一块前对整批核对；之后的块若被同时发卷改掉，那部分拒收，不会写得比预演多（契约 §7.5）。
+      if (i === 0 && options?.expect) {
         const plan = planSenseMisfits(target.db, rows, options.action)
         if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
           throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
             { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
         }
       }
-      const result = target.writeSenseMisfits(rows.slice(at, at + SENSE_WRITE_ROWS), { ...options, expect: null })
+      const result = target.writeSenseMisfits(chunks[i], { ...options, expect: null })
       total.accepted += result.accepted
       total.rejected.push(...result.rejected)
       total.removed += result.removed
       total.rematch.push(...result.rematch)
       announce()
-      if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
+      if (i + 1 < chunks.length) await sleep(0)
     }
     total.rematch = [...new Set(total.rematch)]
     if (total.rematch.length) schedule(0)
-    return { ...total, pendingRematch: total.rematch.length > 0, generation: target.generation }
+    // 等待放行全量重建（held）时对账不比 matcher_version，这些卷要等放行后才重新匹配。
+    const rematchHeld = total.rematch.length > 0 && rebuildHeld
+    return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }
   }
 
   return {

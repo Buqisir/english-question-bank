@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { MISFIT_REMATCH_MAX_PAPERS, openOtterIndex, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
+import { MISFIT_CHUNK_PAPERS, misfitChunks } from '../server/paper-dictionary/otterWriter.mjs'
 import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createSenseMisfitRoutes, parseMisfitBody } from '../server/paper-dictionary/senseMisfitRoutes.mjs'
 
@@ -105,6 +106,27 @@ try {
   indexPaper(index, { ...paper, versionName: 'v4', publicationDigest: 'sha256:misfit-4' }, { match, matcherVersion: 'test-1' })
   assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:sky' AND sense_id IS NULL").get().n, skyRow.length - 1,
     'after the re-match the cleared row stays pending')
+  // 存储线程审查 12-15：一批只能让 15 份卷排重新匹配（含之前没跑完的），否则对账走整库重算；写入按卷分块。
+  const copies = Array.from({ length: MISFIT_REMATCH_MAX_PAPERS + 2 }, (_, i) => ({ ...paper, paperId: `paper-mock-misfit-${i}`,
+    publicationDigest: `sha256:misfit-copy-${i}`, groups: paper.groups.map(group => ({ ...group, groupId: group.groupId.replace('paper-mock-misfit', `paper-mock-misfit-${i}`),
+      passage: { paragraphs: group.passage.paragraphs.map(p => ({ ...p, paragraphId: p.paragraphId.replace('paper-mock-misfit', `paper-mock-misfit-${i}`) })) } })) }))
+  for (const copy of copies) indexPaper(index, copy, { match, matcherVersion: 'test-1' })
+  const firstSky = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:sky' AND o.paper_id LIKE 'paper-mock-misfit-%'
+    GROUP BY o.paper_id ORDER BY o.paper_id`).all().map(anchorOf)
+  index.writeSenseAnnotations(firstSky.map(r => ({ ...r, senseId: 'w:sky#s1' })), { source: 'neighbor', ruleVersion: 'neighbor-b-v1' })
+  const wide = planSenseMisfits(index.db, firstSky, 'clear')
+  const waitingNow = index.db.prepare("SELECT COUNT(*) AS n FROM paper_index WHERE matcher_version = ''").get().n
+  assert.equal(wide.papers, MISFIT_REMATCH_MAX_PAPERS - waitingNow, 'papers already waiting for a re-match count toward the cap')
+  assert.equal(wide.rejected.filter(item => item.reason === 'tooManyPapers').length, firstSky.length - wide.papers)
+  assert.equal(planSenseMisfits(index.db, firstSky, 'mark').rejected.filter(item => item.reason === 'tooManyPapers').length, 0, 'mark re-matches nothing')
+  const chunks = misfitChunks(Array.from({ length: 50 }, (_, i) => ({ paperId: `p${i}` })))
+  assert(chunks.every(chunk => new Set(chunk.map(r => r.paperId)).size <= MISFIT_CHUNK_PAPERS), 'each transaction holds a few papers')
+  assert.equal(chunks.flat().length, 50)
+  const big = misfitChunks(Array.from({ length: 1200 }, () => ({ paperId: 'one' })))
+  assert.deepEqual(big.map(chunk => chunk.length), [500, 500, 200], 'and at most 500 rows')
+  assert.deepEqual(misfitChunks([]), [[]])
+  console.log('ok sense misfits: revoke/clear cap the papers waiting for a re-match; writes go a few papers per transaction')
   console.log('ok sense misfits: Owner/import only, dry run first and read-only, stale plans refused, marked rows leave and come back on revoke; clear touches only automatic senses')
   index.close()
 } finally {
