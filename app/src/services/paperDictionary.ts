@@ -423,6 +423,10 @@ export type OtterPassagesResponse = {
   /** 真题卷总数（看得到的），徽章「n/37」的分母。 */
   realPapers: number
   total: number
+  /** 底座还没就绪：先别当成「没有出处」。 */
+  pending?: boolean
+  /** 这个词正在更新（批量写、对账前），通常几十秒：items 为空，显示「更新中，稍后刷新」。 */
+  updating?: boolean
   facets: {
     source: { real: number; mock: number }
     type: Partial<Record<OtterGroupType, number>>
