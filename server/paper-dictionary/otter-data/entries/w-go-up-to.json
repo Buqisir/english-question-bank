@@ -1,0 +1,99 @@
+{
+  "entryId": "w:go-up-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "goes up to",
+    "going up to",
+    "went up to",
+    "gone up to"
+  ],
+  "pattern": {
+    "tokens": [
+      "go",
+      "up",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "go",
+        "up",
+        "to"
+      ],
+      [
+        "goes",
+        "up",
+        "to"
+      ],
+      [
+        "going",
+        "up",
+        "to"
+      ],
+      [
+        "went",
+        "up",
+        "to"
+      ],
+      [
+        "gone",
+        "up",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-15",
+  "headword": "go up to",
+  "senses": [
+    {
+      "senseId": "w:go-up-to#s1",
+      "pos": "短语",
+      "glossZh": "走近；走到……跟前",
+      "note": "后接人或物，如 went up to her",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:go-up-to#s2",
+      "pos": "短语",
+      "glossZh": "（数量、价格、温度等）上升到；增加到",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

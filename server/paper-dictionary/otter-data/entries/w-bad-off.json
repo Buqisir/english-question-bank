@@ -15,10 +15,6 @@
         "off"
       ],
       [
-        "worse",
-        "off"
-      ],
-      [
         "worst",
         "off"
       ]
@@ -33,14 +29,9 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [
-    {
-      "form": "worse off",
-      "tags": []
-    }
-  ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "bad off",
   "senses": [
     {
