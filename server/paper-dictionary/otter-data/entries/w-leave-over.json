@@ -43,7 +43,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-15",
   "headword": "leave (sth) over",
   "senses": [
@@ -143,7 +143,7 @@
       "glossZh": "剩下的；没用完的",
       "note": "常用 be left over 或作后置定语。",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [],
       "examples": [],
       "counts": {

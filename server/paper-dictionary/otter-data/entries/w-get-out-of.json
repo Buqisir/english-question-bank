@@ -56,7 +56,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-15",
   "headword": "get out of sth",
   "senses": [
@@ -251,7 +251,7 @@
       "pos": "短语",
       "glossZh": "逃避（责任）；设法不做（某事）",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [],
       "examples": [],
       "counts": {

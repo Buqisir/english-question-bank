@@ -92,7 +92,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-15",
   "headword": "bring sb/sth to life",
   "senses": [
@@ -161,7 +161,7 @@
       "pos": "短语",
       "glossZh": "使变得生动或有活力；使虚构形象栩栩如生",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [
         "w:bring#s10"
       ],
@@ -176,7 +176,7 @@
       "pos": "短语",
       "glossZh": "把（构想、设想等）变成现实",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [],
       "examples": [],
       "counts": {

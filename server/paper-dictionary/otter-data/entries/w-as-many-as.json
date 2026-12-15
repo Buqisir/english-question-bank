@@ -39,7 +39,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-15",
   "headword": "as many … as",
   "senses": [
@@ -197,7 +197,7 @@
       "glossZh": "多达（某一数量）",
       "note": "后接数字，强调数量多；不可数用 as much as。",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [],
       "examples": [],
       "counts": {

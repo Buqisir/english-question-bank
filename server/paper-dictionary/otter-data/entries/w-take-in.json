@@ -55,7 +55,7 @@
       "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-15",
   "headword": "take (sb/sth) in",
   "senses": [
@@ -464,7 +464,7 @@
       "pos": "短语",
       "glossZh": "欺骗；蒙骗",
       "origin": "dictionary",
-      "folded": false,
+      "folded": true,
       "legacySenseIds": [
         "w:take#s32"
       ],

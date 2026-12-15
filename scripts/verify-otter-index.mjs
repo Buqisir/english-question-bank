@@ -8,7 +8,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -131,6 +131,12 @@ import { healthConditions } from '../server/observability.mjs'
       const target = rehome[senseId]
       if (target) assert(sensesOf(target.split('#')[0]).some(sense => sense.senseId === target), `rehome ${senseId} -> ${target} exists`)
     }
+  }
+  // The entry page lists senses by origin (gaokao / mock) plus the folded ones: an unfolded sense of origin
+  // dictionary shows nowhere, so a dictionary sense stays folded until its counts give it a paper origin.
+  for (const name of readdirSync(path.join(dataDir, 'entries'))) {
+    const { senses } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
+    for (const sense of senses) assert(sense.origin !== 'dictionary' || sense.folded, `${sense.senseId}: origin dictionary must be folded`)
   }
   for (const [senseId, target] of Object.entries(rehome)) {
     const from = senseId.split('#')[0]
