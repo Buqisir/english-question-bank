@@ -136,7 +136,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         if (candidates?.size) {
           const exact = [...candidates].filter(e => fold(e.headword) === item.word)
           const shared = ambiguous && Object.hasOwn(sharedForms, item.word)
-            ? sharedForms[item.word].map(id => entries.get(id)).filter(Boolean) : []
+            ? sharedForms[item.word].map(id => entries.get(id)).filter(entry => entry && !entry.redirectTo) : []
           const choices = shared.length > 1 ? shared : exact.length ? exact : [...candidates]
           if (choices.length === 1) add(choices[0], [j])
           else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true })

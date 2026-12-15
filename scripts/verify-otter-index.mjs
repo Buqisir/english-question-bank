@@ -132,6 +132,12 @@ import { healthConditions } from '../server/observability.mjs'
       if (target) assert(sensesOf(target.split('#')[0]).some(sense => sense.senseId === target), `rehome ${senseId} -> ${target} exists`)
     }
   }
+  for (const [senseId, target] of Object.entries(rehome)) {
+    const from = senseId.split('#')[0]
+    assert(redirects[from], `rehome ${senseId}: only senses of a redirected entry are re-homed`)
+    assert(target === null || target.split('#')[0] === redirects[from].to, `rehome ${senseId} -> ${target}: into the entry it redirects to`)
+  }
+  for (const ids of Object.values(real.sharedForms)) assert(!ids.some(id => redirects[id]), `shared-forms lists a redirected entry: ${ids}`)
   assert.deepEqual(sliced.get('w:how-about-doing-sth').redirectTo, 'w:how-about-sth', 'readMatchEntriesAsync marks redirects too')
   const mergedText = 'How about going out tonight? She brought these old ideas to life.'
   const mergedRows = entries => {
