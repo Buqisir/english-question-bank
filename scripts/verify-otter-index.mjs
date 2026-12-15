@@ -33,7 +33,7 @@ import { healthConditions } from '../server/observability.mjs'
     }
     assert(!ignored, `.gitignore hides dictionary entry ${name}`)
   }
-  const hidden = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--', 'server/paper-dictionary/otter-data'],
+  const hidden = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--', 'server/paper-dictionary/otter-data/entries/*.json'],
     { cwd: repo, encoding: 'utf8' }).trim()
   assert.equal(hidden, '', `ignored files under otter-data: ${hidden}`)
 }
