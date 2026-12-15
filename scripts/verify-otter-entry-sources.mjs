@@ -55,13 +55,14 @@ const calls = []
 const fakeRows = {
   'w:sight#s5': [row({ id: 1, ambiguous: true }), row({ id: 2, paperId: 'p-missing' }), row({ id: 3 })],
   'w:sight#s6': [row({ id: 4, sentenceText: 'Sighted.', start: 0, end: 7 })],
+  'w:sight#s7': [row({ id: 5, role: 'stem' })],
 }
 const index = {
   ready: true,
   listsReady: () => true,
   pageSenseOccurrences(entryId, senseId, options) {
     calls.push({ entryId, senseId, ...options })
-    return { rows: (fakeRows[senseId] ?? []).map(({ id }) => ({ id, role: 'passage', tier: 'gaokao', year: 2024 })), after: 99, done: true }
+    return { rows: (fakeRows[senseId] ?? []).map(({ id, role }) => ({ id, role: role ?? 'passage', tier: 'gaokao', year: 2024 })), after: 99, done: true }
   },
   senseOccurrencesById: (entryId, senseId, ids) => (fakeRows[senseId] ?? []).filter(item => ids.includes(item.id)),
 }
@@ -75,6 +76,11 @@ check('fills a sense from a non-ambiguous row of an open paper, offsets index th
 check('too-short sentences (bare option words) are not used', !result.examples['w:sight#s6'])
 check('reads without answers, one page per sense when the sense is read out', calls[0].viewer.answers === false && calls.length === 2)
 check('duplicate sense ids are asked once', calls.filter(call => call.senseId === 'w:sight#s5').length === 1)
+{
+  const stems = await fillSenseExamples({ index, entryId: 'w:sight', senseIds: ['w:sight#s7'], viewer: { staff: false }, access: open })
+  check('question stems are not used (planning 12-10)', !stems.pending && !stems.examples['w:sight#s7'], JSON.stringify(stems))
+  calls.length = 0
+}
 calls.length = 0
 await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
 check(`at most ${MAX_SENSES} senses per entry`, new Set(calls.map(call => call.senseId)).size === MAX_SENSES)

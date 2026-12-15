@@ -13,6 +13,15 @@ import { shortPaperTitle } from './otter.mjs'
 export const OTTER_MATCHER_VERSION = 'otter-match-3'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
+// The continuation-writing prompts' paragraph headings (「Paragraph 1: …」) are format, not text a student reads:
+// not indexed (planning 12-10, restated 12-15). Rows built before the rule are dropped once by the writer
+// (otterWriter, meta writing_prompt_rule), so no paper is rebuilt for it.
+export const WRITING_PROMPT_RULE = 'paragraph-heading-1'
+const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+\s*[:：]/iu
+export function isWritingPromptHeading(groupType, block, row) {
+  if (groupType !== 'writing' || row.start !== 0 || fold(row.surface) !== 'paragraph') return false
+  return PARAGRAPH_HEADING.test([...String(block.raw ?? '')].slice(row.sentenceStart, row.sentenceStart + 24).join(''))
+}
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {
@@ -294,6 +303,7 @@ export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
     const words = matched.filter(row => !isPhrase(row, match))
     const phrases = phraseWinners(matched.filter(row => isPhrase(row, match)))
     for (const row of [...words, ...phrases]) {
+      if (isWritingPromptHeading(groupTypeOf(group), block, row)) continue
       rows.push({ blockKey: block.blockKey, sentence: row.sentence, sentenceStart: row.sentenceStart, start: row.start,
         end: row.end, surface: row.surface, entryId: row.entryId, parts: row.parts ?? null, ambiguous: Boolean(row.ambiguous) })
     }

@@ -65,6 +65,19 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
   papers.set('paper-mock-incremental-lemma', { ...base, groups: [group], paperId: 'paper-mock-incremental-lemma', tier: 'mock', title: 'lemma',
     listeningAnalysis: null })
 }
+{
+  // A continuation-writing group as imports store it: the given opening lines are passage paragraphs.
+  const base = structuredClone(papers.values().next().value)
+  const group = structuredClone(base.groups.find(item => item.passage?.paragraphs?.length))
+  group.groupId = 'group-mock-incremental-writing-continuation'
+  group.groupType = 'writing-continuation'
+  group.questions = []
+  group.passage.paragraphs = [
+    { paragraphId: 'p-writing-1', text: 'Paragraph 1: Noah looked at the school board and smiled.' },
+    { paragraphId: 'p-writing-2', text: 'Paragraph 2： The next morning, his brother read the last paragraph aloud.' }]
+  papers.set('paper-mock-incremental-writing', { ...base, groups: [group], paperId: 'paper-mock-incremental-writing', tier: 'mock',
+    title: 'writing', listeningAnalysis: null })
+}
 const bankFile = path.join(tmp, 'bank.sqlite')
 {
   const bank = new DatabaseSync(bankFile)
@@ -183,6 +196,39 @@ try {
     const run = await reconcile(file, entries)
     assert.equal(run.indexed, 0, run.lines.join(' | '))
     assert(!rebuiltLine(run.lines))
+  }
+
+  // Continuation-writing headings 「Paragraph 1: …」 are not indexed (planning 12-10). A file built before the rule
+  // holds them: one reconcile drops them in place, and the file then equals a clean build.
+  {
+    const headingSql = `FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.group_type = 'writing' AND lower(substr(b.text, o.sentence_start + 1, 12)) GLOB 'paragraph [0-9]*'`
+    const sentences = read(base, `SELECT DISTINCT o.paper_id, o.block_key, o.sentence ${headingSql}`)
+    assert(sentences.length >= 2, `the sample papers have continuation headings: ${sentences.length}`)
+    assert.equal(read(base, `SELECT COUNT(*) AS n ${headingSql} AND o.start_cp = 0 AND lower(o.surface) = 'paragraph'`)[0].n, 0,
+      'a clean build indexes no heading')
+    assert.equal(read(base, `SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = 'paper-mock-incremental-writing'
+      AND entry_id = 'w:paragraph'`)[0].n, 1, 'the word inside a sentence still counts')
+    const file = copyOf(base)
+    {
+      const db = new DatabaseSync(file)
+      // The rows as the indexer wrote them before the rule: w:paragraph on the heading's first word.
+      const added = db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start,
+          start_cp, end_cp, surface, entry_id, role, ambiguous, rep_public, rep_all)
+        SELECT paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, 0, 9, 'Paragraph', 'w:paragraph', role, 0, 1, 1
+        FROM occurrence WHERE id IN (SELECT MIN(o.id) ${headingSql} GROUP BY o.paper_id, o.block_key, o.sentence)`).run().changes
+      assert.equal(added, sentences.length)
+      db.prepare("DELETE FROM meta WHERE key = 'writing_prompt_rule'").run()
+      db.close()
+    }
+    const run = await reconcile(file, entries)
+    const line = run.lines.find(text => /writing prompts/.test(text))
+    assert(line?.includes(`${sentences.length} rows of 1 entries dropped`), run.lines.join(' | '))
+    assert.equal(run.indexed, 0, 'no paper is rebuilt for it')
+    assertSameIndex(file, base, 'writing headings dropped in place')
+    const again = await reconcile(file, entries)
+    assert(!again.lines.some(text => /writing prompts/.test(text)), 'the rule runs once')
+    console.log(`ok writing headings: ${sentences.length} 「Paragraph N:」 rows dropped in place, the file equals a clean build`)
   }
 
   // Each case: build with the old entries, reconcile with the new ones, compare with a clean build of the new.

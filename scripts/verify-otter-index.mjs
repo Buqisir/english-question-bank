@@ -1007,13 +1007,18 @@ async function verifyReads(file, rootDir) {
     const staff = { staff: true }
     // Summary: the stored counts, the gaokao papers the entry is in and its option hits.
     const summary = reads.summary(index, { entryIds: ['w:address'], ...staff })
-    const stat = raw("SELECT * FROM entry_stat WHERE entry_id = 'w:address' AND audience = 'all'")[0]
+    // What students read: representatives in passages, transcripts and options; no stems, answers or ambiguous places.
+    const read = raw(`SELECT p.tier, COUNT(*) AS n, COUNT(DISTINCT o.paper_id) AS papers, SUM(o.role = 'option') AS options
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = 'w:address' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option') GROUP BY p.tier`)
+    const stat = { gaokao: read.find(row => row.tier === 'gaokao')?.n ?? 0, mock: read.find(row => row.tier === 'mock')?.n ?? 0 }
+    const stems = raw("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:address' AND role = 'stem' AND rep_all = 1")[0].n
     const counts = summary.entries['w:address'].counts
     assert.equal(counts.real, stat.gaokao)
     assert.equal(counts.mock, stat.mock)
-    assert.equal(counts.recent, stat.gaokao_recent5)
-    const gaokaoPapers = raw(`SELECT COUNT(DISTINCT o.paper_id) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
-      WHERE o.entry_id = 'w:address' AND p.tier = 'gaokao' AND o.ambiguous = 0 AND o.role <> 'answer'`)[0].n
+    assert.equal(counts.options, read.find(row => row.tier === 'gaokao')?.options ?? 0)
+    assert(stems > 0, 'the fixture has stems, which are left out')
+    const gaokaoPapers = read.find(row => row.tier === 'gaokao')?.papers ?? 0
     assert.equal(counts.papers, gaokaoPapers)
     assert(counts.papers > 0 && counts.papers <= 3, JSON.stringify(counts))
     assert.equal(summary.realPapers, 3, 'staff see the three staff gaokao papers')
@@ -1048,6 +1053,23 @@ async function verifyReads(file, rootDir) {
     const realOnly = reads.passages(index, { entryId: 'w:address', source: 'real', ...staff })
     assert(realOnly.groups.every(group => group.source === 'real') && realOnly.total === passages.facets.source.real)
     assert.equal(reads.passages(index, { entryId: 'w:address' }).total, 0, 'students see no staff passage')
+    // Question stems are not what students read: a group counts only its passage and option places, a group where the
+    // entry is only in stems is not listed, its paper is not counted, and no listed place is a stem.
+    const stemEntry = raw(`SELECT entry_id FROM occurrence WHERE rep_all = 1 AND ambiguous = 0 AND role = 'stem'
+      GROUP BY entry_id ORDER BY COUNT(*) DESC, entry_id LIMIT 1`)[0]?.entry_id
+    assert(stemEntry, 'the fixture has words in question stems')
+    const readGroups = new Map(raw(`SELECT paper_id || '/' || group_id AS k, COUNT(*) AS n FROM occurrence
+      WHERE entry_id = '${stemEntry}' AND rep_all = 1 AND ambiguous = 0 AND role IN ('passage', 'option') GROUP BY paper_id, group_id`)
+      .map(item => [item.k, item.n]))
+    const stemPassages = reads.passages(index, { entryId: stemEntry, ...staff })
+    assert.equal(stemPassages.total, readGroups.size, `${stemEntry}: groups with something to read`)
+    for (const group of stemPassages.groups) {
+      assert.equal(group.hits, readGroups.get(`${group.paperId}/${group.groupId}`), `${stemEntry}: ${group.groupId}`)
+      for (const place of group.places) assert(['passage', 'option'].includes(place.role), JSON.stringify(place))
+    }
+    const stemPapers = raw(`SELECT COUNT(DISTINCT o.paper_id) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = '${stemEntry}' AND p.tier = 'gaokao' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option')`)[0].n
+    assert.equal(reads.summary(index, { entryIds: [stemEntry], ...staff }).entries[stemEntry].counts.papers, stemPapers, stemEntry)
     console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
     return [
       ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],

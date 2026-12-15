@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS entry_group (
   entry_id TEXT NOT NULL, audience TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL, group_type TEXT NOT NULL,
   tier_rank INTEGER NOT NULL, year_key INTEGER NOT NULL, ordinal INTEGER, ordinal_any INTEGER NOT NULL,
   hits INTEGER NOT NULL, answer_hits INTEGER NOT NULL, first_id INTEGER, first_any_id INTEGER NOT NULL,
+  stem_hits INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (entry_id, audience, paper_id, group_id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS entry_match_key (entry_id TEXT PRIMARY KEY, fp TEXT NOT NULL, keys_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS extra_entry (
@@ -195,6 +196,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const column of ['occurrence_count', 'pending_count']) {
         if (!paperColumns.has(column)) db.exec(`ALTER TABLE paper_index ADD COLUMN ${column} INTEGER`)
       }
+      // Question stems in a group (list-tables-2): the passages list and the real-paper counts leave out the stems.
+      // The list tables backfill (new version) fills it for every entry; until then the lists answer pending.
+      const groupColumns = new Set(db.prepare('PRAGMA table_info(entry_group)').all().map(column => column.name))
+      if (!groupColumns.has('stem_hits')) db.exec('ALTER TABLE entry_group ADD COLUMN stem_hits INTEGER NOT NULL DEFAULT 0')
       // A new (empty) file gets its list indexes and current stats rules at once. On a file with rows,
       // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
       // the entry lists answer `pending` until that and the full stats recompute are done.
@@ -357,9 +362,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const insertFacet = () => q(`INSERT INTO entry_facet (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous, n)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
   const insertGroup = group => q(`INSERT OR REPLACE INTO entry_group (entry_id, audience, paper_id, group_id, group_type, tier_rank,
-      year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id, stem_hits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank, group.year_key,
-      group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id)
+      group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id, group.stem_hits)
 
   // Which entries' list rows a delta may move: all once the backfill is done, else those it has passed (by entry
   // id, the backfill's order). The others are written whole when the backfill reaches them.
@@ -750,7 +755,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     facets: q(`SELECT audience, tier, year, group_type, sense_id, role, ambiguous, n FROM entry_facet WHERE entry_id = ?
       ORDER BY audience, tier, year, group_type, sense_id, role, ambiguous`).all(entryId).map(row => ({ ...row })),
     groups: q(`SELECT audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits,
-      first_id, first_any_id FROM entry_group WHERE entry_id = ? ORDER BY audience, paper_id, group_id`).all(entryId).map(row => ({ ...row })),
+      first_id, first_any_id, stem_hits FROM entry_group WHERE entry_id = ? ORDER BY audience, paper_id, group_id`).all(entryId).map(row => ({ ...row })),
   })
   const plannedLists = ({ facets, groups }) => {
     const facetRows = [...facets].filter(([, n]) => n).map(([key, n]) => {
@@ -762,7 +767,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const groupRows = [...groups.values()].map(group => ({ audience: group.audience, paper_id: group.paper_id, group_id: group.group_id,
       group_type: group.group_type, tier_rank: group.tier_rank, year_key: group.year_key, ordinal: group.ordinal,
       ordinal_any: group.ordinal_any, hits: group.hits, answer_hits: group.answer_hits, first_id: group.first?.id ?? null,
-      first_any_id: group.firstAny.id }))
+      first_any_id: group.firstAny.id, stem_hits: group.stem_hits }))
     groupRows.sort((a, b) => order(a, b, ['audience', 'paper_id', 'group_id']))
     return JSON.stringify({ facets: facetRows, groups: groupRows })
   }
@@ -1635,21 +1640,57 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { total, asOf: meta('last_indexed_at'), items }
   }
 
+  // Rows indexed before the writing-prompt rule (otterIndexer WRITING_PROMPT_RULE): the paragraph headings of
+  // continuation-writing prompts. Dropped in one transaction, their entries marked dirty (the writer recomputes them
+  // whole) and their papers' counts refreshed: the same rows a rebuild under the rule would not make.
+  function dropWritingPromptRows() {
+    // The same test as the indexer's (isWritingPromptHeading), on the sentence's first 24 code points.
+    const rows = q(`SELECT o.id, o.entry_id, o.paper_id, substr(b.text, o.sentence_start + 1, 24) AS head FROM entry e
+        JOIN occurrence o ON o.entry_id = e.entry_id JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE lower(e.headword) = 'paragraph' AND o.group_type = 'writing' AND o.start_cp = 0 AND lower(o.surface) = 'paragraph'`).all()
+      .filter(row => /^\s*paragraph\s+\d+\s*[:：]/iu.test(row.head ?? ''))
+    if (!rows.length) return { rows: 0, entries: 0, papers: 0 }
+    const entries = [...new Set(rows.map(row => row.entry_id))]
+    const papers = [...new Set(rows.map(row => row.paper_id))]
+    transaction(() => {
+      const drop = q('DELETE FROM occurrence WHERE id = ?')
+      for (const row of rows) drop.run(row.id)
+      markDirty(entries)
+      for (const paperId of papers) refreshPaperCounts(paperId)
+      bump()
+    })
+    return { rows: rows.length, entries: entries.length, papers: papers.length }
+  }
+
   // ---- Read switch (contract §8.3): the entry badge, the frequency board and the passages, from the counts and
   // list tables (no entry's rows read whole). Run in the insights worker (otterReads.mjs shapes them). ----
   // Counts of one entry per audience: the stored stats (non-ambiguous, non-answer representatives, judged or not),
   // the gaokao papers it is in (its group rows of gaokao papers: one key range, paper ids of real papers sort
   // together) and its option hits in gaokao papers (the facet rows).
+  // What a student reads (planning 12-10, restated 12-15): passages, transcripts and options; not question stems,
+  // not answers, not ambiguous places. Counted off the facet rows, which keep the role (entry_stat does not).
   const gaokaoPapersOf = () => q(`SELECT COUNT(DISTINCT paper_id) AS n FROM entry_group WHERE entry_id = ? AND audience = ?
-    AND paper_id >= 'paper-gaokao-' AND paper_id < 'paper-gaokao.' AND tier_rank = 0 AND hits > 0`)
-  const gaokaoOptionsOf = () => q(`SELECT TOTAL(n) AS n FROM entry_facet WHERE entry_id = ? AND audience = ? AND tier = 'gaokao'
-    AND role = 'option' AND ambiguous = 0`)
-  function countsOf(row, entryId, audience) {
-    if (!row) return { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }
-    return { real: row.gaokao, recent: row.gaokao_recent5, mock: row.mock,
-      papers: row.gaokao ? gaokaoPapersOf().get(entryId, audience).n : 0,
-      options: row.gaokao ? gaokaoOptionsOf().get(entryId, audience).n : 0,
-      byYear: parseJson(row.by_year_json, {}), byType: parseJson(row.by_group_type_json, {}) }
+    AND paper_id >= 'paper-gaokao-' AND paper_id < 'paper-gaokao.' AND tier_rank = 0 AND hits > stem_hits`)
+  const readFacetsOf = () => q(`SELECT tier, year, group_type, role, n FROM entry_facet WHERE entry_id = ? AND audience = ?
+    AND ambiguous = 0 AND role IN ('passage', 'option')`)
+  const blankCounts = () => ({ real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} })
+  function addReadFacet(counts, row, fromYear) {
+    if (row.tier !== 'gaokao') { counts.mock += row.n; return }
+    counts.real += row.n
+    if (row.role === 'option') counts.options += row.n
+    if (row.year) {
+      counts.byYear[row.year] = (counts.byYear[row.year] ?? 0) + row.n
+      if (row.year >= fromYear) counts.recent += row.n
+    }
+    counts.byType[row.group_type] = (counts.byType[row.group_type] ?? 0) + row.n
+  }
+  const statsFromYear = () => Number(meta('stats_from_year') ?? recentFrom())
+  function countsOf(entryId, audience) {
+    const counts = blankCounts()
+    const fromYear = statsFromYear()
+    for (const row of readFacetsOf().all(entryId, audience)) addReadFacet(counts, row, fromYear)
+    if (counts.real) counts.papers = gaokaoPapersOf().get(entryId, audience).n
+    return counts
   }
   // The real papers a viewer can see, and every year with a real paper (the bars cover the same years for all).
   function realPapers({ viewer } = {}) {
@@ -1660,7 +1701,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const known = rows.map(row => row.year).filter(Boolean)
     const years = []
     if (known.length) for (let year = Math.min(...known); year <= Math.max(...known); year++) years.push(year)
-    return { realPapers: visible, years, recentFrom: Number(meta('stats_from_year') ?? recentFrom()) }
+    return { realPapers: visible, years, recentFrom: statsFromYear() }
   }
   function entrySummaries(entryIds, { viewer } = {}) {
     assertListReadAllowed('entrySummaries')
@@ -1669,7 +1710,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const entries = {}
     for (const entryId of new Set(entryIds)) {
       if (isDirty(entryId)) { entries[entryId] = { updating: true }; continue }
-      entries[entryId] = { counts: countsOf(q('SELECT * FROM entry_stat WHERE entry_id = ? AND audience = ?').get(entryId, audience), entryId, audience) }
+      entries[entryId] = { counts: countsOf(entryId, audience) }
     }
     return { entries }
   }
@@ -1685,26 +1726,27 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     assertListReadAllowed('boardRows')
     const audience = audienceOf(viewer)
     const papersStamp = papersStampNow()
-    const stats = new Map(q('SELECT * FROM entry_stat WHERE audience = ?').all(audience).map(row => [row.entry_id, row]))
-    yield
-    const options = new Map(q(`SELECT entry_id, TOTAL(n) AS n FROM entry_facet WHERE audience = ? AND tier = 'gaokao' AND role = 'option'
-      AND ambiguous = 0 GROUP BY entry_id`).all(audience).map(row => [row.entry_id, row.n]))
+    // One scan of the facet rows (12-15 prod: 150 thousand rows, 8 MB) for every entry's read counts.
+    const stats = new Map()
+    const fromYear = statsFromYear()
+    for (const row of q(`SELECT entry_id, tier, year, group_type, role, n FROM entry_facet WHERE audience = ? AND ambiguous = 0
+      AND role IN ('passage', 'option')`).iterate(audience)) {
+      if (!stats.has(row.entry_id)) stats.set(row.entry_id, blankCounts())
+      addReadFacet(stats.get(row.entry_id), row, fromYear)
+    }
     yield
     const papers = gaokaoPapers?.stamp === papersStamp ? gaokaoPapers.byEntry : new Map()
     const reuse = papers.size > 0 || gaokaoPapers?.stamp === papersStamp
     const rows = []
     for (const entry of q('SELECT entry_id, kind, headword, lists_json FROM entry ORDER BY entry_id').all()) {
       const stat = stats.get(entry.entry_id)
-      if (stat?.gaokao && !reuse) {
+      if (stat?.real && !reuse) {
         papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
         if (papers.size % 50 === 0) yield
       }
       rows.push({ entryId: entry.entry_id, headword: entry.headword, kind: entry.kind === 'phrase' ? 'phrase' : 'word',
         lists: parseJson(entry.lists_json, []),
-        counts: !stat ? { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }
-          : { real: stat.gaokao, recent: stat.gaokao_recent5, mock: stat.mock, papers: stat.gaokao ? papers.get(entry.entry_id) ?? 0 : 0,
-            options: stat.gaokao ? options.get(entry.entry_id) ?? 0 : 0,
-            byYear: parseJson(stat.by_year_json, {}), byType: parseJson(stat.by_group_type_json, {}) } })
+        counts: !stat ? blankCounts() : { ...stat, papers: stat.real ? papers.get(entry.entry_id) ?? 0 : 0 } })
     }
     return { rows, dirty: dirtyEntryIds().length, generation: Number(meta('generation') ?? 0),
       gaokaoPapers: { stamp: papersStamp, byEntry: papers } }
@@ -1718,17 +1760,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     if (isDirty(entryId)) return { pending: true, updating: true, groups: [], facets: null, total: 0 }
     const audience = audienceOf(viewer)
     const rep = viewer?.staff ? 'all' : 'public'
-    const all = q(`SELECT g.paper_id, g.group_id, g.group_type, g.tier_rank, g.year_key, g.ordinal, g.hits, g.first_id, p.year
+    // Groups where the entry is in what students read (hits beyond the question stems).
+    const all = q(`SELECT g.paper_id, g.group_id, g.group_type, g.tier_rank, g.year_key, g.ordinal, g.hits - g.stem_hits AS hits, p.year
         FROM entry_group g JOIN paper_index p ON p.paper_id = g.paper_id AND p.status = 'indexed'
-      WHERE g.entry_id = ? AND g.audience = ? AND g.hits > 0 ORDER BY g.tier_rank, g.year_key, g.paper_id, g.ordinal`).all(entryId, audience)
+      WHERE g.entry_id = ? AND g.audience = ? AND g.hits > g.stem_hits ORDER BY g.tier_rank, g.year_key, g.paper_id, g.ordinal`).all(entryId, audience)
     const facets = { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} }
-    for (const row of q('SELECT sense_id, gaokao + mock AS n FROM sense_stat WHERE entry_id = ? AND audience = ?').all(entryId, audience)) {
+    for (const row of q(`SELECT sense_id, TOTAL(n) AS n FROM entry_facet WHERE entry_id = ? AND audience = ? AND ambiguous = 0
+      AND role IN ('passage', 'option') AND sense_id <> '' GROUP BY sense_id`).all(entryId, audience)) {
       facets.senses[row.sense_id] = row.n
     }
     let senseGroups = null
     if (typeof senseId === 'string' && senseId) {
       senseGroups = new Set(q(`SELECT DISTINCT paper_id || char(31) || group_id AS k FROM occurrence INDEXED BY occurrence_list_${rep}
-        WHERE entry_id = ? AND rep_${rep} = 1 AND sense_id = ? AND ambiguous = 0 AND role <> 'answer'`).all(entryId, senseId).map(row => row.k))
+        WHERE entry_id = ? AND rep_${rep} = 1 AND sense_id = ? AND ambiguous = 0 AND role IN ('passage', 'option')`).all(entryId, senseId).map(row => row.k))
     }
     const kept = []
     for (const group of all) {
@@ -1742,7 +1786,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       kept.push(group)
     }
     const placesOf = q(`SELECT o.id FROM occurrence o WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
-      AND o.ambiguous = 0 AND o.role <> 'answer' ${senseGroups ? 'AND o.sense_id = ?' : ''}
+      AND o.ambiguous = 0 AND o.role IN ('passage', 'option') ${senseGroups ? 'AND o.sense_id = ?' : ''}
       ORDER BY o.ordinal, o.sentence, o.start_cp LIMIT ?`)
     // 考点：这组里在选项、选项库出现过（git 版同口径）。
     const testedIn = q(`SELECT 1 AS t FROM occurrence WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
@@ -1859,7 +1903,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
-    listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
+    dropWritingPromptRows, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
     reference: { listEntryOccurrences, listEntryPassages },
@@ -1912,7 +1956,8 @@ const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
 // Index rows read per step when warming a replaced index before its DROP (about 100–200 KB of index pages).
 const WARM_INDEX_ROWS = 2000
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
-export const OTTER_LIST_TABLES_VERSION = 'list-tables-1'
+// list-tables-2 (12-15): entry_group.stem_hits, so the read switch can leave question stems out (planning 12-10 rule).
+export const OTTER_LIST_TABLES_VERSION = 'list-tables-2'
 // Rows the list backfill updates or deletes per transaction.
 const LIST_FILL_ROWS = 500
 // List order of a paper, copied onto its rows: gaokao first, then the latest year, papers without a year last.
@@ -1954,7 +1999,7 @@ function addGroupRow(groups, audience, row) {
   if (!group) {
     group = { entry_id: row.entry_id, audience, paper_id: row.paper_id, group_id: row.group_id, group_type: row.group_type,
       tier_rank: tierRank(row.tier), year_key: yearKey(row.year), ordinal: null, ordinal_any: row.ordinal, hits: 0,
-      answer_hits: 0, first: null, firstAny: row }
+      answer_hits: 0, stem_hits: 0, first: null, firstAny: row }
     groups.set(key, group)
   }
   if (compareText(row.group_type, group.group_type) < 0) group.group_type = row.group_type
@@ -1962,6 +2007,7 @@ function addGroupRow(groups, audience, row) {
   if (firstBefore(row, group.firstAny) < 0) group.firstAny = row
   if (row.role === 'answer') { group.answer_hits++; return }
   group.hits++
+  if (row.role === 'stem') group.stem_hits++
   group.ordinal = group.ordinal === null ? row.ordinal : Math.min(group.ordinal, row.ordinal)
   if (!group.first || firstBefore(row, group.first) < 0) group.first = row
 }

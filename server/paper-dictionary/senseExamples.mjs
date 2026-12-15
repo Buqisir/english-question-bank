@@ -72,7 +72,8 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
       first = false
       const result = index.pageSenseOccurrences(entryId, senseId, { viewer: readViewer, after, page: PAGE })
       if (result?.pending) return { pending: true, examples }
-      found.push(...(result?.rows ?? []))
+      // 题干不出例句（规划 12-10，12-15 重申）：只要正文、原文和选项。
+      found.push(...(result?.rows ?? []).filter(row => row.role !== 'stem'))
       after = result?.after ?? after
       if (result?.done) { readOut = true; break }
       if (found.filter(row => row.role === 'passage' && row.tier === 'gaokao').length >= CANDIDATES) { readOut = true; break }

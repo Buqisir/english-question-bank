@@ -202,7 +202,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - occurrence 加列 `tier_rank`（真题 0、模拟 1）、`year_key`（−年份，无年份 1）：卷的列表顺序抄到行上。新写的行带上；老行由写入线程按卷补（每卷看首尾两行判断，500 行一个事务）。
 - 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 在列表表索引建好后由写入线程删掉（规划 12-13 定，从「切换那一笔」提前）：EXPLAIN 核过 560 条语句，写入和核对路径都不用它们，只有没有生产路由的旧读法（listEntryOccurrences / Passages）会用；删后例句回退仍走 occurrence_list_*，篇章回退改走 occurrence_entry（本机冷读 w:the 98→135 MB），所以快读遇到 dirty 改为返回「更新中」，旧读法只留给测试（见下）。每次 reconcile 只删一个：先分片按索引顺序读一遍（每片让出，避免冷盘一条 DROP 超过写入超时），再单条 DROP。删前打快照，按侧库迁移报备。
 - `entry_facet(entry_id, audience, tier, year 0=无, group_type, sense_id ''=未判, role, ambiguous, n)`：这个词条每种分面组合的代表行数（答案行、歧义行也存，读时按 viewer 和 ambiguous 过滤）。总数 = 符合筛选的行相加，分面 = ambiguous=0 的行按列相加。
-- `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
+- `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, stem_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行（`stem_hits` 是 hits 里题干行的数目，`list-tables-2` 加，见 §8.4）；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
 - 两张表都是 WITHOUT ROWID、只有主键一棵树（一份卷的写入少动页）；读时按 (entry_id, audience) 前缀取出后排序。
 - 维护：整条重算（`writeCounts`）整条替换；发卷/撤卷/改版/判义写回在 §8.2 同一个事务里：分面按旧代表 −1、新代表 +1；题组对这份卷整卷重建、对同文他卷里代表变了的 (词条, 卷, 题组) 和判义写回的位置按行重算。分面减成负数：存 0、整条重算、计数记 meta `list_drift`。
 - 回填（写入线程，每轮对账最多 60 s，没做完 1 秒后接着下一轮；`QUESTION_BANK_OTTER_LIST_TABLES=off` 暂停）：补列 → 建索引 → 按 entry_id 顺序逐个词条整条写（游标 meta `list_tables_cursor` 和这个词条同一事务，重启接着做；被写入打断的词条重试两次，仍不行标 dirty）。游标之前的词条差额照常维护，之后的不动。做完写 meta `list_tables_version`（`OTTER_LIST_TABLES_VERSION`）。
@@ -214,6 +214,17 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
 - 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。
 - 写入线程上单条迁移语句不让出（生产建两个列表索引一步 5.2 s）。主线程等写入线程：写请求默认 30 s，reconcile 不限，memory() 5 s（只给健康页，排在这类步骤后会超时一次，不影响写入）。以后若有单条语句可能超过 30 s 的迁移，要给对应请求单独放宽超时。
+
+### 8.4 切读路径（第二笔）和计数口径
+
+**计数口径（规划 12-10 定，12-15 重申）**：词条对学生显示的一切数字（徽章「n/37 卷真题」、逐年竖条、近五年、词频看板排序、「在卷子里」篇章和每组次数）只算学生读到的地方：正文、听力原文、选项和选项库（role `passage`、`option`），每处同文只算代表行。**不算**：题干（`stem`，如 "Who is the man?"）、答案块（`answer`）、歧义行、续写题给的段首提示「Paragraph 1: / Paragraph 2:」。卷数 = 有这类地方的真题卷数，只在题干里出现的卷不算。`entry_stat` / `sense_stat` 照旧含题干（判义、核对、差额沿用），读侧不再用它们当显示数。
+
+- 读法：`realPapers({viewer})`（看得到的真题卷数、年份范围、近五年起点）、`entrySummaries(ids, {viewer})`、`boardRowsSteps({viewer})`（生成器，分步让出）、`entryPassageGroups(id, {viewer, tier, groupType, senseId, limit 50, sentences 5})`。计数从 `entry_facet`（`ambiguous=0 AND role IN ('passage','option')`）加；卷数从 `entry_group` 的 `hits > stem_hits`；篇章组的次数 = `hits − stem_hits`，句子和「考过」（选项行）只取 passage/option。未就绪返回 `pending`，词条 dirty 返回 `updating`。
+- `entry_group.stem_hits`：`OTTER_LIST_TABLES_VERSION` 升到 `list-tables-2`，上线后写入线程清空小表重新回填（生产上次约 107 s，期间读侧返回 pending，前端显示「更新中，稍后刷新」）。
+- 续写段首提示：建索引时不收（`isWritingPromptHeading`：写作题组、句首、词形 paragraph、句头符合 `^\s*paragraph\s+\d+\s*[:：]`）。已建的库靠 meta `writing_prompt_rule`（现 `paragraph-heading-1`）：规则变了的那次对账，写入线程用同一判断就地删掉这些行（同一事务标 dirty、刷每卷计数、bump），不整卷重建。12-15 生产快照：w:paragraph 563 行、282 份卷，句首之外没有别的词条落在这些位置。
+- 例句（`senseExamples`）同样跳过题干行。
+- 只在 insights worker 里读：`otterSummary` / `otterBoard` / `otterPassages`（`otterReads.mjs` 整形成 git 版同样的形状；看板每个受众一份缓存，generation 变了且距上次 ≥60 s 才重建，重建期间先给旧的）。主线程调这些读法抛 `OTTER_MAIN_THREAD_LIST_READ`。
+- 回退开关：`QUESTION_BANK_OTTER_READS=git` 回到 git 聚合（留一个发布周期）。
 
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
