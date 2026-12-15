@@ -1,8 +1,10 @@
-# 配图提示词 第 002 批（944 个词，要画 709 张）
+# 配图提示词 第 002 批（944 个词，要画 723 张）
 
 机器读 batch-002.json（prompt 字段已拼好通用前缀）；本文件给人看。风格和交付规矩见 style-guide-v2.md：用图像模型出 PNG（≥1536×1024，带原装参考图），potrace 转 1024×768 SVG，不手写 SVG。
 
-只画 drawStatus=draw 的条目（下面全列）。library-pick 用库存图，不画；hold-owner 等 Owner 定，先别画。画完放 eqb-original-svg-v2/，记进 batch-002-done.json（格式同 batch-001-done.json）。建议每次 50 张一组按 seq 顺序画、画一组提交一次。
+只画 drawStatus=draw 的条目（下面全列）。library-pick 用库存图，不画；no-image 不配图。画完放 eqb-original-svg-v2/，记进 batch-002-done.json（格式同 batch-001-done.json）。建议每次 50 张一组按 seq 顺序画、画一组提交一次。
+
+> 12-15 PT：Owner 批准全部新写例句；14 个词改教常用义项（240 nation、265 scholarship、299 frank、306 cheat、425 bar、508 bite、512 sweep、618 wrinkle、620 circus、721 saying、742 super、748 collar、777 AD、882 poison），也要画；744、912、938、941、943 不配图。
 
 ## 1. behavio( u )r（行为）
 - 义项：`w:behaviour#s1`
@@ -30,7 +32,7 @@
 
 ## 6. apply（应用；运用）
 - 义项：`w:apply#s2`
-- 例句（新写待批）：We can apply this method to solve similar problems. / 我们可以运用这个方法解决类似的问题。
+- 例句（新写，Owner 已批）：We can apply this method to solve similar problems. / 我们可以运用这个方法解决类似的问题。
 - 画面：A girl solves one maze puzzle on paper, then points at a second, similar maze and uses the same path idea; her pencil traces the route.
 - 避免：No formulas or letters.
 - 中文 alt：女孩把解一个迷宫的方法用到另一个迷宫上，表示运用。
@@ -38,7 +40,7 @@
 
 ## 7. technique（具体方法）
 - 义项：`w:technique#s2`
-- 例句（新写待批）：The coach showed us a new breathing technique for swimming. / 教练教了我们一种新的游泳换气方法。
+- 例句（新写，Owner 已批）：The coach showed us a new breathing technique for swimming. / 教练教了我们一种新的游泳换气方法。
 - 画面：Half-body: a swimming coach at the poolside shows how to turn the head to breathe; a student in the water copies the head turn.
 - 避免：No whistle, no text.
 - 中文 alt：教练示范游泳换气的动作，学生跟着做，表示具体方法。
@@ -46,7 +48,7 @@
 
 ## 8. measure（衡量；评估）
 - 义项：`w:measure#s2`
-- 例句（新写待批）：Tests are not the only way to measure a student's progress. / 考试不是衡量学生进步的唯一方式。
+- 例句（新写，Owner 已批）：Tests are not the only way to measure a student's progress. / 考试不是衡量学生进步的唯一方式。
 - 画面：A teacher holds a student's growth chart drawn as three steps of a staircase with a small figure climbing higher on each step; the student smiles beside her.
 - 避免：No numbers, no grades.
 - 中文 alt：老师拿着学生一步步上台阶的进步图，表示衡量。
@@ -54,7 +56,7 @@
 
 ## 9. platform（网络服务平台）
 - 义项：`w:platform#s3`
-- 例句（新写待批）：Many students use online learning platforms to review lessons. / 许多学生用网上学习平台复习功课。
+- 例句（新写，Owner 已批）：Many students use online learning platforms to review lessons. / 许多学生用网上学习平台复习功课。
 - 画面：Half-body: a student at a laptop; the screen shows a simple video lesson frame with a play button and small thumbnail tiles of other lessons.
 - 避免：No logos, no letters on the screen.
 - 中文 alt：学生用电脑上的学习平台复习，表示网络平台。
@@ -62,7 +64,7 @@
 
 ## 11. engage（吸引（注意力））
 - 义项：`w:engage#s3`
-- 例句（新写待批）：The teacher used a funny story to engage the students. / 老师用一个有趣的故事吸引学生的注意力。
+- 例句（新写，Owner 已批）：The teacher used a funny story to engage the students. / 老师用一个有趣的故事吸引学生的注意力。
 - 画面：A teacher holds up a picture book and tells a story with a big gesture; three students lean forward with wide eyes and open smiles.
 - 避免：No text in the book.
 - 中文 alt：老师讲故事，学生们都被吸引得往前凑，表示吸引注意力。
@@ -70,7 +72,7 @@
 
 ## 12. refer（指的是；指代）
 - 义项：`w:refer-to#s1`
-- 例句（新写待批）：In this sentence, the word "it" refers to the old house. / 在这个句子里，"it"指的是那座老房子。
+- 例句（新写，Owner 已批）：In this sentence, the word "it" refers to the old house. / 在这个句子里，"it"指的是那座老房子。
 - 画面：A girl points at an old house in a picture on the wall while her other hand points to a word card that shows only a small house drawing.
 - 避免：No readable words.
 - 中文 alt：女孩一手指着卡片上的小房子，一手指着墙上的老房子，表示指代。
@@ -158,7 +160,7 @@
 
 ## 32. genius（天才）
 - 义项：`w:genius#s1`
-- 例句（新写待批）：The young girl is a genius at chess. / 这个小女孩是下棋的天才。
+- 例句（新写，Owner 已批）：The young girl is a genius at chess. / 这个小女孩是下棋的天才。
 - 画面：A small girl at a chess board calmly makes a winning move while an adult opponent across the table looks surprised.
 - 避免：No numbers, no trophies.
 - 中文 alt：小女孩下棋赢了大人，表示天才。
@@ -214,7 +216,7 @@
 
 ## 51. specific（特定的）
 - 义项：`w:specific#s1`
-- 例句（新写待批）：Each student has a specific job in the group project. / 小组项目中每个学生都有特定的任务。
+- 例句（新写，Owner 已批）：Each student has a specific job in the group project. / 小组项目中每个学生都有特定的任务。
 - 画面：Three students around a poster table each do one job: one cuts, one glues, one draws. A small picture icon (scissors, glue, pencil) floats above each.
 - 避免：No letters.
 - 中文 alt：小组里每人负责一件特定的事，表示特定的。
@@ -254,7 +256,7 @@
 
 ## 60. involve（使参与；使卷入）
 - 义项：`w:involve#s2`
-- 例句（新写待批）：The teacher involved every student in the class play. / 老师让每个学生都参与了班级话剧。
+- 例句（新写，Owner 已批）：The teacher involved every student in the class play. / 老师让每个学生都参与了班级话剧。
 - 画面：A teacher hands a simple crown and a cardboard tree to two shy students, while two others already rehearse on a small classroom stage.
 - 避免：No text.
 - 中文 alt：老师把道具分给每个学生，让大家都参加班级话剧，表示使参与。
@@ -262,7 +264,7 @@
 
 ## 62. application（应用；运用；用途）
 - 义项：`w:application#s1`
-- 例句（新写待批）：The application of new technology has made farming easier. / 新技术的应用让种地更轻松了。
+- 例句（新写，Owner 已批）：The application of new technology has made farming easier. / 新技术的应用让种地更轻松了。
 - 画面：A farmer stands at the edge of a field holding a tablet while a small drone sprays water over the crops.
 - 避免：No text on the tablet.
 - 中文 alt：农民用平板操控无人机浇地，表示技术的应用。
@@ -270,7 +272,7 @@
 
 ## 63. publish（发表（文章、研究等））
 - 义项：`w:publish#s2`
-- 例句（新写待批）：The young scientist published her first research paper this year. / 这位年轻的科学家今年发表了她的第一篇研究论文。
+- 例句（新写，Owner 已批）：The young scientist published her first research paper this year. / 这位年轻的科学家今年发表了她的第一篇研究论文。
 - 画面：A young scientist proudly holds up a printed journal open to a page with her graph; colleagues clap.
 - 避免：No readable text.
 - 中文 alt：年轻科学家举着刊登了自己论文的期刊，表示发表。
@@ -278,7 +280,7 @@
 
 ## 64. further（更多的）
 - 义项：`w:further#s1`
-- 例句（新写待批）：For further information, please ask at the front desk. / 想了解更多信息，请到前台询问。
+- 例句（新写，Owner 已批）：For further information, please ask at the front desk. / 想了解更多信息，请到前台询问。
 - 画面：At a front desk, a receptionist hands a visitor a thick folder of extra brochures while pointing to more on the shelf.
 - 避免：No text.
 - 中文 alt：前台给来访者更多资料，表示更多的。
@@ -310,7 +312,7 @@
 
 ## 75. seed（向云层播撒微粒）
 - 义项：`w:seed#s3`
-- 例句（新写待批）：Scientists seeded the clouds to bring rain to the dry farmland. / 科学家向云层播撒微粒，给干旱的农田带来降雨。
+- 例句（新写，Owner 已批）：Scientists seeded the clouds to bring rain to the dry farmland. / 科学家向云层播撒微粒，给干旱的农田带来降雨。
 - 画面：A small plane flies through grey clouds releasing a fine spray; rain falls on a dry, cracked field below where a farmer looks up.
 - 避免：No text on the plane.
 - 中文 alt：飞机向云层播撒微粒，雨落到干裂的农田上，表示人工增雨。
@@ -326,7 +328,7 @@
 
 ## 77. establish（制定）
 - 义项：`w:establish#s2`
-- 例句（新写待批）：The school established new rules for using the library. / 学校制定了使用图书馆的新规定。
+- 例句（新写，Owner 已批）：The school established new rules for using the library. / 学校制定了使用图书馆的新规定。
 - 画面：A head teacher pins a new notice with only small pictures (a book, a crossed-out food, a finger on lips) to the library door while students watch.
 - 避免：No readable text.
 - 中文 alt：校长在图书馆门口贴出新规定，表示制定。
@@ -334,7 +336,7 @@
 
 ## 79. estimate（估计值）
 - 义项：`w:estimate#s1`
-- 例句（新写待批）：The builder gave us an estimate before starting the work. / 施工方开工前给了我们一个估价。
+- 例句（新写，Owner 已批）：The builder gave us an estimate before starting the work. / 施工方开工前给了我们一个估价。
 - 画面：A builder shows a family a sketch of their new kitchen and holds up a small paper with a coin symbol; the family nods.
 - 避免：No numbers or currency signs.
 - 中文 alt：施工方拿着图纸和估价单给家人看，表示估价。
@@ -342,7 +344,7 @@
 
 ## 80. regard（关于）
 - 义项：`w:regard#s2`
-- 例句（新写待批）：I have a question with regard to the homework. / 关于作业我有一个问题。
+- 例句（新写，Owner 已批）：I have a question with regard to the homework. / 关于作业我有一个问题。
 - 画面：Half-body: a student holds up a homework sheet and points at one question while asking the teacher, who leans in.
 - 避免：No readable text.
 - 中文 alt：学生拿作业指着一道题问老师，表示关于。
@@ -398,7 +400,7 @@
 
 ## 89. recognize, recognise（意识到）
 - 义项：`w:recognise#s2`
-- 例句（新写待批）：He soon recognized that he had taken the wrong bus. / 他很快意识到自己坐错了公交车。
+- 例句（新写，Owner 已批）：He soon recognized that he had taken the wrong bus. / 他很快意识到自己坐错了公交车。
 - 画面：A young man on a bus looks out of the window at an unfamiliar street and suddenly slaps his forehead, eyes wide.
 - 避免：No bus numbers or signs.
 - 中文 alt：男孩在车上看着陌生街道猛然意识到坐错车，表示意识到。
@@ -414,7 +416,7 @@
 
 ## 92. entry（获得某种机会的途径）
 - 义项：`w:entry#s4`
-- 例句（新写待批）：Winning the competition gave him entry to the national team. / 赢得比赛使他获得了进入国家队的机会。
+- 例句（新写，Owner 已批）：Winning the competition gave him entry to the national team. / 赢得比赛使他获得了进入国家队的机会。
 - 画面：A young runner breaks the finish tape; in a thought bubble he wears a plain team jacket and stands with a national team.
 - 避免：No flags of real countries, no text.
 - 中文 alt：跑步冠军冲线，想到自己进入国家队，表示获得机会的途径。
@@ -422,7 +424,7 @@
 
 ## 95. living（生活方式）
 - 义项：`w:living#s4`
-- 例句（新写待批）：Country living is quiet and slow. / 乡村生活安静而悠闲。
+- 例句（新写，Owner 已批）：Country living is quiet and slow. / 乡村生活安静而悠闲。
 - 画面：An old couple sits on a farmhouse porch drinking tea; chickens walk in the yard and fields stretch behind.
 - 避免：No text.
 - 中文 alt：老夫妻在农舍门廊喝茶，表示乡村生活方式。
@@ -438,7 +440,7 @@
 
 ## 97. position（职位）
 - 义项：`w:position#s1`
-- 例句（新写待批）：She applied for the position of school librarian. / 她申请了学校图书管理员的职位。
+- 例句（新写，Owner 已批）：She applied for the position of school librarian. / 她申请了学校图书管理员的职位。
 - 画面：A woman in a job interview sits across from two interviewers in a library office; shelves of books behind.
 - 避免：No text.
 - 中文 alt：女子在图书馆参加图书管理员职位的面试，表示职位。
@@ -446,7 +448,7 @@
 
 ## 100. error（误差）
 - 义项：`w:error#s2`
-- 例句（新写待批）：Every measurement has a small error. / 每次测量都会有一点误差。
+- 例句（新写，Owner 已批）：Every measurement has a small error. / 每次测量都会有一点误差。
 - 画面：A boy weighs the same apple on a kitchen scale twice; the needle points to slightly different marks, and he tilts his head.
 - 避免：No numbers on the scale.
 - 中文 alt：同一个苹果两次称重指针略有差别，表示误差。
@@ -494,7 +496,7 @@
 
 ## 109. relate（与……有关）
 - 义项：`w:relate#s1`
-- 例句（新写待批）：Many health problems are related to lack of sleep. / 许多健康问题都和睡眠不足有关。
+- 例句（新写，Owner 已批）：Many health problems are related to lack of sleep. / 许多健康问题都和睡眠不足有关。
 - 画面：Two small panels of the same boy: left, up late at night with a phone; right, next morning, yawning and holding his head at a desk.
 - 避免：No text.
 - 中文 alt：熬夜后第二天没精神，表示有关。
@@ -502,7 +504,7 @@
 
 ## 110. carbon（二氧化碳或温室气体排放（简称））
 - 义项：`w:carbon#s2`
-- 例句（新写待批）：Planting trees helps reduce carbon in the air. / 植树有助于减少空气中的二氧化碳。
+- 例句（新写，Owner 已批）：Planting trees helps reduce carbon in the air. / 植树有助于减少空气中的二氧化碳。
 - 画面：Students plant young trees on a hillside; above, a small cloud of dark smoke drifts toward the trees and becomes lighter.
 - 避免：No chemical symbols or letters.
 - 中文 alt：学生植树，空气中的烟雾变淡，表示减少碳排放。
@@ -510,7 +512,7 @@
 
 ## 113. suffer（受苦）
 - 义项：`w:suffer#s1`
-- 例句（新写待批）：The village suffered a lot during the long dry season. / 漫长的旱季里，这个村子吃了很多苦。
+- 例句（新写，Owner 已批）：The village suffered a lot during the long dry season. / 漫长的旱季里，这个村子吃了很多苦。
 - 画面：A thin farmer and his child carry an empty bucket across cracked dry ground toward a nearly dry well under a hot sun.
 - 避免：No suffering faces of children crying; keep it calm and dignified.
 - 中文 alt：农民和孩子在旱地里找水，表示受苦。
@@ -526,7 +528,7 @@
 
 ## 117. symbol（符号）
 - 义项：`w:symbol#s1`
-- 例句（新写待批）：On the map, a small tree is the symbol for a park. / 地图上，一棵小树是公园的符号。
+- 例句（新写，Owner 已批）：On the map, a small tree is the symbol for a park. / 地图上，一棵小树是公园的符号。
 - 画面：Close view: a hand points at a small tree symbol on a simple map; beside it a real park with trees is shown in a circle.
 - 避免：No letters.
 - 中文 alt：手指着地图上的小树符号，旁边圈出真实的公园，表示符号。
@@ -542,7 +544,7 @@
 
 ## 119. bother（费心；特地做）
 - 义项：`w:bother#s2`
-- 例句（新写待批）：You don't need to bother cooking; we'll eat out tonight. / 你不必费心做饭了，今晚我们出去吃。
+- 例句（新写，Owner 已批）：You don't need to bother cooking; we'll eat out tonight. / 你不必费心做饭了，今晚我们出去吃。
 - 画面：A mother at the stove turns around as her son holds up a restaurant menu and waves her toward the door.
 - 避免：No text on the menu.
 - 中文 alt：儿子拿着菜单让妈妈别费心做饭了，表示费心。
@@ -574,7 +576,7 @@
 
 ## 123. pressure（来自他人的压力）
 - 义项：`w:pressure#s3`
-- 例句（新写待批）：Don't give in to pressure from friends to do things you don't like. / 不要因为朋友的压力去做你不喜欢的事。
+- 例句（新写，Owner 已批）：Don't give in to pressure from friends to do things you don't like. / 不要因为朋友的压力去做你不喜欢的事。
 - 画面：A boy shakes his head and steps back while two friends try to hand him a can and pull his arm.
 - 避免：No alcohol or cigarettes; keep it a soft drink.
 - 中文 alt：男孩摇头拒绝朋友们的拉拢，表示来自他人的压力。
@@ -606,7 +608,7 @@
 
 ## 129. policy（规章；处理某事的惯例）
 - 义项：`w:policy#s2`
-- 例句（新写待批）：The library has a no-food policy. / 图书馆有不准吃东西的规定。
+- 例句（新写，Owner 已批）：The library has a no-food policy. / 图书馆有不准吃东西的规定。
 - 画面：At a library entrance, a librarian kindly points to a small picture sign of a sandwich with a line through it; a student puts his sandwich back in his bag.
 - 避免：No readable text.
 - 中文 alt：图书管理员指着禁止吃东西的标志，表示规定。
@@ -638,7 +640,7 @@
 
 ## 138. tailor（按需要调整）
 - 义项：`w:tailor#s2`
-- 例句（新写待批）：The teacher tailored the lesson to each student's level. / 老师根据每个学生的水平调整课程。
+- 例句（新写，Owner 已批）：The teacher tailored the lesson to each student's level. / 老师根据每个学生的水平调整课程。
 - 画面：A tutor gives two students different workbooks: a thick one to one girl and a thin picture book to a younger boy.
 - 避免：No text.
 - 中文 alt：老师根据每个学生的水平给不同的练习册，表示按需要调整。
@@ -734,7 +736,7 @@
 
 ## 155. release（释放（物质或能量））
 - 义项：`w:release#s3`
-- 例句（新写待批）：Plants release oxygen into the air. / 植物向空气中释放氧气。
+- 例句（新写，Owner 已批）：Plants release oxygen into the air. / 植物向空气中释放氧气。
 - 画面：Close view of a leaf in sunlight; tiny bubbles rise from its surface into the air.
 - 避免：No chemical symbols.
 - 中文 alt：阳光下的叶片向空气中冒出小气泡，表示释放氧气。
@@ -758,7 +760,7 @@
 
 ## 159. fashion（时装）
 - 义项：`w:fashion#s1`
-- 例句（新写待批）：She loves designing fashion for young people. / 她喜欢为年轻人设计时装。
+- 例句（新写，Owner 已批）：She loves designing fashion for young people. / 她喜欢为年轻人设计时装。
 - 画面：A young designer pins fabric on a dress form; sketches of modern outfits are pinned on the wall behind.
 - 避免：No brand logos.
 - 中文 alt：年轻设计师在人台上设计时装，表示时装。
@@ -790,7 +792,7 @@
 
 ## 167. reserve（保护区）
 - 义项：`w:reserve#s1`
-- 例句（新写待批）：We saw many birds in the nature reserve. / 我们在自然保护区看到了很多鸟。
+- 例句（新写，Owner 已批）：We saw many birds in the nature reserve. / 我们在自然保护区看到了很多鸟。
 - 画面：A family with binoculars walks on a wooden path through a wetland; many birds fly and stand in the reeds.
 - 避免：No text on signs.
 - 中文 alt：一家人在自然保护区的湿地看鸟，表示保护区。
@@ -798,7 +800,7 @@
 
 ## 168. medium（新闻媒体）
 - 义项：`w:medium#s2`
-- 例句（新写待批）：Television is still an important news medium. / 电视仍然是重要的新闻媒体。
+- 例句（新写，Owner 已批）：Television is still an important news medium. / 电视仍然是重要的新闻媒体。
 - 画面：A news anchor on a TV screen in a living room; a family watches from a sofa.
 - 避免：No text on the screen.
 - 中文 alt：一家人在客厅看电视新闻，表示新闻媒体。
@@ -830,7 +832,7 @@
 
 ## 172. quit（放弃（正在尝试的事））
 - 义项：`w:quit#s1`
-- 例句（新写待批）：Don't quit just because the first try is hard. / 别因为第一次很难就放弃。
+- 例句（新写，Owner 已批）：Don't quit just because the first try is hard. / 别因为第一次很难就放弃。
 - 画面：Two small panels of the same boy learning to ride a bike: left, he falls and looks like giving up; right, he gets up and tries again with his friend's help.
 - 避免：No text.
 - 中文 alt：男孩摔倒后爬起来再试，表示不要放弃。
@@ -846,7 +848,7 @@
 
 ## 175. attach（喜爱；依恋；舍不得离开）
 - 义项：`w:attach#s2`
-- 例句（新写待批）：The boy is very attached to his old teddy bear. / 小男孩非常喜爱他的旧玩具熊。
+- 例句（新写，Owner 已批）：The boy is very attached to his old teddy bear. / 小男孩非常喜爱他的旧玩具熊。
 - 画面：A boy hugs an old, patched teddy bear tightly while his mother holds a new toy he does not want.
 - 避免：No text.
 - 中文 alt：男孩紧紧抱着旧玩具熊，不要新玩具，表示依恋。
@@ -854,7 +856,7 @@
 
 ## 176. convince（使信服）
 - 义项：`w:convince#s1`
-- 例句（新写待批）：She convinced her parents to let her join the trip. / 她说服父母让她参加这次旅行。
+- 例句（新写，Owner 已批）：She convinced her parents to let her join the trip. / 她说服父母让她参加这次旅行。
 - 画面：A girl shows her parents a printed trip plan with a map and first-aid kit; the parents look at each other and nod.
 - 避免：No readable text.
 - 中文 alt：女孩拿着出行计划说服了父母，表示使信服。
@@ -878,7 +880,7 @@
 
 ## 181. advance（先进的；高级的（advanced））
 - 义项：`w:advance#s4`
-- 例句（新写待批）：The hospital uses advanced equipment. / 这家医院使用先进的设备。
+- 例句（新写，Owner 已批）：The hospital uses advanced equipment. / 这家医院使用先进的设备。
 - 画面：A doctor operates a large modern scanner with a screen while a patient lies calmly on the bed.
 - 避免：No text on the screen.
 - 中文 alt：医生操作先进的扫描设备，表示先进的。
@@ -910,7 +912,7 @@
 
 ## 185. freeze（僵住）
 - 义项：`w:freeze#s3`
-- 例句（新写待批）：The deer froze when it saw the car lights. / 鹿看到车灯时僵住了。
+- 例句（新写，Owner 已批）：The deer froze when it saw the car lights. / 鹿看到车灯时僵住了。
 - 画面：At night on a country road, a deer stands completely still in a car's headlights, eyes wide.
 - 避免：No text.
 - 中文 alt：夜里鹿在车灯前僵住不动，表示僵住。
@@ -934,7 +936,7 @@
 
 ## 189. organization（组织）
 - 义项：`w:organisation#s1`
-- 例句（新写待批）：She joined an organization that helps homeless animals. / 她加入了一个帮助流浪动物的组织。
+- 例句（新写，Owner 已批）：She joined an organization that helps homeless animals. / 她加入了一个帮助流浪动物的组织。
 - 画面：Volunteers in matching plain T-shirts feed and wash rescued dogs in a shelter yard.
 - 避免：No logos or text.
 - 中文 alt：志愿者在流浪动物组织里照顾狗，表示组织。
@@ -958,7 +960,7 @@
 
 ## 196. encounter（相遇）
 - 义项：`w:encounter#s3`
-- 例句（新写待批）：I had a surprising encounter with my old classmate on the train. / 我在火车上意外遇到了老同学。
+- 例句（新写，Owner 已批）：I had a surprising encounter with my old classmate on the train. / 我在火车上意外遇到了老同学。
 - 画面：On a train, a young man looks up from his seat and recognizes an old classmate in the aisle; both look surprised and happy.
 - 避免：No text.
 - 中文 alt：在火车上意外遇到老同学，表示相遇。
@@ -982,7 +984,7 @@
 
 ## 199. section（部门）
 - 义项：`w:section#s2`
-- 例句（新写待批）：He works in the sports section of the newspaper. / 他在报社的体育部工作。
+- 例句（新写，Owner 已批）：He works in the sports section of the newspaper. / 他在报社的体育部工作。
 - 画面：A newspaper office: one desk area has sports photos (a football, a runner) pinned on the board; a reporter works there.
 - 避免：No readable text.
 - 中文 alt：报社里贴着体育照片的那一块是体育部，表示部门。
@@ -1022,7 +1024,7 @@
 
 ## 207. sight（视野）
 - 义项：`w:sight#s2`
-- 例句（新写待批）：The ship slowly disappeared from sight. / 船慢慢从视野中消失了。
+- 例句（新写，Owner 已批）：The ship slowly disappeared from sight. / 船慢慢从视野中消失了。
 - 画面：A girl on a pier waves as a ship gets smaller and smaller toward the horizon until it is almost gone.
 - 避免：No text.
 - 中文 alt：女孩在码头看着船越来越小，表示视野。
@@ -1038,7 +1040,7 @@
 
 ## 211. slip（小失误）
 - 义项：`w:slip#s1`
-- 例句（新写待批）：It was only a slip of the tongue. / 那只是一时口误。
+- 例句（新写，Owner 已批）：It was only a slip of the tongue. / 那只是一时口误。
 - 画面：Half-body: a boy covers his mouth with his hand after saying something wrong; his friend laughs kindly.
 - 避免：No text in bubbles.
 - 中文 alt：男孩说错话捂住嘴，朋友友善地笑，表示一时口误。
@@ -1070,7 +1072,7 @@
 
 ## 216. link（使相关联）
 - 义项：`w:link#s4`
-- 例句（新写待批）：Scientists have linked too much sugar to tooth problems. / 科学家把过多吃糖和牙齿问题联系起来。
+- 例句（新写，Owner 已批）：Scientists have linked too much sugar to tooth problems. / 科学家把过多吃糖和牙齿问题联系起来。
 - 画面：A dentist holds a small mirror and points from a bag of candy to a child's tooth model; the child nods.
 - 避免：No text.
 - 中文 alt：牙医把糖和蛀牙联系起来讲给孩子听，表示使相关联。
@@ -1102,7 +1104,7 @@
 
 ## 227. disappear（不复存在；消亡）
 - 义项：`w:disappear#s2`
-- 例句（新写待批）：Some kinds of frogs have disappeared from this area. / 有些种类的青蛙已经从这一地区消失了。
+- 例句（新写，Owner 已批）：Some kinds of frogs have disappeared from this area. / 有些种类的青蛙已经从这一地区消失了。
 - 画面：A pond with dry, cracked edges; a boy and his grandfather look at an old picture showing many frogs in the same pond.
 - 避免：No text.
 - 中文 alt：祖孙俩看着旧照片里满是青蛙的池塘，现在青蛙没了，表示消失。
@@ -1110,7 +1112,7 @@
 
 ## 228. wander（漫无目的地走）
 - 义项：`w:wander#s1`
-- 例句（新写待批）：We wandered around the old town for the whole afternoon. / 我们在古城里逛了一下午。
+- 例句（新写，Owner 已批）：We wandered around the old town for the whole afternoon. / 我们在古城里逛了一下午。
 - 画面：Two friends stroll slowly through narrow old-town lanes without a map, looking around at lanterns and shop fronts.
 - 避免：No shop signs with text.
 - 中文 alt：两人在古城小巷里随意闲逛，表示漫无目的地走。
@@ -1142,7 +1144,7 @@
 
 ## 233. equal（相等的）
 - 义项：`w:equal#s1`
-- 例句（新写待批）：Cut the cake into eight equal pieces. / 把蛋糕切成八等份。
+- 例句（新写，Owner 已批）：Cut the cake into eight equal pieces. / 把蛋糕切成八等份。
 - 画面：A round cake cut into eight equal slices seen from above; a hand lifts one slice.
 - 避免：No numbers.
 - 中文 alt：圆蛋糕被切成八等份，表示相等的。
@@ -1188,6 +1190,14 @@
 - 中文 alt：两格：学生在夏日集市摊位做两周短工，之后摊位收起，表示只是短暂的工作。
 - 文件名：`gaokao-frequency-2181-temporary--temporary-two-week-job.svg`
 
+## 240. nation（国家）
+- 义项：`w:nation#s1`
+- 例句（已审）：China is a great nation with a long history. / 中国是一个历史悠久的大国。
+- 画面：An old man and a girl stand on a hilltop, looking at the Great Wall winding across the mountains ahead. Two people from behind or 3/4 view, the wall fills the distance.
+- 避免：No flags, no soldiers, no text.
+- 中文 alt：祖孙俩眺望蜿蜒的长城，表示历史悠久的国家。
+- 文件名：`gaokao-frequency-1377-nation--great-wall-long-history.svg`
+
 ## 241. duration（持续时间）
 - 义项：`w:duration#s1`
 - 例句（已审）：The duration of the movie is two hours. / 这部电影的持续时间是两小时。
@@ -1214,7 +1224,7 @@
 
 ## 244. length（时长）
 - 义项：`w:length#s1`
-- 例句（新写待批）：The length of each class is forty-five minutes. / 每节课的时长是四十五分钟。
+- 例句（新写，Owner 已批）：The length of each class is forty-five minutes. / 每节课的时长是四十五分钟。
 - 画面：A teacher stands by a classroom door; above the doorway a horizontal bar runs from a school bell at one end to another bell at the other end, showing how long one lesson lasts.
 - 避免：No digits or clock faces with numbers.
 - 中文 alt：教室门上一条横条从上课铃到下课铃，表示一节课的时长。
@@ -1222,7 +1232,7 @@
 
 ## 245. loan（借出）
 - 义项：`w:loan#s1`
-- 例句（新写待批）：Thanks for the loan of your umbrella on that rainy day. / 谢谢你那个下雨天把伞借给我。
+- 例句（新写，Owner 已批）：Thanks for the loan of your umbrella on that rainy day. / 谢谢你那个下雨天把伞借给我。
 - 画面：On a rainy school step, one student hands an open umbrella to a classmate who has none; the classmate takes it gratefully.
 - 避免：Do not show money; it is a friendly lending, not a sale.
 - 中文 alt：雨天一个同学把伞借给没带伞的同学。
@@ -1230,7 +1240,7 @@
 
 ## 246. academic（学业的；学校教育的）
 - 义项：`w:academic#s1`
-- 例句（新写待批）：Her academic performance improved after she joined a study group. / 她加入学习小组后，学业成绩提高了。
+- 例句（新写，Owner 已批）：Her academic performance improved after she joined a study group. / 她加入学习小组后，学业成绩提高了。
 - 画面：Three high-school students study around one table with open textbooks; one girl holds up a returned test paper with a big check mark and smiles.
 - 避免：No letters or scores on the paper, only a large tick.
 - 中文 alt：三个学生一起学习，女生举起打勾的试卷，表示学业成绩提高了。
@@ -1246,7 +1256,7 @@
 
 ## 248. structure（构造）
 - 义项：`w:structure#s1`
-- 例句（新写待批）：The structure of a bird's wing helps it fly. / 鸟翅膀的构造帮助它飞行。
+- 例句（新写，Owner 已批）：The structure of a bird's wing helps it fly. / 鸟翅膀的构造帮助它飞行。
 - 画面：A student holds a large bird wing model open and points at the overlapping rows of feathers and the thin bones inside; a small bird flies in the background.
 - 避免：Keep it a model or diagram-like wing, no blood or dead bird.
 - 中文 alt：学生拿着鸟翅膀模型，指着羽毛和骨头的排列，表示翅膀的构造。
@@ -1286,7 +1296,7 @@
 
 ## 253. harm（伤害；损害）
 - 义项：`w:harm#s1`
-- 例句（新写待批）：Reading in dim light for hours can harm your eyes. / 在昏暗的光线下长时间看书会伤害你的眼睛。
+- 例句（新写，Owner 已批）：Reading in dim light for hours can harm your eyes. / 在昏暗的光线下长时间看书会伤害你的眼睛。
 - 画面：Two panels: left, a student reads in a dark room with only a tiny candle-like lamp, squinting; right, the same student rubs sore eyes with a pained face.
 - 避免：No injury marks on the eyes; keep it mild.
 - 中文 alt：两格：在昏暗灯光下长时间看书，之后揉着酸痛的眼睛，表示伤害眼睛。
@@ -1294,7 +1304,7 @@
 
 ## 254. trap（截留）
 - 义项：`w:trap#s4`
-- 例句（新写待批）：The glass roof of the greenhouse traps heat from the sun. / 温室的玻璃顶留住了太阳的热量。
+- 例句（新写，Owner 已批）：The glass roof of the greenhouse traps heat from the sun. / 温室的玻璃顶留住了太阳的热量。
 - 画面：A small glass greenhouse with plants inside; the sun's rays enter through the roof as straight lines and curl around inside, unable to get out; a gardener inside wipes her forehead because it is warm.
 - 避免：No thermometer numbers.
 - 中文 alt：阳光射进温室后在里面打转出不去，园丁觉得暖和，表示玻璃屋顶留住热量。
@@ -1326,7 +1336,7 @@
 
 ## 258. pursue（继续学习以取得（学位等））
 - 义项：`w:pursue#s2`
-- 例句（新写待批）：After college, she plans to pursue a master's degree in medicine. / 大学毕业后，她打算继续攻读医学硕士学位。
+- 例句（新写，Owner 已批）：After college, she plans to pursue a master's degree in medicine. / 大学毕业后，她打算继续攻读医学硕士学位。
 - 画面：A young woman in a graduation gown holds her diploma and looks into a thought bubble showing her in a white lab coat studying a thick medical book.
 - 避免：No text in the bubble or on the diploma.
 - 中文 alt：毕业生拿着毕业证，想着自己穿白大褂读医学书，表示要继续攻读医学学位。
@@ -1350,7 +1360,7 @@
 
 ## 261. rescue（救援）
 - 义项：`w:rescue#s1`
-- 例句（新写待批）：The rescue team found the lost hikers safe and sound. / 救援队找到了迷路的徒步者，他们安然无恙。
+- 例句（新写，Owner 已批）：The rescue team found the lost hikers safe and sound. / 救援队找到了迷路的徒步者，他们安然无恙。
 - 画面：A rescue worker with a helmet and coiled rope helps two tired hikers walk down a mountain path; the hikers are smiling and unhurt.
 - 避免：No blood, injuries or stretchers.
 - 中文 alt：救援人员扶着两名迷路的徒步者下山，他们安然无恙。
@@ -1358,7 +1368,7 @@
 
 ## 262. document（记录；记载；用材料证明）
 - 义项：`w:document#s2`
-- 例句（新写待批）：The students documented the growth of their bean plants with photos. / 学生们用照片记录了豆苗的生长过程。
+- 例句（新写，Owner 已批）：The students documented the growth of their bean plants with photos. / 学生们用照片记录了豆苗的生长过程。
 - 画面：Two students kneel by a row of three pots showing a bean sprout at three heights; one student takes a photo with a phone, the other writes in a notebook.
 - 避免：No text in the notebook.
 - 中文 alt：学生给三盆不同高度的豆苗拍照记录，表示记录生长过程。
@@ -1380,9 +1390,17 @@
 - 中文 alt：三格并排：同一位讲者讲不同的历史内容，表示一系列讲座。
 - 文件名：`gaokao-frequency-1522-series--series-of-history-lectures.svg`
 
+## 265. scholarship（奖学金）
+- 义项：`w:scholarship#s1`
+- 例句（已审）：She won a scholarship to study abroad. / 她获得了出国留学的奖学金。
+- 画面：Half-body: a smiling girl holds an open letter in one hand and a small suitcase handle in the other; a simple airplane is far away in the sky behind her.
+- 避免：No money bills, no text on the letter.
+- 中文 alt：女孩拿着录取信和行李箱，表示获得出国留学的奖学金。
+- 文件名：`gaokao-frequency-1873-scholarship--scholarship-letter-study-abroad.svg`
+
 ## 266. shelter（避难处）
 - 义项：`w:shelter#s1`
-- 例句（新写待批）：During the storm, the family found shelter in a nearby school. / 暴风雨中，这家人在附近的学校找到了避难处。
+- 例句（新写，Owner 已批）：During the storm, the family found shelter in a nearby school. / 暴风雨中，这家人在附近的学校找到了避难处。
 - 画面：In a storm with slanted rain, a mother, father and child hurry through the open door of a school building where a volunteer waves them in.
 - 避免：No flood damage or injured people.
 - 中文 alt：暴风雨中一家人跑进学校，表示找到了避难处。
@@ -1438,7 +1456,7 @@
 
 ## 274. youth（青年人）
 - 义项：`w:youth#s3`
-- 例句（新写待批）：Many youth in our town volunteer at the library on weekends. / 我们镇上很多青年人周末在图书馆做志愿者。
+- 例句（新写，Owner 已批）：Many youth in our town volunteer at the library on weekends. / 我们镇上很多青年人周末在图书馆做志愿者。
 - 画面：Three young people in their late teens shelve books and help a child at a library desk; one wears a simple volunteer armband without text.
 - 避免：No badges with letters.
 - 中文 alt：三个年轻人在图书馆帮忙，表示青年人做志愿者。
@@ -1446,7 +1464,7 @@
 
 ## 275. switch（转换）
 - 义项：`w:switch#s2`
-- 例句（新写待批）：The switch to online classes was hard at first, but we soon got used to it. / 转到网课一开始很难，但我们很快就适应了。
+- 例句（新写，Owner 已批）：The switch to online classes was hard at first, but we soon got used to it. / 转到网课一开始很难，但我们很快就适应了。
 - 画面：Two panels: left, a student at a laptop on a video lesson looks confused; right, the same student at the laptop smiles and raises a hand to answer.
 - 避免：No screen text.
 - 中文 alt：两格：刚转到网课时一脸困惑，后来适应了笑着举手。
@@ -1486,7 +1504,7 @@
 
 ## 281. recover（康复）
 - 义项：`w:recover#s1`
-- 例句（新写待批）：After a week of rest, my grandmother recovered from the flu. / 休息了一周后，奶奶的流感好了。
+- 例句（新写，Owner 已批）：After a week of rest, my grandmother recovered from the flu. / 休息了一周后，奶奶的流感好了。
 - 画面：Two panels: left, a grandmother in bed with a blanket and a tissue box; right, the same grandmother doing light stretches in a park with a smile.
 - 避免：No hospital equipment.
 - 中文 alt：两格：奶奶卧病在床，之后在公园锻炼，表示康复了。
@@ -1502,7 +1520,7 @@
 
 ## 284. guarantee（确保）
 - 义项：`w:guarantee#s1`
-- 例句（新写待批）：Careful planning will guarantee that our class trip goes smoothly. / 周密的计划会确保我们的班级出游顺利进行。
+- 例句（新写，Owner 已批）：Careful planning will guarantee that our class trip goes smoothly. / 周密的计划会确保我们的班级出游顺利进行。
 - 画面：A teacher and two students lean over a table with a map, a checklist with ticks and a bus ticket; everyone looks calm and ready.
 - 避免：No text on the map or list.
 - 中文 alt：老师和学生看着地图和打勾的清单，表示周密计划确保出游顺利。
@@ -1526,7 +1544,7 @@
 
 ## 288. sink（沉没）
 - 义项：`w:sink#s1`
-- 例句（新写待批）：The stone sank slowly to the bottom of the pond. / 石头慢慢沉到了池塘底部。
+- 例句（新写，Owner 已批）：The stone sank slowly to the bottom of the pond. / 石头慢慢沉到了池塘底部。
 - 画面：A side view of a pond: a stone falls through the water with a few bubbles, halfway between the surface and the muddy bottom.
 - 避免：No fish or people needed.
 - 中文 alt：池塘剖面，石头在水中下沉，表示沉没。
@@ -1542,7 +1560,7 @@
 
 ## 290. jam（堵塞）
 - 义项：`w:jam#s4`
-- 例句（新写待批）：Hundreds of cars jammed the road before the holiday. / 假期前，几百辆车把道路堵住了。
+- 例句（新写，Owner 已批）：Hundreds of cars jammed the road before the holiday. / 假期前，几百辆车把道路堵住了。
 - 画面：A road packed tightly with cars bumper to bumper; drivers lean on their arms and wait.
 - 避免：No accident; no honking symbols with text.
 - 中文 alt：道路上车辆一辆挨一辆，司机在等，表示堵塞。
@@ -1550,7 +1568,7 @@
 
 ## 291. bend（弯腰；俯身）
 - 义项：`w:bend#s1`
-- 例句（新写待批）：She bent down to pick up the book from the floor. / 她弯下腰，从地上捡起那本书。
+- 例句（新写，Owner 已批）：She bent down to pick up the book from the floor. / 她弯下腰，从地上捡起那本书。
 - 画面：A girl bends at the waist to pick up a book from the floor beside her desk.
 - 避免：Show the bending clearly from the side.
 - 中文 alt：女孩弯腰从地上捡起书。
@@ -1598,11 +1616,19 @@
 
 ## 298. roll（（车辆）缓缓移动）
 - 义项：`w:roll#s3`
-- 例句（新写待批）：The school bus rolled slowly into the station and stopped. / 校车缓缓驶进车站停了下来。
+- 例句（新写，Owner 已批）：The school bus rolled slowly into the station and stopped. / 校车缓缓驶进车站停了下来。
 - 画面：A school bus slowly pulls into a bus station bay with short motion lines behind it; children wait on the platform.
 - 避免：No text on the bus.
 - 中文 alt：校车缓缓驶进车站，孩子们在站台等候。
 - 文件名：`gaokao-frequency-0788-roll--school-bus-rolls-into-station.svg`
+
+## 299. frank（坦率的）
+- 义项：`w:frank#s1`
+- 例句（已审）：She gave a frank answer to the question. / 她对这个问题给出了坦率的回答。
+- 画面：A girl stands at her desk and answers the teacher calmly, one hand open in a sincere gesture; the teacher listens with a nod. Two people only.
+- 避免：No speech bubbles or text.
+- 中文 alt：女孩坦诚地回答老师的问题，表示坦率的。
+- 文件名：`gaokao-frequency-2398-frank--girl-frank-answer.svg`
 
 ## 301. neat（整齐的）
 - 义项：`w:neat#s1`
@@ -1614,7 +1640,7 @@
 
 ## 302. string（一连串）
 - 义项：`w:string#s2`
-- 例句（新写待批）：She has won a string of prizes in science contests. / 她在科学竞赛中接连获奖。
+- 例句（新写，Owner 已批）：She has won a string of prizes in science contests. / 她在科学竞赛中接连获奖。
 - 画面：A girl stands proudly by a shelf holding a row of several medals and small trophies with science symbols (an atom, a flask).
 - 避免：No text or numbers on medals.
 - 中文 alt：女孩站在一排科学奖牌和奖杯旁，表示接连获奖。
@@ -1635,6 +1661,14 @@
 - 避免：No text.
 - 中文 alt：经理摇头拒绝了拿着日历请假的员工。
 - 文件名：`gaokao-frequency-2476-deny--manager-denies-day-off.svg`
+
+## 306. cheat（欺骗；骗取）
+- 义项：`w:cheat#s2`
+- 例句（新写，Owner 已批）：An honest shopkeeper never cheats his customers. / 诚实的店主从不欺骗顾客。
+- 画面：A fruit seller weighs apples on a simple scale and turns the scale so the customer can see it clearly; the customer smiles. Two people, one scale, a basket of apples.
+- 避免：No money, no thief; the point is fair, open weighing.
+- 中文 alt：店主把秤转向顾客让她看清，表示不欺骗顾客。
+- 文件名：`gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale.svg`
 
 ## 307. twin（双胞胎之一）
 - 义项：`w:twin#s1`
@@ -1678,7 +1712,7 @@
 
 ## 312. critical（批判性的；审慎分析的）
 - 义项：`w:critical#s2`
-- 例句（新写待批）：Critical thinking helps students judge the information they read carefully. / 批判性思维帮助学生审慎地判断所读的信息。
+- 例句（新写，Owner 已批）：Critical thinking helps students judge the information they read carefully. / 批判性思维帮助学生审慎地判断所读的信息。
 - 画面：A student reads a phone news story and compares it with a library book, frowning thoughtfully as she checks.
 - 避免：No text on screens.
 - 中文 alt：学生把手机新闻和书对照核实，表示批判性思维。
@@ -1694,7 +1728,7 @@
 
 ## 314. remind（使想起）
 - 义项：`w:remind#s2`
-- 例句（新写待批）：This song reminds me of my happy childhood. / 这首歌让我想起了快乐的童年。
+- 例句（新写，Owner 已批）：This song reminds me of my happy childhood. / 这首歌让我想起了快乐的童年。
 - 画面：A teen listens to music with headphones; a thought bubble shows him as a small boy flying a kite with his father.
 - 避免：No text.
 - 中文 alt：少年听歌，想起小时候和爸爸放风筝，表示使想起。
@@ -1702,7 +1736,7 @@
 
 ## 315. belief（信念）
 - 义项：`w:belief#s1`
-- 例句（新写待批）：Her strong belief in herself helped her finish the race. / 对自己的坚定信念帮助她跑完了比赛。
+- 例句（新写，Owner 已批）：Her strong belief in herself helped her finish the race. / 对自己的坚定信念帮助她跑完了比赛。
 - 画面：A tired runner near the finish line clenches a fist on her chest and keeps running with a determined smile.
 - 避免：No text on banners.
 - 中文 alt：疲惫的跑者手握拳放胸前坚定地冲向终点。
@@ -1822,7 +1856,7 @@
 
 ## 332. favo(u)r（帮忙）
 - 义项：`w:favour#s1`
-- 例句（新写待批）：Could you do me a favor and open the window? / 你能帮我个忙，把窗户打开吗？
+- 例句（新写，Owner 已批）：Could you do me a favor and open the window? / 你能帮我个忙，把窗户打开吗？
 - 画面：A student with arms full of books nods toward a closed window; her classmate gets up to open it.
 - 避免：No text.
 - 中文 alt：抱着书的学生请同学帮忙开窗。
@@ -1846,7 +1880,7 @@
 
 ## 335. package（成套的东西；一揽子安排）
 - 义项：`w:package#s2`
-- 例句（新写待批）：The travel package includes the hotel, meals and museum tickets. / 这个旅游套餐包括酒店、餐食和博物馆门票。
+- 例句（新写，Owner 已批）：The travel package includes the hotel, meals and museum tickets. / 这个旅游套餐包括酒店、餐食和博物馆门票。
 - 画面：A traveler holds a ticket folder; around it float small icons connected to it: a bed, a bowl of food, a museum building.
 - 避免：No text or prices.
 - 中文 alt：一个旅行套餐把住宿、餐食和博物馆门票打包在一起。
@@ -1878,7 +1912,7 @@
 
 ## 339. peak（最高的；高峰期的）
 - 义项：`w:peak#s3`
-- 例句（新写待批）：The subway is very crowded during peak hours. / 高峰时段地铁非常拥挤。
+- 例句（新写，Owner 已批）：The subway is very crowded during peak hours. / 高峰时段地铁非常拥挤。
 - 画面：A crowded subway car packed with commuters holding straps; a wall clock without numbers shows early morning.
 - 避免：No faces in distress.
 - 中文 alt：高峰时段地铁里挤满乘客。
@@ -1886,7 +1920,7 @@
 
 ## 341. intend（为特定对象或用途而设）
 - 义项：`w:intend#s2`
-- 例句（新写待批）：This picture dictionary is intended for young learners of English. / 这本图画词典是专为英语小学习者编写的。
+- 例句（新写，Owner 已批）：This picture dictionary is intended for young learners of English. / 这本图画词典是专为英语小学习者编写的。
 - 画面：A small child points at pictures in a big picture dictionary while a parent sits beside her.
 - 避免：No letters on pages; only pictures.
 - 中文 alt：小孩指着图画词典里的图，表示这本书是为小学习者编写的。
@@ -1934,7 +1968,7 @@
 
 ## 347. flash（短暂露出）
 - 义项：`w:flash#s1`
-- 例句（新写待批）：A smile flashed across her face when she saw her mother. / 看到妈妈时，她脸上闪过一丝微笑。
+- 例句（新写，Owner 已批）：A smile flashed across her face when she saw her mother. / 看到妈妈时，她脸上闪过一丝微笑。
 - 画面：A girl at a school gate sees her mother arrive and a quick smile lights her face, with small spark lines around it.
 - 避免：No text.
 - 中文 alt：女孩在校门口看到妈妈，脸上闪过笑容。
@@ -2030,7 +2064,7 @@
 
 ## 359. reference（参照基准）
 - 义项：`w:reference#s2`
-- 例句（新写待批）：Sea level is used as the reference for measuring the height of mountains. / 海平面被用作测量山高的参照基准。
+- 例句（新写，Owner 已批）：Sea level is used as the reference for measuring the height of mountains. / 海平面被用作测量山高的参照基准。
 - 画面：A side view of a mountain with a flat horizontal line at sea level; a vertical arrow measures from the line to the peak.
 - 避免：No numbers.
 - 中文 alt：山的侧面，海平面作为起点量到山顶，表示参照基准。
@@ -2054,7 +2088,7 @@
 
 ## 362. junior（青少年组的）
 - 义项：`w:junior#s1`
-- 例句（新写待批）：She won first place in the junior swimming competition. / 她在青少年组游泳比赛中获得第一名。
+- 例句（新写，Owner 已批）：She won first place in the junior swimming competition. / 她在青少年组游泳比赛中获得第一名。
 - 画面：Teen swimmers on a pool start; one girl stands on a podium with a medal among other youths.
 - 避免：No numbers on lanes.
 - 中文 alt：青少年游泳比赛，女孩在领奖台上。
@@ -2062,7 +2096,7 @@
 
 ## 363. secondary（次级的）
 - 义项：`w:secondary#s1`
-- 例句（新写待批）：Price is a secondary concern; safety comes first. / 价格是次要的考虑，安全第一。
+- 例句（新写，Owner 已批）：Price is a secondary concern; safety comes first. / 价格是次要的考虑，安全第一。
 - 画面：A boy chooses a bike helmet; one helmet looks plain and cheap but strong, and he puts it on while pushing aside a fancy one.
 - 避免：No price tags.
 - 中文 alt：男孩选头盔，安全第一，价格其次。
@@ -2134,7 +2168,7 @@
 
 ## 374. identity（身份认同）
 - 义项：`w:identity#s2`
-- 例句（新写待批）：Learning about her family's history gave her a strong sense of identity. / 了解家族历史让她有了强烈的身份认同感。
+- 例句（新写，Owner 已批）：Learning about her family's history gave her a strong sense of identity. / 了解家族历史让她有了强烈的身份认同感。
 - 画面：A girl looks at an old family photo album with her grandfather; a small family tree is drawn above them.
 - 避免：No text.
 - 中文 alt：女孩和爷爷看老相册，表示身份认同。
@@ -2158,7 +2192,7 @@
 
 ## 378. launch（启动；发起）
 - 义项：`w:launch#s1`
-- 例句（新写待批）：Our school launched a reading program for younger students. / 我们学校为低年级学生发起了一项阅读计划。
+- 例句（新写，Owner 已批）：Our school launched a reading program for younger students. / 我们学校为低年级学生发起了一项阅读计划。
 - 画面：A principal cuts a ribbon at a reading corner while younger students hold new picture books.
 - 避免：No text banners.
 - 中文 alt：校长给阅读角剪彩，表示发起阅读计划。
@@ -2166,7 +2200,7 @@
 
 ## 380. journal（期刊；专业杂志）
 - 义项：`w:journal#s1`
-- 例句（新写待批）：Her research was published in a science journal. / 她的研究发表在一本科学期刊上。
+- 例句（新写，Owner 已批）：Her research was published in a science journal. / 她的研究发表在一本科学期刊上。
 - 画面：A thick science journal open on a desk with charts and a small molecule picture; a researcher smiles at her own article.
 - 避免：No letters.
 - 中文 alt：科学期刊翻开，研究者看着自己的文章。
@@ -2174,7 +2208,7 @@
 
 ## 381. responsible（负责的（做事尽责））
 - 义项：`w:responsible#s1`
-- 例句（新写待批）：She is a responsible student who always finishes her homework on time. / 她是个尽责的学生，总是按时完成作业。
+- 例句（新写，Owner 已批）：She is a responsible student who always finishes her homework on time. / 她是个尽责的学生，总是按时完成作业。
 - 画面：A girl hands her finished homework to the teacher before class while others are still writing.
 - 避免：No clocks with numbers.
 - 中文 alt：女孩按时交作业给老师。
@@ -2198,7 +2232,7 @@
 
 ## 385. strike（引人注目的）
 - 义项：`w:strike#s7`
-- 例句（新写待批）：The bright colors of the painting are striking. / 这幅画鲜艳的色彩十分引人注目。
+- 例句（新写，Owner 已批）：The bright colors of the painting are striking. / 这幅画鲜艳的色彩十分引人注目。
 - 画面：In a gallery of grey pictures, one painting with bold bright patterns makes visitors stop and stare.
 - 避免：No text.
 - 中文 alt：一幅色彩鲜艳的画让参观者停下来看。
@@ -2246,7 +2280,7 @@
 
 ## 391. urge（强烈的欲望）
 - 义项：`w:urge#s2`
-- 例句（新写待批）：After reading the book, he felt a strong urge to travel the world. / 读完这本书，他产生了一种周游世界的强烈愿望。
+- 例句（新写，Owner 已批）：After reading the book, he felt a strong urge to travel the world. / 读完这本书，他产生了一种周游世界的强烈愿望。
 - 画面：A teen closes a travel book and gazes at a world map on the wall with eager eyes.
 - 避免：No text.
 - 中文 alt：少年合上书望着世界地图，渴望周游世界。
@@ -2294,7 +2328,7 @@
 
 ## 397. escape（逃跑）
 - 义项：`w:escape#s1`
-- 例句（新写待批）：The bird escaped from its cage and flew into the garden. / 小鸟从笼子里逃出来，飞进了花园。
+- 例句（新写，Owner 已批）：The bird escaped from its cage and flew into the garden. / 小鸟从笼子里逃出来，飞进了花园。
 - 画面：An open birdcage on a balcony; a small bird flies out toward garden trees.
 - 避免：No harm to the bird.
 - 中文 alt：鸟从打开的笼子飞向花园。
@@ -2318,7 +2352,7 @@
 
 ## 401. pose（造成（威胁或困难））
 - 义项：`w:pose#s1`
-- 例句（新写待批）：Plastic waste poses a serious threat to sea animals. / 塑料垃圾对海洋动物构成严重威胁。
+- 例句（新写，Owner 已批）：Plastic waste poses a serious threat to sea animals. / 塑料垃圾对海洋动物构成严重威胁。
 - 画面：A sea turtle swims toward a floating plastic bag that looks like a jellyfish.
 - 避免：No dead animals.
 - 中文 alt：海龟游向漂浮的塑料袋，表示威胁。
@@ -2326,7 +2360,7 @@
 
 ## 402. literature（文学作品）
 - 义项：`w:literature#s1`
-- 例句（新写待批）：She enjoys reading Chinese literature in her free time. / 她空闲时喜欢读中国文学作品。
+- 例句（新写，Owner 已批）：She enjoys reading Chinese literature in her free time. / 她空闲时喜欢读中国文学作品。
 - 画面：A girl reads a classic Chinese novel on a bench; thought bubble shows ancient characters in a garden.
 - 避免：No text.
 - 中文 alt：女孩读中国古典小说，想象书中情景。
@@ -2366,7 +2400,7 @@
 
 ## 407. devote（投入的；忠实的；深爱的）
 - 义项：`w:devote#s2`
-- 例句（新写待批）：She is a devoted teacher who cares about every student. / 她是一位尽心尽力、关心每个学生的老师。
+- 例句（新写，Owner 已批）：She is a devoted teacher who cares about every student. / 她是一位尽心尽力、关心每个学生的老师。
 - 画面：A teacher kneels beside a student's desk explaining patiently, with other students around waiting their turns.
 - 避免：No text.
 - 中文 alt：老师蹲在学生旁耐心讲解。
@@ -2382,7 +2416,7 @@
 
 ## 409. crash（撞车）
 - 义项：`w:crash#s2`
-- 例句（新写待批）：Luckily, no one was hurt in the car crash. / 幸运的是，这次撞车没有人受伤。
+- 例句（新写，Owner 已批）：Luckily, no one was hurt in the car crash. / 幸运的是，这次撞车没有人受伤。
 - 画面：Two cars bumped at a corner with small dents; the drivers stand beside them, safe and calm.
 - 避免：No injuries.
 - 中文 alt：两车轻微相撞，司机站在旁边安然无恙。
@@ -2390,7 +2424,7 @@
 
 ## 410. rather（而是（引出更准确或相反的说法））
 - 义项：`w:rather#s2`
-- 例句（新写待批）：He didn't take the bus but rather walked to school. / 他没有坐公交，而是步行去上学。
+- 例句（新写，Owner 已批）：He didn't take the bus but rather walked to school. / 他没有坐公交，而是步行去上学。
 - 画面：A boy walks to school past a waiting bus, waving at it.
 - 避免：No text.
 - 中文 alt：男孩不坐公交，而是步行上学。
@@ -2414,7 +2448,7 @@
 
 ## 413. institute（研究或专业机构）
 - 义项：`w:institute#s1`
-- 例句（新写待批）：She works at a research institute that studies ocean life. / 她在一家研究海洋生物的研究所工作。
+- 例句（新写，Owner 已批）：She works at a research institute that studies ocean life. / 她在一家研究海洋生物的研究所工作。
 - 画面：A research building by the sea; a scientist examines a sea creature in a tank.
 - 避免：No text.
 - 中文 alt：海边研究所里科学家观察水箱中的海洋生物。
@@ -2422,7 +2456,7 @@
 
 ## 414. stretch（一片或一段延展的地带）
 - 义项：`w:stretch#s1`
-- 例句（新写待批）：A long stretch of sandy beach lies along the coast. / 海岸边有一长片沙滩。
+- 例句（新写，Owner 已批）：A long stretch of sandy beach lies along the coast. / 海岸边有一长片沙滩。
 - 画面：A long sandy beach that curves along the coast far into the distance.
 - 避免：No crowds.
 - 中文 alt：一长片沙滩沿海岸延伸。
@@ -2454,7 +2488,7 @@
 
 ## 418. moral（道德上的；涉及是非的）
 - 义项：`w:moral#s1`
-- 例句（新写待批）：The story teaches children a moral lesson about honesty. / 这个故事教给孩子们关于诚实的道德道理。
+- 例句（新写，Owner 已批）：The story teaches children a moral lesson about honesty. / 这个故事教给孩子们关于诚实的道德道理。
 - 画面：A grandmother reads a picture book to children; the page shows a boy returning a lost purse.
 - 避免：No text.
 - 中文 alt：奶奶给孩子讲诚实故事。
@@ -2462,7 +2496,7 @@
 
 ## 420. press（紧贴着压）
 - 义项：`w:press#s1`
-- 例句（新写待批）：The child pressed her face against the window to watch the snow. / 孩子把脸贴在窗户上看雪。
+- 例句（新写，Owner 已批）：The child pressed her face against the window to watch the snow. / 孩子把脸贴在窗户上看雪。
 - 画面：A child presses her cheek against a window looking out at falling snow.
 - 避免：No text.
 - 中文 alt：孩子把脸贴在窗上看雪。
@@ -2499,6 +2533,14 @@
 - 避免：No digits.
 - 中文 alt：女孩起床伸懒腰，窗外日出，表示早上。
 - 文件名：`gaokao-frequency-0832-a-m-am--get-up-morning.svg`
+
+## 425. bar（条；棒；块）
+- 义项：`w:bar#s2`
+- 例句（新写，Owner 已批）：She shared a bar of chocolate with her little brother. / 她和弟弟分享了一块巧克力。
+- 画面：Half-body: an older sister breaks a chocolate bar in two and hands half to her smiling little brother. The bar's segmented shape is clear.
+- 避免：No wrapper text or brand.
+- 中文 alt：姐姐把一块巧克力掰开分给弟弟，表示一块（条）。
+- 文件名：`gaokao-frequency-1127-bar--sharing-chocolate-bar.svg`
 
 ## 427. candidate（候选人）
 - 义项：`w:candidate#s1`
@@ -2542,7 +2584,7 @@
 
 ## 436. belt（带状区域；地带）
 - 义项：`w:belt#s3`
-- 例句（新写待批）：A belt of trees protects the farm from strong winds. / 一片林带保护农场免受大风侵袭。
+- 例句（新写，Owner 已批）：A belt of trees protects the farm from strong winds. / 一片林带保护农场免受大风侵袭。
 - 画面：A line of tall trees along a farm field edge blocking wind from one side.
 - 避免：No storms.
 - 中文 alt：一排树挡住农场的风。
@@ -2582,7 +2624,7 @@
 
 ## 441. gap（差距）
 - 义项：`w:gap#s3`
-- 例句（新写待批）：He practiced every day to close the gap between him and the top runners. / 他每天练习，缩小和顶尖选手之间的差距。
+- 例句（新写，Owner 已批）：He practiced every day to close the gap between him and the top runners. / 他每天练习，缩小和顶尖选手之间的差距。
 - 画面：A runner closing in on two leaders on a track; motion lines show he is catching up.
 - 避免：No text.
 - 中文 alt：跑者追赶领先者，缩小差距。
@@ -2590,7 +2632,7 @@
 
 ## 442. shift（变化）
 - 义项：`w:shift#s3`
-- 例句（新写待批）：There is a shift in people's eating habits toward healthier food. / 人们的饮食习惯正在向更健康的食物转变。
+- 例句（新写，Owner 已批）：There is a shift in people's eating habits toward healthier food. / 人们的饮食习惯正在向更健康的食物转变。
 - 画面：Two panels: a family eating burgers; the same family eating salad and fruit.
 - 避免：No body shaming.
 - 中文 alt：两格：从汉堡到沙拉，表示饮食习惯转变。
@@ -2606,7 +2648,7 @@
 
 ## 444. flow（持续流动）
 - 义项：`w:flow#s1`
-- 例句（新写待批）：The flow of the river is very fast after heavy rain. / 大雨过后，河水流得很急。
+- 例句（新写，Owner 已批）：The flow of the river is very fast after heavy rain. / 大雨过后，河水流得很急。
 - 画面：A fast river rushing over rocks after rain, with strong flow lines.
 - 避免：No people in danger.
 - 中文 alt：大雨后河水湍急。
@@ -2654,7 +2696,7 @@
 
 ## 451. passion（热爱；热情）
 - 义项：`w:passion#s1`
-- 例句（新写待批）：She has a passion for painting and paints every day. / 她热爱画画，每天都画。
+- 例句（新写，Owner 已批）：She has a passion for painting and paints every day. / 她热爱画画，每天都画。
 - 画面：A girl painting at an easel in a sunny room filled with her paintings.
 - 避免：No text.
 - 中文 alt：女孩在满是自己画作的房间画画。
@@ -2726,7 +2768,7 @@
 
 ## 462. solid（可靠的）
 - 义项：`w:solid#s2`
-- 例句（新写待批）：The team needs a solid plan before the trip. / 出发前，团队需要一个可靠的计划。
+- 例句（新写，Owner 已批）：The team needs a solid plan before the trip. / 出发前，团队需要一个可靠的计划。
 - 画面：A team looks at a detailed map with route lines and checklists before a hiking trip.
 - 避免：No text.
 - 中文 alt：团队出发前看详细地图和清单，有可靠的计划。
@@ -2750,7 +2792,7 @@
 
 ## 466. perceive（把……理解为；认为）
 - 义项：`w:perceive#s1`
-- 例句（新写待批）：Many people perceive reading as a way to relax. / 许多人把阅读看作一种放松的方式。
+- 例句（新写，Owner 已批）：Many people perceive reading as a way to relax. / 许多人把阅读看作一种放松的方式。
 - 画面：A man relaxes in an armchair reading a book with a cup of tea.
 - 避免：No text.
 - 中文 alt：男子在扶手椅上读书放松。
@@ -2782,7 +2824,7 @@
 
 ## 471. dynamic（充满活力的；生动的）
 - 义项：`w:dynamic#s2`
-- 例句（新写待批）：Our new English teacher is young and dynamic. / 我们新来的英语老师年轻又充满活力。
+- 例句（新写，Owner 已批）：Our new English teacher is young and dynamic. / 我们新来的英语老师年轻又充满活力。
 - 画面：A young teacher jumps energetically while leading a class game.
 - 避免：No text.
 - 中文 alt：年轻老师充满活力地带领课堂游戏。
@@ -2830,7 +2872,7 @@
 
 ## 477. qualify（具备资格的）
 - 义项：`w:qualify#s2`
-- 例句（新写待批）：Only qualified coaches can give swimming lessons at this pool. / 只有具备资格的教练才能在这个泳池上游泳课。
+- 例句（新写，Owner 已批）：Only qualified coaches can give swimming lessons at this pool. / 只有具备资格的教练才能在这个泳池上游泳课。
 - 画面：By a swimming pool, a coach in a cap with a whistle holds up a framed certificate to a child in goggles; the child looks at it and smiles.
 - 避免：No letters or seals with text on the certificate.
 - 中文 alt：泳池边教练向孩子展示资格证书。
@@ -2846,7 +2888,7 @@
 
 ## 483. vision（愿景）
 - 义项：`w:vision#s1`
-- 例句（新写待批）：The headmaster shared his vision of a greener school with everyone. / 校长向大家讲述了他对一所更绿色的学校的愿景。
+- 例句（新写，Owner 已批）：The headmaster shared his vision of a greener school with everyone. / 校长向大家讲述了他对一所更绿色的学校的愿景。
 - 画面：A headmaster stands before students and points to a thought cloud above him showing the school building covered in trees, rooftop gardens and solar panels.
 - 避免：No text on the building.
 - 中文 alt：校长向学生描绘绿色校园的愿景（想法泡）。
@@ -2862,7 +2904,7 @@
 
 ## 485. stuff（事情）
 - 义项：`w:stuff#s2`
-- 例句（新写待批）：I have a lot of stuff to do before the trip tomorrow. / 明天出发前，我还有很多事情要做。
+- 例句（新写，Owner 已批）：I have a lot of stuff to do before the trip tomorrow. / 明天出发前，我还有很多事情要做。
 - 画面：A teen boy stands beside an open suitcase on his bed, holding a long to-do list with tick boxes; clothes, a charger and a water bottle wait to be packed.
 - 避免：No readable words on the list.
 - 中文 alt：出发前男孩拿着长长的待办清单，有很多事情要做。
@@ -2878,7 +2920,7 @@
 
 ## 487. fault（故障）
 - 义项：`w:fault#s1`
-- 例句（新写待批）：The engineer quickly found the fault in the car's engine. / 工程师很快找到了汽车发动机的故障。
+- 例句（新写，Owner 已批）：The engineer quickly found the fault in the car's engine. / 工程师很快找到了汽车发动机的故障。
 - 画面：An engineer in overalls leans into an open car hood, shining a small torch at one part and pointing to it; the car owner watches.
 - 避免：No warning icons or text.
 - 中文 alt：工程师在汽车发动机里找到故障部位。
@@ -2886,7 +2928,7 @@
 
 ## 488. cast（全体演员；演员阵容）
 - 义项：`w:cast#s1`
-- 例句（新写待批）：The whole cast came onto the stage to thank the audience. / 全体演员走上舞台向观众致谢。
+- 例句（新写，Owner 已批）：The whole cast came onto the stage to thank the audience. / 全体演员走上舞台向观众致谢。
 - 画面：On a stage, a row of six actors in simple costumes hold hands and bow together toward the audience; curtains at both sides.
 - 避免：Back row only outlines; no text on stage.
 - 中文 alt：全体演员手拉手在台上谢幕。
@@ -2902,7 +2944,7 @@
 
 ## 492. sensitive（对刺激敏感的）
 - 义项：`w:sensitive#s1`
-- 例句（新写待批）：Her eyes are sensitive to bright light, so she wears sunglasses. / 她的眼睛对强光敏感，所以她戴着太阳镜。
+- 例句（新写，Owner 已批）：Her eyes are sensitive to bright light, so she wears sunglasses. / 她的眼睛对强光敏感，所以她戴着太阳镜。
 - 画面：On a sunny street, a girl puts on sunglasses and shields her eyes from the bright sun with one hand, squinting.
 - 避免：No logos on sunglasses.
 - 中文 alt：阳光强烈，女孩眯眼戴上墨镜，表示眼睛对强光敏感。
@@ -2950,7 +2992,7 @@
 
 ## 500. alcohol（酒精；乙醇）
 - 义项：`w:alcohol#s2`
-- 例句（新写待批）：The nurse cleaned the small cut on my finger with alcohol. / 护士用酒精清洗了我手指上的小伤口。
+- 例句（新写，Owner 已批）：The nurse cleaned the small cut on my finger with alcohol. / 护士用酒精清洗了我手指上的小伤口。
 - 画面：A nurse dabs a small cut on a boy's finger with a cotton ball from a small brown bottle labeled with a plain cross.
 - 避免：No drinking glasses, no beer or wine bottles; no text on bottle.
 - 中文 alt：护士用酒精棉清洁手指伤口。
@@ -2958,7 +3000,7 @@
 
 ## 501. desperate（绝望的）
 - 义项：`w:desperate#s1`
-- 例句（新写待批）：The lost boy felt desperate until a police officer helped him find his mother. / 走失的男孩感到绝望，直到一位警察帮他找到了妈妈。
+- 例句（新写，Owner 已批）：The lost boy felt desperate until a police officer helped him find his mother. / 走失的男孩感到绝望，直到一位警察帮他找到了妈妈。
 - 画面：In a crowded market, a small boy stands alone crying and looking around; a police officer kneels to him, and behind, his mother rushes toward them with open arms.
 - 避免：Keep it hopeful; no dark mood.
 - 中文 alt：走失的男孩很绝望，警察和赶来的妈妈帮了他。
@@ -2966,7 +3008,7 @@
 
 ## 503. pour（（人群）涌入或涌出）
 - 义项：`w:pour#s2`
-- 例句（新写待批）：When the bell rang, students poured out of the classrooms. / 铃声一响，学生们从教室里涌了出来。
+- 例句（新写，Owner 已批）：When the bell rang, students poured out of the classrooms. / 铃声一响，学生们从教室里涌了出来。
 - 画面：A school door bursts open as the bell rings; a stream of students rushes out together down the steps, bags swinging.
 - 避免：Back students as outlines; no text.
 - 中文 alt：铃响后学生从教室涌出。
@@ -2990,11 +3032,19 @@
 
 ## 507. fond（喜欢的）
 - 义项：`w:fond#s1`
-- 例句（新写待批）：My grandmother is very fond of growing flowers in her garden. / 我奶奶非常喜欢在花园里种花。
+- 例句（新写，Owner 已批）：My grandmother is very fond of growing flowers in her garden. / 我奶奶非常喜欢在花园里种花。
 - 画面：A smiling grandmother kneels in her garden among blooming flowers, gently planting a new one; a watering can beside her.
 - 避免：None.
 - 中文 alt：奶奶开心地在花园里种花。
 - 文件名：`gaokao-frequency-2203-fond--grandmother-loves-growing-flowers.svg`
+
+## 508. bite（咬；咬住；叮咬）
+- 义项：`w:bite#s1`
+- 例句（已审）：She took a bite of the apple. / 她咬了一口苹果。
+- 画面：Half-body: a girl takes a bite of a red apple; a clear bite mark is visible on the apple.
+- 避免：No other food, no table clutter.
+- 中文 alt：女孩咬了一口苹果，表示咬。
+- 文件名：`gaokao-frequency-1775-bite--girl-bite-apple.svg`
 
 ## 509. digest（消化）
 - 义项：`w:digest#s1`
@@ -3006,11 +3056,19 @@
 
 ## 510. loose（宽松的）
 - 义项：`w:loose#s2`
-- 例句（新写待批）：She wore a loose T-shirt so she could move freely in dance class. / 她穿了一件宽松的T恤，这样在舞蹈课上能活动自如。
+- 例句（新写，Owner 已批）：She wore a loose T-shirt so she could move freely in dance class. / 她穿了一件宽松的T恤，这样在舞蹈课上能活动自如。
 - 画面：In a dance studio, a girl in a very loose, baggy T-shirt stretches her arms wide in a dance move; the shirt hangs loosely.
 - 避免：No tight clothing; no text on shirt.
 - 中文 alt：女生穿着宽松T恤跳舞，活动自如。
 - 文件名：`gaokao-frequency-2479-loose--girl-loose-tshirt-dancing.svg`
+
+## 512. sweep（清扫）
+- 义项：`w:sweep#s1`
+- 例句（已审）：He swept the leaves off the path. / 他扫走了小路上的落叶。
+- 画面：A boy sweeps fallen leaves off a garden path with a long broom; a small pile of leaves at the side, one tree.
+- 避免：Not a cleaner in uniform; keep him a student at home.
+- 中文 alt：男孩用扫帚扫走小路上的落叶，表示清扫。
+- 文件名：`gaokao-frequency-2210-sweep--boy-sweeping-leaves-path.svg`
 
 ## 513. reveal（揭示）
 - 义项：`w:reveal#s1`
@@ -3134,7 +3192,7 @@
 
 ## 532. budget（预算；预算额）
 - 义项：`w:budget#s1`
-- 例句（新写待批）：We planned the class trip carefully to stay within our budget. / 我们仔细计划班级出游，好不超出预算。
+- 例句（新写，Owner 已批）：We planned the class trip carefully to stay within our budget. / 我们仔细计划班级出游，好不超出预算。
 - 画面：A class teacher and two students at a table plan a trip, with a small stack of coins and notes divided into labeled envelopes for bus, food and tickets (icons only).
 - 避免：No numbers or letters.
 - 中文 alt：师生按预算规划班级出游的花费。
@@ -3182,7 +3240,7 @@
 
 ## 538. instant（立即发生的；即时的）
 - 义项：`w:instant#s1`
-- 例句（新写待批）：The funny story got an instant laugh from the whole class. / 这个有趣的故事立刻引得全班大笑。
+- 例句（新写，Owner 已批）：The funny story got an instant laugh from the whole class. / 这个有趣的故事立刻引得全班大笑。
 - 画面：A teacher at the front tells a story with a funny face; the whole class bursts out laughing at once.
 - 避免：No text.
 - 中文 alt：有趣的故事立刻引来全班大笑。
@@ -3254,7 +3312,7 @@
 
 ## 549. battle（斗争；较量；费力的事）
 - 义项：`w:battle#s2`
-- 例句（新写待批）：Learning to swim was a long battle, but she never gave up. / 学游泳是一场漫长的较量，但她从未放弃。
+- 例句（新写，Owner 已批）：Learning to swim was a long battle, but she never gave up. / 学游泳是一场漫长的较量，但她从未放弃。
 - 画面：In a pool, a girl with arm floats struggles through the water toward her coach; coach holds out a hand, encouraging.
 - 避免：No danger or drowning look.
 - 中文 alt：学游泳很费力，但她坚持不放弃。
@@ -3270,7 +3328,7 @@
 
 ## 551. bunch（一群；一堆；大量）
 - 义项：`w:bunch#s2`
-- 例句（新写待批）：A bunch of students gathered around the notice board. / 一群学生聚在布告栏前。
+- 例句（新写，Owner 已批）：A bunch of students gathered around the notice board. / 一群学生聚在布告栏前。
 - 画面：A bunch of students crowd around a school notice board with pinned papers, pointing and chatting.
 - 避免：No text on papers.
 - 中文 alt：一群学生围在布告栏前。
@@ -3278,7 +3336,7 @@
 
 ## 552. flavo(u)r（味道）
 - 义项：`w:flavour#s1`
-- 例句（新写待批）：This shop sells ice cream in three flavours: mango, lemon and chocolate. / 这家店的冰淇淋有三种口味：芒果、柠檬和巧克力。
+- 例句（新写，Owner 已批）：This shop sells ice cream in three flavours: mango, lemon and chocolate. / 这家店的冰淇淋有三种口味：芒果、柠檬和巧克力。
 - 画面：An ice cream counter: three tubs with mango, lemon and chocolate (shown by a small fruit or chocolate piece on each); a girl points and chooses.
 - 避免：No text labels.
 - 中文 alt：冰淇淋有三种口味供挑选。
@@ -3294,7 +3352,7 @@
 
 ## 556. target（预期面向的对象）
 - 义项：`w:target#s4`
-- 例句（新写待批）：The target readers of this magazine are high school students. / 这本杂志的目标读者是高中生。
+- 例句（新写，Owner 已批）：The target readers of this magazine are high school students. / 这本杂志的目标读者是高中生。
 - 画面：A magazine on a stand shows a cover of a teenager with a backpack; a group of high school students in uniforms crowd around reading it.
 - 避免：No text on the cover.
 - 中文 alt：这本杂志的目标读者是高中生。
@@ -3366,7 +3424,7 @@
 
 ## 568. fundamental（根本的）
 - 义项：`w:fundamental#s1`
-- 例句（新写待批）：Reading is a fundamental skill for learning every subject. / 阅读是学习每门学科的根本技能。
+- 例句（新写，Owner 已批）：Reading is a fundamental skill for learning every subject. / 阅读是学习每门学科的根本技能。
 - 画面：A boy reads a book; from the book, lines lead to small icons of a globe, a beaker, a calculator and a paintbrush around him.
 - 避免：No letters on icons.
 - 中文 alt：阅读是学习各科的根本技能。
@@ -3382,7 +3440,7 @@
 
 ## 571. declare（宣布）
 - 义项：`w:declare#s1`
-- 例句（新写待批）：The judges declared our class the winner of the singing contest. / 评委宣布我们班是歌唱比赛的冠军。
+- 例句（新写，Owner 已批）：The judges declared our class the winner of the singing contest. / 评委宣布我们班是歌唱比赛的冠军。
 - 画面：On a stage after a singing contest, a judge holds up a trophy and points to a class of students, who cheer.
 - 避免：No text on banners.
 - 中文 alt：评委宣布我们班获得歌唱比赛冠军。
@@ -3390,7 +3448,7 @@
 
 ## 572. false（不正确的）
 - 义项：`w:false#s1`
-- 例句（新写待批）：Read each sentence and decide whether it is true or false. / 读每个句子，判断它是对还是错。
+- 例句（新写，Owner 已批）：Read each sentence and decide whether it is true or false. / 读每个句子，判断它是对还是错。
 - 画面：A quiz sheet with three lines; beside each, a tick or a big cross; a student circles the cross for one sentence.
 - 避免：Only ticks and crosses; no letters.
 - 中文 alt：判断句子对错，打勾或打叉。
@@ -3422,7 +3480,7 @@
 
 ## 577. grand（宏大的）
 - 义项：`w:grand#s2`
-- 例句（新写待批）：The grand palace has hundreds of rooms and beautiful gardens. / 这座宏大的宫殿有几百个房间和美丽的花园。
+- 例句（新写，Owner 已批）：The grand palace has hundreds of rooms and beautiful gardens. / 这座宏大的宫殿有几百个房间和美丽的花园。
 - 画面：A grand palace with a long front, many windows and a wide stair, wide gardens and fountains in front; two tiny visitors.
 - 避免：No flags; no text.
 - 中文 alt：宏大的宫殿和花园。
@@ -3430,7 +3488,7 @@
 
 ## 580. suspect（猜想）
 - 义项：`w:suspect#s1`
-- 例句（新写待批）：I suspect that it will rain, so let's take an umbrella. / 我猜要下雨，所以我们带把伞吧。
+- 例句（新写，Owner 已批）：I suspect that it will rain, so let's take an umbrella. / 我猜要下雨，所以我们带把伞吧。
 - 画面：A girl at the door looks up at dark clouds and hands her friend an umbrella.
 - 避免：No lightning.
 - 中文 alt：我猜要下雨，带上伞吧。
@@ -3438,7 +3496,7 @@
 
 ## 581. mature（成熟稳重的）
 - 义项：`w:mature#s1`
-- 例句（新写待批）：Although she is only sixteen, she is very mature for her age. / 虽然她才十六岁，但以她的年龄来说非常成熟稳重。
+- 例句（新写，Owner 已批）：Although she is only sixteen, she is very mature for her age. / 虽然她才十六岁，但以她的年龄来说非常成熟稳重。
 - 画面：A sixteen-year-old girl calmly helps her younger siblings with homework while also cooking; the kids look up to her.
 - 避免：No fire danger.
 - 中文 alt：她年纪不大却很成熟稳重。
@@ -3446,7 +3504,7 @@
 
 ## 582. grasp（领会）
 - 义项：`w:grasp#s1`
-- 例句（新写待批）：With the teacher's help, she quickly grasped the new math idea. / 在老师的帮助下，她很快领会了这个新的数学概念。
+- 例句（新写，Owner 已批）：With the teacher's help, she quickly grasped the new math idea. / 在老师的帮助下，她很快领会了这个新的数学概念。
 - 画面：A girl at a desk with the teacher beside her suddenly smiles and points at a math diagram of a triangle; teacher nods.
 - 避免：No numbers or letters.
 - 中文 alt：在老师帮助下，她领会了新的数学概念。
@@ -3518,7 +3576,7 @@
 
 ## 591. domestic（家庭的；家用的）
 - 义项：`w:domestic#s1`
-- 例句（新写待批）：The children help with domestic work like cooking and cleaning. / 孩子们帮忙做饭、打扫等家务活。
+- 例句（新写，Owner 已批）：The children help with domestic work like cooking and cleaning. / 孩子们帮忙做饭、打扫等家务活。
 - 画面：At home, a boy stirs a pot at the stove while his sister wipes the table; their parent smiles.
 - 避免：No knives held dangerously.
 - 中文 alt：孩子们帮忙做饭打扫等家务。
@@ -3534,7 +3592,7 @@
 
 ## 593. column（（报刊的）专栏；栏目）
 - 义项：`w:column#s1`
-- 例句（新写待批）：She writes a weekly column about healthy food for the newspaper. / 她每周为报纸写一个关于健康饮食的专栏。
+- 例句（新写，Owner 已批）：She writes a weekly column about healthy food for the newspaper. / 她每周为报纸写一个关于健康饮食的专栏。
 - 画面：A woman writer types at a laptop; next to her, an open newspaper with her small photo at the top of a narrow column with a salad picture.
 - 避免：No readable text.
 - 中文 alt：她为报纸写健康饮食专栏。
@@ -3558,7 +3616,7 @@
 
 ## 597. possession（所有物）
 - 义项：`w:possession#s1`
-- 例句（新写待批）：Before leaving the train, please check that you have all your possessions. / 下车前，请检查是否带齐了所有随身物品。
+- 例句（新写，Owner 已批）：Before leaving the train, please check that you have all your possessions. / 下车前，请检查是否带齐了所有随身物品。
 - 画面：A woman on a train stands and checks her seat: she lifts her bag, umbrella and jacket, looking under the seat for anything left.
 - 避免：No text.
 - 中文 alt：下车前检查随身物品。
@@ -3566,7 +3624,7 @@
 
 ## 598. discipline（学科；专业领域）
 - 义项：`w:discipline#s1`
-- 例句（新写待批）：Physics and chemistry are two different scientific disciplines. / 物理和化学是两门不同的科学学科。
+- 例句（新写，Owner 已批）：Physics and chemistry are two different scientific disciplines. / 物理和化学是两门不同的科学学科。
 - 画面：A school hallway with two classroom doors: one shows a pendulum and magnet on its sign, the other a flask and molecule model.
 - 避免：Only pictograms; no letters.
 - 中文 alt：物理和化学是两门不同的学科。
@@ -3590,7 +3648,7 @@
 
 ## 603. volume（一册书）
 - 义项：`w:volume#s1`
-- 例句（新写待批）：The library has all five volumes of this famous story. / 图书馆有这个著名故事的全部五册。
+- 例句（新写，Owner 已批）：The library has all five volumes of this famous story. / 图书馆有这个著名故事的全部五册。
 - 画面：A library shelf holds a matching set of five book volumes with identical spines; a reader pulls out the third.
 - 避免：No titles or numbers on spines.
 - 中文 alt：图书馆有这套故事的全部五册。
@@ -3606,7 +3664,7 @@
 
 ## 605. tight（拮据的）
 - 义项：`w:tight#s2`
-- 例句（新写待批）：Money was tight, so the family cooked at home instead of eating out. / 手头拮据，所以一家人在家做饭而不出去吃。
+- 例句（新写，Owner 已批）：Money was tight, so the family cooked at home instead of eating out. / 手头拮据，所以一家人在家做饭而不出去吃。
 - 画面：A family at home shares a simple homemade meal; on the counter, a small piggy bank and an empty wallet; a restaurant sign outside the window is ignored.
 - 避免：No text or prices.
 - 中文 alt：手头拮据，一家人在家做饭。
@@ -3622,7 +3680,7 @@
 
 ## 608. kingdom（（生物分类的）界）
 - 义项：`w:kingdom#s2`
-- 例句（新写待批）：Mushrooms belong to a different kingdom from green plants. / 蘑菇和绿色植物属于不同的生物界。
+- 例句（新写，Owner 已批）：Mushrooms belong to a different kingdom from green plants. / 蘑菇和绿色植物属于不同的生物界。
 - 画面：A student's science notebook page with three circles: one with a tree and flower, one with a mushroom group, one with a rabbit; she points to the mushrooms.
 - 避免：No text labels.
 - 中文 alt：蘑菇和绿色植物属于不同的生物界。
@@ -3646,7 +3704,7 @@
 
 ## 612. kindergarten（幼儿班（美国小学一年级前））
 - 义项：`w:kindergarten#s2`
-- 例句（新写待批）：My little sister goes to kindergarten and loves singing there. / 我妹妹上幼儿园，很喜欢在那里唱歌。
+- 例句（新写，Owner 已批）：My little sister goes to kindergarten and loves singing there. / 我妹妹上幼儿园，很喜欢在那里唱歌。
 - 画面：In a kindergarten room, small children sit in a circle singing with their teacher; a little girl sings happily.
 - 避免：No letters on walls.
 - 中文 alt：妹妹在幼儿园开心唱歌。
@@ -3654,7 +3712,7 @@
 
 ## 614. ray（一线（希望等））
 - 义项：`w:ray#s2`
-- 例句（新写待批）：The good news gave the family a ray of hope. / 这个好消息给了这家人一线希望。
+- 例句（新写，Owner 已批）：The good news gave the family a ray of hope. / 这个好消息给了这家人一线希望。
 - 画面：A family sitting sadly by a window; one member reads a letter and smiles, and a beam of sunlight breaks through the clouds onto them.
 - 避免：No text on the letter.
 - 中文 alt：好消息给了一家人一线希望。
@@ -3676,6 +3734,14 @@
 - 中文 alt：他缺课，老师注意到了空座位。
 - 文件名：`gaokao-frequency-1874-absence--teacher-notices-empty-desk.svg`
 
+## 618. wrinkle（皮肤上的皱纹）
+- 义项：`w:wrinkle#s1`
+- 例句（已审）：She has a wrinkle on her forehead. / 她额头上有一道皱纹。
+- 画面：Close half-body portrait of a kind elderly woman smiling; a few clear lines on her forehead and at the corners of her eyes.
+- 避免：Do not make her look sad or ill.
+- 中文 alt：慈祥的老奶奶额头上有皱纹，表示皱纹。
+- 文件名：`gaokao-frequency-2448-wrinkle--grandma-forehead-wrinkles.svg`
+
 ## 619. superb（极好的，卓越的）
 - 义项：`w:superb#s1`
 - 例句（已审）：The hotel offers superb views of the ocean. / 这家酒店提供极好的海景。
@@ -3683,6 +3749,14 @@
 - 避免：No text.
 - 中文 alt：酒店阳台能看到极好的海景。
 - 文件名：`gaokao-frequency-2619-superb--hotel-balcony-superb-ocean-view.svg`
+
+## 620. circus（马戏；马戏团）
+- 义项：`w:circus#s2`
+- 例句（已审）：The children were excited to see the circus. / 孩子们很兴奋去看马戏团。
+- 画面：Two excited children sit in a row of seats looking up at a big striped circus tent ring where a juggler tosses three balls. Three people.
+- 避免：No animals in cages, no clowns with scary faces.
+- 中文 alt：孩子们兴奋地看马戏团表演，表示马戏团。
+- 文件名：`gaokao-frequency-2703-circus--children-watching-circus.svg`
 
 ## 623. overcome（克服）
 - 义项：`w:overcome#s1`
@@ -3750,7 +3824,7 @@
 
 ## 633. expectation（预料）
 - 义项：`w:expectation#s1`
-- 例句（新写待批）：Contrary to our expectations, the small team won the final. / 出乎我们的预料，这支小队赢得了决赛。
+- 例句（新写，Owner 已批）：Contrary to our expectations, the small team won the final. / 出乎我们的预料，这支小队赢得了决赛。
 - 画面：A small team of short players lifts a trophy while the tall opposing team looks shocked; surprised spectators.
 - 避免：No text.
 - 中文 alt：出乎预料，小队赢得了决赛。
@@ -3878,7 +3952,7 @@
 
 ## 650. apart（拆开；散开；解体）
 - 义项：`w:apart#s2`
-- 例句（新写待批）：He took the old clock apart to see how it worked. / 他把旧钟拆开，看看它是怎么运转的。
+- 例句（新写，Owner 已批）：He took the old clock apart to see how it worked. / 他把旧钟拆开，看看它是怎么运转的。
 - 画面：A boy at a table has taken an old alarm clock apart; gears, springs and the back cover lie spread out neatly.
 - 避免：No numbers on the clock face.
 - 中文 alt：他把旧钟拆开研究。
@@ -3886,7 +3960,7 @@
 
 ## 651. property（性质）
 - 义项：`w:property#s1`
-- 例句（新写待批）：One property of copper is that it carries electricity well. / 铜的一个性质是导电性好。
+- 例句（新写，Owner 已批）：One property of copper is that it carries electricity well. / 铜的一个性质是导电性好。
 - 画面：A copper wire connects a battery to a small lamp, which lights up; a student watches.
 - 避免：No + or - signs.
 - 中文 alt：铜导电性好，这是它的性质。
@@ -3910,7 +3984,7 @@
 
 ## 654. distant（疏远的；冷淡的）
 - 义项：`w:distant#s2`
-- 例句（新写待批）：She seemed distant at first, but she soon became my close friend. / 她起初显得有些冷淡，但很快就成了我的好朋友。
+- 例句（新写，Owner 已批）：She seemed distant at first, but she soon became my close friend. / 她起初显得有些冷淡，但很快就成了我的好朋友。
 - 画面：Two panels: left, a new girl stands apart with arms crossed, not looking at a smiling classmate; right, the two girls laugh together.
 - 避免：No bullying.
 - 中文 alt：她起初很冷淡，后来成了好朋友。
@@ -4062,7 +4136,7 @@
 
 ## 679. administration（行政当局；管理机构；某届政府）
 - 义项：`w:administration#s2`
-- 例句（新写待批）：The school administration decided to build a new library. / 学校行政部门决定新建一座图书馆。
+- 例句（新写，Owner 已批）：The school administration decided to build a new library. / 学校行政部门决定新建一座图书馆。
 - 画面：In a school office, the principal and two staff look at a building plan of a new library and approve it.
 - 避免：No text.
 - 中文 alt：学校行政部门决定建新图书馆。
@@ -4102,7 +4176,7 @@
 
 ## 684. leadership（领导职务）
 - 义项：`w:leadership#s2`
-- 例句（新写待批）：She took over the leadership of the school art club this year. / 今年她接任了学校美术社的领导职务。
+- 例句（新写，Owner 已批）：She took over the leadership of the school art club this year. / 今年她接任了学校美术社的领导职务。
 - 画面：In an art club room, a girl stands at the front holding a paintbrush and pointing to a plan while club members listen.
 - 避免：No text.
 - 中文 alt：她接任美术社的领导职务。
@@ -4134,7 +4208,7 @@
 
 ## 688. seize（抓住机会）
 - 义项：`w:seize#s1`
-- 例句（新写待批）：She seized the chance to study abroad for a year. / 她抓住机会出国学习了一年。
+- 例句（新写，Owner 已批）：She seized the chance to study abroad for a year. / 她抓住机会出国学习了一年。
 - 画面：A girl reads a study-abroad notice and immediately raises her hand to sign up, a backpack and airplane in a small thought cloud.
 - 避免：No text.
 - 中文 alt：她抓住出国学习的机会。
@@ -4142,7 +4216,7 @@
 
 ## 689. cruel（残忍的；无情的）
 - 义项：`w:cruel#s1`
-- 例句（新写待批）：It is cruel to keep wild birds in small cages. / 把野鸟关在小笼子里是残忍的。
+- 例句（新写，Owner 已批）：It is cruel to keep wild birds in small cages. / 把野鸟关在小笼子里是残忍的。
 - 画面：A sad wild bird in a tiny cage on a balcony looks at birds flying freely; a girl frowns and reaches to open it.
 - 避免：No dead birds.
 - 中文 alt：把野鸟关在小笼子里很残忍。
@@ -4182,7 +4256,7 @@
 
 ## 696. emphasis（重视）
 - 义项：`w:emphasis#s1`
-- 例句（新写待批）：Our school places great emphasis on reading every day. / 我们学校非常重视每天阅读。
+- 例句（新写，Owner 已批）：Our school places great emphasis on reading every day. / 我们学校非常重视每天阅读。
 - 画面：A school morning: all students in a classroom quietly read books at the same time; a reading corner full of books.
 - 避免：No text.
 - 中文 alt：学校非常重视每天阅读。
@@ -4206,7 +4280,7 @@
 
 ## 699. skip（避开）
 - 义项：`w:skip#s4`
-- 例句（新写待批）：To skip the crowds, we visited the museum early in the morning. / 为了避开人群，我们一早就去了博物馆。
+- 例句（新写，Owner 已批）：To skip the crowds, we visited the museum early in the morning. / 为了避开人群，我们一早就去了博物馆。
 - 画面：A quiet museum hall in early morning with just two visitors and long empty benches; a long queue forms outside only later (small inset).
 - 避免：No clock numbers.
 - 中文 alt：一早去博物馆，避开人群。
@@ -4230,7 +4304,7 @@
 
 ## 704. saving（节约额）
 - 义项：`w:saving#s1`
-- 例句（新写待批）：Taking the bus instead of a taxi is a big saving. / 坐公交车而不打车能省下一大笔钱。
+- 例句（新写，Owner 已批）：Taking the bus instead of a taxi is a big saving. / 坐公交车而不打车能省下一大笔钱。
 - 画面：A student counts coins she saved by taking the bus, putting them into a piggy bank, the bus driving away behind her.
 - 避免：No numbers.
 - 中文 alt：坐公交而不打车省下一笔钱。
@@ -4238,7 +4312,7 @@
 
 ## 705. precisely（恰恰；正是）
 - 义项：`w:precisely#s2`
-- 例句（新写待批）：That is precisely why we should start the project early. / 这正是我们应该早点开始这个项目的原因。
+- 例句（新写，Owner 已批）：That is precisely why we should start the project early. / 这正是我们应该早点开始这个项目的原因。
 - 画面：A team stands before a calendar; the teacher points at the first day, the team nods and starts work right away.
 - 避免：No dates or numbers.
 - 中文 alt：正因如此，我们要早点开始。
@@ -4246,7 +4320,7 @@
 
 ## 706. bless（使有幸获得；赐予）
 - 义项：`w:bless#s2`
-- 例句（新写待批）：She is blessed with a kind and patient teacher. / 她有幸遇到一位善良又耐心的老师。
+- 例句（新写，Owner 已批）：She is blessed with a kind and patient teacher. / 她有幸遇到一位善良又耐心的老师。
 - 画面：A smiling girl gets patient help from a kind teacher who kneels beside her desk; warm light from a window.
 - 避免：No halo or religious symbols.
 - 中文 alt：她有幸遇到善良耐心的老师。
@@ -4254,7 +4328,7 @@
 
 ## 707. owe（把……归功于；因……而有）
 - 义项：`w:owe#s2`
-- 例句（新写待批）：She owes her success to hard work and her teachers' help. / 她把自己的成功归功于努力和老师们的帮助。
+- 例句（新写，Owner 已批）：She owes her success to hard work and her teachers' help. / 她把自己的成功归功于努力和老师们的帮助。
 - 画面：A graduate holding a diploma hugs her teacher; a stack of worn notebooks and a desk lamp in the background.
 - 避免：No text.
 - 中文 alt：她把成功归功于努力和老师的帮助。
@@ -4262,7 +4336,7 @@
 
 ## 708. literally（确实；真的）
 - 义项：`w:literally#s2`
-- 例句（新写待批）：There were literally hundreds of people waiting outside the bookshop. / 书店外真的有好几百人在排队等候。
+- 例句（新写，Owner 已批）：There were literally hundreds of people waiting outside the bookshop. / 书店外真的有好几百人在排队等候。
 - 画面：A very long queue of people winds around a bookshop and down the street, waiting for a new book release.
 - 避免：Back people as outlines; no text.
 - 中文 alt：书店外真的排了好几百人。
@@ -4270,7 +4344,7 @@
 
 ## 709. operator（运营商；经营者）
 - 义项：`w:operator#s1`
-- 例句（新写待批）：The tour operator planned a safe and fun trip for our class. / 旅游经营者为我们班安排了一次安全又有趣的旅行。
+- 例句（新写，Owner 已批）：The tour operator planned a safe and fun trip for our class. / 旅游经营者为我们班安排了一次安全又有趣的旅行。
 - 画面：A smiling tour organizer holds a small flag and leads three students with backpacks onto a coach; she points the way. Only the coach door behind them.
 - 避免：Not a bus driver; she is the one running the trip, standing outside with the flag.
 - 中文 alt：旅游经营者举着小旗带学生上大巴，表示运营者、经营者。
@@ -4278,7 +4352,7 @@
 
 ## 710. prospect（可能发生的事）
 - 义项：`w:prospect#s1`
-- 例句（新写待批）：The prospect of visiting the science museum made the children excited. / 想到要去参观科技馆，孩子们都很兴奋。
+- 例句（新写，Owner 已批）：The prospect of visiting the science museum made the children excited. / 想到要去参观科技馆，孩子们都很兴奋。
 - 画面：Three children press against a classroom window, excited, looking at a parked school bus; one holds a museum leaflet with a simple dinosaur skeleton picture.
 - 避免：No text on the leaflet; the point is excitement about what will happen.
 - 中文 alt：孩子们兴奋地望着要带他们去博物馆的校车，表示可能发生的事。
@@ -4286,7 +4360,7 @@
 
 ## 711. composition（构图；画面布局）
 - 义项：`w:composition#s1`
-- 例句（新写待批）：The art teacher praised the simple composition of her landscape painting. / 美术老师称赞了她那幅风景画简洁的构图。
+- 例句（新写，Owner 已批）：The art teacher praised the simple composition of her landscape painting. / 美术老师称赞了她那幅风景画简洁的构图。
 - 画面：Half-body: an art teacher points at a girl's landscape painting on an easel; the painting shows a simple balanced layout (one tree on the left, mountain on the right, a path leading in). The girl smiles.
 - 避免：The painting's arrangement must be clear and simple; no frames or gallery walls.
 - 中文 alt：老师指着学生风景画的布局称赞，表示构图。
@@ -4310,7 +4384,7 @@
 
 ## 716. import（进口）
 - 义项：`w:import#s1`
-- 例句（新写待批）：Our country imports fresh fruit from many other countries every year. / 我国每年从许多其他国家进口新鲜水果。
+- 例句（新写，Owner 已批）：Our country imports fresh fruit from many other countries every year. / 我国每年从许多其他国家进口新鲜水果。
 - 画面：A dock crane lifts a container from a cargo ship onto the shore; on the shore, a worker opens a container that is full of crates of oranges and bananas.
 - 避免：Do not make the ship the main subject; the fruit coming in is the focus.
 - 中文 alt：集装箱从船上卸下，里面是外国水果，表示进口。
@@ -4318,7 +4392,7 @@
 
 ## 717. starve（挨饿）
 - 义项：`w:starve#s1`
-- 例句（新写待批）：Birds may starve in deep snow, so we put out food for them. / 大雪天鸟儿可能挨饿，所以我们给它们放些食物。
+- 例句（新写，Owner 已批）：Birds may starve in deep snow, so we put out food for them. / 大雪天鸟儿可能挨饿，所以我们给它们放些食物。
 - 画面：A snowy garden: a girl in a winter coat puts seeds on a small bird table; two thin birds wait on a snowy branch, looking at the food.
 - 避免：No dead or suffering animals; the birds are hungry but about to be fed.
 - 中文 alt：大雪里女孩给可能挨饿的鸟放食物，表示挨饿。
@@ -4326,7 +4400,7 @@
 
 ## 718. league（体育联赛）
 - 义项：`w:league#s1`
-- 例句（新写待批）：Our school football team joined the city league this year. / 我们学校的足球队今年加入了市联赛。
+- 例句（新写，Owner 已批）：Our school football team joined the city league this year. / 我们学校的足球队今年加入了市联赛。
 - 画面：Two student football teams in plain shirts line up facing each other on a pitch before a match; a referee holds the ball between them. A small trophy on a table at the side.
 - 避免：No logos, numbers or letters on shirts.
 - 中文 alt：两支学生球队赛前列队，表示联赛。
@@ -4334,7 +4408,7 @@
 
 ## 719. botanical（植物(学)的）
 - 义项：`w:botanical#s1`
-- 例句（新写待批）：We saw many rare plants and flowers in the botanical garden. / 我们在植物园里看到了许多珍稀的植物和花卉。
+- 例句（新写，Owner 已批）：We saw many rare plants and flowers in the botanical garden. / 我们在植物园里看到了许多珍稀的植物和花卉。
 - 画面：Inside a glass greenhouse, a girl and a boy look up at a tall palm and a big-leaf plant; a small pot of rare flowers on a stand in front.
 - 避免：No signs or labels.
 - 中文 alt：学生在植物园温室里看珍稀植物，表示植物的。
@@ -4347,6 +4421,14 @@
 - 避免：No text or brand labels.
 - 中文 alt：酒店提供了像样的早餐，表示像样的。
 - 文件名：`gaokao-frequency-2950-decent--decent-hotel-breakfast.svg`
+
+## 721. saying（谚语）
+- 义项：`w:saying#s1`
+- 例句（已审）：As the saying goes, practice makes perfect. / 俗话说，熟能生巧。
+- 画面：A grandfather sits beside a girl practising piano; a tall stack of practice sheets on the piano; he smiles and raises one finger as if quoting something wise.
+- 避免：No speech bubbles or text.
+- 中文 alt：爷爷对练琴的女孩说俗话熟能生巧，表示谚语。
+- 文件名：`gaokao-frequency-2480-saying--grandpa-saying-practice.svg`
 
 ## 722. bitter（痛苦的）
 - 义项：`w:bitter#s2`
@@ -4366,7 +4448,7 @@
 
 ## 724. humble（使意识到自己的不足）
 - 义项：`w:humble#s4`
-- 例句（新写待批）：Losing to a younger player humbled him and made him practice harder. / 输给一个更年轻的选手让他意识到自己的不足，于是练得更刻苦了。
+- 例句（新写，Owner 已批）：Losing to a younger player humbled him and made him practice harder. / 输给一个更年轻的选手让他意识到自己的不足，于是练得更刻苦了。
 - 画面：Table tennis: a tall teenage boy looks surprised at the ball rolling past him; a younger smaller girl on the other side has just won the point, calm. 
 - 避免：No sneering; the older boy looks thoughtful, not angry.
 - 中文 alt：输给年纪更小的选手后他意识到自己的不足，表示使谦卑。
@@ -4374,7 +4456,7 @@
 
 ## 725. bean curd（豆腐）
 - 义项：`w:tofu#s1`
-- 例句（新写待批）：Mom cooked a healthy dish of bean curd and green vegetables. / 妈妈做了一道豆腐炒青菜，很健康。
+- 例句（新写，Owner 已批）：Mom cooked a healthy dish of bean curd and green vegetables. / 妈妈做了一道豆腐炒青菜，很健康。
 - 画面：Close-up: a plate of bean curd cubes stir-fried with green vegetables, chopsticks resting on the side; a hand of a mother places it on the table.
 - 避免：Clear white cubes of tofu; no sauce bottles or text.
 - 中文 alt：一盘豆腐炒青菜，表示豆腐。
@@ -4382,7 +4464,7 @@
 
 ## 727. suspend（暂停）
 - 义项：`w:suspend#s1`
-- 例句（新写待批）：The football match was suspended for an hour because of heavy rain. / 足球比赛因大雨暂停了一个小时。
+- 例句（新写，Owner 已批）：The football match was suspended for an hour because of heavy rain. / 足球比赛因大雨暂停了一个小时。
 - 画面：A football pitch in heavy rain; a referee holds both arms up to stop play; players in plain shirts walk off to shelter under a roof.
 - 避免：No logos, scoreboards or numbers.
 - 中文 alt：大雨中裁判示意比赛暂停，表示暂停。
@@ -4390,7 +4472,7 @@
 
 ## 729. politics（政治学）
 - 义项：`w:politics#s2`
-- 例句（新写待批）：She chose to study politics and history at university. / 她在大学选择学习政治学和历史。
+- 例句（新写，Owner 已批）：She chose to study politics and history at university. / 她在大学选择学习政治学和历史。
 - 画面：A university lecture room: a young woman takes notes while a lecturer points to a simple drawing of a round meeting table with chairs on the board. Books on her desk.
 - 避免：No flags, no political symbols, no text.
 - 中文 alt：大学生在上政治学课，表示政治学。
@@ -4406,7 +4488,7 @@
 
 ## 731. organic（自然形成或发展的）
 - 义项：`w:organic#s3`
-- 例句（新写待批）：The small reading club grew in an organic way as friends invited friends. / 这个小读书会以自然的方式发展起来，朋友邀请朋友加入。
+- 例句（新写，Owner 已批）：The small reading club grew in an organic way as friends invited friends. / 这个小读书会以自然的方式发展起来，朋友邀请朋友加入。
 - 画面：Three panels left to right: two friends reading together; then four friends on a sofa reading; then a circle of six friends with books, smiling. Each panel simple.
 - 避免：No text, no numbers.
 - 中文 alt：读书会从两人自然发展到一群人，表示自然形成的。
@@ -4414,7 +4496,7 @@
 
 ## 732. border（沿……的边；与……接壤）
 - 义项：`w:border#s1`
-- 例句（新写待批）：Tall trees border the quiet path along the river. / 高高的树木排列在沿河宁静小路的两旁。
+- 例句（新写，Owner 已批）：Tall trees border the quiet path along the river. / 高高的树木排列在沿河宁静小路的两旁。
 - 画面：A quiet path along a river with a straight row of tall trees on both sides; a girl walks her bike along it.
 - 避免：No signs.
 - 中文 alt：高树沿河边小路排列，表示沿…的边。
@@ -4422,7 +4504,7 @@
 
 ## 734. premier（最杰出的）
 - 义项：`w:premier#s1`
-- 例句（新写待批）：This is one of the premier science museums in the country. / 这是全国最杰出的科学博物馆之一。
+- 例句（新写，Owner 已批）：This is one of the premier science museums in the country. / 这是全国最杰出的科学博物馆之一。
 - 画面：A grand modern science museum building with a big dome; a family of three walks up the wide front steps, looking up in admiration.
 - 避免：No signs or words on the building.
 - 中文 alt：一家人仰望宏伟的科学博物馆，表示最杰出的。
@@ -4438,7 +4520,7 @@
 
 ## 736. trial（磨难）
 - 义项：`w:trial#s4`
-- 例句（新写待批）：The long climb was a trial, but she finally reached the top. / 漫长的攀登是一场磨难，但她最终登上了顶峰。
+- 例句（新写，Owner 已批）：The long climb was a trial, but she finally reached the top. / 漫长的攀登是一场磨难，但她最终登上了顶峰。
 - 画面：A girl climbs a steep rocky slope with a heavy backpack, sweating but determined; the summit with a small flag is just above her.
 - 避免：No ropes or danger of falling; effort, not peril.
 - 中文 alt：她艰难攀登，终于登顶，表示磨难。
@@ -4470,7 +4552,7 @@
 
 ## 740. ripe（成熟可食用的）
 - 义项：`w:ripe#s1`
-- 例句（新写待批）：These bananas are ripe, so we can eat them now. / 这些香蕉熟了，现在可以吃了。
+- 例句（新写，Owner 已批）：These bananas are ripe, so we can eat them now. / 这些香蕉熟了，现在可以吃了。
 - 画面：Side by side: a green banana bunch on the left labeled only by its hard shape; on the right a yellow banana bunch with a few small dark spots, one banana peeled and a child taking a bite.
 - 避免：No text; contrast unripe vs ripe.
 - 中文 alt：青香蕉和熟香蕉对比，熟的可以吃了，表示成熟可食用的。
@@ -4478,15 +4560,23 @@
 
 ## 741. spy（暗中监视）
 - 义项：`w:spy#s2`
-- 例句（新写待批）：Hiding behind a tree, he quietly spied on the birds with binoculars. / 他躲在树后，用望远镜悄悄观察那些鸟。
+- 例句（新写，Owner 已批）：Hiding behind a tree, he quietly spied on the birds with binoculars. / 他躲在树后，用望远镜悄悄观察那些鸟。
 - 画面：A young man hides behind a tree trunk and quietly watches a pair of birds building a nest through binoculars; a finger on his lips.
 - 避免：Do not make him look sneaky or threatening; the birds are unaware and safe.
 - 中文 alt：他躲在树后悄悄观察鸟，表示暗中监视。
 - 文件名：`gaokao-frequency-2991-spy--hiding-and-spying-on-birds.svg`
 
+## 742. super（极好的）
+- 义项：`w:super#s2`
+- 例句（已审）：We had a super time at the party last night. / 昨晚我们在聚会上玩得非常开心。
+- 画面：Three friends laugh together around a small table with a birthday cake and party hats.
+- 避免：Keep it to three people; no balloons with text.
+- 中文 alt：朋友们在聚会上玩得很开心，表示极好的。
+- 文件名：`gaokao-frequency-1721-super--friends-super-party.svg`
+
 ## 743. pole（磁极）
 - 义项：`w:pole#s3`
-- 例句（新写待批）：The north pole of one magnet pulls the south pole of another. / 一块磁铁的北极吸引另一块磁铁的南极。
+- 例句（新写，Owner 已批）：The north pole of one magnet pulls the south pole of another. / 一块磁铁的北极吸引另一块磁铁的南极。
 - 画面：Two bar magnets on a desk: the end of one is pulled toward the end of the other, with small motion lines; a student's hand lets go. One end of each magnet is solid black, the other white.
 - 避免：No letters N/S; use black and white ends instead.
 - 中文 alt：两块磁铁的异极相吸，表示磁极。
@@ -4494,7 +4584,7 @@
 
 ## 745. lung（绿肺）
 - 义项：`w:lung#s2`
-- 例句（新写待批）：The large park is the green lung of our busy city. / 这座大公园是我们繁忙城市的绿肺。
+- 例句（新写，Owner 已批）：The large park is the green lung of our busy city. / 这座大公园是我们繁忙城市的绿肺。
 - 画面：A large green park in the middle of a city: tall buildings around the edges, many trees in the middle, a few people jogging and a bench.
 - 避免：Keep buildings simple outlines; no signs.
 - 中文 alt：城市中心的大公园，表示城市的绿肺。
@@ -4502,7 +4592,7 @@
 
 ## 746. licence , license（偏离常规的自由）
 - 义项：`w:license#s3`
-- 例句（新写待批）：The writer used some artistic licence to make the story more exciting. / 作者用了一些艺术上的自由发挥，让故事更精彩。
+- 例句（新写，Owner 已批）：The writer used some artistic licence to make the story more exciting. / 作者用了一些艺术上的自由发挥，让故事更精彩。
 - 画面：A writer at a desk smiles while writing; above her a thought cloud shows a dragon flying over an ordinary town street — something not real added to her story.
 - 避免：No text in the cloud.
 - 中文 alt：作家在故事里加了想象的情节，表示艺术上的自由发挥。
@@ -4510,11 +4600,19 @@
 
 ## 747. bet（把握较大的选择；很可能的事）
 - 义项：`w:bet#s2`
-- 例句（新写待批）：If you want fresh vegetables, the morning market is your best bet. / 想买新鲜蔬菜，早市是你最稳妥的选择。
+- 例句（新写，Owner 已批）：If you want fresh vegetables, the morning market is your best bet. / 想买新鲜蔬菜，早市是你最稳妥的选择。
 - 画面：An early-morning market stall piled with fresh vegetables; a girl points to it and tells her friend, who holds an empty basket.
 - 避免：No price tags or words.
 - 中文 alt：女孩告诉朋友早市是买菜最稳妥的选择。
 - 文件名：`gaokao-frequency-2497-bet--friend-recommends-morning-market.svg`
+
+## 748. collar（衣领）
+- 义项：`w:collar#s1`
+- 例句（已审）：The collar of her coat was turned up. / 她外套的领子竖了起来。
+- 画面：Half-body: a woman in a coat turns up her coat collar against the wind; a few wind lines and one falling leaf.
+- 避免：Collar must be the clear focus.
+- 中文 alt：女士把外套衣领竖起来挡风，表示衣领。
+- 文件名：`gaokao-frequency-2529-collar--woman-turning-up-coat-collar.svg`
 
 ## 749. foggy（有雾的）
 - 义项：`w:foggy#s1`
@@ -4526,7 +4624,7 @@
 
 ## 750. chairman（主席）
 - 义项：`w:chairman#s1`
-- 例句（新写待批）：The chairman opened the meeting and welcomed every member warmly. / 主席宣布会议开始，并热情欢迎每一位成员。
+- 例句（新写，Owner 已批）：The chairman opened the meeting and welcomed every member warmly. / 主席宣布会议开始，并热情欢迎每一位成员。
 - 画面：A long meeting table: a woman at the head of the table stands and opens her hands in welcome; members along the table smile and look at her.
 - 避免：No name plates or text.
 - 中文 alt：主席站在桌首宣布开会、欢迎成员，表示主席。
@@ -4534,7 +4632,7 @@
 
 ## 754. proceed（继续进行）
 - 义项：`w:proceed#s1`
-- 例句（新写待批）：After a short break, the students proceeded with their experiment. / 短暂休息后，学生们继续做实验。
+- 例句（新写，Owner 已批）：After a short break, the students proceeded with their experiment. / 短暂休息后，学生们继续做实验。
 - 画面：Two students in a school lab put their cups of water down and return to a test tube rack; a clock on the wall, one student pours a liquid carefully.
 - 避免：No numbers on the clock face.
 - 中文 alt：休息后学生继续做实验，表示继续进行。
@@ -4550,7 +4648,7 @@
 
 ## 756. integrate（(使)合并）
 - 义项：`w:integrate#s1`
-- 例句（新写待批）：The new student quickly integrated into our class and made many friends. / 新同学很快融入了我们班，交了很多朋友。
+- 例句（新写，Owner 已批）：The new student quickly integrated into our class and made many friends. / 新同学很快融入了我们班，交了很多朋友。
 - 画面：Lunch break in a classroom: a new boy with a backpack sits in the middle of a group of classmates sharing snacks, everyone laughing together.
 - 避免：The new boy should look clearly included, at the center.
 - 中文 alt：新同学融入班级，大家一起分享零食，表示融入。
@@ -4558,7 +4656,7 @@
 
 ## 757. boundary（界限）
 - 义项：`w:boundary#s1`
-- 例句（新写待批）：Good friends respect each other's boundaries and personal time. / 好朋友尊重彼此的界限和个人时间。
+- 例句（新写，Owner 已批）：Good friends respect each other's boundaries and personal time. / 好朋友尊重彼此的界限和个人时间。
 - 画面：A teenage girl's bedroom door is closed with a small 'please knock' picture sign (a hand knocking, no words); her brother waits outside, knocking politely.
 - 避免：No text on the sign.
 - 中文 alt：弟弟敲门等姐姐同意，尊重彼此的界限。
@@ -4574,7 +4672,7 @@
 
 ## 759. threat（威胁）
 - 义项：`w:threat#s1`
-- 例句（新写待批）：Plastic waste is a serious threat to sea animals like turtles. / 塑料垃圾对海龟这样的海洋动物是严重的威胁。
+- 例句（新写，Owner 已批）：Plastic waste is a serious threat to sea animals like turtles. / 塑料垃圾对海龟这样的海洋动物是严重的威胁。
 - 画面：A sea turtle swims toward a plastic bag floating in the water; a diver nearby reaches to pull the bag away.
 - 避免：No injured animals.
 - 中文 alt：海龟游向塑料袋，潜水员去拿开，表示威胁。
@@ -4582,7 +4680,7 @@
 
 ## 760. economic（经济的）
 - 义项：`w:economic#s1`
-- 例句（新写待批）：The new railway brought economic growth to the small mountain town. / 新铁路给这个山区小镇带来了经济增长。
+- 例句（新写，Owner 已批）：The new railway brought economic growth to the small mountain town. / 新铁路给这个山区小镇带来了经济增长。
 - 画面：A small mountain town: a new train arrives at a station; villagers carry baskets of fruit to sell at new shops near the station.
 - 避免：No signs or words.
 - 中文 alt：新铁路通到山区小镇，人们开始做生意，表示经济的。
@@ -4590,7 +4688,7 @@
 
 ## 761. motion（运动）
 - 义项：`w:motion#s1`
-- 例句（新写待批）：The motion of the swing made the little girl laugh happily. / 秋千的摆动让小女孩开心地笑了。
+- 例句（新写，Owner 已批）：The motion of the swing made the little girl laugh happily. / 秋千的摆动让小女孩开心地笑了。
 - 画面：A little girl on a swing in a park, swinging high, laughing; curved motion lines show the swing moving back and forth.
 - 避免：No adults pushing in the foreground; keep it simple.
 - 中文 alt：秋千来回摆动，小女孩开心大笑，表示运动。
@@ -4598,7 +4696,7 @@
 
 ## 762. intervention（干预措施）
 - 义项：`w:intervention#s2`
-- 例句（新写待批）：Early intervention by teachers helped the shy boy improve his reading. / 老师及早干预，帮这个害羞的男孩提高了阅读能力。
+- 例句（新写，Owner 已批）：Early intervention by teachers helped the shy boy improve his reading. / 老师及早干预，帮这个害羞的男孩提高了阅读能力。
 - 画面：A teacher sits beside a shy boy in a quiet corner and points to words in a picture book; the boy reads aloud, a bit more confident.
 - 避免：No letters on the page.
 - 中文 alt：老师及早干预帮男孩提高阅读，表示干预措施。
@@ -4614,7 +4712,7 @@
 
 ## 766. external（来自外部的）
 - 义项：`w:external#s1`
-- 例句（新写待批）：The team got some external help from a university expert. / 团队从一位大学专家那里得到了一些外部帮助。
+- 例句（新写，Owner 已批）：The team got some external help from a university expert. / 团队从一位大学专家那里得到了一些外部帮助。
 - 画面：A school robotics team at a table looks up as a visiting professor with a briefcase comes through the door and points at their robot.
 - 避免：No text on badges.
 - 中文 alt：外来的大学专家来帮团队，表示来自外部的。
@@ -4622,7 +4720,7 @@
 
 ## 767. investment（投入（金钱、时间或精力））
 - 义项：`w:investment#s1`
-- 例句（新写待批）：Learning a language is a great investment of time and effort. / 学一门语言是对时间和精力的很好投入。
+- 例句（新写，Owner 已批）：Learning a language is a great investment of time and effort. / 学一门语言是对时间和精力的很好投入。
 - 画面：Two panels: a girl studying a language with flashcards at her desk; then the same girl later chatting happily with a foreign traveller.
 - 避免：No letters on flashcards.
 - 中文 alt：花时间学语言，后来能和外国人交流，表示投入。
@@ -4646,7 +4744,7 @@
 
 ## 772. tissue（生物组织）
 - 义项：`w:tissue#s1`
-- 例句（新写待批）：Under the microscope, we could see the cells in the leaf tissue. / 在显微镜下，我们能看到叶片组织里的细胞。
+- 例句（新写，Owner 已批）：Under the microscope, we could see the cells in the leaf tissue. / 在显微镜下，我们能看到叶片组织里的细胞。
 - 画面：Under a microscope view (a big circle), many small boxy plant cells are packed together like bricks; a student's eye at the eyepiece on the side.
 - 避免：No labels.
 - 中文 alt：显微镜下的叶片组织，表示生物组织。
@@ -4654,7 +4752,7 @@
 
 ## 773. output（系统产生的结果）
 - 义项：`w:output#s3`
-- 例句（新写待批）：The solar panels' output is highest at noon on sunny days. / 晴天中午时太阳能板的输出最高。
+- 例句（新写，Owner 已批）：The solar panels' output is highest at noon on sunny days. / 晴天中午时太阳能板的输出最高。
 - 画面：Solar panels on a roof under a bright midday sun; a cable runs from them to a house where a lamp and fan are working.
 - 避免：No numbers or graphs.
 - 中文 alt：正午阳光下太阳能板产电供家里用，表示输出。
@@ -4670,7 +4768,7 @@
 
 ## 775. integrity（诚实正直）
 - 义项：`w:integrity#s1`
-- 例句（新写待批）：The boy showed integrity by returning the lost wallet to its owner. / 男孩把丢失的钱包还给失主，表现出诚实正直。
+- 例句（新写，Owner 已批）：The boy showed integrity by returning the lost wallet to its owner. / 男孩把丢失的钱包还给失主，表现出诚实正直。
 - 画面：On a sidewalk, a boy hands a found wallet back to a woman; she smiles with relief.
 - 避免：No money shown.
 - 中文 alt：男孩把捡到的钱包还给失主，表示诚实正直。
@@ -4684,9 +4782,17 @@
 - 中文 alt：古埃及的金字塔，表示文明。
 - 文件名：`gaokao-frequency-2363-civilization-civilisation--ancient-egyptian-pyramids.svg`
 
+## 777. AD,A.D.（公元）
+- 义项：`w:ad#s1`
+- 例句（已审）：The first printed book appeared in China around 868 AD. / 第一本印刷书籍大约于公元868年在中国出现。
+- 画面：An ancient Chinese craftsman presses a sheet of paper onto a carved wooden printing block; a finished page lies beside him.
+- 避免：No readable characters on the block or page.
+- 中文 alt：古代工匠用木版印书，表示公元 868 年的印刷书。
+- 文件名：`gaokao-frequency-2739-ad-a-d--ancient-woodblock-printing.svg`
+
 ## 778. dismiss（摈弃）
 - 义项：`w:dismiss#s1`
-- 例句（新写待批）：Don't dismiss a new idea just because it sounds strange at first. / 不要只因为一个新想法一开始听起来奇怪就不予考虑。
+- 例句（新写，Owner 已批）：Don't dismiss a new idea just because it sounds strange at first. / 不要只因为一个新想法一开始听起来奇怪就不予考虑。
 - 画面：A boy holds up a strange invention (an umbrella with a small fan); two friends laugh and wave it away, but a girl looks at it with interest.
 - 避免：Focus on the friends brushing it off.
 - 中文 alt：朋友不把新点子当回事，表示不予考虑。
@@ -4702,7 +4808,7 @@
 
 ## 781. luxury（豪华的）
 - 义项：`w:luxury#s3`
-- 例句（新写待批）：The luxury hotel has a beautiful garden and a big pool. / 这家豪华酒店有漂亮的花园和大泳池。
+- 例句（新写，Owner 已批）：The luxury hotel has a beautiful garden and a big pool. / 这家豪华酒店有漂亮的花园和大泳池。
 - 画面：A grand hotel with tall pillars, a fountain in front and a large swimming pool to the side; a doorman opens the door.
 - 避免：No signs, no stars.
 - 中文 alt：有花园和大泳池的豪华酒店，表示豪华的。
@@ -4726,7 +4832,7 @@
 
 ## 785. dominate（支配）
 - 义项：`w:dominate#s1`
-- 例句（新写待批）：Tall mountains dominate the view from our classroom window. / 高山占据了我们教室窗外的主要景色。
+- 例句（新写，Owner 已批）：Tall mountains dominate the view from our classroom window. / 高山占据了我们教室窗外的主要景色。
 - 画面：A classroom window: three very tall mountains fill almost the whole view outside; a student at the desk looks out.
 - 避免：Mountains must be huge and take most of the window.
 - 中文 alt：教室窗外几乎全是高山，表示占主导地位。
@@ -4742,7 +4848,7 @@
 
 ## 787. superior（更好的）
 - 义项：`w:superior#s1`
-- 例句（新写待批）：The new bike is superior to my old one in every way. / 这辆新自行车各方面都比我的旧车好。
+- 例句（新写，Owner 已批）：The new bike is superior to my old one in every way. / 这辆新自行车各方面都比我的旧车好。
 - 画面：A boy stands proudly next to a new bicycle; behind him an old bike with a flat tyre and a rusty chain leans on a wall.
 - 避免：No brand names.
 - 中文 alt：新车比旧车好，表示更好的。
@@ -4750,7 +4856,7 @@
 
 ## 788. polish（精致的；经过打磨的）
 - 义项：`w:polish#s3`
-- 例句（新写待批）：She gave a polished speech after practicing it many times. / 她练习了很多遍后，做了一次精彩流畅的演讲。
+- 例句（新写，Owner 已批）：She gave a polished speech after practicing it many times. / 她练习了很多遍后，做了一次精彩流畅的演讲。
 - 画面：A girl gives a speech confidently at a lectern; in a small thought cloud behind her she is practising the same speech in front of a mirror.
 - 避免：No text.
 - 中文 alt：她反复练习后演讲流畅精彩，表示精致的。
@@ -4758,7 +4864,7 @@
 
 ## 789. chorus（齐声发出的声音；合鸣）
 - 义项：`w:chorus#s2`
-- 例句（新写待批）：The children answered in a chorus, "Good morning, teacher!" / 孩子们齐声回答：「老师早上好！」
+- 例句（新写，Owner 已批）：The children answered in a chorus, "Good morning, teacher!" / 孩子们齐声回答：「老师早上好！」
 - 画面：A class of children all open their mouths at the same time, saying hello to a teacher at the door; small sound lines come from all of them together.
 - 避免：No words in speech bubbles.
 - 中文 alt：孩子们齐声向老师问好，表示齐声。
@@ -4822,7 +4928,7 @@
 
 ## 801. realistic（切合实际的）
 - 义项：`w:realistic#s1`
-- 例句（新写待批）：Set realistic goals, like reading twenty pages a day. / 要定切合实际的目标，比如每天读二十页书。
+- 例句（新写，Owner 已批）：Set realistic goals, like reading twenty pages a day. / 要定切合实际的目标，比如每天读二十页书。
 - 画面：A boy looks at a simple wall calendar with a small tick on each day and a short stack of books beside it; he reads one book with a small bookmark.
 - 避免：No numbers on the calendar.
 - 中文 alt：他每天读一点，目标切合实际，表示切合实际的。
@@ -4838,7 +4944,7 @@
 
 ## 803. addict（使上瘾）
 - 义项：`w:addict#s2`
-- 例句（新写待批）：Be careful: some mobile games can easily addict young players. / 当心：有些手机游戏很容易让年轻玩家上瘾。
+- 例句（新写，Owner 已批）：Be careful: some mobile games can easily addict young players. / 当心：有些手机游戏很容易让年轻玩家上瘾。
 - 画面：A boy stares at a phone game late at night, homework untouched beside him; his mother gently reaches to take the phone.
 - 避免：No game screens with text.
 - 中文 alt：手机游戏让男孩上瘾，表示使上瘾。
@@ -4886,7 +4992,7 @@
 
 ## 811. channel（渠道；途径；通道）
 - 义项：`w:channel#s3`
-- 例句（新写待批）：The school website is the best channel for sharing news with parents. / 学校网站是和家长分享消息的最好渠道。
+- 例句（新写，Owner 已批）：The school website is the best channel for sharing news with parents. / 学校网站是和家长分享消息的最好渠道。
 - 画面：Parents at home read school news on a tablet; a dashed line connects the tablet to a small school building on the other side.
 - 避免：No text on screens.
 - 中文 alt：学校网站把消息传给家长，表示渠道。
@@ -4902,7 +5008,7 @@
 
 ## 813. downstairs（在楼下）
 - 义项：`w:downstairs#s1`
-- 例句（新写待批）：Mom called us to come downstairs for breakfast. / 妈妈叫我们下楼吃早饭。
+- 例句（新写，Owner 已批）：Mom called us to come downstairs for breakfast. / 妈妈叫我们下楼吃早饭。
 - 画面：A boy and a girl walk down a staircase toward a kitchen; their mother at the bottom of the stairs calls them with breakfast on the table.
 - 避免：Clearly going down; table at the bottom.
 - 中文 alt：孩子们下楼吃早饭，表示下楼。
@@ -4926,7 +5032,7 @@
 
 ## 816. ceiling（天花板）
 - 义项：`w:ceiling#s1`
-- 例句（新写待批）：The tall boy can almost touch the ceiling with his hand. / 那个高个子男孩伸手几乎能碰到天花板。
+- 例句（新写，Owner 已批）：The tall boy can almost touch the ceiling with his hand. / 那个高个子男孩伸手几乎能碰到天花板。
 - 画面：Indoors: a tall boy stretches his hand up and nearly touches the ceiling; his short friend laughs beside him.
 - 避免：Show a clear flat ceiling line and corners of the room.
 - 中文 alt：高个子男孩几乎能摸到天花板，表示天花板。
@@ -4942,7 +5048,7 @@
 
 ## 821. hydrogen（氢气）
 - 义项：`w:hydrogen#s2`
-- 例句（新写待批）：Some new buses run on hydrogen and only give off water. / 一些新型公交车用氢气做燃料，只排出水。
+- 例句（新写，Owner 已批）：Some new buses run on hydrogen and only give off water. / 一些新型公交车用氢气做燃料，只排出水。
 - 画面：A city bus at a stop; a small pipe at the back drips only clean water drops; a girl points to the drops.
 - 避免：No text or H2 symbols.
 - 中文 alt：氢能公交车只排出水，表示氢气。
@@ -4974,7 +5080,7 @@
 
 ## 827. correspond（相一致）
 - 义项：`w:correspond#s1`
-- 例句（新写待批）：The drawing corresponds closely to the real building. / 这幅图和真实的建筑非常相符。
+- 例句（新写，Owner 已批）：The drawing corresponds closely to the real building. / 这幅图和真实的建筑非常相符。
 - 画面：An architect holds a drawing of a house next to the real finished house; the drawing and the house have exactly the same shape, windows and roof.
 - 避免：No text.
 - 中文 alt：图纸和真实房子完全相符，表示相符。
@@ -4990,7 +5096,7 @@
 
 ## 829. custom（定制的；按特定需求制作的）
 - 义项：`w:custom#s2`
-- 例句（新写待批）：The tailor made a custom suit that fit him perfectly. / 裁缝做了一套非常合身的定制西装。
+- 例句（新写，Owner 已批）：The tailor made a custom suit that fit him perfectly. / 裁缝做了一套非常合身的定制西装。
 - 画面：A tailor measures a young man's shoulders with a tape; a finished suit on a stand beside them has exactly his shape.
 - 避免：No text.
 - 中文 alt：裁缝按他的身材量体做衣，表示定制的。
@@ -5038,7 +5144,7 @@
 
 ## 835. found（创立）
 - 义项：`w:found#s1`
-- 例句（新写待批）：Two friends founded a small library for the village children. / 两个朋友为村里的孩子们创办了一个小图书馆。
+- 例句（新写，Owner 已批）：Two friends founded a small library for the village children. / 两个朋友为村里的孩子们创办了一个小图书馆。
 - 画面：Two young friends put books on a shelf in a small room; village children run in through the door, excited.
 - 避免：No signs.
 - 中文 alt：两个朋友为村里孩子办了小图书馆，表示创立。
@@ -5046,7 +5152,7 @@
 
 ## 836. depth（深刻；深度；程度）
 - 义项：`w:depth#s2`
-- 例句（新写待批）：The depth of her answer showed how carefully she had thought. / 她回答的深度表明她想得多么仔细。
+- 例句（新写，Owner 已批）：The depth of her answer showed how carefully she had thought. / 她回答的深度表明她想得多么仔细。
 - 画面：A girl answers in class; a thought cloud above shows several linked ideas (a tree with roots); the teacher listens, impressed.
 - 避免：No text.
 - 中文 alt：她的回答很有深度，表示深刻、深度。
@@ -5054,7 +5160,7 @@
 
 ## 838. finance（为……提供资金）
 - 义项：`w:finance#s4`
-- 例句（新写待批）：The town financed a new playground for the children. / 镇上出资为孩子们修了一座新游乐场。
+- 例句（新写，Owner 已批）：The town financed a new playground for the children. / 镇上出资为孩子们修了一座新游乐场。
 - 画面：A new playground with a slide and swings; town workers finish building it while children wait happily at the gate; a town official hands over a big key.
 - 避免：No text or money signs.
 - 中文 alt：镇里出资修建新游乐场，表示为…提供资金。
@@ -5062,7 +5168,7 @@
 
 ## 839. romantic（爱情的）
 - 义项：`w:romantic#s1`
-- 例句（新写待批）：My parents enjoy watching romantic films together on weekends. / 我爸妈周末喜欢一起看爱情电影。
+- 例句（新写，Owner 已批）：My parents enjoy watching romantic films together on weekends. / 我爸妈周末喜欢一起看爱情电影。
 - 画面：A couple sit on a sofa watching a film; on the screen a couple hold hands under a tree with a small heart shape above.
 - 避免：No kissing; no text.
 - 中文 alt：爸妈一起看爱情电影，表示与爱情有关的。
@@ -5070,7 +5176,7 @@
 
 ## 840. resistance（抵制）
 - 义项：`w:resistance#s1`
-- 例句（新写待批）：The plan to cut down the old trees met strong resistance from local people. / 砍掉老树的计划遭到当地人的强烈抵制。
+- 例句（新写，Owner 已批）：The plan to cut down the old trees met strong resistance from local people. / 砍掉老树的计划遭到当地人的强烈抵制。
 - 画面：Neighbours stand around an old big tree, holding hands to protect it; a worker with a saw stops and lowers it.
 - 避免：No anger, no fighting; calm protest.
 - 中文 alt：居民围住老树抵制砍伐，表示抵制。
@@ -5078,7 +5184,7 @@
 
 ## 841. accuse（控告）
 - 义项：`w:accuse#s1`
-- 例句（新写待批）：Don't accuse others of lying without clear proof. / 没有确凿的证据，不要指责别人撒谎。
+- 例句（新写，Owner 已批）：Don't accuse others of lying without clear proof. / 没有确凿的证据，不要指责别人撒谎。
 - 画面：A girl points at a classmate and says he lied; the classmate looks surprised; a teacher gently raises a hand to stop the pointing.
 - 避免：No angry faces; no text.
 - 中文 alt：没有证据就指责别人，表示指责。
@@ -5094,7 +5200,7 @@
 
 ## 843. tension（紧张关系）
 - 义项：`w:tension#s1`
-- 例句（新写待批）：A friendly talk helped ease the tension between the two teams. / 一次友好的谈话缓解了两队之间的紧张关系。
+- 例句（新写，Owner 已批）：A friendly talk helped ease the tension between the two teams. / 一次友好的谈话缓解了两队之间的紧张关系。
 - 画面：Two student teams sit on opposite sides of a table, arms crossed, frowning; in the middle a teacher smiles and offers a plate of fruit to both.
 - 避免：No angry gestures.
 - 中文 alt：两队关系紧张，老师来缓和，表示紧张关系。
@@ -5142,7 +5248,7 @@
 
 ## 853. incredible（极好的；了不起的）
 - 义项：`w:incredible#s2`
-- 例句（新写待批）：The view from the top of the mountain was incredible. / 山顶的风景美极了。
+- 例句（新写，Owner 已批）：The view from the top of the mountain was incredible. / 山顶的风景美极了。
 - 画面：A hiker girl reaches a mountain top, arms wide; a huge view of peaks and clouds below her.
 - 避免：No text.
 - 中文 alt：山顶风景好极了，表示极好的。
@@ -5158,7 +5264,7 @@
 
 ## 855. frontier（前沿）
 - 义项：`w:frontier#s1`
-- 例句（新写待批）：Space travel is one of the new frontiers of science. / 太空旅行是科学的新前沿之一。
+- 例句（新写，Owner 已批）：Space travel is one of the new frontiers of science. / 太空旅行是科学的新前沿之一。
 - 画面：An astronaut floats outside a space station; Earth below; a rocket far away heading toward the Moon.
 - 避免：No flags or text.
 - 中文 alt：太空探索是科学前沿，表示前沿。
@@ -5166,7 +5272,7 @@
 
 ## 856. subsequent（随后的）
 - 义项：`w:subsequent#s1`
-- 例句（新写待批）：The first test was hard, but the subsequent ones became easier. / 第一次测验很难，但随后的几次就容易了。
+- 例句（新写，Owner 已批）：The first test was hard, but the subsequent ones became easier. / 第一次测验很难，但随后的几次就容易了。
 - 画面：Three small test papers in a row with a girl's face above each: worried, then calmer, then smiling.
 - 避免：No marks, letters or numbers on the papers.
 - 中文 alt：之后的测验越来越容易，表示随后的。
@@ -5174,7 +5280,7 @@
 
 ## 857. leak（泄露（信息））
 - 义项：`w:leak#s2`
-- 例句（新写待批）：Someone leaked the surprise party plan, so our teacher already knew. / 有人泄露了惊喜派对的计划，所以老师早就知道了。
+- 例句（新写，Owner 已批）：Someone leaked the surprise party plan, so our teacher already knew. / 有人泄露了惊喜派对的计划，所以老师早就知道了。
 - 画面：A classroom: a boy whispers to the teacher behind his hand; behind them classmates hide a cake and balloons, shocked that the secret is out.
 - 避免：No text.
 - 中文 alt：有人把惊喜派对的计划说漏了，表示泄露。
@@ -5182,7 +5288,7 @@
 
 ## 858. episode（一段经历）
 - 义项：`w:episode#s1`
-- 例句（新写待批）：That trip to the mountains was a happy episode in my childhood. / 那次去山里的旅行是我童年一段快乐的经历。
+- 例句（新写，Owner 已批）：That trip to the mountains was a happy episode in my childhood. / 那次去山里的旅行是我童年一段快乐的经历。
 - 画面：A family photo album lies open; one photo shows a child and parents camping in the mountains; a grown-up girl looks at it, smiling.
 - 避免：No text.
 - 中文 alt：童年的一段快乐经历，表示一段经历。
@@ -5206,7 +5312,7 @@
 
 ## 864. occupation（职业）
 - 义项：`w:occupation#s1`
-- 例句（新写待批）：Nursing is a rewarding occupation that helps many people every day. / 护理是一份每天帮助许多人的有意义的职业。
+- 例句（新写，Owner 已批）：Nursing is a rewarding occupation that helps many people every day. / 护理是一份每天帮助许多人的有意义的职业。
 - 画面：A nurse in a hospital corridor gently helps an old patient walk; a small badge-free uniform.
 - 避免：No text.
 - 中文 alt：护士是一份每天帮助许多人的职业，表示职业。
@@ -5214,7 +5320,7 @@
 
 ## 865. clone（复制品；酷似另一个人的人）
 - 义项：`w:clone#s2`
-- 例句（新写待批）：The little boy looks like a clone of his father. / 小男孩简直是他爸爸的翻版。
+- 例句（新写，Owner 已批）：The little boy looks like a clone of his father. / 小男孩简直是他爸爸的翻版。
 - 画面：A father and his little son stand side by side in the same pose, same hairstyle and same glasses, both smiling.
 - 避免：Make them clearly alike.
 - 中文 alt：小男孩和爸爸一模一样，表示翻版、复制品。
@@ -5230,7 +5336,7 @@
 
 ## 867. amateur（业余爱好者）
 - 义项：`w:amateur#s1`
-- 例句（新写待批）：My uncle is an amateur photographer who takes pictures of birds on weekends. / 我叔叔是业余摄影爱好者，周末会去拍鸟。
+- 例句（新写，Owner 已批）：My uncle is an amateur photographer who takes pictures of birds on weekends. / 我叔叔是业余摄影爱好者，周末会去拍鸟。
 - 画面：A middle-aged man in a weekend jacket kneels in a park with a camera, photographing a bird on a branch.
 - 避免：No logos.
 - 中文 alt：叔叔周末业余拍鸟，表示业余爱好者。
@@ -5246,7 +5352,7 @@
 
 ## 870. mild（（疾病或症状）轻微的）
 - 义项：`w:mild#s1`
-- 例句（新写待批）：She has a mild cold, so she just needs some rest. / 她得了轻微的感冒，休息一下就好。
+- 例句（新写，Owner 已批）：She has a mild cold, so she just needs some rest. / 她得了轻微的感冒，休息一下就好。
 - 画面：A girl with a slight cold sits on a sofa with a blanket over her knees and a cup of warm water, smiling and reading; one small tissue beside her.
 - 避免：Keep it light: not in bed, not very ill.
 - 中文 alt：她只是轻微感冒，休息一下就好，表示轻微的。
@@ -5262,7 +5368,7 @@
 
 ## 873. sour（变坏）
 - 义项：`w:sour#s5`
-- 例句（新写待批）：The milk soured because we left it out of the fridge. / 牛奶因为没放进冰箱而变质了。
+- 例句（新写，Owner 已批）：The milk soured because we left it out of the fridge. / 牛奶因为没放进冰箱而变质了。
 - 画面：A boy pours milk from a carton that was left on the table; the milk comes out in lumps; he makes a face; the fridge stands closed nearby.
 - 避免：No text.
 - 中文 alt：牛奶没放冰箱变质了，表示变坏。
@@ -5278,7 +5384,7 @@
 
 ## 876. madam（夫人，女士）
 - 义项：`w:madam#s1`
-- 例句（新写待批）：Excuse me, madam, you dropped your scarf on the bus. / 打扰了，女士，您的围巾掉在公交车上了。
+- 例句（新写，Owner 已批）：Excuse me, madam, you dropped your scarf on the bus. / 打扰了，女士，您的围巾掉在公交车上了。
 - 画面：On a bus, a boy taps a woman's shoulder politely and hands her the scarf she dropped; she turns, surprised and thankful.
 - 避免：No text.
 - 中文 alt：男孩礼貌地叫女士并递回围巾，表示女士。
@@ -5302,7 +5408,7 @@
 
 ## 879. rhyme（押韵诗）
 - 义项：`w:rhyme#s3`
-- 例句（新写待批）：The children learned a funny rhyme about a cat. / 孩子们学了一首关于猫的有趣的押韵诗。
+- 例句（新写，Owner 已批）：The children learned a funny rhyme about a cat. / 孩子们学了一首关于猫的有趣的押韵诗。
 - 画面：A teacher and small children clap and sing; a simple picture card shows a cat and a hat, which sound alike.
 - 避免：No text.
 - 中文 alt：孩子们学一首关于猫的押韵小诗，表示押韵诗。
@@ -5318,15 +5424,23 @@
 
 ## 881. weapon（用于达成目的的手段）
 - 义项：`w:weapon#s2`
-- 例句（新写待批）：Hard work is her secret weapon for success. / 努力是她成功的秘密武器。
+- 例句（新写，Owner 已批）：Hard work is her secret weapon for success. / 努力是她成功的秘密武器。
 - 画面：A girl climbs a stack of books like stairs to reach a star; she holds a pencil like a tool.
 - 避免：No weapons at all.
 - 中文 alt：努力是她成功的秘密武器，表示手段。
 - 文件名：`gaokao-frequency-2467-weapon--hard-work-as-secret-weapon.svg`
 
+## 882. poison（毒物；毒药）
+- 义项：`w:poison#s1`
+- 例句（已审）：Some mushrooms contain a deadly poison. / 有些蘑菇含有致命毒药。
+- 画面：A guide crouches in a forest and points at a wild mushroom, gently stopping a child from picking it. Two people, one mushroom, a tree trunk.
+- 避免：No skulls, no one eating it.
+- 中文 alt：向导指着野蘑菇拦住孩子，表示有些蘑菇含有毒素。
+- 文件名：`gaokao-frequency-2494-poison--guide-warning-poison-mushroom.svg`
+
 ## 883. harmonious（协调的；相配的）
 - 义项：`w:harmonious#s1`
-- 例句（新写待批）：The new building is harmonious with the old houses around it. / 新楼和周围的老房子很协调。
+- 例句（新写，Owner 已批）：The new building is harmonious with the old houses around it. / 新楼和周围的老房子很协调。
 - 画面：A new building with the same roof shape and window style as the old houses on both sides fits neatly in a row.
 - 避免：Show matching shapes clearly.
 - 中文 alt：新楼和老房子风格协调，表示协调的。
@@ -5334,7 +5448,7 @@
 
 ## 884. territory（动物的领地）
 - 义项：`w:territory#s3`
-- 例句（新写待批）：The bird sings loudly to mark its territory. / 那只鸟大声鸣叫来标记它的领地。
+- 例句（新写，Owner 已批）：The bird sings loudly to mark its territory. / 那只鸟大声鸣叫来标记它的领地。
 - 画面：A small bird sings loudly on a fence post; a second bird lands near the edge of a bush and turns away; a dashed circle around the bird's bush area.
 - 避免：No text.
 - 中文 alt：鸟鸣叫划定领地，表示动物的领地。
@@ -5358,7 +5472,7 @@
 
 ## 889. applaud（称赞；赞许）
 - 义项：`w:applaud#s2`
-- 例句（新写待批）：The teachers applauded his effort to keep the classroom clean. / 老师们称赞他为保持教室整洁所做的努力。
+- 例句（新写，Owner 已批）：The teachers applauded his effort to keep the classroom clean. / 老师们称赞他为保持教室整洁所做的努力。
 - 画面：A teacher puts a hand on a boy's shoulder and gives a thumbs-up toward the very clean classroom; other teachers nod and smile.
 - 避免：Avoid people clapping hands.
 - 中文 alt：老师们称赞男孩保持教室整洁，表示称赞。
@@ -5374,7 +5488,7 @@
 
 ## 891. backward（向后(的)）
 - 义项：`w:backward#s1`
-- 例句（新写待批）：The little boy walked backward to see his footprints in the snow. / 小男孩倒着走，好看看雪地里的脚印。
+- 例句（新写，Owner 已批）：The little boy walked backward to see his footprints in the snow. / 小男孩倒着走，好看看雪地里的脚印。
 - 画面：Snowy ground: a little boy walks backward, looking down at his footprints in front of him; arrows show his direction.
 - 避免：No text.
 - 中文 alt：男孩倒着走看雪地脚印，表示向后。
@@ -5422,7 +5536,7 @@
 
 ## 901. symphony（交织的整体）
 - 义项：`w:symphony#s3`
-- 例句（新写待批）：The garden was a symphony of colours and sweet smells. / 花园里色彩和香气交织成一片。
+- 例句（新写，Owner 已批）：The garden was a symphony of colours and sweet smells. / 花园里色彩和香气交织成一片。
 - 画面：A garden full of different flowers and two butterflies; a girl closes her eyes and breathes in the smell, smiling.
 - 避免：No text.
 - 中文 alt：花园里色彩与香气交织，表示交织的整体。
@@ -5430,7 +5544,7 @@
 
 ## 902. mercy（仁慈）
 - 义项：`w:mercy#s1`
-- 例句（新写待批）：The kind king showed mercy and forgave the poor boy who took the apple. / 仁慈的国王宽恕了那个拿了苹果的穷男孩。
+- 例句（新写，Owner 已批）：The kind king showed mercy and forgave the poor boy who took the apple. / 仁慈的国王宽恕了那个拿了苹果的穷男孩。
 - 画面：A kind king on a throne raises a hand gently; a poor boy holding an apple bows; a guard lowers his spear.
 - 避免：No violence; no real ruler.
 - 中文 alt：国王宽恕了拿苹果的男孩，表示仁慈。
@@ -5446,7 +5560,7 @@
 
 ## 906. consultation（（与医师等专业人士的）咨询会面；诊察）
 - 义项：`w:consultation#s2`
-- 例句（新写待批）：After a short consultation, the doctor said my cough was not serious. / 简短诊察后，医生说我的咳嗽不严重。
+- 例句（新写，Owner 已批）：After a short consultation, the doctor said my cough was not serious. / 简短诊察后，医生说我的咳嗽不严重。
 - 画面：A doctor sits across a desk from a coughing boy and his mother, listening and taking notes; she smiles to reassure them.
 - 避免：No stethoscope close-up; it is a sit-down talk with a doctor.
 - 中文 alt：医生和病人面谈诊察，表示诊察、咨询。
@@ -5454,7 +5568,7 @@
 
 ## 907. noble（高尚的）
 - 义项：`w:noble#s1`
-- 例句（新写待批）：She made the noble choice to teach children in a poor mountain village. / 她做出了高尚的选择，去贫困山村教孩子们读书。
+- 例句（新写，Owner 已批）：She made the noble choice to teach children in a poor mountain village. / 她做出了高尚的选择，去贫困山村教孩子们读书。
 - 画面：A young teacher stands in a simple mountain-village classroom, teaching smiling children; mountains outside the window.
 - 避免：No text.
 - 中文 alt：她选择去山村教书，表示高尚的。
@@ -5470,7 +5584,7 @@
 
 ## 911. export（出口商品）
 - 义项：`w:export#s1`
-- 例句（新写待批）：Tea is one of the main exports of this province. / 茶叶是这个省的主要出口商品之一。
+- 例句（新写，Owner 已批）：Tea is one of the main exports of this province. / 茶叶是这个省的主要出口商品之一。
 - 画面：Workers load boxes of tea leaves onto a ship at a port; a tea field on hills behind.
 - 避免：No text on boxes.
 - 中文 alt：茶叶装船出口，表示出口商品。
@@ -5478,7 +5592,7 @@
 
 ## 913. choke（窒息；噎住；使窒息）
 - 义项：`w:choke#s1`
-- 例句（新写待批）：Eat slowly, or you may choke on the fish bones. / 慢点吃，不然会被鱼刺噎住。
+- 例句（新写，Owner 已批）：Eat slowly, or you may choke on the fish bones. / 慢点吃，不然会被鱼刺噎住。
 - 画面：A girl at dinner coughs with a hand on her throat; her mother pats her back and points to the fish bones on the plate.
 - 避免：No distress beyond a cough.
 - 中文 alt：吃鱼被鱼刺噎住，表示噎住。
@@ -5486,7 +5600,7 @@
 
 ## 914. murder（谋杀）
 - 义项：`w:murder#s1`
-- 例句（新写待批）：The detective finally solved the murder in the last chapter of the novel. / 侦探在小说最后一章终于破了这桩谋杀案。
+- 例句（新写，Owner 已批）：The detective finally solved the murder in the last chapter of the novel. / 侦探在小说最后一章终于破了这桩谋杀案。
 - 画面：A reader on a sofa turns the last page of a mystery novel with a magnifying glass and footprints drawn on the cover; she looks satisfied.
 - 避免：No bodies, no weapons, no blood.
 - 中文 alt：读到小说最后一章侦探破案，表示谋杀。
@@ -5502,7 +5616,7 @@
 
 ## 917. comprise（包括；由……组成）
 - 义项：`w:comprise#s1`
-- 例句（新写待批）：The team comprises five students from different grades. / 这个团队由来自不同年级的五名学生组成。
+- 例句（新写，Owner 已批）：The team comprises five students from different grades. / 这个团队由来自不同年级的五名学生组成。
 - 画面：Five students of different heights stand in a row with arms on each other's shoulders, forming one team.
 - 避免：No numbers or text.
 - 中文 alt：团队由五名学生组成，表示由…组成。
@@ -5510,7 +5624,7 @@
 
 ## 918. aboard（在（船、飞机、火车等）上；登上）
 - 义项：`w:aboard#s1`
-- 例句（新写待批）：All the passengers were aboard, and the ship slowly left the port. / 所有乘客都上了船，船缓缓驶离港口。
+- 例句（新写，Owner 已批）：All the passengers were aboard, and the ship slowly left the port. / 所有乘客都上了船，船缓缓驶离港口。
 - 画面：A ferry at a pier: the last passengers walk up the ramp onto the deck; a sailor waves; the ship's rope is being untied.
 - 避免：No text on the ship.
 - 中文 alt：乘客都上了船，船准备离港，表示在船上。
@@ -5542,7 +5656,7 @@
 
 ## 923. liberation（摆脱束缚的自由感）
 - 义项：`w:liberation#s2`
-- 例句（新写待批）：Finishing the final exam gave her a feeling of liberation. / 考完期末考试让她有一种解脱的自由感。
+- 例句（新写，Owner 已批）：Finishing the final exam gave her a feeling of liberation. / 考完期末考试让她有一种解脱的自由感。
 - 画面：A girl walks out of the exam hall, throws her arms up and breathes deeply, as if free of a heavy load; a backpack swings.
 - 避免：No text.
 - 中文 alt：考完试她感到解脱般的自由，表示自由感。
@@ -5558,7 +5672,7 @@
 
 ## 925. civil（公民的）
 - 义项：`w:civil#s2`
-- 例句（新写待批）：Keeping the neighbourhood clean is a civil duty for everyone. / 保持社区清洁是每个人的公民义务。
+- 例句（新写，Owner 已批）：Keeping the neighbourhood clean is a civil duty for everyone. / 保持社区清洁是每个人的公民义务。
 - 画面：Neighbours clean a small street together: one sweeps, one picks up litter, one plants flowers.
 - 避免：No flags.
 - 中文 alt：保持社区清洁是公民义务，表示公民的。
@@ -5574,7 +5688,7 @@
 
 ## 927. primitive（原始的）
 - 义项：`w:primitive#s2`
-- 例句（新写待批）：The first computers were primitive machines that filled a whole room. / 最早的计算机是占满整个房间的原始机器。
+- 例句（新写，Owner 已批）：The first computers were primitive machines that filled a whole room. / 最早的计算机是占满整个房间的原始机器。
 - 画面：A huge old computer with many tapes and knobs fills a room; a scientist stands beside it; on a small table a modern laptop.
 - 避免：No text.
 - 中文 alt：最早的计算机很原始，占满一屋，表示原始的。
@@ -5582,7 +5696,7 @@
 
 ## 929. abuse（虐待；伤害）
 - 义项：`w:abuse#s1`
-- 例句（新写待批）：The shelter cares for dogs that suffered abuse in the past. / 这家收容所照顾过去受过虐待的狗。
+- 例句（新写，Owner 已批）：The shelter cares for dogs that suffered abuse in the past. / 这家收容所照顾过去受过虐待的狗。
 - 画面：At an animal shelter, a volunteer gently holds a thin shy dog; another dog wags its tail on a soft bed.
 - 避免：No injuries shown.
 - 中文 alt：收容所照顾受过虐待的狗，表示虐待。
@@ -5598,7 +5712,7 @@
 
 ## 932. tobacco（烟草）
 - 义项：`w:tobacco#s1`
-- 例句（新写待批）：Doctors warn young people that tobacco seriously harms the lungs. / 医生提醒年轻人，烟草会严重伤害肺。
+- 例句（新写，Owner 已批）：Doctors warn young people that tobacco seriously harms the lungs. / 医生提醒年轻人，烟草会严重伤害肺。
 - 画面：A tobacco plant with large leaves in a field; a doctor stands beside it holding a model of healthy lungs and shakes her head.
 - 避免：No cigarettes, no smoking.
 - 中文 alt：医生提醒烟草伤害肺，表示烟草。
@@ -5614,7 +5728,7 @@
 
 ## 934. behalf（代表，利益）
 - 义项：`w:behalf#s2`
-- 例句（新写待批）：The students raised money on behalf of the children's hospital. / 学生们为儿童医院筹款。
+- 例句（新写，Owner 已批）：The students raised money on behalf of the children's hospital. / 学生们为儿童医院筹款。
 - 画面：Students hand a large box of donated toys and books to a nurse at a children's hospital door.
 - 避免：No text.
 - 中文 alt：学生为儿童医院筹款捐物，表示为某人的利益。
@@ -5622,7 +5736,7 @@
 
 ## 935. liberty（自由）
 - 义项：`w:liberty#s1`
-- 例句（新写待批）：After weeks of care, the bird regained its liberty and flew away. / 经过几周的照料，那只鸟重获自由飞走了。
+- 例句（新写，Owner 已批）：After weeks of care, the bird regained its liberty and flew away. / 经过几周的照料，那只鸟重获自由飞走了。
 - 画面：A girl opens a cage door; a bird flies out into the open sky; the girl smiles.
 - 避免：No text.
 - 中文 alt：小鸟重获自由飞走了，表示自由。
@@ -5662,7 +5776,7 @@
 
 ## 942. radium（镭）
 - 义项：`w:radium#s1`
-- 例句（新写待批）：Radium glows faintly in the dark, so old clocks once used it. / 镭在黑暗中会发出微光，所以旧时钟曾经用过它。
+- 例句（新写，Owner 已批）：Radium glows faintly in the dark, so old clocks once used it. / 镭在黑暗中会发出微光，所以旧时钟曾经用过它。
 - 画面：A dark room: an old alarm clock whose hands and dots glow faintly; a curious girl looks at it with a small flashlight off.
 - 避免：No numbers on the clock face.
 - 中文 alt：旧时钟里的镭在黑暗中发光，表示镭。
