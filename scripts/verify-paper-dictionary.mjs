@@ -956,6 +956,13 @@ evilRuntime.close()
     routeBy('GET', url.pathname).handle({ response, url, context: phraseContext })
     return response
   }
+  // The entry route awaits its frequency badge (read switch: it may come from the insights worker).
+  const getEntry = async params => {
+    const response = createResponse()
+    const url = new URL(`http://localhost/api/paper-dictionary/entry?${new URLSearchParams(params)}`)
+    await routeBy('GET', url.pathname).handle({ response, url, context: phraseContext })
+    return response
+  }
   check('search accepts inflected phrases with possessive variants',
     ["Make up one’s mind", 'MADE UP YOUR MIND', 'made up her mind', 'Making Up Their Mind', 'makes up Amy’s mind']
       .every(w => get('search', { w }).parsed?.entryId === 'w:make-up-ones-mind'))
@@ -972,15 +979,15 @@ evilRuntime.close()
     get('search', { w: 'Running' }).parsed?.entryId === 'w:run'
     && get('search', { w: 'children' }).parsed?.entryId === 'w:child')
   check('word fallback keeps straight and curly apostrophe forms distinct like main',
-    get('entry', { w: "can't" }).parsed?.entryId === 'w:cant'
-    && get('entry', { w: 'can’t' }).statusCode === 404)
+    (await getEntry({ w: "can't" })).parsed?.entryId === 'w:cant'
+    && (await getEntry({ w: 'can’t' })).statusCode === 404)
   check('an absent phrase returns 404', get('search', { w: 'unknown phrase' }).statusCode === 404)
-  check('entry by ID resolves related phrase links', get('entry', { id: 'w:give' }).parsed?.relatedPhraseLinks?.[0]?.headword === 'give up')
-  const highlighted = id => get('entry', { id }).parsed?.senses[0].examples[0].highlightRanges
+  check('entry by ID resolves related phrase links', (await getEntry({ id: 'w:give' })).parsed?.relatedPhraseLinks?.[0]?.headword === 'give up')
+  const highlighted = async id => (await getEntry({ id })).parsed?.senses[0].examples[0].highlightRanges
     ?.map(([start, end]) => phraseText.slice(start, end)).join('|')
   check('phrase examples use the indexed fixed parts or contiguous range',
-    highlighted('w:give-up') === 'gave|up' && highlighted('w:make-up-ones-mind') === 'made up her mind')
-  check('word examples retain the original highlighting path', highlighted('w:give') === undefined)
+    await highlighted('w:give-up') === 'gave|up' && await highlighted('w:make-up-ones-mind') === 'made up her mind')
+  check('word examples retain the original highlighting path', await highlighted('w:give') === undefined)
   const second = await select('Due to', laterText.indexOf('Due to'), 'later')
   const third = await select('Due to', laterText.lastIndexOf('Due to'), 'later')
   const selectEdited = (text) => {

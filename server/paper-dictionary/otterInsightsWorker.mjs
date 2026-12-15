@@ -8,6 +8,7 @@ import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
 import { pendingForPaper, queuePage, readSensePriority } from './senseQueue.mjs'
+import { createOtterReads } from './otterReads.mjs'
 
 const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null, metaFromMain = false } = workerData
 // metaFromMain：服务里词条元数据由主线程从已载好的词典投影过来（'meta' 消息，transfer 的 JSON 字节），worker 不读词条目录。
@@ -94,6 +95,8 @@ function senseQueuePaper(args) {
 const queue = []
 let busy = false
 let index = null
+// 读路径切换的三处查询（契约 §8.3）。看板整表分片建，不进队列（见下），建的时候队列照答。
+const reads = createOtterReads({ rootDir })
 
 const indexNow = () => {
   if (!index?.db) index = openOtterIndex({ filePath: indexPath, readOnly: true })
@@ -113,6 +116,9 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
     else if (op === 'senseQueuePaper') value = senseQueuePaper(args)
+    else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
+    else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
+    else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)
     parentPort.postMessage({ id, ok: true, value }, value?.body instanceof ArrayBuffer ? [value.body] : [])
   } catch (error) {
@@ -174,6 +180,11 @@ parentPort.on('message', message => {
   if (message?.op === 'stop') {
     try { index?.close?.() } catch { /* closing anyway */ }
     process.exit(0)
+  }
+  // 看板：有整表时立刻答；第一次要建整表（冷盘一两秒），在旁边分片建，不占着队列。
+  if (message?.op === 'otterBoard') {
+    answer(message)
+    return
   }
   queue.push(message)
   pump()
