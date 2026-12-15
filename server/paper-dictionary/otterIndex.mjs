@@ -1245,6 +1245,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { accepted: accepted.length, rejected, touched: touched.size }
   }
 
+  // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注，按同一位置复制一份挂到保留词条的义项上，
+  // source = legacy-moved。只复制保留词条在该位置还没有标注的；值为 null（作废）的不动。可以重复跑。
+  // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor）。
+  function senseMoveRows(moves) {
+    const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
+    if (!pairs.length) return []
+    return q(`SELECT a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.surface, a.block_hash, m.value AS target
+      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key
+      WHERE NOT EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id AND b.group_id = a.group_id
+        AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp AND b.end_cp = a.end_cp
+        AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1))`)
+      .all(JSON.stringify(Object.fromEntries(pairs)))
+      .map(row => ({ paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
+        end: row.end_cp, surface: row.surface, blockHash: row.block_hash, entryId: row.target.split('#')[0], senseId: row.target }))
+  }
+
   function syncEntries(entries) {
     for (const _ of syncEntriesSteps(entries)) { /* drain */ }
   }
@@ -1678,7 +1694,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,

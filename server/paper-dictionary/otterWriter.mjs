@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
@@ -381,8 +383,37 @@ export function createOtterWriter({
     return false
   }
 
+  // sense-moves.json 变了（按内容摘要）才跑：按其中 rehome 表（词条合并用；moves 表只给一次性补录）先把被并义项的
+  // 标注改挂到保留词条，再做同一轮的增量重建，
+  // 重建出来的保留词条新行直接是已判（otterIndex senseMoveRows）。
+  const SENSE_MOVE_WRITE_ROWS = 200
+  function applySenseMoves(target) {
+    const file = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : null
+    const digest = text === null ? 'none' : createHash('sha256').update(text).digest('hex').slice(0, 16)
+    if (target.meta('sense_moves_digest') === digest) return 0
+    let rehome = {}
+    try {
+      rehome = text === null ? {} : JSON.parse(text).rehome ?? {}
+    } catch (error) {
+      // 坏文件不拦对账（新卷照常建）；摘要不写，修好后下一轮再跑。
+      logger.warn?.(`[otter-index] ALERT sense-moves.json unreadable, re-homing skipped: ${error.message}`)
+      return 0
+    }
+    const rows = syncStep('sense-moves', () => target.senseMoveRows(rehome))
+    let copied = 0
+    for (let at = 0; at < rows.length; at += SENSE_MOVE_WRITE_ROWS) {
+      copied += syncStep('sense-moves-write', () => target.writeSenseAnnotations(rows.slice(at, at + SENSE_MOVE_WRITE_ROWS),
+        { source: 'legacy-moved' })).accepted
+    }
+    target.setMeta('sense_moves_digest', digest)
+    if (rows.length) logger.info?.(`[otter-index] sense-moves ${digest}: ${copied} of ${rows.length} annotations re-homed`)
+    return copied
+  }
+
   async function reconcileWith(target, { only = null } = {}) {
     const all = await matchEntries()
+    applySenseMoves(target)
     const held = await planMatchChanges(target)
     // The entry table (headwords, lists) follows every entry change; the old whole-set version stays in meta
     // as its digest, written only after the papers it reaches are marked.

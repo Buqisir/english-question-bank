@@ -5,7 +5,7 @@ import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
-import { blocksOf, fold, indexedWordEntry, matcherSteps, phraseWinners, tokens } from './otterMatch.mjs'
+import { blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
@@ -124,13 +124,17 @@ export function* matchKeysSteps(entries) {
   const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
   const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  const verbForms = verbFormsOf(entries)
+  yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
     if (entry.kind === 'phrase') {
-      const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
-        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
+      const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)
+      const base = patterns.slice(0, patterns.length - expanded.length)
       keys.set(entry.entryId, {
-        fp: digest(['phrase', entry.headword, entry.variants, fingerprintForms(entry), patterns]),
+        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded]
+          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {
