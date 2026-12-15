@@ -3,9 +3,10 @@
 // 起因：6d92b8c4 推 main 后 verify-similar-workbench-swap 红了。它本地 0.08 秒、不装系统依赖
 // 就能复现，但按档位挑检查时没被选中（它读 DraftPaperWorkbench.tsx，paper 档不含它）。
 // 2026-12-03..06 的 7 次 main 红灯里有 4 次能被这样的秒级检查提前拦下。
+// Owner 2026-12-15 定：只跑和改动相关的。原来「CI 中位 ≤5 秒的全部检查」每次都跑（约 190 个），
+// 加上页面检查和复跑，本地预检要 13–55 分钟；和改动无关的交给 CI，main 偶尔红一次再修。
 //
-// Four reasons put a registered check on the list:
-//   quick     its CI median is at most quickSeconds (always run; seconds each)
+// These reasons put a registered check on the list:
 //   related   it is a changed file, or its source names a changed file
 //   frequent  it is on the frequently-red list
 //   new       it has no measured duration yet and it changed
@@ -46,7 +47,6 @@ export function selectShipChecks({
   frequentlyRed = {},
   required = {},
   readSource,
-  quickSeconds = 5,
   relatedSeconds = 120,
   frequentSeconds = 30,
 }) {
@@ -84,9 +84,6 @@ export function selectShipChecks({
     for (const member of unit.members) add(member, seconds === null ? `${reason}+new` : reason)
   }
 
-  for (const script of registered) {
-    if (Object.hasOwn(durations, script) && durations[script] <= quickSeconds) add(script, 'quick')
-  }
   for (const script of registered) {
     if (changedFiles.includes(script)) {
       consider(script, 'related', relatedSeconds)
