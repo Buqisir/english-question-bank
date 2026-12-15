@@ -96,13 +96,10 @@ test('summary: nothing below 5 members, Bayesian shrinkage and 80% lower bound a
   const shown = readRatingSummary(db, { paperIds: [PAPER, '2024-n2'] })
   assert.deepEqual(Object.keys(shown.papers), [PAPER])
   const summary = shown.papers[PAPER]
-  assert.equal(summary.ratedBy, 5)
-  assert.equal(summary.worthShare, 80)
-  // (5×0.6 + 4×1 + 0.5) / 10 = 0.75
-  assert.equal(summary.qualityScore, 0.75)
-  assert.ok(summary.lowerBound < summary.qualityScore)
   // (5×0 + 4×1 + 0) / 10 = 0.4 → 「和高考相当」
-  assert.equal(summary.difficulty, 0)
+  assert.deepEqual(summary, { ratedBy: 5, worthShare: 80, difficulty: 0 },
+    'only the three list-row fields leave the server: score and bound would let anyone rebuild the distribution')
+  assert.deepEqual(readRatingTarget(db, 'paper', PAPER).summary, summary)
   assert.equal(JSON.stringify(shown).includes('u1'), false, 'no user id ever leaves the summary')
 })
 
@@ -118,6 +115,11 @@ test('the planning example: 20 votes, 16 worth and 4 usable → 0.84; split diff
   // 票少时向「和高考相当」收：5 人里 3 人略难、1 人略易，还写「相当」。
   assert.equal(shapeRatingSummary({ n: 5, quality: [0, 3, 2], difficulty: [0, 1, 1, 3, 0], reasons: {} }, priors).difficulty, 0)
   assert.equal(shapeRatingSummary({ ...stats, n: 4 }, priors), null)
+  // 难度四舍五入对称：-1.5 和 1.5 都往外取整。
+  const easy = { n: 5, quality: [0, 5, 0], difficulty: [5, 0, 0, 0, 0], reasons: {} }
+  const hard = { n: 5, quality: [0, 5, 0], difficulty: [0, 0, 0, 0, 5], reasons: {} }
+  assert.equal(shapeRatingSummary(easy, { quality: 0.6, difficulty: -1 }).difficulty, -2)
+  assert.equal(shapeRatingSummary(hard, { quality: 0.6, difficulty: 1 }).difficulty, 2)
 })
 
 test('candidates: groups with 5+ new counted ratings in the window, by lower bound, excluding earlier picks', () => {

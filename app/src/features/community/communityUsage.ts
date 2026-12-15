@@ -16,8 +16,6 @@ export type CommunityRatingSummary = {
   ratedBy: number
   worthShare: number
   difficulty: -2 | -1 | 0 | 1 | 2 | 'split'
-  qualityScore: number
-  lowerBound: number
 }
 type Entry = { value: CommunityUsage | null; rating: CommunityRatingSummary | null; at: number }
 type Summary = {

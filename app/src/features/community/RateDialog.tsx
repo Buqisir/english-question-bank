@@ -97,6 +97,11 @@ export function RateDialog({ target, keptInCoveVisible, onClose }: {
       const result = await submitRating(target, { quality, difficulty, reasons })
       if (!active.current) return
       setView(result)
+      // 和上次评的一模一样：没有新贡献，不再演致谢，直接回到结果。
+      if (!result.changed) {
+        setPhase('result')
+        return
+      }
       forgetCommunitySummary(target.kind, target.id)
       setThanks({ token: `${target.kind}:${target.id}:${Date.now()}`, keptInCove: Boolean(result.keepsake) && keptInCoveVisible })
       setPhase('thanks')

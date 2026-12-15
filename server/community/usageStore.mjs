@@ -117,6 +117,8 @@ export function hasUsedGroup(userDb, userId, groupId) {
 // TODO（账号类型底座上线后）：改成按账号标记排除 QA 账号，不再靠用户名前缀。
 // alias：调用方给自己那张表起的别名（评价表 C2 也用这一套口径）。
 export function countedUsersJoin(db, alias = 'usage') {
+  // alias 拼进 SQL：只收这两个常量。
+  if (!['usage', 'rating'].includes(alias)) throw new Error(`countedUsersJoin: unknown alias ${alias}`)
   if (!hasTable(db, 'users') || !db.prepare('SELECT 1 FROM users LIMIT 1').get()) return { join: '', where: '' }
   return {
     join: `JOIN users member ON member.id = ${alias}.user_id`,

@@ -202,12 +202,21 @@ export function shapeRatingSummary(stats, priors) {
   return {
     ratedBy: n,
     worthShare: Math.round((stats.quality[2] / n) * 100),
-    difficulty: split ? 'split' : Math.max(-2, Math.min(2, Math.round(difficultyScore))),
+    // 四舍五入按绝对值（-1.5 → -2，和 1.5 → 2 对称；Math.round 对负数偏向 0）。
+    difficulty: split ? 'split' : Math.max(-2, Math.min(2, Math.sign(difficultyScore) * Math.round(Math.abs(difficultyScore)))),
     qualityScore: round3(qualityScore),
     lowerBound: round3(Math.max(0, lowerBound)),
     difficultyScore: round3(difficultyScore),
     algorithm: RATING_ALGORITHM_VERSION,
   }
+}
+
+/**
+ * 对外的汇总只给列表行那三项。显示值、下界、难度均值不出接口：先验固定时，人数 + 值得做占比 + 显示值能反推出
+ * 完整的三档分布（独立审查 2026-12-15），违反「评完才看得到分布」。下界只在 ratingCandidates 里内部用。
+ */
+export function publicRatingSummary(summary) {
+  return summary ? { ratedBy: summary.ratedBy, worthShare: summary.worthShare, difficulty: summary.difficulty } : null
 }
 
 /** 满门槛的分布：给评过的本人看「大家怎么看」。 */
@@ -227,7 +236,7 @@ export function readRatingTarget(db, kind, id) {
   const priors = stats.n >= RATING_DISPLAY_MIN ? ratingPriors(db) : null
   return {
     ratedBy: stats.n,
-    summary: priors ? shapeRatingSummary(stats, priors) : null,
+    summary: priors ? publicRatingSummary(shapeRatingSummary(stats, priors)) : null,
     distribution: shapeRatingDistribution(stats),
   }
 }
@@ -239,7 +248,7 @@ export function readRatingSummary(db, { paperIds = [], groupIds = [] } = {}) {
   const any = [...paperStats.values(), ...groupStats.values()].some(stats => stats.n >= RATING_DISPLAY_MIN)
   const priors = any ? ratingPriors(db) : null
   const shape = stats => Object.fromEntries([...stats].flatMap(([id, value]) => {
-    const summary = priors ? shapeRatingSummary(value, priors) : null
+    const summary = priors ? publicRatingSummary(shapeRatingSummary(value, priors)) : null
     return summary ? [[id, summary]] : []
   }))
   return { threshold: RATING_DISPLAY_MIN, papers: shape(paperStats), groups: shape(groupStats) }
