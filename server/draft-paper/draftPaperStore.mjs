@@ -307,6 +307,24 @@ function requireUserId(userId) {
 // the batch counterpart of isGroupPrintReady used by getDraftPaperItems below
 // so a draft with N items does one paper-asset scan instead of N. Optional —
 // callers/tests that never exercise getDraftPaperItems may omit it.
+// 草稿卷内容块表（draft_paper_blocks，规矩见 draftPaperBlocks.mjs）。建表放在这里：带 DDL 的模块要是部署的持久化路径。
+export function ensureDraftPaperBlocksShape(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS draft_paper_blocks (
+      id TEXT PRIMARY KEY,
+      draft_paper_id TEXT NOT NULL REFERENCES draft_papers(id) ON DELETE CASCADE,
+      order_index INTEGER NOT NULL DEFAULT 0,
+      page_break_before INTEGER NOT NULL DEFAULT 0 CHECK (page_break_before IN (0, 1)),
+      kind TEXT NOT NULL CHECK (length(kind) BETWEEN 1 AND 64),
+      payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),
+      removed_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_draft_paper_blocks_draft ON draft_paper_blocks(draft_paper_id, order_index);
+  `)
+}
+
 export function createDraftPaperStore({
   // 草稿卷内容块的种类（draftPaperBlocks.mjs）；api.mjs 注入带语法单空题库的那份。
   draftBlockKinds = createDraftBlockKinds(),

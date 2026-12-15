@@ -16,22 +16,7 @@ export const DRAFT_BLOCK_ID_PATTERN = /^draft-block-[0-9a-f-]{36}$/
 /** 前端合进条目列表时，块的 groupId / 卷面锚点（data-group-id）用这个前缀，和题组 id 不撞。 */
 export const DRAFT_BLOCK_ANCHOR_PREFIX = 'block:'
 
-export function ensureDraftPaperBlocksShape(db) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS draft_paper_blocks (
-      id TEXT PRIMARY KEY,
-      draft_paper_id TEXT NOT NULL REFERENCES draft_papers(id) ON DELETE CASCADE,
-      order_index INTEGER NOT NULL DEFAULT 0,
-      page_break_before INTEGER NOT NULL DEFAULT 0 CHECK (page_break_before IN (0, 1)),
-      kind TEXT NOT NULL CHECK (length(kind) BETWEEN 1 AND 64),
-      payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),
-      removed_at TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE INDEX IF NOT EXISTS idx_draft_paper_blocks_draft ON draft_paper_blocks(draft_paper_id, order_index);
-  `)
-}
+// 建表在 draftPaperStore.mjs 的 ensureDraftPaperBlocksShape：带 DDL 的模块要是部署的持久化路径（verify-amp-orb-deploy O1）。
 
 // 只读打开的库（列表页）可能还没建表（新部署后第一次写之前）：没表就当没有块。
 function hasBlocksTable(db) {
