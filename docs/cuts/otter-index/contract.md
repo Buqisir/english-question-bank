@@ -44,6 +44,7 @@
 - `ambiguous`：一个词形对应多个词条时，每个候选各出一行，`ambiguous:true`，同一处的候选 `candidateGroup` 相同。**计数不算 ambiguous 行**，判义后定下的那一行变成普通行。同形词条的白名单 `otter-data/shared-forms.json`（如 found→[w:found, w:find]）的 `forms` 里的词形也出歧义候选，只影响出现索引，不改词条显示和查词；不在表里的同形词仍由同形词头独占。补录时旧标注按 `otter-data/sense-moves.json` 改挂（null = 作废，留作待判）。
 - 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。
 - 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
+- 带 `one's` 空位的短语模式（`pattern.alternatives`），首词也按同拼写动词词条的标准形态匹配（标签含 past / participle / third-person）：shake {one's} head 也匹配 shook his head、shaking her head。不带 one's 的模式不展开（全展开时 all sorts of → sort-of、seen you → see-you 这类误配约三成）。展开的模式进该短语的匹配指纹和词集，走增量重建，不升算法版本；没有展开的短语指纹不变。
 
 ## 5. 读函数
 
@@ -137,7 +138,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ### 7.2 同形词和义项改挂
 
 - `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
-- `otter-data/sense-moves.json`：同形词清理后旧义项的去处，值是新义项 id，`null` 表示作废、留作待判。补录时改挂的行 source=`legacy-moved`，抽查前不进近邻样本库。
+- `otter-data/sense-moves.json`：同形词清理后旧义项的去处，值是新义项 id，`null` 表示作废、留作待判。补录时改挂的行 source=`legacy-moved`，抽查前不进近邻样本库。词条合并另用同一文件的 `rehome` 表（`moves` 只给一次性补录，写入线程不读）：写入线程每次对账先看这个文件的内容摘要（meta `sense_moves_digest`），变了才跑一次：rehome 里被改挂义项的标注按同一位置复制一份到新义项所在词条（source=`legacy-moved`；该位置新词条已有标注的不动；作废的不动），然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
 
 ### 7.3 超纲词
 

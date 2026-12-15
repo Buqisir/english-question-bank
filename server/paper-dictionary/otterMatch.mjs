@@ -22,6 +22,50 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
   || Boolean(entry.textbookLists?.length)
 
+// 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
+// 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。
+// 只展开带 one's 空位的 pattern.alternatives：生产快照上全展开抽 50 处有 15 处误配（all sorts of → sort of、seen you
+// → see you、tears spilling down → tear down、sb/sth 空位吞词），带 one's 的抽查没有误配。forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集，
+// 生产按增量重建只重建含这些变形的卷，不升 OTTER_MATCHER_VERSION。
+const INFLECTION_TAGS = ['past', 'participle', 'third-person']
+export function verbFormsOf(entries) {
+  const forms = new Map()
+  for (const entry of entries.values()) {
+    if (entry.kind === 'phrase' || !entry.headword) continue
+    const head = fold(entry.headword)
+    for (const { form, tags = [] } of entry.forms ?? []) {
+      if (!isStandardSearchForm(tags) || !tags.some(tag => INFLECTION_TAGS.includes(tag))) continue
+      const folded = fold(form)
+      if (folded === head || tokens(folded).length !== 1 || !/^\p{L}/u.test(folded)) continue
+      if (!forms.has(head)) forms.set(head, new Set())
+      forms.get(head).add(folded)
+    }
+  }
+  return new Map([...forms].map(([head, set]) => [head, [...set].sort()]))
+}
+
+// 一个短语的全部匹配 pattern（原有的 + 首词变形展开的），和 locatePhraseOccurrence 核对用的补充形态（展开后的固定词，
+// 空位 one's 照写）。expanded 只列展开出来的那些，指纹用。
+export function phrasePatternsOf(entry, verbForms, formsOf) {
+  const base = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
+    tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+  const seen = new Set(base.map(pattern => JSON.stringify(pattern)))
+  const expanded = []
+  for (const pattern of entry.pattern?.alternatives ?? []) {
+    if (typeof pattern[0] !== 'string' || !pattern.some(token => token?.slot === "one's")) continue
+    for (const form of verbForms.get(fold(pattern[0])) ?? []) {
+      const next = [form, ...pattern.slice(1)]
+      const key = JSON.stringify(next)
+      if (seen.has(key)) continue
+      seen.add(key)
+      expanded.push(next)
+    }
+  }
+  const checkForms = expanded.map(pattern => pattern.filter(token => typeof token === 'string' || token.slot === "one's")
+    .map(token => typeof token === 'string' ? token : "one's").join(' '))
+  return { patterns: [...base, ...expanded], expanded, checkForms }
+}
+
 export function matcher(entries, options) {
   const steps = matcherSteps(entries, options)
   for (;;) {
@@ -38,15 +82,17 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const formsOf = entry => [entry.headword, ...entry.variants,
     ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
   let built = 0
+  const verbForms = verbFormsOf(entries)
+  yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
     if (entry.kind === 'phrase') {
-      const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
-        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      const { patterns, checkForms } = phrasePatternsOf(entry, verbForms, formsOf)
+      const check = checkForms.length ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])
-        phraseIndex.get(first).push({ entry, pattern })
+        phraseIndex.get(first).push({ entry, pattern, check })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -71,7 +117,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       const skip = text.match(/^\([a-z -]+\)\s*/iu)?.[0].length ?? 0
       const items = tokens(text).filter(t => t.index >= skip).map(t =>
         ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length }))
-      const add = (entry, fixed, extra) => {
+      const add = (entry, fixed, extra, check = entry) => {
         const parts = []
         for (const j of fixed) {
           if (fixed.includes(j - 1)) parts.at(-1)[1] = items[j].end
@@ -81,7 +127,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         const span = indexPhraseOccurrence(raw, { start: origin, text }, [start, end],
           parts.length > 1 ? parts : undefined)
         const row = { ...source, entryId: entry.entryId, sentence: i + 1, ...span, ...extra }
-        if (entry.kind === 'phrase' && !locatePhraseOccurrence(normalized, row, text, entry)) return
+        if (entry.kind === 'phrase' && !locatePhraseOccurrence(normalized, row, text, check)) return
         rows.set(JSON.stringify([row.entryId, row.sentence, row.start, row.end, row.parts]), row)
       }
       for (const [j, item] of items.entries()) {
@@ -98,8 +144,8 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
         }
-        for (const { entry, pattern } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
-          for (const fixed of matchPattern(pattern, items, j)) if (fixed.length) add(entry, fixed)
+        for (const { entry, pattern, check } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
+          for (const fixed of matchPattern(pattern, items, j)) if (fixed.length) add(entry, fixed, undefined, check)
         }
       }
       yield

@@ -4,14 +4,14 @@
 // 改单词变体、删词条、短语和单词重叠；判义按锚点保留；同文去重代表行；没重建的卷里别的词条统计；
 // 上线迁移不重建；缺键且版本对不上时按开关只告警；算法版本变了全量；听力输入版本只重建有原文的卷。
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -47,7 +47,8 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
   const base = structuredClone(papers.values().next().value)
   const group = base.groups.find(item => item.passage?.paragraphs?.length)
   group.passage.paragraphs.push({ paragraphId: `${group.passage.paragraphs[0].paragraphId}-bub484`,
-    text: 'At the boarding school she felt like a laughingstock, a sinking feeling; the cutting-edge lab was a proving ground and a sounding board.' })
+    text: 'At the boarding school she felt like a laughingstock, a sinking feeling; the cutting-edge lab was a proving ground and a sounding board.' },
+    { paragraphId: `${group.passage.paragraphs[0].paragraphId}-inflect`, text: 'He shook his head, and the poster caught her eye.' })
   // The sample papers have no listening analysis: this one carries a transcript, so a listening input change has
   // papers to rebuild and papers to leave.
   const questionId = base.groups.flatMap(item => item.questions ?? [])[0].questionId
@@ -132,6 +133,7 @@ const read = (file, sql, ...args) => {
 }
 const indexedAt = file => new Map(read(file, 'SELECT paper_id, indexed_at FROM paper_index').map(row => [row.paper_id, row.indexed_at]))
 // Every table the index serves from, row by row (no rowids, no write times).
+const sortedJson = text => JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(text)).sort(([a], [b]) => a.localeCompare(b))))
 function snapshot(file) {
   const table = (name, order, columns = '*') => read(file, `SELECT ${columns} FROM ${name} ORDER BY ${order}`)
   return {
@@ -143,7 +145,9 @@ function snapshot(file) {
       candidate_group, parts_json, rep_public, rep_all`),
     stray_word: table('stray_word', 'paper_id, block_key, sentence, start_cp, fold'),
     entry: table('entry', 'entry_id'),
-    entry_stat: table('entry_stat', 'entry_id, audience'),
+    // Key order inside the JSON counts is not part of the data (the stats audit compares them sorted too).
+    entry_stat: table('entry_stat', 'entry_id, audience').map(row => ({ ...row, by_year_json: sortedJson(row.by_year_json),
+      by_group_type_json: sortedJson(row.by_group_type_json) })),
     sense_stat: table('sense_stat', 'sense_id, audience'),
     sense_annotation: table('sense_annotation', 'paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id'),
     entry_match_key: table('entry_match_key', 'entry_id'),
@@ -277,6 +281,62 @@ try {
     assert(!indexedAt(file).has('paper-mock-incremental-lemma') || lemmaOf(reference)[0].lemma !== 'accommodation', 'the reference lemma moved')
     assertSameIndex(file, reference, `${listed} leaves the lists`)
     console.log(`ok incremental lists change (${listed}): every table, stray lemmas included, equals a full rebuild`)
+  }
+
+  // 6. A verb's inflected forms reach the phrases that start with it (shake {one's} head also matches "shook his head"):
+  // the phrase fingerprints carry the expansion, so a form change rebuilds only the papers with the new forms.
+  {
+    const uninflected = edited(map => {
+      for (const [id, form] of [['w:shake', 'shook'], ['w:catch', 'caught']]) map.get(id).forms = map.get(id).forms.filter(item => item.form !== form)
+    })
+    const [beforeKeys, afterKeys] = [matchKeysFor(uninflected), matchKeysFor(entries)]
+    for (const id of ['w:shake-ones-head', 'w:catch-ones-eye']) assert.notEqual(beforeKeys.get(id).fp, afterKeys.get(id).fp, `${id} fingerprint`)
+    assert.equal(beforeKeys.get('w:boarding-school').fp, afterKeys.get('w:boarding-school').fp, 'a phrase without a verb keeps its fingerprint')
+    const { file } = await verifyCase('inflected first words (shook, caught)', uninflected, entries,
+      { expectRebuilt: ['paper-mock-incremental-phrases'] })
+    assert.deepEqual(read(file, `SELECT entry_id, surface FROM occurrence WHERE paper_id = 'paper-mock-incremental-phrases'
+      AND entry_id IN ('w:shake-ones-head', 'w:catch-ones-eye') ORDER BY 1`),
+      [{ entry_id: 'w:catch-ones-eye', surface: 'caught her eye' }, { entry_id: 'w:shake-ones-head', surface: 'shook his head' }])
+  }
+
+  // 7. Twin phrases merged (sense-moves.json): the merged phrase's judged senses move to the kept one at the same
+  // place before the rebuild, so its new rows come back judged; the moves run once per file content.
+  {
+    const twin = 'w:a-boarding-school'
+    const twins = edited(map => map.set(twin, { ...structuredClone(map.get('w:boarding-school')), entryId: twin }))
+    const probe = await fullBuild(twins, [])
+    const judged = read(probe, `SELECT o.paper_id, b.group_id, b.locator, o.sentence, o.start_cp, o.end_cp, o.entry_id, o.surface,
+        b.block_hash, o.entry_id || '#s1' AS sense_id
+      FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = ?`, twin)
+    assert(judged.length > 0, 'the twin takes the shared place before the merge')
+    // One place already judged on the kept phrase keeps its own sense; a null mapping moves nothing.
+    const [first] = judged
+    const keptJudged = { ...first, entry_id: 'w:boarding-school', sense_id: 'w:boarding-school#s7' }
+    const file = await fullBuild(twins, [...judged, keptJudged])
+    const movesDir = path.join(tmp, 'server', 'paper-dictionary', 'otter-data')
+    mkdirSync(movesDir, { recursive: true })
+    writeFileSync(path.join(movesDir, 'sense-moves.json'), JSON.stringify({ moves: { 'w:boarding-school#s1': 'w:other#s1' }, rehome: { [`${twin}#s1`]: 'w:boarding-school#s1', 'w:boarding-school#s9': null } }))
+    try {
+      const run = await reconcile(file, entries)
+      assert(run.lines.some(line => new RegExp(`sense-moves [0-9a-f]{16}: ${judged.length - 1} of ${judged.length - 1} annotations re-homed`).test(line)), run.lines.join(' | '))
+      const kept = read(file, `SELECT paper_id, start_cp, end_cp, sense_id, sense_source FROM occurrence WHERE entry_id = 'w:boarding-school'
+        AND paper_id IN (${judged.map(() => '?').join(', ')}) ORDER BY 1, 2`, ...judged.map(row => row.paper_id))
+      assert.deepEqual(kept.map(row => JSON.stringify([row.paper_id, row.start_cp, row.end_cp, row.sense_id, row.sense_source])).sort(),
+        judged.map(row => JSON.stringify([row.paper_id, row.start_cp, row.end_cp, row === first ? 'w:boarding-school#s7' : 'w:boarding-school#s1',
+          row === first ? 'editor' : 'legacy-moved'])).sort(),
+        'the kept phrase has the same places, judged')
+      assert.equal(read(file, 'SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = ?', twin)[0].n, 0)
+      assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE source = 'legacy-moved'")[0].n, judged.length - 1)
+      assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE entry_id = 'w:other'")[0].n, 0, 'the backfill moves table is not applied')
+      const again = await reconcile(file, entries)
+      assert(!again.lines.some(line => /sense-moves/.test(line)), 'the same moves file runs once')
+      writeFileSync(path.join(movesDir, 'sense-moves.json'), '{ broken')
+      const broken = await reconcile(file, entries)
+      assert(broken.lines.some(line => /ALERT sense-moves\.json unreadable/.test(line)), 'a broken file alerts and the reconcile goes on')
+      console.log(`ok incremental sense-moves: ${judged.length} judged places of a merged twin come back judged on the kept phrase`)
+    } finally {
+      rmSync(path.join(movesDir, 'sense-moves.json'), { force: true })
+    }
   }
 
   // Same text in two papers: a paper that copies a rebuilt paper's passage keeps its representative flags in step.

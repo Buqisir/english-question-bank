@@ -14,8 +14,9 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
-import { blocksOf, matcher, phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
+import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
+import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
@@ -54,6 +55,37 @@ import { healthConditions } from '../server/observability.mjs'
   assert.notEqual(matcherVersionFor(listed), matcherVersionFor(unlisted), 'textbook marks change the matcher version')
   const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
   assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
+  {
+    // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
+    // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
+    const match = createIndexMatcher(real)
+    const phrasesIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+      .filter(row => match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    assert(phrasesIn('He shook his head, and the poster caught her eye.').includes('w:shake-ones-head=shook his head'))
+    assert(phrasesIn('He shook his head, and the poster caught her eye.').includes('w:catch-ones-eye=caught her eye'))
+    assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
+    assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
+    assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
+    const keys = matchKeysFor(real)
+    const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
+    for (const id of ['w:boarding-school', 'w:sort-of', 'w:see-you']) {
+      const entry = real.get(id)
+      const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+      const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
+        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      assert.equal(keys.get(id).fp, digest(['phrase', entry.headword, entry.variants, forms, patterns]), `${id} keeps its fingerprint`)
+    }
+    {
+      const entry = real.get('w:shake-ones-head')
+      const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+      const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
+        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      assert.notEqual(keys.get('w:shake-ones-head').fp, digest(['phrase', entry.headword, entry.variants, forms, patterns]),
+        'an expanded phrase gets a new fingerprint (the incremental rebuild reaches it)')
+      assert(keys.get('w:shake-ones-head').keys.sets.some(set => set.includes('shook')), 'its token sets carry the inflected first word')
+    }
+  }
   execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
   // The server reads and builds the same entries and matcher in slices.
   let pauses = 0
