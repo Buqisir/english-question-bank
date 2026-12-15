@@ -7,6 +7,7 @@ import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
+import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
@@ -16,8 +17,8 @@ export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // The continuation-writing prompts' paragraph headings (「Paragraph 1: …」) are format, not text a student reads:
 // not indexed (planning 12-10, restated 12-15). Rows built before the rule are dropped once by the writer
 // (otterWriter, meta writing_prompt_rule), so no paper is rebuilt for it.
-export const WRITING_PROMPT_RULE = 'paragraph-heading-1'
-const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+\s*[:：]/iu
+// paragraph-heading-2 (12-15 prod copy): two headings in paper-gaokao-2021-zhejiang-jan have no colon (「Paragraph 1 It was…」).
+export const WRITING_PROMPT_RULE = 'paragraph-heading-2'
 export function isWritingPromptHeading(groupType, block, row) {
   if (groupType !== 'writing' || row.start !== 0 || fold(row.surface) !== 'paragraph') return false
   return PARAGRAPH_HEADING.test([...String(block.raw ?? '')].slice(row.sentenceStart, row.sentenceStart + 24).join(''))
