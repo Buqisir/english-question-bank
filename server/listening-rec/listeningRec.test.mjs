@@ -621,3 +621,32 @@ test('progress: latest practice attempt per question, counted by stem type of th
   assert.deepEqual(progressOf('u1', null), { attempted: 0, correct: 0, stemTypes: [] }, 'no labels yet: nothing to count')
   assert.deepEqual(progressOf('u2', snapshot).stemTypes, [{ id: 'main_idea', label: '主旨话题', attempted: 1, correct: 0 }])
 })
+
+test('BUB-506: the snapshot is built in the background and a stale one keeps serving while it rebuilds', async () => {
+  const { root, labelsDir } = fixture()
+  try {
+    let clock = 1_000
+    let readers = 0
+    const store = createListeningRecLabelStore({
+      paperAssetsDir: path.join(root, 'assets'), labelsDir, warn: () => {}, now: () => clock, sliceMs: 0,
+      runWithReader: action => { readers += 1; return action() },
+    })
+    const warmed = await store.warm()
+    assert.equal(readers, 1, 'the background build runs in its own reader')
+    assert.equal(warmed.materials.length, 7)
+    assert.equal(store.getSnapshot(), warmed, 'the first request reuses the warmed snapshot')
+    assert.ok(store.lastBuild().ms >= 0)
+    clock += 11 * 60 * 1000
+    const stale = store.getSnapshot()
+    assert.equal(stale, warmed, 'an expired snapshot keeps serving; no rebuild on the request')
+    const rebuilt = await store.warm()
+    assert.equal(readers, 2, 'the expiry started one background rebuild')
+    assert.notEqual(rebuilt, warmed)
+    assert.equal(store.getSnapshot(), rebuilt)
+    // A write during a background build: that build is not adopted.
+    const pending = store.warm()
+    store.invalidate()
+    await pending
+    assert.notEqual(store.getSnapshot(), rebuilt)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

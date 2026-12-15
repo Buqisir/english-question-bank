@@ -7,6 +7,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   LISTENING_REC_LABELS_FILE, LISTENING_REC_LABELS_SCHEMA, STEM_TYPES, TRAP_TYPES,
@@ -223,8 +224,16 @@ function writeJsonAtomic(file, document) {
  * getSnapshot() → { materials, labels: Map<paperId, labels>, byFingerprint: Map<题目指纹, {stemType, traps: Map<选项指纹, 陷阱>, evidence}>, stats }
  *   labels = { paperId, sourceAssetVersion, labelVersion, questions }；labels.questions[questionId] = { groupId, stemType, traps: {当前字母: 陷阱}, evidence, fingerprint }
  */
-export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn = console.warn, now = Date.now }) {
+export function createListeningRecLabelStore({
+  paperAssetsDir, labelsDir, warn = console.warn, now = Date.now, runWithReader = null, sliceMs = 8,
+}) {
   let cache = null
+  // BUB-506：首建要读全部已发布听力卷的讲评和题目（生产约 320 卷、读盘近 100 MB、CPU 2.3 s），
+  // 以前在第一个 my-space/overview 请求里同步建，主线程卡 3.6 s。现在启动后在后台读者里分片建（warm），
+  // 过期后先照用旧快照、后台重建；只有一份快照都没有时才在请求里同步建（兜底）。
+  let epoch = 0
+  let inflight = null
+  let lastBuild = null
   // 每卷按文件签名缓存：文件没变就不重读讲评和题目（快照每 10 分钟重建一次）。
   const papers = new Map()
   const v2Dir = path.join(labelsDir, 'v2')
@@ -299,6 +308,14 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
   }
 
   function build() {
+    const steps = buildSteps()
+    for (;;) {
+      const step = steps.next()
+      if (step.done) return step.value
+    }
+  }
+
+  function* buildSteps() {
     const materials = []
     const labels = new Map()
     const byFingerprint = new Map()
@@ -336,6 +353,7 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
           papers.set(entry.name, built)
           stats.migrated += built.value.stats.migrated
         }
+        yield entry.name
         const value = built.value
         stats.stale += value.stats.stale
         stats.invalid += value.stats.invalid
@@ -362,11 +380,51 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
   }
 
   function getSnapshot() {
+    if (cache && now() - cache.builtAt > CACHE_MS && runWithReader) {
+      warm()
+      return cache
+    }
     if (!cache || now() - cache.builtAt > CACHE_MS) cache = build()
     return cache
   }
 
+  async function buildSliced() {
+    const steps = buildSteps()
+    const started = performance.now()
+    let sliceStart = started
+    let longestSlice = 0
+    for (;;) {
+      const step = steps.next()
+      if (step.done) {
+        longestSlice = Math.max(longestSlice, performance.now() - sliceStart)
+        lastBuild = { ms: Math.round(performance.now() - started), longestSliceMs: Math.round(longestSlice) }
+        return step.value
+      }
+      if (performance.now() - sliceStart >= sliceMs) {
+        longestSlice = Math.max(longestSlice, performance.now() - sliceStart)
+        await yieldToEventLoop()
+        sliceStart = performance.now()
+      }
+    }
+  }
+
+  /** 后台建（启动预热、过期重建）：在 runWithReader 自开的读者里分片，建好再换；途中有写入就不换。 */
+  function warm() {
+    if (!runWithReader) return Promise.resolve(null)
+    inflight ??= runWithReader(async () => {
+      const started = epoch
+      const snapshot = await buildSliced()
+      if (started === epoch) cache = snapshot
+      return snapshot
+    }).catch(error => {
+      warn(`[listening-rec] 后台建快照失败：${error?.message || error}`)
+      return null
+    }).finally(() => { inflight = null })
+    return inflight
+  }
+
   function invalidate() {
+    epoch += 1
     cache = null
   }
 
@@ -389,5 +447,5 @@ export function createListeningRecLabelStore({ paperAssetsDir, labelsDir, warn =
     return { paperId, questions: Object.keys(normalized.questions).length, sourceAssetVersion: normalized.sourceAssetVersion }
   }
 
-  return { getSnapshot, invalidate, writePaperLabels }
+  return { getSnapshot, invalidate, writePaperLabels, warm, lastBuild: () => lastBuild }
 }

@@ -38,3 +38,15 @@ test('explicit and development ids are unchanged', () => {
   assert.equal(development(), 'dev')
   assert.equal(development.ready, undefined)
 })
+
+test('only routes that read the Review store wait for the renderer build id', async () => {
+  const { rendererBuildIdWaitRoute } = await import('./rendererBuildIdProvider.mjs')
+  const owner = { role: 'owner' }
+  for (const pathname of ['/api/import-reviews/papers', '/api/import-agent-reviews/papers/p', '/api/import-review-preview/revisions/r/asset',
+    '/api/agent/v1/papers', '/api/admin/agent-tokens']) assert.equal(rendererBuildIdWaitRoute(pathname, owner), true, pathname)
+  assert.equal(rendererBuildIdWaitRoute('/api/paper-browse/open', owner), true)
+  assert.equal(rendererBuildIdWaitRoute('/api/paper-browse/open', { role: 'member' }), false)
+  for (const pathname of ['/api/auth/me', '/api/draft-papers/draft-paper-1', '/api/draft-papers/draft-paper-1/pagination', '/api/my-space/overview'])
+    assert.equal(rendererBuildIdWaitRoute(pathname, owner), false, `owner ${pathname} must not wait`)
+  assert.equal(rendererBuildIdWaitRoute('/api/question-groups', { accountKind: 'import_agent' }), true)
+})

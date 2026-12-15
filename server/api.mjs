@@ -113,6 +113,7 @@ import { createSynonymDifficultyImplementation, loadSynonymDifficultyKnowledge, 
 import { createQuestionGroupParseImplementation } from './ai-parse/questionGroupParseService.mjs'
 import { createImportReviewStore } from './import-review/importReviewStore.mjs'
 import { rendererBuildId } from './import-review/promotionBootstrap.mjs'
+import { rendererBuildIdWaitRoute } from './import-review/rendererBuildIdProvider.mjs'
 import { createReviewCompatibilityStore } from './import-review/reviewCompatibilityStore.mjs'
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
@@ -252,7 +253,9 @@ const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
   runWithReader: runWithStaffReader,
 })
-const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const listeningRecLabelStore = createListeningRecLabelStore({
+  paperAssetsDir, labelsDir: listeningRecLabelsDir, runWithReader: runWithStaffReader,
+})
 const searchPhraseStore = createSearchPhraseStore({
   paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader,
   onWrite: () => groupSearchIndexStore.rewarm(),
@@ -4627,8 +4630,8 @@ async function handleRequest(request, response) {
     // BUB-476: staff and Review requests read the renderer build id. Right after a restart
     // it is still being hashed off-thread; wait for it here instead of hashing ~250 MB
     // synchronously inside the request (10–11 s event-loop stalls for every user).
-    if (rendererBuildIdPending() && (url.pathname.startsWith('/api/import-') || url.pathname.startsWith('/api/agent')
-      || authResult.session?.role === 'owner' || authResult.session?.accountKind === 'import_agent')) {
+    // Only routes that read the Review store wait (2026-12-15: Owner's draft page waited 13 s after a restart).
+    if (rendererBuildIdPending() && rendererBuildIdWaitRoute(url.pathname, authResult.session)) {
       await waitForRendererBuildId()
     }
 
@@ -4852,6 +4855,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
     // 找题检索的词面索引，排在向量之后（BUB-502）。
     groupSearchIndexStore.warm({ delayMs: 4000 })
+    // BUB-506: build the listening-rec label snapshot in the background (sliced) so the first
+    // my-space/overview after a restart does not build it on the main thread (3.6 s stall).
+    setTimeout(() => {
+      void listeningRecLabelStore.warm().then(snapshot => {
+        if (snapshot) logEvent('listening-rec-labels-prewarm', { ...listeningRecLabelStore.lastBuild(), papers: snapshot.stats.indexed })
+      })
+    }, 8000).unref()
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))
