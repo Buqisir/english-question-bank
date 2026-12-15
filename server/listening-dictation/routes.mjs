@@ -144,6 +144,7 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
         try { found = readDictationByCode(db, match[1]) }
         finally { db.close() }
         if (!found) throw publicNotFound()
+        await prepareSources(context, sheetPaperIds(found.sheet))
         let resolved
         try { resolved = resolveDictationPlayback(context, found.sheet, { publicOnly: true }) }
         catch (error) {
@@ -160,6 +161,16 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
     })
   }
 
+  // 2026-12-15：听写预览在主线程同步冷校验来源卷，生产卡 2.6 s（CPU 2.3 s）。同草稿卷（BUB-495），
+  // 先在 worker 里把冷的来源卷校验好再生成；预校验失败不挡请求，后面的同步读照旧兜底。
+  async function prepareSources(context, paperIds) {
+    const ids = [...new Set(paperIds.filter(Boolean))]
+    if (!context.prepareCanonicalPapers || !ids.length) return
+    try { await context.prepareCanonicalPapers(ids, 'screen') } catch { /* 同步读兜底 */ }
+  }
+  const sheetPaperIds = sheet => (sheet?.items ?? []).map(item => item?.ref?.paperId)
+  const inputPaperIds = normalized => normalized.sources.map(source => source.paperId)
+
   const audioJob = (context, resolved) => () => ({ plan: resolved.plan, sources: boundAudioSources(context, resolved.sources) })
   /** 每句起止要按吸过停顿的剪口给（第一次打开时读一下原录音的波形，之后走缓存）。 */
   const refinedPlan = (context, resolved) => cache.plan(resolved.clipIdentity, audioJob(context, resolved))
@@ -172,6 +183,7 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
 
   const teacherAudio = async ({ request, response, context, match: [, id, clip], withStore }) => {
     const { sheet } = withStore(store => store.get(id))
+    await prepareSources(context, sheetPaperIds(sheet))
     const resolved = resolveDictationPlayback(context, sheet)
     await sendClip({ request, response, context, resolved, clip })
   }
@@ -180,12 +192,14 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
   }
 
   return [
-    teacherRoute('POST', new RegExp(`^${root}/preview$`), ({ context, input }) => {
+    teacherRoute('POST', new RegExp(`^${root}/preview$`), async ({ context, input }) => {
       const normalized = readDictationInput(input)
+      await prepareSources(context, inputPaperIds(normalized))
       return generateDictation(context, normalized)
     }, { json: true }),
-    teacherRoute('POST', new RegExp(`^${root}$`), ({ context, input, withStore }) => {
+    teacherRoute('POST', new RegExp(`^${root}$`), async ({ context, input, withStore }) => {
       const normalized = readDictationInput(input)
+      await prepareSources(context, inputPaperIds(normalized))
       const { sheet, publicReady } = generateDictation(context, normalized)
       if (!sheet.items.length) throw dictationError(400, 'LISTENING_DICTATION_EMPTY', '这几段在这个档位里挖不出空，换个档位试试。')
       const title = normalized.title || defaultDictationTitle(sheet)
@@ -193,8 +207,9 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
       return { dictation: { ...dictation, publicReady } }
     }, { json: true, status: 201 }),
     teacherRoute('GET', new RegExp(`^${root}$`), ({ withStore }) => ({ dictations: withStore(store => store.list()) })),
-    teacherRoute('GET', new RegExp(`^${root}/${idPart}$`), ({ context, match: [, id], withStore }) => {
+    teacherRoute('GET', new RegExp(`^${root}/${idPart}$`), async ({ context, match: [, id], withStore }) => {
       const dictation = withStore(store => store.get(id))
+      await prepareSources(context, sheetPaperIds(dictation.sheet))
       return { dictation: { ...dictation, publicReady: dictationPublicReady(context, dictation.sheet) } }
     }),
     teacherRoute('DELETE', new RegExp(`^${root}/${idPart}$`), ({ match: [, id], withStore }) => {
@@ -203,6 +218,7 @@ export function createListeningDictationRoutes({ enabled = listeningDictationEna
     }),
     teacherRoute('GET', new RegExp(`^${root}/${idPart}/play$`), async ({ context, match: [, id], withStore }) => {
       const { title, sheet } = withStore(store => store.get(id))
+      await prepareSources(context, sheetPaperIds(sheet))
       const resolved = resolveDictationPlayback(context, sheet)
       const plan = await refinedPlan(context, resolved)
       return playPayload({ title, sheet, resolved, plan, audioUrl: `${root}/${id}/audio/${resolved.clipIdentity}` })
