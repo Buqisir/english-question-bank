@@ -51,6 +51,11 @@ try {
   assert.equal((await call(owner, body({}))).status, 400, 'execution without a dry run is refused')
   assert.throws(() => parseMisfitBody(body({ action: 'delete', dryRun: true })), /action/)
 
+  // 读侧（切换后）：词条计数和按词找篇章都要跟着标记/撤销变（存储线程 12-15 要求，entry_group.stem_hits 走同一差额）。
+  const viewer = { staff: true, answers: true }
+  const readSide = () => ({ counts: index.entrySummaries(['w:kind-of'], { viewer }).entries['w:kind-of']?.counts ?? null,
+    hits: index.entryPassageGroups('w:kind-of', { viewer }).groups.reduce((sum, group) => sum + group.hits, 0) })
+  const readBefore = readSide()
   const generation = index.generation
   const dry = await call({ role: 'member', accountKind: 'import_agent', userId: 'agent-1' }, body({ dryRun: true }))
   assert.equal(dry.status, 200)
@@ -66,6 +71,8 @@ try {
   assert.equal(done.status, 200)
   assert.equal(done.payload.accepted, 1)
   assert.equal(phraseRows().length, all.length - 1, 'the misfit row left the index')
+  assert.equal(readSide().counts.mock, readBefore.counts.mock - 1, 'entry counts drop with the mark')
+  assert.equal(readSide().hits, readBefore.hits - 1, 'passage hits drop with the mark')
   const listed = index.reference.listEntryOccurrences('w:kind-of', { viewer: { staff: true, answers: true } })
   assert(listed.items.every(item => !(item.sentence === row.sentence && item.start === row.start)), 'occurrence lists drop it')
   const logged = index.db.prepare('SELECT action, actor, reason FROM sense_misfit_log').all()
@@ -83,6 +90,7 @@ try {
     'the paper is queued for a re-match')
   indexPaper(index, { ...paper, versionName: 'v3', publicationDigest: 'sha256:misfit-3' }, { match, matcherVersion: 'test-1' })
   assert.equal(phraseRows().length, all.length, 'after the re-match the row is back')
+  assert.deepEqual(readSide(), readBefore, 'counts and passage hits come back after revoke + re-match')
   // clear: only automatic sources (neighbor / single-sense); the row goes back to pending, the paper is re-matched, the
   // old sense is kept in the log.
   const skyRow = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
