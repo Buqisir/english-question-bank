@@ -523,8 +523,9 @@ if (runs('rest')) {
     written += result.entries
     runs++
     if (result.done) break
+    // A slow machine takes many more 40 ms runs: removals stop at one paper left, so pick() always has a paper to copy.
     if (runs % 3 === 0) indexPaper(target, twin(pick(papers), `paper-backfill-${runs}`, { tier: 'gaokao', year: 2018, visibility: 'public' }), { match, matcherVersion })
-    else if (runs % 3 === 1) target.writeSenseAnnotations(senseFor(), { source: 'agent', ruleVersion: 'test' })
+    else if (runs % 3 === 1 || papers.length <= 1) target.writeSenseAnnotations(senseFor(), { source: 'agent', ruleVersion: 'test' })
     else target.removePaper(papers.splice(Math.floor(random() * papers.length), 1)[0].paperId)
   }
   assert(runs > 3, `the backfill took several runs: ${runs}`)
