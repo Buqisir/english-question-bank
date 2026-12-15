@@ -229,6 +229,16 @@ function createOtterBuilder(rootDir) {
   }) }
 }
 
+// otter-data/entry-redirects.json：源词条 id → 保留词条 id。文件缺了就当没有跳转。
+function readEntryRedirects(dir) {
+  let text
+  try { text = readFileSync(path.join(dir, 'entry-redirects.json'), 'utf8') } catch (error) {
+    if (error.code === 'ENOENT') return new Map()
+    throw error
+  }
+  return new Map(Object.entries(JSON.parse(text).redirects ?? {}).map(([from, { to }]) => [from, to]))
+}
+
 function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
   paperTitles, senseEntries, index, vocabulary, search: builtSearch }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
@@ -236,7 +246,25 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const entries = createBoundedLru({ maxEntries: 300 })
   const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
   const curriculumLevels = curriculumLevelsOf(vocabulary)
-  const search = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
+  const rawSearch = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
+  const redirects = readEntryRedirects(dir)
+  const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
+  // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
+  const keptId = entryId => redirects.get(entryId) ?? entryId
+  function search(surface, db, find) {
+    const result = rawSearch(surface, db, find)
+    if (!result || !redirects.size) return result
+    const entryId = keptId(result.entryId)
+    const seen = new Set([entryId])
+    const alternatives = []
+    for (const alternative of result.alternatives) {
+      const id = keptId(alternative.entryId)
+      if (seen.has(id)) continue
+      seen.add(id)
+      alternatives.push(id === alternative.entryId ? alternative : { entryId: id, headword: headwordOf.get(id) ?? alternative.headword })
+    }
+    return { ...result, entryId, alternatives }
+  }
   function readShard(paperId) {
     const occurrences = new Map()
     const phrases = new Map()
@@ -306,13 +334,17 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     entries.set(entryId, entry)
     return entry
   }
-  function findId(surface) {
+  function rawFindId(surface) {
     const key = normalize(surface)
     const direct = headwords.get(key) ?? aliases.get(key.toLowerCase())
     if (direct !== undefined || !/\s/u.test(key)) return direct
     const phrase = normalizeSearch(key)
     if (phraseAliases.has(phrase)) return phraseAliases.get(phrase)
     return phraseAliases.get(phrase.replace(/\b(?:my|your|his|her|its|our|their)\b/g, "one's"))
+  }
+  function findId(surface) {
+    const id = rawFindId(surface)
+    return id ? keptId(id) : id
   }
   return {
     available: files.size > 0,

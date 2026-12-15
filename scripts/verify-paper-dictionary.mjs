@@ -1123,8 +1123,8 @@ evilRuntime.close()
       ['makes up Amy’s mind', 'make-up-ones-mind'], ['applying herself', 'apply-oneself'],
       ['Amy’s heart sinks', 'ones-heart-sinks'], ['did it up', 'do-up'],
       ['knock him down/over', 'knock-sb-sth-down-over'],
-      ['ask him out', 'ask-out'], ['bring the book to life', 'bring-sth-to-life'],
-      ['is about to read', 'be-about-to-do'], ['look forward to reading', 'look-forward-to-doing-sth'],
+      ['ask him out', 'ask-out'], ['bring the book to life', 'bring-to-life'],
+      ['is about to read', 'be-about-to-do'], ['look forward to reading', 'look-forward-to'],
     ],
     'separable objects': [['turn it off', 'turn-off'], ['picked her up', 'pick-up']],
     'spelling variants': [
@@ -1142,7 +1142,7 @@ evilRuntime.close()
     }
   }
   for (const [query, primary, alternate] of [
-    ['based on', 'w:be-based-on', 'w:base-on'], ['BASED ON', 'w:be-based-on', 'w:base-on'], ['base on', 'w:base-on'],
+    ['based on', 'w:base-on'], ['BASED ON', 'w:base-on'], ['base on', 'w:base-on'],
     ['left', 'w:left', 'w:leave'], ['saw', 'w:saw', 'w:see'], ['found', 'w:found', 'w:find'],
     ['lay', 'w:lay', 'w:lie'], ['rose', 'w:rose', 'w:rise'],
   ]) {

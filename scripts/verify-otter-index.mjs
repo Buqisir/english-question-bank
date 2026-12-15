@@ -19,7 +19,7 @@ import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
-import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { healthConditions } from '../server/observability.mjs'
 
 {
@@ -158,6 +158,20 @@ import { healthConditions } from '../server/observability.mjs'
   assert(!redirectedRows.some(id => redirects[id]), `redirected entries make no rows: ${redirectedRows}`)
   assert(redirectedRows.includes('w:how-about-sth') && redirectedRows.includes('w:bring-to-life'), `the kept entries take them: ${redirectedRows}`)
   assert(!matchKeysFor(real).has('w:how-about-doing-sth'), 'a redirected entry has no match key')
+  // Lookup (search / find / findId) lands on the kept entry, never on a redirected one (BUB-512).
+  const otter = openOtterDictionary(path.resolve(import.meta.dirname, '..'))
+  for (const [query, kept] of [['how about doing', 'w:how-about-sth'], ['be based on', 'w:base-on'], ['little ones', 'w:little-one'],
+    ['bring sth to life', 'w:bring-to-life']]) {
+    const found = otter.search(query, null)
+    assert.equal(found?.entryId, kept, `search ${query}: ${JSON.stringify(found)}`)
+    assert(!found.alternatives.some(item => redirects[item.entryId] || item.entryId === kept), `search ${query} alternatives: ${JSON.stringify(found)}`)
+  }
+  for (const from of Object.keys(redirects)) {
+    const { headword } = otter.entryById(from)
+    assert(!redirects[otter.findId(headword)], `findId(${headword}) skips the redirected ${from}`)
+    const found = otter.search(headword, null)
+    assert(found && ![found.entryId, ...found.alternatives.map(item => item.entryId)].some(id => redirects[id]), `search ${headword}: ${JSON.stringify(found)}`)
+  }
   const soThat = real.get('w:so-that')
   const untagged = new Map([['w:so-that', { ...soThat, forms: soThat.forms.map(form => ({ ...form, tags: [] })) }]])
   const tagged = matchKeysFor(new Map([['w:so-that', soThat]])).get('w:so-that')
