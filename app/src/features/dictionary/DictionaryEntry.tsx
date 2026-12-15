@@ -128,7 +128,7 @@ export function DictionaryEntry(props: EntryProps) {
   const badge = entry && !isPhrase ? (frequency
     ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
       realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
-    : entry.counts ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
+    : entry.counts && entry.frequencySource !== 'index' ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   const quickSense = context ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
