@@ -267,6 +267,7 @@ export function createOtterIndexService({
       view = null
       readDb = null
       onCondition('otter-wal', null)
+      onCondition('otter-wal-stop', null)
       onCondition('otter-stat-dirty', null)
       onCondition('otter-writer', null)
     },

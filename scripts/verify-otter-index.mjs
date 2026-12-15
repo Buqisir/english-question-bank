@@ -813,6 +813,27 @@ async function verifyWriterWorker() {
     assert(!lines.some(line => /checkpoint failed|mid-reconcile checkpoint failed/.test(line)), lines.join(' | '))
     assert.equal(statSync(`${walFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'closing after the stop checkpoint leaves no WAL behind')
   }
+  // By WAL size too (the interval alone let a 12-15 prod full rebuild reach about 774 MiB): with no interval due, a
+  // WAL file past midCheckpointWalBytes is copied back mid-reconcile; each checkpoint logs its size from the frame
+  // count, and past the stop line raises the louder alert and the otter-wal-stop condition.
+  {
+    const lines = []
+    const conditions = []
+    const capture = { info: line => lines.push(line), warn: line => lines.push(line) }
+    const walFile = path.join(root, 'wal-volume.sqlite')
+    enable(walFile)
+    const writer = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: capture, pauseMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: walFile }, loadPaper: (await import(loadPaperModule)).loadPaper,
+      midCheckpointIntervalMs: 1e9, midCheckpointWalBytes: 0, walAlertBytes: 1, walStopBytes: 2,
+      onCondition: (key, value) => conditions.push([key, value]) })
+    assert.equal((await writer.reconcile()).indexed, papers.length)
+    await writer.stop()
+    assert(lines.some(line => /mid-reconcile checkpoint \d+\/\d+ frames \([\d.]+ MB\)/.test(line)), `volume checkpoints: ${lines.join(' | ')}`)
+    assert(lines.some(line => /ALERT otter WAL stop line: [\d.]+ MB > /.test(line)), `stop line: ${lines.join(' | ')}`)
+    assert(conditions.some(([key, value]) => key === 'otter-wal-stop' && /越过停止线/.test(value?.text)), JSON.stringify(conditions))
+    assert(lines.some(line => /wal peak this reconcile [\d.]+ MB/.test(line)), lines.join(' | '))
+    assert(!lines.some(line => /checkpoint failed/.test(line)), lines.join(' | '))
+  }
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
   const lifetimeFile = path.join(root, 'lifetime.sqlite')
