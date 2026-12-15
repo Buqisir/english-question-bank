@@ -481,7 +481,8 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
     if (!takeQueueRead(paper.paperId)) { say(queueReadsExhausted().message); break }
     let queue
     try {
-      queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}`)
+      // kind=phrase（存储线程 12-14 上线）：服务端只回短语处和它们的词条，响应小得多。
+      queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}?kind=phrase`)
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       if (error.status >= 500 || !error.status) { say('服务端出错或没有回应，今天到此为止'); break }
