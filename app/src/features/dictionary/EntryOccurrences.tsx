@@ -118,7 +118,9 @@ export function EntryOccurrences({ entry, groupById }: {
     return () => controller.abort()
   }, [entry.entryId, source, type, senseId, attempt])
 
-  const heading = <h3>在卷子里{data ? <span className="otter-occurrences-count"> {data.total}</span> : null}</h3>
+  const settling = Boolean(data && (data.updating || data.pending))
+  const unseen = Boolean(data && data.total === 0 && data.realPapers === 0)
+  const heading = <h3>在卷子里{data && !settling && !unseen ? <span className="otter-occurrences-count"> {data.total}</span> : null}</h3>
   if (error) {
     return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
       <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>
@@ -129,7 +131,20 @@ export function EntryOccurrences({ entry, groupById }: {
       <OccurrencesSkeleton entry={entry} />
     </section>
   }
-  if (!data || (data.total === 0 && source === 'all' && !type && !senseId)) return null
+  if (!data) return null
+  // 底座这个词正在更新（几十秒）：别当成没有出处。
+  if (settling) {
+    return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
+      <p className="otter-occurrences-empty">更新中，稍后刷新</p>
+    </section>
+  }
+  if (data.total === 0 && source === 'all' && !type && !senseId) {
+    // 读者一份真题卷都看不到（学生视角、真题还没公开）：说「整理中」，不整块藏掉；看得到真题却没出处才真没有。
+    if (data.realPapers !== 0) return null
+    return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
+      <p className="otter-occurrences-empty">真题出处整理中</p>
+    </section>
+  }
 
   const forms = formsOf(entry)
   const reset = () => { setMore(false); setExpanded(new Set()) }
