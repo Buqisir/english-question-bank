@@ -92,7 +92,7 @@ export function matcherVersionFor(entries) {
   const hash = createHash('sha256')
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
-      entry.forms.map(form => form.form)]))
+      entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form)]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
