@@ -1306,10 +1306,13 @@ async function verifyBrowser() {
       const item = (rank, headword, papers) => ({ rank, entryId: 'w:' + headword, headword, kind: phrase ? 'phrase' : 'word',
         level: phrase ? 'phrase' : 'required', counts: { real: papers * 2, recent: papers, mock: 9, papers, options: 1,
         byYear: { 2024: 1, 2026: 3 }, byType: { reading: papers } } })
-      const items = phrase ? [item(1, 'take off', 4)] : [item(1, 'improve', 26), item(2, 'challenge', 23)]
+      // __boardMode：'updating' 词典索引在更新；'hidden' 学生看不到任何真题卷（读侧库后）。
+      const mode = window.__boardMode
+      const items = mode ? [] : phrase ? [item(1, 'take off', 4)] : [item(1, 'improve', 26), item(2, 'challenge', 23)]
       return Promise.resolve(new Response(JSON.stringify({ total: items.length, sort: params.get('sort') || 'papers',
-        level: params.get('level') || 'senior', levels: { required: 2, elective: 1, phrase: 1, initial: 3 },
-        years: [2020, 2021, 2022, 2023, 2024, 2025, 2026], realPapers: 37, items }),
+        level: params.get('level') || 'senior', levels: mode ? {} : { required: 2, elective: 1, phrase: 1, initial: 3 },
+        years: [2020, 2021, 2022, 2023, 2024, 2025, 2026], realPapers: mode ? 0 : 37, items,
+        ...(mode === 'updating' ? { pending: true, updating: true } : {}) }),
         { status: 200, headers: { 'content-type': 'application/json' } }))
     }
     createRoot(document.getElementById('root')).render(React.createElement(WordFrequencyBoard, { onOpenWord: id => { window.__opened = id } }))
@@ -1387,6 +1390,17 @@ async function verifyBrowser() {
     await page.setViewportSize({ width: 390, height: 800 })
     check('on a phone the board drops the column header', !(await page.locator('.word-frequency-columns').isVisible()))
     await page.setViewportSize({ width: 1280, height: 800 })
+    await page.evaluate(() => { window.__boardMode = 'updating' })
+    await page.getByRole('button', { name: '阅读', exact: true }).click()
+    await page.waitForSelector('.eqb-empty-state', { timeout: 8000 })
+    check('while the dictionary index updates the board shows 更新中 with a refresh, not empty rows',
+      (await page.locator('.eqb-empty-state').innerText()).includes('更新中，稍后刷新')
+      && await page.locator('.word-frequency-row').count() === 0)
+    await page.evaluate(() => { window.__boardMode = 'hidden' })
+    await page.getByRole('button', { name: '刷新' }).click()
+    await page.waitForFunction(() => document.body.innerText.includes('真题出处整理中'))
+    check('with no readable real paper the board says 真题出处整理中 and never shows 0/37',
+      !(await page.locator('.word-frequency').innerText()).includes('0 份') && !/\/\s*0\b/.test(await page.locator('.word-frequency').innerText()))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })

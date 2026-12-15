@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
+import { EmptyState } from '../../shared-ui/EmptyState'
 import { FrequencyBars } from '../../shared-ui/FrequencyBars'
 import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
@@ -134,6 +135,20 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
     || item.levels.some(level => (page?.levels[level] ?? 0) > 0))
   const sortKey = query.sort === 'alpha' || query.sort === 'mock' ? 'papers' : query.sort
   const searching = query.q.trim() !== ''
+
+  // 读生产词典索引以后（2026-12 规划定）：索引在更新时整页先不出数；学生只看得到已公开的卷，
+  // 一份可见真题都没有时不摆一排 0 和「0/37」，只说出处还在整理。员工照常看。
+  const updating = Boolean(page?.pending || page?.updating)
+  if (page && !error && (updating || page.realPapers === 0)) {
+    return (
+      <div className="word-frequency">
+        <header className="word-frequency-head"><h1>真题词频</h1></header>
+        {updating
+          ? <EmptyState illustration="board-list" action={{ label: '刷新', onClick: () => setAttempt(n => n + 1) }}>更新中，稍后刷新</EmptyState>
+          : <EmptyState illustration="board-list">真题出处整理中</EmptyState>}
+      </div>
+    )
+  }
 
   return (
     <div className="word-frequency">
