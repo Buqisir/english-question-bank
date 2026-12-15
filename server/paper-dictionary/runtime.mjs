@@ -533,6 +533,8 @@ export function createPaperDictionaryRuntime({
   }
 
   // 底座版「在卷子里」：worker 给题组和句子，这里补出处名、题组名、义项中文和能否打开，形状同 git 版。
+  const GROUP_TYPE_LABELS = { sevenChoices: '七选五', cloze: '完形填空', grammarFill: '语法填空', listening: '听力',
+    errorCorrection: '短文改错', writing: '写作' }
   // 打不开的卷照样列出、不给链接；撤下的卷底座里已经没有。
   async function sidePassages(side, found, { source, type, senseId }) {
     const result = await callSide(side, 'otterPassages', {
@@ -545,7 +547,8 @@ export function createPaperDictionaryRuntime({
     const items = (result.groups ?? []).map(group => ({
       groupId: group.groupId, paperId: group.paperId, source: group.source, year: group.year, type: group.groupType,
       hits: group.hits, tested: group.tested, paperLabel: requireOtter().paperLabel(group.paperId),
-      sectionLabel: sectionLabel(group.groupId) ?? null,
+      // 导题的题组号是 group-2025-i-seven-choices 这种，sectionLabel 只认得阅读字母和冒号尾巴：其余按题型补上。
+      sectionLabel: sectionLabel(group.groupId) ?? GROUP_TYPE_LABELS[group.groupType] ?? null,
       sentences: group.places.map(({ role: _role, ...place }) => ({ ...place, senseId: place.senseId ?? '',
         glossZh: place.senseId ? glossOf.get(place.senseId) ?? '' : '' })),
       linkable: paperAccess(group.paperId) === 'open',
