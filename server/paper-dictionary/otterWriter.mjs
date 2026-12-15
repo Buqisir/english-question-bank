@@ -6,7 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
-import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
+import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
 
@@ -482,6 +482,13 @@ export function createOtterWriter({
   async function reconcileWith(target, { only = null } = {}) {
     const all = await matchEntries()
     await applySenseMoves(target)
+    // Rows from before the writing-prompt rule go once, without rebuilding the papers (12-15 prod: 563 rows of
+    // w:paragraph in 282 of 306 papers; a rebuild of those would take about half an hour).
+    if (target.meta('writing_prompt_rule') !== WRITING_PROMPT_RULE) {
+      const dropped = syncStep('writing-prompts', () => target.dropWritingPromptRows())
+      target.setMeta('writing_prompt_rule', WRITING_PROMPT_RULE)
+      if (dropped.rows) logger.info?.(`[otter-index] writing prompts ${WRITING_PROMPT_RULE}: ${dropped.rows} rows of ${dropped.entries} entries dropped in ${dropped.papers} papers`)
+    }
     const held = await planMatchChanges(target)
     // The entry table (headwords, lists) follows every entry change; the old whole-set version stays in meta
     // as its digest, written only after the papers it reaches are marked.
