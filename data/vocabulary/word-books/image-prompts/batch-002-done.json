@@ -473,5 +473,505 @@
     "seq": 159,
     "outputFile": "gaokao-frequency-1243-fashion--designer-making-fashion.svg",
     "note": ""
+  },
+  {
+    "seq": 162,
+    "outputFile": "gaokao-frequency-0690-opinion--girl-giving-opinion.svg",
+    "note": ""
+  },
+  {
+    "seq": 163,
+    "outputFile": "gaokao-frequency-1673-assume--mother-assumes-homework-done.svg",
+    "note": "用合起的作业本和正在玩游戏的孩子暗示家长的推测，是否完成作业需结合例句。"
+  },
+  {
+    "seq": 166,
+    "outputFile": "gaokao-frequency-0917-appeal--studying-abroad-appeal.svg",
+    "note": "用学生憧憬海外大学表现吸引力，也可能被理解为梦想。"
+  },
+  {
+    "seq": 167,
+    "outputFile": "gaokao-frequency-1470-reserve--nature-reserve-birds.svg",
+    "note": ""
+  },
+  {
+    "seq": 168,
+    "outputFile": "gaokao-frequency-0684-medium--television-news-medium.svg",
+    "note": ""
+  },
+  {
+    "seq": 169,
+    "outputFile": "gaokao-frequency-1779-merely--merely-smiled.svg",
+    "note": "朋友在说话，男孩只微笑，需结合例句体会“仅仅”。"
+  },
+  {
+    "seq": 170,
+    "outputFile": "gaokao-frequency-1264-department--sales-department-office.svg",
+    "note": "办公室握手也可能被理解为入职，销售部门的含义需结合例句。"
+  },
+  {
+    "seq": 171,
+    "outputFile": "gaokao-frequency-1023-survive--cactus-survives-desert.svg",
+    "note": "以干旱环境中得到水后开花的仙人掌表现存活。"
+  },
+  {
+    "seq": 172,
+    "outputFile": "gaokao-frequency-1368-quit--dont-quit-bike.svg",
+    "note": "摔车后再次尝试，表达例句中的否定祈使“不要放弃”。"
+  },
+  {
+    "seq": 173,
+    "outputFile": "gaokao-frequency-1297-independent--independent-woman-apartment.svg",
+    "note": "独自布置新家表现自主决定，也可能被理解为独居。"
+  },
+  {
+    "seq": 175,
+    "outputFile": "gaokao-frequency-1482-attach--boy-attached-teddy-bear.svg",
+    "note": ""
+  },
+  {
+    "seq": 176,
+    "outputFile": "gaokao-frequency-1376-convince--girl-convincing-parents.svg",
+    "note": ""
+  },
+  {
+    "seq": 178,
+    "outputFile": "gaokao-frequency-2182-abstract--visitors-abstract-art.svg",
+    "note": ""
+  },
+  {
+    "seq": 180,
+    "outputFile": "gaokao-frequency-1153-exist--life-exist-other-planets.svg",
+    "note": ""
+  },
+  {
+    "seq": 181,
+    "outputFile": "gaokao-frequency-0687-advance--advanced-hospital-equipment.svg",
+    "note": ""
+  },
+  {
+    "seq": 182,
+    "outputFile": "gaokao-frequency-1028-trend--online-learning-trend.svg",
+    "note": "用电脑图标和上升柱形图表现在线学习趋势，减少人物。"
+  },
+  {
+    "seq": 183,
+    "outputFile": "gaokao-frequency-1405-motivate--teacher-motivating-student.svg",
+    "note": ""
+  },
+  {
+    "seq": 184,
+    "outputFile": "gaokao-frequency-1361-predict--scientist-predicting-weather.svg",
+    "note": ""
+  },
+  {
+    "seq": 185,
+    "outputFile": "gaokao-frequency-1091-freeze--deer-freezes-headlights.svg",
+    "note": ""
+  },
+  {
+    "seq": 187,
+    "outputFile": "gaokao-frequency-1933-multiple--girl-multiple-interests.svg",
+    "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "gaokao-frequency-1278-thus--studied-hard-thus-passed.svg",
+    "note": "与 221 的例句近义，用夜读和通过考试的对照表现因果。"
+  },
+  {
+    "seq": 189,
+    "outputFile": "gaokao-frequency-1454-organization--animal-rescue-organization.svg",
+    "note": ""
+  },
+  {
+    "seq": 190,
+    "outputFile": "gaokao-frequency-1043-failure--failure-then-success-rocket.svg",
+    "note": ""
+  },
+  {
+    "seq": 192,
+    "outputFile": "gaokao-frequency-2112-overall--overall-health-improved.svg",
+    "note": "从疲惫到轻松跑步表现健康改善，“整体”需结合例句。"
+  },
+  {
+    "seq": 196,
+    "outputFile": "gaokao-frequency-1799-encounter--surprise-encounter-train.svg",
+    "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "gaokao-frequency-1641-resident--friendly-town-residents.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "gaokao-frequency-0995-delay--flight-delayed-rain.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "gaokao-frequency-1255-section--newspaper-sports-section.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "gaokao-frequency-1407-theme--space-theme-party.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "gaokao-frequency-1638-edge--cat-on-table-edge.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "gaokao-frequency-1736-entirely--entirely-agree-handshake.svg",
+    "note": "以用力点头并握手表现完全赞同，程度需结合语境。"
+  },
+  {
+    "seq": 204,
+    "outputFile": "gaokao-frequency-1155-particular--rule-particular-group.svg",
+    "note": "前排领帽、后排旁观，表现特定对象，可能被理解为发放物品。"
+  },
+  {
+    "seq": 207,
+    "outputFile": "gaokao-frequency-0860-sight--ship-disappears-from-sight.svg",
+    "note": ""
+  },
+  {
+    "seq": 210,
+    "outputFile": "gaokao-frequency-1934-contemporary--contemporary-art-museum.svg",
+    "note": ""
+  },
+  {
+    "seq": 211,
+    "outputFile": "gaokao-frequency-1872-slip--slip-of-the-tongue.svg",
+    "note": ""
+  },
+  {
+    "seq": 212,
+    "outputFile": "gaokao-frequency-2205-chief--chief-reason-hard-work.svg",
+    "note": "晨练和奖杯表现努力带来成功，“主要原因”需结合例句。"
+  },
+  {
+    "seq": 213,
+    "outputFile": "gaokao-frequency-1869-objective--team-objective-flag.svg",
+    "note": "按例句把登山插旗改为团队以顾客满意为目标，使用笑脸靶心和反馈卡。"
+  },
+  {
+    "seq": 215,
+    "outputFile": "gaokao-frequency-1805-absolutely--movie-absolutely-wonderful.svg",
+    "note": "用观众走出影院后热烈鼓掌表达非常精彩，程度需结合例句。"
+  },
+  {
+    "seq": 216,
+    "outputFile": "gaokao-frequency-1163-link--dentist-linking-sugar-teeth.svg",
+    "note": ""
+  },
+  {
+    "seq": 220,
+    "outputFile": "gaokao-frequency-1276-evidence--research-evidence-exercise.svg",
+    "note": ""
+  },
+  {
+    "seq": 221,
+    "outputFile": "gaokao-frequency-1249-therefore--practice-therefore-success.svg",
+    "note": "按例句把练琴改为努力学习并通过考试。与 188 语义相近，以箭头连接前因后果。"
+  },
+  {
+    "seq": 223,
+    "outputFile": "gaokao-frequency-1322-original--original-plan-changed.svg",
+    "note": "以手机上被划掉的太阳和月亮表示改约，“原定中午”需要例句辅助。"
+  },
+  {
+    "seq": 227,
+    "outputFile": "gaokao-frequency-1218-disappear--frogs-disappeared-pond.svg",
+    "note": ""
+  },
+  {
+    "seq": 228,
+    "outputFile": "gaokao-frequency-1481-wander--wandering-old-town.svg",
+    "note": ""
+  },
+  {
+    "seq": 230,
+    "outputFile": "gaokao-frequency-1801-advocate--advocating-balanced-diet.svg",
+    "note": ""
+  },
+  {
+    "seq": 231,
+    "outputFile": "gaokao-frequency-2442-sustain--sustain-healthy-lifestyle.svg",
+    "note": "简化为运动、饮食、睡眠三个循环场景，表现长期坚持。"
+  },
+  {
+    "seq": 232,
+    "outputFile": "gaokao-frequency-2422-capable--capable-math-boy.svg",
+    "note": "用几何题代替数字算式，避免出现可读数字。"
+  },
+  {
+    "seq": 233,
+    "outputFile": "gaokao-frequency-1809-equal--cake-eight-equal-pieces.svg",
+    "note": ""
+  },
+  {
+    "seq": 235,
+    "outputFile": "gaokao-frequency-1813-fortunately--fortunately-caught-train.svg",
+    "note": ""
+  },
+  {
+    "seq": 236,
+    "outputFile": "gaokao-frequency-1466-native--native-wildflowers.svg",
+    "note": "用图鉴对照野花，可能被理解为辨认植物，“本土”需结合例句。"
+  },
+  {
+    "seq": 237,
+    "outputFile": "gaokao-frequency-1198-suit--sweater-suits-girl-mirror.svg",
+    "note": "黑白图以试衣和同伴称赞表现合适，无法直接呈现颜色。"
+  },
+  {
+    "seq": 238,
+    "outputFile": "gaokao-frequency-2167-massive--massive-tower-over-houses.svg",
+    "note": ""
+  },
+  {
+    "seq": 239,
+    "outputFile": "gaokao-frequency-2181-temporary--temporary-two-week-job.svg",
+    "note": ""
+  },
+  {
+    "seq": 240,
+    "outputFile": "gaokao-frequency-1377-nation--great-wall-long-history.svg",
+    "note": ""
+  },
+  {
+    "seq": 241,
+    "outputFile": "gaokao-frequency-1898-duration--movie-duration-bar.svg",
+    "note": "胶片到终点的横线表示时长，具体两小时见例句。"
+  },
+  {
+    "seq": 242,
+    "outputFile": "gaokao-frequency-1538-indeed--listeners-nod-violinist.svg",
+    "note": "听众点头表示肯定，副词“确实”需结合例句。"
+  },
+  {
+    "seq": 243,
+    "outputFile": "gaokao-frequency-1862-bay--sailboat-crossing-bay.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "gaokao-frequency-1949-length--class-length-bell-to-bell.svg",
+    "note": "用两次铃响之间的间隔表示课时，具体分钟数见例句。"
+  },
+  {
+    "seq": 245,
+    "outputFile": "gaokao-frequency-2295-loan--loan-of-umbrella-rain.svg",
+    "note": ""
+  },
+  {
+    "seq": 246,
+    "outputFile": "gaokao-frequency-1061-academic--study-group-grades-up.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "gaokao-frequency-2464-pepper--pepper-shaker-over-soup.svg",
+    "note": ""
+  },
+  {
+    "seq": 248,
+    "outputFile": "gaokao-frequency-1574-structure--bird-wing-structure-model.svg",
+    "note": ""
+  },
+  {
+    "seq": 249,
+    "outputFile": "gaokao-frequency-0759-solution--footbridge-traffic-solution.svg",
+    "note": ""
+  },
+  {
+    "seq": 250,
+    "outputFile": "gaokao-frequency-0734-confidence--confident-interview.svg",
+    "note": ""
+  },
+  {
+    "seq": 251,
+    "outputFile": "gaokao-frequency-1234-due-to--game-cancelled-heavy-rain.svg",
+    "note": ""
+  },
+  {
+    "seq": 252,
+    "outputFile": "gaokao-frequency-1158-respond--boy-responds-teacher-question.svg",
+    "note": ""
+  },
+  {
+    "seq": 253,
+    "outputFile": "gaokao-frequency-1579-harm--dim-light-harms-eyes.svg",
+    "note": ""
+  },
+  {
+    "seq": 254,
+    "outputFile": "gaokao-frequency-1557-trap--greenhouse-traps-sun-heat.svg",
+    "note": ""
+  },
+  {
+    "seq": 255,
+    "outputFile": "gaokao-frequency-1293-familiar--familiar-neighborhood-waves.svg",
+    "note": ""
+  },
+  {
+    "seq": 256,
+    "outputFile": "gaokao-frequency-1381-occur--mistakes-rarely-occur.svg",
+    "note": "用整排货架中的一次失误表现偶尔发生，也可能被理解为检查。"
+  },
+  {
+    "seq": 257,
+    "outputFile": "gaokao-frequency-1663-reliable--reliable-friend-keeps-promise.svg",
+    "note": ""
+  },
+  {
+    "seq": 258,
+    "outputFile": "gaokao-frequency-1695-pursue--pursue-medical-degree.svg",
+    "note": ""
+  },
+  {
+    "seq": 259,
+    "outputFile": "gaokao-frequency-1499-diet--balanced-diet-plate.svg",
+    "note": ""
+  },
+  {
+    "seq": 260,
+    "outputFile": "gaokao-frequency-2600-exposure--children-exposure-cultures.svg",
+    "note": ""
+  },
+  {
+    "seq": 261,
+    "outputFile": "gaokao-frequency-1602-rescue--rescue-team-finds-hikers.svg",
+    "note": ""
+  },
+  {
+    "seq": 262,
+    "outputFile": "gaokao-frequency-2418-document--students-document-bean-plants.svg",
+    "note": ""
+  },
+  {
+    "seq": 263,
+    "outputFile": "gaokao-frequency-1272-principle--sticks-to-principles-change.svg",
+    "note": "以主动退还多找的零钱表现坚持原则，可能被理解为付款。"
+  },
+  {
+    "seq": 264,
+    "outputFile": "gaokao-frequency-1522-series--series-of-history-lectures.svg",
+    "note": ""
+  },
+  {
+    "seq": 265,
+    "outputFile": "gaokao-frequency-1873-scholarship--scholarship-letter-study-abroad.svg",
+    "note": "以获奖信、行李和飞机表示出国获奖学金，也可能被理解为录取。"
+  },
+  {
+    "seq": 266,
+    "outputFile": "gaokao-frequency-1492-shelter--family-shelter-in-school.svg",
+    "note": "保留一家三口进学校避雨，省去接应者以控制人数。"
+  },
+  {
+    "seq": 267,
+    "outputFile": "gaokao-frequency-1530-rural--rural-farmhouse-fields.svg",
+    "note": ""
+  },
+  {
+    "seq": 268,
+    "outputFile": "gaokao-frequency-1024-admit--boy-admits-broken-pot.svg",
+    "note": ""
+  },
+  {
+    "seq": 270,
+    "outputFile": "gaokao-frequency-1670-moreover--hotel-clean-plus-breakfast.svg",
+    "note": "整洁客房之外还有早餐，递进关系和免费需结合例句。"
+  },
+  {
+    "seq": 271,
+    "outputFile": "gaokao-frequency-1863-optimistic--optimistic-girl-sunrise-career.svg",
+    "note": ""
+  },
+  {
+    "seq": 272,
+    "outputFile": "gaokao-frequency-1759-deserve--deserve-a-break-after-work.svg",
+    "note": "努力学习后被送上茶休息，需结合例句理解“应得”。"
+  },
+  {
+    "seq": 273,
+    "outputFile": "gaokao-frequency-1101-firm--law-firm-office.svg",
+    "note": ""
+  },
+  {
+    "seq": 274,
+    "outputFile": "gaokao-frequency-1118-youth--youth-volunteer-library.svg",
+    "note": "改为两位青年志愿者和一名儿童，控制总人数。"
+  },
+  {
+    "seq": 275,
+    "outputFile": "gaokao-frequency-1287-switch--switch-to-online-classes.svg",
+    "note": ""
+  },
+  {
+    "seq": 276,
+    "outputFile": "gaokao-frequency-1803-sculpture--horse-sculpture-museum.svg",
+    "note": ""
+  },
+  {
+    "seq": 277,
+    "outputFile": "gaokao-frequency-2075-goods--shop-shelves-goods.svg",
+    "note": ""
+  },
+  {
+    "seq": 278,
+    "outputFile": "gaokao-frequency-1483-admire--admire-courage-public-speaking.svg",
+    "note": ""
+  },
+  {
+    "seq": 280,
+    "outputFile": "gaokao-frequency-2014-vast--vast-desert-dunes.svg",
+    "note": ""
+  },
+  {
+    "seq": 281,
+    "outputFile": "gaokao-frequency-1309-recover--grandmother-recovers-flu.svg",
+    "note": ""
+  },
+  {
+    "seq": 283,
+    "outputFile": "gaokao-frequency-1417-reputation--reputation-for-honesty.svg",
+    "note": "用归还钱包和旁人称赞表现诚实的名声，也可能只看出拾金不昧。"
+  },
+  {
+    "seq": 284,
+    "outputFile": "gaokao-frequency-1436-guarantee--planning-guarantees-trip.svg",
+    "note": "地图、清单和车票表现充分准备，能否保证顺利需结合例句。"
+  },
+  {
+    "seq": 285,
+    "outputFile": "gaokao-frequency-1496-contribution--contribution-to-project.svg",
+    "note": ""
+  },
+  {
+    "seq": 286,
+    "outputFile": "gaokao-frequency-1757-conclude--study-concludes-exercise-memory.svg",
+    "note": "研究者指出运动与记忆的联系，“得出结论”需结合例句。"
+  },
+  {
+    "seq": 288,
+    "outputFile": "gaokao-frequency-1704-sink--stone-sinks-in-pond.svg",
+    "note": ""
+  },
+  {
+    "seq": 289,
+    "outputFile": "gaokao-frequency-2432-incident--interesting-trip-incident.svg",
+    "note": ""
+  },
+  {
+    "seq": 290,
+    "outputFile": "gaokao-frequency-1877-jam--cars-jam-road.svg",
+    "note": ""
   }
 ]
