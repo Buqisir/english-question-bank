@@ -177,7 +177,7 @@
   {
     "seq": 65,
     "outputFile": "gaokao-frequency-1123-regular--regular-weekly-meetings.svg",
-    "note": ""
+    "note": "已重画"
   },
   {
     "seq": 70,
@@ -227,6 +227,251 @@
   {
     "seq": 84,
     "outputFile": "gaokao-frequency-1156-feature--building-glass-roof-feature.svg",
+    "note": ""
+  },
+  {
+    "seq": 85,
+    "outputFile": "gaokao-frequency-1116-immediately--call-immediately-for-help.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "gaokao-frequency-0753-per--meeting-once-per-month.svg",
+    "note": "按三人上限，用十二个月历格各一个点对应下方同一场会议，表示每月一次。"
+  },
+  {
+    "seq": 88,
+    "outputFile": "gaokao-frequency-1689-diverse--girl-diverse-interests.svg",
+    "note": ""
+  },
+  {
+    "seq": 89,
+    "outputFile": "gaokao-frequency-0716-recognize-recognise--realizing-wrong-bus.svg",
+    "note": "扶额表现突然意识到坐错车，也可能读作惊讶，坐错车的原因需看例句。"
+  },
+  {
+    "seq": 91,
+    "outputFile": "gaokao-frequency-0783-ignore--ignoring-warning-sign.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "gaokao-frequency-1547-entry--winning-gives-entry-team.svg",
+    "note": "冲线和队服表现获胜后取得入队资格，单看图也可能理解为夺冠愿望。"
+  },
+  {
+    "seq": 95,
+    "outputFile": "gaokao-frequency-0349-living--quiet-country-living.svg",
+    "note": ""
+  },
+  {
+    "seq": 96,
+    "outputFile": "gaokao-frequency-1240-destination--hikers-reach-destination.svg",
+    "note": ""
+  },
+  {
+    "seq": 97,
+    "outputFile": "gaokao-frequency-1020-position--library-job-interview.svg",
+    "note": "面试和书架提示图书管理员职位，也容易被理解为面试本身。"
+  },
+  {
+    "seq": 100,
+    "outputFile": "gaokao-frequency-1078-error--measurement-small-error.svg",
+    "note": ""
+  },
+  {
+    "seq": 101,
+    "outputFile": "gaokao-frequency-2657-march--early-spring-march-blossom.svg",
+    "note": "按提示不画日历，初花和残雪能提示早春，具体月份需看例句。"
+  },
+  {
+    "seq": 102,
+    "outputFile": "gaokao-frequency-1941-snack--student-after-school-snack.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "gaokao-frequency-1069-hire--family-hiring-guide.svg",
+    "note": ""
+  },
+  {
+    "seq": 106,
+    "outputFile": "gaokao-frequency-1289-resource--saving-water-resource.svg",
+    "note": "关水龙头让人想到节水，水作为资源这一层意思需结合例句。"
+  },
+  {
+    "seq": 108,
+    "outputFile": "gaokao-frequency-1643-fee--museum-entrance-fee.svg",
+    "note": ""
+  },
+  {
+    "seq": 109,
+    "outputFile": "gaokao-frequency-0732-relate--late-night-related-tired.svg",
+    "note": ""
+  },
+  {
+    "seq": 110,
+    "outputFile": "gaokao-frequency-1347-carbon--planting-trees-reduce-carbon.svg",
+    "note": "烟团变淡示意减排，具体指碳排放需看例句。"
+  },
+  {
+    "seq": 113,
+    "outputFile": "gaokao-frequency-0850-suffer--villagers-suffer-drought.svg",
+    "note": ""
+  },
+  {
+    "seq": 115,
+    "outputFile": "gaokao-frequency-1464-unusual--unusual-snow-palm-town.svg",
+    "note": ""
+  },
+  {
+    "seq": 117,
+    "outputFile": "gaokao-frequency-1139-symbol--map-tree-symbol-park.svg",
+    "note": ""
+  },
+  {
+    "seq": 118,
+    "outputFile": "gaokao-frequency-1231-consume--doctor-advising-eat-vegetables.svg",
+    "note": "按场景画医生递果蔬篮，进食的含义需结合医嘱理解。"
+  },
+  {
+    "seq": 119,
+    "outputFile": "gaokao-frequency-1625-bother--no-need-to-bother-cooking.svg",
+    "note": "菜单和招手动作能看出邀请外出吃饭，省去做饭的麻烦需看例句。"
+  },
+  {
+    "seq": 120,
+    "outputFile": "gaokao-frequency-0757-individual--individual-expressing-opinion.svg",
+    "note": "一人发言、两人倾听也可能被理解为分享想法，个人表达权需看例句。"
+  },
+  {
+    "seq": 121,
+    "outputFile": "gaokao-frequency-0901-potential--potential-risk-thin-ice.svg",
+    "note": ""
+  },
+  {
+    "seq": 122,
+    "outputFile": "gaokao-frequency-0830-stress--teacher-stressing-review.svg",
+    "note": ""
+  },
+  {
+    "seq": 123,
+    "outputFile": "gaokao-frequency-0843-pressure--refusing-peer-pressure.svg",
+    "note": ""
+  },
+  {
+    "seq": 125,
+    "outputFile": "gaokao-frequency-0958-impact--teacher-words-impact.svg",
+    "note": ""
+  },
+  {
+    "seq": 127,
+    "outputFile": "gaokao-frequency-1229-response--students-response-teacher.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "gaokao-frequency-1484-current--current-situation-flood.svg",
+    "note": "洪水现场表现当前情况紧急，河流也容易让人联想到 current 的名词义“水流”。"
+  },
+  {
+    "seq": 129,
+    "outputFile": "gaokao-frequency-1308-policy--library-no-food-policy.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "gaokao-frequency-1510-adopt--team-adopting-new-strategy.svg",
+    "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "gaokao-frequency-1080-session--morning-training-session.svg",
+    "note": "泳池和秒表能看出训练，单次训练的时段含义需结合例句。"
+  },
+  {
+    "seq": 136,
+    "outputFile": "gaokao-frequency-1363-frequently--frequently-visiting-grandparents.svg",
+    "note": "按人数上限改为三次带不同礼物按门铃，探望祖父母的对象需看例句。"
+  },
+  {
+    "seq": 138,
+    "outputFile": "gaokao-frequency-2337-tailor--tailored-lesson-levels.svg",
+    "note": ""
+  },
+  {
+    "seq": 139,
+    "outputFile": "gaokao-frequency-1474-former--former-student-visits-school.svg",
+    "note": ""
+  },
+  {
+    "seq": 142,
+    "outputFile": "gaokao-frequency-1871-convenient--convenient-subway-airport.svg",
+    "note": ""
+  },
+  {
+    "seq": 143,
+    "outputFile": "gaokao-frequency-1037-access--student-library-access.svg",
+    "note": ""
+  },
+  {
+    "seq": 144,
+    "outputFile": "gaokao-frequency-1079-emotion--music-expressing-emotion.svg",
+    "note": ""
+  },
+  {
+    "seq": 145,
+    "outputFile": "gaokao-frequency-2246-enhance--reading-enhances-vocabulary.svg",
+    "note": "读书后能自信发言，具体提升的是词汇量需看例句。"
+  },
+  {
+    "seq": 149,
+    "outputFile": "gaokao-frequency-1270-represent--representing-school-competition.svg",
+    "note": "绶带和同学欢呼也可能被看作领奖，代表学校参赛需结合例句。"
+  },
+  {
+    "seq": 150,
+    "outputFile": "gaokao-frequency-1148-charge--delivery-charge-payment.svg",
+    "note": ""
+  },
+  {
+    "seq": 151,
+    "outputFile": "gaokao-frequency-2087-conservation--wildlife-conservation-turtle.svg",
+    "note": ""
+  },
+  {
+    "seq": 152,
+    "outputFile": "gaokao-frequency-2098-demonstrate--results-demonstrate-method.svg",
+    "note": ""
+  },
+  {
+    "seq": 153,
+    "outputFile": "gaokao-frequency-1333-handle--manager-handling-complaint.svg",
+    "note": ""
+  },
+  {
+    "seq": 154,
+    "outputFile": "gaokao-frequency-1345-nearby--nearby-supermarket-house.svg",
+    "note": ""
+  },
+  {
+    "seq": 155,
+    "outputFile": "gaokao-frequency-1885-release--plant-releasing-oxygen.svg",
+    "note": ""
+  },
+  {
+    "seq": 156,
+    "outputFile": "gaokao-frequency-1325-tough--tough-exam-time.svg",
+    "note": ""
+  },
+  {
+    "seq": 158,
+    "outputFile": "gaokao-frequency-2027-context--historical-context-novel.svg",
+    "note": "旧街景与小说并列也可能看成书中插画，历史背景这一层含义需结合例句。"
+  },
+  {
+    "seq": 159,
+    "outputFile": "gaokao-frequency-1243-fashion--designer-making-fashion.svg",
     "note": ""
   }
 ]
