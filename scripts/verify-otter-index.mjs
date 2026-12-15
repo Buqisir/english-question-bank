@@ -22,6 +22,23 @@ import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { healthConditions } from '../server/observability.mjs'
 
 {
+  // Entry files are named after headwords (w-in-secret.json), so the repo's secret-file ignore rules must not hide
+  // them: an ignored entry file silently never reaches main (w:in-secret was missing for that reason).
+  const repo = path.resolve(import.meta.dirname, '..')
+  for (const name of ['w-in-secret.json', 'w-secret-sauce.json', 'w-Secret.json', 'w-api-key.json', 'w-API_KEY.json']) {
+    let ignored = true
+    try { execFileSync('git', ['check-ignore', '-q', '--no-index', `server/paper-dictionary/otter-data/entries/${name}`], { cwd: repo, stdio: 'pipe' }) } catch (error) {
+      if (error.status !== 1) throw error
+      ignored = false
+    }
+    assert(!ignored, `.gitignore hides dictionary entry ${name}`)
+  }
+  const hidden = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--', 'server/paper-dictionary/otter-data'],
+    { cwd: repo, encoding: 'utf8' }).trim()
+  assert.equal(hidden, '', `ignored files under otter-data: ${hidden}`)
+}
+
+{
   // Textbook bold words (textbookLists) are indexed like curriculum words; other unlisted words only serve lookup.
   const listed = new Map([
     ['w:beg', { entryId: 'w:beg', kind: 'word', headword: 'beg', variants: [], forms: [{ form: 'begged', tags: [] }],

@@ -18,6 +18,9 @@
 *API_KEY*
 rclone.conf
 rclone*.conf
+# 词典词条文件名来自词头（w-in-secret.json、w-api-key.json 也合法），上面的密钥规则不能挡住它们。
+# verify-otter-entry-sources 检查这一点。
+!server/paper-dictionary/otter-data/**/*.json
 !app/public/vocabulary-assets/**/*.svg
 !app/public/vocabulary-assets/**/*.mp3
 
