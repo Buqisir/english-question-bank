@@ -1,0 +1,99 @@
+/* 评价面板（RateDialog.tsx）。只用 tokens.css 的变量，样子跟「报告问题」对话框一致。 */
+.rate-fields {
+  display: grid;
+  gap: var(--eqb-space-4);
+}
+
+.rate-group {
+  display: grid;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rate-group > legend,
+.rate-distribution-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eqb-space-2);
+  padding: 0;
+  margin: 0 0 var(--eqb-space-2);
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+}
+
+.rate-hint {
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
+.rate-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+}
+
+/* 手机上难度五档一行横着滑，不折成两行（规划：拇指三下完成）。 */
+@media (max-width: 640px) {
+  .rate-chips--scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .rate-chips--scroll > * { flex: none; }
+}
+
+.rate-status,
+.rate-mine,
+.rate-reasons {
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-sm);
+}
+
+.rate-mine {
+  color: var(--eqb-color-text);
+}
+
+.rate-edit {
+  margin-left: var(--eqb-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--eqb-color-action);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.rate-result {
+  display: grid;
+  gap: var(--eqb-space-3);
+}
+
+.rate-lines {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--eqb-space-1) var(--eqb-space-3);
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+}
+
+.rate-lines dt {
+  color: var(--eqb-color-text-muted);
+}
+
+.rate-lines dd {
+  margin: 0;
+  color: var(--eqb-color-text);
+}
+
+.rate-line-item {
+  white-space: nowrap;
+}

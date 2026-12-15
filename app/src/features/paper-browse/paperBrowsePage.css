@@ -2643,3 +2643,20 @@
 .paper-browse-page--lecture-sheet-raised > .paper-review-controls {
   display: none;
 }
+
+/* 卷底「评价这份卷」（社区共建 C2）：在「感谢 N 位成员纠错」下面，居中一个淡键。 */
+.paper-browse-rate-paper {
+  display: flex;
+  justify-content: center;
+  margin: var(--eqb-space-4) auto var(--eqb-space-6);
+}
+
+/* 顶栏卷名旁的社区一段字（C1 用过人数 + C2 评价）：宽屏整句，手机只出短句，别把卷名挤掉。 */
+.paper-browse-usedby-short { display: none; }
+@media (max-width: 640px) {
+  /* 整句只给读屏（短句对读屏隐藏），看得见的是短句。 */
+  .paper-browse-usedby-full {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .paper-browse-usedby-short { display: inline; }
+}

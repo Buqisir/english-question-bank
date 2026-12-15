@@ -26,11 +26,13 @@
  *        E6 — App.tsx has no host fetch to piggyback on for either group).
  */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import { useCommunityUsage } from '../community/communityUsage.ts'
+import { ratingLabel, useCommunityUsage } from '../community/communityUsage.ts'
+import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import {
   AlertTriangle,
+  Star,
   ArrowLeft,
   ReadingAnalysis,
   Eye,
@@ -530,7 +532,11 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
 
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──
   // 社区「N 人用过」（规划 C1）：这个题组被几位成员组进卷、收进题本；满 3 人才有。
-  const groupUsedBy = useCommunityUsage([], [selectedDetail?.id]).group(selectedDetail?.id)?.usedBy ?? null
+  const groupCommunity = useCommunityUsage([], [selectedDetail?.id])
+  const groupUsedBy = groupCommunity.group(selectedDetail?.id)?.usedBy ?? null
+  // 两维评价（规划 C2）：满 5 人才有「6 人评 · 值得做 83% · 比高考略难」。
+  const groupRated = ratingLabel(groupCommunity.groupRating(selectedDetail?.id))
+  const [rateTarget, setRateTarget] = useState<RateTarget | null>(null)
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
   const similarAbortRef = useRef<AbortController | null>(null)
@@ -626,6 +632,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         }} />}
       <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />
+      {rateTarget && <RateDialog key={`${rateTarget.kind}:${rateTarget.id}`} target={rateTarget} keptInCoveVisible={coveVisible}
+        onClose={() => setRateTarget(null)} />}
       <Button className="detail-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
         返回找题
       </Button>
@@ -658,6 +666,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                 <div className="peek-prop">
                   <dt>用过</dt>
                   <dd>{groupUsedBy} 人</dd>
+                </div>
+              )}
+              {groupRated && (
+                <div className="peek-prop">
+                  <dt>评价</dt>
+                  <dd>{groupRated}</dd>
                 </div>
               )}
               {chips.length > 0 && (
@@ -750,6 +764,20 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                     label="更多操作"
                     items={[
                       ...(selectedDetail.canonicalPaperId ? [{
+                        key: 'rate',
+                        label: '评价这篇',
+                        icon: <Star size={16} aria-hidden="true" />,
+                        restoreFocus: false,
+                        onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => setRateTarget({
+                          kind: 'group',
+                          id: selectedDetail.id,
+                          paperId: selectedDetail.canonicalPaperId!,
+                          paperTitle: reportPaperTitle(selectedDetail.paperName),
+                          label: selectedDetail.section || selectedDetail.passageTitle || '',
+                          listening: selectedDetail.groupType === 'listening',
+                          trigger,
+                        }),
+                      }, {
                         key: 'report',
                         label: '报告问题',
                         icon: <AlertTriangle size={16} aria-hidden="true" />,

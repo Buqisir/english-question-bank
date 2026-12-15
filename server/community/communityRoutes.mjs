@@ -1,5 +1,6 @@
 import { defineRoute } from '../router/index.mjs'
 import { groupHidden, paperHidden } from '../paper-canonical/visibility.mjs'
+import { communitySummaryEpoch, ratingPaperIdsForGroups, readRatingSummary } from './ratings.mjs'
 import { isCommunityGroupId, isCommunityPaperId, readCommunityUsageSummary, usagePaperIdsForGroups } from './usageStore.mjs'
 
 // 一次最多问这么多编号。编号放在查询串里，按最长约 60 字符算，120 个约 7 KB，
@@ -55,13 +56,16 @@ export function createCommunityRoutes({ openUserDatabase, now = () => new Date()
         bad(response, context, '卷或题组编号格式不对')
         return
       }
-      const key = `${[...paperIds].sort().join(',')}|${[...groupIds].sort().join(',')}`
-      const { summary, groupPapers } = cached(key, () => {
+      const key = `${communitySummaryEpoch()}|${[...paperIds].sort().join(',')}|${[...groupIds].sort().join(',')}`
+      const { summary, groupPapers, ratings, ratingGroupPapers } = cached(key, () => {
         const userDb = openUserDatabase({ readOnly: true })
         try {
           return {
             summary: readCommunityUsageSummary(userDb, { paperIds, groupIds, now: now() }),
             groupPapers: usagePaperIdsForGroups(userDb, groupIds),
+            // 两维评价（C2）：满 5 人的对象才在里面；同一套可见性过滤。
+            ratings: readRatingSummary(userDb, { paperIds, groupIds }),
+            ratingGroupPapers: ratingPaperIdsForGroups(userDb, groupIds),
           }
         } finally {
           userDb.close()
@@ -72,13 +76,22 @@ export function createCommunityRoutes({ openUserDatabase, now = () => new Date()
         if (!hiddenPaper.has(id)) hiddenPaper.set(id, visibility.paperHidden(id))
         return hiddenPaper.get(id)
       }
-      const papers = Object.fromEntries(Object.entries(summary.papers).filter(([id]) => !isPaperHidden(id)))
-      const groups = Object.fromEntries(Object.entries(summary.groups).filter(([id]) => {
+      const visiblePapers = map => Object.fromEntries(Object.entries(map).filter(([id]) => !isPaperHidden(id)))
+      const visibleGroups = (map, owned) => Object.fromEntries(Object.entries(map).filter(([id]) => {
         if (visibility.groupHidden(id)) return false
-        const owners = groupPapers.get(id) ?? []
+        const owners = owned.get(id) ?? []
         return !owners.length || owners.some(paperId => !isPaperHidden(paperId))
       }))
-      context.sendJson(response, 200, { ...summary, papers, groups })
+      context.sendJson(response, 200, {
+        ...summary,
+        papers: visiblePapers(summary.papers),
+        groups: visibleGroups(summary.groups, groupPapers),
+        ratings: {
+          threshold: ratings.threshold,
+          papers: visiblePapers(ratings.papers),
+          groups: visibleGroups(ratings.groups, ratingGroupPapers),
+        },
+      })
     }),
   ]
 }

@@ -11,8 +11,20 @@ import { useCurrentUser } from '../../auth/AuthGate.tsx'
  */
 
 export type CommunityUsage = { usedBy: number; usedByRecent: number | null }
-type Entry = { value: CommunityUsage | null; at: number }
-type Summary = { papers?: Record<string, CommunityUsage>; groups?: Record<string, CommunityUsage> }
+/** 两维评价（C2）满 5 人时的汇总；difficulty 是 -2..2 或 'split'（看法不一）。 */
+export type CommunityRatingSummary = {
+  ratedBy: number
+  worthShare: number
+  difficulty: -2 | -1 | 0 | 1 | 2 | 'split'
+  qualityScore: number
+  lowerBound: number
+}
+type Entry = { value: CommunityUsage | null; rating: CommunityRatingSummary | null; at: number }
+type Summary = {
+  papers?: Record<string, CommunityUsage>
+  groups?: Record<string, CommunityUsage>
+  ratings?: { papers?: Record<string, CommunityRatingSummary>; groups?: Record<string, CommunityRatingSummary> }
+}
 
 const TTL_MS = 5 * 60_000
 const MAX_IDS_PER_REQUEST = 80
@@ -52,8 +64,12 @@ async function requestBatch(user: string, keys: string[]) {
     summary = {}
   }
   const at = Date.now()
-  for (const id of papers) cache.set(paperKey(user, id), { value: summary.papers?.[id] ?? null, at })
-  for (const id of groups) cache.set(groupKey(user, id), { value: summary.groups?.[id] ?? null, at })
+  for (const id of papers) {
+    cache.set(paperKey(user, id), { value: summary.papers?.[id] ?? null, rating: summary.ratings?.papers?.[id] ?? null, at })
+  }
+  for (const id of groups) {
+    cache.set(groupKey(user, id), { value: summary.groups?.[id] ?? null, rating: summary.ratings?.groups?.[id] ?? null, at })
+  }
   for (const key of keys) inFlight.delete(key)
   notify()
 }
@@ -103,6 +119,47 @@ export function usedByLabel(usage: CommunityUsage | null | undefined): string | 
   return usage?.usedBy ? `${usage.usedBy} 人用过` : null
 }
 
+/** 难度五档的说法（以近三年全国卷为参照）。 */
+export const RATING_DIFFICULTY_LABEL: Record<-2 | -1 | 0 | 1 | 2, string> = {
+  [-2]: '比高考容易很多',
+  [-1]: '比高考略易',
+  0: '和高考相当',
+  1: '比高考略难',
+  2: '比高考难很多',
+}
+
+/** 「6 人评 · 值得做 83% · 比高考略难」；不到 5 人（服务器不回）时返回 null。 */
+export function ratingLabel(rating: CommunityRatingSummary | null | undefined): string | null {
+  if (!rating?.ratedBy) return null
+  const difficulty = rating.difficulty === 'split' ? '难度看法不一' : RATING_DIFFICULTY_LABEL[rating.difficulty]
+  return `${rating.ratedBy} 人评 · 值得做 ${rating.worthShare}% · ${difficulty}`
+}
+
+/** 列表行、顶栏那一小段次要文字：用过人数和评价，有哪段出哪段。 */
+export function communityLine(usage: CommunityUsage | null | undefined, rating: CommunityRatingSummary | null | undefined): string | null {
+  const parts = [usedByLabel(usage), ratingLabel(rating)].filter(Boolean)
+  return parts.length ? parts.join(' · ') : null
+}
+
+const SHORT_DIFFICULTY: Record<-2 | -1 | 0 | 1 | 2, string> = { [-2]: '容易很多', [-1]: '略易', 0: '难度相当', 1: '略难', 2: '难很多' }
+
+/** 手机卷名那一行放不下整句：有评价时只出「值得做 83% · 略难」，没有时出「12 人用过」。 */
+export function communityShortLine(usage: CommunityUsage | null | undefined, rating: CommunityRatingSummary | null | undefined): string | null {
+  if (rating?.ratedBy) {
+    return `值得做 ${rating.worthShare}% · ${rating.difficulty === 'split' ? '难度看法不一' : SHORT_DIFFICULTY[rating.difficulty]}`
+  }
+  return usedByLabel(usage)
+}
+
+/** 评价刚提交：把这一份卷 / 这个题组的缓存作废并重新问（服务器那边也有几分钟缓存，人数可能晚一点变）。 */
+export function forgetCommunitySummary(kind: 'paper' | 'group', id: string) {
+  const suffix = `|${kind === 'paper' ? 'p' : 'g'}:${id}`
+  const stale = [...cache.keys()].filter(key => key.endsWith(suffix))
+  for (const key of stale) cache.delete(key)
+  want(stale)
+  notify()
+}
+
 /**
  * 取一批卷和题组的用过人数。返回的两个查表函数在结果到了以后会让组件重新渲染。
  * 编号列表变了才发新请求（按内容比较，不按数组引用）。
@@ -121,5 +178,7 @@ export function useCommunityUsage(paperIds: readonly (string | null | undefined)
   return {
     paper: (id: string | null | undefined) => (id ? cache.get(paperKey(user, id))?.value ?? null : null),
     group: (id: string | null | undefined) => (id ? cache.get(groupKey(user, id))?.value ?? null : null),
+    paperRating: (id: string | null | undefined) => (id ? cache.get(paperKey(user, id))?.rating ?? null : null),
+    groupRating: (id: string | null | undefined) => (id ? cache.get(groupKey(user, id))?.rating ?? null : null),
   }
 }

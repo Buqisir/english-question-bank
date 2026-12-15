@@ -58,7 +58,7 @@ import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
-import { useCommunityUsage, usedByLabel } from '../features/community/communityUsage.ts'
+import { communityLine, communityShortLine, useCommunityUsage } from '../features/community/communityUsage.ts'
 
 // 只显示服务器检索的理由行（BUB-502）；本地检索的「讲X的 C 篇」原来就不在这一行显示，保持不变。
 const SERVER_REASON = /^(讲到：|原文出现 )/
@@ -257,7 +257,10 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
 
   // 社区「N 人用过」（规划 C1）：满 3 人才有字；首页「最近上新」行那个位置放收录日期，不加。
   const usagePaperId = recentAddition ? null : findRowPaperId(paper)
-  const usedBy = usedByLabel(useCommunityUsage([usagePaperId]).paper(usagePaperId))
+  // 「12 人用过 · 6 人评 · 值得做 83% · 比高考略难」（C1 + C2），没满门槛的那段不出。
+  const community = useCommunityUsage([usagePaperId])
+  const usedBy = communityLine(community.paper(usagePaperId), community.paperRating(usagePaperId))
+  const usedByShort = communityShortLine(community.paper(usagePaperId), community.paperRating(usagePaperId))
   const hitIds = new Set(paper.hitContext.hitGroupIds)
   // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
   // 只给浏览 / 搜索卷行；首页「最近上新」行不在这次范围里，不加。
@@ -330,7 +333,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
               )}
               {/* 窄屏行尾只放得下两个图标，「草稿卷已用」挪到卷名这一行；宽屏这份藏起来，用行尾那份（同时只出一份，读屏不念两遍）。 */}
               {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="title">已用 {inDraftCount} 篇</span>}
-              {usedBy && <span className="concierge-paper-usedby" data-at="title">{usedBy}</span>}
+              {usedByShort && <span className="concierge-paper-usedby" data-at="title" title={usedBy ?? undefined}>{usedByShort}</span>}
             </div>
           )}
           {variant === 'feed' && topicChips.length > 0 && (

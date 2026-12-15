@@ -115,10 +115,11 @@ export function hasUsedGroup(userDb, userId, groupId) {
 // 有账号的库（强制登录）只数 users 里还在、且没停用的账号：账号删了或停用了，它留下的行不再算人。
 // 没有账号的库（开放模式）只有 'local' 一位，照旧算一人。
 // TODO（账号类型底座上线后）：改成按账号标记排除 QA 账号，不再靠用户名前缀。
-function countedUsersJoin(db) {
+// alias：调用方给自己那张表起的别名（评价表 C2 也用这一套口径）。
+export function countedUsersJoin(db, alias = 'usage') {
   if (!hasTable(db, 'users') || !db.prepare('SELECT 1 FROM users LIMIT 1').get()) return { join: '', where: '' }
   return {
-    join: 'JOIN users member ON member.id = usage.user_id',
+    join: `JOIN users member ON member.id = ${alias}.user_id`,
     where: `AND member.account_kind = 'human' AND member.status = 'active' AND member.username NOT LIKE '${QA_AGENT_USERNAME_PATTERN}'`,
   }
 }

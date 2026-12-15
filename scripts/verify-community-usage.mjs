@@ -7,5 +7,5 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const node = spawnSync(process.execPath, ['--test', path.join(root, 'server/community/community.test.mjs')], { cwd: root, stdio: 'inherit' })
+const node = spawnSync(process.execPath, ['--test', path.join(root, 'server/community/community.test.mjs'), path.join(root, 'server/community/ratings.test.mjs')], { cwd: root, stdio: 'inherit' })
 process.exit(node.status ?? 1)

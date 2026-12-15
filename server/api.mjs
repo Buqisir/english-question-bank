@@ -70,6 +70,8 @@ import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/m
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { createCommunityRoutes } from './community/communityRoutes.mjs'
+import { createCommunityRatingRoutes } from './community/ratingRoutes.mjs'
+import { ensureCommunityRatingsShape } from './community/ratings.mjs'
 import { backfillCommunityUsage, ensureCommunityUsageShape } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
@@ -689,6 +691,7 @@ const serverRoutes = [
   ...createListeningNotebookRoutes(),
   ...createListeningDictationRoutes({ enabled: listeningDictationEnabled(), cacheDir: listeningDictationCacheDir }),
   ...createCommunityRoutes({ openUserDatabase }),
+  ...createCommunityRatingRoutes(),
   ...createListeningRecRoutes(),
   ...createLearnerResumeRoutes(),
   ...createListeningTodayRoutes(),
@@ -990,6 +993,7 @@ export function ensureUserDatabaseShape(db) {
   ensureKeepsakesShape(db)
   ensureCommunityUsageShape(db)
   ensureWorkshopDocumentsShape(db)
+  ensureCommunityRatingsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)

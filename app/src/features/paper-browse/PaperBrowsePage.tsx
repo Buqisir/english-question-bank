@@ -54,9 +54,10 @@
  * no remove action and no whole-paper "整卷加入" action (aggregate add is
  * out of scope per aggregatePaperResults.ts:8-11).
  */
-import { useCommunityUsage, usedByLabel } from '../community/communityUsage.ts'
+import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
+import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, Maximize, PaperLined, Presentation, RefreshCw, Scissors } from '../../icons'
+import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -1604,7 +1605,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const lecturePaperRef = useRef<HTMLDivElement | null>(null)
   // 社区「N 人用过」（规划 C1）：顶栏卷名旁一小段次要文字；审阅和内嵌预览不出。
   const usagePaperId = reviewRevision || embeddedReview ? null : paperId
-  const paperUsedBy = usedByLabel(useCommunityUsage([usagePaperId]).paper(usagePaperId))
+  // 两维评价（规划 C2）满 5 人时接在后面：「12 人用过 · 6 人评 · 值得做 83% · 比高考略难」。
+  const paperCommunity = useCommunityUsage([usagePaperId])
+  const paperUsedBy = communityLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
+  // 手机顶栏放不下整句，只出「值得做 83% · 略难」（没有评价时「6 人用过」），整句放在 title 里。
+  const paperUsedByShort = communityShortLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
   const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition,
     pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
     paperId,
@@ -1657,6 +1662,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 成员纠错（社区共建 T3）：打开的报告对话框，和提交后演一次的致谢时刻。
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
   const [reportThanks, setReportThanks] = useState<{ token: string; label: string; keptInCove: boolean } | null>(null)
+  // 两维评价（社区共建 C2）：评整卷（卷底「评价这份卷」）或评当前这篇（题组坞「⋯ → 评价这篇」）。
+  const [rateTarget, setRateTarget] = useState<RateTarget | null>(null)
   const coveVisible = useIsOwnerView()
   // 投屏（K1，2026-12-10）：讲评态的放大并排模式，URL projector=1。显过答案的题记在本页会话里，切回来仍显着。
   const [projector, setProjector] = useState(() => readProjectorParam())
@@ -5505,6 +5512,19 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     })
   }
   reportOpenerRef.current = openReport
+  const openRate = (groupId: string | null, trigger: HTMLElement | null) => {
+    const group = groupId ? asset.content.groups[groupId] : null
+    if (groupId && !group) return
+    setRateTarget({
+      kind: groupId ? 'group' : 'paper',
+      id: groupId ?? paperId,
+      paperId,
+      paperTitle: reportPaperTitle(displayTitle),
+      label: groupId ? dockGroups.find(entry => entry.groupId === groupId)?.title ?? group?.title ?? '' : '',
+      listening: group ? group.groupType === 'listening' : undefined,
+      trigger,
+    })
+  }
   const hasGroupDock = !reviewRevision && Boolean(activeDockGroup)
   const shellLectureOpen = (lectureOpen && lectureShown) || Boolean(paperSelection.dictionaryPanel)
   const showGroupDock = pickingGroups && Boolean(activeDockGroup)
@@ -5528,6 +5548,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         }} />}
       <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />
+      {rateTarget && <RateDialog key={`${rateTarget.kind}:${rateTarget.id}`} target={rateTarget} keptInCoveVisible={coveVisible}
+        onClose={() => setRateTarget(null)} />}
       {notebookSourceKey && <Toast message={notebookReceipt?.key === notebookSourceKey ? notebookReceipt.message : null}
         kind="success" token={notebookReceipt} duration={notebookReceipt?.listen ? 8000 : 5000} onClose={() => setNotebookReceipt(null)}
         action={notebookReceipt?.listen && onOpenMistake ? { label: '去听一遍', onClick: () => {
@@ -5538,7 +5560,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       {!embeddedReview && <AppTopbar
         {...shellNav}
         pageTitle={displayTitle}
-        pageStatus={paperUsedBy ? <span className="topbar-page-title-hint paper-browse-usedby">{paperUsedBy}</span> : undefined}
+        pageStatus={paperUsedBy ? <span className="topbar-page-title-hint paper-browse-usedby" title={paperUsedBy}>
+          <span className="paper-browse-usedby-full">{paperUsedBy}</span>
+          <span className="paper-browse-usedby-short" aria-hidden="true">{paperUsedByShort}</span>
+        </span> : undefined}
         onBack={onBackToWorkbench}
         actionsSlot={topbarActionsSlot}
       />}
@@ -5624,6 +5649,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </VerifiedPaperFontScope>
           {/* 卷底致谢（社区共建 C3）：修好且已上线的成员纠错，按人数，不点名。 */}
           {!reviewRevision && <PaperThanksLine paperId={paperId} />}
+          {/* 卷底「评价这份卷」（社区共建 C2）：做完一份卷正好在这里。用过才能评，面板里会说怎么算用过。 */}
+          {!reviewRevision && !embeddedReview && <div className="paper-browse-rate-paper">
+            <Button tone="subtle" size="md" icon={<Star size={16} aria-hidden="true" />} aria-haspopup="dialog"
+              onClick={event => openRate(null, event.currentTarget)}>评价这份卷</Button>
+          </div>}
             {/*
               刀 2 修复轮 ②: 七选五衔接句高亮覆盖层。渲染条件与 hook 的
               `enabled` 同款门控（panelGroupModel?.kind === 'sevenChoices'）
@@ -5767,6 +5797,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
             items={[{
+              key: 'rate',
+              label: '评价这篇',
+              icon: <Star size={16} aria-hidden="true" />,
+              restoreFocus: false,
+              onSelect: (_event, trigger) => openRate(activeDockGroup.groupId, trigger),
+            }, {
               key: 'report',
               label: '报告问题',
               icon: <AlertTriangle size={16} aria-hidden="true" />,
