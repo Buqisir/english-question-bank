@@ -2162,7 +2162,7 @@ export const MISFIT_REMATCH_MAX_PAPERS = 15
 export function planSenseMisfits(db, rows, action) {
   if (!MISFIT_ACTIONS.includes(action)) throw new TypeError(`unknown misfit action ${action}`)
   const blockAt = db.prepare('SELECT group_id, locator, block_hash FROM block WHERE paper_id = ? AND block_key = ?')
-  const hitAt = db.prepare(`SELECT id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
+  const hitAt = db.prepare(`SELECT id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
     AND end_cp = ? AND entry_id = ?`)
   const markAt = db.prepare(`SELECT status FROM sense_misfit WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ?
     AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
@@ -2198,6 +2198,8 @@ export function planSenseMisfits(db, rows, action) {
       }
       const hit = hitAt.get(row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId)
       if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
+      // 七选五 aliases 锚点下的判义也会定下歧义组：命中的这一行已带判义（不论挂在哪个锚点）同样拒收。
+      if (hit.sense_source) { rejected.push({ row, reason: 'annotated' }); continue }
       accepted.push({ ...anchor, occurrenceId: hit.id })
     } else {
       if (mark?.status !== 'active') { rejected.push({ row, reason: 'notMarked' }); continue }
