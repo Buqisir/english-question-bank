@@ -99,5 +99,26 @@
     "pos": "短语",
     "glossZh": "剩下的；没用完的",
     "note": "常用 be left over 或作后置定语。"
+  },
+  "w:go-for#s-new-3a7dd1e2fff2afe8": {
+    "entryId": "w:go-for",
+    "senseId": "w:go-for#s-new-3a7dd1e2fff2afe8",
+    "pos": "短语",
+    "glossZh": "持续（一段时间）",
+    "note": "后接时间或距离：the music can go for 40 minutes。"
+  },
+  "w:in-the-dark#s-new-510a7cef589264bd": {
+    "entryId": "w:in-the-dark",
+    "senseId": "w:in-the-dark#s-new-510a7cef589264bd",
+    "pos": "短语",
+    "glossZh": "在黑暗中；在暗处",
+    "note": "字面义：walk in the dark。"
+  },
+  "w:no-doubt#s-new-f9ca4c53d8553bd3": {
+    "entryId": "w:no-doubt",
+    "senseId": "w:no-doubt#s-new-f9ca4c53d8553bd3",
+    "pos": "短语",
+    "glossZh": "（have no doubt）毫不怀疑；确信",
+    "note": "have no doubt about sth / that …。"
   }
 }
