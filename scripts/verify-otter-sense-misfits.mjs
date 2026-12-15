@@ -106,6 +106,8 @@ try {
   indexPaper(index, { ...paper, versionName: 'v4', publicationDigest: 'sha256:misfit-4' }, { match, matcherVersion: 'test-1' })
   assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:sky' AND sense_id IS NULL").get().n, skyRow.length - 1,
     'after the re-match the cleared row stays pending')
+  // 已判义的一处不能直接 mark（歧义组靠判义定下时组里其他候选回不来）：先 clear 再 mark。
+  assert.deepEqual(planSenseMisfits(index.db, [anchorOf(skyRow[1])], 'mark').rejected.map(item => item.reason), ['annotated'])
   // 存储线程审查 12-15：一批只能让 15 份卷排重新匹配（含之前没跑完的），否则对账走整库重算；写入按卷分块。
   const copies = Array.from({ length: MISFIT_REMATCH_MAX_PAPERS + 2 }, (_, i) => ({ ...paper, paperId: `paper-mock-misfit-${i}`,
     publicationDigest: `sha256:misfit-copy-${i}`, groups: paper.groups.map(group => ({ ...group, groupId: group.groupId.replace('paper-mock-misfit', `paper-mock-misfit-${i}`),

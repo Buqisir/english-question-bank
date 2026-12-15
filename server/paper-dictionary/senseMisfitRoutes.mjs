@@ -1,5 +1,5 @@
-// 误配标记接口（「不是这个词条」，獭獭词典第 4 期，契约 §7.4；只给 Owner 和导题账号）：
-//   POST /api/paper-dictionary/sense-misfits  { action: mark|revoke, reason, ruleVersion?, rows, dryRun?, expect? }
+// 误配标记接口（「不是这个词条」，獭獭词典第 4 期，契约 §7.5；只给 Owner 和导题账号）：
+//   POST /api/paper-dictionary/sense-misfits  { action: mark|revoke|clear, reason, ruleVersion?, rows, dryRun?, expect? }
 // 先 dryRun: true 预演（只读，不进写入线程，不改 generation），返回会处理的行数、卷数、指纹和拒收原因；
 // 执行时必须带 expect: { rows, digest }（预演的结果），写入线程重算后对不上就 409，什么也不写。
 // 标记：这一处的这个词条退出索引（统计、出处、例句、搭配、分级都从出现行来，一起退出）；撤销：记录改 revoked，

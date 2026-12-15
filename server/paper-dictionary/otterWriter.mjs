@@ -134,8 +134,9 @@ export function createOtterWriter({
   const holdFullRebuild = !['0', 'false', 'off', 'no'].includes(String(env.QUESTION_BANK_OTTER_HOLD_FULL_REBUILD ?? '').toLowerCase())
   let running = null
   let again = false
-  // planMatchChanges 上一次的结果：全量重建等放行时 true（误配撤销/清理据此告诉调用方重新匹配要等放行）。
-  let rebuildHeld = false
+  // planMatchChanges 上一次的结果：全量重建等放行时 true（误配撤销/清理据此告诉调用方重新匹配要等放行）；
+  // 启动后第一次对账前不知道，开了「等放行」就按会等报。
+  let rebuildHeld = null
   let timer = null
   let interval = null
 
@@ -874,7 +875,7 @@ export function createOtterWriter({
     total.rematch = [...new Set(total.rematch)]
     if (total.rematch.length) schedule(0)
     // 等待放行全量重建（held）时对账不比 matcher_version，这些卷要等放行后才重新匹配。
-    const rematchHeld = total.rematch.length > 0 && rebuildHeld
+    const rematchHeld = total.rematch.length > 0 && (rebuildHeld ?? holdFullRebuild)
     return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }
   }
 

@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT,
   block_hash TEXT, sense_id TEXT NOT NULL, source TEXT NOT NULL, rule_version TEXT, annotated_at TEXT NOT NULL,
   PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
--- Misfits (「不是这个词条」, contract §7.4): a matched row that is not this entry. Kept by anchor like sense_annotation,
+-- Misfits (「不是这个词条」, contract §7.5): a matched row that is not this entry. Kept by anchor like sense_annotation,
 -- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
 -- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON).
 CREATE TABLE IF NOT EXISTS sense_misfit (
@@ -1386,7 +1386,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         end: row.end_cp, surface: row.surface, blockHash: row.block_hash, entryId: row.target.split('#')[0], senseId: row.target }))
   }
 
-  // 误配标记 / 撤销（契约 §7.4）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
+  // 误配标记 / 撤销（契约 §7.5）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
   // 标记：每份卷 captureScope → 记 sense_misfit + 日志 → 删这一处这个词条的出现行（歧义组只剩一个候选就不再歧义）
   // → 差额更新统计和小表 → 卷计数。撤销：改 revoked + 日志，把卷的 matcher_version 置空，下次对账重新匹配放回。
   function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null } = {}) {
@@ -2148,7 +2148,7 @@ const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
 // Index rows read per step when warming a replaced index before its DROP (about 100–200 KB of index pages).
 const WARM_INDEX_ROWS = 2000
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
-// 误配（「不是这个词条」，契约 §7.4）的校验和预演：只读，主线程的只读连接也能跑。
+// 误配（「不是这个词条」，契约 §7.5）的校验和预演：只读，主线程的只读连接也能跑。
 // rows: [{ paperId, blockKey, sentence, start, end, entryId, blockHash }]；action 'mark' 去掉这一处的这个词条，
 // 'revoke' 撤销已有标记（这份卷要重新匹配才放回）。返回接受的行、拒收原因、会去掉的出现行数和预演指纹
 // （执行时重算，必须一致：执行量不会超过预演量）。
@@ -2191,6 +2191,11 @@ export function planSenseMisfits(db, rows, action) {
       accepted.push({ ...anchor, cleared: { senseId: annotation.sense_id, source: annotation.source, ruleVersion: annotation.rule_version } })
     } else if (action === 'mark') {
       if (mark?.status === 'active') { rejected.push({ row, reason: 'alreadyMarked' }); continue }
+      // 已判义的一处不能直接标误配：歧义组靠这条判义定下时，只删这一行，组里其他候选在重新匹配前回不来，统计会和整卷重建不一致。
+      // 自动判义先 clear（整卷重新匹配、歧义组恢复），再 mark。
+      if (annotationAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)) {
+        rejected.push({ row, reason: 'annotated' }); continue
+      }
       const hit = hitAt.get(row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId)
       if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
       accepted.push({ ...anchor, occurrenceId: hit.id })
