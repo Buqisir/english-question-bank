@@ -42,7 +42,7 @@
   {
     "seq": 12,
     "outputFile": "gaokao-frequency-0796-refer--pointing-word-refers-to-house.svg",
-    "note": "两幅相同的房子图容易被理解为配对，代词的指代关系需结合例句理解。"
+    "note": "已重画"
   },
   {
     "seq": 13,
@@ -62,7 +62,7 @@
   {
     "seq": 17,
     "outputFile": "gaokao-frequency-0715-gain--intern-gaining-experience.svg",
-    "note": "前后对比能看出实习生更自信了，获得经验这一层意思需结合例句。"
+    "note": "已重画"
   },
   {
     "seq": 18,
@@ -72,7 +72,7 @@
   {
     "seq": 20,
     "outputFile": "gaokao-frequency-0590-base--movie-based-on-true-story.svg",
-    "note": ""
+    "note": "已重画"
   },
   {
     "seq": 22,
@@ -107,7 +107,7 @@
   {
     "seq": 36,
     "outputFile": "gaokao-frequency-0766-demand--high-demand-mechanic.svg",
-    "note": ""
+    "note": "已重画"
   },
   {
     "seq": 39,
@@ -122,6 +122,111 @@
   {
     "seq": 44,
     "outputFile": "gaokao-frequency-1404-distinguish--girl-distinguishing-sounds.svg",
+    "note": ""
+  },
+  {
+    "seq": 45,
+    "outputFile": "gaokao-frequency-1860-assign--teacher-assigning-projects.svg",
+    "note": ""
+  },
+  {
+    "seq": 51,
+    "outputFile": "gaokao-frequency-0930-specific--students-specific-jobs.svg",
+    "note": ""
+  },
+  {
+    "seq": 52,
+    "outputFile": "gaokao-frequency-0989-content--girl-book-content.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "gaokao-frequency-1324-enable--scholarship-enables-college.svg",
+    "note": "校门开合表现获得上大学的机会，带星章的信也可能被理解成录取通知书，奖学金需看例句。"
+  },
+  {
+    "seq": 57,
+    "outputFile": "gaokao-frequency-0945-request--student-request-information.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "gaokao-frequency-1515-chapter--open-book-first-chapter.svg",
+    "note": "侧边标签和书签表示章节划分，单看图可能先想到书签。"
+  },
+  {
+    "seq": 60,
+    "outputFile": "gaokao-frequency-0623-involve--teacher-involving-students-play.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "gaokao-frequency-1130-application--technology-farming-drone.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "gaokao-frequency-0947-publish--scientist-published-paper.svg",
+    "note": "展示印有图表的期刊也可能被看作汇报研究成果，发表这一动作需结合例句。"
+  },
+  {
+    "seq": 64,
+    "outputFile": "gaokao-frequency-1030-further--front-desk-further-information.svg",
+    "note": "前台指向更多资料，也可能被理解为指路或领取资料。"
+  },
+  {
+    "seq": 65,
+    "outputFile": "gaokao-frequency-1123-regular--regular-weekly-meetings.svg",
+    "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "gaokao-frequency-1238-mental--physical-and-mental-health.svg",
+    "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "gaokao-frequency-1098-personality--cheerful-personality.svg",
+    "note": "男孩的开朗感染了同学，但挥手动作也容易被理解为打招呼。"
+  },
+  {
+    "seq": 75,
+    "outputFile": "gaokao-frequency-2023-seed--cloud-seeding-plane.svg",
+    "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "gaokao-frequency-1067-select--coach-selecting-player.svg",
+    "note": "按人数上限展示教练从两名候选队员中选中一人的瞬间，最终要选五人需看例句。"
+  },
+  {
+    "seq": 77,
+    "outputFile": "gaokao-frequency-1580-establish--school-establishing-library-rules.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "gaokao-frequency-1735-estimate--builder-giving-estimate.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "gaokao-frequency-1220-regard--question-about-homework.svg",
+    "note": "手指圈出的作业题体现提问的对象，介词短语“关于”的含义需结合例句。"
+  },
+  {
+    "seq": 82,
+    "outputFile": "gaokao-frequency-0771-affect--weather-affects-mood.svg",
+    "note": ""
+  },
+  {
+    "seq": 83,
+    "outputFile": "gaokao-frequency-0834-climate--mild-climate-village.svg",
+    "note": "温和的气候与当天的好天气在单幅图中难以区分。"
+  },
+  {
+    "seq": 84,
+    "outputFile": "gaokao-frequency-1156-feature--building-glass-roof-feature.svg",
     "note": ""
   }
 ]
