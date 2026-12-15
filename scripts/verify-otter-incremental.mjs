@@ -329,6 +329,7 @@ try {
       assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE source = 'legacy-moved'")[0].n, judged.length - 1)
       assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE entry_id = 'w:other'")[0].n, 0, 'the backfill moves table is not applied')
       const again = await reconcile(file, entries)
+      assert(!run.lines.some(line => /ALERT writer slice/.test(line)), `re-homing yields between papers: ${run.lines.join(' | ')}`)
       assert(!again.lines.some(line => /sense-moves/.test(line)), 'the same moves file runs once')
       writeFileSync(path.join(movesDir, 'sense-moves.json'), '{ broken')
       const broken = await reconcile(file, entries)
