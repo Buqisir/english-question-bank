@@ -1,12 +1,12 @@
-# 给本地 Codex 的提示词（第 002 批，每轮 25 张）
+# 给本地 Codex 的提示词（第 002 批，按轮画）
 
-Owner 每轮只发一句话（例：「按 codex-round.md 画第 1 轮」）。第 N 轮 = drawQueue 第 25(N-1)+1 到 25N 个。
+Owner 每轮只发一句话（例：「按 codex-round.md 画 25 张」）。张数由 Owner 定，前几轮 25 张，没问题后会加大。
 
 ---
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作。先 git pull 到最新。
 
-本轮：Owner 说第 N 轮，就画 data/vocabulary/word-books/image-prompts/batch-002.json 里 drawQueue 的第 25(N-1)+1 到 25N 个（按 drawQueue 顺序数）。画完这 25 张就停，不要往下画。
+本轮：按 data/vocabulary/word-books/image-prompts/batch-002.json 里 drawQueue 的顺序，从 batch-002-done.json 里还没记的第一个开始，画 Owner 说的张数（没说就 25 张）。画够就停，不要往下画。
 
 开工前必读：
 1. data/vocabulary/word-books/image-prompts/style-guide-v2.md 全文，尤其是「人物要像原装图」和「交付」两节。
@@ -20,7 +20,7 @@ Owner 每轮只发一句话（例：「按 codex-round.md 画第 1 轮」）。�
 5. 存到 app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/，文件名用这一条的 draw.outputFile。
 
 本轮做完后：
-1. 在 data/vocabulary/word-books/image-prompts/batch-002-done.json 里追加这 25 条（格式同 batch-001-done.json：seq、outputFile、note；没把握的写进 note）。
-2. 把 25 张拼成一张联系表 PNG（每格下面写序号和单词），放进提交里：data/vocabulary/word-books/image-prompts/review/batch-002-round-NN.png（NN 是轮次）。
+1. 在 data/vocabulary/word-books/image-prompts/batch-002-done.json 里追加本轮画的条目（格式同 batch-001-done.json：seq、outputFile、note；没把握的写进 note）。
+2. 把本轮的图拼成一张联系表 PNG（每格下面写序号和单词），放进提交里：data/vocabulary/word-books/image-prompts/review/batch-002-round-NN.png（NN 是轮次，按已有文件往后数）。
 3. 提交一次，提交信息写「词图第 002 批第 NN 轮：drawQueue 第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
-4. 回报：画了几张、哪几张没把握、文件大小范围、提交号。
+4. 回报：画了 drawQueue 第几到第几个、几张、哪几张没把握、文件大小范围、提交号。
