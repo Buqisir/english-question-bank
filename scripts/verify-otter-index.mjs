@@ -783,7 +783,8 @@ async function verifyWriterWorker() {
       }))
     } finally { db.close() }
   }
-  const papers = ['paper-gaokao-2021-w1', 'paper-gaokao-2022-w2', 'paper-gaokao-2023-w3', 'paper-mock-w4']
+  // Gaokao ids come both ways (paper-gaokao-2023-… and paper-2023-…): counts must not pick them by id.
+  const papers = ['paper-gaokao-2021-w1', 'paper-gaokao-2022-w2', 'paper-2023-w3', 'paper-mock-w4']
   for (const paperId of papers) {
     writePaper(paperId)
     publishTo(paperId, 'v1')
