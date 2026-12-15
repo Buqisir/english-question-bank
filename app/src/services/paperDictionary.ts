@@ -360,6 +360,9 @@ export type OtterFrequencyItem = {
 }
 
 export type OtterFrequencyPage = {
+  /** 生产词典索引还没就绪或正在更新（读侧库后才有）：total 为 0，界面显示「更新中」。 */
+  pending?: boolean
+  updating?: boolean
   total: number
   sort: OtterFrequencySort
   level: OtterLevelFilter
