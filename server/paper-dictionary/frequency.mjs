@@ -171,6 +171,37 @@ function compare(sort) {
     || a.headword.localeCompare(b.headword, 'en')
 }
 
+/**
+ * 看板一页：按层级、题型、搜词筛，按排序键排，切页。git 数据和词典底座（otterReads，读路径切换后）共用，
+ * rows 是全部词条 { entryId, headword, kind, level, counts }。
+ */
+export function frequencyPage(rows, { sort = 'papers', level = 'senior', type = null, q = '', offset = 0, limit = 50 } = {}) {
+  const safeSort = SORTS.has(sort) ? sort : 'papers'
+  const query = String(q || '').trim().toLowerCase()
+  const safeType = GROUP_TYPES.includes(type) ? type : null
+  let items = rows
+  const levels = {}
+  for (const item of items) if (item.counts.real > 0) levels[item.level] = (levels[item.level] ?? 0) + 1
+  const safeLevel = Object.hasOwn(LEVEL_FILTERS, level) ? level : 'senior'
+  // 搜词时不受层级限制：老师找的就是这个词。
+  if (!query) items = items.filter(item => LEVEL_FILTERS[safeLevel].has(item.level))
+  if (query) items = items.filter(item => item.headword.toLowerCase().includes(query))
+  if (safeType) items = items.filter(item => (item.counts.byType[safeType] ?? 0) > 0)
+  if (safeSort !== 'alpha' && !query) items = items.filter(item => item.counts[safeSort] > 0)
+  const sorted = safeType && safeSort !== 'alpha'
+    ? [...items].sort((a, b) => (b.counts.byType[safeType] ?? 0) - (a.counts.byType[safeType] ?? 0) || compare(safeSort)(a, b))
+    : [...items].sort(compare(safeSort))
+  const start = Math.max(0, Math.trunc(Number(offset) || 0))
+  const size = Math.min(FREQUENCY_PAGE_MAX, Math.max(1, Math.trunc(Number(limit) || 50)))
+  return {
+    total: sorted.length,
+    sort: safeSort,
+    level: safeLevel,
+    levels,
+    items: sorted.slice(start, start + size).map((item, i) => ({ ...item, rank: start + i + 1 })),
+  }
+}
+
 export function createOtterFrequency({ otter, readShards, levels = new Map() }) {
   let index
   let building = null
@@ -240,32 +271,10 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
     async list({ sort = 'papers', level = 'senior', type = null, q = '', offset = 0, limit = 50, isHidden = () => false } = {}) {
       const current = await ready()
       const hidden = hiddenPapers(current, isHidden)
-      const safeSort = SORTS.has(sort) ? sort : 'papers'
-      const query = String(q || '').trim().toLowerCase()
-      const safeType = GROUP_TYPES.includes(type) ? type : null
-      let items = await table(current, hidden)
-      const levels = {}
-      for (const item of items) if (item.counts.real > 0) levels[item.level] = (levels[item.level] ?? 0) + 1
-      const safeLevel = Object.hasOwn(LEVEL_FILTERS, level) ? level : 'senior'
-      // 搜词时不受层级限制：老师找的就是这个词。
-      if (!query) items = items.filter(item => LEVEL_FILTERS[safeLevel].has(item.level))
-      if (query) items = items.filter(item => item.headword.toLowerCase().includes(query))
-      if (safeType) items = items.filter(item => (item.counts.byType[safeType] ?? 0) > 0)
-      if (safeSort !== 'alpha' && !query) items = items.filter(item => item.counts[safeSort] > 0)
-      const sorted = safeType && safeSort !== 'alpha'
-        ? [...items].sort((a, b) => (b.counts.byType[safeType] ?? 0) - (a.counts.byType[safeType] ?? 0) || compare(safeSort)(a, b))
-        : [...items].sort(compare(safeSort))
-      const start = Math.max(0, Math.trunc(Number(offset) || 0))
-      const size = Math.min(FREQUENCY_PAGE_MAX, Math.max(1, Math.trunc(Number(limit) || 50)))
-      const years = realYears(current)
       return {
-        total: sorted.length,
-        sort: safeSort,
-        level: safeLevel,
-        levels,
-        years,
+        ...frequencyPage(await table(current, hidden), { sort, level, type, q, offset, limit }),
+        years: realYears(current),
         realPapers: [...current.papers.values()].filter(paper => paper.source === 'real' && !hidden.has(paper.paperId)).length,
-        items: sorted.slice(start, start + size).map((item, i) => ({ ...item, rank: start + i + 1 })),
       }
     },
 

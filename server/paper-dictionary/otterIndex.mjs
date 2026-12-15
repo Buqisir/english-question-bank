@@ -134,8 +134,22 @@ function sentenceFrom(text, sentenceStart, nextStart) {
 
 // The server calls this at startup: from then on its main thread only reads otter.sqlite; every write goes
 // through the writer worker (otterWriterWorker.mjs), so no write's SQLite time lands on the event loop.
+// The same call (api.mjs is a protected path: no second call added there) also forbids its list reads.
 let mainThreadWritesForbidden = false
-export function forbidMainThreadOtterWrites() { mainThreadWritesForbidden = true }
+export function forbidMainThreadOtterWrites() {
+  mainThreadWritesForbidden = true
+  forbidMainThreadOtterListReads()
+}
+// The list reads (read switch, contract §8.3): the entry page's passages and occurrences, the frequency board and
+// the entry badge run in the insights worker only; from then on one of these on the main thread throws instead of
+// reading a common word's rows on the event loop.
+let mainThreadListReadsForbidden = false
+export function forbidMainThreadOtterListReads() { mainThreadListReadsForbidden = true }
+function assertListReadAllowed(name) {
+  if (mainThreadListReadsForbidden && isMainThread) {
+    throw Object.assign(new Error(`otter ${name} runs in the insights worker, not on the main thread`), { code: 'OTTER_MAIN_THREAD_LIST_READ' })
+  }
+}
 
 // manualCheckpoint (the writer's connection): commits never copy the WAL into the big file on this thread;
 // the writer runs checkpoints itself, in its worker thread (otterWriter checkpoint). synchronous stays FULL:
@@ -1532,6 +1546,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   const UPDATING_PASSAGES = () => ({ total: 0, items: [], pending: true, updating: true })
   const isDirty = entryId => Boolean(q('SELECT 1 FROM stat_dirty WHERE entry_id = ?').get(entryId))
   function listEntryOccurrencesFast(entryId, options = {}) {
+    assertListReadAllowed('listEntryOccurrencesFast')
     const facets = { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }
     if (!tablesReady()) return { total: 0, facets, items: [], nextCursor: null, pending: true }
     if (isDirty(entryId)) return UPDATING_OCCURRENCES()
@@ -1576,6 +1591,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { total, facets, items, nextCursor: offset + items.length < total ? encodeCursor(offset + items.length) : null }
   }
   function listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit = 100 } = {}) {
+    assertListReadAllowed('listEntryPassagesFast')
     if (!tablesReady()) return { total: 0, items: [], pending: true }
     if (isDirty(entryId)) return UPDATING_PASSAGES()
     const filter = listFilters({ tier, groupType, yearFrom })
@@ -1603,6 +1619,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   function frequencyBoard({ viewer, sort = 'recent5', kind = null, entryIds = null, offset = 0, limit = 50 } = {}) {
+    assertListReadAllowed('frequencyBoard')
     const where = ['s.audience = ?']
     const params = [audienceOf(viewer)]
     if (kind === 'word' || kind === 'phrase') { where.push('e.kind = ?'); params.push(kind) }
@@ -1616,6 +1633,147 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       .map(row => ({ entryId: row.entry_id, headword: row.headword ?? null, kind: row.kind ?? null,
         ...statOf(row, undefined), senses: undefined }))
     return { total, asOf: meta('last_indexed_at'), items }
+  }
+
+  // ---- Read switch (contract §8.3): the entry badge, the frequency board and the passages, from the counts and
+  // list tables (no entry's rows read whole). Run in the insights worker (otterReads.mjs shapes them). ----
+  // Counts of one entry per audience: the stored stats (non-ambiguous, non-answer representatives, judged or not),
+  // the gaokao papers it is in (its group rows of gaokao papers: one key range, paper ids of real papers sort
+  // together) and its option hits in gaokao papers (the facet rows).
+  const gaokaoPapersOf = () => q(`SELECT COUNT(DISTINCT paper_id) AS n FROM entry_group WHERE entry_id = ? AND audience = ?
+    AND paper_id >= 'paper-gaokao-' AND paper_id < 'paper-gaokao.' AND tier_rank = 0 AND hits > 0`)
+  const gaokaoOptionsOf = () => q(`SELECT TOTAL(n) AS n FROM entry_facet WHERE entry_id = ? AND audience = ? AND tier = 'gaokao'
+    AND role = 'option' AND ambiguous = 0`)
+  function countsOf(row, entryId, audience) {
+    if (!row) return { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }
+    return { real: row.gaokao, recent: row.gaokao_recent5, mock: row.mock,
+      papers: row.gaokao ? gaokaoPapersOf().get(entryId, audience).n : 0,
+      options: row.gaokao ? gaokaoOptionsOf().get(entryId, audience).n : 0,
+      byYear: parseJson(row.by_year_json, {}), byType: parseJson(row.by_group_type_json, {}) }
+  }
+  // The real papers a viewer can see, and every year with a real paper (the bars cover the same years for all).
+  function realPapers({ viewer } = {}) {
+    assertListReadAllowed('realPapers')
+    const rows = q(`SELECT year, visibility, COUNT(*) AS n FROM paper_index WHERE status = 'indexed' AND tier = 'gaokao'
+      GROUP BY year, visibility`).all()
+    const visible = rows.filter(row => viewer?.staff || row.visibility === 'public').reduce((sum, row) => sum + row.n, 0)
+    const known = rows.map(row => row.year).filter(Boolean)
+    const years = []
+    if (known.length) for (let year = Math.min(...known); year <= Math.max(...known); year++) years.push(year)
+    return { realPapers: visible, years, recentFrom: Number(meta('stats_from_year') ?? recentFrom()) }
+  }
+  function entrySummaries(entryIds, { viewer } = {}) {
+    assertListReadAllowed('entrySummaries')
+    if (!tablesReady()) return { pending: true, entries: {} }
+    const audience = audienceOf(viewer)
+    const entries = {}
+    for (const entryId of new Set(entryIds)) {
+      if (isDirty(entryId)) { entries[entryId] = { updating: true }; continue }
+      entries[entryId] = { counts: countsOf(q('SELECT * FROM entry_stat WHERE entry_id = ? AND audience = ?').get(entryId, audience), entryId, audience) }
+    }
+    return { entries }
+  }
+  // Every entry with its counts for one audience (the board), in steps. The gaokao papers per entry are one key-range
+  // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
+  // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
+  // times an hour, do not change which papers an entry is in. Option hits come from one scan of the facet rows.
+  const papersStampNow = () => {
+    const row = q("SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index WHERE status = 'indexed'").get()
+    return `${row.n}|${row.len}|${row.at}`
+  }
+  function* boardRowsSteps({ viewer, gaokaoPapers = null } = {}) {
+    assertListReadAllowed('boardRows')
+    const audience = audienceOf(viewer)
+    const papersStamp = papersStampNow()
+    const stats = new Map(q('SELECT * FROM entry_stat WHERE audience = ?').all(audience).map(row => [row.entry_id, row]))
+    yield
+    const options = new Map(q(`SELECT entry_id, TOTAL(n) AS n FROM entry_facet WHERE audience = ? AND tier = 'gaokao' AND role = 'option'
+      AND ambiguous = 0 GROUP BY entry_id`).all(audience).map(row => [row.entry_id, row.n]))
+    yield
+    const papers = gaokaoPapers?.stamp === papersStamp ? gaokaoPapers.byEntry : new Map()
+    const reuse = papers.size > 0 || gaokaoPapers?.stamp === papersStamp
+    const rows = []
+    for (const entry of q('SELECT entry_id, kind, headword, lists_json FROM entry ORDER BY entry_id').all()) {
+      const stat = stats.get(entry.entry_id)
+      if (stat?.gaokao && !reuse) {
+        papers.set(entry.entry_id, gaokaoPapersOf().get(entry.entry_id, audience).n)
+        if (papers.size % 50 === 0) yield
+      }
+      rows.push({ entryId: entry.entry_id, headword: entry.headword, kind: entry.kind === 'phrase' ? 'phrase' : 'word',
+        lists: parseJson(entry.lists_json, []),
+        counts: !stat ? { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }
+          : { real: stat.gaokao, recent: stat.gaokao_recent5, mock: stat.mock, papers: stat.gaokao ? papers.get(entry.entry_id) ?? 0 : 0,
+            options: stat.gaokao ? options.get(entry.entry_id) ?? 0 : 0,
+            byYear: parseJson(stat.by_year_json, {}), byType: parseJson(stat.by_group_type_json, {}) } })
+    }
+    return { rows, dirty: dirtyEntryIds().length, generation: Number(meta('generation') ?? 0),
+      gaokaoPapers: { stamp: papersStamp, byEntry: papers } }
+  }
+  // An entry's question groups, real papers first and newer first (the group rows' order), each with up to
+  // `sentences` of its places (non-ambiguous, not in answers): the passages list. senseId keeps the groups with a
+  // place judged so (read off the list index, then only the matching rows). Sense facets are places, not groups.
+  function entryPassageGroups(entryId, { viewer, tier = null, groupType = null, senseId = null, limit = 50, sentences = 5 } = {}) {
+    assertListReadAllowed('entryPassageGroups')
+    if (!tablesReady()) return { pending: true, groups: [], facets: null, total: 0 }
+    if (isDirty(entryId)) return { pending: true, updating: true, groups: [], facets: null, total: 0 }
+    const audience = audienceOf(viewer)
+    const rep = viewer?.staff ? 'all' : 'public'
+    const all = q(`SELECT g.paper_id, g.group_id, g.group_type, g.tier_rank, g.year_key, g.ordinal, g.hits, g.first_id, p.year
+        FROM entry_group g JOIN paper_index p ON p.paper_id = g.paper_id AND p.status = 'indexed'
+      WHERE g.entry_id = ? AND g.audience = ? AND g.hits > 0 ORDER BY g.tier_rank, g.year_key, g.paper_id, g.ordinal`).all(entryId, audience)
+    const facets = { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} }
+    for (const row of q('SELECT sense_id, gaokao + mock AS n FROM sense_stat WHERE entry_id = ? AND audience = ?').all(entryId, audience)) {
+      facets.senses[row.sense_id] = row.n
+    }
+    let senseGroups = null
+    if (typeof senseId === 'string' && senseId) {
+      senseGroups = new Set(q(`SELECT DISTINCT paper_id || char(31) || group_id AS k FROM occurrence INDEXED BY occurrence_list_${rep}
+        WHERE entry_id = ? AND rep_${rep} = 1 AND sense_id = ? AND ambiguous = 0 AND role <> 'answer'`).all(entryId, senseId).map(row => row.k))
+    }
+    const kept = []
+    for (const group of all) {
+      const source = group.tier_rank === 0 ? 'real' : 'mock'
+      facets.source[source] += 1
+      if ((tier === 'gaokao' && source !== 'real') || (tier === 'mock' && source !== 'mock')) continue
+      facets.type[group.group_type] = (facets.type[group.group_type] ?? 0) + 1
+      if (GROUP_TYPES.includes(groupType) && group.group_type !== groupType) continue
+      if (senseGroups && !senseGroups.has(`${group.paper_id}\u001f${group.group_id}`)) continue
+      if (group.year) facets.years[group.year] = (facets.years[group.year] ?? 0) + 1
+      kept.push(group)
+    }
+    const placesOf = q(`SELECT o.id FROM occurrence o WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
+      AND o.ambiguous = 0 AND o.role <> 'answer' ${senseGroups ? 'AND o.sense_id = ?' : ''}
+      ORDER BY o.ordinal, o.sentence, o.start_cp LIMIT ?`)
+    // 考点：这组里在选项、选项库出现过（git 版同口径）。
+    const testedIn = q(`SELECT 1 AS t FROM occurrence WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
+      AND ambiguous = 0 LIMIT 1`)
+    const groups = kept.slice(0, pageSize(limit, 50)).map(group => {
+      const ids = placesOf.all(entryId, group.paper_id, group.group_id, ...(senseGroups ? [senseId] : []), Math.max(1, Math.min(10, sentences)))
+        .map(row => row.id)
+      return { paperId: group.paper_id, groupId: group.group_id, groupType: group.group_type, source: group.tier_rank === 0 ? 'real' : 'mock',
+        year: group.year ?? null, hits: group.hits, tested: Boolean(testedIn.get(entryId, group.paper_id, group.group_id)),
+        places: inOrder(ids, rowsById(ids)).map(row => placeOf(row)) }
+    })
+    return { total: kept.length, facets, groups }
+  }
+  // A place as the passages list shows it: its sentence and where the entry is in it (code point ranges of the
+  // trimmed sentence, as the entry examples give them).
+  function placeOf(row) {
+    const points = [...row.block_text]
+    const end = row.next_start ?? points.length
+    const raw = points.slice(row.sentence_start, end)
+    let lead = 0
+    while (lead < raw.length && /\s/u.test(raw[lead])) lead++
+    const text = raw.join('').trim()
+    const length = [...text].length
+    const parts = (row.parts_json ? parseJson(row.parts_json, null) : null) ?? [[row.start_cp, row.end_cp]]
+    // start_cp / end_cp (and parts) count from the sentence start (otterMatch envelope), before the trim.
+    const offset = lead
+    const clamp = cp => Math.max(0, Math.min(length, cp))
+    const ranges = parts.map(([a, b]) => [clamp(a - offset), clamp(b - offset)]).filter(([a, b]) => b > a)
+    return { sentenceText: text, highlightRanges: ranges.length ? ranges : null, senseId: row.sense_id ?? null,
+      paragraphId: row.paragraph_id ?? null, questionId: row.question_id ?? null, sentence: row.sentence,
+      sentenceStart: row.sentence_start, blockHash: row.block_hash, role: row.role }
   }
 
   // ---- incremental rebuild (contract §8.1): what each entry gives the matcher, and which papers a change reaches ----
@@ -1701,7 +1859,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperStrays, getSentence, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
-    listEntryOccurrencesFast, listEntryPassagesFast,
+    listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
     reference: { listEntryOccurrences, listEntryPassages },
@@ -1849,6 +2007,10 @@ export function emptyOtterIndex(reason) {
     indexedPapers: () => new Map(),
     listEntryOccurrencesFast: () => ({ total: 0, facets: { tier: {}, years: {}, groupTypes: {}, senses: {}, roles: {} }, items: [], nextCursor: null }),
     listEntryPassagesFast: () => ({ total: 0, items: [] }),
+    realPapers: () => ({ realPapers: 0, years: [], recentFrom: null }),
+    entrySummaries: () => ({ pending: true, entries: {} }),
+    boardRowsSteps: function* () { return { rows: [], dirty: 0, generation: 0 } },
+    entryPassageGroups: () => ({ pending: true, groups: [], facets: null, total: 0 }),
     listsReady: () => false, pendingIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
     close() {},
   }

@@ -21,6 +21,8 @@ import { createOtterIndexService } from '../server/paper-dictionary/otterService
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { healthConditions } from '../server/observability.mjs'
+import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
+import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 
 {
   // Entry files are named after headwords (w-in-secret.json), so the repo's secret-file ignore rules must not hide
@@ -794,6 +796,7 @@ async function verifyWriterWorker() {
     env: { QUESTION_BANK_OTTER_INDEX_PATH: referenceFile }, loadPaper: (await import(loadPaperModule)).loadPaper })
   assert.equal((await reference.reconcile()).indexed, papers.length)
   await reference.stop()
+  const readsChecked = await verifyReads(referenceFile, root)
   // A long reconcile copies the WAL back between steps; a stop copies what a cut-short reconcile committed.
   {
     const lines = []
@@ -844,7 +847,27 @@ async function verifyWriterWorker() {
   assert.throws(() => openOtterIndex({ filePath: liveFile }), /writer worker/, 'the main thread cannot open the file for writing')
   const readOnlyView = openOtterIndex({ filePath: liveFile, readOnly: true })
   assert.equal(readOnlyView.available, true, 'reads still open')
+  // The same call forbids the list reads on this thread (read switch, contract §8.3): they run in the insights worker.
+  for (const read of [() => readOnlyView.listEntryPassagesFast('w:address'), () => readOnlyView.listEntryOccurrencesFast('w:address'),
+    () => readOnlyView.entrySummaries(['w:address']), () => readOnlyView.entryPassageGroups('w:address'),
+    () => readOnlyView.frequencyBoard({}), () => readOnlyView.boardRowsSteps({}).next(), () => readOnlyView.realPapers({})]) {
+    assert.throws(read, error => error.code === 'OTTER_MAIN_THREAD_LIST_READ', 'list reads throw on the main thread')
+  }
   readOnlyView.close()
+  // In the insights worker the same reads answer, the same as on this thread before the call.
+  {
+    const view = openOtterIndex({ filePath: referenceFile, readOnly: true })
+    const client = createInsightsWorkerClient({ rootDir: root, logger: quietWarn })
+    try {
+      for (const [op, args, expected] of readsChecked) {
+        assert.deepEqual(await client.call(view, op, args), expected, `${op} in the worker equals the in-process read`)
+      }
+    } finally {
+      await client.stop()
+      view.close()
+    }
+    console.log('ok otter reads in the insights worker: summary, board and passages answer there, the main thread throws')
+  }
   const env = { QUESTION_BANK_OTTER_INDEX_PATH: liveFile }
   const base = { rootDir: root, openDatabase: openBank, paperAssetsDir: root, bankDbPath: bankFile, env, pauseMs: 0, entries,
     loadPaperModule, quietWorker: true, logger: quietWarn }
@@ -971,4 +994,68 @@ async function verifyWriterWorker() {
   assert(Date.now() - started < 30_000, 'a started service does not hold the process open')
   assert.match(child('await'), /^settled /m, 'an awaited reconcile keeps the process up until its reply')
   console.log('ok otter writer worker: crash mid-reconcile equals a clean build, publish/sense/withdraw flow, stop, cap, deadline, restart cap, process lifetime')
+}
+
+// ---- read switch (contract §8.3): the entry badge, the board and the passages from the side tables ----
+// Returns [op, args, result] triples the worker must answer the same way.
+async function verifyReads(file, rootDir) {
+  const index = openOtterIndex({ filePath: file, readOnly: true })
+  try {
+    assert.equal(index.tablesReady(), true, 'the reconcile filled the list tables')
+    const reads = createOtterReads({ rootDir, levels: new Map(), pause: async () => {} })
+    const raw = sql => index.db.prepare(sql).all()
+    const staff = { staff: true }
+    // Summary: the stored counts, the gaokao papers the entry is in and its option hits.
+    const summary = reads.summary(index, { entryIds: ['w:address'], ...staff })
+    const stat = raw("SELECT * FROM entry_stat WHERE entry_id = 'w:address' AND audience = 'all'")[0]
+    const counts = summary.entries['w:address'].counts
+    assert.equal(counts.real, stat.gaokao)
+    assert.equal(counts.mock, stat.mock)
+    assert.equal(counts.recent, stat.gaokao_recent5)
+    const gaokaoPapers = raw(`SELECT COUNT(DISTINCT o.paper_id) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = 'w:address' AND p.tier = 'gaokao' AND o.ambiguous = 0 AND o.role <> 'answer'`)[0].n
+    assert.equal(counts.papers, gaokaoPapers)
+    assert(counts.papers > 0 && counts.papers <= 3, JSON.stringify(counts))
+    assert.equal(summary.realPapers, 3, 'staff see the three staff gaokao papers')
+    const known = raw("SELECT DISTINCT year FROM paper_index WHERE tier = 'gaokao' AND year IS NOT NULL").map(item => item.year)
+    assert.deepEqual(summary.years, Array.from({ length: Math.max(...known) - Math.min(...known) + 1 }, (_, i) => Math.min(...known) + i))
+    // Students see no staff paper: no counts, no papers (the empty state is the frontend's).
+    const student = reads.summary(index, { entryIds: ['w:address'] })
+    assert.equal(student.realPapers, 0)
+    assert.equal(student.entries['w:address'].counts.real, 0)
+    // Board: the same page shape as the git version.
+    const board = await reads.board(index, { query: { sort: 'real', level: 'all', q: 'address' }, ...staff })
+    const row = board.items.find(item => item.entryId === 'w:address')
+    assert(row && row.counts.real === stat.gaokao && row.rank >= 1 && ['word', 'phrase'].includes(row.kind), JSON.stringify(board).slice(0, 400))
+    assert.equal(board.realPapers, 3)
+    const studentBoard = await reads.board(index, { query: { sort: 'real', level: 'all' } })
+    assert.equal(studentBoard.total, 0, 'nothing counted for students while every paper is staff')
+    // Passages: real papers first, newer first; every sentence highlights the entry.
+    const passages = reads.passages(index, { entryId: 'w:address', ...staff })
+    assert(passages.total > 0 && passages.groups.length === Math.min(passages.total, 50))
+    const years = passages.groups.map(group => (group.source === 'real' ? 0 : 1) * 1e4 - (group.year ?? 0))
+    assert.deepEqual(years, [...years].sort((a, b) => a - b), 'real first, newer first')
+    for (const group of passages.groups) {
+      assert(group.places.length >= 1 && group.places.length <= 5)
+      for (const place of group.places) {
+        const points = [...place.sentenceText]
+        assert(place.highlightRanges?.length, JSON.stringify(place))
+        for (const [a, b] of place.highlightRanges) assert.match(points.slice(a, b).join(''), /^address/i, JSON.stringify(place))
+      }
+    }
+    assert.equal(passages.facets.source.real + passages.facets.source.mock, passages.total)
+    assert.equal(reads.passages(index, { entryId: 'w:address', senseId: 'w:address#s99', ...staff }).total, 0, 'a sense with no place keeps no group')
+    const realOnly = reads.passages(index, { entryId: 'w:address', source: 'real', ...staff })
+    assert(realOnly.groups.every(group => group.source === 'real') && realOnly.total === passages.facets.source.real)
+    assert.equal(reads.passages(index, { entryId: 'w:address' }).total, 0, 'students see no staff passage')
+    console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
+    return [
+      ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],
+      ['otterBoard', { query: { sort: 'real', level: 'all', q: 'address' }, ...staff }, board],
+      ['otterPassages', { entryId: 'w:address', ...staff }, passages],
+      ['otterSummary', { entryIds: ['w:address'] }, student],
+    ]
+  } finally {
+    index.close()
+  }
 }
