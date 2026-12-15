@@ -524,6 +524,11 @@ const splitChecks = Object.freeze({
     'scripts/verify-review-publication-content-v3.mjs',
     'scripts/verify-review-publication-content-v4.mjs',
   ]),
+  // 2026-12-14 weekly shard check: 402 s in one piece, the longest single check on the critical path.
+  'scripts/verify-otter-stat-deltas.mjs': Object.freeze([
+    'scripts/verify-otter-stat-deltas-random.mjs',
+    'scripts/verify-otter-stat-deltas-rest.mjs',
+  ]),
   'scripts/verify-nck1-ocr-source-evidence.mjs': Object.freeze([
     'scripts/verify-nck1-ocr-source-evidence.mjs',
     // Previously run inside verify-nck1-ocr-source-evidence with --test-concurrency=1.

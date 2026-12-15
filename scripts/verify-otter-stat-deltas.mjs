@@ -158,6 +158,13 @@ function compareWithFull(label) {
   }
 }
 const ok = message => console.log(`ok ${message}`)
+// CI runs this check as two registered parts on different runners (verify-ci.mjs splitChecks,
+// 2026-12-14 weekly shard check: 402 s in one piece, 182 s of it the random steps). Both parts build
+// the library paper by paper (step 1); 'random' then runs step 5 only, 'rest' every other step. Each
+// step compares against a whole recompute, so neither depends on the other's changes. Unset runs all.
+const part = process.env.EQB_OTTER_DELTAS_PART || 'all'
+if (!['all', 'random', 'rest'].includes(part)) throw new Error(`EQB_OTTER_DELTAS_PART must be random or rest, not ${part}`)
+const runs = name => part === 'all' || part === name
 
 // 1. Build paper by paper with deltas.
 const live = new Map()
@@ -170,7 +177,7 @@ compareWithFull('build')
 ok(`deltas: ${live.size} papers built one by one match a whole recompute`)
 
 // 2. Publish, withdraw and revise three papers.
-{
+if (runs('rest')) {
   const [added, removed, revised] = [pool.at(-1), [...live.values()][1], [...live.values()][2]]
   const published = variant(added, { visibility: 'public', tier: 'gaokao', year: 2024 })
   write(published)
@@ -185,7 +192,7 @@ ok(`deltas: ${live.size} papers built one by one match a whole recompute`)
 }
 
 // 3. The same text in two papers: a gaokao public copy takes over the representative rows, and gives them back.
-{
+if (runs('rest')) {
   const base = [...live.values()].find(paper => paper.tier === 'mock' && paper.visibility === 'staff')
   const repsOf = paperId => index.db.prepare('SELECT SUM(rep_all) AS n, COUNT(*) AS total FROM occurrence WHERE paper_id = ?').get(paperId)
   const before = repsOf(base.paperId)
@@ -211,7 +218,7 @@ function senseRows(count) {
   return chosen.map(row => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
     entryId: row.entry_id, senseId: `${row.entry_id}#${1 + Math.floor(random() * 3)}`, blockHash: row.block_hash }))
 }
-{
+if (runs('rest')) {
   const ambiguous = index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE ambiguous = 1').get().n
   const result = index.writeSenseAnnotations(senseRows(60), { source: 'agent', ruleVersion: 'test' })
   assert.equal(result.accepted, 60)
@@ -220,7 +227,7 @@ function senseRows(count) {
 }
 
 // 5. 200 random steps: publish, withdraw, revise, change visibility, twin, sense write-back; compared every 20.
-{
+if (runs('random')) {
   let lastOp = null
   const ops = { publish: 0, withdraw: 0, revise: 0, visibility: 0, twin: 0, sense: 0 }
   for (let step = 1; step <= 200; step++) {
@@ -271,7 +278,7 @@ function senseRows(count) {
 }
 
 // 6. Drift audit: a count edited behind the index's back is found, fixed and named.
-{
+if (runs('rest')) {
   const victim = index.db.prepare("SELECT entry_id FROM entry_stat WHERE audience = 'all' ORDER BY gaokao + mock DESC LIMIT 1").get().entry_id
   index.db.prepare("UPDATE entry_stat SET mock = mock + 3 WHERE entry_id = ? AND audience = 'all'").run(victim)
   index.db.prepare("UPDATE occurrence SET rep_all = 1 - rep_all WHERE id = (SELECT MIN(id) FROM occurrence WHERE entry_id = ?)").run(victim)
@@ -292,7 +299,7 @@ function senseRows(count) {
 }
 
 // 7. A count that a delta would take below zero marks the entry dirty instead of storing it.
-{
+if (runs('rest')) {
   const paper = [...live.values()][0]
   const entry = index.db.prepare('SELECT entry_id FROM occurrence WHERE paper_id = ? AND ambiguous = 0 AND role <> \'answer\' LIMIT 1').get(paper.paperId).entry_id
   index.db.prepare('DELETE FROM entry_stat WHERE entry_id = ?').run(entry)
@@ -320,7 +327,7 @@ function senseRows(count) {
 
 // 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer as the current ones
 // (they read such an entry the current way until its recompute), with no staff row for a student and no throw.
-{
+if (runs('rest')) {
   const papers = [...live.values()]
   const flipped = variant(papers[0], { visibility: papers[0].visibility === 'public' ? 'staff' : 'public' })
   indexPaper(index, flipped, { match, matcherVersion, recompute: false })
@@ -343,7 +350,7 @@ function senseRows(count) {
 }
 
 // 8. The writer: a reconcile in the audit hour withdraws papers by deltas, then audits the whole library once.
-{
+if (runs('rest')) {
   const copy = path.join(tmp, 'writer.sqlite')
   index.db.exec(`VACUUM INTO '${copy}'`)
   {
@@ -406,7 +413,7 @@ function senseRows(count) {
 
 // 9. List tables backfill on a file from before them: keys, indexes, entries, cut short by deadlines (as the writer's
 // per-reconcile budget does), with writes in between; then a generation moved by older code starts it over.
-{
+if (runs('rest')) {
   const copy = path.join(tmp, 'backfill.sqlite')
   index.db.exec(`VACUUM INTO '${copy}'`)
   const old = new DatabaseSync(copy)
@@ -500,7 +507,7 @@ function senseRows(count) {
 }
 
 // 10. Worst case for one slice: a gaokao public copy of the biggest paper takes every shared row over from it.
-{
+if (runs('rest')) {
   // As the writer's connection (manualCheckpoint): checkpoints run between slices, never inside a commit.
   index.db.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 0')
   const biggest = index.db.prepare('SELECT paper_id, COUNT(*) AS n FROM occurrence GROUP BY paper_id ORDER BY n DESC LIMIT 1').get()
