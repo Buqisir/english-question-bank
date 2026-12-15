@@ -874,6 +874,8 @@ export function createOtterWriter({
     }
     total.rematch = [...new Set(total.rematch)]
     if (total.rematch.length) schedule(0)
+    // 差额减到 0 以下会标 dirty：同 writeSenseAnnotations，没在对账时看一眼，留下的提前再对账。
+    else if (!running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
     // 等待放行全量重建（held）时对账不比 matcher_version，这些卷要等放行后才重新匹配。
     const rematchHeld = total.rematch.length > 0 && (rebuildHeld ?? holdFullRebuild)
     return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }

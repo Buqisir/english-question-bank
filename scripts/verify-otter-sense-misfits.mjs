@@ -66,7 +66,7 @@ try {
   assert.equal(done.status, 200)
   assert.equal(done.payload.accepted, 1)
   assert.equal(phraseRows().length, all.length - 1, 'the misfit row left the index')
-  const listed = index.listEntryOccurrences('w:kind-of', { viewer: { staff: true, answers: true } })
+  const listed = index.reference.listEntryOccurrences('w:kind-of', { viewer: { staff: true, answers: true } })
   assert(listed.items.every(item => !(item.sentence === row.sentence && item.start === row.start)), 'occurrence lists drop it')
   const logged = index.db.prepare('SELECT action, actor, reason FROM sense_misfit_log').all()
   assert.deepEqual(JSON.parse(JSON.stringify(logged)), [{ action: 'mark', actor: 'owner:u1', reason: 'kind of 在 what kind of 里不是短语' }])
