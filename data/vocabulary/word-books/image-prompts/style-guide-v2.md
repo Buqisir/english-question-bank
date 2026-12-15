@@ -30,7 +30,13 @@
 - 写例句的规矩：适合高中生；高亮词要原样出现在句子里；8–15 个词，能画出来；避开暴力、政治立场、歧视、烟酒赌毒和不良引导。
 
 ## 四、交付
-- SVG，白底，黑色描边路径，横版大约 4:3，可以先出 PNG 再转矢量。
+- SVG，白底，黑色描边路径，可以先出 PNG 再转矢量。
+- 规格（照原装 284 张实测：多数 viewBox 1024×742，主线宽 5–8，文件中位 15 KB、最大 46 KB）：
+  - 画布：`viewBox="0 0 1024 768"`（横版 4:3），根元素不写固定 width/height，留四边约 48 的空白。
+  - 线宽：主体 6–8，背景道具 3–4，圆头圆角（stroke-linecap/linejoin round）。
+  - 颜色：只用 #000 和 #fff，不要灰、渐变、滤镜、阴影、透明度。
+  - 不要 `<text>`，不要嵌位图（`<image>`/base64），不要外链字体。
+  - 单张不超过 60 KB；转矢量后要简化路径，别出几千个小碎点。
 - 放到 `app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/`，文件名用提示词里的 outputFile，不覆盖旧图。
 - 画完把每张的文件名、所在批次和条目号记进 `data/vocabulary/word-books/image-prompts/batch-001-done.json`（格式：`[{"batchIndex":1,"outputFile":"...","note":""}]`），推回这个分支。审过、登记进词书以后才会显示。
 
