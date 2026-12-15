@@ -134,6 +134,8 @@ export type OtterEntry = {
   relatedPhraseLinks?: OtterEntryLink[]
   /** 频次徽章数据（真题卷数 n/realPapers + 逐年竖条）。服务器刚启动、还没聚好时没有这个字段。 */
   frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
+  /** 'index'：计数来自词典底座；没有 frequency 时（更新中、出错）不拿词条文件里的旧计数顶上。 */
+  frequencySource?: 'index'
 }
 
 // 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，

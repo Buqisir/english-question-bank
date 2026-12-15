@@ -32,6 +32,7 @@ import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/consta
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
 import { openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
+import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -1599,6 +1600,25 @@ async function verifyBrowser() {
   }
   check('frequency and passages routes are registered',
     Boolean(routeBy('GET', '/api/paper-dictionary/frequency')) && Boolean(routeBy('GET', '/api/paper-dictionary/entries/w%3Aadopt/passages')))
+  {
+    // The read switch: with the side index ready (the server's facade has ready, not available) the board is read in the
+    // insights worker; QUESTION_BANK_OTTER_READS=git and a not-ready index keep the git data.
+    const calls = []
+    shareInsightsClient(() => ({ call: async (_index, op, args) => { calls.push(op); return { side: true, op, staff: args.staff } } }))
+    // This fixture has no otter dictionary: the git board answers 503, which is fine here (only who answers counts).
+    const settle = promise => promise.catch(error => ({ error: error.code }))
+    try {
+      const side = await settle(runtime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: true } }, userId: 'local' }))
+      check('the board reads the side index in the insights worker once it is ready', side?.side === true && calls.join() === 'otterBoard', JSON.stringify(side))
+      const notReady = await settle(runtime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: false } }, userId: 'local' }))
+      const gitRuntime = createPaperDictionaryRuntime({ rootDir: temp, env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_OTTER_READS: 'git' },
+        loadSource: () => source })
+      const rolledBack = await settle(gitRuntime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: true } }, userId: 'local' }))
+      check('a not-ready index and the git switch keep the git board', !notReady?.side && !rolledBack?.side && calls.length === 1)
+    } finally {
+      shareInsightsClient(null)
+    }
+  }
 }
 
 try {

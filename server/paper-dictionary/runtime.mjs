@@ -471,7 +471,7 @@ export function createPaperDictionaryRuntime({
       }
     }
     return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
-      ...(frequency && { frequency }) }
+      ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 
   async function entry({ surface, entryId, context, userId }) {
@@ -489,7 +489,7 @@ export function createPaperDictionaryRuntime({
   function sideReads(context) {
     if (readsFrom !== 'index') return null
     const index = context?.otterIndex
-    const client = index?.available ? sharedInsightsClient(context) : null
+    const client = index?.ready ? sharedInsightsClient(context) : null
     return client ? { index, client, staff: Boolean(paperVocabularyViewer(context)?.staff) } : null
   }
   async function callSide(side, op, args) {
