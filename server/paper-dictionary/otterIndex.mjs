@@ -1665,12 +1665,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // ---- Read switch (contract §8.3): the entry badge, the frequency board and the passages, from the counts and
   // list tables (no entry's rows read whole). Run in the insights worker (otterReads.mjs shapes them). ----
   // Counts of one entry per audience: the stored stats (non-ambiguous, non-answer representatives, judged or not),
-  // the gaokao papers it is in (its group rows of gaokao papers: one key range, paper ids of real papers sort
-  // together) and its option hits in gaokao papers (the facet rows).
+  // the gaokao papers it is in (its group rows with tier_rank 0: gaokao ids are paper-gaokao-… or paper-2024-…,
+  // so no id range picks them) and its option hits in gaokao papers (the facet rows).
   // What a student reads (planning 12-10, restated 12-15): passages, transcripts and options; not question stems,
   // not answers, not ambiguous places. Counted off the facet rows, which keep the role (entry_stat does not).
   const gaokaoPapersOf = () => q(`SELECT COUNT(DISTINCT paper_id) AS n FROM entry_group WHERE entry_id = ? AND audience = ?
-    AND paper_id >= 'paper-gaokao-' AND paper_id < 'paper-gaokao.' AND tier_rank = 0 AND hits > stem_hits`)
+    AND tier_rank = 0 AND hits > stem_hits`)
   const readFacetsOf = () => q(`SELECT tier, year, group_type, role, n FROM entry_facet WHERE entry_id = ? AND audience = ?
     AND ambiguous = 0 AND role IN ('passage', 'option')`)
   const blankCounts = () => ({ real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} })
