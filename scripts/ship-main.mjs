@@ -212,8 +212,11 @@ for (const why of Object.values(selection.reasons)) {
   for (const reason of why) counts[reason] = (counts[reason] ?? 0) + 1
 }
 console.log(`改动文件 ${changedFiles.length} 个；选中 ${selection.selected.length} 个检查 ${JSON.stringify(counts)}`)
-for (const [script, why] of Object.entries(selection.reasons)) {
-  if (!why.every((reason) => reason === 'quick')) console.log(`  + ${script}  (${why.join(', ')})`)
+for (const [script, why] of Object.entries(selection.reasons)) console.log(`  + ${script}  (${why.join(', ')})`)
+// 改的文件没有任何检查点名时，本地只剩常红检查：说出来，免得以为跑过了相关检查（Owner 2026-12-15 接受交给 CI）。
+if (!Object.values(selection.reasons).some((why) => why.some((reason) => reason !== 'frequent'))
+  && selection.deferred.length === 0) {
+  console.log('  ! 本次没有和改动相关的检查（没有检查引用改动的文件），相关验证全靠 CI')
 }
 const pageSeconds = Object.keys(pages.required).reduce((sum, script) => sum + (durations[script] ?? 60), 0)
 console.log(`页面浏览器检查：共 ${pages.pageChecks.length} 个，本次必须本地跑 ${Object.keys(pages.required).length} 个（CI 计时合计约 ${Math.round(pageSeconds / 60)} 分钟，没计时的按 1 分钟估）`)

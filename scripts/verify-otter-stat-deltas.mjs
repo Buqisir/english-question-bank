@@ -161,7 +161,9 @@ const ok = message => console.log(`ok ${message}`)
 // CI runs this check as two registered parts on different runners (verify-ci.mjs splitChecks,
 // 2026-12-14 weekly shard check: 402 s in one piece, 182 s of it the random steps). Both parts build
 // the library paper by paper (step 1); 'random' then runs step 5 only, 'rest' every other step. Each
-// step compares against a whole recompute, so neither depends on the other's changes. Unset runs all.
+// step compares against a whole recompute, so no assertion needs the other part's changes; 'rest' does
+// run steps 6-10 on a library the random steps have not churned (fewer twins and sense write-backs).
+// Unset runs all.
 const part = process.env.EQB_OTTER_DELTAS_PART || 'all'
 if (!['all', 'random', 'rest'].includes(part)) throw new Error(`EQB_OTTER_DELTAS_PART must be random or rest, not ${part}`)
 const runs = name => part === 'all' || part === name
