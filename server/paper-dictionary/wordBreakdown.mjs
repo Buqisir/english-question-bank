@@ -86,7 +86,8 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
       pos: sense.pos, zh: sense.zh,
       ...(here && sense.anchors?.some(anchor => here.includes(snippet(anchor.sentence, forms))) ? { inContext: true } : {}),
     }))
-    return { lemma, senses: [...senses.filter(sense => sense.inContext), ...senses.filter(sense => !sense.inContext)] }
+    return { lemma, transparent: table.words[lemma].transparent !== false,
+      senses: [...senses.filter(sense => sense.inContext), ...senses.filter(sense => !sense.inContext)] }
   }
 
   /**
@@ -104,7 +105,10 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
         parts: null, senses: stray.senses, attribution: '' }
     }
     const seen = new Set(stray.senses.map(sense => sense.zh))
-    return { ...base, senses: [...stray.senses, ...base.senses.filter(sense => !seen.has(sense.zh))] }
+    const senses = [...stray.senses, ...base.senses.filter(sense => !seen.has(sense.zh))]
+    // 侧表判了意思不透明（generative 不是「generate + -ive」能看出来的）：拆解一律不显示，只给释义。
+    if (!stray.transparent) return { ...base, base: null, phrase: null, parts: null, guessed: undefined, senses }
+    return { ...base, senses }
   }
 
   async function breakdownOf(word) {
