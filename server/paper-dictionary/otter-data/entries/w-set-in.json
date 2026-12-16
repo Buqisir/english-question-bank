@@ -37,8 +37,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-16",
   "headword": "set in",
   "senses": [
     {
@@ -150,6 +150,19 @@
         "gaokao": 1,
         "mock": 6
       }
+    },
+    {
+      "senseId": "w:set-in#s-new-29d689d49b40f1e3",
+      "pos": "短语",
+      "glossZh": "（be set in）以……为背景；（故事）发生在",
+      "note": "常用被动 be set in + 时间或地点：The story is set in the past.",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
