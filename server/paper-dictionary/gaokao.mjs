@@ -12,7 +12,7 @@ const DIALECTS = [
 const SOURCE_POS = { 'int.': posLabel('intj') }
 
 function readVocabulary(name) {
-  return JSON.parse(readFileSync(new URL(`../../data/vocabulary/${name}`, import.meta.url), 'utf8'))
+  return JSON.parse(readFileSync(new URL(`../vocabulary-data/${name}`, import.meta.url), 'utf8'))
 }
 
 // 源表是 PDF 抽取的词头，含「a,an」「colo (u )r」「ow n」这类写法；

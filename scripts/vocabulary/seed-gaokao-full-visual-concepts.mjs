@@ -5,7 +5,7 @@ import path from 'node:path'
 
 const rootDir = path.resolve(import.meta.dirname, '../..')
 const readJson = (relativePath) => JSON.parse(readFileSync(path.join(rootDir, relativePath), 'utf8'))
-const source = readJson('data/vocabulary/gaokao-frequency-source-content-v1.json').entries
+const source = readJson('server/vocabulary-data/gaokao-frequency-source-content-v1.json').entries
 const goldenConcepts = readJson('data/vocabulary/gaokao-frequency-golden-visual-concepts-v1.json').entries
 const goldenBindings = readJson('data/vocabulary/gaokao-frequency-golden-visual-bindings-v1.json').entries
 const goldenLearning = readJson('data/vocabulary/gaokao-frequency-golden-learning-reviewed-v1.json').entries

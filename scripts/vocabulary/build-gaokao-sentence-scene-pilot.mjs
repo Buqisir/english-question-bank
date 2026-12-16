@@ -188,7 +188,7 @@ const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
 
 const [wanweiManifest, sourceContent] = await Promise.all([
   readJson(resolve(repoRoot, "data/vocabulary/wanwei-visual-manifest-v1.json")),
-  readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-source-content-v1.json")),
+  readJson(resolve(repoRoot, "server/vocabulary-data/gaokao-frequency-source-content-v1.json")),
 ]);
 const sourceVisualByEntryId = new Map(wanweiManifest.entries.map((entry) => [entry.entryId, entry]));
 const sourceWordByEntryId = new Map(sourceContent.entries.map((entry) => [entry.entryId, entry]));

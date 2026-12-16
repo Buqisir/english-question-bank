@@ -150,7 +150,7 @@ const normalizedTextSha256 = (bytes) => sha256(Buffer.from(bytes).toString("utf8
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
 const [wanweiManifest, sourceContent, gapAudit, referenceManifest] = await Promise.all([
   readJson(resolve(repoRoot, "data/vocabulary/wanwei-visual-manifest-v1.json")),
-  readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-source-content-v1.json")),
+  readJson(resolve(repoRoot, "server/vocabulary-data/gaokao-frequency-source-content-v1.json")),
   readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-original-svg-gap-audit-v1.json")),
   readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-svg-style-reference-v1.json")),
 ]);

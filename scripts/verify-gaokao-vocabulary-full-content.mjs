@@ -6,8 +6,8 @@ import path from 'node:path'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 const readJson = (relativePath) => JSON.parse(readFileSync(path.join(rootDir, relativePath), 'utf8'))
-const source = readJson('data/vocabulary/gaokao-frequency-source-content-v1.json').entries
-const reviewedPayload = readJson('data/vocabulary/gaokao-frequency-learning-reviewed-v1.json')
+const source = readJson('server/vocabulary-data/gaokao-frequency-source-content-v1.json').entries
+const reviewedPayload = readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json')
 const reviewed = reviewedPayload.entries
 
 assert.equal(source.length, 3_000, 'source content must contain exactly 3000 entries')

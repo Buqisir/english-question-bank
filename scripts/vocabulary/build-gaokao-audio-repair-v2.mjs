@@ -10,7 +10,7 @@ const emphasize = (text) => `<speak><emphasis level="moderate">${escapeXml(text)
 const emphasizePhoneme = (text, ipa) => `<speak><emphasis level="moderate"><phoneme alphabet="ipa" ph="${ipa}">${escapeXml(text)}</phoneme></emphasis></speak>`
 const emphasizeCharacters = (characters) => `<speak><emphasis level="moderate"><say-as interpret-as="characters">${characters}</say-as></emphasis></speak>`
 
-const source = readJson('data/vocabulary/gaokao-frequency-source-content-v1.json').entries
+const source = readJson('server/vocabulary-data/gaokao-frequency-source-content-v1.json').entries
 const plan = readJson('data/vocabulary/gaokao-frequency-full-audio-repair-plan-v1.json')
 const previousOverrides = readJson('data/vocabulary/gaokao-frequency-audio-text-overrides-v1.json').entries
 const repairIds = new Set(plan.entries.map((entry) => entry.entryId))

@@ -37,9 +37,9 @@
   }
  ],
  "sources": {
-  "gaokao3000": "data/vocabulary/gaokao-frequency-source-content-v1.json + learning-reviewed-v1",
+  "gaokao3000": "server/vocabulary-data/gaokao-frequency-source-content-v1.json + learning-reviewed-v1",
   "otter": "server/paper-dictionary/otter-data/entries (git snapshot; counts as committed)",
   "images": "data/vocabulary/gaokao-frequency-visual-selection-v1.json + data/vocabulary/word-books/image-review-v1.json",
-  "audio": "data/vocabulary/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)"
+  "audio": "server/vocabulary-data/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)"
  }
 }

@@ -28,7 +28,7 @@ const specialSpokenText = {
 const repairEntries = fullRepairMode
   ? (async () => {
       const plan = JSON.parse(await readFile(path.join(root, 'data/vocabulary/gaokao-frequency-full-audio-repair-plan-v1.json'), 'utf8'))
-      const source = JSON.parse(await readFile(path.join(root, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8'))
+      const source = JSON.parse(await readFile(path.join(root, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'), 'utf8'))
       const sourceById = new Map(source.entries.map((entry) => [entry.entryId, entry]))
       return plan.entries.map((planned) => {
         const entry = sourceById.get(planned.entryId)

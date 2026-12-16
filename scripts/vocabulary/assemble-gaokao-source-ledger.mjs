@@ -6,7 +6,7 @@ import path from 'node:path'
 
 const rootDir = path.resolve(import.meta.dirname, '../..')
 const sourceMapPath = path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-map-v1.json')
-const sourceContentPath = path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json')
+const sourceContentPath = path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json')
 const outputPath = path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-ledger-v1.json')
 const sourceMap = JSON.parse(readFileSync(sourceMapPath, 'utf8'))
 const sourceContent = JSON.parse(readFileSync(sourceContentPath, 'utf8'))

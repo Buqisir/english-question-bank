@@ -293,7 +293,7 @@ ledger plus the problem-word list. It never overwrites formal MP3 assets or the
 audio manifest.
 
 Displayed IPA is supplied by the versioned General American overlay at
-`data/vocabulary/wanwei-american-phonetics-v1.json`; the source-book British
+`server/vocabulary-data/wanwei-american-phonetics-v1.json`; the source-book British
 IPA remains unchanged in the shared database and source ledger. Rebuild the
 overlay from the pinned official CMUdict and `ipa-dict` alignment file with
 `node scripts/vocabulary/build-wanwei-american-phonetics.mjs --dictionary /absolute/path/to/ipa-dict-en_US.txt --cmudict /absolute/path/to/cmudict.dict`.

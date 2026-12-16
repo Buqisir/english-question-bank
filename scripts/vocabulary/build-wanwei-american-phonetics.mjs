@@ -18,7 +18,7 @@ function readArgument(name, fallback) {
 const dictionaryPath = resolve(readArgument('--dictionary', ''))
 const cmuDictionaryPath = resolve(readArgument('--cmudict', ''))
 const databasePath = resolve(readArgument('--database', 'data/question-bank.sqlite'))
-const outputPath = resolve(readArgument('--output', 'data/vocabulary/wanwei-american-phonetics-v1.json'))
+const outputPath = resolve(readArgument('--output', 'server/vocabulary-data/wanwei-american-phonetics-v1.json'))
 
 if (!readArgument('--dictionary', '') || !readArgument('--cmudict', '')) {
   throw new Error('Usage: node scripts/vocabulary/build-wanwei-american-phonetics.mjs --dictionary /path/to/ipa-dict-en_US.txt --cmudict /path/to/cmudict.dict')

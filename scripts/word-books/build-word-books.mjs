@@ -107,7 +107,7 @@ for (const n of [1, 2, 3]) {
 const audio = {}
 const audioBase = {}
 for (const accent of ['american', 'british']) {
-  const manifest = readJson(`data/vocabulary/gaokao-frequency-full-${accent}-audio-manifest-v1.json`)
+  const manifest = readJson(`server/vocabulary-data/gaokao-frequency-full-${accent}-audio-manifest-v1.json`)
   if (manifest.status !== 'owner_approved') throw new Error(`${accent} audio manifest is not owner approved`)
   audio[accent] = new Map(manifest.entries.map((e) => [e.entryId, { file: e.path, text: e.text }]))
   audioBase[accent === 'american' ? 'us' : 'uk'] = manifest.publicBasePath
@@ -478,10 +478,10 @@ outputs.push(['catalog-v1.json', `${JSON.stringify({
     primaryCards: items.length,
   })),
   sources: {
-    gaokao3000: 'data/vocabulary/gaokao-frequency-source-content-v1.json + learning-reviewed-v1',
+    gaokao3000: 'server/vocabulary-data/gaokao-frequency-source-content-v1.json + learning-reviewed-v1',
     otter: 'server/paper-dictionary/otter-data/entries (git snapshot; counts as committed)',
     images: 'data/vocabulary/gaokao-frequency-visual-selection-v1.json + data/vocabulary/word-books/image-review-v1.json',
-    audio: 'data/vocabulary/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)',
+    audio: 'server/vocabulary-data/gaokao-frequency-full-{american,british}-audio-manifest-v1.json (owner_approved)',
   },
 }, null, 1)}\n`])
 

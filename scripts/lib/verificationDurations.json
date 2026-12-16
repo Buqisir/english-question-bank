@@ -322,5 +322,6 @@
   "server/question-bank/questionGroupOrder.test.mjs": 0.1,
   "shared/import-storage/reviewFileRegistry.test.mjs": 0,
   "scripts/verify-deck-browser.mjs": 90,
-  "scripts/verify-deck.mjs": 2
+  "scripts/verify-deck.mjs": 2,
+  "scripts/verify-release-data-paths.mjs": 0.3
 }

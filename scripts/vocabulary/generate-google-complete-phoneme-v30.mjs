@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, '../..')
 const scratchRoot = path.join(root, '.scratch/gaokao-google-neural2-complete-phoneme-v30')
 const publicRoot = path.join(root, 'app/public/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-complete-phoneme-v30')
 const selectionPath = path.join(root, 'data/vocabulary/gaokao-frequency-google-neural2-voice-selection-v1.json')
-const sourceManifestPath = path.join(root, 'data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json')
+const sourceManifestPath = path.join(root, 'server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json')
 const v29QaPath = path.join(root, '.scratch/gaokao-google-voice-qwen-same-voice-surrogate-v29/owner-qa-summary-v29.json')
 const credentialsPath = path.resolve(process.env.CLOUDSDK_CONFIG || path.join(homedir(), '.config/gcloud'), 'application_default_credentials.json')
 

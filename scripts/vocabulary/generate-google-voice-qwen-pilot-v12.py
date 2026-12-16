@@ -108,12 +108,12 @@ REFERENCE_WORDS = (
 ACCENTS = {
     "american": {
         "voice": "en-US-Neural2-C",
-        "manifest": ROOT / "data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json",
+        "manifest": ROOT / "server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json",
         "audioRoot": ROOT / "app/public/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1",
     },
     "british": {
         "voice": "en-GB-Neural2-D",
-        "manifest": ROOT / "data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json",
+        "manifest": ROOT / "server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json",
         "audioRoot": ROOT / "app/public/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1",
     },
 }

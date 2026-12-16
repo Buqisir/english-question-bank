@@ -14,14 +14,14 @@ const accents = {
     version: 'google-neural2-us-c-v1',
     script: 'data/vocabulary/gaokao-frequency-golden-american-audio-script-v1.json',
     manifest: 'data/vocabulary/gaokao-frequency-golden-american-audio-manifest-v1.json',
-    fullManifest: 'data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json',
+    fullManifest: 'server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json',
   },
   british: {
     voice: 'en-GB-Neural2-D',
     version: 'google-neural2-gb-d-v1',
     script: 'data/vocabulary/gaokao-frequency-golden-british-audio-script-v1.json',
     manifest: 'data/vocabulary/gaokao-frequency-golden-british-audio-manifest-v1.json',
-    fullManifest: 'data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json',
+    fullManifest: 'server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json',
   },
 }
 const selection = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-google-neural2-voice-selection-v1.json'), 'utf8'))

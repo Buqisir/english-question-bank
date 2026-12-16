@@ -41,7 +41,7 @@ export const LEVEL_FILTER_KEYS = Object.keys(LEVEL_FILTERS)
 
 export function readCurriculumLevels(rootDir) {
   try {
-    return curriculumLevelsOf(JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8')))
+    return curriculumLevelsOf(JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'), 'utf8')))
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
     return new Map()

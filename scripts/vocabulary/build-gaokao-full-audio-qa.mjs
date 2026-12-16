@@ -37,8 +37,8 @@ const repairPlan = repairVersion === 'v10-pilot'
     ? readJson('data/vocabulary/gaokao-frequency-full-audio-repair-plan-v1.json')
     : null
 const repairById = new Map((repairPlan?.entries || []).map((entry) => [entry.entryId, entry]))
-const americanPayload = readJson('data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json')
-const britishPayload = readJson('data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json')
+const americanPayload = readJson('server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json')
+const britishPayload = readJson('server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json')
 const americanById = new Map(americanPayload.entries.map((entry) => [entry.entryId, entry]))
 const britishById = new Map(britishPayload.entries.map((entry) => [entry.entryId, entry]))
 const repairV2AmericanById = repairVersion === 'v2'

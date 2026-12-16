@@ -20,7 +20,7 @@ const ownerSelectionKeys = new Set(ownerSelections.entries.map((entry) => `${ent
 assert.equal(source.length, 3000, 'source ledger must contain 3000 entries')
 for (const accent of ['american', 'british']) {
   const script = readJson(`data/vocabulary/gaokao-frequency-full-${accent}-audio-script-v1.json`)
-  const manifest = readJson(`data/vocabulary/gaokao-frequency-full-${accent}-audio-manifest-v1.json`)
+  const manifest = readJson(`server/vocabulary-data/gaokao-frequency-full-${accent}-audio-manifest-v1.json`)
   const selectedVoice = selection[accent]
   assert.equal(script.entries.length, 3000, `${accent} script must contain 3000 entries`)
   assert.equal(manifest.entries.length, 3000, `${accent} manifest must contain 3000 entries`)

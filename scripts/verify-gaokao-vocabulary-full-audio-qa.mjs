@@ -8,8 +8,8 @@ const rootDir = path.resolve(import.meta.dirname, '..')
 const builderPath = path.join(rootDir, 'scripts/vocabulary/build-gaokao-full-audio-qa.mjs')
 const builderSource = readFileSync(builderPath, 'utf8')
 const manifests = {
-  american: JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json'), 'utf8')),
-  british: JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json'), 'utf8')),
+  american: JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json'), 'utf8')),
+  british: JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json'), 'utf8')),
 }
 const entryIdsByAccent = {}
 for (const [accent, manifest] of Object.entries(manifests)) {

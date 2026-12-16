@@ -41,7 +41,7 @@ async function loadCalibrationEntries() {
   }
 }
 
-const gaokao = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8')).entries
+const gaokao = JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'), 'utf8')).entries
 const wanweiLearning = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/wanwei-learning-content-v1.json'), 'utf8')).entries
 const wanweiEntries = [...await loadCalibrationEntries(), ...wanweiLearning]
 const wanweiByHeadword = new Map()
