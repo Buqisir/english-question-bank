@@ -13,21 +13,22 @@ import { fetchWordBreakdown, type WordBreakdown as Breakdown } from '../../servi
 const wordHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
 const partLabel = ({ text, kind }: { text: string; kind: string }) => kind === 'prefix' ? `${text}-` : kind === 'suffix' ? `-${text}` : text
 
-export function WordBreakdown({ word, density, notFound }: {
+export function WordBreakdown({ word, density, notFound, context = '' }: {
   word: string
   density: 'quick' | 'full'
+  context?: string
   /** 拆词表里也没有时显示的（通常是「该词暂未加入」）。 */
   notFound: ReactNode
 }) {
   const [state, setState] = useState<{ word: string; result: Breakdown | null } | null>(null)
   useEffect(() => {
     const controller = new AbortController()
-    fetchWordBreakdown(word, controller.signal)
+    fetchWordBreakdown(word, controller.signal, context)
       .then(result => { if (!controller.signal.aborted) setState({ word, result }) })
       // 拆词卡是锦上添花：接口出错就当没有，照旧说「暂未加入」。
       .catch(() => { if (!controller.signal.aborted) setState({ word, result: null }) })
     return () => controller.abort()
-  }, [word])
+  }, [word, context])
 
   if (state?.word !== word) {
     return <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />
@@ -61,8 +62,12 @@ export function WordBreakdown({ word, density, notFound }: {
           短语 <a lang="en" href={wordHref(result.phrase.entryId)}>{result.phrase.headword}</a>
         </p>}
       </>}
+      {result.related && <p className="otter-breakdown-formula">
+        <Chip>相关词</Chip> <a className="otter-breakdown-base" lang="en" href={wordHref(result.related.entryId)}>{result.related.headword}</a>
+      </p>}
       {senses.length > 0 && <ul className="otter-breakdown-senses">
-        {senses.map((sense, index) => <li key={index} className="otter-gloss"><i lang="en">{sense.pos}</i> {sense.zh}</li>)}
+        {senses.map((sense, index) => <li key={index} className="otter-gloss">
+          {sense.inContext && <Chip>本文</Chip>} <i lang="en">{sense.pos}</i> {sense.zh}</li>)}
       </ul>}
     </section>
   )

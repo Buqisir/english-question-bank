@@ -60,3 +60,61 @@ export function numberCompound(word) {
   const under = bottom.n === 100 ? '百' : bottom.n === 1000 ? '千' : chineseNumber(bottom.n)
   return { parts: pieces, senses: [{ pos: 'num.', zh: `${under}分之${chineseNumber(top)}` }] }
 }
+
+// 数量 + 单位（BUB-518 补，规划线程 12-16）：68-year-old、three-year-old、two-week、five-minute、sixth-floor、21st-century。
+const UNITS = { year: '年', month: '个月', week: '周', day: '天', hour: '小时', minute: '分钟', second: '秒', mile: '英里',
+  meter: '米', metre: '米', kilometer: '公里', kilometre: '公里', foot: '英尺', inch: '英寸', page: '页' }
+const ORDINAL_UNITS = { floor: n => `${n}楼的`, grade: n => `${n}年级的`, century: n => `${n}世纪的` }
+const twoAs = (n, text) => n === 2 ? '两' : text
+
+/** 'twenty-five'、'68'、'three' → 数值和中文；不是就 null。 */
+function quantity(pieces) {
+  if (pieces.length === 1 && /^\d{1,4}$/u.test(pieces[0])) return { n: Number(pieces[0]), zh: pieces[0] }
+  if (pieces.length === 1) {
+    const n = cardinal(pieces[0])
+    return n ? { n, zh: twoAs(n, chineseNumber(n)) } : null
+  }
+  if (pieces.length === 2 && TENS[pieces[0]] && ONES.indexOf(pieces[1]) > 0) {
+    const n = TENS[pieces[0]] * 10 + ONES.indexOf(pieces[1])
+    return { n, zh: chineseNumber(n) }
+  }
+  return null
+}
+/** 'sixth'、'21st' → 序数值；不是就 null。 */
+function ordinal(piece) {
+  const digits = piece.match(/^(\d{1,4})(?:st|nd|rd|th)$/u)
+  if (digits) return { n: Number(digits[1]), zh: digits[1] }
+  const one = ORDINAL_ONES.indexOf(piece)
+  if (one > 0) return { n: one, zh: ZH[one] }
+  const teen = ORDINAL_TEENS.indexOf(piece)
+  if (teen >= 0) return { n: 10 + teen, zh: chineseNumber(10 + teen) }
+  return null
+}
+
+/**
+ * measureCompound('three-year-old') → { parts, senses: [{ pos: 'adj.', zh: '三岁的' }] }；不是数量词组合时 null。
+ */
+export function measureCompound(word) {
+  const pieces = String(word ?? '').toLowerCase().split('-')
+  if (pieces.length < 2) return null
+  // 序数 + 名词：sixth-floor 六楼的、21st-century 21世纪的
+  if (pieces.length === 2 && ORDINAL_UNITS[pieces[1]]) {
+    const n = ordinal(pieces[0])
+    if (n) return { parts: pieces, senses: [{ pos: 'adj.', zh: ORDINAL_UNITS[pieces[1]](n.zh) }] }
+  }
+  // 数量 + 单位（+ old / olds）
+  let tail = pieces.length
+  let old = null
+  if (pieces.at(-1) === 'old' || pieces.at(-1) === 'olds') { old = pieces.at(-1); tail -= 1 }
+  const unitWord = pieces[tail - 1]
+  const unit = unitWord?.replace(/s$/u, '')
+  if (!UNITS[unit] || unitWord !== unit && !old) return null
+  const amount = quantity(pieces.slice(0, tail - 1))
+  if (!amount) return null
+  if (old) {
+    if (unit !== 'year' && unit !== 'month' && unit !== 'week' && unit !== 'day') return null
+    const age = unit === 'year' ? `${amount.zh}岁` : `${amount.zh}${UNITS[unit]}大`
+    return { parts: pieces, senses: [old === 'olds' ? { pos: 'n.', zh: `${age}的人` } : { pos: 'adj.', zh: `${age}的` }] }
+  }
+  return { parts: pieces, senses: [{ pos: 'adj.', zh: `${amount.zh}${UNITS[unit]}的` }] }
+}

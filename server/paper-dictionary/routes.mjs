@@ -108,6 +108,8 @@ export function createPaperDictionaryRoutes() {
       try {
         const result = await context.paperDictionary.breakdown({
           surface: url.searchParams.get('w'),
+          // 点词所在段落（可选）：侧表原文义按它排序。
+          sentence: url.searchParams.get('c') ?? '',
           context,
           userId: context.resolveDataUserId(context),
         })

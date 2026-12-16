@@ -5,12 +5,13 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
-import { numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
+import { measureCompound, numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
 import { createWordGuess } from './wordGuess.mjs'
 
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
-const WORD = /^[a-z]+(?:-[a-z]+)*$/u
+const DEFAULT_STRAY_FILE = path.join(import.meta.dirname, 'otter-data/stray-glosses.json')
+const WORD = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
 /** 复数、三单（rebuilds、unhappinesses）表里不单收，退一步找原形。 */
 function candidates(word) {
@@ -38,7 +39,7 @@ const hasVerbSense = row => row.senses?.some(sense => /^v/u.test(sense.pos ?? ''
  *   entryById(id)：词条（要 headword）；词根词条不在了（被并掉、删了）就不给拆解和词根链接，只给释义。
  *   find(form)：按词头、变体、屈折形找词条；表里没有的词靠它现场拆（wordGuess.mjs）。
  */
-export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => null, find = () => null } = {}) {
+export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_STRAY_FILE, entryById = () => null, find = () => null } = {}) {
   const guess = createWordGuess({ find })
   let loading = null
   const load = () => {
@@ -48,16 +49,77 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     })
     return loading
   }
+  // 游离词原文义侧表（stray-glosses.json）：缺文件就当没有，不影响拆词卡。
+  let strayLoading = null
+  const loadStray = () => {
+    strayLoading ??= readFile(strayFile, 'utf8').then(text => {
+      const table = JSON.parse(text)
+      const byForm = new Map()
+      for (const [lemma, row] of Object.entries(table.words ?? {})) {
+        if (row.status !== 'active') continue
+        for (const form of [lemma, ...(row.forms ?? [])]) if (!byForm.has(form)) byForm.set(form, lemma)
+      }
+      return { table, byForm }
+    }).catch(error => {
+      if (error.code !== 'ENOENT') strayLoading = null
+      return { table: { words: {} }, byForm: new Map() }
+    })
+    return strayLoading
+  }
+  const squash = text => String(text ?? '').normalize('NFC').toLowerCase().replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"')
+    .replace(/\s+/gu, ' ').trim()
+  // 原句里挖空（____、41.____）在卷面上的样子不一样：只拿词所在、不跨空格线的那一截（前后各约 40 字）去比。
+  const snippet = (sentence, forms) => {
+    const text = squash(sentence)
+    const piece = text.split(/_{2,}/u).find(part => forms.some(form => part.includes(form))) ?? text
+    const at = Math.max(0, ...forms.map(form => piece.indexOf(form)))
+    return piece.slice(Math.max(0, at - 40), at + 40).trim()
+  }
+  /** 侧表义项：锚点原句在点词所在段落里的排第一，标 inContext。 */
+  async function straySenses(word, context) {
+    const { table, byForm } = await loadStray()
+    const lemma = candidates(word).map(form => byForm.get(form)).find(Boolean)
+    if (!lemma) return null
+    const here = context ? squash(context) : ''
+    const forms = [lemma, ...(table.words[lemma].forms ?? [])]
+    const senses = table.words[lemma].senses.map(sense => ({
+      pos: sense.pos, zh: sense.zh,
+      ...(here && sense.anchors?.some(anchor => here.includes(snippet(anchor.sentence, forms))) ? { inContext: true } : {}),
+    }))
+    return { lemma, senses: [...senses.filter(sense => sense.inContext), ...senses.filter(sense => !sense.inContext)] }
+  }
 
-  async function lookup(surface) {
+  /**
+   * lookup(surface, { context }) → 拆词卡；context 是点词所在段落的文字，用来给侧表义项排序。
+   * 拆词表/数词规则/现场拆的结果和侧表原文义合在一起：侧表义项排在前面，同样的释义不重复。
+   */
+  async function lookup(surface, { context = '' } = {}) {
     const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-')
     if (!WORD.test(word) || word.length > 48) return null
+    const [base, stray] = await Promise.all([breakdownOf(word), straySenses(word, context)])
+    if (!stray) return base
+    if (!base) {
+      const { version } = await load()
+      return { schemaVersion: WORD_BREAKDOWN_SCHEMA, version, word: stray.lemma, kind: 'gloss', base: null, phrase: null,
+        parts: null, senses: stray.senses, attribution: '' }
+    }
+    const seen = new Set(stray.senses.map(sense => sense.zh))
+    return { ...base, senses: [...stray.senses, ...base.senses.filter(sense => !seen.has(sense.zh))] }
+  }
+
+  async function breakdownOf(word) {
     const table = await load()
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
       ?? verbCandidates(word).find(form => Object.hasOwn(table.words, form) && hasVerbSense(table.words[form]))
     if (!found) return numberLookup(word, table.version) ?? guessLookup(word, table.version)
     const row = table.words[found]
     const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
+    // 课标只收了派生词的词根（contribute ← contribution）：只给释义和「相关词」链接。
+    if (row.kind === 'rootOf') {
+      return { schemaVersion: WORD_BREAKDOWN_SCHEMA, version: table.version, word: found, kind: 'rootOf', base: null, phrase: null,
+        parts: null, related: link(entryById(row.related)), senses: row.senses,
+        attribution: '释义：Open Dictionary / Wiktionary 衍生数据（CC BY-SA 4.0）' }
+    }
     const kind = row.kind === 'compound' ? 'compound' : 'derivation'
     let base = null
     let parts = null
@@ -91,9 +153,9 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
 
   // 数词组合（one-tenth、twenty-first）按规则现算：部件能链到词条的链上（thirds → third，halves → half）。
   function numberLookup(word, version) {
-    const number = numberCompound(word)
+    const number = numberCompound(word) ?? measureCompound(word)
     if (!number) return null
-    const entryOf = piece => piece === 'a' ? null
+    const entryOf = piece => piece === 'a' || /\d/u.test(piece) ? null
       : entryById(`w:${piece}`) ?? entryById(`w:${piece === 'halves' ? 'half' : piece.replace(/s$/u, '')}`)
     return {
       schemaVersion: WORD_BREAKDOWN_SCHEMA,
@@ -132,5 +194,5 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     return null
   }
 
-  return { lookup, load }
+  return { lookup, load, loadStray }
 }

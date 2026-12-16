@@ -530,10 +530,10 @@ export function createPaperDictionaryRuntime({
     entryById: id => (otter?.available ? otter.entryById(id) : null),
     find: form => (otter?.available ? otter.find(form) : null),
   })
-  async function breakdown({ surface, context, userId }) {
+  async function breakdown({ surface, sentence = '', context, userId }) {
     admitEntry(context, userId)
     if (!surface || surface.length > MAX_WORD_UTF16) return null
-    return wordBreakdowns.lookup(surface)
+    return wordBreakdowns.lookup(surface, { context: String(sentence ?? '').slice(0, 2000) })
   }
 
   function search({ surface, context, userId }) {
