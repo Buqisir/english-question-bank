@@ -8,18 +8,22 @@
 // 范围：真题次数 > 0、没被撤下的义项，去掉资产表里已有可显示图的、第 002 批里已排（画、库存图、不配图）的。
 // 能不能画：sense-drawability-v1.json（模型逐条判，A 具体 / B 场景 / C 抽象配图注 / N 不配图）；没判的记 unrated，
 //   排到前面时再判。N 不进队，出清单给 Owner 抽看。
-// 排序：分 = （真题次数 + 模拟次数 × 0.05）× 等级系数（A 1、B 0.8、C 0.45、unrated 0.6），同分按 senseId。
+// 排序：分 = （真题次数 + 模拟次数 × 0.05）× 等级系数（A 1、B 0.8、C 0.45、unrated 0.6）× 学段系数 × 指令词系数，
+//   同分按 senseId。学段（规划线程 12-16 验收）：课标 3000 词里必修、选必的词 1，初中词 0.4（3000 词里 initial，
+//   或不在 3000 里但在义务教育词表），其余课标以外 0.5；短语取挂它的词条（relatedPhrases）里最高的那个，没人挂按课标以外。
+//   指令词：instruction-words-v1.json 里的义项（speaker、text、the author…）真题次数多半来自题干，乘 0.2。
 // 概念层：sense-concepts-v1.json 里同一组的义项共用一张图。组里已有可显示图（或第 002 批会画）的，队里的成员
 //   记 reuse（不画，登记时借那张图配自己的图注）；都没有的，只让分最高的那个进画图队，其余记 sharesWith。
 // 已有但不显示的旧图（Koboyo 复查不过、后补批次停用）照写在 hiddenImage，画之前先看能不能换个库存图。
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
+import { ROOT, readJson, loadOtterEntries, loadGaokao, buildHeadwordIndex, matchOtterEntry } from '../word-books/sources.mjs'
 
 const P = 'data/vocabulary/word-books/image-prompts'
 const OUT_REL = `${P}/next-queue-v1.json`
 const CHECK = process.argv.includes('--check')
 const WEIGHT = { A: 1, B: 0.8, C: 0.45, unrated: 0.6 }
+const STAGE = { senior: 1, junior: 0.4, offSyllabus: 0.5 }
 
 const otter = loadOtterEntries()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
@@ -28,11 +32,34 @@ const assets = new Map(readJson('data/vocabulary/sense-assets-v1.json').rows.map
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
 const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
 const concepts = readJson(`${P}/sense-concepts-v1.json`).groups
+const instruction = readJson(`${P}/instruction-words-v1.json`)
+const instructionSenses = new Set(instruction.senses)
+
+// 学段：先按 3000 词源表的 curriculumTag（initial 初中、required 必修、elective 选必），再看义务教育词表。
+const curriculumOf = new Map()
+const headwordIndex = buildHeadwordIndex(otter)
+for (const word of loadGaokao()) {
+  const entry = matchOtterEntry(word, headwordIndex)
+  if (!entry) continue
+  const stage = word.curriculumTag === 'initial' ? 'junior' : 'senior'
+  if (curriculumOf.get(entry.entryId) !== 'senior') curriculumOf.set(entry.entryId, stage)
+}
+const wordStage = (entry) => curriculumOf.get(entry.entryId) ?? (entry.yiwuLists?.length ? 'junior' : 'offSyllabus')
+const parentsOf = new Map()
+for (const entry of otter.values()) {
+  for (const id of entry.relatedPhrases || []) parentsOf.set(id, [...(parentsOf.get(id) || []), entry])
+}
+function stageOf(entry) {
+  if ((entry.kind || 'word') !== 'phrase') return wordStage(entry)
+  const stages = (parentsOf.get(entry.entryId) || []).map(wordStage)
+  return ['senior', 'offSyllabus', 'junior'].find((stage) => stages.includes(stage)) ?? 'offSyllabus'
+}
 
 const problems = []
 const senseById = new Map()
 for (const entry of otter.values()) for (const sense of entry.senses) senseById.set(sense.senseId, { entry, sense })
 for (const id of grades.keys()) if (!senseById.has(id)) problems.push({ kind: 'graded-sense-missing', senseId: id })
+for (const id of instructionSenses) if (!senseById.has(id)) problems.push({ kind: 'instruction-sense-missing', senseId: id })
 
 const hasImage = (senseId) => Boolean(assets.get(senseId)?.image?.display) || ['draw', 'library-pick'].includes(batch2.get(senseId)?.drawStatus)
 const conceptOf = new Map()
@@ -42,6 +69,10 @@ for (const group of concepts) {
     if (conceptOf.has(id)) problems.push({ kind: 'concept-overlap', senseId: id })
     conceptOf.set(id, group)
   }
+  // 硬性条件：同组同词性（一张图配各自的图注，词性不同讲不通）。
+  const posSet = new Set(group.members.map((id) => senseById.get(id)?.sense.pos))
+  if (posSet.size > 1) problems.push({ kind: 'concept-mixed-pos', conceptId: group.conceptId, pos: [...posSet] })
+  if (group.members.length < 2) problems.push({ kind: 'concept-single-member', conceptId: group.conceptId })
 }
 
 const items = []
@@ -53,6 +84,8 @@ for (const { entry, sense } of senseById.values()) {
   if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId)) continue
   const grade = grades.get(sense.senseId) ?? 'unrated'
   const mock = sense.counts?.mock || 0
+  const stage = stageOf(entry)
+  const instructionFactor = instructionSenses.has(sense.senseId) ? instruction.factor : 1
   items.push({
     senseId: sense.senseId,
     headword: entry.headword,
@@ -61,7 +94,9 @@ for (const { entry, sense } of senseById.values()) {
     gloss: sense.glossZh,
     counts: { gaokao, mock },
     grade,
-    score: grade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[grade] * 100) / 100,
+    stage,
+    ...(instructionFactor !== 1 ? { instruction: true } : {}),
+    score: grade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[grade] * STAGE[stage] * instructionFactor * 100) / 100,
     caption: asset?.caption ? { english: asset.caption.english, source: asset.caption.source } : null,
     hiddenImage: asset?.image ? `${asset.image.set}/${asset.image.file} (${asset.image.displayReason})` : null,
   })
@@ -94,6 +129,9 @@ const stats = {
   candidates: items.length,
   judged: items.filter((item) => item.grade !== 'unrated').length,
   byGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.grade === g).length])),
+  byStage: Object.fromEntries(Object.keys(STAGE).map((s) => [s, items.filter((item) => item.stage === s).length])),
+  stageInFirst200: Object.fromEntries(Object.keys(STAGE).map((s) => [s, toDraw.slice(0, 200).filter((item) => item.stage === s).length])),
+  instructionDownweighted: items.filter((item) => item.instruction).length,
   noImage: noImage.length,
   toDraw: toDraw.length,
   conceptReuseExistingImage: reused,
@@ -107,8 +145,10 @@ const stats = {
 
 const head = {
   schemaVersion: 'next-image-queue-v1',
-  note: '第 002 批画完后的词图排队。queue 按分排，drawRank 是画图顺序（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的，给 Owner 抽看。生成：node scripts/sense-assets/build-next-queue.mjs。',
+  note: '第 002 批画完后的词图排队。queue 按分排，drawRank 是画图顺序（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
   weights: WEIGHT,
+  stageWeights: STAGE,
+  instructionFactor: instruction.factor,
   stats,
   problems,
 }
