@@ -3,7 +3,7 @@
 // 前缀最多两个、后缀最多三个，后缀按英语拼写规则接（去尾 e、y 变 i、双写尾辅音、-le → -ly、-ic → -ically、
 // -ble → -bility）。几种拆法都拼得回来时取部件最少的。拼不回来就返回 null，卡片只出释义不出拆解。
 
-const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
+export const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
   'multi', 'self', 'co', 'anti', 'sub', 'super', 'out', 'up', 'down', 'ex', 'semi', 'mid', 'tele', 'micro', 'bio', 'en', 'eco',
   'de', 'trans', 'e', 'by', 'auto']
 const SUFFIXES = ['ness', 'ly', 'ful', 'less', 'ment', 'er', 'or', 'ist', 'ism', 'ian', 'ee', 'ess', 'able', 'ible', 'al',
@@ -32,6 +32,11 @@ export function attach(stem, suffix) {
   if (suffix === 'ion' && /de$/u.test(stem)) out.add(`${stem.slice(0, -2)}sion`)
   if (suffix === 'ion' && /[^s]t$/u.test(stem)) out.add(`${stem}ion`)
   if (suffix === 'ion' && /mit$/u.test(stem)) out.add(`${stem.slice(0, -1)}ssion`)
+  // produce → production、receive → reception、describe → description、consume → consumption。
+  if (suffix === 'ion' && /uce$/u.test(stem)) out.add(`${stem.slice(0, -1)}tion`.replace(/cetion$/u, 'ction'))
+  if (suffix === 'ion' && /ceive$/u.test(stem)) out.add(`${stem.slice(0, -4)}eption`)
+  if (suffix === 'ion' && /scribe$/u.test(stem)) out.add(`${stem.slice(0, -2)}ption`)
+  if (suffix === 'ion' && /sume$/u.test(stem)) out.add(`${stem.slice(0, -1)}ption`)
   if (suffix === 'ance' && stem.endsWith('y')) out.add(`${stem.slice(0, -1)}iance`)
   return [...out]
 }
@@ -42,8 +47,8 @@ function suffixChains(base, core, depth = 0) {
   const chains = []
   for (const suffix of SUFFIXES) {
     for (const spelled of attach(base, suffix)) {
-      // 拼写变化只动词干最后两个字母，前面对不上就不用往下拼。
-      const keep = Math.max(0, spelled.length - suffix.length - 2)
+      // 拼写变化只动词干最后四个字母（receive → reception），前面对不上就不用往下拼。
+      const keep = Math.max(0, spelled.length - suffix.length - 4)
       if (!core.startsWith(spelled.slice(0, keep)) || spelled.length > core.length) continue
       for (const rest of suffixChains(spelled, core, depth + 1)) chains.push([suffix, ...rest])
     }
@@ -72,7 +77,7 @@ function prefixSplits(word, depth = 0) {
 export function segmentDerivation(word, base, prefer = () => 0) {
   let best = null
   for (const { prefixes, core } of prefixSplits(word)) {
-    if (!core.startsWith(base.slice(0, Math.max(1, base.length - 2)))) continue
+    if (!core.startsWith(base.slice(0, Math.max(1, base.length - 4)))) continue
     for (const suffixes of suffixChains(base, core)) {
       if (!prefixes.length && !suffixes.length) continue
       // -y 后面只接 -ly、-ness（healthily、messiness）；different + y + ation 是错拆（应为 -iate + -ion）。
@@ -112,6 +117,28 @@ export function nearestBase(word, segmented, isKnown, prefer = () => 0) {
     if (again && !again.suffixes.length) return again
   }
   return best
+}
+
+/**
+ * -ion / -ation 名词优先挂动词词根：reproduction 是 reproduce（或 re- + produce）+ -ion，不是 re- + product + -ion；
+ * motivation 是 motivate + -ion。isKnown(form) → 课标词头或 null。找不到动词词根时返回 null，照旧用原来的拆法。
+ */
+const ION_ENDINGS = [['uction', 'uce'], ['ation', 'ate'], ['ation', 'e'], ['ation', ''], ['ition', 'ite'], ['ition', 'ish'],
+  ['ception', 'ceive'], ['scription', 'scribe'], ['sumption', 'sume'], ['ption', 'pt'], ['ction', 'ct'], ['ssion', 'ss'], ['ion', 'e'], ['ion', '']]
+export function verbRootForIon(word, isKnown, prefer = () => 0) {
+  if (!word.endsWith('ion')) return null
+  for (const prefix of ['', ...PREFIXES]) {
+    if (prefix && !word.startsWith(prefix)) continue
+    const stem = word.slice(prefix.length)
+    for (const [ending, verbEnding] of ION_ENDINGS) {
+      if (!stem.endsWith(ending)) continue
+      const known = isKnown(stem.slice(0, -ending.length) + verbEnding)
+      if (!known) continue
+      const segmented = segmentDerivation(word, known, prefer)
+      if (segmented && segmented.suffixes.length === 1) return segmented
+    }
+  }
+  return null
 }
 
 /** MorphoLex 拆分串 <un<{(happy)}>ness> → { prefixes, roots, suffixes }。 */

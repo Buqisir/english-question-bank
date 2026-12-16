@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { morpholexAgrees, parseMorpholex, segmentDerivation } from './segment.mjs'
+import { morpholexAgrees, parseMorpholex, segmentDerivation, verbRootForIon } from './segment.mjs'
 
 const show = seg => seg && [...seg.prefixes.map(p => `${p}-`), seg.base, ...seg.suffixes.map(s => `-${s}`)].join(' ')
 
@@ -33,4 +33,14 @@ test('MorphoLex 核对：前缀、词根都要一致', () => {
   assert.equal(morpholexAgrees({ word: 'petty', prefixes: [], base: 'pet', suffixes: ['y'] }, morpholex), false)
   assert.equal(morpholexAgrees({ word: 'misunderstanding', prefixes: ['mis'], base: 'understand', suffixes: ['ing'] }, morpholex), true)
   assert.equal(morpholexAgrees({ word: 'nowhere-in-list', prefixes: [], base: 'list', suffixes: [] }, morpholex), null)
+})
+
+test('-ion 名词优先挂动词词根', () => {
+  const known = new Set(['produce', 'product', 'describe', 'receive'])
+  const isKnown = form => known.has(form) ? form : null
+  assert.equal(show(verbRootForIon('reproduction', isKnown)), 're- produce -ion')
+  assert.equal(show(verbRootForIon('production', isKnown)), 'produce -ion')
+  assert.equal(show(verbRootForIon('description', isKnown)), 'describe -ion')
+  assert.equal(show(verbRootForIon('reception', isKnown)), 'receive -ion')
+  assert.equal(verbRootForIon('happiness', isKnown), null)
 })

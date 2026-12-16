@@ -63,16 +63,6 @@ export function WordBreakdown({ word, density, notFound }: {
       <ul className="otter-breakdown-senses">
         {senses.map((sense, index) => <li key={index} className="otter-gloss"><i lang="en">{sense.pos}</i> {sense.zh}</li>)}
       </ul>
-      {result.parts && (compound
-        ? <p className="otter-breakdown-source">
-            由 {result.parts.map((part, index) => <Fragment key={index}>
-              {index > 0 && (index === result.parts!.length - 1 ? ' 和 ' : '、')}
-              <span lang="en">{part.text}</span>
-            </Fragment>)} 合成
-          </p>
-        : result.base && <p className="otter-breakdown-source">
-            由 <a lang="en" href={wordHref(result.base.entryId)}>{result.base.headword}</a> 派生
-          </p>)}
     </section>
   )
 }

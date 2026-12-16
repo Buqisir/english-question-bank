@@ -23,7 +23,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
-import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation } from './segment.mjs'
+import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from './segment.mjs'
 
 export const WORD_BREAKDOWN_RULES = 'breakdown-1'
 const rootDir = path.resolve(import.meta.dirname, '../../..')
@@ -88,9 +88,9 @@ const rows = db.prepare(`
   FROM entries e JOIN pos_groups p ON p.entry_id = e.entry_id
   JOIN senses s ON s.entry_id = e.entry_id AND s.pos_group_index = p.pos_group_index
   WHERE e.headword = e.normalized_headword AND s.priority IN ('core', 'common') AND s.short_gloss IS NOT NULL
-  ORDER BY e.normalized_headword, p.pos_group_index, s.priority = 'common', s.meaning_index`).all()
+  ORDER BY e.normalized_headword, s.priority = 'common', p.pos_group_index, s.meaning_index`).all()
 
-// 每个词：按词性组，每组最多两条常用义；最多三条。
+// 每个词：core 在前、common 在后（同级按词性组、义项序），每个词性最多两条，一共最多三条。紧凑卡截前两条，留的是最常用的。
 const glosses = new Map()
 for (const row of rows) {
   if (!/^[a-z]+(?:-[a-z]+)?$/u.test(row.word) || row.word.length < 5 || OLD.test(row.zh) || !POS[row.pos]) continue
@@ -174,11 +174,15 @@ for (const [word, senses] of [...glosses].sort(([a], [b]) => a.localeCompare(b))
   const prefer = candidate => candidate.suffixes.filter(suffix => morpholexSuffixes.includes(suffix)).length
     + (candidate.suffixes.at(-1) === (adverb ? 'ly' : 'y') ? 10 : 0)
   const first = NOT_TRANSPARENT.has(word) ? null : segmentDerivation(word, baseHeadword.toLowerCase(), prefer)
-  const segmented = first && nearestBase(word, first, form => {
+  const isKnownSpelling = form => {
     const id = known.get(form)
     const entry = id && matchEntries.get(id)
     return entry && [entry.headword, ...(entry.variants ?? [])].some(spelling => spelling.toLowerCase() === form) ? form : null
-  }, prefer)
+  }
+  // MorphoLex 不同意动词词根的拆法时（motivation 它记成 motive + ate + ion）照旧拆，不至于连拆解都丢了。
+  const ionVerb = first && verbRootForIon(word, isKnownSpelling, prefer)
+  const segmented = first && (ionVerb && morpholexAgrees({ word, ...ionVerb }, morpholex) !== false
+    ? ionVerb : nearestBase(word, first, isKnownSpelling, prefer))
   let parts = null
   let baseId = result.base
   if (!segmented) tally.unsegmented++
