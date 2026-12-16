@@ -116,7 +116,7 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         return
       }
       const { entries: all, priority: first } = load(context)
-      const result = queuePage(pendingForPaper(index, all, paperId, { priority: first }), page)
+      const result = queuePage(pendingForPaper(index, all, paperId, { priority: first, strays: page.strays }), page)
       if (!result) context.sendJson(response, 404, { error: '这份卷还没建索引' })
       else context.sendJson(response, 200, result)
     })),

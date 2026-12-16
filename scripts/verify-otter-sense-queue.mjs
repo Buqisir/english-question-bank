@@ -14,7 +14,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { listQueuePapers, pendingForPaper, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { listQueuePapers, pendingForPaper, queuePage, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
 import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
@@ -314,6 +314,49 @@ try {
   const disabled = await paperCall({ otter: null, otterStatus: () => 'disabled' })
   assert.equal(disabled.status, 200, 'dictionary switched off: the route reads the entries itself')
   console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed; the paper list comes from the worker, kind/limit/cursor pages add up to the whole list, write-backs between pages skip nothing')
+
+  // ---- strays（规划 12-16，侧表每日增量）：只要正文和选项的游离词，原句按句去重 ----
+  {
+    indexPaper(index, { ...paperFor('paper-mock-strays', 'mock', 'Tom will address the sky. Tom left.'),
+      groups: [{ groupId: 'group:paper-mock-strays:reading-a', groupType: 'reading',
+        passage: { paragraphs: [{ paragraphId: 'block:paper-mock-strays:reading-a:1', text: 'Tom will address the sky. Tom left.' }] },
+        questions: [{ questionId: 'question:paper-mock-strays:21', number: 21, stem: 'Where did Zed go?',
+          options: [{ label: 'A', text: 'Home quickly.' }], answer: 'A' }] },
+      { groupId: 'group:paper-mock-strays:grammar-fill', groupType: 'grammar-fill',
+        passage: { paragraphs: [{ paragraphId: 'block:paper-mock-strays:grammar-fill:1', text: 'The sky __56__ (be) blue.' }] },
+        questions: [{ questionId: 'question:paper-mock-strays:56', number: 56, stem: '', options: [], answer: 'Qux' }] }] },
+    { match, matcherVersion: 'test-1' })
+    assert.equal(pendingForPaper(index, senseEntries, 'paper-mock-strays').strays, undefined, 'no strays unless asked for')
+    const whole = pendingForPaper(index, senseEntries, 'paper-mock-strays', { strays: true })
+    const folds = whole.strays.map(stray => stray.fold)
+    for (const want of ['tom', 'will', 'home', 'quickly']) assert(folds.includes(want), `stray ${want} from passage/option is listed`)
+    for (const not of ['zed', 'where', 'qux']) assert(!folds.includes(not), `stray ${not} from a stem or an answer is left out`)
+    assert(whole.strays.every(stray => stray.role === 'passage' || stray.role === 'option'))
+    const sentenceKeys = whole.sentences.map(row => `${row.blockKey}#${row.sentence}`)
+    assert.equal(new Set(sentenceKeys).size, sentenceKeys.length, 'sentences are deduplicated')
+    for (const stray of whole.strays) {
+      const row = whole.sentences.find(item => item.blockKey === stray.blockKey && item.sentence === stray.sentence)
+      assert(row, 'every stray has its sentence')
+      assert.equal([...row.sentenceText].slice(stray.start, stray.end).join('').toLowerCase(), stray.surface.toLowerCase(),
+        `start/end are code points into sentenceText (${stray.surface})`)
+    }
+    const toms = whole.strays.filter(stray => stray.fold === 'tom')
+    assert.equal(toms.length, 2)
+    assert.equal(whole.sentences.find(row => row.sentence === toms[1].sentence && row.blockKey === toms[1].blockKey).sentenceText, 'Tom left.')
+    const first = queuePage(whole, { limit: 1, kind: null, cursor: null })
+    assert.deepEqual(first.strays, whole.strays, 'strays ride on the first page')
+    const second = queuePage(whole, { limit: 1, kind: null, cursor: JSON.parse(Buffer.from(first.nextCursor, 'base64url').toString('utf8')) })
+    assert.equal(second.strays, undefined, 'later pages carry no strays')
+    // 路由：include=strays 才给（worker 里读），别的 include 值 400。
+    const asked = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '?include=strays', 'paper-mock-strays')
+    assert.equal(asked.status, 200)
+    assert.deepEqual(asked.payload.strays, JSON.parse(JSON.stringify(whole.strays)), 'include=strays: the worker returns the strays')
+    const plain = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '', 'paper-mock-strays')
+    assert.equal(plain.payload.strays, undefined, 'without include the route returns no strays')
+    assert.equal(plain.payload.sentences, undefined)
+    assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '?include=all', 'paper-mock-strays')).status, 400)
+    console.log('ok strays: only with include=strays; passage and option only, sentences deduplicated, first page only')
+  }
 
   // ---- shared homograph forms stay complete against the real entry data ----
   const real = readMatchEntries(root)
