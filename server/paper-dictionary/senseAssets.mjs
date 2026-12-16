@@ -1,9 +1,9 @@
 // 义项资产表（BUB-519）的读侧：词条接口给每个义项带上能给学生看的图和图注。
-// 表由 scripts/sense-assets/build-sense-assets.mjs 生成（data/vocabulary/sense-assets-v1.json，约 3 MB）。
+// 表由 scripts/sense-assets/build-sense-assets.mjs 生成（server/paper-dictionary/otter-data/sense-assets-v1.json，约 3 MB）。
 // 启动后异步读一次，只留 display 为 true 的图（约一千条），读好之前词条照常出、只是不带图。
 import { readFile } from 'node:fs/promises'
 
-const DEFAULT_FILE = new URL('../../data/vocabulary/sense-assets-v1.json', import.meta.url)
+const DEFAULT_FILE = new URL('./otter-data/sense-assets-v1.json', import.meta.url)
 
 /** 只留词条页要的字段：图地址、宽高、画法、替代文字和图注。 */
 export function compactSenseAssets(table) {

@@ -28,7 +28,7 @@ const STAGE = { senior: 1, junior: 0.4, offSyllabus: 0.5 }
 const otter = loadOtterEntries()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
 const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
-const assets = new Map(readJson('data/vocabulary/sense-assets-v1.json').rows.map((row) => [row.senseId, row]))
+const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows.map((row) => [row.senseId, row]))
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
 const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
 const concepts = readJson(`${P}/sense-concepts-v1.json`).groups

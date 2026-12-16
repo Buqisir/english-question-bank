@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 义项资产表（BUB-519）：词典和背词共用的一张表，按獭獭词典义项编号（senseId）记图、图注例句、录音。
-// 构建期脚本，运行时只读生成的 data/vocabulary/sense-assets-v1.json，不调模型。
+// 构建期脚本，运行时只读生成的 server/paper-dictionary/otter-data/sense-assets-v1.json，不调模型。
 //
 //   node scripts/sense-assets/build-sense-assets.mjs           生成
 //   node scripts/sense-assets/build-sense-assets.mjs --check   只核对已提交的文件是否和重新生成的一致，并跑校验
@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
 
 const VERSION = 'sense-assets-v1'
-const OUT_REL = 'data/vocabulary/sense-assets-v1.json'
+const OUT_REL = 'server/paper-dictionary/otter-data/sense-assets-v1.json'
 const VISUAL_BASE = '/vocabulary-assets/gaokao-frequency-v1/visuals'
 const PUBLIC_VISUALS = new URL(`app/public${VISUAL_BASE}/`, ROOT)
 const PROMPTS = 'data/vocabulary/word-books/image-prompts'

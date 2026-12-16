@@ -83,7 +83,7 @@ export function createPaperDictionaryRuntime({
   loadOtterAsync = openOtterDictionaryAsync,
   onOtterLoad = () => {},
   otterRetryMs = 60_000,
-  senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'data', 'vocabulary', 'sense-assets-v1.json') }),
+  senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'server', 'paper-dictionary', 'otter-data', 'sense-assets-v1.json') }),
 } = {}) {
   const enabled = featureEnabled(env)
   let vocabulary

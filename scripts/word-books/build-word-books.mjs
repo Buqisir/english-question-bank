@@ -52,7 +52,7 @@ const review = readJson('data/vocabulary/word-books/sense-alignment-review-v1.js
 const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row]))
 // 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
 // 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
-const senseAssets = readJson('data/vocabulary/sense-assets-v1.json')
+const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v1.json')
 const imageOfWord = new Map()
 const formOfSense = new Map()
 for (const row of senseAssets.rows) {
