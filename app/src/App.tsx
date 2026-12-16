@@ -90,7 +90,6 @@ const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/Paper
 const DeckPage = lazy(() => import('./features/deck/DeckPage.tsx').then(module => ({ default: module.DeckPage })))
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
 // 小海湾组件预览（K2，只给 owner，假数据；K1 的真页面落地后删）。
-const CovePreviewPage = lazy(() => import('./features/cove-preview/CovePreviewPage.tsx').then(module => ({ default: module.CovePreviewPage })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
@@ -136,7 +135,6 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   // 'mistakes' 即 MISTAKES_VIEW；case 写字面量，C8 合同检查按字面量读这段 switch。
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
-    case 'cove-preview': return isOwnerView ? route.view : null
     case 'textbook': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
@@ -1899,17 +1897,6 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         </main>
       </div>
       </PageShellBoundary>
-    )
-  }
-
-  if (view === 'cove-preview') {
-    return (
-      <div className="app-shell">
-        <AppTopbar {...shellNav} currentNav="my-space" variant="sub" pageTitle="小海湾预览" onBack={mySpaceOnBackToWorkbench} pageWidth="wide" />
-        <main {...pageColumnProps('wide')}>
-          <Suspense fallback={routeFallback}><CovePreviewPage /></Suspense>
-        </main>
-      </div>
     )
   }
 

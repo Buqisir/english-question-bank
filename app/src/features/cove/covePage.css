@@ -54,3 +54,20 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+/* 画面下面那一句：今天的天气和来访，或点中的名字（画面 aria-hidden，这句给读屏）。 */
+.cove-scene-caption {
+  color: var(--desk-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+  min-height: 3.2em;
+}
+
+.cove-scene-caption b { color: var(--desk-ink); font-weight: 500; }
+.cove-scene-caption i {
+  color: var(--desk-ink);
+  font-family: 'EQB Termes', Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-style: normal;
+}
