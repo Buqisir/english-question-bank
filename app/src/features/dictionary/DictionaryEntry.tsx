@@ -1,4 +1,4 @@
-import { isVerbSense, pastTenseOnly } from '../../../../shared/paper-dictionary/formSense.mjs'
+import { isVerbSense, pastTenseOnly, verbFormOnly, verbSensesFirst } from '../../../../shared/paper-dictionary/formSense.mjs'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
@@ -38,6 +38,8 @@ type EntryProps = {
     actions: ReactNode
   }
   | { density: 'full'; entry?: OtterEntry; word?: string; returnHref?: string; alternatives?: OtterEntryLink[]
+    /** 查的是哪个词形（sprang、enforcing）：只能当动词的变形，动词义项排前面（不隐藏别的）。 */
+    surface?: string
     /** 手机底部抽屉里：词头、读音已经在收起那一行里了，这里只放下面的内容。 */
     headless?: boolean
     /** 「在卷子里」一节；词条页由 App 给（带题组卡片，能加入草稿卷），不给就出不带加入键的那一版。 */
@@ -136,10 +138,12 @@ export function DictionaryEntry(props: EntryProps) {
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
   const forms = entry ? [entry.headword, ...entry.variants, ...entry.forms.map(item => item.form)] : []
+  const verbFirst = props.density === 'full' && !context && verbFormOnly(entry, props.surface)
+  const order = (senses: OtterSense[]) => verbFirst ? verbSensesFirst(senses) : senses
   const sections: { title: string; senses: OtterSense[]; folded?: boolean }[] = entry && full ? [
-    { title: '真题里的意思', senses: entry.senses.filter(s => s.origin === 'gaokao').sort((a, b) => b.counts.gaokao - a.counts.gaokao) },
-    { title: '模拟题里还出现', senses: entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock) },
-    { title: '其他意思', senses: entry.senses.filter(s => s.folded), folded: true },
+    { title: '真题里的意思', senses: order(entry.senses.filter(s => s.origin === 'gaokao').sort((a, b) => b.counts.gaokao - a.counts.gaokao)) },
+    { title: '模拟题里还出现', senses: order(entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock)) },
+    { title: '其他意思', senses: order(entry.senses.filter(s => s.folded)), folded: true },
   ] : []
 
   return (

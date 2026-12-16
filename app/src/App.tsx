@@ -1886,6 +1886,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
+              surface={wordSearch?.entryId === route.word ? wordSearch.surface : undefined}
               senseId={route.paperId ? route.wordSense : undefined}
               returnHref={route.paperId ? `${source.pathname}${source.search}` : undefined}
               occurrences={entry => (

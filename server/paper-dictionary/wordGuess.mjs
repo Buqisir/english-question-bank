@@ -16,7 +16,7 @@ const MIN_PART = 3
 
 // 词干在派生词里可能变了拼法，倒推回词头的几种写法；拼得回来与否最后由 segmentDerivation 核对。
 // perception ← perceive、production ← produce、description ← describe、consumption ← consume、
-// decision ← decide、permission ← permit。
+// decision ← decide、permission ← permit、quantitative ← quantity。
 function stemForms(stem) {
   const out = new Set([stem, `${stem}e`, stem.replace(/i$/u, 'y'), stem.replace(/(.)\1$/u, '$1')])
   if (/cep$/u.test(stem)) out.add(`${stem.slice(0, -1)}ive`)
@@ -24,6 +24,7 @@ function stemForms(stem) {
   if (/sump$/u.test(stem)) out.add(`${stem.slice(0, -1)}e`)
   if (/is$/u.test(stem)) out.add(`${stem.slice(0, -1)}de`)
   if (/iss$/u.test(stem)) out.add(`${stem.slice(0, -2)}t`)
+  if (/it$/u.test(stem)) out.add(`${stem}y`)
   return out
 }
 

@@ -38,6 +38,8 @@ export function attach(stem, suffix) {
   if (suffix === 'ion' && /scribe$/u.test(stem)) out.add(`${stem.slice(0, -2)}ption`)
   if (suffix === 'ion' && /sume$/u.test(stem)) out.add(`${stem.slice(0, -1)}ption`)
   if (suffix === 'ance' && stem.endsWith('y')) out.add(`${stem.slice(0, -1)}iance`)
+  // quantity → quantitative、quality → qualitative
+  if (suffix === 'ive' && /ity$/u.test(stem)) out.add(`${stem.slice(0, -1)}ative`)
   return [...out]
 }
 

@@ -1118,7 +1118,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} /> : null}
+      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} surface={surface} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1126,7 +1126,7 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} surface={surface} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />
