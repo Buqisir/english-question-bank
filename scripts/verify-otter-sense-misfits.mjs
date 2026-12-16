@@ -55,7 +55,21 @@ try {
   const viewer = { staff: true, answers: true }
   const readSide = () => ({ counts: index.entrySummaries(['w:kind-of'], { viewer }).entries['w:kind-of']?.counts ?? null,
     hits: index.entryPassageGroups('w:kind-of', { viewer }).groups.reduce((sum, group) => sum + group.hits, 0) })
+  // entry_group.stem_hits：按词找篇章用 hits − stem_hits 去掉题干；标记那一处是题干时它也要减 1。整条重算核对（audit）
+  // 也不能找到差异，entry_facet / entry_group 都算在内。
+  const stemHits = () => index.db.prepare(`SELECT COALESCE(SUM(stem_hits), 0) AS n FROM entry_group WHERE entry_id = 'w:kind-of'`).get().n
+  const misfitRole = index.db.prepare(`SELECT role FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
+    AND entry_id = 'w:kind-of'`).get(misfit.paper_id, misfit.block_key, misfit.sentence, misfit.start_cp).role
+  const auditClean = label => {
+    index.setMeta('stat_audit_cursor', '')
+    const steps = index.auditStatsSteps({ limit: 5000 })
+    let step = steps.next()
+    while (!step.done) step = steps.next()
+    assert.deepEqual([step.value.fixed, step.value.listsFixed], [[], []], `${label}: a full recompute finds no difference`)
+  }
+  auditClean('before the mark')
   const readBefore = readSide()
+  const stemBefore = stemHits()
   const generation = index.generation
   const dry = await call({ role: 'member', accountKind: 'import_agent', userId: 'agent-1' }, body({ dryRun: true }))
   assert.equal(dry.status, 200)
@@ -72,7 +86,9 @@ try {
   assert.equal(done.payload.accepted, 1)
   assert.equal(phraseRows().length, all.length - 1, 'the misfit row left the index')
   assert.equal(readSide().counts.mock, readBefore.counts.mock - 1, 'entry counts drop with the mark')
-  assert.equal(readSide().hits, readBefore.hits - 1, 'passage hits drop with the mark')
+  assert.equal(readSide().hits, readBefore.hits - (misfitRole === 'stem' ? 0 : 1), 'passage hits drop with the mark')
+  assert.equal(stemHits(), stemBefore - (misfitRole === 'stem' ? 1 : 0), 'stem_hits drops when the marked row is a stem')
+  auditClean('after the mark')
   const listed = index.reference.listEntryOccurrences('w:kind-of', { viewer: { staff: true, answers: true } })
   assert(listed.items.every(item => !(item.sentence === row.sentence && item.start === row.start)), 'occurrence lists drop it')
   const logged = index.db.prepare('SELECT action, actor, reason FROM sense_misfit_log').all()
@@ -91,6 +107,8 @@ try {
   indexPaper(index, { ...paper, versionName: 'v3', publicationDigest: 'sha256:misfit-3' }, { match, matcherVersion: 'test-1' })
   assert.equal(phraseRows().length, all.length, 'after the re-match the row is back')
   assert.deepEqual(readSide(), readBefore, 'counts and passage hits come back after revoke + re-match')
+  assert.equal(stemHits(), stemBefore, 'stem_hits comes back after revoke + re-match')
+  auditClean('after revoke + re-match')
   // clear: only automatic sources (neighbor / single-sense); the row goes back to pending, the paper is re-matched, the
   // old sense is kept in the log.
   const skyRow = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
