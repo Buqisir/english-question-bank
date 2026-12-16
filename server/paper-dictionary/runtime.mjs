@@ -38,6 +38,7 @@ import { createTranslationScheduler } from '../paper-translation/scheduler.mjs'
 import { createSingleFlight } from '../paper-translation/singleFlight.mjs'
 import { createUsageLedger, unavailableLedger } from '../paper-translation/usageLedger.mjs'
 import { lookupSurface, openPaperDictionary } from './store.mjs'
+import { createSenseAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
@@ -82,6 +83,7 @@ export function createPaperDictionaryRuntime({
   loadOtterAsync = openOtterDictionaryAsync,
   onOtterLoad = () => {},
   otterRetryMs = 60_000,
+  senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'data', 'vocabulary', 'sense-assets-v1.json') }),
 } = {}) {
   const enabled = featureEnabled(env)
   let vocabulary
@@ -118,6 +120,7 @@ export function createPaperDictionaryRuntime({
       .then(loaded => {
         otter = loaded
         otterStatus = 'ready'
+        void senseAssets.load()
         reportOtterLoad({ status: 'ready', ms: Math.round(stats.ms ?? 0), maxSliceMs: Math.round(stats.maxSliceMs ?? 0),
           slices: stats.slices ?? 0, files: stats.files ?? 0, entries: loaded.listEntries().length })
       }, error => {
@@ -438,6 +441,11 @@ export function createPaperDictionaryRuntime({
     admit(userId)
   }
 
+  function withAsset(senseId) {
+    const asset = senseAssets.of(senseId)
+    return asset ? { asset } : {}
+  }
+
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
   async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
     if (!entry) return null
@@ -445,6 +453,8 @@ export function createPaperDictionaryRuntime({
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
     const senses = entry.senses.map(sense => ({
       ...sense,
+      // 义项资产表（BUB-519）：能给学生看的图和它的图注，词典和背词共用。
+      ...withAsset(sense.senseId),
       examples: sense.examples.flatMap(example => {
         const access = paperAccess(example.source.paperId)
         if (access === 'gone') return []

@@ -333,6 +333,7 @@ const registry = {
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
+  'scripts/verify-sense-assets.mjs',
   'scripts/verify-stray-word.mjs',
   'scripts/verify-otter-insights.mjs',
   'scripts/verify-otter-insights-worker.mjs',

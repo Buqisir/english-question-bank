@@ -164,6 +164,7 @@
   "scripts/verify-otter-insights-worker.mjs": 102.1,
   "scripts/verify-otter-insights.mjs": 1.5,
   "scripts/verify-otter-sense-queue.mjs": 0.6,
+  "scripts/verify-sense-assets.mjs": 1.2,
   "scripts/verify-otter-stat-deltas-random.mjs": 184.0,
   "scripts/verify-otter-stat-deltas-rest.mjs": 167.0,
   "scripts/verify-owner-gate.mjs": 20,
