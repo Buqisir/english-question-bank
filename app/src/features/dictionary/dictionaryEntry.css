@@ -171,16 +171,21 @@
 .otter-breakdown-plus { color: var(--eqb-color-text-muted); font-weight: 400; }
 .otter-breakdown-affix { color: var(--eqb-color-text-muted); }
 .otter-breakdown-base,
+.otter-breakdown-phrase a,
 .otter-breakdown-source a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
 .otter-breakdown-base:focus-visible,
+.otter-breakdown-phrase a:focus-visible,
 .otter-breakdown-source a:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
 .otter-breakdown-notes { display: grid; gap: var(--eqb-space-1); font-size: var(--eqb-font-size-control); }
-.otter-breakdown-notes > div { display: flex; gap: var(--eqb-space-2); }
-.otter-breakdown-notes dt { font-family: var(--otter-serif); min-width: 3.5em; color: var(--eqb-color-text-muted); }
-.otter-breakdown-examples { color: var(--eqb-color-text-muted); font-family: var(--otter-serif); margin-inline-start: var(--eqb-space-2); }
+.otter-breakdown-notes > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: baseline; gap: var(--eqb-space-2); }
+.otter-breakdown-notes dt { font-family: var(--otter-serif); color: var(--eqb-color-text-muted); }
+/* 例词跟在说明后面；放不下时整组换到下一行，仍对齐说明那一栏。 */
+.otter-breakdown-notes dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--eqb-space-2); }
+.otter-breakdown-examples { color: var(--eqb-color-text-muted); font-family: var(--otter-serif); }
 .otter-breakdown-senses { list-style: none; padding: 0; display: grid; gap: var(--eqb-space-1); }
 .otter-breakdown--full .otter-breakdown-senses {
   border-top: 1px solid var(--eqb-color-border-subtle);
   padding-block-start: var(--eqb-space-3);
 }
+.otter-breakdown-phrase { font-size: var(--eqb-font-size-control); }
 .otter-breakdown-source { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }

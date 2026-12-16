@@ -69,7 +69,7 @@ function prefixSplits(word, depth = 0) {
  * word = 前缀 + base + 后缀 的拆法，或 null。
  * 返回 { prefixes: ['un'], base: 'happy', suffixes: ['ness'] }；部件最少的那种。
  */
-export function segmentDerivation(word, base) {
+export function segmentDerivation(word, base, prefer = () => 0) {
   let best = null
   for (const { prefixes, core } of prefixSplits(word)) {
     if (!core.startsWith(base.slice(0, Math.max(1, base.length - 2)))) continue
@@ -78,7 +78,10 @@ export function segmentDerivation(word, base) {
       // -y 后面只接 -ly、-ness（healthily、messiness）；different + y + ation 是错拆（应为 -iate + -ion）。
       if (suffixes.some((suffix, at) => suffix === 'y' && at < suffixes.length - 1 && !/^(?:ly|ness)$/u.test(suffixes[at + 1]))) continue
       const size = prefixes.length + suffixes.length
-      if (!best || size < best.prefixes.length + best.suffixes.length) best = { prefixes, base, suffixes }
+      const candidate = { prefixes, base, suffixes }
+      const bestSize = best ? best.prefixes.length + best.suffixes.length : Infinity
+      // 一样少时听 prefer 的（MorphoLex 记的后缀）：hilly 是 hill + -y，不是 hill + -ly；fully 是 full + -ly。
+      if (size < bestSize || (size === bestSize && prefer(candidate) > prefer(best))) best = candidate
     }
   }
   return best
@@ -88,7 +91,7 @@ export function segmentDerivation(word, base) {
  * 词根换成离原词最近的课标词：reorganized 拆成 re + organize + ed，不拆成 re + organ + ize + ed；
  * uncertainty 拆成 un + certainty。isKnown(word) → 课标词头（大小写同 word）或 null。
  */
-export function nearestBase(word, segmented, isKnown) {
+export function nearestBase(word, segmented, isKnown, prefer = () => 0) {
   let best = segmented
   const { prefixes, base, suffixes } = segmented
   let spellings = [base]
@@ -97,7 +100,7 @@ export function nearestBase(word, segmented, isKnown) {
     for (const spelled of spellings) {
       const known = isKnown(spelled)
       if (!known) continue
-      const again = segmentDerivation(word, known)
+      const again = segmentDerivation(word, known, prefer)
       if (again && again.suffixes.length < best.suffixes.length) best = again
     }
   }
@@ -105,7 +108,7 @@ export function nearestBase(word, segmented, isKnown) {
   for (const spelled of spellings.flatMap(stem => attach(stem, suffixes.at(-1) ?? ''))) {
     const known = suffixes.length && prefixes.length ? isKnown(spelled) : null
     if (!known || known === base) continue
-    const again = segmentDerivation(word, known)
+    const again = segmentDerivation(word, known, prefer)
     if (again && !again.suffixes.length) return again
   }
   return best

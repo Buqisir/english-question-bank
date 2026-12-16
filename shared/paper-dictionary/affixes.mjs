@@ -17,7 +17,7 @@ export const AFFIXES = Object.freeze({
   're-': { zh: '再；重新；回', examples: ['rewrite', 'rebuild'] },
   'pre-': { zh: '在……之前；预先', examples: ['preview', 'prepay'] },
   'post-': { zh: '在……之后', examples: ['postwar', 'postgraduate'] },
-  'over-': { zh: '过度；在上面', examples: ['overeat', 'overcome'] },
+  'over-': { zh: '过度；在上面', examples: ['overeat', 'overwork'] },
   'under-': { zh: '不足；在下面', examples: ['underpaid', 'underground'] },
   'out-': { zh: '超过；向外', examples: ['outgrow', 'outdoor'] },
   'up-': { zh: '向上', examples: ['upgrade', 'uphill'] },
@@ -37,11 +37,11 @@ export const AFFIXES = Object.freeze({
   'bio-': { zh: '生物；生命', examples: ['biology', 'biography'] },
   'en-': { zh: '使成为；使处于', examples: ['enable', 'enrich'] },
   'eco-': { zh: '生态；环境', examples: ['eco-friendly', 'ecosystem'] },
-  'de-': { zh: '去掉；向下；相反', examples: ['defrost', 'decrease'] },
+  'de-': { zh: '去掉；向下；相反', examples: ['defrost', 'devalue'] },
   'trans-': { zh: '跨越；转变', examples: ['transport', 'transform'] },
   'e-': { zh: '电子的；网上的', examples: ['e-mail', 'e-book'] },
   'by-': { zh: '附带的；旁边的', examples: ['bypass', 'by-product'] },
-  'auto-': { zh: '自动；自己', examples: ['automatic', 'autobiography'] },
+  'auto-': { zh: '自动；自己', examples: ['autopilot', 'autobiography'] },
 
   // 后缀：多半改词性。
   '-ness': { zh: '加在形容词后，构成名词，表示性质或状态', examples: ['kindness', 'happiness'] },
@@ -73,7 +73,7 @@ export const AFFIXES = Object.freeze({
   '-ation': { zh: '加在动词后，构成名词，表示行为或结果', examples: ['information', 'invitation'] },
   '-ance': { zh: '构成名词，表示行为或状态', examples: ['performance', 'importance'] },
   '-ence': { zh: '构成名词，表示行为或状态', examples: ['difference', 'existence'] },
-  '-ancy': { zh: '构成名词，表示状态', examples: ['pregnancy', 'vacancy'] },
+  '-ancy': { zh: '构成名词，表示状态', examples: ['vacancy', 'infancy'] },
   '-ency': { zh: '构成名词，表示状态', examples: ['efficiency', 'emergency'] },
   '-ant': { zh: '构成形容词或名词，表示「……的；……的人」', examples: ['pleasant', 'assistant'] },
   '-ent': { zh: '构成形容词或名词，表示「……的；……的人」', examples: ['different', 'student'] },
@@ -94,8 +94,8 @@ export const AFFIXES = Object.freeze({
   '-ed': { zh: '构成形容词，表示「有……的；感到……的」', examples: ['talented', 'interested'] },
   '-ward': { zh: '表示方向，「向……」', examples: ['backward', 'homeward'] },
   '-wards': { zh: '表示方向，「向……」', examples: ['towards', 'upwards'] },
-  '-wise': { zh: '表示方式或方面，「在……方面；像……一样」', examples: ['clockwise', 'otherwise'] },
-  '-some': { zh: '构成形容词，表示「有……倾向的；引起……的」', examples: ['handsome', 'lonesome'] },
+  '-wise': { zh: '表示方式或方面，「在……方面；像……一样」', examples: ['clockwise', 'likewise'] },
+  '-some': { zh: '构成形容词，表示「有……倾向的；引起……的」', examples: ['tiresome', 'lonesome'] },
 })
 
 export function affixNote(text, kind) {

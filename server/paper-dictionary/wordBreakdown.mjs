@@ -40,17 +40,30 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
     if (!found) return null
     const row = table.words[found]
-    const base = row.base ? entryById(row.base) : null
-    const parts = base && row.parts ? row.parts.map(([text, kind]) => {
-      if (kind === 'base') return { text, kind, entryId: base.entryId }
-      const note = affixNote(text, kind)
-      return { text, kind, ...(note ? { zh: note.zh, examples: note.examples } : {}) }
-    }) : null
+    const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
+    const kind = row.kind === 'compound' ? 'compound' : 'derivation'
+    let base = null
+    let parts = null
+    if (kind === 'compound') {
+      // 合成词每个部件都要还在词典里，缺一个就只给释义。
+      const entries = (row.parts ?? []).map(([, , id]) => entryById(id))
+      if (row.parts && entries.every(Boolean)) parts = row.parts.map(([text], at) => ({ text, kind: 'part', entryId: entries[at].entryId }))
+    } else {
+      base = row.base ? entryById(row.base) : null
+      parts = base && row.parts ? row.parts.map(([text, partKind]) => {
+        if (partKind === 'base') return { text, kind: partKind, entryId: base.entryId }
+        const note = affixNote(text, partKind)
+        return { text, kind: partKind, ...(note ? { zh: note.zh, examples: note.examples } : {}) }
+      }) : null
+    }
     return {
       schemaVersion: WORD_BREAKDOWN_SCHEMA,
       version: table.version,
       word: found,
-      base: base && parts ? { entryId: base.entryId, headword: base.headword } : null,
+      kind,
+      base: base && parts ? link(base) : null,
+      // 合成词两部分连起来正好是短语词条（breakthrough ↔ break through）：卡片上先指短语。
+      phrase: parts && row.phrase ? link(entryById(row.phrase)) : null,
       parts,
       senses: row.senses,
       attribution: '释义：Open Dictionary / Wiktionary 衍生数据（CC BY-SA 4.0）',

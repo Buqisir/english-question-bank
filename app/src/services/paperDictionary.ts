@@ -171,8 +171,11 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
 export type WordBreakdown = {
   word: string
+  kind: 'derivation' | 'compound'
   base: OtterEntryLink | null
-  parts: { text: string; kind: 'prefix' | 'base' | 'suffix'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  /** 合成词对应的短语词条（breakthrough → break through）。 */
+  phrase: OtterEntryLink | null
+  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string; zh?: string; examples?: string[] }[] | null
   senses: { pos: string; zh: string }[]
   attribution: string
 }
