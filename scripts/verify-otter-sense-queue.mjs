@@ -358,6 +358,50 @@ try {
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
   await verifyPhraseSweep()
+  // auto-swept（规划线程 12-16 定）：自动两路判光的卷 7 天不读；之后有 Agent 写回（release）或卷重建过（indexedAt 更晚）就提前放回。
+  const { autoSweptPapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const auto = [{ at: '2026-12-16T11:00:00Z', paperId: 'gk-a' }, { at: '2026-12-16T11:00:00Z', paperId: 'gk-b' },
+    { at: '2026-12-16T11:00:00Z', paperId: 'gk-c' }, { at: '2026-12-17T11:30:00Z', paperId: 'gk-b', release: true },
+    { at: '2026-12-08T11:00:00Z', paperId: 'gk-old' }]
+  const listed = [{ paperId: 'gk-a', indexedAt: '2026-12-15T18:00:00Z' }, { paperId: 'gk-c', indexedAt: '2026-12-16T19:00:00Z' }]
+  assert.deepEqual([...autoSweptPapers(auto, listed, Date.parse('2026-12-18T11:00:00Z'))], ['gk-a'],
+    'Agent rows (release) and a rebuild after the mark put papers back; marks expire after 7 days')
+  assert.deepEqual([...autoSweptPapers([...auto, { at: '2026-12-18T10:00:00Z', paperId: 'gk-b' }], listed, Date.parse('2026-12-18T11:00:00Z'))].sort(),
+    ['gk-a', 'gk-b'], 'a later mark wins over an earlier release')
+  console.log('ok auto-swept: papers with nothing for the automatic paths sit out 7 days unless Agent rows or a rebuild change them')
+  // Agent 题包（Owner 12-16 定虚词不判）：名单里的词条都在词条数据里；只要真题、跳过虚词、同组合并、义项只列一次。
+  {
+    const { agentSkipEntries, agentPackItems, groupedText } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const skip = agentSkipEntries()
+    const entryDir = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'entries')
+    const known = new Set(readdirSync(entryDir).filter(name => name.endsWith('.json'))
+      .map(name => JSON.parse(readFileSync(path.join(entryDir, name), 'utf8')).entryId))
+    assert.deepEqual([...skip].filter(id => !known.has(id)), [], 'every function word on the skip list is a dictionary entry')
+    assert(skip.has('w:the') && skip.has('w:be') && !skip.has('w:have'), 'the/be skipped, have still judged')
+    const senses = id => [{ senseId: `${id}#s1`, pos: 'v.', glossZh: '义1' }, { senseId: `${id}#s2`, pos: 'v.', glossZh: '义2', folded: true }]
+    const row = (idx, entryId, tier = 'gaokao', start = idx) => ({ idx, paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1,
+      blockHash: 'h', marked: `s${idx}`, tier, entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
+    const packets = [[row(0, 'w:the'), row(1, 'w:make'), row(2, 'w:take'), row(3, 'w:make')],
+      [row(0, 'w:make', 'mock', 40), row(1, 'w:make', 'gaokao', 1), row(2, 'w:take', 'gaokao', 50)]]
+    const items = agentPackItems(packets, skip, 10)
+    assert.deepEqual(items.map(item => [item.idx, item.entries[0].entryId, item.start]),
+      [[0, 'w:make', 1], [1, 'w:make', 3], [2, 'w:take', 2], [3, 'w:take', 50]],
+      'gaokao only, function words out, duplicates once, rows of one entry together, idx renumbered')
+    assert.equal(agentPackItems(packets, skip, 3).length, 2, 'a group that does not fit waits for tomorrow')
+    const text = groupedText(items)
+    assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
+    assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
+    assert.match(text, /^1｜s3$/m)
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once')
+  }
+  {
+    const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const key = [{ idx: 0, senseId: 'w:make#s1' }, { idx: 1, senseId: 'w:make#s2' }]
+    const verdict = reviewVerdict(key, new Map([[0, 'w:make#s1'], [1, 'w:make#s1']]), new Map([[1, { verdict: 'A', neighborSide: 'B' }]]), AGENT_REVIEW_RULE)
+    assert.deepEqual([verdict.rule, verdict.n, verdict.wrong], [AGENT_REVIEW_RULE, 2, 1], 'Agent blind review is scored under its own rule')
+    console.log('ok agent review: scored apart from review-2')
+  }
   const { dropFoldedSingleSense, packetItem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const foldedQueue = { paper: { tier: 'mock' }, entries: {
     'w:i': { headword: 'I', senses: [{ senseId: 'w:i#s2', folded: true }, { senseId: 'w:i#s1', folded: false }] },

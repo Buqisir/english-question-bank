@@ -8,6 +8,8 @@
 //   sense-judge.mjs review [--count 50] [--minority N]         抽近邻判过的处出复核题包（不给出近邻的答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
 //   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
+//   sense-judge.mjs agent-pack <work...> [--max-rows 1500]     把当天 daily 出的真题 Agent 题包并成一包：跳过虚词名单，同词条合组、义项只列一次
+//   sense-judge.mjs agent-review [--count 30] [--since ISO]    抽 Agent 写回的处出盲审题包（作答交新起的子代理），再走 review-apply / review-settle
 //
 // Agent 题包 packet.ndjson 每行 { idx, marked（目标词用【】标出的句子）, sentence（句号，整数锚点）, start, end, ..., entries: [{ entryId, headword, senses }] }，
 // 答案 answers.ndjson 每行 { idx, pick: senseId | "NONE" | "UNSURE", newSense?: { pos, glossZh }, note? }。
@@ -210,7 +212,8 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const thinPicks = judged.picks.filter(pick => thinContext(queue.items[indexOf.get(keyOf(pick))] ?? {}))
   const thin = new Set(thinPicks.map(keyOf))
   // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
-  const picks = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick))).slice(0, Math.max(0, rowBudget))
+  const autoReady = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick)))
+  const picks = autoReady.slice(0, Math.max(0, rowBudget))
   const rest = [...judged.rest, ...[...new Set(thinPicks.map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
     .filter(i => !inPhrase(queue.items[i]))
   if (thin.size) say(`原句太短（孤词）的 ${thin.size} 处不走近邻/单义项，交 Agent 题包`)
@@ -234,7 +237,9 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size }
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size,
+    // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
+    autoCandidates: autoReady.length, neighborOn: Boolean(library.length) && !readJson(path.join(LIBRARY, 'manifest.json')).disabled }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
   say(`${paperId}：待判 ${summary.pending} 处，单义项 ${picks.filter(p => p.source === 'single-sense').length}，`
     + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}，`
@@ -246,6 +251,9 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
 async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   if (!Number.isInteger(maxRows) || maxRows < 0 || maxRows > 5000) throw new Error('--max-rows 要是 0 到 5000 的整数')
   if (!dryRun) requireLedgers()
+  if (!dryRun && existsSync(path.join(LIBRARY, 'manifest.json')) && readJson(path.join(LIBRARY, 'manifest.json')).agentDisabled) {
+    throw new Error(`Agent 单词判义已停用（${readJson(path.join(LIBRARY, 'manifest.json')).agentDisabledReason ?? '盲审不达标'}），先报规划线程`)
+  }
   const sentBefore = readSentToday().total
   if (maxRows > DAILY_CAP - sentBefore) {
     maxRows = Math.max(0, DAILY_CAP - sentBefore)
@@ -275,6 +283,14 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const accepted = rows.filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
   // 上次 apply 留下的 agent-rows 不留着冒充这次的结果。
   rmSync(path.join(dir, 'agent-rows.ndjson'), { force: true })
+  if (!dryRun && accepted.length && existsSync(LIBRARY)) {
+    // Agent 写回也记进 picks-ledger（盲审 agent-review 从这里抽），并把这些卷从 auto-swept 放回：近邻样本变了。
+    const at = new Date().toISOString()
+    appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), accepted.map(row => JSON.stringify({ at, paperId: row.paperId,
+      source: 'agent', entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row), sentenceText: row.sentenceText ?? null })).join('\n') + '\n')
+    appendFileSync(path.join(LIBRARY, 'auto-swept.ndjson'), [...new Set(accepted.map(row => row.paperId))]
+      .map(paperId => JSON.stringify({ at, paperId, release: true })).join('\n') + '\n')
+  }
   if (!dryRun && accepted.length && existsSync(path.join(LIBRARY, 'manifest.json'))) {
     const file = path.join(dir, 'agent-rows.ndjson')
     writeLines(file, accepted)
@@ -369,13 +385,21 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   const sentBefore = rowsSent
   const autoLeft = () => maxAuto - (rowsSent - sentBefore)
   const left = () => maxRows - (rowsSent - sentBefore)
-  const todo = queueOrder(papers).slice(0, max)
+  const autoSweptFile = path.join(LIBRARY, 'auto-swept.ndjson')
+  const swept = autoSweptPapers(readLines(autoSweptFile), papers)
+  const ordered = queueOrder(papers)
+  const todo = ordered.filter(paper => !swept.has(paper.paperId)).slice(0, max)
+  if (swept.size) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
   const results = []
   let failed = null
   for (const paper of todo) {
     if (autoLeft() <= 0) { say(`近邻和单义项已发出 ${maxAuto} 处写回，今天到此为止`); break }
     try {
-      results.push(await run(paper.paperId, { dryRun, rowBudget: autoLeft() }))
+      const result = await run(paper.paperId, { dryRun, rowBudget: autoLeft() })
+      results.push(result)
+      if (!dryRun && result.neighborOn && result.autoCandidates === 0) {
+        appendFileSync(autoSweptFile, JSON.stringify({ at: new Date().toISOString(), paperId: paper.paperId, pending: result.pending }) + '\n')
+      }
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
@@ -457,10 +481,88 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
   return summary
 }
 
+// 虚词不判（Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」）：名单 agent-skip-entries.json，名单里的词条不出 Agent 题包、
+// 不写任何标记；放回时从名单删掉即可。
+export const AGENT_PACK_DEFAULT_ROWS = 1500
+export function agentSkipEntries(file = path.join(here, 'agent-skip-entries.json')) {
+  return new Set(readJson(file).groups.flatMap(group => group.entryIds))
+}
+
+// 当天 daily 出的 Agent 题包并成一包（规划线程 12-16 定）：只要真题，跳过虚词；同一组候选词条的处排在一起，
+// grouped.md 里义项只列一次、下面逐行「idx｜句子」，题包小几倍。packet.ndjson 仍是每处一行（apply 照旧用它）。
+export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS) {
+  const seen = new Set()
+  const keep = []
+  for (const item of packets.flat()) {
+    if (item.tier !== 'gaokao') continue
+    if (item.entries.every(entry => skip.has(entry.entryId))) continue
+    const key = skipKey(item) + '|' + item.entries.map(entry => entry.entryId).join(',')
+    if (seen.has(key)) continue
+    seen.add(key)
+    keep.push(item)
+  }
+  const groupKey = item => item.entries.map(entry => entry.entryId).sort().join(' ')
+  const groups = new Map()
+  for (const item of keep) groups.set(groupKey(item), [...groups.get(groupKey(item)) ?? [], item])
+  // 整组放进来，放不下的组留到明天；按组出现的先后（daily 的卷序）排。
+  const picked = []
+  for (const items of groups.values()) {
+    if (picked.length + items.length > maxRows) { if (!picked.length) picked.push(...items.slice(0, maxRows)); continue }
+    picked.push(...items)
+  }
+  return picked.map((item, idx) => ({ ...item, idx, sourceIdx: item.idx, sourceDir: item.sourceDir }))
+}
+
+export function groupedText(items) {
+  const groups = new Map()
+  for (const item of items) {
+    const key = item.entries.map(entry => entry.entryId).sort().join(' ')
+    groups.set(key, [...groups.get(key) ?? [], item])
+  }
+  const lines = []
+  for (const items of groups.values()) {
+    lines.push(`## ${items[0].entries.map(entry => entry.headword ?? entry.entryId).join(' / ')}（${items.length} 处）`)
+    for (const entry of items[0].entries) for (const sense of entry.senses) {
+      lines.push(`- ${sense.senseId}  ${sense.pos ?? ''} ${sense.glossZh ?? ''}${sense.folded ? '（折叠义）' : ''}`)
+    }
+    for (const item of items) lines.push(`${item.idx}｜${item.marked}`)
+    lines.push('')
+  }
+  return lines.join('\n')
+}
+
+function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS } = {}) {
+  if (!dirs.length) throw new Error('agent-pack 要给当天 daily 的工作目录（daily 输出 results[].work）')
+  if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  const skip = agentSkipEntries()
+  const packets = dirs.map(dir => readLines(path.join(dir, 'packet.ndjson')).map(item => ({ ...item, sourceDir: dir })))
+  const all = packets.flat().length
+  const items = agentPackItems(packets, skip, maxRows)
+  const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-agent-'))
+  writeLines(path.join(dir, 'packet.ndjson'), items)
+  writeFileSync(path.join(dir, 'grouped.md'), groupedText(items))
+  const skipped = packets.flat().filter(item => item.entries.every(entry => skip.has(entry.entryId))).length
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped }, null, 2))
+  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}）：看 ${path.join(dir, 'grouped.md')}，`
+    + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
+  return dir
+}
+
 export const skipKey = row => [row.paperId, row.blockKey, row.sentence, row.start, row.end, row.blockHash].join('|')
 export const PHRASE_SWEEP_DAYS = 7
 export function recentlySwept(lines, now = Date.now()) {
   return new Set(lines.filter(line => now - Date.parse(line.at) < PHRASE_SWEEP_DAYS * 86400_000).map(line => line.paperId))
+}
+
+// 自动两路判光的卷（规划线程 12-16 定）：和 phrase-swept 同一格式 { at, paperId }，7 天内 daily 不读，读取额度往后排。
+// 提前放回：这份卷之后有 Agent 写回（apply 记 { at, paperId, release: true }），或卷重建过（列表的 indexedAt 晚于记账时间），
+// 两种情况近邻样本或待判行都变了。编辑判义看不到，靠 7 天到期兜底。
+export function autoSweptPapers(lines, papers = [], now = Date.now()) {
+  const latest = new Map()
+  for (const line of lines) if (!latest.has(line.paperId) || line.at >= latest.get(line.paperId).at) latest.set(line.paperId, line)
+  const indexedAt = new Map(papers.map(paper => [paper.paperId, paper.indexedAt ? Date.parse(paper.indexedAt) : null]))
+  return new Set([...recentlySwept([...latest.values()].filter(line => !line.release), now)]
+    .filter(paperId => !(indexedAt.get(paperId) > Date.parse(latest.get(paperId).at))))
 }
 
 // 短语题包（phrases 出的，目录里有 summary.json 的 papers）apply 后：整份卷的短语行都在题包里、且都有答案的，记为已扫过。
@@ -491,6 +593,9 @@ export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomple
 // 两种都说得通算「可接受」，挂错词条算「匹配问题」单列计数、不计近邻对错。停用看 7 天滚动合计：一致率 < 95%，
 // 或少数义项（至少 10 处）< 90%；单日低于 85% 立即停。
 const REVIEW_RULE = 'review-2'
+// Agent 单词判义的盲审（规划线程 12-16 定）：每天随机抽 30 处，作答交新起的子代理，不一致再交另一个子代理盲裁；
+// 和近邻 review-2 分开记、分开报；7 天滚动 < 95% 或单日 < 85% 停用 Agent 写回（manifest.agentDisabled）。
+export const AGENT_REVIEW_RULE = 'agent-review-1'
 const REVIEW_DAILY_FLOOR = 0.85
 const REVIEW_WINDOW_DAYS = 7
 
@@ -501,9 +606,9 @@ function shuffled(rows, seed) {
   return rows.map(row => [rnd(), row]).sort((a, b) => a[0] - b[0]).map(([, row]) => row)
 }
 
-function review({ count = 50, minority = 0, since = null, seed = new Date().toISOString().slice(0, 10) } = {}) {
+function review({ count = 50, minority = 0, since = null, seed = new Date().toISOString().slice(0, 10), source = 'neighbor' } = {}) {
   const ledger = readLines(path.join(LIBRARY, 'picks-ledger.ndjson'))
-    .filter(row => row.sentenceText && row.source === 'neighbor' && (!since || row.at >= since))
+    .filter(row => row.sentenceText && row.source === source && (!since || row.at >= since))
   const reviewed = new Set(readLines(path.join(LIBRARY, 'review-ledger.ndjson')).map(row => JSON.stringify(row.anchor)))
   const open = shuffled(ledger.filter(row => !reviewed.has(JSON.stringify(row.anchor))), seed)
   const majority = libraryMajority()
@@ -511,14 +616,16 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
   const picked = new Set(minorityRows.slice(0, minority).map(row => JSON.stringify(row.anchor)))
   const sample = [...open.filter(row => picked.has(JSON.stringify(row.anchor))),
     ...open.filter(row => !picked.has(JSON.stringify(row.anchor))).slice(0, Math.max(0, count - picked.size))]
-  const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-review-'))
+  const dir = mkdtempSync(path.join(tmpdir(), source === 'agent' ? 'otter-sense-agent-review-' : 'otter-sense-review-'))
+  writeFileSync(path.join(dir, 'review-meta.json'), JSON.stringify({ rule: source === 'agent' ? AGENT_REVIEW_RULE : REVIEW_RULE }))
   const catalog = senseCatalog()
   const sensesOf = entryId => judgeSenses(catalog.get(entryId)?.senses)
   writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
     entries: [{ entryId: row.entryId, headword: catalog.get(row.entryId)?.headword ?? null, senses: sensesOf(row.entryId) }] })))
   writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row,
     minority: majority.has(row.entryId) && row.senseId !== majority.get(row.entryId) })))
-  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（近邻 ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
+  if (source === 'agent') say('Agent 盲审：题包交一个新起的独立子代理作答（只给题，不给背景），不要自己答')
+  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（${source === 'agent' ? 'Agent' : '近邻'} ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
     + `答完写 answers.ndjson（pick: senseId | UNSURE | MATCH 挂错词条），再跑 review-apply ${dir}`)
   return dir
 }
@@ -564,7 +671,7 @@ function reviewApply(dir) {
   return { disputes: disputes.length }
 }
 
-export function reviewVerdict(key, answers, adjudications = new Map()) {
+export function reviewVerdict(key, answers, adjudications = new Map(), rule = REVIEW_RULE) {
   const rows = key.map(row => {
     const pick = answers.get(row.idx)
     if (pick === undefined || pick === 'UNSURE') return { ...row, outcome: 'skipped' }
@@ -579,7 +686,7 @@ export function reviewVerdict(key, answers, adjudications = new Map()) {
   const count = outcome => rows.filter(row => row.outcome === outcome).length
   const scored = rows.filter(row => ['agree', 'acceptable', 'wrong'].includes(row.outcome))
   const minority = scored.filter(row => row.minority)
-  return { rule: REVIEW_RULE, n: scored.length, wrong: count('wrong'), acceptable: count('acceptable'), match: count('match'),
+  return { rule, n: scored.length, wrong: count('wrong'), acceptable: count('acceptable'), match: count('match'),
     skipped: count('skipped'), pending: count('pending'), minorityN: minority.length,
     minorityWrong: minority.filter(row => row.outcome === 'wrong').length, rows }
 }
@@ -605,17 +712,35 @@ function reviewSettle(dir, { reenable = false } = {}) {
   const sides = new Map(readLines(path.join(dir, 'adjudicate-key.ndjson')).map(row => [row.idx, row.neighborSide]))
   const adjudications = new Map(readLines(path.join(dir, 'adjudicate-answers.ndjson'))
     .map(row => [row.idx, { verdict: row.verdict, neighborSide: sides.get(row.idx) }]))
-  const { rows, ...verdict } = reviewVerdict(key, answers, adjudications)
+  const metaPath = path.join(dir, 'review-meta.json')
+  const rule = existsSync(metaPath) ? readJson(metaPath).rule : REVIEW_RULE
+  const agent = rule === AGENT_REVIEW_RULE
+  const { rows, ...verdict } = reviewVerdict(key, answers, adjudications, rule)
   if (verdict.pending) throw new Error(`还有 ${verdict.pending} 处不一致没裁决（${path.join(dir, 'adjudicate.ndjson')}）`)
   const now = new Date().toISOString()
   const since = new Date(Date.now() - REVIEW_WINDOW_DAYS * 86400_000).toISOString()
-  const history = readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === REVIEW_RULE && row.at >= since)
+  const history = readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === rule && row.at >= since)
   const decision = rollingDecision([...history, verdict], verdict)
   appendFileSync(path.join(LIBRARY, 'review-ledger.ndjson'), rows.map(row => JSON.stringify({ at: now, anchor: row.anchor,
     source: row.source, picked: row.senseId, reviewed: answers.get(row.idx) ?? null, outcome: row.outcome })).join('\n') + (rows.length ? '\n' : ''))
   appendFileSync(path.join(LIBRARY, 'review-results.ndjson'), JSON.stringify({ at: now, ...verdict, decision }) + '\n')
   const manifestPath = path.join(LIBRARY, 'manifest.json')
   const manifest = readJson(manifestPath)
+  if (agent) {
+    if (decision.stop && !manifest.agentDisabled) {
+      manifest.agentDisabled = true
+      manifest.agentDisabledReason = `${rule}：7 天合计一致率 ${decision.agreement}，当日 ${decision.todayAgreement}（${now}）`
+      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+      say(`Agent 单词判义已停用：${manifest.agentDisabledReason}。请告诉规划线程「规划并验收獭獭词典联动」。`)
+    } else if (reenable && manifest.agentDisabled && !decision.stop && verdict.n && (verdict.n - verdict.wrong) / verdict.n >= REVIEW_MIN_AGREEMENT) {
+      manifest.agentDisabled = false
+      delete manifest.agentDisabledReason
+      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+      say(`Agent 单词判义已重新启用：补抽 ${verdict.n} 处，错 ${verdict.wrong}`)
+    }
+    console.log(JSON.stringify({ ...verdict, decision, agentDisabled: Boolean(manifest.agentDisabled) }, null, 2))
+    return verdict
+  }
   if (decision.stop && !manifest.disabled) {
     manifest.disabled = true
     manifest.disabledReason = `${REVIEW_RULE}：7 天合计一致率 ${decision.agreement}，少数义项 ${decision.minorityAgreement}，当日 ${decision.todayAgreement}（${now}）`
@@ -655,9 +780,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       since: option(args, '--since', null) }),
     'review-apply': () => reviewApply(target),
     'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
+    'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
+      { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)) }),
+    'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

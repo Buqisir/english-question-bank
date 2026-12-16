@@ -11,3 +11,6 @@
 - 预算沿用 dict-update：真题和短语全判，模拟卷每词每卷最多 2 处；`otter-data/sense-priority.json` 的词不限。预算外的待判处留着，以后放宽预算或近邻样本多了再判。
 - Agent 答题格式同 dict-update：`answers.ndjson` 每行 `{"idx":0,"pick":"w:address#s2"}`；各义项都不适用填 `NONE`（可附 `newSense`），拿不准填 `UNSURE`。题包和复核包给全部义项，常见义在前；带 `folded: true` 的是词典里有、卷里还没见过的义项，同样可以选，全部都不适用才填 `NONE`。模拟卷单义项直判也把折叠义算进义项数，有两个以上义项且含折叠义的词条不走直判，只有一个义项（哪怕已折叠）的照常直判（BUB-509）。NONE 进 `new-senses.ndjson` 交 Medium 复核。
 - 短语题包 `phrases`（2026-12-14）：默认每天 5 份卷（`--max` 最多 10，放回 10 要规划线程确认），单卷读取每天共 12 次，其余留给 `daily` 读真题卷。短语题包判成误配（NONE）或拿不准（UNSURE）的处记在样本库目录 `phrase-skip.ndjson`；`run`/`daily` 也跳过这些短语处，范围内的单词行照常判。
+- 自动两路判光的卷（2026-12-16）：`daily` 读到的卷若一处近邻/单义项都没有（近邻开着），记进样本库目录 `auto-swept.ndjson`（格式同 `phrase-swept`），7 天内不再读，读取额度往后排；之后有 Agent 写回（`apply` 记 `release`）或卷重建过（列表 `indexedAt` 更晚）就提前放回。
+- Agent 单词判义（2026-12-16，Owner 定「虚词不判，只判实词」）：`agent-pack <daily 工作目录...> [--max-rows 1500]` 把当天 daily 出的题包并成一包，只要真题，跳过 `agent-skip-entries.json` 里的虚词（不写任何标记，放回就从名单删掉），同组候选词条的处排在一起，`grouped.md` 里义项只列一次；照常 `apply <目录>` 写回。每天一个任务判 1,000–1,500 处，不开并行子代理。
+- Agent 盲审（2026-12-16）：`agent-review --count 30 --since <当天 UTC 0 点>` 抽当天 Agent 写回的处，题包交新起的独立子代理作答（只给题），`review-apply` 后不一致的交另一个新起子代理盲裁，`review-settle` 记在 `review-results.ndjson`（rule `agent-review-1`，和近邻 review-2 分开）。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回，报规划线程。
