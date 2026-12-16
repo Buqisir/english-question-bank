@@ -4449,7 +4449,7 @@
 ## 724. humble（使意识到自己的不足）
 - 义项：`w:humble#s4`
 - 例句（新写，Owner 已批）：Losing to a younger player humbled him and made him practice harder. / 输给一个更年轻的选手让他意识到自己的不足，于是练得更刻苦了。
-- 画面：Table tennis: a tall teenage boy looks surprised at the ball rolling past him; a younger smaller girl on the other side has just won the point, calm. 
+- 画面：Table tennis: a tall teenage boy looks surprised at the ball rolling past him; a younger smaller girl on the other side has just won the point, calm.
 - 避免：No sneering; the older boy looks thoughtful, not angry.
 - 中文 alt：输给年纪更小的选手后他意识到自己的不足，表示使谦卑。
 - 文件名：`gaokao-frequency-2809-humble--older-boy-loses-to-younger-player.svg`
