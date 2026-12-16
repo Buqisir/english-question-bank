@@ -325,12 +325,27 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     shards.set(paperId, shard)
     return shard
   }
+  const listedEntries = redirects.size ? searchEntries.filter(entry => !redirects.has(entry.entryId)) : searchEntries
+  // 保留词条 → 并进来的旧词条的词头（词条页「也写作」）。
+  const mergedHeadwords = new Map()
+  for (const [from, to] of redirects) {
+    if (!headwordOf.has(from)) continue
+    if (!mergedHeadwords.has(to)) mergedHeadwords.set(to, [])
+    mergedHeadwords.get(to).push(headwordOf.get(from))
+  }
+  // 被并的旧词条 id 给保留词条，带 redirectedFrom（BUB-512）：词条页、在卷子里、生词本读的都是保留词条。
   function entryById(entryId) {
+    const kept = redirects.get(entryId)
+    if (kept) {
+      const entry = entryById(kept)
+      return entry ? { ...entry, redirectedFrom: entryId } : null
+    }
     const name = files.get(entryId)
     if (!name) return null
     const cached = entries.get(entryId)
     if (cached) return cached
-    const entry = prepareEntry(readEntry(name), exampleHighlights[entryId])
+    const prepared = prepareEntry(readEntry(name), exampleHighlights[entryId])
+    const entry = mergedHeadwords.has(entryId) ? { ...prepared, mergedHeadwords: mergedHeadwords.get(entryId) } : prepared
     entries.set(entryId, entry)
     return entry
   }
@@ -355,7 +370,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     /** 课标档（看板「高中词」口径），和 frequency.readCurriculumLevels 同一份。 */
     curriculumLevels,
     /** 词频看板用：全部词条的词头、种类、课标表和词条文件里的总频次。 */
-    listEntries: () => searchEntries,
+    // 被并掉的旧词条（BUB-512）不上看板、不进 worker 的词条投影；查词按 id 还能跳到保留词条。
+    listEntries: () => listedEntries,
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     findId,

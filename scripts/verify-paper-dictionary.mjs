@@ -1325,12 +1325,33 @@ async function verifyBrowser() {
     }
     createRoot(document.getElementById('root')).render(React.createElement(WordFrequencyBoard, { onOpenWord: id => { window.__opened = id } }))
   `
+  // 词条页（BUB-512）：用被并的旧 id 打开，服务器给保留词条和 redirectedFrom；地址换成保留 id，不多一条历史；词头下写「也写作」。
+  const entryHarness = `
+    import React from 'react'
+    import { createRoot } from 'react-dom/client'
+    import '/@fs/${rootDir}/app/src/index.css'
+    import { DictionaryEntry } from '/@fs/${rootDir}/app/src/features/dictionary/DictionaryEntry.tsx'
+    window.__entryCalls = []
+    const sense = { senseId: 'w:base-on#s1', pos: '短语', glossZh: '以……为基础', origin: 'gaokao', folded: false,
+      counts: { gaokao: 3, mock: 1 }, examples: [] }
+    window.fetch = (url) => {
+      window.__entryCalls.push(String(url))
+      const body = String(url).includes('/entry?')
+        ? { entryId: 'w:base-on', version: 1, headword: 'base sth on sth', lists: [], variants: [], forms: [], pronunciations: [],
+          counts: { gaokao: 3, mock: 1 }, senses: [sense], kind: 'phrase', redirectedFrom: 'w:be-based-on', mergedHeadwords: ['be based on sth'] }
+        : { pending: true, examples: {} }
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }))
+    }
+    const word = new URLSearchParams(location.search).get('w')
+    createRoot(document.getElementById('root')).render(React.createElement(DictionaryEntry, { word, density: 'full' }))
+  `
   const plugin = {
     name: 'paper-dictionary-harness',
     enforce: 'pre',
     resolveId(id, importer) {
       if (id === '/__dict-harness.js') return '\0dict-harness'
       if (id === '/__board-harness.js') return '\0board-harness'
+      if (id === '/__entry-harness.js') return '\0entry-harness'
       if (id.endsWith('/sourceProjection.mjs') && importer?.endsWith('/selection/usePaperSelectionTranslation.tsx')) {
         return '\0dict-source'
       }
@@ -1338,6 +1359,7 @@ async function verifyBrowser() {
     load(id) {
       if (id === '\0dict-harness') return harness
       if (id === '\0board-harness') return boardHarness
+      if (id === '\0entry-harness') return entryHarness
       if (id === '\0dict-source') {
         return `export function buildSelectionSourceFromConsumption(consumption) {
           if (!consumption?.selectionSource) throw new Error('missing')
@@ -1349,8 +1371,8 @@ async function verifyBrowser() {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split('?')[0]
-        if (pathname !== '/dict' && pathname !== '/board') return next()
-        const script = pathname === '/board' ? '/__board-harness.js' : '/__dict-harness.js'
+        if (pathname !== '/dict' && pathname !== '/board' && pathname !== '/entry') return next()
+        const script = pathname === '/board' ? '/__board-harness.js' : pathname === '/entry' ? '/__entry-harness.js' : '/__dict-harness.js'
         const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="${script}"></script></body></html>`
         void server.transformIndexHtml(request.url, html).then((transformed) => {
           response.setHeader('content-type', 'text/html; charset=utf-8')
@@ -1409,6 +1431,16 @@ async function verifyBrowser() {
     await page.waitForFunction(() => document.body.innerText.includes('真题出处整理中'))
     check('with no readable real paper the board says 真题出处整理中 and never shows 0/37',
       !(await page.locator('.word-frequency').innerText()).includes('0 份') && !/\/\s*0\b/.test(await page.locator('.word-frequency').innerText()))
+
+    await page.goto(`http://127.0.0.1:${port}/entry?view=word&w=w%3Abe-based-on`)
+    await page.waitForFunction(() => document.body.innerText.includes('base sth on sth'), null, { timeout: 15000 })
+    const historyLength = await page.evaluate(() => history.length)
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('w') === 'w:base-on', null, { timeout: 5000 })
+    check('opening a merged entry id lands on the kept entry and the address says the kept id, with no extra history entry',
+      new URL(page.url()).searchParams.get('view') === 'word' && await page.evaluate(() => history.length) === historyLength
+      && (await page.evaluate(() => window.__entryCalls[0])).includes('id=w%3Abe-based-on'))
+    check('the kept entry lists the merged headword under 也写作',
+      (await page.locator('.otter-alternatives').innerText()).includes('也写作：be based on sth'))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })

@@ -504,6 +504,38 @@ currentOtter = otter
 const upgraded = upgradeRuntime.listWords('local', {}, { viewer }).items[0]
 check('it becomes the otter entry once the dictionary has it', upgraded.wordKey === 'w:approach' && upgraded.wordId === lemma.entryId)
 
+// BUB-512: a word keyed by an entry later merged into another moves to the kept entry on the next list,
+// joining the learner's word of that entry; occurrences stay, a second list changes nothing.
+const approach = otter.entryById('w:approach')
+const beforeMerge = { available: true, findId: () => 'w:old-approach', findOccurrence: () => null,
+  entryById: id => id === 'w:old-approach' ? { ...approach, entryId: 'w:old-approach' } : otter.entryById(id) }
+const afterMerge = { available: true, findId: () => 'w:approach', findOccurrence: () => null,
+  entryById: id => id === 'w:old-approach' ? { ...approach, redirectedFrom: 'w:old-approach' } : otter.entryById(id) }
+const mergeRedirects = { isRedirected: id => id === 'w:old-approach', entry: id => id === 'w:old-approach' ? 'w:approach' : id,
+  sense: senseId => ({ senseId: senseId ?? null, moved: false }) }
+currentOtter = beforeMerge
+const mergeRuntime = makeRuntime('merge.sqlite', { getOtterDictionary: () => currentOtter, redirects: mergeRedirects })
+const oldWord = await mergeRuntime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-old'))
+check('before the merge the word is keyed by the old entry', mergeRuntime.listWords('local', {}, { viewer }).items[0].wordKey === 'w:old-approach')
+currentOtter = afterMerge
+const newWord = await mergeRuntime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-new'))
+check('after the merge a new add goes to the kept entry', newWord.entryId !== oldWord.entryId)
+const logged = []
+const realInfo = console.info
+console.info = line => logged.push(String(line))
+const merged = mergeRuntime.listWords('local', {}, { viewer })
+const mergedAgain = mergeRuntime.listWords('local', {}, { viewer })
+console.info = realInfo
+check('the old word joins the kept word, both occurrences kept', merged.total === 1 && merged.items[0].wordKey === 'w:approach'
+  && merged.items[0].occurrenceCount === 2, JSON.stringify(merged.items.map(item => [item.wordKey, item.occurrenceCount])))
+check('a second list changes nothing', JSON.stringify(mergedAgain.items.map(item => [item.wordId, item.occurrenceCount]))
+  === JSON.stringify(merged.items.map(item => [item.wordId, item.occurrenceCount])))
+const relinkLog = logged.filter(line => line.includes('entry-redirect relink'))
+check('one relink log line, no user id in it', relinkLog.length === 1 && relinkLog[0].includes('"from":"w:old-approach"')
+  && relinkLog[0].includes('"to":"w:approach"') && relinkLog[0].includes('"occurrences":1') && relinkLog[0].includes('"merged":true')
+  && !relinkLog[0].includes('local'), relinkLog.join('\n'))
+currentOtter = otter
+
 // ---- enrichment uses the dictionary gloss, translation keeps its switch -------------------------------
 
 const enrichRuntime = makeRuntime('enrich.sqlite')

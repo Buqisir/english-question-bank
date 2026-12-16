@@ -14,6 +14,7 @@ import {
   NOTEBOOK_PAGE_SIZE, NOTEBOOK_SCHEMA, NOTEBOOK_SENTENCE_LIMIT,
 } from '../../shared/vocabulary-notebook/constants.mjs'
 import { buildSenseCandidates } from '../paper-dictionary/sensePick.mjs'
+import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
@@ -42,6 +43,8 @@ function fail(code, message, status = 400) {
 const invalid = () => fail('NOTEBOOK_REQUEST_INVALID', '加入生词本的请求不正确')
 const isEntryKey = key => typeof key === 'string' && !/^(?:lemma|surface):/u.test(key)
 const digestOf = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+// Logs name a learner by a short hash, never the id itself.
+const userTag = userId => createHash('sha256').update(`notebook-log:${userId}`).digest('hex').slice(0, 12)
 
 // Same buckets as the otter index (otterIndexer.groupTypeOf), from the group id alone.
 export function groupTypeOf(groupId) {
@@ -196,6 +199,8 @@ export function createVocabularyNotebookRuntime({
   // BUB-497: (paperIds) => Map paperId -> 'open' | 'closed' | 'gone' for the current reader, from the
   // publication rows only; null when no request reader is available.
   paperAccess = null,
+  // BUB-512: merged dictionary entries (old entry/sense id → kept), from otter-data.
+  redirects = entryRedirects(),
   env = process.env,
   fetchImpl = fetch,
 } = {}) {
@@ -283,6 +288,7 @@ export function createVocabularyNotebookRuntime({
     const index = getOtterIndex()
     return index && index.ready !== false && typeof index.listPaperOccurrences === 'function' ? index : null
   }
+  const unmovedSenses = new Set()
   const otterDictionary = () => {
     const otter = getOtterDictionary()
     return otter?.available ? otter : null
@@ -323,12 +329,14 @@ export function createVocabularyNotebookRuntime({
     const otter = otterDictionary()
     const indexed = indexRowsAt(paperId, anchor, viewer)
     if (entryIdHint !== undefined && entryIdHint !== null) {
-      if (typeof entryIdHint !== 'string' || !otter?.entryById(entryIdHint)) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
-      if (indexed?.rows.length && !indexed.rows.some(row => row.entryId === entryIdHint)) {
+      const entry = typeof entryIdHint === 'string' ? otter?.entryById(entryIdHint) : null
+      if (!entry) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
+      // 被并的旧词条 id（BUB-512）按保留词条认。
+      const entryId = entry.entryId
+      if (indexed?.rows.length && !indexed.rows.some(row => row.entryId === entryId)) {
         throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条和卷面上的词对不上', 409)
       }
-      const entry = otter.entryById(entryIdHint)
-      const row = indexed?.rows.find(item => item.entryId === entryIdHint && !item.ambiguous)
+      const row = indexed?.rows.find(item => item.entryId === entryId && !item.ambiguous)
       const senseId = typeof senseIdHint === 'string' && entry.senses.some(sense => sense.senseId === senseIdHint)
         ? senseIdHint : row?.senseId ?? null
       return { word: wordFromOtterEntry(entry), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
@@ -383,7 +391,14 @@ export function createVocabularyNotebookRuntime({
     const otter = otterDictionary()
     const entry = word?.entry_id && otter ? otter.entryById(word.entry_id) : null
     if (entry?.senses?.length) {
-      const sense = row?.sense_id ? entry.senses.find(item => item.senseId === row.sense_id) : null
+      // An occurrence judged on a merged entry's sense keeps that id; read it through the rehome table.
+      const resolved = row?.sense_id ? redirects.sense(row.sense_id) : null
+      const senseId = resolved?.senseId ?? null
+      if (resolved?.moved && !senseId && !unmovedSenses.has(row.sense_id)) {
+        unmovedSenses.add(row.sense_id) // rehome null: the kept entry has no such sense, show it by entry
+        console.info(`[vocabulary-notebook] entry-redirect sense without target ${JSON.stringify({ senseId: row.sense_id })}`)
+      }
+      const sense = senseId ? entry.senses.find(item => item.senseId === senseId) : null
       if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
@@ -723,20 +738,35 @@ export function createVocabularyNotebookRuntime({
     })
   }
 
-  // Words list fallback upgrade: a lemma:/surface: word whose form the otter dictionary now knows.
+  // Words list fallback upgrade: a lemma:/surface: word whose form the otter dictionary now knows; and a word
+  // keyed by an entry that was merged into another (otter-data/entry-redirects.json, BUB-512) moves to the kept
+  // entry, joining the learner's word of that entry if there is one. Occurrences, their review cards and
+  // schedules stay; running it again finds nothing to do.
   function upgradeByForm(userId, rows) {
     const otter = otterDictionary()
     if (!otter) return false
     const targets = []
     for (const row of rows) {
-      if (isEntryKey(row.word_key)) continue
+      if (isEntryKey(row.word_key)) {
+        const entry = row.entry_id && redirects.isRedirected(row.entry_id) ? otter.entryById(row.entry_id) : null
+        if (entry?.redirectedFrom) targets.push({ row, word: wordFromOtterEntry(entry), redirect: true })
+        continue
+      }
       const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
       const entry = id ? otter.entryById(id) : null
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
     }
     if (!targets.length) return false
     return writeBack('word-relink', store => {
-      for (const { row, word } of targets) store.relinkWord(userId, row.id, word)
+      for (const { row, word, redirect } of targets) {
+        const occurrences = redirect ? store.occurrencesOfWord(userId, row.id).length : 0
+        const merged = redirect && Boolean(store.findWordByKey(userId, word.wordKey))
+        store.relinkWord(userId, row.id, word)
+        if (redirect) {
+          console.info(`[vocabulary-notebook] entry-redirect relink ${JSON.stringify({ user: userTag(userId),
+            from: row.word_key, to: word.wordKey, occurrences, merged })}`)
+        }
+      }
     })
   }
 

@@ -45,7 +45,7 @@
 - 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。
 - 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
 - 带 `one's` 空位的短语模式（`pattern.alternatives`），首词也按同拼写动词词条的标准形态匹配（标签含 past / participle / third-person）：shake {one's} head 也匹配 shook his head、shaking her head。不带 one's 的模式不展开（全展开时 all sorts of → sort-of、seen you → see-you 这类误配约三成）。展开的模式进该短语的匹配指纹和词集，走增量重建，不升算法版本；没有展开的短语指纹不变。
-- 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧把源 id 跳到保留词条由 BUB-512 做，已落库的 entryId 不改写。
+- 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧（BUB-512）：`otter.entryById(源 id)` 给保留词条并带 `redirectedFrom`，词条页把地址换成保留 id；查词、看板和 worker 词条投影（`listEntries`）不出源 id；保留词条带 `mergedHeadwords`（词条页「也写作」）。用户库：生词本里 entry_id 是源 id 的词在列表读取时走现有 `relinkWord` 改挂到保留词条（同 key 已有词就并入，出处不丢，日志 `entry-redirect relink`，幂等）；出处和复习卡上的旧 sense_id 不改写，读时经 `server/paper-dictionary/entryRedirects.mjs` 按 rehome 解析（null 按词条显示并打日志），复习卡同义项去重（siblingKey）也按解析后的义项认。
 
 ## 5. 读函数
 

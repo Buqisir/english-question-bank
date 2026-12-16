@@ -143,6 +143,10 @@ export type OtterEntry = {
   frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
   /** 'index'：计数来自词典底座；没有 frequency 时（更新中、出错）不拿词条文件里的旧计数顶上。 */
   frequencySource?: 'index'
+  /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
+  redirectedFrom?: string
+  /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
+  mergedHeadwords?: string[]
 }
 
 // 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，

@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ensureVocabularyNotebookShape } from '../server/vocabulary-notebook/store.mjs'
-import { createScheduler, createWordReviewRuntime, startOfLocalDay } from '../server/word-review/runtime.mjs'
+import { createScheduler, createWordReviewRuntime, siblingKey, startOfLocalDay } from '../server/word-review/runtime.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -14,6 +14,11 @@ function check(name, ok, detail = '') {
     console.log(`FAIL ${name}${detail ? ` ${detail}` : ''}`)
   }
 }
+
+// BUB-512: a card of a merged entry's sense and a card of the kept sense are the same sense (one per session).
+check('merged entry sense cards are siblings of the kept sense',
+  siblingKey({ entry_id: 'w:used-to-do', sense_id: 'w:used-to-do#s1' }) === siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s1' })
+  && siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s2' }) === 'sense:w:used-to#w:used-to#s2')
 function throwsCode(fn, code) {
   try { fn() } catch (error) { return error.code === code }
   return false
