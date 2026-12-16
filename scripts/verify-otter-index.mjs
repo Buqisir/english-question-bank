@@ -134,6 +134,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
   assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
     JSON.stringify(twins))
+  // pattern.followedBy: w:that-is「即」only before a comma, not in a relative clause (判义 12-16).
+  const thatIsText = 'Magic is a form of entertainment that is based on pretending. That is by design. Most of them, that is, the older ones, stayed.'
+  const thatIs = twinMatch('paper-x', { ...sample, raw: thatIsText, hash: hashPhraseBlock(thatIsText) })
+    .filter(row => row.entryId === 'w:that-is').map(row => [row.sentence, row.surface])
+  assert.deepEqual(thatIs, [[3, 'that is']], JSON.stringify(thatIs))
   // otter-data/entry-redirects.json: a merged entry stays a file but makes no rows; every sense it had goes
   // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
   const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')

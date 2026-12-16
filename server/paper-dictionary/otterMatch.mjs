@@ -150,7 +150,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
             surface: span.surface, fold: item.word })
         }
         for (const { entry, pattern, check } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
-          for (const fixed of matchPattern(pattern, items, j)) if (fixed.length) add(entry, fixed, undefined, check)
+          for (const fixed of matchPattern(pattern, items, j)) {
+            if (fixed.length && followedAsRequired(entry, items, fixed)) add(entry, fixed, undefined, check)
+          }
         }
       }
       yield
@@ -168,6 +170,13 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   }
   match.steps = steps
   return match
+}
+
+// pattern.followedBy (optional): the token right after the match must be one of these, e.g. w:that-is only
+// as「即」before a comma ("that is, …"), not the relative clause "a system that is gaining".
+function followedAsRequired(entry, items, fixed) {
+  const required = entry.pattern?.followedBy
+  return !required?.length || required.includes(items[fixed.at(-1) + 1]?.word)
 }
 
 function matchPattern(pattern, items, at, step = 0, fixed = []) {
