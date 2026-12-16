@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
 import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
@@ -168,8 +169,25 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert.equal(found?.entryId, kept, `search ${query}: ${JSON.stringify(found)}`)
     assert(!found.alternatives.some(item => redirects[item.entryId] || item.entryId === kept), `search ${query} alternatives: ${JSON.stringify(found)}`)
   }
+  // The shared resolver (user data read paths): old entry → kept, old sense → rehome target, others as they are.
+  const resolver = createEntryRedirects()
+  assert.equal(resolver.entry('w:used-to-do'), 'w:used-to')
+  assert.equal(resolver.entry('w:used-to'), 'w:used-to')
+  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', moved: true })
+  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', moved: false })
+  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, moved: true }, 'no rehome target: shown by entry')
+  // entryById: an old id gives the kept entry marked redirectedFrom; the kept entry lists the old headwords
+  // (「也写作」); the board / worker projection list leaves the old entries out.
+  const viaOld = otter.entryById('w:be-based-on')
+  assert.equal(viaOld.entryId, 'w:base-on')
+  assert.equal(viaOld.redirectedFrom, 'w:be-based-on')
+  assert.equal(otter.entryById('w:base-on').redirectedFrom, undefined, 'the cached kept entry is not marked')
+  assert(otter.entryById('w:base-on').mergedHeadwords.includes('be based on sth'), JSON.stringify(otter.entryById('w:base-on').mergedHeadwords))
+  assert(!otter.listEntries().some(entry => redirects[entry.entryId]), 'listEntries leaves redirected entries out')
+  assert(otter.listEntries().some(entry => entry.entryId === 'w:base-on'))
   for (const from of Object.keys(redirects)) {
-    const { headword } = otter.entryById(from)
+    const { headword } = JSON.parse(readFileSync(path.join(dataDir, 'entries', `${from.replace(':', '-')}.json`), 'utf8'))
+    assert.equal(otter.entryById(from)?.entryId, redirects[from].to, `entryById(${from})`)
     assert(!redirects[otter.findId(headword)], `findId(${headword}) skips the redirected ${from}`)
     const found = otter.search(headword, null)
     assert(found && ![found.entryId, ...found.alternatives.map(item => item.entryId)].some(id => redirects[id]), `search ${headword}: ${JSON.stringify(found)}`)

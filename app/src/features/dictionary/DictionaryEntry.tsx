@@ -80,6 +80,16 @@ export function DictionaryEntry(props: EntryProps) {
     return () => controller.abort()
   }, [word, attempt])
 
+  // 旧地址里是被并掉的词条 id（BUB-512）：服务器给的是保留词条，把地址换成它，不留中间页，返回键也不回旧地址。
+  const redirectedFrom = full && word && loaded?.redirectedFrom === word ? loaded.entryId : null
+  useEffect(() => {
+    if (!redirectedFrom) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('w') !== word) return
+    url.searchParams.set('w', redirectedFrom)
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [redirectedFrom, word])
+
   // 没例句的义项：词条先出来，再去生产词典索引里补一句（失败或没就绪就保持只列义项）。
   const missingSenseIds = full && entry ? [
     ...entry.senses.filter(s => !s.folded && s.origin !== 'dictionary'),
@@ -160,6 +170,9 @@ export function DictionaryEntry(props: EntryProps) {
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
         {badge}
       </header>}
+      {full && Boolean(entry?.mergedHeadwords?.length) && (
+        <p className="otter-alternatives">也写作：<span lang="en">{entry?.mergedHeadwords?.join('、')}</span></p>
+      )}
       {props.density === 'full' && Boolean(props.alternatives?.length) && (
         <p className="otter-alternatives">也可能是：{props.alternatives?.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
