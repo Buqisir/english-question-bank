@@ -31,7 +31,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: false, 2: false, 3: false }
+const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: false }
 
 const otter = loadOtterEntries()
 const senseById = new Map()
@@ -200,7 +200,7 @@ for (const n of [1, 2, 3]) {
       // 库存图：登记时由词书线程拷进 app/public；还没拷的先只记来源，不显示。
       const lib = item.library
       const file = lib.file.split('/').pop()
-      const servedSet = ['eqb-original-svg-v2', 'koboyo-full-v1'].find((set) => publicFile(set, file)) || null
+      const servedSet = ['eqb-original-svg-v2', 'koboyo-full-v1', 'eqb-original-svg-v1'].find((set) => publicFile(set, file)) || null
       image = {
         set: servedSet, file, mode: lib.mode || 'direct-sense', alt: null, width: null, height: null,
         source: `batch-00${n}-library`, batch: n, library: { source: lib.source, slug: lib.slug, file: lib.file, weak: Boolean(lib.weak) },

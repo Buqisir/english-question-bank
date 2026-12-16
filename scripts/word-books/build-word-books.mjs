@@ -59,7 +59,46 @@ for (const row of senseAssets.rows) {
   if (row.form) formOfSense.set(row.senseId, row.form)
   for (const image of [row.image ? { ...row.image, caption: row.caption } : null, ...(row.otherImages || [])]) {
     if (!image?.wordBooks || !image.fromWord) continue
+    if (image.ownerNoImage) continue
     if (!imageOfWord.has(image.fromWord)) imageOfWord.set(image.fromWord, { senseId: row.senseId, image })
+  }
+}
+// 重画批次的图（第 001/002 批…，词书线程登记过 wordBooks=true）直接按义项挂卡，优先于第一批图；
+// Owner 定不配图的义项（noImage）卡上不放图，也不借图。
+const batchImageOfSense = new Map()
+const noImageSenses = new Set()
+for (const row of senseAssets.rows) {
+  if (row.noImage) noImageSenses.add(row.senseId)
+  const image = row.image
+  if (!image || image.fromWord || !image.wordBooks || !image.display) continue
+  const caption = row.caption
+  batchImageOfSense.set(row.senseId, {
+    senseId: row.senseId,
+    teachingSense: null,
+    file: image.file,
+    set: image.set,
+    mode: image.mode,
+    alt: image.alt,
+    width: image.width,
+    height: image.height,
+    boundExample: image.mode === 'sentence-scene' && caption
+      ? { exampleId: caption.exampleId || null, english: caption.english, chinese: caption.chinese, highlight: caption.highlight, source: caption.source }
+      : null,
+    qaStatus: image.qaStatus,
+    display: image.display,
+    displayReason: image.displayReason,
+    review: image.review,
+    batch: image.batch,
+    ...(image.library?.weak ? { weak: true } : {}),
+  })
+}
+// Owner 改教常用义项的词（第 002 批 replacedSense，12-15 PT）：主卡换成新义项，不再按真题次数选。
+const primaryOverride = new Map()
+for (const n of [1, 2, 3]) {
+  const path = `data/vocabulary/word-books/image-prompts/batch-00${n}.json`
+  if (!existsSync(new URL(path, ROOT))) continue
+  for (const item of readJson(path).items) {
+    if (item.replacedSense && item.gaokaoEntryId) primaryOverride.set(item.gaokaoEntryId, item.otterSenseId)
   }
 }
 const audio = {}
@@ -245,7 +284,8 @@ const wordItems = new Map()
 for (const word of words) {
   if (!word.entry) continue
   const { list, aligned } = wordCandidates(word)
-  const rankKey = ({ sense }) => [gaokaoCount(sense), mockCount(sense), aligned.has(sense.senseId) ? 1 : 0, sense.folded ? 0 : 1]
+  const forced = primaryOverride.get(word.g.entryId)
+  const rankKey = ({ sense }) => [sense.senseId === forced ? 1 : 0, gaokaoCount(sense), mockCount(sense), aligned.has(sense.senseId) ? 1 : 0, sense.folded ? 0 : 1]
   const sorted = [...list].sort((a, b) => {
     const ka = rankKey(a)
     const kb = rankKey(b)
@@ -281,7 +321,8 @@ for (const word of words) {
       teachingExamples: examplesBySense.get(item.sense.senseId) || [],
       phonetics: phoneticsFor(word, item.entry),
       audio: audioFor(word, item.entry),
-      image: image && image.senseId === item.sense.senseId ? image : null,
+      image: noImageSenses.has(item.sense.senseId) ? null
+        : batchImageOfSense.get(item.sense.senseId) || (image && image.senseId === item.sense.senseId ? image : null),
       words: [word.g.entryId],
       _primaryOf: i === 0 ? word.g.entryId : null,
     })
@@ -293,7 +334,7 @@ for (const word of words) {
       for (const key of keys) {
         const card = cards.get(key)
         // 分词形容词义的卡要画「感兴趣的人」这类画面，不借原形词的图。
-        if (card.image || card.headwordForm || !sameMeaningOtherPos(from, card)) continue
+        if (card.image || card.headwordForm || noImageSenses.has(card.senseId) || !sameMeaningOtherPos(from, card)) continue
         card.image = { ...image, borrowedFrom: image.senseId }
       }
     }
