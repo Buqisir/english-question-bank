@@ -40,6 +40,7 @@ import { createUsageLedger, unavailableLedger } from '../paper-translation/usage
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
+import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
@@ -521,6 +522,16 @@ export function createPaperDictionaryRuntime({
     return response
   }
 
+  // 拆词卡（BUB-518）：查词落空时前端再问这里。词根词条不在了（被并掉）就只给释义。
+  const wordBreakdowns = createWordBreakdowns({
+    entryById: id => (otter?.available ? otter.entryById(id) : null),
+  })
+  async function breakdown({ surface, context, userId }) {
+    admitEntry(context, userId)
+    if (!surface || surface.length > MAX_WORD_UTF16) return null
+    return wordBreakdowns.lookup(surface)
+  }
+
   function search({ surface, context, userId }) {
     admitEntry(context, userId)
     return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().search(surface, dictionary().db) : null
@@ -702,6 +713,7 @@ export function createPaperDictionaryRuntime({
     entry,
     senseExamples,
     search,
+    breakdown,
     sense,
     frequency,
     passages,

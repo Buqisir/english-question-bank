@@ -103,6 +103,19 @@ export function createPaperDictionaryRoutes() {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
       }
     }),
+    // 拆词卡（BUB-518）：獭獭词典没有词条的派生词，给拆解和通用词典释义。查词 404 后前端再问这里。
+    defineRoute('GET', /^\/api\/paper-dictionary\/breakdown$/, async ({ response, url, context }) => {
+      try {
+        const result = await context.paperDictionary.breakdown({
+          surface: url.searchParams.get('w'),
+          context,
+          userId: context.resolveDataUserId(context),
+        })
+        sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
+      } catch (error) {
+        sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+      }
+    }),
     // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, ({ response, match, url, context }) => {
       let paperId = ''

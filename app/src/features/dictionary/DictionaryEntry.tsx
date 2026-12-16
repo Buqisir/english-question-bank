@@ -13,6 +13,7 @@ import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
+import { WordBreakdown } from './WordBreakdown'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -167,7 +168,10 @@ export function DictionaryEntry(props: EntryProps) {
       )}
       {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}
       {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
-      {!quick && entry === null && <Notice kind="info">该词暂未加入</Notice>}
+      {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
+      {!quick && entry === null && (word && !word.startsWith('w:')
+        ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
+        : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
