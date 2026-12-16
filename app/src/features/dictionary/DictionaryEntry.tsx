@@ -172,7 +172,7 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
-        {entry && !isPhrase && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
+        {entry && !isPhrase && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : entry.curriculumRoot ? '课标词根' : '超纲'}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}

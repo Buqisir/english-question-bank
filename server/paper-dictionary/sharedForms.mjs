@@ -15,7 +15,7 @@ export function readSharedForms(rootDir) {
   return { forms: new Map(Object.entries(forms)), exclusive: new Map(Object.entries(exclusive)) }
 }
 
-const indexedWord = entry => entry.kind !== 'phrase' && (entry.lists ?? []).some(list => list === '3000' || list === '3100')
+const indexedWord = entry => entry.kind !== 'phrase' && ((entry.lists ?? []).some(list => list === '3000' || list === '3100') || entry.curriculumRoot === true)
 
 // Every headword that is also a standard form of another indexed word entry, with the entries that claim it.
 export function findHomographs(entries) {

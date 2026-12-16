@@ -132,6 +132,8 @@ export type OtterEntry = {
   version: number
   headword: string
   lists: string[]
+  /** 课标只收了派生词的词根（contribute ← contribution）：算已知，不标超纲。 */
+  curriculumRoot?: boolean
   variants: string[]
   forms: { form: string; tags?: string[] }[]
   pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string }[]

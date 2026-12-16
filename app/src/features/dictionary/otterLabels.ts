@@ -20,7 +20,7 @@ export const LEVEL_LABELS: Record<OtterLevel, string> = {
   initial: '初中',
   beyond: '超纲',
   phrase: '短语',
-  root: '词根',
+  root: '课标词根',
 }
 
 export const LEVEL_FILTERS: { key: OtterLevelFilter; label: string; levels: OtterLevel[] }[] = [
