@@ -183,8 +183,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(viaOld.redirectedFrom, 'w:be-based-on')
   assert.equal(otter.entryById('w:base-on').redirectedFrom, undefined, 'the cached kept entry is not marked')
   assert(otter.entryById('w:base-on').mergedHeadwords.includes('be based on sth'), JSON.stringify(otter.entryById('w:base-on').mergedHeadwords))
-  assert(!otter.listEntries().some(entry => redirects[entry.entryId]), 'listEntries leaves redirected entries out')
-  assert(otter.listEntries().some(entry => entry.entryId === 'w:base-on'))
+  assert(otter.isRedirected('w:be-based-on') && !otter.isRedirected('w:base-on'), 'the board leaves redirected entries out')
+  // The git shards still hold rows of merged entries (lookups on papers before the index is ready): they
+  // locate by the old entry's spelling and come back as the kept entry with the rehomed sense.
+  const usedToText = "When he stood in front of the house where he grew up as a child, he saw a lady standing in the entrance. \"There’s something about me,\" he thought – and it took him a few seconds but he finally remembered what she used to look like."
+  const usedToAt = usedToText.indexOf('used to look')
+  const usedToHits = otter.findPhrases('paper-gaokao-2021-zhejiang-jan', { groupId: 'group:paper-gaokao-2021-zhejiang-jan:reading-a',
+    text: usedToText, leaves: [{ kind: 'paragraph', id: 'block:paper-gaokao-2021-zhejiang-jan:reading-a:5', start: 0, end: usedToText.length }] },
+  { start: usedToAt, end: usedToAt + 7 }, null).map(hit => [hit.entry.entryId, hit.sense.senseId])
+  assert.deepEqual(usedToHits, [['w:used-to', 'w:used-to#s1']], JSON.stringify(usedToHits))
   for (const from of Object.keys(redirects)) {
     const { headword } = JSON.parse(readFileSync(path.join(dataDir, 'entries', `${from.replace(':', '-')}.json`), 'utf8'))
     assert.equal(otter.entryById(from)?.entryId, redirects[from].to, `entryById(${from})`)

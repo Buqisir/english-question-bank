@@ -237,7 +237,8 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
   async function buildTable(current, hidden) {
     const isHidden = id => hidden.has(id)
     const rows = []
-    const all = otter.listEntries()
+    // 被并掉的旧词条（BUB-512）不上看板。
+    const all = otter.listEntries().filter(entry => !otter.isRedirected?.(entry.entryId))
     for (let i = 0; i < all.length; i += 1) {
       if (i % 500 === 499) await yieldToLoop()
       const { entryId, headword, kind, lists = [], counts } = all[i]

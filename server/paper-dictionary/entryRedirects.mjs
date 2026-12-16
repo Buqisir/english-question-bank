@@ -20,6 +20,8 @@ export function createEntryRedirects({ dataDir = DATA_DIR } = {}) {
   const entryOfSense = senseId => String(senseId).split('#')[0]
   return {
     size: entries.size,
+    /** 原表（旧 id → 保留 id），给词典自己建查词、看板用。 */
+    entries,
     /** 被并的旧词条 id → 保留词条 id；别的 id 原样返回。 */
     entry: entryId => entries.get(entryId) ?? entryId,
     isRedirected: entryId => entries.has(entryId),
