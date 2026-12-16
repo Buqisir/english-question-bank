@@ -8,7 +8,7 @@
 // - 同形词表（shared-forms.json）漏了词条数据里新出现的同形词，或两张表互相打架。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -94,6 +94,50 @@ try {
   index.db.exec('UPDATE paper_index SET pending_count = 999')
   for (const steps = index.fillPaperCountsSteps(); !(filled = steps.next()).done;) { /* one paper per step */ }
   assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'a generation mismatch refills stale counts')
+  // 实词待判（规划 12-16）：名单没同步前一直是 null；同步后 = pending 去掉名单里的词条；名单读不到退回 null。
+  assert(listQueuePapers(index).every(paper => paper.pendingContent === null), 'no skip list yet: content pending is null')
+  const drain = steps => { let step; while (!(step = steps.next()).done) { /* one paper per step */ } return step.value }
+  const skipOf = ids => ({ digest: `test:${ids.join(',')}`, version: 'test', ids })
+  const pendingOf = (paperId, skipped) => index.db.prepare(`SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ? AND sense_id IS NULL
+    AND entry_id NOT IN (${skipped.map(() => '?').join(',') || "''"})`).get(paperId, ...skipped).n
+  const synced = drain(index.syncSenseSkipSteps(skipOf(['w:address'])))
+  assert(synced.filled >= 2, 'a new list refills every indexed paper')
+  for (const paper of listQueuePapers(index)) {
+    assert.equal(paper.pendingContent, pendingOf(paper.paperId, ['w:address']), `content pending of ${paper.paperId}`)
+  }
+  const mockPaper = () => listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue')
+  assert(mockPaper().pendingContent < mockPaper().pending, 'the listed entry is left out')
+  assert.equal(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled, 0, 'the same list does nothing')
+  drain(index.syncSenseSkipSteps(skipOf(['w:address', 'w:sky'])))
+  assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address', 'w:sky']), 'a changed list recounts')
+  drain(index.syncSenseSkipSteps(null))
+  assert(listQueuePapers(index).every(paper => paper.pendingContent === null), 'a missing or broken list leaves the counts null, not the total')
+  // A restart mid-refill: the digest is written, the papers still null are filled next time.
+  const half = index.syncSenseSkipSteps(skipOf(['w:address']))
+  half.next(); half.next()
+  assert(listQueuePapers(index).some(paper => paper.pendingContent === null), 'stopped halfway')
+  assert(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled >= 1, 'the next run fills the rest')
+  assert(listQueuePapers(index).every(paper => paper.pendingContent !== null))
+  const contentBefore = mockPaper().pendingContent
+  {
+    const { readSenseSkipList, SENSE_SKIP_LIST_FILE } = await import('../server/paper-dictionary/senseSkipList.mjs')
+    const dir = mkdtempSync(path.join(tmpdir(), 'eqb-skip-'))
+    try {
+      assert.equal(readSenseSkipList(dir).missing, true)
+      mkdirSync(path.dirname(path.join(dir, SENSE_SKIP_LIST_FILE)), { recursive: true })
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), '{"version": "x", "groups": [')
+      assert(readSenseSkipList(dir).error, 'a broken file is an error, not an empty list')
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v', groups: [] }))
+      assert(readSenseSkipList(dir).error, 'an empty list is an error')
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v1', groups: [{ name: 'a', entryIds: ['w:the', 'w:a'] }, { name: 'b', entryIds: ['w:a'] }] }))
+      const read = readSenseSkipList(dir)
+      assert.deepEqual(read.ids, ['w:a', 'w:the'])
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v2', groups: [{ name: 'a', entryIds: ['w:the', 'w:a'] }] }))
+      assert.notEqual(readSenseSkipList(dir).digest, read.digest, 'a new version is a new digest')
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+    const real = readSenseSkipList(process.cwd())
+    assert(real.digest && real.ids.length > 50 && !real.ids.includes('w:as'), 'the repo list reads (agent-skip-entries.json)')
+  }
   console.log('ok sense queue: pending items, ambiguous groups, budget, single-sense shortcut')
 
   // ---- write back ----
@@ -121,6 +165,8 @@ try {
   const single = await writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
     rows: [{ ...anchor(after.items.find(item => item.surface === 'sky')), entryId: 'w:sky', senseId: 'w:sky#s1' }] })
   assert.equal(single.accepted, 1)
+  assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address']), 'sense writes keep content pending current')
+  assert(mockPaper().pendingContent < contentBefore, 'settled content words leave the count')
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
 
   // ---- routes: only Owner (human) and import accounts ----

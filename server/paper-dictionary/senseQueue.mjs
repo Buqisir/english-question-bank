@@ -52,12 +52,15 @@ export function listQueuePapers(index) {
   // Counts the writer keeps on paper_index. A paper it has not filled yet (just after the columns were added, or an
   // older file) answers null, meaning still counting: counting here would read the occurrence table on the main
   // thread. Callers skip such a paper or ask again later.
-  const hasCounts = db.prepare('PRAGMA table_info(paper_index)').all().some(column => column.name === 'pending_count')
+  const columns = new Set(db.prepare('PRAGMA table_info(paper_index)').all().map(column => column.name))
+  const hasCounts = columns.has('pending_count')
+  // pendingContent：去掉判义虚词名单之后的待判数（规划 12-16）；null = 还在数，或名单没读到。
   return db.prepare(`SELECT paper_id, version_name, tier, year, visibility, indexed_at,
-      ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'}
+      ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'},
+      ${columns.has('pending_content_count') ? 'pending_content_count' : 'NULL'} AS pending_content
     FROM paper_index WHERE status = 'indexed' ORDER BY pending IS NULL, pending DESC, paper_id`).all()
     .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
-      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, total: row.total }))
+      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, pendingContent: row.pending_content, total: row.total }))
 }
 
 function sentenceBounds(db, paperId) {

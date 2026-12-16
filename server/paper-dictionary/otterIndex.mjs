@@ -200,6 +200,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const column of ['occurrence_count', 'pending_count']) {
         if (!paperColumns.has(column)) db.exec(`ALTER TABLE paper_index ADD COLUMN ${column} INTEGER`)
       }
+      // 实词待判（规划 12-16）：pending_count 里去掉判义虚词名单（senseSkipList.mjs）的词条。名单进 sense_skip_entry，
+      // meta sense_skip_digest 记它的版本；名单没读到时没有 digest，这一列一直是 NULL（不当空名单算）。
+      if (!paperColumns.has('pending_content_count')) db.exec('ALTER TABLE paper_index ADD COLUMN pending_content_count INTEGER')
+      db.exec('CREATE TABLE IF NOT EXISTS sense_skip_entry (entry_id TEXT PRIMARY KEY)')
       // Question stems in a group (list-tables-2): the passages list and the real-paper counts leave out the stems.
       // The list tables backfill (new version) fills it for every entry; until then the lists answer pending.
       const groupColumns = new Set(db.prepare('PRAGMA table_info(entry_group)').all().map(column => column.name))
@@ -966,6 +970,38 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   function refreshPaperCounts(paperId) {
     q(`UPDATE paper_index SET occurrence_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1),
       pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) WHERE paper_id = ?1`).run(paperId)
+    refreshContentPending(paperId)
+  }
+  // 实词待判：名单已同步（有 sense_skip_digest）才算，否则 NULL。和 pending_count 同一个口径，只多去掉名单里的词条。
+  function refreshContentPending(paperId) {
+    q(`UPDATE paper_index SET pending_content_count = CASE WHEN EXISTS (SELECT 1 FROM meta WHERE key = 'sense_skip_digest')
+      THEN (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL
+        AND entry_id NOT IN (SELECT entry_id FROM sense_skip_entry)) END WHERE paper_id = ?1`).run(paperId)
+  }
+  // 名单变了（digest 不同）：换掉 sense_skip_entry、整列置空，再一卷一个事务补算，每卷后让出。名单读不到（list 为 null）：
+  // 删掉 digest 和名单，整列保持 NULL。中途重启时 digest 已写，下一轮接着补 NULL 的卷。
+  function* syncSenseSkipSteps(list) {
+    const digest = list?.digest ?? null
+    if ((meta('sense_skip_digest') ?? null) !== digest) {
+      transaction(() => {
+        q('DELETE FROM sense_skip_entry').run()
+        if (digest) {
+          const insert = q('INSERT INTO sense_skip_entry (entry_id) VALUES (?) ON CONFLICT(entry_id) DO NOTHING')
+          for (const id of list.ids) insert.run(id)
+          setMeta('sense_skip_digest', digest)
+        } else q("DELETE FROM meta WHERE key = 'sense_skip_digest'").run()
+        q('UPDATE paper_index SET pending_content_count = NULL').run()
+      })
+      yield
+    }
+    if (!digest) return { filled: 0 }
+    let filled = 0
+    for (const { paper_id: paperId } of q("SELECT paper_id FROM paper_index WHERE pending_content_count IS NULL AND status = 'indexed'").all()) {
+      transaction(() => refreshContentPending(paperId))
+      filled++
+      yield
+    }
+    return { filled }
   }
   // Fills the counts of papers indexed before the columns existed: one paper per transaction, a yield after each.
   function* fillPaperCountsSteps() {
@@ -1918,7 +1954,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,

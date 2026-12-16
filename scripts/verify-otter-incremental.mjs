@@ -254,6 +254,31 @@ try {
     console.log('ok list tables version: a backfill done under the old version is redone from the first entry')
   }
 
+  // 实词待判（规划 12-16）：writer 读判义虚词名单，给每卷记去掉名单词条的待判数；名单读坏就整列 NULL，不当空名单。
+  {
+    const file = copyOf(base)
+    const listFile = path.join(tmp, 'scripts', 'paper-dictionary', 'sense-judge', 'agent-skip-entries.json')
+    mkdirSync(path.dirname(listFile), { recursive: true })
+    try {
+      assert.equal(read(file, 'SELECT COUNT(*) AS n FROM paper_index WHERE pending_content_count IS NOT NULL')[0].n, 0, 'no list: null')
+      writeFileSync(listFile, readFileSync(path.join(rootDir, 'scripts', 'paper-dictionary', 'sense-judge', 'agent-skip-entries.json')))
+      const run = await reconcile(file, entries)
+      assert(run.lines.some(text => /content pending counts \(agent-skip-.*\) filled for \d+ papers/.test(text)), run.lines.join(' | '))
+      assert.equal(run.indexed, 0, 'no paper is rebuilt for the list')
+      const skip = new Set(JSON.parse(readFileSync(listFile, 'utf8')).groups.flatMap(group => group.entryIds))
+      const expected = read(file, "SELECT paper_id, entry_id, COUNT(*) AS n FROM occurrence WHERE sense_id IS NULL GROUP BY 1, 2")
+        .reduce((map, row) => map.set(row.paper_id, (map.get(row.paper_id) ?? 0) + (skip.has(row.entry_id) ? 0 : row.n)), new Map())
+      const got = read(file, "SELECT paper_id, pending_count, pending_content_count FROM paper_index WHERE status = 'indexed'")
+      for (const row of got) assert.equal(row.pending_content_count, expected.get(row.paper_id) ?? 0, row.paper_id)
+      assert(got.some(row => row.pending_content_count < row.pending_count), 'function words leave the count')
+      writeFileSync(listFile, '{"version": "agent-skip-9", "groups": [')
+      const broken = await reconcile(file, entries)
+      assert.equal(broken.lines.filter(text => /ALERT .*agent-skip-entries\.json unreadable/.test(text)).length, 1, 'one alert for a broken list')
+      assert.equal(read(file, 'SELECT COUNT(*) AS n FROM paper_index WHERE pending_content_count IS NOT NULL')[0].n, 0, 'a broken list: null, not the total')
+      console.log(`ok content pending: ${got.length} papers counted without ${skip.size} function words; a broken list leaves them null`)
+    } finally { rmSync(path.join(tmp, 'scripts'), { recursive: true, force: true }) }
+  }
+
   // Each case: build with the old entries, reconcile with the new ones, compare with a clean build of the new.
   async function verifyCase(name, before, after, { expectRebuilt }) {
     const file = before === entries ? copyOf(base) : await fullBuild(before, annotations)

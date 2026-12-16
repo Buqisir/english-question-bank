@@ -417,8 +417,16 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   // rowsLeft 留给当天 Agent 题包的写回（apply --max-rows）。
   // 各档剩余待判（取自本次列表，不另调接口）：每日记一行，12-20 报规划线程。
   const pendingByTier = {}
-  for (const paper of papers) pendingByTier[paper.tier ?? 'unknown'] = (pendingByTier[paper.tier ?? 'unknown'] ?? 0) + (paper.pending ?? 0)
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, results, failed }, null, 2))
+  // 实词待判（去掉 agent-skip-entries.json 的虚词）：日报的「真题待判」报这个。任何一卷还是 null（服务还在数或名单没读到），
+  // 该层记 null，不拿部分数冒充总数。
+  const pendingContentByTier = {}
+  for (const paper of papers) {
+    const tier = paper.tier ?? 'unknown'
+    pendingByTier[tier] = (pendingByTier[tier] ?? 0) + (paper.pending ?? 0)
+    const known = Object.hasOwn(pendingContentByTier, tier) ? pendingContentByTier[tier] : 0
+    pendingContentByTier[tier] = known === null || paper.pendingContent == null ? null : known + paper.pendingContent
+  }
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, results, failed }, null, 2))
   if (failed) throw new Error(failed)
 }
 

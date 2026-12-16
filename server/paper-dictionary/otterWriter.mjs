@@ -6,6 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
+import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
@@ -505,6 +506,14 @@ export function createOtterWriter({
     // sense queue's paper list answers null for them.
     const counts = await sliced('fill-paper-counts', target.fillPaperCountsSteps())
     if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
+    // 实词待判（规划 12-16）：判义虚词名单变了才整列重算，一卷一个事务；名单没有或读坏，这一列保持 NULL。
+    const skipList = readSenseSkipList(rootDir)
+    if (skipList.error && target.meta('sense_skip_error') !== skipList.error) {
+      logger.warn?.(`[otter-index] ALERT ${SENSE_SKIP_LIST_FILE} unreadable, content pending counts left null: ${skipList.error}`)
+      target.setMeta('sense_skip_error', skipList.error)
+    } else if (!skipList.error && target.meta('sense_skip_error')) target.setMeta('sense_skip_error', '')
+    const skip = await sliced('sense-skip', target.syncSenseSkipSteps(skipList.digest ? skipList : null))
+    if (skip?.filled) logger.info?.(`[otter-index] content pending counts (${skipList.digest}) filled for ${skip.filled} papers`)
     // List indexes a file from before them still lacks, before any write here (seconds on a big file: this
     // thread is the writer's own, sense writes wait in their queue meanwhile).
     const pending = target.pendingIndexes()
