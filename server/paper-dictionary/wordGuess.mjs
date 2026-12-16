@@ -14,6 +14,19 @@ const PREFIXES = Object.keys(AFFIXES).filter(key => key.endsWith('-')).map(key =
 const HYPHEN_PREFIXES = new Set(PREFIXES)
 const MIN_PART = 3
 
+// 词干在派生词里可能变了拼法，倒推回词头的几种写法；拼得回来与否最后由 segmentDerivation 核对。
+// perception ← perceive、production ← produce、description ← describe、consumption ← consume、
+// decision ← decide、permission ← permit。
+function stemForms(stem) {
+  const out = new Set([stem, `${stem}e`, stem.replace(/i$/u, 'y'), stem.replace(/(.)\1$/u, '$1')])
+  if (/cep$/u.test(stem)) out.add(`${stem.slice(0, -1)}ive`)
+  if (/scrip$/u.test(stem)) out.add(`${stem.slice(0, -1)}be`)
+  if (/sump$/u.test(stem)) out.add(`${stem.slice(0, -1)}e`)
+  if (/is$/u.test(stem)) out.add(`${stem.slice(0, -1)}de`)
+  if (/iss$/u.test(stem)) out.add(`${stem.slice(0, -2)}t`)
+  return out
+}
+
 /**
  * createWordGuess({ find }) → guess(word)
  *   find(form) → 词条（headword、senses、kind）或 null；认词头、变体、屈折形。
@@ -64,7 +77,7 @@ export function createWordGuess({ find }) {
   function suffixed(word) {
     for (let length = word.length - 1; length >= MIN_PART; length--) {
       const stem = word.slice(0, length)
-      for (const form of new Set([stem, `${stem}e`, stem.replace(/i$/u, 'y'), stem.replace(/(.)\1$/u, '$1')])) {
+      for (const form of stemForms(stem)) {
         const entry = exactEntry(form)
         if (!entry) continue
         const segmented = segmentDerivation(word, form)
