@@ -176,6 +176,16 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', moved: true })
   assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', moved: false })
   assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, moved: true }, 'no rehome target: shown by entry')
+  // A git shard row of a merged entry whose sense has no rehome target would vanish from lookups (findPhrases
+  // drops it): none may exist; send such a sense to the sense judge before listing it as notMoved.
+  const occurrenceDir = path.join(dataDir, 'occurrences')
+  for (const name of readdirSync(occurrenceDir).filter(file => file.endsWith('.ndjson'))) {
+    for (const line of readFileSync(path.join(occurrenceDir, name), 'utf8').split('\n')) {
+      if (!line.includes('"entryId":"w:') || !line.trim()) continue
+      const row = JSON.parse(line)
+      if (redirects[row.entryId] && row.senseId) assert(resolver.sense(row.senseId).senseId, `${name}: ${row.senseId} has no rehome target`)
+    }
+  }
   // entryById: an old id gives the kept entry marked redirectedFrom; the kept entry lists the old headwords
   // (「也写作」); the board / worker projection list leaves the old entries out.
   const viaOld = otter.entryById('w:be-based-on')
