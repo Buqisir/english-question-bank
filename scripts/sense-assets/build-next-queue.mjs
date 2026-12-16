@@ -8,7 +8,7 @@
 // 范围：真题次数 > 0、没被撤下的义项，去掉资产表里已有可显示图的、第 002 批里已排（画、库存图、不配图）的。
 // 能不能画：sense-drawability-v1.json（模型逐条判，A 具体 / B 场景 / C 抽象配图注 / N 不配图）；没判的记 unrated，
 //   排到前面时再判。N 不进队，出清单给 Owner 抽看。
-// 排序：分 = （真题次数 + 模拟次数 × 0.05）× 等级系数（A 1、B 0.8、C 0.45、unrated 0.6）× 学段系数 × 指令词系数，
+// 排序：先比档（见下面 tier），再比分。分 = （真题次数 + 模拟次数 × 0.05）× 等级系数（A 1、B 0.8、C 0.45、unrated 0.6）× 学段系数 × 指令词系数，
 //   同分按 senseId。学段（规划线程 12-16 验收）：课标 3000 词里必修、选必的词 1，初中词 0.4（3000 词里 initial，
 //   或不在 3000 里但在义务教育词表），其余课标以外 0.5；短语取挂它的词条（relatedPhrases）里最高的那个，没人挂按课标以外。
 //   指令词：instruction-words-v1.json 里的义项（speaker、text、the author…）真题次数多半来自题干，乘 0.2。
@@ -101,7 +101,9 @@ for (const { entry, sense } of senseById.values()) {
     hiddenImage: asset?.image ? `${asset.image.set}/${asset.image.file} (${asset.image.displayReason})` : null,
   })
 }
-items.sort((a, b) => b.score - a.score || b.counts.gaokao - a.counts.gaokao || a.senseId.localeCompare(b.senseId))
+// 分两档（规划线程 12-16）：第一档 = 课标高中词、真题次数 ≥3、判为能画（A/B/C）的义项，全排在前；档内、第二档都按分。
+for (const item of items) item.tier = item.stage === 'senior' && item.counts.gaokao >= 3 && ['A', 'B', 'C'].includes(item.grade) ? 1 : 2
+items.sort((a, b) => a.tier - b.tier || b.score - a.score || b.counts.gaokao - a.counts.gaokao || a.senseId.localeCompare(b.senseId))
 
 // 概念层：同组只画一次。
 const queued = []
@@ -132,6 +134,7 @@ const stats = {
   byStage: Object.fromEntries(Object.keys(STAGE).map((s) => [s, items.filter((item) => item.stage === s).length])),
   stageInFirst200: Object.fromEntries(Object.keys(STAGE).map((s) => [s, toDraw.slice(0, 200).filter((item) => item.stage === s).length])),
   instructionDownweighted: items.filter((item) => item.instruction).length,
+  tier1ToDraw: toDraw.filter((item) => item.tier === 1).length,
   noImage: noImage.length,
   toDraw: toDraw.length,
   conceptReuseExistingImage: reused,
@@ -145,7 +148,7 @@ const stats = {
 
 const head = {
   schemaVersion: 'next-image-queue-v1',
-  note: '第 002 批画完后的词图排队。queue 按分排，drawRank 是画图顺序（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
+  note: '第 002 批画完后的词图排队。queue 先按 tier（1=课标高中词真题≥3 且能画），再按分排，drawRank 是画图顺序（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
   weights: WEIGHT,
   stageWeights: STAGE,
   instructionFactor: instruction.factor,
