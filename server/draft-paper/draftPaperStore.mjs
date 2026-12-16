@@ -504,6 +504,7 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: true })
     let current
     let itemRefs = []
+    let blockCount = 0
     try {
       userDb.exec('BEGIN')
       try {
@@ -512,6 +513,8 @@ export function createDraftPaperStore({
           itemRefs = userDb.prepare(
             'SELECT group_id, source_paper_id FROM draft_paper_items WHERE draft_paper_id = ?',
           ).all(current.id)
+          // 内容块（单元练习、单句语法填空）也算一组，和工作台、列表同一个口径；只有块的当前卷不能显示 0。
+          blockCount = readDraftBlockRows(userDb, current.id).length
         }
         userDb.exec('COMMIT')
       } catch (error) {
@@ -521,16 +524,16 @@ export function createDraftPaperStore({
     } finally {
       userDb.close()
     }
-    return { current, itemRefs }
+    return { current, itemRefs, blockCount }
   }
 
-  function projectCurrentDraftPaper({ current, itemRefs }, workset) {
+  function projectCurrentDraftPaper({ current, itemRefs, blockCount = 0 }, workset) {
     if (current && itemRefs.length) workset?.preloadSourceRefs(itemRefs.map(row => row.group_id))
     if (!current) return { summary: null, draftContext: { currentDraftPaperId: null, groupIds: new Set() } }
     // A withdrawn paper's groups stay in the draft, marked offline (Owner 2026-12-10, spec S7);
     // only readable groups say "already added".
     const readable = itemRefs.filter(row => !hasHiddenDraftItem([row], workset))
-    return { summary: { id: current.id, count: itemRefs.length },
+    return { summary: { id: current.id, count: itemRefs.length + blockCount },
       draftContext: { currentDraftPaperId: current.id, groupIds: new Set(readable.map(row => row.group_id)) } }
   }
 
