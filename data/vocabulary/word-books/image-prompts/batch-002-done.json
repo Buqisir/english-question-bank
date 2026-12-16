@@ -1557,7 +1557,7 @@
   {
     "seq": 420,
     "outputFile": "gaokao-frequency-1294-press--child-presses-face-window.svg",
-    "note": ""
+    "note": "已重画"
   },
   {
     "seq": 421,
@@ -1723,5 +1723,500 @@
     "seq": 461,
     "outputFile": "gaokao-frequency-1904-employ--company-employs-workers.svg",
     "note": "按人数上限画主管和两名工人，以成排工位暗示规模，实际雇员人数见例句。"
+  },
+  {
+    "seq": 462,
+    "outputFile": "gaokao-frequency-2252-solid--solid-plan-trip.svg",
+    "note": "用路线图和核对清单表示计划周全，也可能看成普通出行计划。"
+  },
+  {
+    "seq": 463,
+    "outputFile": "gaokao-frequency-2163-clarify--clarify-grammar-rule.svg",
+    "note": ""
+  },
+  {
+    "seq": 465,
+    "outputFile": "gaokao-frequency-1661-description--vivid-sunset-description.svg",
+    "note": ""
+  },
+  {
+    "seq": 466,
+    "outputFile": "gaokao-frequency-2411-perceive--reading-to-relax.svg",
+    "note": "以放松阅读表现人们对阅读的看法，认知义需结合例句。"
+  },
+  {
+    "seq": 467,
+    "outputFile": "gaokao-frequency-1331-intelligent--intelligent-student-question.svg",
+    "note": "以主动提问和教师赞赏表现聪颖。"
+  },
+  {
+    "seq": 468,
+    "outputFile": "gaokao-frequency-2599-delete--delete-photos-phone.svg",
+    "note": ""
+  },
+  {
+    "seq": 470,
+    "outputFile": "gaokao-frequency-1816-pretend--pretend-asleep.svg",
+    "note": ""
+  },
+  {
+    "seq": 471,
+    "outputFile": "gaokao-frequency-2537-dynamic--dynamic-teacher.svg",
+    "note": ""
+  },
+  {
+    "seq": 472,
+    "outputFile": "gaokao-frequency-1702-update--website-updated.svg",
+    "note": "刷新和新文章卡片表示更新，每日频率由例句交代。"
+  },
+  {
+    "seq": 473,
+    "outputFile": "gaokao-frequency-2312-threaten--factory-smoke-threatens-town.svg",
+    "note": ""
+  },
+  {
+    "seq": 474,
+    "outputFile": "gaokao-frequency-2161-delicate--girl-holding-thin-glass-vase.svg",
+    "note": ""
+  },
+  {
+    "seq": 475,
+    "outputFile": "gaokao-frequency-2412-surgery--woman-recovering-hospital-bed.svg",
+    "note": "以病床、敷料和护士表现术后恢复，手术部位需结合例句。"
+  },
+  {
+    "seq": 476,
+    "outputFile": "gaokao-frequency-1385-operation--surgeons-operating-table.svg",
+    "note": ""
+  },
+  {
+    "seq": 477,
+    "outputFile": "gaokao-frequency-1907-qualify--pool-coach-showing-certificate.svg",
+    "note": ""
+  },
+  {
+    "seq": 480,
+    "outputFile": "gaokao-frequency-2049-quantity--party-table-large-quantity-food.svg",
+    "note": ""
+  },
+  {
+    "seq": 483,
+    "outputFile": "gaokao-frequency-2361-vision--headmaster-green-school-vision.svg",
+    "note": ""
+  },
+  {
+    "seq": 484,
+    "outputFile": "gaokao-frequency-2522-county--county-town-between-lakes.svg",
+    "note": "两湖之间的小镇能交代地貌，县的行政范围需结合例句。"
+  },
+  {
+    "seq": 485,
+    "outputFile": "gaokao-frequency-1836-stuff--boy-many-things-before-trip.svg",
+    "note": ""
+  },
+  {
+    "seq": 486,
+    "outputFile": "gaokao-frequency-2040-appetite--boy-hungry-after-basketball.svg",
+    "note": ""
+  },
+  {
+    "seq": 487,
+    "outputFile": "gaokao-frequency-2067-fault--engineer-finding-engine-fault.svg",
+    "note": ""
+  },
+  {
+    "seq": 488,
+    "outputFile": "gaokao-frequency-2457-cast--whole-cast-bowing-stage.svg",
+    "note": "依三人上限用三位演员代表全体谢幕。"
+  },
+  {
+    "seq": 490,
+    "outputFile": "gaokao-frequency-2253-crew--flight-crew-greeting-passengers.svg",
+    "note": "保留三名机组人员，旅客作为画外视角。"
+  },
+  {
+    "seq": 492,
+    "outputFile": "gaokao-frequency-1811-sensitive--girl-sunglasses-bright-light.svg",
+    "note": ""
+  },
+  {
+    "seq": 493,
+    "outputFile": "gaokao-frequency-2289-elsewhere--boy-searching-another-place.svg",
+    "note": ""
+  },
+  {
+    "seq": 495,
+    "outputFile": "gaokao-frequency-1291-aside--woman-stepping-aside-old-man.svg",
+    "note": ""
+  },
+  {
+    "seq": 497,
+    "outputFile": "gaokao-frequency-2274-influential--speaker-inspiring-students.svg",
+    "note": "以两位学生专注听讲表示受到影响，追逐梦想需结合例句。"
+  },
+  {
+    "seq": 498,
+    "outputFile": "gaokao-frequency-2204-tablet--girl-notes-on-tablet-class.svg",
+    "note": ""
+  },
+  {
+    "seq": 499,
+    "outputFile": "gaokao-frequency-2486-illegal--car-parked-hydrant-officer.svg",
+    "note": ""
+  },
+  {
+    "seq": 500,
+    "outputFile": "gaokao-frequency-2366-alcohol--nurse-alcohol-cotton-finger.svg",
+    "note": ""
+  },
+  {
+    "seq": 501,
+    "outputFile": "gaokao-frequency-2535-desperate--lost-boy-police-mother.svg",
+    "note": ""
+  },
+  {
+    "seq": 503,
+    "outputFile": "gaokao-frequency-2123-pour--students-pouring-out-school.svg",
+    "note": "以三名学生同时冲出门表现涌出。"
+  },
+  {
+    "seq": 504,
+    "outputFile": "gaokao-frequency-1971-apparently--empty-desk-colleague-left.svg",
+    "note": "用空工位和摊手动作表现推测，副词需结合例句。"
+  },
+  {
+    "seq": 506,
+    "outputFile": "gaokao-frequency-1256-jazz--woman-listening-jazz-evening.svg",
+    "note": ""
+  },
+  {
+    "seq": 507,
+    "outputFile": "gaokao-frequency-2203-fond--grandmother-loves-growing-flowers.svg",
+    "note": ""
+  },
+  {
+    "seq": 508,
+    "outputFile": "gaokao-frequency-1775-bite--girl-bite-apple.svg",
+    "note": ""
+  },
+  {
+    "seq": 509,
+    "outputFile": "gaokao-frequency-2172-digest--man-digesting-big-meal.svg",
+    "note": "餐后摸腹也可能理解为吃饱，消化义需结合例句。"
+  },
+  {
+    "seq": 510,
+    "outputFile": "gaokao-frequency-2479-loose--girl-loose-tshirt-dancing.svg",
+    "note": ""
+  },
+  {
+    "seq": 512,
+    "outputFile": "gaokao-frequency-2210-sweep--boy-sweeping-leaves-path.svg",
+    "note": ""
+  },
+  {
+    "seq": 513,
+    "outputFile": "gaokao-frequency-1613-reveal--study-reveals-sleep-memory.svg",
+    "note": "以睡眠和记忆卡表现研究揭示的关联。"
+  },
+  {
+    "seq": 514,
+    "outputFile": "gaokao-frequency-1171-reality--dream-becomes-reality-scientist.svg",
+    "note": ""
+  },
+  {
+    "seq": 515,
+    "outputFile": "gaokao-frequency-1895-ordinary--ordinary-student-big-dream.svg",
+    "note": "朴素学生和火箭梦想对照，可能更突出梦想。"
+  },
+  {
+    "seq": 516,
+    "outputFile": "gaokao-frequency-2436-preference--girl-prefers-classical-record.svg",
+    "note": ""
+  },
+  {
+    "seq": 517,
+    "outputFile": "gaokao-frequency-1722-imply--silent-nod-implies-agree.svg",
+    "note": "用默默点头暗示同意。"
+  },
+  {
+    "seq": 519,
+    "outputFile": "gaokao-frequency-2343-crisis--calm-woman-handles-burst-pipe.svg",
+    "note": ""
+  },
+  {
+    "seq": 520,
+    "outputFile": "gaokao-frequency-1398-skin--mother-sunscreen-daughter-skin.svg",
+    "note": ""
+  },
+  {
+    "seq": 521,
+    "outputFile": "gaokao-frequency-1594-aware--boy-notices-noise-window.svg",
+    "note": ""
+  },
+  {
+    "seq": 523,
+    "outputFile": "gaokao-frequency-1737-wisdom--old-man-sharing-wisdom-youth.svg",
+    "note": ""
+  },
+  {
+    "seq": 525,
+    "outputFile": "gaokao-frequency-1745-applicant--nervous-applicant-interview.svg",
+    "note": ""
+  },
+  {
+    "seq": 526,
+    "outputFile": "gaokao-frequency-1714-mostly--audience-mostly-young-people.svg",
+    "note": "限三人，以两名年轻人和一位长者表现多数。"
+  },
+  {
+    "seq": 527,
+    "outputFile": "gaokao-frequency-1009-freedom--bird-flying-out-of-cage.svg",
+    "note": ""
+  },
+  {
+    "seq": 528,
+    "outputFile": "gaokao-frequency-1792-adaptation--new-student-adapting-school.svg",
+    "note": "用新生与同学愉快就餐表现适应，也可能看成日常午餐。"
+  },
+  {
+    "seq": 530,
+    "outputFile": "gaokao-frequency-2130-relevant--relevant-article-group-discussion.svg",
+    "note": ""
+  },
+  {
+    "seq": 531,
+    "outputFile": "gaokao-frequency-1675-impress--violin-performance-impresses-judges.svg",
+    "note": "评委减为两人以控制人数。"
+  },
+  {
+    "seq": 532,
+    "outputFile": "gaokao-frequency-1956-budget--class-trip-budget-envelopes.svg",
+    "note": ""
+  },
+  {
+    "seq": 533,
+    "outputFile": "gaokao-frequency-1749-income--income-supports-family.svg",
+    "note": "用工资信封和母子用餐同框表现收入养家。"
+  },
+  {
+    "seq": 534,
+    "outputFile": "gaokao-frequency-2278-tone--gentle-tone-calming-child.svg",
+    "note": ""
+  },
+  {
+    "seq": 535,
+    "outputFile": "gaokao-frequency-2359-criticize-criticise--teacher-criticizes-late-student.svg",
+    "note": ""
+  },
+  {
+    "seq": 536,
+    "outputFile": "gaokao-frequency-2868-poster--girl-designing-school-play-poster.svg",
+    "note": ""
+  },
+  {
+    "seq": 537,
+    "outputFile": "gaokao-frequency-2513-initiative--environment-initiative-tree-planting.svg",
+    "note": "以回收告示和植树表现环保倡议，发起主体需结合例句。"
+  },
+  {
+    "seq": 538,
+    "outputFile": "gaokao-frequency-2340-instant--class-instant-laugh.svg",
+    "note": ""
+  },
+  {
+    "seq": 539,
+    "outputFile": "gaokao-frequency-1330-cure--medicine-cures-boy.svg",
+    "note": ""
+  },
+  {
+    "seq": 540,
+    "outputFile": "gaokao-frequency-2031-definitely--boy-definitely-coming-party.svg",
+    "note": "用通话时坚定竖起拇指表示肯定赴约。"
+  },
+  {
+    "seq": 541,
+    "outputFile": "gaokao-frequency-2728-substance--water-substance-of-life.svg",
+    "note": "以水、植物和鱼表现生命需要水，物质义需结合例句。"
+  },
+  {
+    "seq": 542,
+    "outputFile": "gaokao-frequency-1725-foundation--student-standing-on-books-foundation.svg",
+    "note": ""
+  },
+  {
+    "seq": 543,
+    "outputFile": "gaokao-frequency-2742-consistent--boy-practices-every-day.svg",
+    "note": ""
+  },
+  {
+    "seq": 544,
+    "outputFile": "gaokao-frequency-2325-charity--charity-shelter-soup.svg",
+    "note": ""
+  },
+  {
+    "seq": 546,
+    "outputFile": "gaokao-frequency-2096-core--core-problem-no-communication.svg",
+    "note": "两人背对背和未完成的拼图表现沟通问题，核心义需结合例句。"
+  },
+  {
+    "seq": 547,
+    "outputFile": "gaokao-frequency-2506-tackle--woman-tackles-big-task.svg",
+    "note": ""
+  },
+  {
+    "seq": 549,
+    "outputFile": "gaokao-frequency-1726-battle--girl-struggling-to-swim.svg",
+    "note": "按例句画坚持学游泳，长期奋斗义需结合例句。"
+  },
+  {
+    "seq": 550,
+    "outputFile": "gaokao-frequency-2139-worthwhile--volunteer-reading-to-patient.svg",
+    "note": "志愿者和病人的笑容暗示经历值得。"
+  },
+  {
+    "seq": 551,
+    "outputFile": "gaokao-frequency-2456-bunch--students-around-notice-board.svg",
+    "note": ""
+  },
+  {
+    "seq": 552,
+    "outputFile": "gaokao-frequency-2485-flavo-u-r--three-ice-cream-flavours.svg",
+    "note": ""
+  },
+  {
+    "seq": 555,
+    "outputFile": "gaokao-frequency-1948-mission--team-completes-rescue-mission.svg",
+    "note": ""
+  },
+  {
+    "seq": 556,
+    "outputFile": "gaokao-frequency-1318-target--magazine-target-teen-readers.svg",
+    "note": "用封面人物和学生读者呼应，目标读者需结合例句。"
+  },
+  {
+    "seq": 557,
+    "outputFile": "gaokao-frequency-1773-differ--greeting-customs-differ.svg",
+    "note": "按三人上限，用鞠躬、伸手和合掌三种问候展示差异。"
+  },
+  {
+    "seq": 558,
+    "outputFile": "gaokao-frequency-2107-enormous--enormous-whale-beside-boat.svg",
+    "note": ""
+  },
+  {
+    "seq": 559,
+    "outputFile": "gaokao-frequency-2573-concrete--teacher-gives-concrete-example.svg",
+    "note": ""
+  },
+  {
+    "seq": 561,
+    "outputFile": "gaokao-frequency-1511-ambitious--ambitious-girl-scientist-dream.svg",
+    "note": ""
+  },
+  {
+    "seq": 562,
+    "outputFile": "gaokao-frequency-1842-canal--cargo-boat-on-canal.svg",
+    "note": ""
+  },
+  {
+    "seq": 563,
+    "outputFile": "gaokao-frequency-1882-behave--children-behaving-school-trip.svg",
+    "note": "用排队参观表现行为得体。"
+  },
+  {
+    "seq": 564,
+    "outputFile": "gaokao-frequency-2190-overseas--student-at-overseas-university.svg",
+    "note": ""
+  },
+  {
+    "seq": 565,
+    "outputFile": "gaokao-frequency-2089-soul--cellist-whole-soul-performance.svg",
+    "note": "演奏者闭眼倾身表示全身心投入。"
+  },
+  {
+    "seq": 568,
+    "outputFile": "gaokao-frequency-2222-fundamental--reading-fundamental-all-subjects.svg",
+    "note": ""
+  },
+  {
+    "seq": 570,
+    "outputFile": "gaokao-frequency-2574-political--student-reading-political-science.svg",
+    "note": "用课本和政府建筑模型表现政治学，可能看成建筑学。"
+  },
+  {
+    "seq": 571,
+    "outputFile": "gaokao-frequency-1716-declare--judge-declares-class-winner.svg",
+    "note": ""
+  },
+  {
+    "seq": 572,
+    "outputFile": "gaokao-frequency-2162-false--true-or-false-quiz.svg",
+    "note": ""
+  },
+  {
+    "seq": 574,
+    "outputFile": "gaokao-frequency-0392-comprehension--teacher-checks-comprehension.svg",
+    "note": ""
+  },
+  {
+    "seq": 575,
+    "outputFile": "gaokao-frequency-1732-shade--hikers-resting-tree-shade.svg",
+    "note": ""
+  },
+  {
+    "seq": 576,
+    "outputFile": "gaokao-frequency-1900-circumstance--runner-never-gives-up-rain.svg",
+    "note": "雨中坚持跑步表现任何情况下都不放弃，需结合句子理解。"
+  },
+  {
+    "seq": 577,
+    "outputFile": "gaokao-frequency-2454-grand--grand-palace-gardens.svg",
+    "note": ""
+  },
+  {
+    "seq": 580,
+    "outputFile": "gaokao-frequency-2035-suspect--girl-suspects-rain-umbrella.svg",
+    "note": ""
+  },
+  {
+    "seq": 581,
+    "outputFile": "gaokao-frequency-2332-mature--mature-teen-caring-siblings.svg",
+    "note": "用一边辅导弟弟一边做饭表现成熟，省去另一名孩子。"
+  },
+  {
+    "seq": 582,
+    "outputFile": "gaokao-frequency-2526-grasp--girl-grasps-math-idea.svg",
+    "note": ""
+  },
+  {
+    "seq": 583,
+    "outputFile": "gaokao-frequency-1788-mass--mass-media-same-news.svg",
+    "note": "三个媒介报道同一座桥表现大众媒体，影响舆论需结合例句。"
+  },
+  {
+    "seq": 584,
+    "outputFile": "gaokao-frequency-2313-occasion--few-occasions-museum.svg",
+    "note": "经过博物馆却无暇停留表示少有机会。"
+  },
+  {
+    "seq": 585,
+    "outputFile": "gaokao-frequency-2351-elegant--elegant-dress-party.svg",
+    "note": ""
+  },
+  {
+    "seq": 586,
+    "outputFile": "gaokao-frequency-2474-altogether--boy-not-altogether-satisfied.svg",
+    "note": "画作获星仍想修改一角，表示并非完全满意。"
+  },
+  {
+    "seq": 587,
+    "outputFile": "gaokao-frequency-2355-midnight--party-ends-midnight.svg",
+    "note": ""
+  },
+  {
+    "seq": 588,
+    "outputFile": "gaokao-frequency-1858-resolve--girl-resolves-bike-problem.svg",
+    "note": ""
   }
 ]
