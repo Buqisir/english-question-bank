@@ -1,6 +1,6 @@
 {
   "version": "agent-skip-1",
-  "note": "Agent 单词判义暂不判的虚词封闭名单（规划线程 12-16 定方向，等 Owner 定是否虚词不判）。名单里的词条只是不出 Agent 题包，不写任何标记；放回时删掉即可，什么都不丢。have/do、情态动词、one/other、up/out/off 等带方向的小词留着判。",
+  "note": "Agent 单词判义不判的虚词封闭名单：Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」（cmsg_01CyYXScK5TKGqhaHmnFCe5FAzWPM9xD3krcBpMVTrF13D）。名单只管 Agent 题包：名单里的词条不出 Agent 题包、不写任何标记；近邻对这些词条有把握时照常写回。have/do、情态动词、as、one/other、up/out/off 等带方向的小词照常判。放回时从名单删掉即可。",
   "groups": [
     {
       "name": "冠词",
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "name": "基本介词（不含 up/down/out/off/over/under/into/through 等带方向、常进短语的小词）",
+      "name": "基本介词（不含 as，以及 up/down/out/off/over/under/into/through 等带方向、常进短语的小词）",
       "entryIds": [
         "w:of",
         "w:to",
@@ -101,7 +101,6 @@
         "w:from",
         "w:by",
         "w:about",
-        "w:as",
         "w:than"
       ]
     },
