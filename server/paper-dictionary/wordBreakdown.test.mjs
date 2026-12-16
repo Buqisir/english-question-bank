@@ -100,6 +100,7 @@ test('数量词组合：68-year-old、three-year-old、two-week、sixth-floor', 
   assert.equal((await breakdowns.lookup('two-week')).senses[0].zh, '两周的')
   assert.equal((await breakdowns.lookup('sixth-floor')).senses[0].zh, '六楼的')
   assert.equal((await breakdowns.lookup('21st-century')).senses[0].zh, '21世纪的')
+  assert.equal((await breakdowns.lookup('eleven-night')).senses[0].zh, '十一晚的')
 })
 
 test('课标只收了派生词的词根：给释义和相关词，屈折形退回原形', async () => {
