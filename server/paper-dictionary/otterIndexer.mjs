@@ -169,9 +169,11 @@ export function* matchKeysSteps(entries) {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
       const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)
       const base = patterns.slice(0, patterns.length - expanded.length)
+      // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
+      const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
       keys.set(entry.entryId, {
-        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded]
-          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base]),
+        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy]
+          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {

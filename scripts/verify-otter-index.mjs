@@ -235,6 +235,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.notEqual(tagged.fp, matchKeysFor(untagged).get('w:so-that').fp, 'tagging a form parts-only changes the fingerprint')
   const formless = matchKeysFor(new Map([['w:so-that', { ...soThat, forms: [] }]])).get('w:so-that')
   assert.deepEqual(tagged.keys, formless.keys, 'a parts-only form adds no match keys')
+  // pattern.followedBy 改匹配结果，要进指纹，不然上线后没有卷重建（that is 12-16 生产实测）。
+  const thatIsEntry = real.get('w:that-is')
+  const bare = { ...thatIsEntry, pattern: { ...thatIsEntry.pattern, followedBy: undefined } }
+  assert.notEqual(matchKeysFor(new Map([['w:that-is', thatIsEntry]])).get('w:that-is').fp,
+    matchKeysFor(new Map([['w:that-is', bare]])).get('w:that-is').fp, 'pattern.followedBy changes the fingerprint')
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
