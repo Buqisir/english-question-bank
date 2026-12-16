@@ -448,7 +448,14 @@ try {
     assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
     assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
     assert.match(text, /^1｜s3$/m)
-    console.log('ok agent pack: gaokao content words only, grouped with senses listed once')
+    // 缺例句词条优先（规划 12-16）：排最前，模拟卷也收，但只收正文和选项，不收题干。
+    const stemRow = (idx, entryId, tier, role) => ({ ...row(idx, entryId, tier, 100 + idx), blockKey: JSON.stringify(['group:p', role, 'q1']) })
+    const urgent = agentPackItems([[row(0, 'w:make'), stemRow(1, 'w:infer', 'gaokao', 'stem'), stemRow(2, 'w:infer', 'mock', 'passage'),
+      stemRow(3, 'w:infer', 'gaokao', 'option')]], skip, 10, new Set(['w:infer']))
+    assert.deepEqual(urgent.map(item => [item.entries[0].entryId, item.tier, item.blockKey.startsWith('[') ? JSON.parse(item.blockKey)[1] : null]),
+      [['w:infer', 'mock', 'passage'], ['w:infer', 'gaokao', 'option'], ['w:make', 'gaokao', null]],
+      'priority entries first, mock rows too, stems left out')
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first')
   }
   {
     const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
