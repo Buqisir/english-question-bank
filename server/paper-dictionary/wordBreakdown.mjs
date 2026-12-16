@@ -50,9 +50,11 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
       if (row.parts && entries.every(Boolean)) parts = row.parts.map(([text], at) => ({ text, kind: 'part', entryId: entries[at].entryId }))
     } else {
       base = row.base ? entryById(row.base) : null
-      parts = base && row.parts ? row.parts.map(([text, partKind]) => {
+      // 只有名词义的词，末尾后缀按构成名词讲（recovery 的 -y 不是 rainy 的 -y）。
+      const noun = row.senses.length > 0 && row.senses.every(sense => sense.pos === 'n.')
+      parts = base && row.parts ? row.parts.map(([text, partKind], at) => {
         if (partKind === 'base') return { text, kind: partKind, entryId: base.entryId }
-        const note = affixNote(text, partKind)
+        const note = affixNote(text, partKind, { noun: noun && at === row.parts.length - 1 })
         return { text, kind: partKind, ...(note ? { zh: note.zh, examples: note.examples } : {}) }
       }) : null
     }
