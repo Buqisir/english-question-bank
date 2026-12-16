@@ -65,6 +65,8 @@ export const AFFIXES = Object.freeze({
   '-ive': { zh: '构成形容词，表示「有……性质的」', examples: ['active', 'creative'] },
   '-ous': { zh: '构成形容词，表示「具有……的」', examples: ['dangerous', 'famous'] },
   '-y': { zh: '加在名词后，构成形容词，表示「多……的；有……的」', examples: ['rainy', 'healthy'] },
+  // 构成名词的 -y（recover → recovery、honest → honesty），和上面构成形容词的同形。
+  '-y n.': { zh: '构成名词，表示行为、结果或性质', examples: ['discovery', 'honesty'] },
   '-ish': { zh: '构成形容词，表示「有点……的；……似的」', examples: ['childish', 'reddish'] },
   '-ity': { zh: '加在形容词后，构成名词，表示性质或状态', examples: ['ability', 'reality'] },
   '-ty': { zh: '构成名词，表示性质或状态', examples: ['safety', 'cruelty'] },
@@ -98,7 +100,7 @@ export const AFFIXES = Object.freeze({
   '-some': { zh: '构成形容词，表示「有……倾向的；引起……的」', examples: ['tiresome', 'lonesome'] },
 })
 
-export function affixNote(text, kind) {
+export function affixNote(text, kind, { noun = false } = {}) {
   const key = kind === 'prefix' ? `${text.replace(/-$/u, '')}-` : `-${text}`
-  return AFFIXES[key] ?? null
+  return (noun && AFFIXES[`${key} n.`]) || AFFIXES[key] || null
 }
