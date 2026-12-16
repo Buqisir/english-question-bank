@@ -38,12 +38,18 @@ import { createTranslationScheduler } from '../paper-translation/scheduler.mjs'
 import { createSingleFlight } from '../paper-translation/singleFlight.mjs'
 import { createUsageLedger, unavailableLedger } from '../paper-translation/usageLedger.mjs'
 import { lookupSurface, openPaperDictionary } from './store.mjs'
+import { createSenseAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
+import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
+import { sharedInsightsClient } from './otterInsightsClient.mjs'
+import { sectionLabel } from './otter.mjs'
+// 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
+const BADGE_WAIT_MS = 3000
 
 function serviceError(code, message, status) {
   const error = new Error(message)
@@ -77,6 +83,7 @@ export function createPaperDictionaryRuntime({
   loadOtterAsync = openOtterDictionaryAsync,
   onOtterLoad = () => {},
   otterRetryMs = 60_000,
+  senseAssets = createSenseAssets({ file: path.join(rootDir ?? '.', 'server', 'paper-dictionary', 'otter-data', 'sense-assets-v1.json') }),
 } = {}) {
   const enabled = featureEnabled(env)
   let vocabulary
@@ -113,6 +120,7 @@ export function createPaperDictionaryRuntime({
       .then(loaded => {
         otter = loaded
         otterStatus = 'ready'
+        void senseAssets.load()
         reportOtterLoad({ status: 'ready', ms: Math.round(stats.ms ?? 0), maxSliceMs: Math.round(stats.maxSliceMs ?? 0),
           slices: stats.slices ?? 0, files: stats.files ?? 0, entries: loaded.listEntries().length })
       }, error => {
@@ -383,7 +391,7 @@ export function createPaperDictionaryRuntime({
     return word?.start === segment.start && word.end === segment.end ? word : null
   }
 
-  function lookup({ body, context, requestId = randomUUID(), userId }) {
+  async function lookup({ body, context, requestId = randomUUID(), userId }) {
     const { source, slices } = resolveSelection({
       body, context, userId, schemaVersion: DICTIONARY_REQUEST_SCHEMA,
     })
@@ -421,7 +429,7 @@ export function createPaperDictionaryRuntime({
       entries: lexical.entries,
       truncated: false,
       attribution: lexical.attribution,
-      otter: withRelatedPhrases(entry),
+      otter: await withRelatedPhrases(entry, { context }),
       otterSenseId: primary?.sense.senseId ?? match?.senseId ?? null,
       ...(phrases.length ? { phrases } : {}),
     })
@@ -433,13 +441,20 @@ export function createPaperDictionaryRuntime({
     admit(userId)
   }
 
+  function withAsset(senseId) {
+    const asset = senseAssets.of(senseId)
+    return asset ? { asset } : {}
+  }
+
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
-  function withRelatedPhrases(entry, { forPassages = false } = {}) {
+  async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
     if (!entry) return null
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
     const senses = entry.senses.map(sense => ({
       ...sense,
+      // 义项资产表（BUB-519）：能给学生看的图和它的图注，词典和背词共用。
+      ...withAsset(sense.senseId),
       examples: sense.examples.flatMap(example => {
         const access = paperAccess(example.source.paperId)
         if (access === 'gone') return []
@@ -450,21 +465,53 @@ export function createPaperDictionaryRuntime({
     }))
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
     let frequency = null
-    try {
-      frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
-    } catch {
-      frequency = null
+    const side = forPassages ? null : sideReads(context)
+    if (side) {
+      // 读路径切换后（契约 §8.3）：词典底座的计数，在 insights worker 里查。底座没就绪、这个词在更新中或 worker 出错时
+      // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
+      try {
+        // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
+        const counts = summary.entries?.[entry.entryId]?.counts
+        if (counts) frequency = { counts, years: summary.years, realPapers: summary.realPapers }
+      } catch {
+        frequency = null
+      }
+    } else if (!forPassages) {
+      try {
+        frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
+      } catch {
+        frequency = null
+      }
     }
     return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
-      ...(frequency && { frequency }) }
+      ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 
-  function entry({ surface, entryId, context, userId }) {
+  async function entry({ surface, entryId, context, userId }) {
     admitEntry(context, userId)
     const found = entryId
       ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
       : surface && surface.length <= MAX_WORD_UTF16 && requireOtter().find(surface)
-    return withRelatedPhrases(found)
+    return withRelatedPhrases(found, { context })
+  }
+
+  // 读路径（契约 §8.3，规划 12-14「先切换」）：默认读词典底座，三处查询只在 insights worker 里跑；
+  // QUESTION_BANK_OTTER_READS=git 退回旧的 git 数据读法（留一个发布周期，回滚办法见上线说明）。
+  // 没有底座或 worker 的环境（脚本、只开词条接口的测试）照旧读 git 数据。
+  const readsFrom = String(env.QUESTION_BANK_OTTER_READS ?? 'index').trim() === 'git' ? 'git' : 'index'
+  function sideReads(context) {
+    if (readsFrom !== 'index') return null
+    const index = context?.otterIndex
+    const client = index?.ready ? sharedInsightsClient(context) : null
+    return client ? { index, client, staff: Boolean(paperVocabularyViewer(context)?.staff) } : null
+  }
+  async function callSide(side, op, args, options) {
+    try {
+      return await side.client.call(side.index, op, { ...args, staff: side.staff }, options)
+    } catch (error) {
+      throw Object.assign(new Error(error.message), { status: 503, code: error.code === 'OTTER_INSIGHTS_HALTED' ? error.code : 'DICTIONARY_UNAVAILABLE' })
+    }
   }
 
   let frequencyIndex
@@ -477,6 +524,8 @@ export function createPaperDictionaryRuntime({
   // 真题词频看板。数据源先用 git 里的出现位置；词典底座（otterIndex）补录完成后换成它的 frequencyBoard，接口不变。
   async function frequency({ query, context, userId }) {
     admitEntry(context, userId)
+    const side = sideReads(context)
+    if (side) return callSide(side, 'otterBoard', { query })
     return frequencyData().list({ ...query, isHidden: id => Boolean(paperHidden(id)) })
   }
 
@@ -485,7 +534,9 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId && entryId.length <= MAX_WORD_UTF16 && (requireOtter().entryById(entryId) || otter.find(entryId))
     if (!found) return null
-    const result = await frequencyData().passages(withRelatedPhrases(found, { forPassages: true }), {
+    const side = sideReads(context)
+    if (side) return sidePassages(side, found, { source, type, senseId })
+    const result = await frequencyData().passages(await withRelatedPhrases(found, { forPassages: true }), {
       source: source === 'real' || source === 'mock' ? source : 'all',
       type: GROUP_TYPES.includes(type) ? type : null,
       senseId: typeof senseId === 'string' && senseId.length <= MAX_WORD_UTF16 + 8 ? senseId : null,
@@ -493,6 +544,36 @@ export function createPaperDictionaryRuntime({
     })
     // 生产里没有的卷照样列出（计数仍按 git 口径），只是不给回到卷子的链接。
     return { ...result, items: result.items.map(item => ({ ...item, linkable: paperAccess(item.paperId) === 'open' })) }
+  }
+
+  // 底座版「在卷子里」：worker 给题组和句子，这里补出处名、题组名、义项中文和能否打开，形状同 git 版。
+  const GROUP_TYPE_LABELS = { sevenChoices: '七选五', cloze: '完形填空', grammarFill: '语法填空', listening: '听力',
+    errorCorrection: '短文改错', writing: '写作' }
+  // 打不开的卷照样列出、不给链接；撤下的卷底座里已经没有。
+  async function sidePassages(side, found, { source, type, senseId }) {
+    const result = await callSide(side, 'otterPassages', {
+      entryId: found.entryId,
+      source: source === 'real' || source === 'mock' ? source : 'all',
+      type: GROUP_TYPES.includes(type) ? type : null,
+      senseId: typeof senseId === 'string' && senseId.length <= MAX_WORD_UTF16 + 8 ? senseId : null,
+    })
+    const glossOf = new Map(found.senses.map(sense => [sense.senseId, sense.glossZh]))
+    const items = (result.groups ?? []).map(group => ({
+      groupId: group.groupId, paperId: group.paperId, source: group.source, year: group.year, type: group.groupType,
+      hits: group.hits, tested: group.tested, paperLabel: requireOtter().paperLabel(group.paperId),
+      // 导题的题组号是 group-2025-i-seven-choices 这种，sectionLabel 只认得阅读字母和冒号尾巴：其余按题型补上。
+      sectionLabel: sectionLabel(group.groupId) ?? GROUP_TYPE_LABELS[group.groupType] ?? null,
+      sentences: group.places.map(({ role: _role, ...place }) => ({ ...place, senseId: place.senseId ?? '',
+        glossZh: place.senseId ? glossOf.get(place.senseId) ?? '' : '' })),
+      linkable: paperAccess(group.paperId) === 'open',
+    }))
+    return {
+      entryId: found.entryId, headword: found.headword,
+      counts: result.counts ?? { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} },
+      years: result.years ?? [], recentFrom: result.recentFrom ?? null, realPapers: result.realPapers ?? 0,
+      total: result.total ?? 0, facets: result.facets ?? { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} },
+      items, ...(result.pending ? { pending: true } : {}), ...(result.updating ? { updating: true } : {}),
+    }
   }
 
   // 缺例句的义项从生产词典索引补一句（BUB-479）。只认这个词条真有的、git 里一条可显示例句都没有的义项。
@@ -519,6 +600,16 @@ export function createPaperDictionaryRuntime({
     }
     const { capped: _capped, ...response } = result
     return response
+  }
+
+  // 拆词卡（BUB-518）：查词落空时前端再问这里。词根词条不在了（被并掉）就只给释义。
+  const wordBreakdowns = createWordBreakdowns({
+    entryById: id => (otter?.available ? otter.entryById(id) : null),
+  })
+  async function breakdown({ surface, context, userId }) {
+    admitEntry(context, userId)
+    if (!surface || surface.length > MAX_WORD_UTF16) return null
+    return wordBreakdowns.lookup(surface)
   }
 
   function search({ surface, context, userId }) {
@@ -702,6 +793,7 @@ export function createPaperDictionaryRuntime({
     entry,
     senseExamples,
     search,
+    breakdown,
     sense,
     frequency,
     passages,

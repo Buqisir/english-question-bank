@@ -6,6 +6,7 @@ import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhra
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
+import { createEntryRedirects } from './entryRedirects.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
@@ -57,8 +58,14 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
   return [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
 }
 
+// 题干（含听力设问）不是学生读到的正文，例句不出（规划 12-10 口径，切读路径后 12-16 补到 git 例句）：定位只有
+// questionId、没有选项的那句就是题干。词条文件里 27683 句有 758 句是这种（584 个词条）。去掉后这个义项没有例句的，
+// 词条页照常请 sense-examples 从侧库补一句，侧库那边也不取题干。
+export const isStemExample = example => Boolean(example?.source?.locator?.questionId) && example.source.locator.option === undefined
+
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
+    sense.examples = sense.examples.filter(example => !isStemExample(example))
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source
@@ -236,7 +243,26 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const entries = createBoundedLru({ maxEntries: 300 })
   const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
   const curriculumLevels = curriculumLevelsOf(vocabulary)
-  const search = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
+  const rawSearch = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
+  const redirectTables = createEntryRedirects({ dataDir: dir })
+  const redirects = redirectTables.entries
+  const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
+  // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
+  const keptId = entryId => redirects.get(entryId) ?? entryId
+  function search(surface, db, find) {
+    const result = rawSearch(surface, db, find)
+    if (!result || !redirects.size) return result
+    const entryId = keptId(result.entryId)
+    const seen = new Set([entryId])
+    const alternatives = []
+    for (const alternative of result.alternatives) {
+      const id = keptId(alternative.entryId)
+      if (seen.has(id)) continue
+      seen.add(id)
+      alternatives.push(id === alternative.entryId ? alternative : { entryId: id, headword: headwordOf.get(id) ?? alternative.headword })
+    }
+    return { ...result, entryId, alternatives }
+  }
   function readShard(paperId) {
     const occurrences = new Map()
     const phrases = new Map()
@@ -297,22 +323,44 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     shards.set(paperId, shard)
     return shard
   }
+  // 保留词条 → 并进来的旧词条的词头（词条页「也写作」）。
+  const mergedHeadwords = new Map()
+  for (const [from, to] of redirects) {
+    if (!headwordOf.has(from)) continue
+    if (!mergedHeadwords.has(to)) mergedHeadwords.set(to, [])
+    mergedHeadwords.get(to).push(headwordOf.get(from))
+  }
+  // 被并的旧词条 id 给保留词条，带 redirectedFrom（BUB-512）：词条页、在卷子里、生词本读的都是保留词条。
   function entryById(entryId) {
+    const kept = redirects.get(entryId)
+    if (kept) {
+      const entry = fileEntry(kept)
+      return entry ? { ...entry, redirectedFrom: entryId } : null
+    }
+    return fileEntry(entryId)
+  }
+  // 词条文件本身（被并的旧词条也照读）：git 出处分片里旧词条的行要用它自己的写法定位。
+  function fileEntry(entryId) {
     const name = files.get(entryId)
     if (!name) return null
     const cached = entries.get(entryId)
     if (cached) return cached
-    const entry = prepareEntry(readEntry(name), exampleHighlights[entryId])
+    const prepared = prepareEntry(readEntry(name), exampleHighlights[entryId])
+    const entry = mergedHeadwords.has(entryId) ? { ...prepared, mergedHeadwords: mergedHeadwords.get(entryId) } : prepared
     entries.set(entryId, entry)
     return entry
   }
-  function findId(surface) {
+  function rawFindId(surface) {
     const key = normalize(surface)
     const direct = headwords.get(key) ?? aliases.get(key.toLowerCase())
     if (direct !== undefined || !/\s/u.test(key)) return direct
     const phrase = normalizeSearch(key)
     if (phraseAliases.has(phrase)) return phraseAliases.get(phrase)
     return phraseAliases.get(phrase.replace(/\b(?:my|your|his|her|its|our|their)\b/g, "one's"))
+  }
+  function findId(surface) {
+    const id = rawFindId(surface)
+    return id ? keptId(id) : id
   }
   return {
     available: files.size > 0,
@@ -324,6 +372,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     curriculumLevels,
     /** 词频看板用：全部词条的词头、种类、课标表和词条文件里的总频次。 */
     listEntries: () => searchEntries,
+    /** 被并掉的旧词条 id（BUB-512）：看板不列它们。worker 投影照旧给全部词条文件，和它自己读目录一致。 */
+    isRedirected: entryId => redirects.has(entryId),
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     findId,
@@ -358,12 +408,15 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
             ? { questionId: leafLocator(leaf).split('#')[0] } : {}),
         }
         return [...rows].sort((a, b) => a.sentence - b.sentence || a.start - b.start).flatMap(row => {
+          // git 分片里还有被并旧词条的行（BUB-512）：按旧词条的写法定位，给保留词条和 rehome 后的义项。
+          const written = fileEntry(row.entryId)
           const entry = entryById(row.entryId)
-          const sense = entry?.senses.find(item => item.senseId === row.senseId)
+          const senseId = redirectTables.sense(row.senseId).senseId
+          const sense = entry?.senses.find(item => item.senseId === senseId)
           if (!sense) return []
           const positions = new Map()
           for (const sentence of row.indexedSentences) {
-            const indexed = locatePhraseOccurrence(block, row, sentence, entry)
+            const indexed = locatePhraseOccurrence(block, row, sentence, written)
             if (indexed) positions.set(occurrenceKey(indexed.from, indexed.to, indexed.parts), indexed)
           }
           if (positions.size !== 1) return []
@@ -388,8 +441,9 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       if (!match) return null
       if (match.blockHash && match.blockHash !== hashPhraseBlock(stream.text.slice(leaf.start, leaf.end))) return null
       const entry = entryById(match.entryId)
-      return entry?.senses.some(sense => sense.senseId === match.senseId)
-        ? { entry, senseId: match.senseId }
+      const senseId = redirectTables.sense(match.senseId).senseId
+      return entry?.senses.some(sense => sense.senseId === senseId)
+        ? { entry, senseId }
         : null
     },
   }

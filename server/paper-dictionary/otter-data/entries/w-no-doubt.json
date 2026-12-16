@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "no doubt",
   "senses": [
     {
@@ -109,6 +109,19 @@
         "gaokao": 1,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:no-doubt#s-new-f9ca4c53d8553bd3",
+      "pos": "短语",
+      "glossZh": "（have no doubt）毫不怀疑；确信",
+      "note": "have no doubt about sth / that …。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

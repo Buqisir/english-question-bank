@@ -155,6 +155,11 @@ try {
   await sleep(100)
   const phoneNarrow = await barInfo('bar-narrow')
   check('sticky bar: narrow sticks on a phone, on paper white', phoneNarrow.position === 'sticky' && phoneNarrow.bg === 'rgb(255, 255, 255)', JSON.stringify(phoneNarrow))
+  const lift = await page.evaluate(() => ({
+    value: document.documentElement.style.getPropertyValue('--eqb-sticky-bar-height'),
+    heights: [...document.querySelectorAll('.eqb-sticky-action-bar')].map(el => Math.ceil(el.getBoundingClientRect().height)),
+  }))
+  check('sticky bar: a stuck bar lifts the toast region by its height', lift.value === `${Math.max(...lift.heights)}px`, JSON.stringify(lift))
   await page.emulateMedia({ media: 'print' })
   check('sticky bar: print does not stick', (await barInfo('bar-always')).position === 'static')
   await page.emulateMedia({ media: 'screen' })

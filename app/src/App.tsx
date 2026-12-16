@@ -39,6 +39,7 @@ import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
+import { EmptyState } from './shared-ui/EmptyState.tsx'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
 import { Button, ButtonLink } from './shared-ui/Button.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -61,6 +62,7 @@ const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaper
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
 const MistakesPage = lazy(() => import('./features/mistakes/MistakesPage').then(module => ({ default: module.MistakesPage })))
 const MySpaceHome = lazy(() => import('./features/my-space/MySpaceHome').then(module => ({ default: module.MySpaceHome })))
+const CopybookShelfPage = lazy(() => import('./features/my-space/CopybookShelfPage').then(module => ({ default: module.CopybookShelfPage })))
 const DraftShelfPage = lazy(() => import('./features/my-space/DraftShelfPage').then(module => ({ default: module.DraftShelfPage })))
 const CovePage = lazy(() => import('./features/cove/CovePage').then(module => ({ default: module.CovePage })))
 const ListeningNotebookPage = lazy(() => import('./features/listening-notebook/ListeningNotebookPage').then(module => ({ default: module.ListeningNotebookPage })))
@@ -70,6 +72,9 @@ const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
+// 教材单元（BUB-385）：只对 staff 开，按需加载。
+const TextbookUnitsPage = lazy(() => import('./features/textbook-units/TextbookUnitsPage.tsx').then(module => ({ default: module.TextbookUnitsPage })))
+const CopybookEditorPage = lazy(() => import('./features/copybook/CopybookEditorPage.tsx').then(module => ({ default: module.CopybookEditorPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 const WordReviewPage = lazy(() => import('./features/word-review/WordReviewPage.tsx').then(module => ({ default: module.WordReviewPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
@@ -77,11 +82,14 @@ import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebo
 const PaperBrowsePage = lazy(paperBrowsePageForLazy)
 // 本卷词汇听写走过生词的课标 3000 词库；常量放这里不放页面里，免得首页静态引入整页代码块。
 const PAPER_VOCABULARY_DICTATION_PROGRAM_ID = 'gaokao-curriculum-3000-frequency-v1'
+// 语法考点视图（语法单空题库入口一）也按需加载。
+const GrammarPointsPage = lazy(() => import('./features/grammar-points/GrammarPointsPage.tsx').then(module => ({ default: module.GrammarPointsPage })))
 const PaperVocabularyPage = lazy(() => import('./features/paper-vocabulary/PaperVocabularyPage.tsx').then(module => ({ default: module.PaperVocabularyPage })))
 // 题组详情要画卷面（PaperSurface），也按需加载（BUB-332），首页列表不带这块代码。
+// 课件台（BUB-474）按需加载；编辑器代码块在它里面再按需加载。
+const DeckPage = lazy(() => import('./features/deck/DeckPage.tsx').then(module => ({ default: module.DeckPage })))
 const QuestionGroupDetailView = lazy(() => import('./features/question-detail/QuestionGroupDetailView').then(module => ({ default: module.QuestionGroupDetailView })))
 // 小海湾组件预览（K2，只给 owner，假数据；K1 的真页面落地后删）。
-const CovePreviewPage = lazy(() => import('./features/cove-preview/CovePreviewPage.tsx').then(module => ({ default: module.CovePreviewPage })))
 const routeFallback = <div className="auth-gate-loading" aria-busy="true" />
 
 // detail-page-redesign (2026-07-15): buildGrammarVerifyResult /
@@ -112,6 +120,14 @@ function parseAppRoute(search = typeof window === 'undefined' ? '' : window.loca
     setId: params.get('setId'),
     meaningRecallSetId: params.get('meaningRecallSetId'),
     programId: params.get('programId'),
+    grammarNode: params.get('node'),
+    grammarFacet: params.get('facet'),
+    grammarRoute: params.get('route'),
+    unit: params.get('unit'),
+    documentId: params.get('documentId'),
+    // 「⋯ 做成字帖」（字帖二期）：从哪套卷、哪个题组来。
+    copybookSourcePaper: params.get('sourcePaper'),
+    copybookSourceGroup: params.get('sourceGroup'),
   }
 }
 
@@ -119,10 +135,11 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
   // 'mistakes' 即 MISTAKES_VIEW；case 写字面量，C8 合同检查按字面量读这段 switch。
   switch (route.view) {
     case 'admin': return isOwnerView ? route.view : null
-    case 'cove-preview': return isOwnerView ? route.view : null
+    case 'textbook': return isOwnerView ? route.view : null
     case 'paper-browse': return route.paperId ? route.view : null
     case 'paper-vocabulary': return route.paperId ? route.view : null
     case 'detail': return route.groupId ? route.view : null
+    case 'deck': return route.paperId && route.groupId ? route.view : null
     case 'browse':
     case 'draft-paper':
     case 'vocabulary-notebook':
@@ -137,6 +154,8 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'listening-replay':
     case 'word':
     case 'word-frequency':
+    case 'grammar-points':
+    case 'copybook':
       return route.view
     default:
       return null
@@ -350,6 +369,9 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'listening-notebook' && view !== 'listening-replay' && { notebookId: null }),
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
+      ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
+      ...(view !== 'textbook' && { unit: null, part: null }),
+      ...(view !== 'copybook' && { documentId: null, sourcePaper: null, sourceGroup: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1327,6 +1349,17 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     [openPaperBrowse],
   )
 
+  // 课件台（BUB-474）：从题组详情、整卷页进来。
+  const openDeck = useCallback((paperId: string, groupId: string) => {
+    navigate('deck', {
+      paperId, groupId, focusGroupId: null, focusParagraphId: null, questionId: null, version: null,
+      reviewRevision: null, lecture: null, similar: null, draftPaperId: null,
+    })
+  }, [navigate])
+  const openDeckFromDetail = useCallback((detail: QuestionGroupDetail) => {
+    if (detail.canonicalPaperId) openDeck(detail.canonicalPaperId, detail.id)
+  }, [openDeck])
+
   const paperBrowseOnBackToWorkbench = useCallback(() => {
     navigate(null, { paperId: null, focusGroupId: null, focusParagraphId: null, questionId: null, reviewRevision: null, lecture: null, similar: null, w: null, wordSense: null }, { replace: true })
   }, [navigate])
@@ -1349,10 +1382,25 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: null })
   }, [navigate])
 
+  // 字帖列表（字帖二期）：首页字帖板和编辑器的返回都回这里。
+  const openCopybookShelf = useCallback(() => {
+    navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'copybooks' })
+  }, [navigate])
+
   // PDF 文件柜降为个人空间的子页（第一期）：存完 PDF 的「查看个人空间」直接到这里。
   const openMySpaceFiles = useCallback(() => {
     navigate('my-space', { draftPaperId: null, focusGroupId: null, groupId: null, spaceSection: 'files' })
   }, [navigate])
+  // 「⋯ 做成字帖」（字帖二期）：题组页、整卷页去字帖编辑器，带着来源；导题账号没有。
+  const openCopybookFromSource = useCallback((paperId: string, groupId: string | null) => {
+    navigate('copybook', {
+      sourcePaper: paperId, sourceGroup: groupId, documentId: null,
+      draftPaperId: null, focusGroupId: null, groupId: null, paperId: null, questionId: null,
+      focusParagraphId: null, lecture: null, similar: null,
+    })
+  }, [navigate])
+  // 站点要登录（AuthGate）；本地无账号的开放模式也让用，和编辑器本身一样。
+  const canMakeCopybook = currentUser?.accountKind !== 'import_agent'
 
   // 顶栏返回键没有站内来处时退到个人空间：用 replace，不推新记录，免得和浏览器后退在两页之间打转。
   const returnToMySpace = useCallback(() => {
@@ -1559,6 +1607,22 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  // 字帖编辑器（1 期 A）：从个人空间字帖板 / 字帖列表进来，返回回字帖列表（二期）。
+  if (view === 'copybook') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookEditorPage
+          documentId={route.documentId}
+          sourcePreset={route.copybookSourcePaper ? { paperId: route.copybookSourcePaper, groupId: route.copybookSourceGroup } : null}
+          onSourcePresetUsed={() => navigate('copybook', { sourcePaper: null, sourceGroup: null }, { replace: true })}
+          shellNav={shellNav}
+          onBack={openCopybookShelf}
+          onDocumentCreated={documentId => navigate('copybook', { documentId, sourcePaper: null, sourceGroup: null }, { replace: true })}
+        />
+      </Suspense>
+    )
+  }
+
   if (view === 'vocabulary-notebook') {
     return (
       <PageShellBoundary fallback={pageFallback}>
@@ -1633,6 +1697,21 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  // 字帖列表（字帖二期）：个人空间「我的东西」字帖板点进来；打开、改名、复制、删除。
+  if (view === 'my-space' && route.spaceSection === 'copybooks') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <CopybookShelfPage
+          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          onBack={mySpaceOnBackToWorkbench}
+          onOpenHome={openMySpace}
+          onOpenCopybook={documentId => navigate('copybook', { documentId })}
+          onNewCopybook={() => navigate('copybook', { documentId: null })}
+        />
+      </Suspense>
+    )
+  }
+
   if (view === 'my-space' && route.spaceSection === 'drafts') {
     return (
       <PageShellBoundary fallback={pageFallback}>
@@ -1690,6 +1769,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             onOpenPdfs: openMySpaceFiles,
             // 小海湾：K2 画面挂上之前只给 owner 看（规划线程 12-10）。
             onOpenCove: isOwnerView ? () => navigate('my-space', { spaceSection: 'cove' }) : undefined,
+            onOpenCopybooks: openCopybookShelf,
+            onOpenCopybook: documentId => navigate('copybook', { documentId }),
           }}
         />
       </PageShellBoundary>
@@ -1819,12 +1900,35 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
-  if (view === 'cove-preview') {
+  if (view === 'grammar-points') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <GrammarPointsPage
+          shellNav={shellNav}
+          nodeId={route.grammarNode}
+          legacyFacet={route.grammarFacet}
+          legacyRoute={route.grammarRoute}
+          onNavigate={(node, replace) => navigate('grammar-points', { node, facet: null, route: null }, { replace })}
+          onBack={paperBrowseOnBackToWorkbench}
+          onDraftChanged={() => onDraftChanged()}
+          onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === 'textbook') {
     return (
       <div className="app-shell">
-        <AppTopbar {...shellNav} currentNav="my-space" variant="sub" pageTitle="小海湾预览" onBack={mySpaceOnBackToWorkbench} pageWidth="wide" />
-        <main {...pageColumnProps('wide')}>
-          <Suspense fallback={routeFallback}><CovePreviewPage /></Suspense>
+        <AppTopbar {...shellNav} variant="sub" pageTitle="教材单元" onBack={paperBrowseOnBackToWorkbench} pageWidth="standard" />
+        <main {...pageColumnProps('standard')}>
+          <Suspense fallback={routeFallback}>
+            <TextbookUnitsPage unitKey={route.unit} onDraftChanged={() => onDraftChanged()}
+              onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)} onNavigate={unitKey => {
+              navigate('textbook', { unit: unitKey, part: null })
+              window.scrollTo(0, 0)
+            }} />
+          </Suspense>
         </main>
       </div>
     )
@@ -1845,6 +1949,29 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
+  if (view === 'deck' && route.paperId && route.groupId) {
+    const paperId = route.paperId
+    const groupId = route.groupId
+    const backToGroup = () => openPaperBrowse(paperId, groupId)
+    // 课件台一期只对 staff 开（规格第 1 节）：别的账号直接开地址只看到「暂不可用」，不下载课件台代码。
+    if (!isOwnerView) {
+      return (
+        <div className="app-shell">
+          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} pageWidth="standard" />
+          <main {...pageColumnProps('standard')}>
+            <h1 className="visually-hidden">做课件</h1>
+            <EmptyState otter="otter-sit">暂不可用</EmptyState>
+          </main>
+        </div>
+      )
+    }
+    return (
+      <Suspense fallback={routeFallback}>
+        <DeckPage key={`${paperId}\u0000${groupId}`} paperId={paperId} groupId={groupId} shellNav={shellNav} onBack={backToGroup} />
+      </Suspense>
+    )
+  }
+
   if (view === 'paper-browse' && route.paperId) {
     // BUB-325 trial only: ?sheet=paperId~groupId,paperId~groupId draws those groups on one sheet.
     const sheetParams = new URLSearchParams(window.location.search)
@@ -1858,6 +1985,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       {/* 代码块还没到时：页面壳的 fallback 画整卷的顶栏和首屏容器（PageShell，BUB-499），300ms 门槛内只有读屏那一句（BUB-332）。 */}
       <PaperBrowsePage
         paperId={route.paperId}
+        onMakeCopybook={canMakeCopybook && !route.reviewRevision ? paperId => openCopybookFromSource(paperId, null) : undefined}
         sheet={sheet}
         version={route.paperVersion}
         invalidTarget={!route.paperBrowseTarget || invalidSheet}
@@ -1880,6 +2008,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         currentDraftGroupCount={currentDraftGroupCount}
         onOpenDraftPaperWorkbench={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
         onOpenMistake={notebookUserId ? (paperId, questionId) => openMistakes({ paperId, questionId }) : undefined}
+        onOpenDeck={isOwnerView ? openDeck : undefined}
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
@@ -1947,6 +2076,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
                 onRetryData={retryQuestionGroups}
                 browseActive={browseRouteActive}
                 onEnterBrowse={enterBrowse}
+                onOpenTextbook={isOwnerView ? () => navigate('textbook', { unit: null }) : undefined}
                 onExitBrowse={exitBrowse}
                 recentlyOpened={recentlyOpened}
                 currentDraftPaperId={currentDraftPaperId}
@@ -1960,6 +2090,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             <Suspense fallback={<div className="detail-loading" role="status" aria-busy="true"><span className="visually-hidden">正在打开题组详情</span></div>}>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
+              onMakeCopybook={canMakeCopybook ? openCopybookFromSource : undefined}
               detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError }}
               readingParse={{ result: readingParseResult }}
               onBack={backToList}
@@ -1967,6 +2098,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
               onDelete={handleDeleteQuestionGroup}
               onOpenPaperBrowse={openPaperBrowseFromDetail}
               onOpenPaperBrowseLecture={openPaperBrowseLectureFromDetail}
+              onOpenDeck={isOwnerView ? openDeckFromDetail : undefined}
               questionGroupById={detailGroupById}
               captureSimilarDraftRead={readSimilarDraft}
               onSimilarCards={receiveDetailSimilarCards}

@@ -63,7 +63,7 @@ import type { DraftAddActions, DraftAddReceipt } from '../../shared-ui/draftAddC
 import { DraftPaperPageRail, DraftPaperStructure } from './DraftPaperPageRail'
 import { buildRailFaces, groupFaceIndex, groupPageRange, type MeasuredBlock, type MeasuredPage, type RailFace } from './draftPaperFaces.ts'
 import type { SortableVia } from '../../shared-ui/Sortable.tsx'
-import { draftItemLabel } from './draftItemLabel.ts'
+import { draftItemLabel, draftItemQuestionCount } from './draftItemLabel.ts'
 import { DraftHistory, announce, forward, inverse, layoutOf, sortByTypeOrder, typeRank, type DraftHistoryStep, type DraftIntent, type LayoutEntry } from './draftHistory.ts'
 import { useFlipRows } from './useFlipRows.ts'
 import { DRAFT_PHONE_MAX_WIDTH, DRAFT_PHONE_PANEL_ID, DraftPhoneGroupSheet, DraftPhonePageBadge, DraftPhoneTabs, useDraftPhoneTab, type DraftPhoneTab } from './DraftPaperMobile.tsx'
@@ -4699,7 +4699,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 只写真数出来的页数：卷面排好了、和左栏是同一份才写。正在排、没排成、空卷都不写，不猜数，也不写「计算中」。
   const pageCountReady = pageCount !== null && previewReady && !previewStale && !previewFailed && draftPaper.items.length > 0
   // 操作带空闲时的整卷概况（方案「9 组 · 52 题 · 9 页」；A3 再写几张纸）。
-  const totalQuestions = draftPaper.items.reduce((sum, item) => sum + (item.groupMissing ? 0 : item.questionGroup?.questionCount || 0), 0)
+  const totalQuestions = draftPaper.items.reduce((sum, item) => sum + draftItemQuestionCount(item), 0)
   const bandSummary = [
     `${nonMissingItems.length} 组`,
     totalQuestions ? `${totalQuestions} 题` : '',
@@ -4781,7 +4781,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         key={item.id}
         groupId={item.groupId}
         title={draftItemLabel(draftPaper.items, item)}
-        meta={[item.questionGroup?.questionCount ? `${item.questionGroup.questionCount} 题` : '', range ? `第 ${range} 页` : ''].filter(Boolean).join(' · ')}
+        meta={[draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', range ? `第 ${range} 页` : ''].filter(Boolean).join(' · ')}
         busyNote={slowShown ? (
           <p className="draft-phone-sheet-title draft-object-toolbar-wait" role="status"><InlineWaitDots pending size="sm" />排版中</p>
         ) : undefined}
@@ -5051,7 +5051,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 const shownItems = railItems ?? draftPaper.items
                 const fullIndex = shownItems.findIndex((entry) => entry.id === item.id)
                 const title = draftItemLabel(shownItems, item)
-                const groupMeta = [item.questionGroup?.questionCount ? `${item.questionGroup.questionCount} 题` : '', (() => { const range = groupPageRange(railFaces, item.groupId); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
+                const groupMeta = [draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', (() => { const range = groupPageRange(railFaces, item.groupId); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
                 return (
                   <div
                     className="draft-object-toolbar-anchor"

@@ -17,13 +17,16 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // - inProcess runs the writer on this thread: tests and nothing else (the server forbids main-thread writes,
 //   forbidMainThreadOtterWrites, so in the server it fails at its first write).
 // Rollback switch: QUESTION_BANK_OTTER_INDEX_ENABLED=0 stops every write (reads keep the file as it is).
-const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats', 'listEntryOccurrences',
-  'pageSenseOccurrences', 'senseOccurrencesById', 'listEntryPassages', 'frequencyBoard', 'listsReady']
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats',
+  'pageSenseOccurrences', 'senseOccurrencesById', 'frequencyBoard', 'listsReady']
 const RESTART_DELAYS_MS = [1000, 5000, 30_000, 30_000, 30_000]
 // A worker that stays up this long has recovered: its crash count starts over.
 const HEALTHY_AFTER_MS = 5 * 60_000
 
 const writerError = (message, code) => Object.assign(new Error(message), { code, status: 503 })
+
+// A writer reply slower than this is logged (planning thread 12-13: how long sense writes and papers wait).
+const WRITE_WAIT_LOG_MS = 1000
 
 export function createOtterIndexService({
   rootDir, openDatabase, paperAssetsDir, bankDbPath = null, env = process.env, logger = console, pauseMs = 300,
@@ -87,6 +90,10 @@ export function createOtterIndexService({
         pending.delete(message.id)
         clearTimeout(request.timer)
         holdWhilePending()
+        // A write that waited long for the writer thread (behind a paper being indexed, an index build): logged with
+        // how long it took in all, queue included (the writer's own line has its parts). Reconcile runs are logged there.
+        const tookMs = Date.now() - request.sentAt
+        if (request.op !== 'reconcile' && tookMs > WRITE_WAIT_LOG_MS) logger.info?.(`[otter-writer] ${request.op} answered in ${tookMs} ms (${pending.size} more waiting)`)
         if (message.ok) {
           noteGeneration(message.value?.generation)
           request.resolve(message.value)
@@ -167,7 +174,7 @@ export function createOtterIndexService({
         // The write may still commit after this: sense writes are upserts, a retry is safe.
         reject(writerError(`otter writer did not answer ${op} in ${timeoutMs} ms`, 'OTTER_WRITER_TIMEOUT'))
       }, timeoutMs) : null
-      pending.set(id, { resolve, reject, timer })
+      pending.set(id, { resolve, reject, timer, op, sentAt: Date.now() })
       holdWhilePending()
       worker.postMessage({ id, op, args })
     })
@@ -260,6 +267,8 @@ export function createOtterIndexService({
       view = null
       readDb = null
       onCondition('otter-wal', null)
+      onCondition('otter-wal-stop', null)
+      onCondition('otter-stat-dirty', null)
       onCondition('otter-writer', null)
     },
   }

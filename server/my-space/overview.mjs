@@ -6,6 +6,7 @@
 // 现在只允许算自己（learner = 'self'），以后班级授权后老师用同一个函数看学生的汇总，不另写一套。
 import { listeningProgress } from '../listening-rec/progress.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
+import { summarizeWorkshopDocuments } from '../user-data/workshopDocuments.mjs'
 
 export const MY_SPACE_OVERVIEW_SCHEMA = 1
 const RECENT = 2
@@ -39,10 +40,21 @@ const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
 
 // —— 草稿卷 ——
 
+// 内容块（单元练习、单句语法填空）也算一组：只有块的草稿卷不能显示「0 组」，也要能「接着做」。
+// 老库可能还没建 draft_paper_blocks（第一次加块时才建），没有就不数。
+function blockCountSql(db) {
+  return hasTable(db, 'draft_paper_blocks')
+    ? ' + (SELECT COUNT(*) FROM draft_paper_blocks b WHERE b.draft_paper_id = d.id AND b.removed_at IS NULL)' : ''
+}
+function blockExistsSql(db) {
+  return hasTable(db, 'draft_paper_blocks')
+    ? ' OR EXISTS (SELECT 1 FROM draft_paper_blocks b WHERE b.draft_paper_id = d.id AND b.removed_at IS NULL)' : ''
+}
+
 function draftRows(db, learnerId, limit) {
   return db.prepare(`
     SELECT d.id, d.title, d.updated_at AS updatedAt, d.current_marker AS isCurrent,
-      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockCountSql(db)} AS itemCount
     FROM draft_papers d
     WHERE d.user_id = ? AND d.status = 'active'
     ORDER BY d.updated_at DESC, d.created_at DESC
@@ -64,9 +76,9 @@ function draftSummary(db, learnerId) {
   const recent = draftRows(db, learnerId, RECENT)
   const resume = db.prepare(`
     SELECT d.id, d.title, d.updated_at AS updatedAt,
-      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockCountSql(db)} AS itemCount
     FROM draft_papers d WHERE d.user_id = ? AND d.status = 'active'
-      AND EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)
+      AND (EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockExistsSql(db)})
     ORDER BY d.updated_at DESC, d.created_at DESC LIMIT 1
   `).get(learnerId)
   return {
@@ -88,6 +100,28 @@ function pdfSummary(db, learnerId) {
     FROM my_space_artifacts WHERE user_id = ? ORDER BY generated_at DESC, id LIMIT ?
   `).all(learnerId, RECENT).map(row => ({ id: row.id, title: row.title || row.fileName, pageCount: row.pageCount || 1, generatedAt: isoTime(row.generatedAt) }))
   return { count, lastUsedAt: recent[0]?.generatedAt ?? null, recent }
+}
+
+// —— 字帖（老师工具箱，字帖二期）——
+// 账号有过字帖才出这块板：表不在（还没人存过）或没有字帖就缺键。表由 workshop 接口第一次写时建；这里用只读库，
+// 读不出来就当没有这块板。
+
+function copybookSummary(db, learnerId) {
+  if (!hasTable(db, 'workshop_documents')) return null
+  let summary
+  try {
+    summary = summarizeWorkshopDocuments(db, learnerId, { recent: 10 })
+  } catch (error) {
+    // summarizeWorkshopDocuments 先跑 CREATE … IF NOT EXISTS：表在但索引/新列的迁移还没跑时，只读库会报写错。
+    // 这时只少这块板，首页其余部分照常（审查 12-10）。
+    console.warn('[my-space] copybook summary skipped:', error?.message || error)
+    return null
+  }
+  const count = summary.byTool.copybook || 0
+  if (!count) return null
+  const recent = summary.recent.filter(row => row.tool === 'copybook').slice(0, RECENT)
+    .map(row => ({ id: row.id, title: row.title, updatedAt: isoTime(row.updatedAt) }))
+  return { count, lastUsedAt: recent[0]?.updatedAt ?? null, recent }
 }
 
 // —— 生词本 ——
@@ -145,6 +179,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   const drafts = draftSummary(db, learnerId)
   const vocabulary = vocabularySummary(db, learnerId)
   const pdfs = pdfSummary(db, learnerId)
+  const copybooks = copybookSummary(db, learnerId)
 
   if (listen && (listen.notebooks.count || listen.mistakes)) {
     shelf.notebooks = {
@@ -157,6 +192,7 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   if (vocabulary) shelf.vocabulary = vocabulary
   if (drafts) shelf.drafts = { count: drafts.count, lastUsedAt: drafts.lastUsedAt, recent: drafts.recent }
   if (pdfs) shelf.pdfs = pdfs
+  if (copybooks) shelf.copybooks = copybooks
 
   // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
   // 行的 kind 是 continue / due（弱点放在「我的进展」最弱那条旁边，不在这里）；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。

@@ -4,15 +4,25 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
-import { isStandardSearchForm } from './store.mjs'
-import { blocksOf, fold, indexedWordEntry, matcherSteps, phraseWinners, tokens } from './otterMatch.mjs'
+import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
+import { blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
+import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
 export const OTTER_MATCHER_VERSION = 'otter-match-3'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
+// The continuation-writing prompts' paragraph headings (「Paragraph 1: …」) are format, not text a student reads:
+// not indexed (planning 12-10, restated 12-15). Rows built before the rule are dropped once by the writer
+// (otterWriter, meta writing_prompt_rule), so no paper is rebuilt for it.
+// paragraph-heading-2 (12-15 prod copy): two headings in paper-gaokao-2021-zhejiang-jan have no colon (「Paragraph 1 It was…」).
+export const WRITING_PROMPT_RULE = 'paragraph-heading-2'
+export function isWritingPromptHeading(groupType, block, row) {
+  if (groupType !== 'writing' || row.start !== 0 || fold(row.surface) !== 'paragraph') return false
+  return PARAGRAPH_HEADING.test([...String(block.raw ?? '')].slice(row.sentenceStart, row.sentenceStart + 24).join(''))
+}
 
 // 只读词条里影响匹配的字段（不含释义、例句、计数），重建索引用。
 export function readMatchEntries(rootDir) {
@@ -20,6 +30,7 @@ export function readMatchEntries(rootDir) {
   const entries = new Map()
   for (const name of entryFileNames(dir)) addMatchEntry(entries, readFileSync(path.join(dir, name), 'utf8'))
   entries.sharedForms = sharedFormsOf(readSharedForms(dir))
+  markRedirects(entries, readOptional(path.join(dir, '..', 'entry-redirects.json')))
   return entries
 }
 
@@ -51,8 +62,13 @@ export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise
   try { shared = await readFile(path.join(dir, '..', 'shared-forms.json'), 'utf8') } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
+  let redirects = null
+  try { redirects = await readFile(path.join(dir, '..', 'entry-redirects.json'), 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
   waited()
   entries.sharedForms = sharedFormsOf(shared)
+  markRedirects(entries, redirects)
   return entries
 }
 
@@ -81,6 +97,23 @@ function readSharedForms(dir) {
   }
 }
 
+function readOptional(file) {
+  try { return readFileSync(file, 'utf8') } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return null
+  }
+}
+
+// otter-data/entry-redirects.json：并进别的词条的旧词条（源）。词条文件、查词都留着，但它不再参与匹配，
+// 出处自然为空；读侧跳到保留词条由 BUB-512 做。标在词条对象上（redirectTo），传给写入线程时跟着结构化克隆走。
+export function markRedirects(entries, text) {
+  if (text === null) return
+  for (const [from, { to }] of Object.entries(JSON.parse(text).redirects ?? {})) {
+    const entry = entries.get(from)
+    if (entry) entry.redirectTo = to
+  }
+}
+
 function sharedFormsOf(text) {
   if (text === null) return {}
   const forms = JSON.parse(text).forms ?? {}
@@ -92,7 +125,8 @@ export function matcherVersionFor(entries) {
   const hash = createHash('sha256')
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
-      entry.forms.map(form => form.form)]))
+      entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
@@ -115,17 +149,28 @@ export function matchKeysFor(entries) {
 export function* matchKeysSteps(entries) {
   const keys = new Map()
   let done = 0
-  const formsOf = entry => [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+  const formsOf = entry => [entry.headword, ...entry.variants,
+    ...entry.forms.filter(({ tags }) => !isPartsOnlyForm(tags)).map(({ form }) => form)]
+  // A parts-only form stays in the fingerprint (tagging or untagging one changes what the matcher searches),
+  // marked so it differs from the same text untagged; entries without one keep their old fingerprint.
+  const fingerprintForms = entry => [entry.headword, ...entry.variants,
+    ...entry.forms.map(({ form, tags }) => isPartsOnlyForm(tags) ? `${form}#parts-only` : form)]
   const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
   const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  const verbForms = verbFormsOf(entries)
+  yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
+    // A redirected entry has no key, like a deleted one: changedMatchKeys scans its old keys, which covers its old rows.
+    if (entry.redirectTo) continue
     if (entry.kind === 'phrase') {
-      const patterns = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
-        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
+      const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)
+      const base = patterns.slice(0, patterns.length - expanded.length)
       keys.set(entry.entryId, {
-        fp: digest(['phrase', entry.headword, entry.variants, formsOf(entry), patterns]),
+        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded]
+          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {
@@ -136,7 +181,7 @@ export function* matchKeysSteps(entries) {
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
     // The matcher counts the listed ids that exist as entries (more than one makes the form shared).
-    keys.set(`shared-form:${form}`, { fp: digest([ids, ids.map(id => entries.has(id))]), keys: { kind: 'shared-form', sets: [[form]] } })
+    keys.set(`shared-form:${form}`, { fp: digest([ids, ids.map(id => entries.has(id) && !entries.get(id).redirectTo)]), keys: { kind: 'shared-form', sets: [[form]] } })
   }
   return keys
 }
@@ -259,6 +304,7 @@ export function* buildPaperIndexSteps(paper, { match, lemmatize = null }) {
     const words = matched.filter(row => !isPhrase(row, match))
     const phrases = phraseWinners(matched.filter(row => isPhrase(row, match)))
     for (const row of [...words, ...phrases]) {
+      if (isWritingPromptHeading(groupTypeOf(group), block, row)) continue
       rows.push({ blockKey: block.blockKey, sentence: row.sentence, sentenceStart: row.sentenceStart, start: row.start,
         end: row.end, surface: row.surface, entryId: row.entryId, parts: row.parts ?? null, ambiguous: Boolean(row.ambiguous) })
     }

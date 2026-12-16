@@ -19,10 +19,6 @@
         "off"
       ],
       [
-        "better",
-        "off"
-      ],
-      [
         "more",
         "well",
         "off"
@@ -43,14 +39,9 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [
-    {
-      "form": "better off",
-      "tags": []
-    }
-  ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "well off",
   "senses": [
     {

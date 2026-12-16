@@ -1,0 +1,266 @@
+// 课件的题库数据整理：卷子资产 + 讲评数据 → DeckSource。类型和说明见 source.d.mts。纯函数，不发请求。
+import { sha256 } from '../paper-canonical/stable.mjs'
+import { normalizeContentText, questionFingerprint } from '../content-fingerprint/fingerprint.mjs'
+import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
+// 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
+import { PARAGRAPH_TOKEN, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
+import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
+import { deckGroupKind } from './groupKind.mjs'
+
+// 页面请从 ./groupKind.mjs 引 deckGroupKind；这里转出只为兼容。
+export { deckGroupKind }
+
+// 讲评文件：阅读 analyses/reading-choice-analysis-v1.json；语法 analyses/grammar-fill-analysis-v1.json，
+// 文件名是 v1，内容的 schemaVersion 已是 v2（两版字段相同的部分才用）。
+const READING_ANALYSIS_VERSIONS = new Set(['reading-choice-analysis-v1'])
+const GRAMMAR_ANALYSIS_VERSIONS = new Set(['grammar-fill-analysis-v1', 'grammar-fill-analysis-v2'])
+
+const hex16 = text => sha256(text).slice('sha256:'.length, 'sha256:'.length + 16)
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const text = value => (typeof value === 'string' ? value : '')
+const clean = value => text(value).replace(/\s+/gu, ' ').trim()
+
+/**
+ * 讲评文字（讲解、错项说明、段落大意、语法讲解）里的段落记号换成学生看得懂的位置：
+ * [[paragraphId]] → 段落位置（「第 3 段」、分节文章的小标题、「标题」），[[paragraphId|原文词]] 再加「首句 / 末句 / 第 M 句」；
+ * 位置和分句都和讲评册一致（shared/analysis/readingProse.mjs）。认不出的段落写「原文」，残留的 [[ ]] 去掉。
+ */
+export function deckProseResolver(paragraphs) {
+  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
+  return value => {
+    const source = clean(value)
+    if (!source) return ''
+    return source.replace(PARAGRAPH_TOKEN, (_token, id, words) => {
+      const paragraph = byId.get(id)
+      if (!paragraph?.place) return '原文'
+      const place = paragraph.place
+      if (words === undefined) return place
+      const count = passageSentences(paragraph.text).length
+      const index = sentenceOfWords(paragraph.text, words)
+      if (count < 2 || index < 0) return place
+      const sentence = index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
+      return /段$/u.test(place) ? `${place}${sentence}` : `${place} ${sentence}`
+    }).replace(/\[\[|\]\]/gu, '').replace(/\s+/gu, ' ').trim()
+  }
+}
+
+/** 整段是图表记号（[表:…] / [图:…]）时换成占位文字，和整卷页一样不把记号原样印出来。 */
+function figurePlaceholder(value) {
+  const hit = resolveFigureMarker(value, [])
+  if (!hit) return value
+  return /^\[表/u.test(hit.kind === 'placeholder' ? hit.marker : value.trim()) ? '〔表格：见原卷〕' : '〔图：见原卷〕'
+}
+
+/**
+ * 原卷的划线、加粗：只在调用方给了规范卷投影（canonicalGroup，projectCanonicalConsumerGroup 的阅读组输出）时有。
+ * 用它顶层的 paragraph 块（block.nodeId 对资产段落 id），inlines 文字拼起来（空白折叠后）和资产原文完全一样才用，否则当没有标记。
+ * 返回 [{ text, underline, bold }]，拼起来等于段落原文。
+ */
+function markedRuns(paragraph, nodesById) {
+  const nodes = nodesById?.get(paragraph.id)
+  if (!Array.isArray(nodes) || !nodes.length || nodes.some(node => node?.kind !== 'text' || typeof node.text !== 'string')) return null
+  const chars = []
+  for (const node of nodes) {
+    const marks = Array.isArray(node.marks) ? node.marks : []
+    for (const char of node.text) {
+      const flags = { underline: marks.includes('underline'), bold: marks.includes('bold') }
+      if (/\s/u.test(char)) {
+        if (!chars.length || chars.at(-1).char === ' ') continue
+        chars.push({ char: ' ', ...flags })
+      } else chars.push({ char, ...flags })
+    }
+  }
+  while (chars.at(-1)?.char === ' ') chars.pop()
+  if (chars.map(entry => entry.char).join('') !== paragraph.text || !chars.some(entry => entry.underline || entry.bold)) return null
+  const runs = []
+  for (const { char, underline, bold } of chars) {
+    const last = runs.at(-1)
+    if (last && last.underline === underline && last.bold === bold) last.text += char
+    else runs.push({ text: char, underline, bold })
+  }
+  return runs
+}
+
+function canonicalNodes(canonicalGroup) {
+  const blocks = Array.isArray(canonicalGroup?.blocks) ? canonicalGroup.blocks : []
+  return new Map(blocks.filter(block => block?.kind === 'paragraph' && typeof block.nodeId === 'string').map(block => [block.nodeId, block.inlines]))
+}
+
+const SECTION = /^reading\s+([a-d])$/iu
+function groupTitleOf(group, kind) {
+  if (kind === 'grammar-fill') return '语法填空'
+  const match = SECTION.exec(clean(group.title))
+  if (match) return `阅读理解 ${match[1].toUpperCase()} 篇`
+  const title = clean(group.title)
+  return title && /[一-鿿]/u.test(title) ? title : '阅读理解'
+}
+
+function wordCount(paragraphs) {
+  return paragraphs.reduce((sum, paragraph) => sum + (paragraph.text.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/gu)?.length ?? 0), 0)
+}
+
+function readingQuestions(asset, group, paragraphs, analysis, prose) {
+  const byId = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph]))
+  const analyses = isObject(analysis?.questions) ? analysis.questions : {}
+  return (group.questionIds ?? []).map(questionId => {
+    const question = asset.content.questions[questionId]
+    if (!question) return null
+    const options = (question.options ?? []).map(option => ({ label: clean(option.label), text: clean(option.text) }))
+    const a = isObject(analyses[questionId]) ? analyses[questionId] : null
+    const optionAnalysis = Array.isArray(a?.optionAnalysis) ? a.optionAnalysis : []
+    for (const option of options) {
+      const translated = optionAnalysis.find(entry => entry?.label === option.label)?.optionTranslationZh
+      if (typeof translated === 'string' && translated.trim()) option.translationZh = clean(translated)
+    }
+    const answer = clean(asset.answerKey?.answers?.[questionId]?.answer) || null
+    const correct = optionAnalysis.find(entry => entry?.status === 'correct')
+    const evidenceList = Array.isArray(correct?.evidence) ? correct.evidence : []
+    const evidence = [...evidenceList]
+      .sort((x, y) => (y?.role === 'primary') - (x?.role === 'primary'))
+      .map(entry => ({ paragraphId: entry?.paragraphId, place: byId.get(entry?.paragraphId)?.place, quote: clean(entry?.quote) }))
+      .filter(entry => entry.place && entry.quote)
+    const traps = optionAnalysis
+      .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
+      .map(entry => ({
+        label: clean(entry.label),
+        text: options.find(option => option.label === entry.label)?.text ?? '',
+        type: TRAP_LABELS[entry.trap.primaryType] ?? null,
+        note: prose(entry.trap.relationNote || entry.trap.explanation),
+      }))
+      .filter(trap => trap.label && trap.note)
+    const skillKey = a?.skill?.primary
+    return {
+      id: questionId,
+      no: question.questionNo,
+      stem: clean(question.stem),
+      stemZh: prose(a?.stemTranslationZh) || null,
+      skill: SKILL_LABELS[skillKey] ?? null,
+      focus: prose(a?.questionFocus) || null,
+      options,
+      answer,
+      evidence,
+      traps,
+      fingerprint: questionFingerprint({ family: 'reading', stem: question.stem ?? '', options }),
+    }
+  }).filter(Boolean)
+}
+
+const BLANK_MARK = /\s*_{2,}\s*(\d{1,3})\s*_{2,}\s*/gu
+
+function splitSentences(paragraph) {
+  return paragraph.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z])/u).map(sentence => sentence.trim()).filter(Boolean)
+}
+
+function grammarBlanks(asset, group, paragraphs, analysis, prose) {
+  const analysisBlanks = isObject(analysis?.blanks) ? Object.values(analysis.blanks).filter(isObject) : []
+  const blankByNo = new Map()
+  for (const blankId of group.blankIds ?? []) {
+    const blank = asset.content.blanks?.[blankId]
+    const question = blank ? asset.content.questions[blank.questionId] : null
+    if (!blank || !question) continue
+    const a = analysisBlanks.find(entry => entry.blankId === blankId) ?? analysisBlanks.find(entry => entry.blankNo === question.questionNo)
+    const answer = clean(asset.answerKey?.answers?.[blank.questionId]?.answer) || clean(a?.answer)
+    blankByNo.set(question.questionNo, {
+      id: blankId,
+      no: question.questionNo,
+      hint: clean(blank.prompt) || clean(a?.hint) || null,
+      answer,
+      note: prose(a?.teachingNote) || null,
+      point: GRAMMAR_POINT_LABELS[a?.facetKey] ?? null,
+    })
+  }
+  const sentences = paragraphs.flatMap(paragraph => splitSentences(paragraph.text))
+  const out = []
+  for (const [no, blank] of [...blankByNo.entries()].sort((x, y) => x[0] - y[0])) {
+    if (!blank.answer) continue
+    const sentence = sentences.find(entry => new RegExp(`_{2,}\\s*${no}\\s*_{2,}`, 'u').test(entry))
+    if (!sentence) continue
+    // 句中别的空填上答案，本空切成前后两半。
+    const filled = sentence.replace(BLANK_MARK, (_mark, n) => (Number(n) === no ? ' \u0000 ' : ` ${blankByNo.get(Number(n))?.answer ?? '____'} `))
+    const [before, after = ''] = filled.split('\u0000')
+    const entry = { ...blank, before: clean(before), after: clean(after) }
+    entry.fingerprint = hex16(`deck-blank-v1\n${normalizeContentText(`${entry.before} ____ ${entry.after}`)}\n${normalizeContentText(entry.answer)}`)
+    out.push(entry)
+  }
+  return out
+}
+
+function vocabItems(vocabulary, groupId) {
+  const items = Array.isArray(vocabulary?.items) ? vocabulary.items : []
+  return items
+    .filter(item => isObject(item) && !item.stray && item.defaultSelected && item.example?.groupId === groupId && item.gloss?.glossZh)
+    .sort((x, y) => (x.position ?? 0) - (y.position ?? 0))
+    .map(item => ({
+      headword: clean(item.headword),
+      gloss: clean(`${item.gloss.pos ?? ''} ${item.gloss.glossZh}`),
+      example: clean(item.example?.text) || null,
+    }))
+    .filter(item => item.headword)
+}
+
+export function deckSourceFingerprint(source) {
+  const body = [
+    source.kind,
+    ...source.paragraphs.map(paragraph => normalizeContentText(paragraph.text)),
+    ...source.questions.map(question => `${question.fingerprint}:${question.answer ?? ''}`),
+    ...source.blanks.map(blank => blank.fingerprint),
+  ].join('\u001f')
+  return hex16(`deck-source-v1\n${body}`)
+}
+
+export function deckSourceFromPaper(input) {
+  const asset = input?.asset
+  const groupId = input?.groupId
+  const kind = deckGroupKind(asset, groupId)
+  if (!kind) return null
+  const group = asset.content.groups[groupId]
+  const paragraphs = (group.passage?.paragraphs ?? [])
+    .map(paragraph => ({ id: paragraph.paragraphId, text: figurePlaceholder(clean(paragraph.text)) }))
+    .filter(paragraph => paragraph.text)
+    // place：和讲评册一样的段落位置（标题、小标题不算段）；算不出时写「原文」。
+    .map((paragraph, index) => ({ ...paragraph, no: index + 1, place: passagePlace(group, paragraph.id) || '原文' }))
+  // 版本不认识或取不到时当作没有讲评（只出原文、题目、空和答案），不抛错。
+  const reading = kind === 'reading' && READING_ANALYSIS_VERSIONS.has(input.readingAnalysis?.schemaVersion) ? input.readingAnalysis : null
+  const grammar = kind === 'grammar-fill' && GRAMMAR_ANALYSIS_VERSIONS.has(input.grammarFillAnalysis?.schemaVersion) ? input.grammarFillAnalysis : null
+  const prose = deckProseResolver(paragraphs)
+  const questions = kind === 'reading' ? readingQuestions(asset, group, paragraphs, reading, prose) : []
+  const blanks = kind === 'grammar-fill' ? grammarBlanks(asset, group, paragraphs, grammar, prose) : []
+  const nodesById = kind === 'reading' ? canonicalNodes(input.canonicalGroup) : null
+  const groupAnalysis = (reading ?? grammar)?.groups?.[groupId]
+  const numbers = kind === 'reading' ? questions.map(question => question.no)
+    : (group.questionIds ?? []).map(id => asset.content.questions[id]?.questionNo).filter(Number.isInteger)
+  const placeOf = new Map(paragraphs.map(paragraph => [paragraph.id, paragraph.place]))
+  const structure = (Array.isArray(groupAnalysis?.discourseStructure?.paragraphs) ? groupAnalysis.discourseStructure.paragraphs : [])
+    // 讲评里的段落对不上原文时丢掉这一行（按顺序数的段号可能和讲评册差一段）。
+    .map(entry => ({
+      place: placeOf.get(entry?.paragraphId) ?? null,
+      summary: prose(entry?.summary),
+      function: prose(entry?.function) || null,
+    }))
+    .filter(entry => entry.place && entry.summary)
+  const source = {
+    paperId: asset.paper.paperId,
+    groupId,
+    kind,
+    paperTitle: clean(input.paperTitle) || clean(asset.paper.title) || '试卷',
+    groupTitle: groupTitleOf(group, kind),
+    questionRange: { from: Math.min(...numbers), to: Math.max(...numbers) },
+    genre: null,
+    wordCount: wordCount(paragraphs),
+    overview: prose(groupAnalysis?.overview) || null,
+    paragraphs: paragraphs.map(paragraph => {
+      if (kind === 'grammar-fill') return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text.replace(BLANK_MARK, (_m, n) => ` ___${n}___ `).replace(/\s+/gu, ' ').trim() }
+      const runs = markedRuns(paragraph, nodesById)
+      return { id: paragraph.id, no: paragraph.no, place: paragraph.place, text: paragraph.text, ...(runs ? { runs } : {}) }
+    }),
+    structure,
+    questions,
+    blanks,
+    sentences: Array.isArray(input.sentences) ? input.sentences : [],
+    vocab: vocabItems(input.vocabulary, groupId),
+    qrUrl: typeof input.qrUrl === 'string' && /^https:\/\//u.test(input.qrUrl) ? input.qrUrl : null,
+  }
+  if (!numbers.length) source.questionRange = { from: 0, to: 0 }
+  source.fingerprint = deckSourceFingerprint(source)
+  return source
+}

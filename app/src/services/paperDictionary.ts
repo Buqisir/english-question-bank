@@ -118,6 +118,13 @@ export type OtterSense = {
   counts: WordCounts
   folded: boolean
   examples: OtterExample[]
+  /** 义项配图和图注（义项资产表，BUB-519）；只有能给学生看的图才有。 */
+  asset?: OtterSenseAsset
+}
+
+export type OtterSenseAsset = {
+  image: { src: string; width: number | null; height: number | null; mode: string; alt: string | null }
+  caption: { english: string; chinese: string; highlight: string | null } | null
 }
 
 export type OtterEntry = {
@@ -134,6 +141,12 @@ export type OtterEntry = {
   relatedPhraseLinks?: OtterEntryLink[]
   /** 频次徽章数据（真题卷数 n/realPapers + 逐年竖条）。服务器刚启动、还没聚好时没有这个字段。 */
   frequency?: { counts: OtterFrequencyCounts; years: number[]; realPapers: number }
+  /** 'index'：计数来自词典底座；没有 frequency 时（更新中、出错）不拿词条文件里的旧计数顶上。 */
+  frequencySource?: 'index'
+  /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
+  redirectedFrom?: string
+  /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
+  mergedHeadwords?: string[]
 }
 
 // 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，
@@ -166,6 +179,25 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
   if (!response.ok) throw await apiErrorFromResponse(response)
   const { entryId, alternatives = [] } = await readJsonResponse<{ entryId: string; alternatives?: OtterEntryLink[] }>(response)
   return { entryId, alternatives }
+}
+
+/** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
+export type WordBreakdown = {
+  word: string
+  kind: 'derivation' | 'compound'
+  base: OtterEntryLink | null
+  /** 合成词对应的短语词条（breakthrough → break through）。 */
+  phrase: OtterEntryLink | null
+  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  senses: { pos: string; zh: string }[]
+  attribution: string
+}
+
+export async function fetchWordBreakdown(word: string, signal: AbortSignal): Promise<WordBreakdown | null> {
+  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/breakdown?${new URLSearchParams({ w: word })}`, { signal }), signal)
+  if (response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<WordBreakdown>(response)
 }
 
 export async function fetchPaperDictionaryStatus(
@@ -341,6 +373,9 @@ export type OtterFrequencyItem = {
 }
 
 export type OtterFrequencyPage = {
+  /** 生产词典索引还没就绪或正在更新（读侧库后才有）：total 为 0，界面显示「更新中」。 */
+  pending?: boolean
+  updating?: boolean
   total: number
   sort: OtterFrequencySort
   level: OtterLevelFilter
@@ -401,6 +436,10 @@ export type OtterPassagesResponse = {
   /** 真题卷总数（看得到的），徽章「n/37」的分母。 */
   realPapers: number
   total: number
+  /** 底座还没就绪：先别当成「没有出处」。 */
+  pending?: boolean
+  /** 这个词正在更新（批量写、对账前），通常几十秒：items 为空，显示「更新中，稍后刷新」。 */
+  updating?: boolean
   facets: {
     source: { real: number; mock: number }
     type: Partial<Record<OtterGroupType, number>>

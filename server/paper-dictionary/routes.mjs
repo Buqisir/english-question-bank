@@ -88,7 +88,7 @@ export function createPaperDictionaryRoutes() {
       const runtime = context.paperDictionary
       sendPrivateJson(response, 200, runtime.status())
     }),
-    defineRoute('GET', /^\/api\/paper-dictionary\/(?:entry|search)$/, ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/(?:entry|search)$/, async ({ response, url, context }) => {
       try {
         const input = {
           surface: url.searchParams.get('w'),
@@ -97,7 +97,20 @@ export function createPaperDictionaryRoutes() {
           userId: context.resolveDataUserId(context),
         }
         const search = url.pathname.endsWith('/search')
-        const result = search ? context.paperDictionary.search(input) : context.paperDictionary.entry(input)
+        const result = search ? context.paperDictionary.search(input) : await context.paperDictionary.entry(input)
+        sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
+      } catch (error) {
+        sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+      }
+    }),
+    // 拆词卡（BUB-518）：獭獭词典没有词条的派生词，给拆解和通用词典释义。查词 404 后前端再问这里。
+    defineRoute('GET', /^\/api\/paper-dictionary\/breakdown$/, async ({ response, url, context }) => {
+      try {
+        const result = await context.paperDictionary.breakdown({
+          surface: url.searchParams.get('w'),
+          context,
+          userId: context.resolveDataUserId(context),
+        })
         sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
       } catch (error) {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
@@ -200,7 +213,7 @@ export function createPaperDictionaryRoutes() {
           return
         }
         const userId = context.resolveDataUserId(context)
-        const result = runtime.lookup({ body, context, requestId, userId })
+        const result = await runtime.lookup({ body, context, requestId, userId })
         sendPrivateJson(response, 200, result)
       } catch (error) {
         if (error?.code === 'TRANSLATION_CSRF' || error?.code === 'TRANSLATION_CONTENT_TYPE') {

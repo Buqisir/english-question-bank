@@ -15,6 +15,7 @@ export type TodayRow = TodayBase & (
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
 export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }> }
 export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null }> }
+export type ShelfCopybooks = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
 
 // 我的进展 · 听力：= server/listening-rec/progress.mjs listeningProgress 的返回值。
@@ -26,7 +27,7 @@ export type MySpaceOverview = {
   learner: 'self'
   generatedAt: string
   today: { rows: TodayRow[] }
-  shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs }
+  shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs; copybooks?: ShelfCopybooks }
   /** 二期「我的进展」：listening 来自 listeningProgress，vocabulary 等学生复习线程。 */
   progress: { listening?: ListeningProgress; vocabulary?: unknown }
   /** 小海湾（人文关怀 K1）：有纪念物才有这个键。freshIds 不得用来画红点或数字。 */

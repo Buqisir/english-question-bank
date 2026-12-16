@@ -52,9 +52,11 @@ const base = {
   readSource: (script) => sources[script] ?? null,
 }
 
-check('quick checks always run; unrelated slower checks do not', () => {
+// Owner 2026-12-15: only checks the change reaches, plus quick frequently-red ones; a fast
+// unrelated check is no longer run on every push.
+check('unrelated checks do not run, however fast; quick frequently-red checks do', () => {
   const result = selectShipChecks({ ...base, changedFiles: ['docs/readme.md'] })
-  assert.deepEqual(result.selected, ['scripts/verify-fast.mjs', 'scripts/verify-often-red.mjs'])
+  assert.deepEqual(result.selected, ['scripts/verify-often-red.mjs'])
   assert.deepEqual(result.deferred, [])
 })
 

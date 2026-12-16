@@ -16,6 +16,12 @@ const MAX_OLD_GENERATION_MB = 128
 // 连续这么多次因内存超限退出就不再自动起，接口回到停用状态，等人处理（不无限循环）。
 const OOM_HALT_AFTER = 3
 
+// 服务里只起一个词典第二档 worker：词条接口那边（otterInsightRoutes）建好客户端后登记在这里，判义队列接口复用同一个
+// （规划线程 12-13：主机内存紧，能合用 worker 就合用）。
+let sharedClientFor = null
+export function shareInsightsClient(getter) { sharedClientFor = getter }
+export function sharedInsightsClient(context) { return sharedClientFor?.(context) ?? null }
+
 export const BAND_CACHE_FILE = 'vocab-bands-cache.json'
 export const PRECOMPUTED_FILE = 'otter-insights-precomputed.json'
 
@@ -35,6 +41,12 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
   workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB, entryProjection = null } = {}) {
   let metaSent = null
   let metaWorker = null
+  // 判义队列义项投影。sensesPosted：worker 最后收到的是哪一份（postMessage 那一刻记）。sendChain：所有送按发起顺序
+  // 排成一串，后发起的一定后到，worker 最后拿到的就是最近一次发起的那份（词典重载后的新投影）。
+  // sendFor：正在排队的同一 worker、同一份投影只送一次。
+  let sensesPosted = null
+  let sendChain = Promise.resolve()
+  let sendFor = null
   let worker = null
   let workerIndexPath = null
   let lastSpawn = -Infinity
@@ -94,7 +106,8 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
   }
 
   // op 见 otterInsightsWorker.mjs；timeoutMs: Infinity 给分档（全库首算可能要几十秒）。
-  function call(index, op, args = {}, { timeoutMs = CALL_TIMEOUT_MS } = {}) {
+  // senses：判义队列用的义项投影（Promise<Buffer>，调用方按词典缓存）；每个 worker、每份投影送一次。
+  function call(index, op, args = {}, { timeoutMs = CALL_TIMEOUT_MS, senses = null } = {}) {
       const indexPath = otterIndexFilePath(index)
       if (!indexPath) return Promise.reject(Object.assign(new Error('词典索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' }))
       if (worker && workerIndexPath !== indexPath) {
@@ -122,6 +135,30 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         const sending = metaSent
         return sending.then(() => call(index, op, args, { timeoutMs }))
       }
+      if (senses && !(sensesPosted?.worker === worker && sensesPosted.senses === senses)) {
+        const target = worker
+        if (!(sendFor?.worker === target && sendFor.senses === senses)) {
+          const send = { worker: target, senses, promise: null }
+          send.promise = sendChain.catch(() => {}).then(() => senses).then(bytes => {
+            if (worker !== target) return
+            const copy = new Uint8Array(bytes).buffer
+            target.postMessage({ op: 'senses', bytes: copy }, [copy])
+            sensesPosted = { worker: target, senses }
+          }).finally(() => { if (sendFor === send) sendFor = null })
+          sendChain = send.promise
+          sendFor = send
+        }
+        // 送完直接发请求，不再回头比投影（并发两份时不互抢）；送完之前 worker 换了就让调用方重试（503）。
+        // 两份几乎同时送到时，先发起的请求可能按后一份算：以 worker 最后收到的为准。
+        return sendFor.promise.then(() => {
+          if (worker !== target) throw Object.assign(new Error('词典计算线程退出了'), { code: 'OTTER_INSIGHTS_DOWN' })
+          return post(op, args, timeoutMs)
+        })
+      }
+      return post(op, args, timeoutMs)
+  }
+
+  function post(op, args, timeoutMs) {
       const id = nextId++
       return new Promise((resolve, reject) => {
         const timer = Number.isFinite(timeoutMs)

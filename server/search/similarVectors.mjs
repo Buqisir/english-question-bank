@@ -58,16 +58,27 @@ export function calibrationFor(embeddingVersion) {
  * and spreads the cosines out (raw cosines sit in 0.45–0.85 for almost every pair).
  */
 export function prepareVectorMatrix(vectors, calibration) {
+  const steps = prepareVectorMatrixSteps(vectors, calibration)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
+/** 同 prepareVectorMatrix，每 256 行让出一次（听力快照后台分片建用）。 */
+export function* prepareVectorMatrixSteps(vectors, calibration) {
   const matrix = new Float32Array(vectors.length * EMBEDDING_DIMENSIONS)
   vectors.forEach((vector, index) => matrix.set(vector, index * EMBEDDING_DIMENSIONS))
   if (!calibration?.centered || vectors.length < 2) return matrix
   const mean = new Float64Array(EMBEDDING_DIMENSIONS)
   for (let row = 0; row < vectors.length; row += 1) {
+    if (row % 256 === 0) yield row
     const offset = row * EMBEDDING_DIMENSIONS
     for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] += matrix[offset + i]
   }
   for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) mean[i] /= vectors.length
   for (let row = 0; row < vectors.length; row += 1) {
+    if (row % 256 === 0) yield row
     const offset = row * EMBEDDING_DIMENSIONS
     let norm = 0
     for (let i = 0; i < EMBEDDING_DIMENSIONS; i += 1) {
@@ -87,9 +98,9 @@ const MAX_GROUPS_PER_PAPER = 200
 const CANONICAL_GROUPS_FILE = 'canonical/canonical-question-groups-v1.json'
 
 // Vector kinds that share the 「待补 → 算 → PUT → 监控」 loop (BUB-384, Plan 第二节第 2 项).
-// Only passages are implemented; listening-topic vectors and search phrasings plug in
-// under their own kind without changing the pending contract.
-export const VECTOR_KINDS = Object.freeze(['passage'])
+// listening (BUB-475) lives in server/listening-rec/listeningVectors.mjs; listPendingVectors here
+// serves passages only, the routes pick the store by kind.
+export const VECTOR_KINDS = Object.freeze(['passage', 'listening'])
 export const PENDING_DEFAULT_LIMIT = 200
 
 /** English text hash for one group of a published version, for near-duplicate dedupe. */

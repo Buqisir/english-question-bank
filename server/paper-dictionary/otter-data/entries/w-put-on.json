@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "headword": "put (sth) on",
   "senses": [
     {
@@ -365,6 +365,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:put-on#s-new-473f821e12fa7cd1",
+      "pos": "短语",
+      "glossZh": "涂；抹；搽（化妆品、染发剂等）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

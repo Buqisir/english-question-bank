@@ -1,0 +1,40 @@
+/* 义项配图（SenseFigure.tsx）。颜色、间距、字号只用 tokens.css 的变量。 */
+.eqb-sense-figure {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin: 0;
+  inline-size: 100%;
+}
+
+/* 线稿是白底黑线：放在纸色小框里，和正文隔开，不加阴影。 */
+.eqb-sense-figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  padding: var(--eqb-space-2);
+  background: var(--eqb-color-paper);
+  border: 1px solid var(--eqb-color-border-subtle);
+  border-radius: var(--eqb-radius-card);
+  box-sizing: border-box;
+}
+
+.eqb-sense-figure--sm { max-inline-size: 128px; }
+.eqb-sense-figure--md { max-inline-size: 176px; }
+
+.eqb-sense-figure figcaption {
+  display: grid;
+  gap: 2px;
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.45;
+  color: var(--eqb-color-text-muted);
+}
+
+.eqb-sense-figure figcaption [lang='en'] {
+  font-family: 'EQB Termes', 'EQB Source Han Serif', serif;
+  font-size: var(--eqb-font-size-control);
+  color: var(--eqb-color-text);
+}
+
+.eqb-sense-figure figcaption strong { font-weight: 700; }

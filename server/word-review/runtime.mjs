@@ -3,6 +3,7 @@ import { fsrs, generatorParameters, Rating } from 'ts-fsrs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 import { sentenceRange } from '../../shared/vocabulary-notebook/anchor.mjs'
 import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, WORD_SOURCE_KINDS } from './store.mjs'
+import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
 
 // 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
 export const SCHEDULER_PARAMS = Object.freeze({
@@ -69,7 +70,10 @@ function firstIpa(pronunciationJson) {
  * 有獭獭义项编号时按 entryId+senseId 认；还没回填的按「词头键 + 中文义」认。
  */
 export function siblingKey(row) {
-  if (row.entry_id && row.sense_id) return `sense:${row.entry_id}#${row.sense_id}`
+  // 并掉的旧词条（BUB-512）：旧卡和保留词条的新卡按改挂后的义项认作同一个义项。
+  const redirects = entryRedirects()
+  const senseId = row.sense_id ? redirects.sense(row.sense_id).senseId : null
+  if (row.entry_id && senseId) return `sense:${redirects.entry(row.entry_id)}#${senseId}`
   return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
 }
 

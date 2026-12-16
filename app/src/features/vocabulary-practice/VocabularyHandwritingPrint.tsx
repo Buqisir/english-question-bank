@@ -1,5 +1,6 @@
 import type { VocabularyHandwritingEntry } from './VocabularyHandwritingSelector'
 import type { VocabularyHandwritingMode } from '../../services/vocabulary'
+import { normalizeCopybookText } from '../../../../shared/copybook/copybookFonts.mjs'
 
 export const HANDWRITING_PRINT_ENTRIES_PER_PAGE = 7
 export const HANDWRITING_SINGLE_ENTRIES_PER_PAGE = 10
@@ -24,7 +25,7 @@ function HandwritingGuide({ word, tone, meaning }: {
     <div className={`vocabulary-handwriting-guide is-${tone}`}>
       {meaning && <span className="vocabulary-handwriting-meaning">{meaning}</span>}
       <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
-      {word && <strong>{word}</strong>}
+      {word && <strong>{normalizeCopybookText(word)}</strong>}
     </div>
   )
 }
@@ -45,7 +46,7 @@ export function VocabularyHandwritingPrint({
       <header className="vocabulary-handwriting-print-header">
         <div>
           <h1>{page.title || title}</h1>
-          <p>{mode === 'single' ? '衡水体练字纸 · 每词写 1 遍' : '衡水体练字纸 · 标准练习'}</p>
+          <p>{mode === 'single' ? '衡水体字帖 · 每词写 1 遍' : '衡水体字帖 · 标准练习'}</p>
         </div>
         <div className="vocabulary-handwriting-print-meta">
           <span>姓名：</span><i />
@@ -66,7 +67,7 @@ export function VocabularyHandwritingPrint({
         })}
       </div>
       <footer className="vocabulary-handwriting-print-footer">
-        <span><strong>{title}</strong> · 衡水体练字纸 · {mode === 'single' ? '每词写1遍 · ' : ''}{entryCount}词</span>
+        <span><strong>{title}</strong> · 衡水体字帖 · {mode === 'single' ? '每词写1遍 · ' : ''}{entryCount}词</span>
         <span>第 {pageIndex + 1} / {pages.length} 页</span>
       </footer>
     </div>

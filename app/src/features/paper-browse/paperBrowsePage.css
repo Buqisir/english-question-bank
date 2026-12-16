@@ -2439,6 +2439,177 @@
   visibility: hidden;
 }
 
+/* ─── 投屏（K1，2026-12-10，方案 /mnt/project-files/projector-lecture/plan.md） ───
+ * 讲评态的放大并排模式：任何 ≥1024 宽都把讲评栏放在第三栏（不落抽屉），卷面 zoom 1.7（正文约 24px，
+ * 由 PaperBrowsePage.tsx 写 --paper-screen-zoom），讲评栏整体 zoom 1.6（正文 22.4px）。
+ * 卷面放不下 A4 宽就在屏幕上重排：纸宽跟着这一栏走、页边距收窄；只影响屏幕，Print / PDF 不经过这里。
+ * 覆盖：下面几条都带 .paper-browse-page--projector（多一个 class），盖过上面 ≤1439.98px 的抽屉规则和 ≥1440 的定宽三栏。 */
+.paper-browse-projector-toggle {
+  /* 和「讲评」键一样，见上面 .paper-browse-lecture-toggle。 */
+  font-size: 13px;
+}
+
+@media (max-width: 1023.98px) {
+  .paper-browse-projector-toggle {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .paper-browse-page--projector {
+    --pb-projector-panel-width: clamp(440px, 34vw, 680px);
+    --pb-projector-panel-zoom: 1.6;
+  }
+
+  .paper-browse-page--projector .paper-browse-shell {
+    grid-template-columns: 72px minmax(0, 1fr) var(--pb-projector-panel-width);
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 16px;
+  }
+
+  .paper-browse-page--projector .paper-browse-content {
+    transform: none;
+  }
+
+  /* 卷面重排：纸宽跟这一栏走，页边距收窄（照 ≤700px 手机那组覆盖，Print 的金样几何不经过这里）。 */
+  .paper-browse-page--projector .paper-browse-zoom {
+    --ps-page-margin-top: 20px;
+    --ps-page-margin-x: 24px;
+    max-width: none;
+  }
+
+  .paper-browse-page--projector .paper-browse-section-heading {
+    white-space: normal;
+  }
+
+  .paper-browse-page--projector .paper-browse-content :is(.ps-question, .ps-question-stem-button) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* 选项：纸变窄后量好的 A4 栏位放不下，一律一行一项（同手机）；覆盖内联的栏宽和缩进。 */
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option-list, .ps-question-options-inline) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-left: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    white-space: normal;
+  }
+
+  /* 原来能一行排四项的（完形、短选项）都是短词，排两列，省一半竖向空间。 */
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option-list--four_columns, .ps-question-options-inline--four_columns) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 1em;
+  }
+
+  .paper-browse-page--projector .paper-browse-content :is(.ps-option, .ps-option-text, .ps-question-options-inline-item) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 讲评栏：回到常驻栏的样子（上面 ≤1439.98px 把它改成了 fixed 抽屉）。zoom 之后栏里的长度都乘 1.6，
+   * 所以 top / height 先除回去，看起来仍是离顶 16px、占满一屏。 */
+  .paper-browse-page--projector .paper-browse-lecture-panel {
+    zoom: var(--pb-projector-panel-zoom);
+    position: sticky;
+    top: calc(16px / var(--pb-projector-panel-zoom));
+    right: auto;
+    width: auto;
+    height: calc((100vh - 32px) / var(--pb-projector-panel-zoom));
+    z-index: auto;
+    border-radius: 8px;
+    box-shadow: none;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+
+  .paper-browse-page--projector .paper-browse-lecture-backdrop {
+    display: none;
+  }
+
+  /* 依据连线：抽屉态不画（上面 ≤1439.98px），投屏是并排的，照常画。 */
+  .paper-browse-page--projector .paper-browse-shell .pi-line-overlay {
+    display: block;
+  }
+
+  /* 窄于 1440 时整卷页把 shell 改成自己滚（见上面 .paper-browse-page--group-dock），顶栏就一直占着上面 72–132px。
+   * 投屏改回整页滚：顶栏滚走，1366×768 也能多出两三行卷面；目录和讲评栏照旧 sticky。 */
+  .paper-browse-page--projector.paper-browse-page--group-dock {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .paper-browse-page--projector.paper-browse-page--group-dock > .paper-browse-shell {
+    flex: none;
+    min-height: auto;
+    overflow-y: visible;
+  }
+
+  /* 英文正文改左对齐：卷面放大、栏变窄以后两端对齐把词距拉得很开，后排难读。只盖英文正文这几种角色
+   * （paperLayout.css 的金样卷 justify），中文说明、应用文题目照旧；Print 不经过这里。 */
+  .paper-browse-page--projector .paper-browse-zoom p:is(
+    [data-canonical-reading-role="body"],
+    [data-canonical-seven-choices-rhythm-role="passage_body_line"],
+    [data-canonical-cloze-rhythm-role="passage_body_line"],
+    [data-canonical-grammar-fill-rhythm-role="passage_body_line"],
+    [data-canonical-continuation-writing-rhythm-role="material_paragraph"]
+  ) {
+    text-align: start;
+  }
+
+  /* 行尾的耳机等小尾巴（.ps-text-trail）是绝对定位挂在最后一个字后面的，纸窄以后会越出纸边；给这一行右边留出它的位置。 */
+  .paper-browse-page--projector .paper-browse-zoom :is(h2, h3, h4, p, div):has(> .ps-text-trail-anchor .ps-text-trail, > .ps-text-trail) {
+    padding-inline-end: 1.6em;
+  }
+
+  /* 投屏时不放草稿卷浮丸：它压在讲评栏右下角，课上也用不到。 */
+  .paper-browse-page--projector > .basket-chip {
+    display: none;
+  }
+}
+
+.paper-browse-projector-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-4) 0;
+}
+
+.paper-browse-projector-cover-key {
+  padding: 0 6px;
+  border: 1px solid var(--paper-border);
+  border-radius: 4px;
+  color: var(--eqb-color-text-muted, #5A6C75);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.paper-browse-projector-hide {
+  align-self: flex-start;
+  /* 键的字和下面折叠项的箭头对齐：抵掉小号 Button 左内衬 8px。 */
+  margin-inline-start: -8px;
+}
+
+.listening-follow-lines[hidden] {
+  display: none;
+}
+
+/* 和显答后的 summary 一行同样排：同样内衬，题号和「显示答案」居中对齐，键的字起点对上「答案」（间距减掉键左内衬）。 */
+.listening-analysis-question--hidden {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--eqb-space-4) - var(--eqb-space-2));
+  padding: var(--eqb-space-1) var(--eqb-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.listening-analysis-question--hidden > .listening-quiet-control {
+  align-self: center;
+}
+
 /* ─── 窄屏讲评：共享底部停靠面板（DockedSheet，<900px） ───
  * 原来 <1440 一律是 92vw 宽的右侧抽屉，手机上没选题时一整屏空态盖住卷面（走查线程 12-10 报）。
  * 窄屏改由 PaperBrowsePage 把讲评内容放进 DockedSheet（收起 / 半屏 / 全屏），这里只把栏自己的抽屉样子去掉。
@@ -2471,4 +2642,21 @@
 .paper-browse-page--lecture-sheet-raised > .topbar .topbar-actions,
 .paper-browse-page--lecture-sheet-raised > .paper-review-controls {
   display: none;
+}
+
+/* 卷底「评价这份卷」（社区共建 C2）：在「感谢 N 位成员纠错」下面，居中一个淡键。 */
+.paper-browse-rate-paper {
+  display: flex;
+  justify-content: center;
+  margin: var(--eqb-space-4) auto var(--eqb-space-6);
+}
+
+/* 顶栏卷名旁的社区一段字（C1 用过人数 + C2 评价）：宽屏整句，手机只出短句，别把卷名挤掉。 */
+.paper-browse-usedby-short { display: none; }
+@media (max-width: 640px) {
+  /* 整句只给读屏（短句对读屏隐藏），看得见的是短句。 */
+  .paper-browse-usedby-full {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .paper-browse-usedby-short { display: inline; }
 }

@@ -18,6 +18,7 @@
 // git rebase origin/main（有冲突就停），重跑推前小检，再排队，最多 5 轮。一次等超过
 // 40 分钟就停下报告，不硬推。
 //
+// 推前小检只选和改动相关的检查，外加 ≤30 秒的常红检查（Owner 2026-12-15 定，不再每次跑全部秒级检查）。
 // 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上也失败的算本机环境或原有问题，
 // 列出来但不拦；只在本分支失败的才拦。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
 // 例外（Owner 2026-12-11 定，BUB-486）：改动碰到的页面浏览器检查（scripts/lib/shipMainPageChecks.mjs
@@ -211,8 +212,11 @@ for (const why of Object.values(selection.reasons)) {
   for (const reason of why) counts[reason] = (counts[reason] ?? 0) + 1
 }
 console.log(`改动文件 ${changedFiles.length} 个；选中 ${selection.selected.length} 个检查 ${JSON.stringify(counts)}`)
-for (const [script, why] of Object.entries(selection.reasons)) {
-  if (!why.every((reason) => reason === 'quick')) console.log(`  + ${script}  (${why.join(', ')})`)
+for (const [script, why] of Object.entries(selection.reasons)) console.log(`  + ${script}  (${why.join(', ')})`)
+// 改的文件没有任何检查点名时，本地只剩常红检查：说出来，免得以为跑过了相关检查（Owner 2026-12-15 接受交给 CI）。
+if (!Object.values(selection.reasons).some((why) => why.some((reason) => reason !== 'frequent'))
+  && selection.deferred.length === 0) {
+  console.log('  ! 本次没有和改动相关的检查（没有检查引用改动的文件），相关验证全靠 CI')
 }
 const pageSeconds = Object.keys(pages.required).reduce((sum, script) => sum + (durations[script] ?? 60), 0)
 console.log(`页面浏览器检查：共 ${pages.pageChecks.length} 个，本次必须本地跑 ${Object.keys(pages.required).length} 个（CI 计时合计约 ${Math.round(pageSeconds / 60)} 分钟，没计时的按 1 分钟估）`)

@@ -40,6 +40,7 @@
   "scripts/verify-ci-pr-plan.mjs": 30.9,
   "scripts/verify-classic-retire-2.mjs": 0,
   "scripts/verify-classic-retire-3.mjs": 0,
+  "scripts/verify-community-usage.mjs": 0.5,
   "scripts/verify-companion-analysis-export.mjs": 2.6,
   "scripts/verify-companion-analysis-snapshots.mjs": 5.9,
   "scripts/verify-concierge-desk.mjs": 0.2,
@@ -163,7 +164,9 @@
   "scripts/verify-otter-insights-worker.mjs": 102.1,
   "scripts/verify-otter-insights.mjs": 1.5,
   "scripts/verify-otter-sense-queue.mjs": 0.6,
-  "scripts/verify-otter-stat-deltas.mjs": 360.2,
+  "scripts/verify-sense-assets.mjs": 1.2,
+  "scripts/verify-otter-stat-deltas-random.mjs": 184.0,
+  "scripts/verify-otter-stat-deltas-rest.mjs": 167.0,
   "scripts/verify-owner-gate.mjs": 20,
   "scripts/verify-page-width.mjs": 0.1,
   "scripts/verify-paper-asset-v1.mjs": 0.1,
@@ -316,5 +319,7 @@
   "server/paper-import/sourceReferenceFigureFiles.test.mjs": 3.2,
   "server/question-bank/questionGroupListCache.test.mjs": 0.1,
   "server/question-bank/questionGroupOrder.test.mjs": 0.1,
-  "shared/import-storage/reviewFileRegistry.test.mjs": 0
+  "shared/import-storage/reviewFileRegistry.test.mjs": 0,
+  "scripts/verify-deck-browser.mjs": 90,
+  "scripts/verify-deck.mjs": 2
 }

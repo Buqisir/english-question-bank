@@ -8,7 +8,7 @@
 // - 同形词表（shared-forms.json）漏了词条数据里新出现的同形词，或两张表互相打架。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,8 @@ import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { listQueuePapers, pendingForPaper, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
+import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
 import { findHomographs, readSharedForms, sharedFormProblems } from '../server/paper-dictionary/sharedForms.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,18 +26,21 @@ const word = (headword, forms = [], senses = 1) => [`w:${headword}`, { entryId: 
   variants: [], forms: forms.map(form => ({ form, tags: [] })), lists: ['3000'], pattern: null, version: 1 }]
 const matchEntries = new Map([
   word('address', ['addresses', 'addressed']), word('leave', ['leaves', 'left']), word('leaf', ['leaves']),
-  word('left'), word('sky'), word('problem'),
+  word('left'), word('sky'), word('problem'), word('look'), word('forward'),
+  ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
+    forms: [], lists: [], pattern: null, version: 1 }],
 ])
 matchEntries.sharedForms = { left: ['w:left', 'w:leave'] }
 const senseEntry = (id, count, kind = 'word') => [id, { entryId: id, kind, headword: id.slice(2),
   senses: Array.from({ length: count }, (_, i) => ({ senseId: `${id}#s${i + 1}`, pos: 'v.', glossZh: `义${i + 1}`, folded: false })) }]
 const senseEntries = new Map([senseEntry('w:address', 3), senseEntry('w:leave', 2), senseEntry('w:leaf', 1),
-  senseEntry('w:left', 2), senseEntry('w:sky', 1), senseEntry('w:problem', 1)])
+  senseEntry('w:left', 2), senseEntry('w:sky', 1), senseEntry('w:problem', 1), senseEntry('w:look', 2), senseEntry('w:forward', 2),
+  senseEntry('w:look-forward-to', 1, 'phrase')])
 const text = 'We must address the leaves. Address it now. They address it again and address it more. The sky left.'
-const paperFor = (paperId, tier) => ({
+const paperFor = (paperId, tier, body = text) => ({
   paperId, title: `${paperId} 英语`, versionName: 'v1', publicationDigest: `sha256:${paperId}`, visibility: 'staff', tier,
   year: 2026, groups: [{ groupId: `group:${paperId}:reading-a`, groupType: 'reading',
-    passage: { paragraphs: [{ paragraphId: `block:${paperId}:reading-a:1`, text }] }, questions: [] }],
+    passage: { paragraphs: [{ paragraphId: `block:${paperId}:reading-a:1`, text: body }] }, questions: [] }],
 })
 
 try {
@@ -44,6 +49,8 @@ try {
   index.syncEntries(matchEntries)
   indexPaper(index, paperFor('paper-mock-queue', 'mock'), { match, matcherVersion: 'test-1' })
   indexPaper(index, paperFor('paper-gaokao-2026-queue', 'gaokao'), { match, matcherVersion: 'test-1' })
+  indexPaper(index, paperFor('paper-mock-phrase', 'mock', 'We look forward to the sky. Look at the sky and look forward. They look forward to it.'),
+    { match, matcherVersion: 'test-1' })
   index.setMeta('index_enabled', '1')
 
   // ---- pending list ----
@@ -63,6 +70,9 @@ try {
   assert(gaokao.items.every(item => item.inBudget), 'gaokao: everything goes to the Agent')
   assert(gaokao.items.every(item => item.singleSense === null), 'gaokao never takes the single-sense shortcut')
   assert.equal(singleSenseOf(senseEntries.get('w:sky'), 'gaokao'), null)
+  const withFolded = { entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: false }, { senseId: 'w:sky#s2', folded: true }] }
+  assert.equal(singleSenseOf(withFolded, 'mock'), null, 'a folded sense still counts: one open sense plus folded ones is not single-sense')
+  assert.equal(singleSenseOf({ entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: true }] }, 'mock'), 'w:sky#s1')
   const withPriority = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: new Set(['w:address']) })
   assert(withPriority.items.filter(item => item.candidates.includes('w:address')).every(item => item.inBudget),
     'priority entries are not capped')
@@ -84,6 +94,59 @@ try {
   index.db.exec('UPDATE paper_index SET pending_count = 999')
   for (const steps = index.fillPaperCountsSteps(); !(filled = steps.next()).done;) { /* one paper per step */ }
   assert.equal(JSON.stringify(listQueuePapers(index)), kept, 'a generation mismatch refills stale counts')
+  // 实词待判（规划 12-16）：名单没同步前一直是 null；同步后 = pending 去掉名单里的词条；名单读不到退回 null。
+  assert(listQueuePapers(index).every(paper => paper.pendingContent === null), 'no skip list yet: content pending is null')
+  const drain = steps => { let step; while (!(step = steps.next()).done) { /* one paper per step */ } return step.value }
+  const skipOf = ids => ({ digest: `test:${ids.join(',')}`, version: 'test', ids })
+  const pendingOf = (paperId, skipped) => index.db.prepare(`SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ? AND sense_id IS NULL
+    AND entry_id NOT IN (${skipped.map(() => '?').join(',') || "''"})`).get(paperId, ...skipped).n
+  const synced = drain(index.syncSenseSkipSteps(skipOf(['w:address'])))
+  assert(synced.filled >= 2, 'a new list refills every indexed paper')
+  for (const paper of listQueuePapers(index)) {
+    assert.equal(paper.pendingContent, pendingOf(paper.paperId, ['w:address']), `content pending of ${paper.paperId}`)
+  }
+  const mockPaper = () => listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-queue')
+  assert(mockPaper().pendingContent < mockPaper().pending, 'the listed entry is left out')
+  assert.equal(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled, 0, 'the same list does nothing')
+  drain(index.syncSenseSkipSteps(skipOf(['w:address', 'w:sky'])))
+  assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address', 'w:sky']), 'a changed list recounts')
+  drain(index.syncSenseSkipSteps(null))
+  assert(listQueuePapers(index).every(paper => paper.pendingContent === null), 'a missing or broken list leaves the counts null, not the total')
+  // A restart mid-refill: the digest is written, the papers still null are filled next time.
+  const half = index.syncSenseSkipSteps(skipOf(['w:address']))
+  half.next(); half.next()
+  assert(listQueuePapers(index).some(paper => paper.pendingContent === null), 'stopped halfway')
+  assert(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled >= 1, 'the next run fills the rest')
+  assert(listQueuePapers(index).every(paper => paper.pendingContent !== null))
+  // A rollback to code without the column: writes there bump generation but leave the column stale. Forward again,
+  // the generation mismatch recounts every paper (eqb-reviewer 12-16).
+  {
+    const fresh = JSON.stringify(listQueuePapers(index))
+    index.db.prepare("UPDATE meta SET value = '-1' WHERE key = 'pending_content_generation'").run()
+    index.db.exec('UPDATE paper_index SET pending_content_count = 999')
+    assert(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled >= 2, 'a generation mismatch recounts with the same list')
+    assert.equal(JSON.stringify(listQueuePapers(index)), fresh, 'stale counts from a rollback are replaced')
+  }
+  const contentBefore = mockPaper().pendingContent
+  {
+    const { readSenseSkipList, SENSE_SKIP_LIST_FILE } = await import('../server/paper-dictionary/senseSkipList.mjs')
+    const dir = mkdtempSync(path.join(tmpdir(), 'eqb-skip-'))
+    try {
+      assert.equal(readSenseSkipList(dir).missing, true)
+      mkdirSync(path.dirname(path.join(dir, SENSE_SKIP_LIST_FILE)), { recursive: true })
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), '{"version": "x", "groups": [')
+      assert(readSenseSkipList(dir).error, 'a broken file is an error, not an empty list')
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v', groups: [] }))
+      assert(readSenseSkipList(dir).error, 'an empty list is an error')
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v1', groups: [{ name: 'a', entryIds: ['w:the', 'w:a'] }, { name: 'b', entryIds: ['w:a'] }] }))
+      const read = readSenseSkipList(dir)
+      assert.deepEqual(read.ids, ['w:a', 'w:the'])
+      writeFileSync(path.join(dir, SENSE_SKIP_LIST_FILE), JSON.stringify({ version: 'v2', groups: [{ name: 'a', entryIds: ['w:the', 'w:a'] }] }))
+      assert.notEqual(readSenseSkipList(dir).digest, read.digest, 'a new version is a new digest')
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+    const real = readSenseSkipList(process.cwd())
+    assert(real.digest && real.ids.length > 50 && !real.ids.includes('w:as'), 'the repo list reads (agent-skip-entries.json)')
+  }
   console.log('ok sense queue: pending items, ambiguous groups, budget, single-sense shortcut')
 
   // ---- write back ----
@@ -111,6 +174,8 @@ try {
   const single = await writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
     rows: [{ ...anchor(after.items.find(item => item.surface === 'sky')), entryId: 'w:sky', senseId: 'w:sky#s1' }] })
   assert.equal(single.accepted, 1)
+  assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address']), 'sense writes keep content pending current')
+  assert(mockPaper().pendingContent < contentBefore, 'settled content words leave the count')
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
 
   // ---- routes: only Owner (human) and import accounts ----
@@ -145,22 +210,102 @@ try {
 
   // BUB-491: the paper route takes its entries from the dictionary the server loaded; while that is loading or
   // failed it answers 503 + retry-after; only with the dictionary switched off does it read the entries itself.
-  const paperCall = async paperDictionary => {
+  const queueRoutes = createSenseQueueRoutes({ rootDir: root, logger: { info() {}, warn: console.warn } })
+  const paperCall = async (paperDictionary, query = '', paperId = 'paper-mock-queue') => {
     const sent = {}
     const headers = {}
-    const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
-    const route = createSenseQueueRoutes({ rootDir: root }).find(item => item.method === 'GET' && item.pattern.test(url.pathname)
+    const url = new URL(`http://x/api/paper-dictionary/sense-queue/${paperId}${query}`)
+    const route = queueRoutes.find(item => item.method === 'GET' && item.pattern.test(url.pathname)
       && url.pathname.match(item.pattern)[1])
     await route.handle({ request: {}, url, match: url.pathname.match(route.pattern),
-      response: { setHeader: (name, value) => { headers[name] = value } },
+      response: { setHeader: (name, value) => { headers[name] = value },
+        writeHead: (status, head) => Object.assign(sent, { status, head }),
+        end: body => Object.assign(sent, { payload: JSON.parse(body), bytes: body.length }) },
       context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary,
         sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }) } })
     return { ...sent, headers }
   }
   const fromDictionary = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
   assert.equal(fromDictionary.status, 200)
-  assert.deepEqual(fromDictionary.payload, pendingForPaper(index, senseEntries, 'paper-mock-queue',
-    { priority: readSensePriority(root) }), 'the route uses the loaded dictionary\'s sense entries')
+  const whole = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: readSensePriority(root) })
+  assert.deepEqual(fromDictionary.payload, JSON.parse(JSON.stringify(whole)), 'the route uses the loaded dictionary\'s sense entries')
+  assert(fromDictionary.bytes > 0 && fromDictionary.head['content-type'].startsWith('application/json'), 'the worker\'s bytes go out as JSON')
+  // kind / limit / cursor（规划线程 12-13）：worker 里筛选分页；inBudget 按整份卷算，翻完等于整份筛出来的。
+  const phrasePaper = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
+  const isPhrase = item => item.candidates.some(id => phrasePaper.entries[id]?.kind === 'phrase')
+  for (const [kind, keep] of [['phrase', isPhrase], ['word', item => !isPhrase(item)], [null, () => true]]) {
+    const pages = []
+    let cursor = null
+    for (let turn = 0; turn < 500; turn++) {
+      const query = `?limit=3${kind ? `&kind=${kind}` : ''}${cursor ? `&cursor=${cursor}` : ''}`
+      const page = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query, 'paper-mock-phrase')
+      assert.equal(page.status, 200, query)
+      assert(page.payload.items.length <= 3)
+      for (const item of page.payload.items) for (const id of item.candidates) assert(id in page.payload.entries, 'entries cover the page')
+      assert.equal(Object.keys(page.payload.entries).length, new Set(page.payload.items.flatMap(item => item.candidates)).size, 'entries only for the page')
+      pages.push(...page.payload.items)
+      cursor = page.payload.nextCursor
+      if (!cursor) break
+    }
+    const want = phrasePaper.items.filter(keep)
+    assert(want.length > 0, `the sample paper has ${kind ?? 'any'} items`)
+    assert.deepEqual(pages.map(({ inPhrase, ...item }) => item), JSON.parse(JSON.stringify(want)), `${kind ?? 'all'}: pages add up to the whole list`)
+    if (kind === 'word') {
+      const spans = phrasePaper.items.filter(isPhrase)
+      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && item.start >= span.start && item.end <= span.end))
+      assert(pages.some(item => item.inPhrase), 'some word sits inside a pending phrase in the sample')
+    }
+  }
+  // 翻页中间判掉前面的处：游标按位置续，不跳不重。
+  {
+    const ready = { otter: { senseEntries }, otterStatus: () => 'ready' }
+    const first = await paperCall(ready, '?limit=2', 'paper-mock-phrase')
+    const judged = first.payload.items.find(item => item.candidates.length === 1)
+    const id = judged.candidates[0]
+    const written = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'test-1',
+      rows: [{ ...anchor(judged), entryId: id, senseId: `${id}#s1` }] })
+    assert.equal(written.accepted, 1)
+    const rest = await paperCall(ready, `?cursor=${first.payload.nextCursor}`, 'paper-mock-phrase')
+    const after = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
+    const key = item => `${item.blockKey}|${item.sentence}|${item.start}|${item.candidates.join()}`
+    const firstKeys = new Set(first.payload.items.map(key))
+    assert.deepEqual(rest.payload.items.map(key), after.items.map(key).filter(k => !firstKeys.has(k)),
+      'after a write-back between pages the next page starts right after the last item seen')
+    assert.equal(rest.payload.nextCursor, null)
+  }
+  assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '', 'paper-missing')).status, 404, 'a paper the index lacks: 404 from the worker')
+  // 一个出错的 worker 调用：可重试的回 503 + retry-after，别的照旧 500。
+  for (const [code, status] of [['OTTER_INSIGHTS_DOWN', 503], ['OTTER_INSIGHTS_TIMEOUT', 503], ['OTTER_INSIGHTS_HALTED', 503], [null, 500]]) {
+    const failing = { call: async () => { throw Object.assign(new Error('boom'), { code }) } }
+    const route = createSenseQueueRoutes({ rootDir: root, insights: failing, logger: { info() {} } }).find(item => item.method === 'GET' && /:paperId|\(\[\^\/\]\+\)/.test(String(item.pattern)))
+    const url = new URL('http://x/api/paper-dictionary/sense-queue/paper-mock-queue')
+    const sent = {}
+    const headers = {}
+    await route.handle({ request: {}, url, match: url.pathname.match(route.pattern), response: { setHeader: (n, v) => { headers[n] = v } },
+      context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human' }, otterIndex: index, paperDictionary: { otter: { senseEntries }, otterStatus: () => 'ready' },
+        sendJson: (_r, st) => Object.assign(sent, { status: st }) } })
+    assert.equal(sent.status, status, `${code}: ${status}`)
+    assert.equal(headers['retry-after'], status === 503 && code !== 'OTTER_INSIGHTS_HALTED' ? '1' : undefined)
+  }
+  // 两份义项投影（词典重载前后）同时在送：各送各的，请求都答，不互相抢着重送（审查 Must Fix）。
+  {
+    const client = createInsightsWorkerClient({ rootDir: root, logger: { info() {}, warn: console.warn } })
+    const a = senseProjectionOf(senseEntries)
+    // 新投影（词典重载后）：词头改了，能分出回的是哪一份。旧的那份故意慢一点到。
+    const b = senseProjectionOf(new Map([...senseEntries].map(([id, entry]) => [id, { ...entry, headword: `${entry.headword}-new` }])))
+    const slowA = new Promise(resolve => setTimeout(() => resolve(a), 50))
+    const calls = [slowA, b, slowA, b].map(senses => client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses }))
+    const settled = await Promise.race([Promise.all(calls), new Promise((_, reject) => setTimeout(() => reject(new Error('stuck')), 15_000).unref())])
+    assert(settled.every(value => value.status === 200), 'every call answers while two projections race')
+    // 之后带新投影的调用必须按新投影算（worker 最后收到的是最后发起的那一份）。
+    const later = await client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses: b })
+    const body = JSON.parse(Buffer.from(later.body).toString('utf8'))
+    assert(Object.values(body.entries).every(entry => entry.headword.endsWith('-new')), 'a later call with the new projection is answered with it')
+    await client.stop()
+  }
+  for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
+    assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)
+  }
   for (const status of ['loading', 'failed']) {
     const busy = await paperCall({ otter: null, otterStatus: () => status })
     assert.equal(busy.status, 503, `${status}: 503`)
@@ -168,7 +313,7 @@ try {
   }
   const disabled = await paperCall({ otter: null, otterStatus: () => 'disabled' })
   assert.equal(disabled.status, 200, 'dictionary switched off: the route reads the entries itself')
-  console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed')
+  console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed; the paper list comes from the worker, kind/limit/cursor pages add up to the whole list, write-backs between pages skip nothing')
 
   // ---- shared homograph forms stay complete against the real entry data ----
   const real = readMatchEntries(root)
@@ -215,7 +360,7 @@ try {
   const line = JSON.parse(JSON.stringify(packetItem(item, queue, 0)))
   assert.equal(line.sentence, 3, 'packet keeps the numeric sentence anchor')
   assert.equal(line.marked, 'The 【cat】 sat.')
-  assert.deepEqual(line.entries[0].senses.map(sense => sense.senseId), ['w:cat#s1'], 'folded senses stay out')
+  assert.deepEqual(line.entries[0].senses.map(sense => sense.senseId), ['w:cat#s1', 'w:cat#s2'], 'folded senses are shown after the open ones (BUB-509)')
   assert.deepEqual(agentRow(line, 'w:cat', 'w:cat#s1'), { paperId: 'p', blockKey: 'b', sentence: 3, start: 4, end: 7,
     blockHash: 'h', surface: 'cat', entryId: 'w:cat', senseId: 'w:cat#s1', sentenceText: 'The cat sat.' })
   assert.throws(() => agentRow({ ...line, sentence: 'The 【cat】 sat.' }, 'w:cat', 'w:cat#s1'), /sentence 不是整数/,
@@ -268,6 +413,79 @@ try {
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
   await verifyPhraseSweep()
+  // auto-swept（规划线程 12-16 定）：自动两路判光的卷 7 天不读；之后有 Agent 写回（release）或卷重建过（indexedAt 更晚）就提前放回。
+  const { autoSweptPapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const auto = [{ at: '2026-12-16T11:00:00Z', paperId: 'gk-a' }, { at: '2026-12-16T11:00:00Z', paperId: 'gk-b' },
+    { at: '2026-12-16T11:00:00Z', paperId: 'gk-c' }, { at: '2026-12-17T11:30:00Z', paperId: 'gk-b', release: true },
+    { at: '2026-12-08T11:00:00Z', paperId: 'gk-old' }]
+  const listed = [{ paperId: 'gk-a', indexedAt: '2026-12-15T18:00:00Z' }, { paperId: 'gk-c', indexedAt: '2026-12-16T19:00:00Z' }]
+  assert.deepEqual([...autoSweptPapers(auto, listed, Date.parse('2026-12-18T11:00:00Z'))], ['gk-a'],
+    'Agent rows (release) and a rebuild after the mark put papers back; marks expire after 7 days')
+  assert.deepEqual([...autoSweptPapers([...auto, { at: '2026-12-18T10:00:00Z', paperId: 'gk-b' }], listed, Date.parse('2026-12-18T11:00:00Z'))].sort(),
+    ['gk-a', 'gk-b'], 'a later mark wins over an earlier release')
+  console.log('ok auto-swept: papers with nothing for the automatic paths sit out 7 days unless Agent rows or a rebuild change them')
+  // Agent 题包（Owner 12-16 定虚词不判）：名单里的词条都在词条数据里；只要真题、跳过虚词、同组合并、义项只列一次。
+  {
+    const { agentSkipEntries, agentPackItems, groupedText } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const skip = agentSkipEntries()
+    const entryDir = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'entries')
+    const known = new Set(readdirSync(entryDir).filter(name => name.endsWith('.json'))
+      .map(name => JSON.parse(readFileSync(path.join(entryDir, name), 'utf8')).entryId))
+    assert.deepEqual([...skip].filter(id => !known.has(id)), [], 'every function word on the skip list is a dictionary entry')
+    assert(skip.has('w:the') && skip.has('w:be') && !skip.has('w:have'), 'the/be skipped, have still judged')
+    const senses = id => [{ senseId: `${id}#s1`, pos: 'v.', glossZh: '义1' }, { senseId: `${id}#s2`, pos: 'v.', glossZh: '义2', folded: true }]
+    const row = (idx, entryId, tier = 'gaokao', start = idx) => ({ idx, paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1,
+      blockHash: 'h', marked: `s${idx}`, tier, entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
+    const packets = [[row(0, 'w:the'), row(1, 'w:make'), row(2, 'w:take'), row(3, 'w:make')],
+      [row(0, 'w:make', 'mock', 40), row(1, 'w:make', 'gaokao', 1), row(2, 'w:take', 'gaokao', 50)]]
+    const items = agentPackItems(packets, skip, 10)
+    assert.deepEqual(items.map(item => [item.idx, item.entries[0].entryId, item.start]),
+      [[0, 'w:make', 1], [1, 'w:make', 3], [2, 'w:take', 2], [3, 'w:take', 50]],
+      'gaokao only, function words out, duplicates once, rows of one entry together, idx renumbered')
+    assert.equal(agentPackItems(packets, skip, 3).length, 2, 'a group that does not fit waits for tomorrow')
+    const text = groupedText(items)
+    assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
+    assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
+    assert.match(text, /^1｜s3$/m)
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once')
+  }
+  {
+    const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const key = [{ idx: 0, senseId: 'w:make#s1' }, { idx: 1, senseId: 'w:make#s2' }]
+    const verdict = reviewVerdict(key, new Map([[0, 'w:make#s1'], [1, 'w:make#s1']]), new Map([[1, { verdict: 'A', neighborSide: 'B' }]]), AGENT_REVIEW_RULE)
+    assert.deepEqual([verdict.rule, verdict.n, verdict.wrong], [AGENT_REVIEW_RULE, 2, 1], 'Agent blind review is scored under its own rule')
+    console.log('ok agent review: scored apart from review-2')
+  }
+  const { dropFoldedSingleSense, packetItem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const foldedQueue = { paper: { tier: 'mock' }, entries: {
+    'w:i': { headword: 'I', senses: [{ senseId: 'w:i#s2', folded: true }, { senseId: 'w:i#s1', folded: false }] },
+    'w:sky': { headword: 'sky', senses: [{ senseId: 'w:sky#s1', folded: false }] },
+    'w:p.m.': { headword: 'p.m.', senses: [{ senseId: 'w:p.m.#s1', folded: true }] } },
+  items: [{ candidates: ['w:i'], singleSense: 'w:i#s1' }, { candidates: ['w:sky'], singleSense: 'w:sky#s1' },
+    { candidates: ['w:p.m.'], singleSense: 'w:p.m.#s1' }] }
+  assert.deepEqual(dropFoldedSingleSense(foldedQueue).items.map(item => item.singleSense), [null, 'w:sky#s1', 'w:p.m.#s1'],
+    'entries with more than one sense, one of them folded, never take the single-sense shortcut, whatever the server says')
+  const shown = packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 1, blockHash: 'hhhhhhhh', sentenceText: 'I', candidates: ['w:i'] }, foldedQueue, 0)
+  assert.deepEqual(shown.entries[0].senses.map(sense => sense.senseId), ['w:i#s1', 'w:i#s2'], 'packets show folded senses too, open senses first')
+  console.log('ok folded senses: shown in packets after the open ones; no single-sense shortcut on entries that have them')
+  const { thinContext } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const at = (sentenceText, surface) => ({ sentenceText, start: [...sentenceText].indexOf(surface[0]) >= 0 ? sentenceText.indexOf(surface) : 0,
+    end: sentenceText.indexOf(surface) + surface.length })
+  assert.equal(thinContext(at('Excited.', 'Excited')), true)
+  assert.equal(thinContext(at('In a hotel.', 'hotel')), true)
+  assert.equal(thinContext(at('We stayed in a hotel.', 'hotel')), false)
+  assert.equal(thinContext({}), false, 'no sentence text: leave the decision to the usual rules')
+  console.log('ok thin context: bare option words skip the automatic paths')
+  const { dropSkippedPhrases, skipKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const anchor = { paperId: 'p', blockKey: 'b', sentence: 1, blockHash: 'h' }
+  const skipQueue = { entries: { 'w:you-know': { kind: 'phrase' }, 'w:know': { kind: 'word' } }, items: [
+    { ...anchor, start: 3, end: 11, entryId: 'w:you-know', candidates: ['w:you-know'] },
+    { ...anchor, start: 7, end: 11, entryId: 'w:know', candidates: ['w:know'] },
+    { ...anchor, start: 20, end: 28, entryId: 'w:you-know', candidates: ['w:you-know'] }] }
+  const kept = dropSkippedPhrases(skipQueue, new Set([skipKey({ ...anchor, start: 3, end: 11 }), skipKey({ ...anchor, start: 7, end: 11 })]))
+  assert.deepEqual(kept.items.map(item => item.start), [7, 20], 'skipped phrase rows leave; word rows at a skip key and other phrase rows stay')
+  console.log('ok phrase-skip: misfit phrase rows stay out of run/daily, their words go back to the usual paths')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 

@@ -656,7 +656,7 @@ assert.match(
   /downloadTaskMaterial\(task, 'dictation'\)[\s\S]{0,240}听写纸（含二维码）/u,
   '已生成任务必须提供右上角带二维码的听写纸',
 )
-assert.match(workbenchSource, /function renderTaskDownloadOptions[\s\S]{0,2400}单词卡（含二维码）[\s\S]{0,900}听写纸（含二维码）[\s\S]{0,900}教师答案[\s\S]{0,900}衡水体练字纸[\s\S]{0,900}下载全套（4份）/u, '四类资料与四份全套下载必须收进同一个下载资料菜单')
+assert.match(workbenchSource, /function renderTaskDownloadOptions[\s\S]{0,2400}单词卡（含二维码）[\s\S]{0,900}听写纸（含二维码）[\s\S]{0,900}教师答案[\s\S]{0,900}衡水体字帖[\s\S]{0,900}下载全套（4份）/u, '四类资料与四份全套下载必须收进同一个下载资料菜单')
 assert.doesNotMatch(workbenchSource, /圈词与拼写|word-search/u, '工作台不得保留圈词与拼写入口或材料类型')
 assert.match(workbenchSource, /已选 \{selectedReviewWords\.length\} 词[\s\S]{0,600}开始认词复习[\s\S]{0,600}生成听写[\s\S]{0,600}取消/u, '待复习选择栏必须以认词为主动作、听写为次动作')
 assert.doesNotMatch(workbenchSource, /订正纸|带二维码听写纸|二维码任务/u, '工作台不得保留旧术语或重复入口')
@@ -860,7 +860,7 @@ assert.equal(zipEntries.length, 4)
 assert.match(zipEntries[0], /多词组词义抽查-本轮错词-2词-美式\.pdf$/u)
 assert.match(zipEntries[1], /听写纸/u)
 assert.match(zipEntries[2], /教师答案/u)
-assert.match(zipEntries[3], /衡水体练字纸/u)
+assert.match(zipEntries[3], /衡水体字帖/u)
 assert.equal(zipEntries.some((name) => /圈词/u.test(name)), false)
 assert.equal(userDb.prepare('SELECT COUNT(*) AS count FROM vocabulary_dictation_tasks').get().count, taskCountBeforeRecordDownloads, '下载必须复用已生成的二维码听写任务，不得重复创建')
 

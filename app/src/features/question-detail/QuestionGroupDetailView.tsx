@@ -26,17 +26,23 @@
  *        E6 — App.tsx has no host fetch to piggyback on for either group).
  */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { ratingLabel, useCommunityUsage } from '../community/communityUsage.ts'
+import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import type { PaperBrowseDraftRead } from '../../auth/paperBrowseBoot.ts'
 import type { WholePaperConsumption } from '../paper-intelligence/canonicalConsumptionClient.ts'
 import {
   AlertTriangle,
+  Star,
   ArrowLeft,
   ReadingAnalysis,
   Eye,
   Papers,
   Pencil,
+  Presentation,
   Trash,
+  PaperLined,
 } from '../../icons'
+import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import type { QuestionGroupCard, QuestionGroupDetail, ReadingParseQuestionGroupResult, TopicLabel } from '../../domain/questionBank'
 import { sourceTypeLabel } from '../../domain/questionBank'
@@ -101,6 +107,8 @@ function topicLabelLeaf(topicLabel: TopicLabel): string {
 
 export type QuestionGroupDetailViewProps = {
   isOwnerView: boolean
+  /** 「⋯ 做成字帖」：登录的老师（非导题账号）才给；站内跳到字帖编辑器（链接本身也能中键开新标签）。 */
+  onMakeCopybook?: (paperId: string, groupId: string) => void
 
   detail: {
     selectedDetail: QuestionGroupDetail | null
@@ -127,6 +135,8 @@ export type QuestionGroupDetailViewProps = {
    * still lands on the same state via a full navigation, so 中键/新标签
    * stays correct even without this handler. */
   onOpenPaperBrowseLecture: (detail: QuestionGroupDetail) => void
+  /** 课件台（BUB-474）：只 staff 给；阅读理解和语法填空、且有已发布整卷的题组才出「做成课件」。 */
+  onOpenDeck?: (detail: QuestionGroupDetail) => void
   /** similar-passages-entry (E6): full corpus lookup, used to resolve a
    * 相似篇章 candidate's groupId to a full QuestionGroupCard (for 加入草稿卷
    * and the SW-3 thin-candidate disabled state) — same map App.tsx already
@@ -333,6 +343,7 @@ function DetailOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
 export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const {
     isOwnerView,
+    onMakeCopybook,
     detail: { selectedDetail, detailStatus, detailError },
     readingParse: { result: readingParseResult },
     onBack,
@@ -340,6 +351,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     onDelete,
     onOpenPaperBrowse,
     onOpenPaperBrowseLecture,
+    onOpenDeck,
     questionGroupById,
     captureSimilarDraftRead,
     onSimilarCards,
@@ -519,6 +531,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   })
 
   // ── 相似篇章：fetch-on-expand 原地展开面板（similar-passages-entry E6） ──
+  // 社区「N 人用过」（规划 C1）：这个题组被几位成员组进卷、收进题本；满 3 人才有。
+  const groupCommunity = useCommunityUsage([], [selectedDetail?.id])
+  const groupUsedBy = groupCommunity.group(selectedDetail?.id)?.usedBy ?? null
+  // 两维评价（规划 C2）：满 5 人才有「6 人评 · 值得做 83% · 比高考略难」。
+  const groupRated = ratingLabel(groupCommunity.groupRating(selectedDetail?.id))
+  const [rateTarget, setRateTarget] = useState<RateTarget | null>(null)
   const [similarPassagesOpen, setSimilarPassagesOpen] = useState(false)
   const [similarPassagesRequest, setSimilarPassagesRequest] = useState<SimilarPassagesRequestState | null>(null)
   const similarAbortRef = useRef<AbortController | null>(null)
@@ -614,6 +632,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         }} />}
       <ThanksMoment kind="report" token={reportThanks?.token} detail={reportThanks?.label} keptInCove={reportThanks?.keptInCove}
         onClose={() => setReportThanks(null)} />
+      {rateTarget && <RateDialog key={`${rateTarget.kind}:${rateTarget.id}`} target={rateTarget} keptInCoveVisible={coveVisible}
+        onClose={() => setRateTarget(null)} />}
       <Button className="detail-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} aria-hidden="true" />} onClick={onBack}>
         返回找题
       </Button>
@@ -640,6 +660,18 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                 <div className="peek-prop">
                   <dt>篇幅</dt>
                   <dd>{lengthLine}</dd>
+                </div>
+              )}
+              {groupUsedBy && (
+                <div className="peek-prop">
+                  <dt>用过</dt>
+                  <dd>{groupUsedBy} 人</dd>
+                </div>
+              )}
+              {groupRated && (
+                <div className="peek-prop">
+                  <dt>评价</dt>
+                  <dd>{groupRated}</dd>
                 </div>
               )}
               {chips.length > 0 && (
@@ -719,6 +751,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                   相似篇章
                 </Button>
               )}
+              {onOpenDeck && selectedDetail.canonicalPaperId
+                && (selectedDetail.groupType === 'reading' || selectedDetail.groupType === 'grammar_cloze') && (
+                <Button tone="strong" icon={<Presentation size={16} />} onClick={() => onOpenDeck(selectedDetail)} data-deck-entry="detail">
+                  做成课件
+                </Button>
+              )}
               {/* 「⋯」：登录成员都有「报告问题」（社区共建 T3，只对已上线的卷）；编辑、删除仍只给 Owner，服务器照旧检查权限。 */}
               {(selectedDetail.canonicalPaperId || (isOwnerView && selectedDetail.canEdit)) && (
                 <div className="peek-actions-menu">
@@ -726,6 +764,20 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                     label="更多操作"
                     items={[
                       ...(selectedDetail.canonicalPaperId ? [{
+                        key: 'rate',
+                        label: '评价这篇',
+                        icon: <Star size={16} aria-hidden="true" />,
+                        restoreFocus: false,
+                        onSelect: (_event: unknown, trigger: HTMLButtonElement | null) => setRateTarget({
+                          kind: 'group',
+                          id: selectedDetail.id,
+                          paperId: selectedDetail.canonicalPaperId!,
+                          paperTitle: reportPaperTitle(selectedDetail.paperName),
+                          label: selectedDetail.section || selectedDetail.passageTitle || '',
+                          listening: selectedDetail.groupType === 'listening',
+                          trigger,
+                        }),
+                      }, {
                         key: 'report',
                         label: '报告问题',
                         icon: <AlertTriangle size={16} aria-hidden="true" />,
@@ -744,6 +796,18 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                           view: 'detail',
                           trigger,
                         }),
+                      }] : []),
+                      // 字帖二期：这一组的主素材直接上纸（完形、语法填空、七选五是填好答案的全文）。
+                      ...(onMakeCopybook && selectedDetail.canonicalPaperId ? [{
+                        key: 'copybook',
+                        label: '做成字帖',
+                        icon: <PaperLined size={16} aria-hidden="true" />,
+                        href: copybookFromSourceHref(selectedDetail.canonicalPaperId, selectedDetail.id),
+                        onSelect: (event: MouseEvent<HTMLElement>) => {
+                          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                          event.preventDefault()
+                          onMakeCopybook(selectedDetail.canonicalPaperId as string, selectedDetail.id)
+                        },
                       }] : []),
                       ...(isOwnerView && selectedDetail.canEdit ? [
                         {

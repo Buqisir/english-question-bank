@@ -42,6 +42,10 @@
 - `role`：`passage`（正文、听力原文）| `stem` | `option`（含选项库）| `answer`（文字答案，如语法填空答案词形）。
 - `senseSource`：`null`（未判义）| `legacy`（从 git 旧标注迁来）| `agent` | `neighbor` | `single-sense`（单义项直接定）| `legacy-moved`（同形词条清理时按 sense-moves.json 改挂的旧标注，复核前不当近邻样本）| `editor`。
 - `ambiguous`：一个词形对应多个词条时，每个候选各出一行，`ambiguous:true`，同一处的候选 `candidateGroup` 相同。**计数不算 ambiguous 行**，判义后定下的那一行变成普通行。同形词条的白名单 `otter-data/shared-forms.json`（如 found→[w:found, w:find]）的 `forms` 里的词形也出歧义候选，只影响出现索引，不改词条显示和查词；不在表里的同形词仍由同形词头独占。补录时旧标注按 `otter-data/sense-moves.json` 改挂（null = 作废，留作待判）。
+- 短语重叠：一处只留一个短语行（`phraseWinners`：词数多 → 字符长 → 起点早 → 终点早 → entryId 字母序）。**部分重叠时先到的短语留下，另一个不建行**（如 gets out of hand 被 get out of 盖住）；这是已知限制，留错的行走误配标记，不改规则（BUB-509，本地 338 卷统计见 bub-509/twin-phrases-plan.md D 节）。
+- 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
+- 带 `one's` 空位的短语模式（`pattern.alternatives`），首词也按同拼写动词词条的标准形态匹配（标签含 past / participle / third-person）：shake {one's} head 也匹配 shook his head、shaking her head。不带 one's 的模式不展开（全展开时 all sorts of → sort-of、seen you → see-you 这类误配约三成）。展开的模式进该短语的匹配指纹和词集，走增量重建，不升算法版本；没有展开的短语指纹不变。
+- 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧（BUB-512）：`otter.entryById(源 id)` 给保留词条并带 `redirectedFrom`，词条页把地址换成保留 id；查词和看板（`otter.isRedirected`）不出源 id（worker 词条投影照旧含全部词条文件，和 worker 自己读目录一致）；保留词条带 `mergedHeadwords`（词条页「也写作」）。用户库：生词本里 entry_id 是源 id 的词在列表读取时走现有 `relinkWord` 改挂到保留词条（同 key 已有词就并入，出处不丢，日志 `entry-redirect relink`，幂等）；出处和复习卡上的旧 sense_id 不改写，读时经 `server/paper-dictionary/entryRedirects.mjs` 按 rehome 解析（null 按词条显示并打日志），复习卡同义项去重（siblingKey）也按解析后的义项认。
 
 ## 5. 读函数
 
@@ -79,13 +83,13 @@ index.entryStats(entryIds, { viewer })
 // 只有原文 ≥ OTTER_DEDUPE_MIN_CHARS（40 个字符）的块参与去重；更短的块（完形、七选五的单词选项，短题干，
 // 听力短句）各卷各算，「当过几次完形选项」才数得对。≥40 字符的套话题干（如 "Which of the following is the best
 // title for the text?"）照样合并；块哈希只看文本，同一份卷里重复的长块也合并。文字答案只和文字答案合并，不和同字的正文合并
-// （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（各有索引），列表按标记读；
+// （stats-5-dedupe-flags）。代表在重算统计时存进 occurrence.rep_public / rep_all（列表索引 occurrence_list_* 以 rep_x 开头，旧的 occurrence_rep_* 已删），列表按标记读；
 // 写入后到下一轮 reconcile 重算之前，新行先当代表、被删卷的副本暂不显示，几秒内恢复。
 // 升级到带标记的版本后，列表索引在后台线程建、全量重算分片让出（单次阻塞几十毫秒内）；这之前
-// listEntryOccurrences / listEntryPassages 返回空结果加 `pending: true`（status().listsReady 为 false），
+// 列表读（快读函数）返回空结果加 `pending: true`（status().listsReady 为 false；词条更新中另加 `updating: true`，见 §8.3），
 // 调用方照「index 没就绪」处理（退回 git 数据）。entryStats 一直可用：每个词条的计数整条换新，不会读到一半。
 
-index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })
+index.listEntryOccurrencesFast(entryId, { viewer, tier, yearFrom, yearTo, groupType, senseId, role, cursor, limit = 50 })  // 旧名 listEntryOccurrences 只在 index.reference
 // → { total, facets: { tier:{gaokao,mock}, years:{}, groupTypes:{}, senses:{}, roles:{} },
 //     items: [{ paperId, versionName, paperTitle, shortTitle, tier, year, visibility, groupId, groupType, blockKind,
 //               paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts, surface,
@@ -94,7 +98,7 @@ index.listEntryOccurrences(entryId, { viewer, tier, yearFrom, yearTo, groupType,
 // 同文去重（同上）：同一位置在多份卷里只列代表那一条，其余（只限 viewer 看得到的卷）放 alsoIn；代表在
 // tier/year 等筛选之前选定，所以 tier: 'mock' 不会列出照搬真题原文的模拟卷。total 和 facets 也按去重后数。
 
-index.listEntryPassages(entryId, { viewer, tier, groupType, yearFrom, limit })
+index.listEntryPassagesFast(entryId, { viewer, tier, groupType, yearFrom, limit })  // 旧名 listEntryPassages 只在 index.reference
 // → { items: [{ paperId, paperTitle, shortTitle, year, tier, groupId, groupType, hits, snippet, visibility,
 //               alsoIn: [{ paperId, shortTitle }] }] }
 // 按题组去重，一组一行；snippet 是第一处命中的整句。同文去重后只剩代表所在的题组，alsoIn 汇总组内各处的其他卷。
@@ -135,7 +139,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ### 7.2 同形词和义项改挂
 
 - `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
-- `otter-data/sense-moves.json`：同形词清理后旧义项的去处，值是新义项 id，`null` 表示作废、留作待判。补录时改挂的行 source=`legacy-moved`，抽查前不进近邻样本库。
+- `otter-data/sense-moves.json`：同形词清理后旧义项的去处，值是新义项 id，`null` 表示作废、留作待判。补录时改挂的行 source=`legacy-moved`，抽查前不进近邻样本库。词条合并另用同一文件的 `rehome` 表（`moves` 只给一次性补录，写入线程不读）：写入线程每次对账先看这个文件的内容摘要（meta `sense_moves_digest`），变了才跑一次：rehome 里被改挂义项的标注按同一位置复制一份到新义项所在词条（source=`legacy-moved`；该位置新词条已有标注的不动；作废的不动），然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
 
 ### 7.3 超纲词
 
@@ -162,7 +166,8 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 游离词原形：原形取决于整套已收录词形（进出课标表的词条会改变 accommodated 这类词的原形），所以 meta `stray_classifier_version` 存「分类规则版本:已知词表摘要」，摘要变了就把所有游离词的原形按词形分页重算一遍（只重写变了的行，断点续跑）。上线第一次会因为格式变化走一遍。
 - 判义：`sense_annotation` 按锚点存，重建时按锚点和 blockHash 套回，位置没变的判义原样保留，senseSource 不变。
 - 扫描只对开始时那一版词条投影有效。词条文件只随部署变，部署会重启进程，所以中途新发的卷本来就用同一版词条建，不用再扫。
-- 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。默认只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建：白天不让 13 分钟的全量自己跑。放行办法：挑低峰在生产 .env 加 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0` 并重启服务（属于生产配置变更，按授权规矩办），全量跑完（对账日志结束）后去掉再重启。改 `OTTER_MATCHER_VERSION` 的提交要在上线说明里写「需要放行全量」。
+- 全量重建只在三种情况下发生：`OTTER_MATCHER_VERSION` 变了（匹配算法改了）；库里没有 `entry_match_key`，而且 meta 的 `matcher_version` 对不上当前词条（库是别的词条建的，不知道旧投影）；以及手动清掉 key 表。全量时把所有卷置 stale，打 `ALERT full rebuild of every paper` 日志，原因写进 meta `full_rebuild_reason`。默认只告警（告警看板 `otter-full-rebuild`），不跑，新发的卷照常建：白天不让 15–30 分钟的全量自己跑。放行办法：挑低峰在生产 .env 加 `QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0` 并重启服务（属于生产配置变更，按授权规矩办），全量跑完（对账日志结束）后去掉再重启。改 `OTTER_MATCHER_VERSION` 的提交要在上线说明里写「需要放行全量」。
+- 开关的范围：它只拦上面三种全量。词条或匹配投影改动走增量，哪怕命中大部分卷（首词变形、常用词的 form）也不拦，部署后自动重建。所以估算命中超过一半卷的增量提交，上线说明必须写估算卷数和时长（12-15 生产 305 卷实测 28 分钟：建卷 950 s、词条统计重算 596 s；按「约 15–30 分钟，有导题 finalize 并发时取上限」写），报协调时加一句「窗口内不要同时跑批量软发布或导题 finalize」，只在 PT 9:00–14:00 推，推送前后 30 分钟不放别的推送（重启会打断重建），重建期间不重启服务；按批量软发布的停止线盯（主线程单次卡顿 >2 s、WAL >512 MB、memory.events 的 max/oom 不为 0 就报规划）。WAL 要按每次 checkpoint 的帧数看，不看结束时的文件大小（每次 checkpoint 后 WAL 从头写、文件缩回 64 MB）：写入线程除每 60 s 外，WAL 文件过 96 MB 也做一次 PASSIVE checkpoint（不挡读），每次日志带帧数折算的大小，过 256 MB 记 `ALERT otter WAL`，过 512 MB 记 `ALERT otter WAL stop line` 并设告警条件 `otter-wal-stop`（写明全卷重建中），对账结尾记本轮 WAL 峰值；单片超过 1 s 记 `ALERT writer slice`。下次全卷重建同时记 memory.stat 的 anon 和 file。估算用生产只读的 `papersWithTokensSteps` 同口径。
 - 一次性迁移：没有 key 表、但 meta 的 `matcher_version` 正好等于当前词条摘要时，直接写 key 表，并把各卷的 matcher_version 改成算法版本，不重建，日志 `match keys written for N entries; M papers kept, no rebuild`。
 - 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION` 取自 `shared/listening-sentences/lineWraps.mjs` 的 `LINE_WRAP_RULE_VERSION`（服务端合并句规则，BUB-478）。改合并规则的人在那里加一，只重建有 `block_kind='transcript'` 块的卷。BUB-478 的合并在 12-11 06:10 PT 那次全量重建前已上线，生产索引已经是合并后的句子，所以首版不重建。meta 里还没有这个值的库，直接记下当前版本，不重建。
 - 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。
@@ -195,19 +200,40 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 `listEntryOccurrences` / `listEntryPassages` 现在每次都扫这个词条的全部出现行（常用词冷读一百多 MB）。第一笔只把读它们要的东西预先存好、回填、核对，**读路径不切**（切换是下一笔，三处查询走 insights worker，主线程加防回退）。
 
 - occurrence 加列 `tier_rank`（真题 0、模拟 1）、`year_key`（−年份，无年份 1）：卷的列表顺序抄到行上。新写的行带上；老行由写入线程按卷补（每卷看首尾两行判断，500 行一个事务）。
-- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 留到切换那一笔再删。
+- 覆盖索引 `occurrence_list_public` / `occurrence_list_all`：`(entry_id, rep_x, tier_rank, year_key, paper_id, ordinal, sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`，一页 id 只读索引。补完列后由写入线程建（单条语句，在写入线程里跑，不占主线程）。旧的 `occurrence_rep_*` 在列表表索引建好后由写入线程删掉（规划 12-13 定，从「切换那一笔」提前）：EXPLAIN 核过 560 条语句，写入和核对路径都不用它们，只有没有生产路由的旧读法（listEntryOccurrences / Passages）会用；删后例句回退仍走 occurrence_list_*，篇章回退改走 occurrence_entry（本机冷读 w:the 98→135 MB），所以快读遇到 dirty 改为返回「更新中」，旧读法只留给测试（见下）。每次 reconcile 只删一个：先分片按索引顺序读一遍（每片让出，避免冷盘一条 DROP 超过写入超时），再单条 DROP。删前打快照，按侧库迁移报备。
 - `entry_facet(entry_id, audience, tier, year 0=无, group_type, sense_id ''=未判, role, ambiguous, n)`：这个词条每种分面组合的代表行数（答案行、歧义行也存，读时按 viewer 和 ambiguous 过滤）。总数 = 符合筛选的行相加，分面 = ambiguous=0 的行按列相加。
-- `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
+- `entry_group(entry_id, audience, paper_id, group_id, group_type, tier_rank, year_key, ordinal, ordinal_any, hits, answer_hits, stem_hits, first_id, first_any_id)`：每个题组一行，只数非歧义代表行（`stem_hits` 是 hits 里题干行的数目，`list-tables-2` 加，见 §8.4）；不带答案的 viewer 用 `ordinal/hits/first_id`（不含答案行，first_id 不会是只在答案里的句子），带答案的用 `ordinal_any/hits+answer_hits/first_any_id`。卷数仍取 `entry_stat`。
 - 两张表都是 WITHOUT ROWID、只有主键一棵树（一份卷的写入少动页）；读时按 (entry_id, audience) 前缀取出后排序。
 - 维护：整条重算（`writeCounts`）整条替换；发卷/撤卷/改版/判义写回在 §8.2 同一个事务里：分面按旧代表 −1、新代表 +1；题组对这份卷整卷重建、对同文他卷里代表变了的 (词条, 卷, 题组) 和判义写回的位置按行重算。分面减成负数：存 0、整条重算、计数记 meta `list_drift`。
 - 回填（写入线程，每轮对账最多 60 s，没做完 1 秒后接着下一轮；`QUESTION_BANK_OTTER_LIST_TABLES=off` 暂停）：补列 → 建索引 → 按 entry_id 顺序逐个词条整条写（游标 meta `list_tables_cursor` 和这个词条同一事务，重启接着做；被写入打断的词条重试两次，仍不行标 dirty）。游标之前的词条差额照常维护，之后的不动。做完写 meta `list_tables_version`（`OTTER_LIST_TABLES_VERSION`）。
 - 回滚保护：meta `list_tables_generation` 只在等于 generation 时跟着 bump；旧代码写过（generation 走了它没跟）再上新代码，表清空、各卷首尾行核对后重来。`paper_counts_generation` 同样改成只在相等时跟。
-- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由；词条在 `stat_dirty` 里（批量写、失败卷，标记和改行同事务）或题组首行已不在时，按现读法回答。分面漂移另打 `ALERT list tables drift`。
+- 可读判断 `tablesReady()`：listsReady、版本对、列补完、索引建好、generation 一致。快读函数 `listEntryOccurrencesFast` / `listEntryPassagesFast` 已写好但不接路由。分面漂移另打 `ALERT list tables drift`。
+- **更新中（规划 12-13 定）**：词条在 `stat_dirty` 里（批量写、失败卷、差额减成负数；标记和改行同事务）或题组首行已不在时，快读不再按现读法回读整条（常用词冷读几百 MB），返回空结果加 `pending: true, updating: true`（例句 `{ total: 0, facets, items: [], nextCursor: null, pending, updating }`，篇章 `{ total: 0, items: [], pending, updating }`）。dirty 不能久留：每轮对账开头、每卷之后和结尾都重算 dirty 词条；对账结束或判义写回后仍有 dirty，30 s 后再对账一次（只提前不推后：已定的更早对账照旧；连续 3 次没减少就不再加，留给每 5 分钟的对账和告警）；任何词条 dirty 超过 10 分钟告警 `ALERT dirty entries`（条件 `otter-stat-dirty`，带词条数），清掉后撤销。**切读路径那一笔的验收项**：词条页「在卷子里」一节和词频看板接住 `updating`，显示「更新中，稍后刷新」，用现有加载或空状态样式，不新增组件。
+- 旧读法 `listEntryOccurrences` / `listEntryPassages`（每次读该词条全部行，没有列表索引撑着）已从对外接口拿掉，只留在 `index.reference` 给测试当对照（verify-otter-index、verify-otter-stat-deltas）；otterService 的只读门面也不再转发。server/ 下除 otterIndex.mjs 外不得引用（verify-otter-index 检查）。
 - 核对：每天 4:00 PT 的自检同时比小表（只比已回填的词条），不一致修正并告警 `ALERT list tables audit`；整库核对就是这次自检的整库版。
 - 测试 `scripts/verify-otter-stat-deltas.mjs`：随机 200 步每 20 步，小表和整库重算逐行一致，快读和现读法在四种 viewer（员工×答案）× 15 种筛选/翻页下逐字段一致（含同文 alsoIn、答案行）；回填分 60–90 次跑完、中间穿插发卷撤卷判义，和整库重算一致；generation 错位后重来；最坏同文卷（本库最大卷的真题公开副本）发、撤单步最长 22–29 ms（写入连接手动 checkpoint，同口径 main 12–15 ms）。
 - 慢步日志：`[otter-index] slow step` 行加上这一片的读盘 KB（/proc/thread-self/io）和最后取用的 SQL。
+- 写入线程上单条迁移语句不让出（生产建两个列表索引一步 5.2 s）。主线程等写入线程：写请求默认 30 s，reconcile 不限，memory() 5 s（只给健康页，排在这类步骤后会超时一次，不影响写入）。以后若有单条语句可能超过 30 s 的迁移，要给对应请求单独放宽超时。
+
+### 8.4 切读路径（第二笔）和计数口径
+
+**计数口径（规划 12-10 定，12-15 重申）**：词条对学生显示的一切数字（徽章「n/37 卷真题」、逐年竖条、近五年、词频看板排序、「在卷子里」篇章和每组次数）只算学生读到的地方：正文、听力原文、选项和选项库（role `passage`、`option`），每处同文只算代表行。**不算**：题干（`stem`，如 "Who is the man?"）、答案块（`answer`）、歧义行、续写题给的段首提示「Paragraph 1: / Paragraph 2:」。卷数 = 有这类地方的真题卷数，只在题干里出现的卷不算。`entry_stat` / `sense_stat` 照旧含题干（判义、核对、差额沿用），读侧不再用它们当显示数。
+
+- 读法：`realPapers({viewer})`（看得到的真题卷数、年份范围、近五年起点）、`entrySummaries(ids, {viewer})`、`boardRowsSteps({viewer})`（生成器，分步让出）、`entryPassageGroups(id, {viewer, tier, groupType, senseId, limit 50, sentences 5})`。计数从 `entry_facet`（`ambiguous=0 AND role IN ('passage','option')`）加；卷数从 `entry_group` 的 `hits > stem_hits`；篇章组的次数 = `hits − stem_hits`，句子和「考过」（选项行）只取 passage/option。未就绪返回 `pending`，词条 dirty 返回 `updating`。
+- `entry_group.stem_hits`：`OTTER_LIST_TABLES_VERSION` 升到 `list-tables-2`，上线后写入线程清空小表重新回填（生产上次约 107 s，期间读侧返回 pending，前端显示「更新中，稍后刷新」）。
+- 续写段首提示：建索引时不收（`isWritingPromptHeading`：写作题组、句首、词形 paragraph、句头符合 `^\s*paragraph\s+\d+(?:\s*[:：.]|\s)`，冒号可有可无：2021 浙江 1 月卷两处没有冒号）。已建的库靠 meta `writing_prompt_rule`（现 `paragraph-heading-2`）：规则变了的那次对账，写入线程用同一判断就地删掉这些行（同一事务标 dirty、刷每卷计数、bump），不整卷重建。12-15 生产快照副本演练：563 行、282 份卷（快照 561 行 / 281 卷带冒号 + 2 行无冒号），每卷一个事务，总 3.5 s，最长一步 272 ms；句首之外没有别的词条落在这些位置。
+- 例句（`senseExamples`）同样跳过题干行。
+- 只在 insights worker 里读：`otterSummary` / `otterBoard` / `otterPassages`（`otterReads.mjs` 整形成 git 版同样的形状；看板每个受众一份缓存，generation 变了且距上次 ≥60 s 才重建，重建期间先给旧的）。主线程调这些读法抛 `OTTER_MAIN_THREAD_LIST_READ`。
+- 回退开关：`QUESTION_BANK_OTTER_READS=git` 回到 git 聚合（留一个发布周期）。
 
 ### 7.4 近邻判义复核（review-2）
 - 规则版本 `review-2`（2026-12-11，取代按单日一致率直接停用的 review-1）。只复核 `neighbor` 来源；不一致的交盲裁（A/B 随机，看不出哪边是近邻），裁定近邻错才算错，两说都通算可接受，挂错词条记为匹配问题、单列上报不计对错。
 - 停用：7 天滚动合计一致率 < 95%，或少数义项合计（≥10 处）< 90%；单日 < 85% 立即停。结果逐次追加到样本库 `review-results.ndjson`（带 `rule` 和 `decision`），停用、启用写进 `manifest.json`（`disabled`、`disabledReason`、`enabledReason`）。
 - 每日任务上限：每轮 ≤20 卷、按已发出行数计 ≤5000 处写回，串行，5xx 或无响应、单次接口 >30 秒即停。
+
+### 7.6 Agent 单词判义：虚词不判、盲审（2026-12-16）
+- Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」。名单是 `scripts/paper-dictionary/sense-judge/agent-skip-entries.json`（版本 `agent-skip-1`，89 个词条：冠词，人称/物主/反身代词，指示/不定代词，疑问词和关系词，基本介词 of/to/in/on/at/for/with/from/by/about/than，连词 and/or/but/nor/if/because/though/although/unless，be，not/yes）。have/do、情态动词、as、one/other、up/out/off 等带方向的小词照常判。
+- 名单只管 Agent 题包：名单里的词条不出 Agent 题包，不写任何标记，从名单删掉就放回队列。近邻（和单义项）对这些词条有把握时照常写回，不拦；所以虚词有一部分判义是正常的，不是漏网。
+- Agent 题包只出真题，同组候选词条的处排在一起、义项只列一次（`agent-pack`）；每天一个任务 1,000–1,500 处，不开并行子代理。
+- Agent 写回记进 `picks-ledger.ndjson`（source `agent`），每天抽 30 处盲审（规则 `agent-review-1`）：作答交新起的子代理，不一致交另一个新起子代理盲裁；和 review-2 分开记、分开报。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回。
+- 自动两路判光的卷记进 `auto-swept.ndjson`（同 `phrase-swept` 格式），7 天内 daily 不读；之后有 Agent 写回（`release`）或卷重建（列表 `indexedAt` 更晚）提前放回。

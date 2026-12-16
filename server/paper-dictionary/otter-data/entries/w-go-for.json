@@ -46,8 +46,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "go for",
   "senses": [
     {
@@ -482,6 +482,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:go-for#s-new-3a7dd1e2fff2afe8",
+      "pos": "短语",
+      "glossZh": "持续（一段时间）",
+      "note": "后接时间或距离：the music can go for 40 minutes。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

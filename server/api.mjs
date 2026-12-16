@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { buildPrintHtml } from './print-renderer.mjs'
 import { createDraftPaperRoutes } from './draft-paper/draftPaperRoutes.mjs'
-import { createDraftPaperStore } from './draft-paper/draftPaperStore.mjs'
+import { createDraftPaperStore, ensureDraftPaperBlocksShape } from './draft-paper/draftPaperStore.mjs'
 import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { alertTargetsFromEnv, createAlertDelivery, startAlertWatcher } from './monitoring/alertWatcher.mjs'
 import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
@@ -28,7 +28,7 @@ import {
   routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
-import { boundPublicationPaths, createPublicationReader, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
+import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
@@ -57,6 +57,8 @@ import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { createWordReviewRoutes } from './word-review/routes.mjs'
 import { createWordReviewRuntime } from './word-review/runtime.mjs'
+import { ensureWorkshopDocumentsShape } from './user-data/workshopDocuments.mjs'
+import { createWorkshopRoutes } from './workshop/workshopRoutes.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
 import { resolveStaticPublicationPath, sendPaperAssetStatic, sendListeningAudio } from './paper-import/paperAssetStatic.mjs'
 import { configuredBlobStore, storedPlaybackSource } from './paper-import/blobStore.mjs'
@@ -67,6 +69,10 @@ import { defineRoute, readJsonRouteBody, runRoutes } from './router/index.mjs'
 import { ensureMySpaceDatabaseShape, ensureMySpaceFilesRoot } from './my-space/mySpace.mjs'
 import { createMySpaceRoutes } from './my-space/mySpaceRoutes.mjs'
 import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
+import { createCommunityRoutes } from './community/communityRoutes.mjs'
+import { createCommunityRatingRoutes } from './community/ratingRoutes.mjs'
+import { ensureCommunityRatingsShape } from './community/ratings.mjs'
+import { backfillCommunityUsage, ensureCommunityUsageShape } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
 import { createListeningDictationRoutes, listeningDictationEnabled, publicListeningDictationRoutes } from './listening-dictation/routes.mjs'
@@ -76,17 +82,27 @@ import { ensureMemberReportsShape } from './community/reports.mjs'
 import { ensureKeepsakesShape } from './my-space/keepsakes.mjs'
 import { createMemberReportRoutes } from './community/reportRoutes.mjs'
 import { createListeningRecLabelStore } from './listening-rec/labelStore.mjs'
-import { createListeningRecRoutes } from './listening-rec/routes.mjs'
+import { listeningVectorHealthCounts } from './listening-rec/listeningVectors.mjs'
+import { createListeningRecRoutes, listeningTopicEngine as listeningTopicEngineSetting } from './listening-rec/routes.mjs'
 import { ensureLearnerResumeShape } from './user-data/learnerResume.mjs'
 import { createLearnerResumeRoutes } from './user-data/learnerResumeRoutes.mjs'
 import { createListeningTodayRoutes } from './listening-today/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
+import { createUnitPackStore } from './unit-pack/store.mjs'
+import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
+import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
+import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
+import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
 import { createAuthRoutes } from './auth/authRoutes.mjs'
 import { createAgentRoutes } from './agent-api/agentRoutes.mjs'
+import { createCapabilityTableRoutes } from './capabilities/capabilityTableRoutes.mjs'
+import { readEffectivePacks } from './capabilities/packAdjustmentStore.mjs'
+import { previewAccessFor } from './capabilities/preview.mjs'
 import { createAgentAuthGate, ensureAgentTokenShape } from './agent-api/agentTokens.mjs'
 import { ensureAgentSubmissionShape } from './agent-api/agentSubmissions.mjs'
 import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAvailability.mjs'
@@ -113,6 +129,7 @@ import { createSynonymDifficultyImplementation, loadSynonymDifficultyKnowledge, 
 import { createQuestionGroupParseImplementation } from './ai-parse/questionGroupParseService.mjs'
 import { createImportReviewStore } from './import-review/importReviewStore.mjs'
 import { rendererBuildId } from './import-review/promotionBootstrap.mjs'
+import { rendererBuildIdWaitRoute } from './import-review/rendererBuildIdProvider.mjs'
 import { createReviewCompatibilityStore } from './import-review/reviewCompatibilityStore.mjs'
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
@@ -127,7 +144,7 @@ import {
   normalizeTopicLabelPayload,
 } from '../shared/topics/topicTaxonomy.mjs'
 
-import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
+import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
 import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
@@ -167,13 +184,21 @@ const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || pa
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），不用另改备份脚本。
 const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
+// 教材单元包（BUB-385）：预制好的只读文件，导题账号按单元上传；含真题原句和译文，不进 git（仓库公开）。
+// 默认放在听力推荐标签目录的子目录里，scripts/backup-to-r2.sh 整目录 rclone copy listening-rec，已覆盖。
+const unitPackDir = process.env.QUESTION_BANK_UNIT_PACK_ROOT || path.join(listeningRecLabelsDir, 'unit-pack')
 // 听力省流量 Opus 音轨（F2）：同在 listening-rec 下，随整目录备份。开关默认关，打开要 Owner 点头。
 const listeningRenditionsDir = path.join(listeningRecLabelsDir, 'renditions')
 const listeningOpusEnabled = process.env.QUESTION_BANK_LISTENING_OPUS === 'on'
 // 听句填词听写单（BUB-483）：开关默认关；剪好的紧凑音频落盘缓存，可删可重建，不在 R2 备份范围里。
 const listeningDictationCacheDir = process.env.QUESTION_BANK_LISTENING_DICTATION_CACHE
   || path.join(rootDir, 'data/cache/listening-dictation')
+// 语法单空题库：题目从发布文件切进内存索引，这里只放预制质检结果 qc-v1.json（原子写入）。放在听力推荐标签目录的子目录里，
+// scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），和连读标注同一种放法，不用另改备份脚本。
+const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(listeningRecLabelsDir, 'grammar-single-blank')
 const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
+// BUB-475: listening 「再练同类」 topic term — rules | shadow (default) | vector.
+const listeningTopicEngine = listeningTopicEngineSetting(process.env.QUESTION_BANK_LISTENING_TOPIC_ENGINE)
 const port = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 const vocabularyAppOrigin = process.env.QUESTION_BANK_PUBLIC_ORIGIN || 'https://eqbank.cc'
 
@@ -229,11 +254,15 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('passageLocate', () => passageLocateService.schedule())
       step('similar', () => similarQuestionsStore.invalidate()) // also drops the vector snapshot
       step('vectors', () => similarVectorStore.rewarm())
+      // 新卷 / 改过概要的卷进听力推荐和向量待补（BUB-475）：后台分片重建，旧快照先照用。
+      // 待补接口自己每次重建，所以补算不受这一步快慢影响。
+      step('listening', () => void listeningRecLabelStore.refresh())
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
       step('groupSearch', () => groupSearchIndexStore.rewarm())
       step('facets', () => teachingFacetIndex.invalidate())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
+      step('grammarSingleBlank', () => grammarSingleBlankStore.invalidate())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
         questionGroupListCache.clear()
         scheduleQuestionGroupListPrewarm()
@@ -252,7 +281,12 @@ const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
   runWithReader: runWithStaffReader,
 })
-const listeningRecLabelStore = createListeningRecLabelStore({ paperAssetsDir, labelsDir: listeningRecLabelsDir })
+const listeningRecLabelStore = createListeningRecLabelStore({
+  paperAssetsDir, labelsDir: listeningRecLabelsDir,
+  // Listening topic vectors share the similar-vectors root under their own kind directory (BUB-475).
+  vectorsDir: path.join(similarVectorsDir, 'listening'),
+  runWithReader: runWithStaffReader,
+})
 const searchPhraseStore = createSearchPhraseStore({
   paperAssetsDir, phrasesDir: searchPhrasesDir, runWithReader: runWithStaffReader,
   onWrite: () => groupSearchIndexStore.rewarm(),
@@ -261,7 +295,9 @@ const searchPhraseStore = createSearchPhraseStore({
 const groupSearchIndexStore = createGroupSearchIndexStore({ paperAssetsDir, searchPhraseStore, runWithReader: runWithStaffReader })
 const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
+const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
+const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -538,6 +574,16 @@ export function getPrintReadyByGroupId(db, groupIds) {
   return withQuestionGroupWorkset(db, workset => getWorksetPrintReady(workset, ids))
 }
 
+// 单句语法填空块按本次请求的发布可见性现取题（只出 ready；取不到的显示「这道题已下线」）。
+const draftBlockKinds = createDraftBlockKinds({
+  resolveGrammarItems: itemIds => resolveGrammarItemsForRequest({ grammarSingleBlankStore }, itemIds),
+  // 单元包一键出纸（BUB-386）：按本次请求的读者现取包（staff 包只给 staff，句子按来源卷当前可见性滤过）；不在请求里取不到。
+  readUnitPack: (unitKey, edition) => {
+    const actor = requestPublicationActor()
+    if (!actor) return null
+    return readVisibleUnitPack({ unitPackStore, authMode: actor.authMode, session: actor.session }, unitKey, edition)
+  },
+})
 const draftPaperStore = createDraftPaperStore({
   exportDir,
   getPrintReadyByGroupId,
@@ -554,6 +600,7 @@ const draftPaperStore = createDraftPaperStore({
   selectBoundedQuestionGroupCards,
   selectStoredSourceFields,
   withQuestionGroupWorkset,
+  draftBlockKinds,
 })
 serverContext.draftPaperStore = draftPaperStore
 serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
@@ -564,8 +611,11 @@ serverContext.selectBoundedQuestionGroupCards = selectBoundedQuestionGroupCards
 serverContext.resolveDataUserId = resolveDataUserId
 serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.searchPhraseStore = searchPhraseStore
+serverContext.listeningTopicEngine = listeningTopicEngine
 serverContext.connectedSpeechStore = connectedSpeechStore
+serverContext.unitPackStore = unitPackStore
 serverContext.listeningRenditionStore = listeningRenditionStore
+serverContext.grammarSingleBlankStore = grammarSingleBlankStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
   loadCanonicalConsumption,
@@ -636,15 +686,20 @@ const serverRoutes = [
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
+  ...createCapabilityTableRoutes(),
   ...createMySpaceRoutes(),
   ...createListeningNotebookRoutes(),
   ...createListeningDictationRoutes({ enabled: listeningDictationEnabled(), cacheDir: listeningDictationCacheDir }),
+  ...createCommunityRoutes({ openUserDatabase }),
+  ...createCommunityRatingRoutes(),
   ...createListeningRecRoutes(),
   ...createLearnerResumeRoutes(),
   ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
+  ...createUnitPackRoutes(),
   ...createListeningRenditionRoutes(),
   ...createMemberReportRoutes(),
+  ...createGrammarSingleBlankRoutes(),
   ...createDraftPaperRoutes(),
   ...createExportRoutes(exportImplementation),
   ...createPaperCanonicalConsumerRoutes(),
@@ -682,6 +737,7 @@ const serverRoutes = [
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   ...createWordReviewRoutes(),
+  ...createWorkshopRoutes(),
   // D1 (grammar-facets-v2): I16·C verb-profile sidecar + its backfill route
   // retired — tense/voice/agreementSensitive now live on the grammar-fill-
   // analysis-v2 blank entry itself (server/search/teachingFacets.mjs).
@@ -850,13 +906,18 @@ function resolveCanonicalConsumption(input) {
 // open that finds user_version below the shape's version runs it again, so a
 // deleted-and-recreated or older file is always repaired. After restoring a backup
 // in place over the same file, restart the service (required, not automatic).
-const USER_DATABASE_SHAPE_VERSION = 3
+// 4 (ADR-0030): users.account_type + account_grants; existing human accounts backfilled to teacher once.
+const USER_DATABASE_SHAPE_VERSION = 4
 let userDatabaseShapeIdentity = null
 
-export function openUserDatabase({ readOnly = false } = {}) {
+// busyTimeoutMs: command-line tools (create-user, grant-account) wait for the
+// running service's lock, including during the shape migration below. The service
+// itself keeps the default (fail fast, answered as a retryable 409).
+export function openUserDatabase({ readOnly = false, busyTimeoutMs = 0 } = {}) {
   mkdirSync(path.dirname(userDataDbPath), { recursive: true })
   const db = new DatabaseSync(userDataDbPath, { readOnly })
   db.exec('PRAGMA foreign_keys = ON')
+  if (busyTimeoutMs > 0) db.exec(`PRAGMA busy_timeout = ${Math.floor(busyTimeoutMs)}`)
   if (!readOnly) {
     try {
       const stat = statSync(userDataDbPath)
@@ -917,6 +978,8 @@ export function ensureUserDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_draft_paper_items_draft ON draft_paper_items(draft_paper_id, order_index);
     CREATE INDEX IF NOT EXISTS idx_draft_paper_items_group ON draft_paper_items(group_id);
   `)
+  // 草稿卷内容块（单句语法填空等），和题组同级；CREATE IF NOT EXISTS，老库下次写打开时补上。
+  ensureDraftPaperBlocksShape(db)
   ensureMySpaceDatabaseShape(db)
   ensureAuthDatabaseShape(db)
   ensureAgentTokenShape(db)
@@ -928,6 +991,9 @@ export function ensureUserDatabaseShape(db) {
   ensureLearnerResumeShape(db)
   ensureMemberReportsShape(db)
   ensureKeepsakesShape(db)
+  ensureCommunityUsageShape(db)
+  ensureWorkshopDocumentsShape(db)
+  ensureCommunityRatingsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)
@@ -1027,8 +1093,24 @@ export function ensureUserDatabaseShape(db) {
     CREATE INDEX IF NOT EXISTS idx_my_space_artifacts_user ON my_space_artifacts(user_id, generated_at);
   `)
 
-  if (userVersion < 3) {
-    db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
+  if (userVersion < USER_DATABASE_SHAPE_VERSION) {
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      // Re-read inside the write lock: another process (create-user.mjs while the
+      // service boots) may have migrated and then created a student meanwhile.
+      const lockedVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version || 0)
+      // ADR-0030: 迁移当天所有真人账号（Owner 和成员）归老师包，能力和今天一样。
+      // 只在第一次升到版本 4 时跑一次；之后新建的学生账号不会被改回老师。
+      // 导题 Agent 账号留默认值（它们的能力一律为空）。
+      if (lockedVersion < 4) {
+        db.exec("UPDATE users SET account_type = 'teacher' WHERE account_kind = 'human'")
+      }
+      if (lockedVersion < USER_DATABASE_SHAPE_VERSION) db.exec(`PRAGMA user_version = ${USER_DATABASE_SHAPE_VERSION}`)
+      db.exec('COMMIT')
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
   }
 }
 
@@ -1577,7 +1659,7 @@ function rowToQuestionGroupCard(
   return {
     id: row.id,
     title: row.title,
-    source: [row.year, region, row.paper_name].filter(Boolean).join(' '),
+    source: paperSourceLabel({ year: row.year, region: row.region, paperName: row.paper_name }),
     sourceType: row.source_type,
     year: row.year,
     region,
@@ -4424,9 +4506,12 @@ function applyAuthGate(request, response, pathname) {
   try { readDb = openUserDatabase({ readOnly: true }) } catch { readDb = null }
   let authState
   let session
+  let preview = null
   try {
     authState = readAuthStoreState(readDb)
     if (authState === 'ready') session = readSession(readDb, readSessionTokenFromRequest(request))
+    // 管理台「按某一档看网站」：只有真人 Owner 会话认预览 cookie，这次请求的能力按那一档算。
+    if (session) preview = previewAccessFor(session, request, readEffectivePacks(readDb))
   } finally {
     try { readDb?.close() } catch { /* already closed */ }
   }
@@ -4464,6 +4549,11 @@ function applyAuthGate(request, response, pathname) {
       username: session.username,
       role: session.role,
       accountKind: session.accountKind || 'human',
+      // ADR-0030: computed for this request by readSession; never cached across requests.
+      accountType: session.accountType,
+      capabilities: preview ? preview.capabilities : session.capabilities,
+      limits: preview ? preview.limits : session.limits,
+      preview: preview ? preview.tier : null,
     },
     authMode: 'enforced',
   }
@@ -4488,6 +4578,11 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
     || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
+    // Grammar single-blank bank: blind-QC queue and verdict write-back (语法单空题库预制质检).
+    || (method === 'GET' && pathname === '/api/grammar-single-blank/qc-queue')
+    || (method === 'PUT' && pathname === '/api/grammar-single-blank/qc')
+    // Textbook unit packs (教材单元包, BUB-385): prebuilt per unit, uploaded after Owner approval.
+    || (method === 'PUT' && /^\/api\/unit-packs\/[^/]+$/.test(pathname))
     // Otter dictionary sense judging (獭獭词典判义队列): read the pending list, write senses back.
     || (method === 'GET' && /^\/api\/paper-dictionary\/sense-queue(?:\/[^/]+)?$/.test(pathname))
     || (method === 'POST' && pathname === '/api/paper-dictionary/sense-annotations')
@@ -4508,12 +4603,32 @@ function importAgentAccountRouteAllowed(method, pathname) {
 // bootstrap-open mode. `applyAuthGate` above is responsible for making sure
 // authMode is always one of the two known strings in every reachable branch —
 // this function only trusts what it's given.
-function ownerGateBeforeHandle(route, { response, context }) {
-  if (!route.ownerOnly) return false
+//
+// ADR-0030: the same hook also checks a route's `requires` capability, in the
+// same place and with the same positive authMode check (open mode = Owner view,
+// every capability). ownerOnly is checked first and keeps its exact 403 body.
+// A missing capability answers 403 { error: 'capability_required', capability }
+// so the frontend can tell which one is missing.
+export function ownerGateBeforeHandle(route, { response, context }) {
   if (context?.authMode !== 'enforced') return false
-  if (context?.session?.role === 'owner') return false
-  sendJson(response, 403, { error: 'forbidden' })
-  return true
+  if (route.ownerOnly && context?.session?.role !== 'owner') {
+    sendJson(response, 403, { error: 'forbidden' })
+    return true
+  }
+  if (route.requires && !context?.session?.capabilities?.includes(route.requires)) {
+    sendJson(response, 403, { error: 'capability_required', capability: route.requires })
+    return true
+  }
+  return false
+}
+
+// ADR-0030: a typo in `requires` must fail at boot, not silently 403 every caller.
+export function assertRouteCapabilitiesKnown(routes) {
+  for (const route of routes) {
+    if (route.requires !== null && !isCapabilityKey(route.requires)) {
+      throw new Error(`route ${route.method} ${route.pattern} requires unknown capability: ${route.requires}`)
+    }
+  }
 }
 
 // BUB-476: renderer build id readiness (see rendererBuildIdProvider.mjs). Waiting is
@@ -4627,8 +4742,8 @@ async function handleRequest(request, response) {
     // BUB-476: staff and Review requests read the renderer build id. Right after a restart
     // it is still being hashed off-thread; wait for it here instead of hashing ~250 MB
     // synchronously inside the request (10–11 s event-loop stalls for every user).
-    if (rendererBuildIdPending() && (url.pathname.startsWith('/api/import-') || url.pathname.startsWith('/api/agent')
-      || authResult.session?.role === 'owner' || authResult.session?.accountKind === 'import_agent')) {
+    // Only routes that read the Review store wait (2026-12-15: Owner's draft page waited 13 s after a restart).
+    if (rendererBuildIdPending() && rendererBuildIdWaitRoute(url.pathname, authResult.session)) {
       await waitForRendererBuildId()
     }
 
@@ -4730,6 +4845,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (migrationLeader) ensureDatabaseShape()
     getImportReviewStore()
   } finally { migrationLeader?.release() }
+  // Also brings the user database to the current shape (ADR-0030 account_type,
+  // account_grants) before the first request reads a session read-only.
   openUserDatabase({ readOnly: false }).close()
   ensureMySpaceFilesRoot(userSpaceFilesDir)
   getImportReviewStore()
@@ -4826,11 +4943,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         } catch (error) {
           console.warn(`[vector-health] 搜法计数失败：${error?.message || error}`)
         }
-        return { passage: vectorHealthCounts(snapshot), ...(phrases ? { 'search-phrases': phrases } : {}) }
+        // 听力话题向量（BUB-475）同样在自己的只读读者里建；出错也不拖累别的计数。
+        let listening = null
+        try {
+          const listeningSnapshot = await listeningRecLabelStore.buildInBackground()
+          if (listeningSnapshot) listening = listeningVectorHealthCounts(listeningSnapshot)
+        } catch (error) {
+          console.warn(`[vector-health] 听力向量计数失败：${error?.message || error}`)
+        }
+        return {
+          passage: vectorHealthCounts(snapshot),
+          ...(phrases ? { 'search-phrases': phrases } : {}),
+          ...(listening ? { listening } : {}),
+        }
       },
     })
   }
 
+  assertRouteCapabilitiesKnown(serverRoutes)
   {
     const db = openUserDatabase({ readOnly: true })
     try {
@@ -4844,6 +4974,26 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     }
   }
 
+  // 社区「N 人用过」（ADR-0029）：把上线前的草稿卷和听力题本补进 community_usage，补过就跳过。
+  // 失败只记警告：人数晚补不影响任何主功能。
+  try {
+    const userDb = openUserDatabase()
+    try {
+      const bankDb = existsSync(dbPath) ? openDatabase() : null
+      try {
+        const result = backfillCommunityUsage(userDb, bankDb)
+        if (!result.skipped) console.log(`[community] usage backfill inserted ${result.inserted} rows`)
+        if (result.deferred) console.warn('[community] usage backfill deferred: group ownership index not ready, will retry on next start')
+      } finally {
+        bankDb?.close()
+      }
+    } finally {
+      userDb.close()
+    }
+  } catch (error) {
+    console.warn(`[community] usage backfill failed: ${error instanceof Error ? error.message : String(error)}`)
+  }
+
   server.listen(port, '127.0.0.1', () => {
     console.log(`Question bank API listening on http://127.0.0.1:${port}`)
     console.log(`SQLite database: ${dbPath}`)
@@ -4852,6 +5002,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
     // 找题检索的词面索引，排在向量之后（BUB-502）。
     groupSearchIndexStore.warm({ delayMs: 4000 })
+    // BUB-506: build the listening-rec label snapshot in the background (sliced) so the first
+    // my-space/overview after a restart does not build it on the main thread (3.6 s stall).
+    setTimeout(() => {
+      void listeningRecLabelStore.warm().then(snapshot => {
+        if (snapshot) logEvent('listening-rec-labels-prewarm', { ...listeningRecLabelStore.lastBuild(), papers: snapshot.stats.indexed })
+      })
+    }, 8000).unref()
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))

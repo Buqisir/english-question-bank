@@ -112,6 +112,7 @@ import {
   projectListeningGroupPresentation,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
+import { CONTENT_BLOCK_PRINT_CSS, renderContentBlockAnswerPage, renderContentBlockQuestions } from './draft-paper/contentBlockPrint.mjs'
 
 const readingLayoutCss = readFileSync(
   new URL('../shared/papersurface/readingLayout.css', import.meta.url),
@@ -1226,6 +1227,36 @@ export function assertDraftPrintData({ items, blocks, canonicalConsumption, gram
   }
 }
 
+/**
+ * 共享打印抬头：标题下一行「班级 ____ 姓名 ____」（Owner 2026-12-11 定，记在 DESIGN.md「打印抬头」）。
+ * 服务端打印只在这里定义一次：buildPrintHtml({ nameLine: true }) 印在卷名下面，学生卷才印。
+ * 字帖等其他打印以后要「姓名」行也改用它（fields 换成只有「姓名」）。
+ */
+export const PRINT_NAME_LINE_FIELDS = Object.freeze(['班级', '姓名'])
+
+export function printNameLineHtml({ fields = PRINT_NAME_LINE_FIELDS } = {}) {
+  const items = fields.map(label => `<span class="print-name-field">${escapeHtml(label)}<span class="print-name-blank"></span></span>`)
+  return `<p class="print-name-line" data-print-name-line>${items.join('')}</p>`
+}
+
+// 横线用下边框画（和卷面挖空同一种 1px 实线），每格 7em 宽，两格之间空 2em；整行居中在卷名下面。
+export const PRINT_NAME_LINE_CSS = `
+.print-name-line { margin: 0.2em 0 0; text-align: center; font-size: 1em; line-height: 1.6; break-after: avoid; }
+.print-name-field { display: inline-block; white-space: nowrap; }
+.print-name-field + .print-name-field { margin-left: 2em; }
+.print-name-blank { display: inline-block; width: 7em; margin-left: 0.3em; border-bottom: 1px solid currentColor; vertical-align: baseline; height: 1em; }
+`
+
+/**
+ * CSS 字符串里的字（页脚 content 用）：先截到 60 个字，再把字母、数字、汉字、空格和常见标点以外的字
+ * 一律写成 CSS 转义（\\3C 这种），引号、反斜杠、尖括号都出不了字符串，也关不掉 <style>。
+ */
+export function cssStringText(value) {
+  return Array.from(String(value ?? '').replace(/[\n\r]/g, ' ')).slice(0, 60)
+    .map(ch => /[\p{L}\p{N} ·.,:;!?()（）\-—_]/u.test(ch) ? ch : `\\${ch.codePointAt(0).toString(16).toUpperCase()} `)
+    .join('')
+}
+
 export function buildPrintHtml({
   title,
   versionType,
@@ -1262,6 +1293,11 @@ export function buildPrintHtml({
   // listening chrome stay source-keyed. Only renderDraftProduct's student
   // render passes true; every other caller keeps source numbers.
   sequentialQuestionNumbers = false,
+  // 单元包一键出纸（BUB-386，Fable 12-10）：整份只有单元练习时不是「英语试题」，页脚印「必修第一册 Unit 1 · 第 N 页」。
+  // 不传时照旧印共享页脚。
+  footerLabel = null,
+  // 共享打印抬头「班级 ____ 姓名 ____」（Owner 2026-12-11）：标题下一行，学生卷才印。
+  nameLine = false,
 }) {
   assertPrintVisibleStructure(canonicalConsumption)
   const renumberCanonical = sequentialQuestionNumbers === true
@@ -1746,6 +1782,8 @@ export function buildPrintHtml({
     return `<div class="options-list">${options.map((o) => `<p>${escapeHtml(o.label)}. ${escapeHtml(o.content)}</p>`).join('')}</div>`
   }
 
+  const contentBlockAnswers = []
+  const hasContentBlocks = Array.isArray(blocks) && blocks.some(block => block.type === 'content_block')
   if (Array.isArray(blocks) && blocks.length > 0) {
     let questionNum = startNum
     let groupNum = 0
@@ -1902,6 +1940,16 @@ export function buildPrintHtml({
         } else sections.push(instructionHtml)
       } else if (block.type === 'page_break') {
         sections.push('<div class="page-break"></div>')
+      } else if (block.type === 'content_block' && block.contentBlock) {
+        // 草稿卷内容块（如单句语法填空）：题号接全卷连续编号；排版在 draft-paper/contentBlockPrint.mjs。
+        groupNum += 1
+        const rendered = renderContentBlockQuestions(block.contentBlock, { startNumber: questionNum, teacher: isTeacher })
+        sections.push(rendered.html)
+        questionNum = rendered.nextNumber
+        if (!isTeacher && block.contentBlock.payload?.answersAtEnd !== false) {
+          contentBlockAnswers.push({ blockId: block.contentBlock.blockId, kind: block.contentBlock.kind, heading: block.contentBlock.heading,
+            headingText: block.contentBlock.headingText, answers: rendered.answers })
+        }
       } else if (block.type === 'question_group' && block.questionGroupId) {
         const item = itemByGroupId.get(block.questionGroupId)
         if (!item) continue
@@ -2353,6 +2401,9 @@ export function buildPrintHtml({
         sections.push(groupHtml)
       }
     }
+    // 学生卷：内容块的答案页放在全卷最后，另起一页。
+    const contentBlockAnswerPage = renderContentBlockAnswerPage(contentBlockAnswers)
+    if (contentBlockAnswerPage) sections.push(contentBlockAnswerPage)
   } else {
     // Legacy: render by items. draft-depassage-letter cut: never had
     // passage-letter rendering (nothing to retire) and is not given the new
@@ -2391,6 +2442,15 @@ export function buildPrintHtml({
   const versionLabel = isTeacher ? '（教师版 含答案解析）' : ''
   const densityClass = isExam ? 'exam' : 'handout'
 
+  // 页脚外框：标准页脚和自带文字的页脚（footerLabel）共用，字节和原来的标准页脚一样。
+  const footerBoxDeclarations = `    font-family: ${paperSurfaceTokens.paperFontStack};
+    font-size: ${
+      sectionHeadingRuntime.printPdf.fontSizePt
+      * paperTypographyRuntime.footerContract.fontSizeRelativeToBody
+    }pt;
+    color: #000;
+    vertical-align: top;
+    padding-top: 4.1mm;`
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2413,17 +2473,18 @@ ${fontRenderingCss}
 
   @bottom-center {
     content: "${paperTypographyRuntime.footerContract.prefix}" counter(page) "${paperTypographyRuntime.footerContract.pageSuffix}" counter(pages) "${paperTypographyRuntime.footerContract.totalSuffix}";
-    font-family: ${paperSurfaceTokens.paperFontStack};
-    font-size: ${
-      sectionHeadingRuntime.printPdf.fontSizePt
-      * paperTypographyRuntime.footerContract.fontSizeRelativeToBody
-    }pt;
-    color: #000;
-    vertical-align: top;
-    padding-top: 4.1mm;
+${footerBoxDeclarations}
   }
 }
-
+${footerLabel ? `/* 自带页脚文字的纸（单元练习「必修第一册 Unit 1 · 第 N 页」，BUB-386）：只换页脚文字。
+   Paged.js 后一条 @page 的 @bottom-center 整块替换前一条（不按属性层叠），所以字体、字号、位置要再写一遍。 */
+@page {
+  @bottom-center {
+    content: "${cssStringText(footerLabel)} · 第 " counter(page) " 页";
+${footerBoxDeclarations}
+  }
+}
+` : ''}
 body {
   /* A4 content height minus the largest supported before/after figure gaps.
      The shared flex layout reserves the actual caption height before fitting
@@ -3299,13 +3360,13 @@ ${isTeacher ? `
 .handout .question-group[data-canonical-group-type="reading"] .canonical-reading + .question {
   margin-top: 0;
 }
-</style>
+${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}${nameLine && !isTeacher ? PRINT_NAME_LINE_CSS : ''}</style>
 </head>
 <body class="${densityClass} paper-print">
 ${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${mockPaperCoverName(canonicalConsumption?.paperSourceType, title, canonicalConsumption?.paperHeaderTitle) ? `<p class="canonical-paper-mock-name" data-canonical-mock-name>${escapeHtml(mockPaperCoverName(canonicalConsumption.paperSourceType, title, canonicalConsumption.paperHeaderTitle))}</p>` : ''}<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(listeningOpening.title)}</h1><div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `
 <div class="paper-header">
   <h1>${escapeHtml(title || '英语试题')}</h1>
-  ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}
+  ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}${nameLine && !isTeacher ? `\n  ${printNameLineHtml()}` : ''}
 </div>`}
 ${sections.join('\n')}
 </body>

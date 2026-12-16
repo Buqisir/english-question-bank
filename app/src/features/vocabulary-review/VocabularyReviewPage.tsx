@@ -143,7 +143,7 @@ const VOCABULARY_DOWNLOAD_OPTIONS: Array<{
   { ...VOCABULARY_PICTURE_MATERIALS[1], description: '按题号核对，列出未出题的词' },
   { kind: 'dictation', label: '听写纸', description: '15题一页，扫码自动听写' },
   { kind: 'answer', label: '教师答案', description: '与听写纸逐题对应' },
-  { kind: 'handwriting', label: '衡水体练字纸', description: '自选单词，描红后独立书写' },
+  { kind: 'handwriting', label: '衡水体字帖', description: '自选单词，描红后独立书写' },
 ]
 
 type VocabularyPrintRequest = {
@@ -1417,7 +1417,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           : kind === 'picture-answer'
           ? `${title}-看图说义教师答案.pdf`
           : kind === 'handwriting'
-          ? `${title}-衡水体练字纸${options.handwritingMode === 'single' ? '-每词1遍' : ''}-${options.selectedEntryIds?.length ?? printEntries.length}词.pdf`
+          ? `${title}-衡水体字帖${options.handwritingMode === 'single' ? '-每词1遍' : ''}-${options.selectedEntryIds?.length ?? printEntries.length}词.pdf`
           : `${title}-${option?.label || '生词资料'}-${printAccent === 'american' ? '美音' : '英音'}.pdf`,
         mimeType: 'application/pdf',
       })
@@ -1678,7 +1678,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       title={setTitleInput.trim() || vocabularySet.title}
       entries={printEntries}
       busy={pdfDownloadBusy}
-      // 打开它的是下载资料里的练字纸选项，关上后焦点回到「下载资料」。
+      // 打开它的是下载资料里的字帖选项，关上后焦点回到「下载资料」。
       returnFocus={() => downloadTriggerRef.current}
       onCancel={() => setHandwritingSelectionMode(null)}
       onConfirm={(selectedEntryIds, practiceMode) => {
@@ -2161,7 +2161,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           <VocabularyPicturePrint rows={pictureRows ?? []} teacher={printRequest.kind === 'picture-answer'} title={vocabularySet?.title ?? ''} />
         ) : printRequest?.kind === 'handwriting' ? (
           <VocabularyHandwritingPrint
-            title={vocabularySet?.title ?? '生词衡水体练字纸'}
+            title={vocabularySet?.title ?? '生词衡水体字帖'}
             entryCount={printEntries.length}
             pages={printPages}
             mode={printHandwritingMode}

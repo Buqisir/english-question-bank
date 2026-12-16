@@ -8,7 +8,7 @@ import { evidenceMarkOptions, findQuoteStart, listeningEvidenceMarks, spokenWord
 import { FoldSection } from '../../shared-ui/FoldSection.tsx'
 
 export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestionIds, activeQuestionId, segments,
-  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable }: {
+  segmentAudio, playback, onActivate, onReturnToPlayback, fontError, unavailable, answerHidden, onRevealAnswer }: {
   title: string
   answers: string | null
   analysis?: ListeningAnalysisV1
@@ -21,6 +21,9 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   onReturnToPlayback?: () => void
   fontError: string
   unavailable: string
+  /** 投屏先藏后显：这道题答案还藏着吗。不给 = 不藏。 */
+  answerHidden?: (questionId: string) => boolean
+  onRevealAnswer?: (questionId: string) => void
 }) {
   const answersId = useId()
   const [openAnswerSection, setOpenAnswerSection] = useState<string | null>(null)
@@ -55,7 +58,7 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
     </header>
     {onReturnToPlayback && playback?.segmentId && playback.segmentId !== segmentId
       && <button type="button" className="listening-quiet-control" onClick={onReturnToPlayback}>回到当前句</button>}
-    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate }} />
+    {material && analysis ? <ListeningMaterial key={material.segmentId} {...{ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer }} />
       : <>
         {heading && <h5>{heading}</h5>}
         {audio && <ListeningTransport audio={audio} onActivate={onActivate} />}
@@ -64,13 +67,15 @@ export function ListeningAnalysisPanel({ title, answers, analysis, groupQuestion
   </div>
 }
 
-function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate }: {
+function ListeningMaterial({ material, analysis, allowed, heading, audio, onActivate, answerHidden, onRevealAnswer }: {
   material: ListeningMaterialAnalysis
   analysis: ListeningAnalysisV1
   allowed: Set<string>
   heading: string
   audio?: HTMLAudioElement | null
   onActivate: (audio: HTMLAudioElement) => void
+  answerHidden?: (questionId: string) => boolean
+  onRevealAnswer?: (questionId: string) => void
 }) {
   const [questionJump, setQuestionJump] = useState<{ number: number } | null>(null)
   const [reviewedSentence, setReviewedSentence] = useState<{ index: number } | null>(null)
@@ -78,7 +83,13 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
   const questionsRef = useRef<HTMLDivElement>(null)
   const questions = material.questionIds.filter((id) => allowed.has(id)).map((id) => analysis.questions[id]).filter(Boolean)
   const sentenceWords = (material.sentences ?? []).map(({ en }) => spokenWords(en))
-  const { ranges, sentenceMarks } = listeningEvidenceMarks(material, questions)
+  // 投屏时还藏着答案的题，录音稿里不画它的依据。
+  // 投屏且这段还有题没显答：中文概述会说出答案，录音稿和译文也是，先收着；老师放完录音再点「显示录音稿」。
+  const answersPending = Boolean(answerHidden && questions.some((question) => answerHidden(question.questionId)))
+  const [transcriptOpen, setTranscriptOpen] = useState(false)
+  const transcriptCollapsed = answersPending && !transcriptOpen
+  const { ranges, sentenceMarks } = listeningEvidenceMarks(material,
+    answerHidden ? questions.filter((question) => !answerHidden(question.questionId)) : questions)
 
   useLayoutEffect(() => {
     materialRef.current?.closest('.paper-browse-lecture-panel')?.scrollTo({ top: 0, behavior: 'instant' })
@@ -96,11 +107,16 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
   return <section className="listening-analysis-material" ref={materialRef}>
     <header className="listening-analysis-intro">
       <h5>{heading}</h5>
-      <p className="listening-analysis-summary">{material.summaryZh}</p>
+      {!answersPending && <p className="listening-analysis-summary">{material.summaryZh}</p>}
     </header>
     <ListeningSentenceFollow sentences={material.sentences} marks={sentenceMarks} audio={audio} onActivate={onActivate}
-      onQuestion={(number) => setQuestionJump({ number })} reviewedSentence={reviewedSentence}>
-      {!material.sentences?.length && <section className="listening-transcript listening-transcript-plain">
+      onQuestion={(number) => setQuestionJump({ number })} reviewedSentence={reviewedSentence}
+      transcriptCollapsed={transcriptCollapsed} onShowTranscript={() => setTranscriptOpen(true)}>
+      {!material.sentences?.length && transcriptCollapsed && <section className="listening-transcript listening-transcript-plain">
+        <h6>录音稿</h6>
+        <button type="button" className="listening-quiet-control" onClick={() => setTranscriptOpen(true)}>显示录音稿</button>
+      </section>}
+      {!material.sentences?.length && !transcriptCollapsed && <section className="listening-transcript listening-transcript-plain">
         <h6>录音稿</h6>
         <p className="listening-analysis-summary">本段可整段播放</p>
         <p lang="en">{questionMarkRuns(material.transcript, ranges, evidenceMarkOptions)
@@ -112,6 +128,12 @@ function ListeningMaterial({ material, analysis, allowed, heading, audio, onActi
         {questions.map((question) => {
           const number = question.questionId.split(':').at(-1)
           const quoteStart = findQuoteStart(spokenWords(question.evidence.quote), sentenceWords)
+          if (answerHidden?.(question.questionId)) {
+            return <div key={question.questionId} className="listening-analysis-question listening-analysis-question--hidden" data-question-number={number}>
+              <b>{number}</b>
+              <button type="button" className="listening-quiet-control" onClick={() => onRevealAnswer?.(question.questionId)}>显示答案</button>
+            </div>
+          }
           return <FoldSection key={question.questionId} className="listening-analysis-question" data-question-number={number}
             summaryClassName="listening-analysis-question-summary" summary={<><b>{number}</b><span>答案 <b>{question.officialAnswer}</b></span></>}>
             <div className="listening-analysis-explanation">

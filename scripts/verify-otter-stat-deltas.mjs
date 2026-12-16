@@ -112,14 +112,14 @@ function compareReaders(label) {
       { limit: 3 }, { limit: 3, cursor: Buffer.from('3').toString('base64url') }, { tier: 'gaokao', groupType, limit: 2 }]
     for (const viewer of VIEWERS) {
       for (const filter of filters) {
-        const want = index.listEntryOccurrences(entryId, { viewer, ...filter })
+        const want = index.reference.listEntryOccurrences(entryId, { viewer, ...filter })
         const have = index.listEntryOccurrencesFast(entryId, { viewer, ...filter })
         assert.deepEqual(have, want, `${label}: occurrences ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
         if (!viewer.answers) assert(want.items.every(item => item.role !== 'answer'), 'no answer row without answers')
         readsCompared++
       }
       for (const filter of [{}, { tier: 'gaokao' }, { tier: 'mock' }, { groupType }, { yearFrom: 2020 }, { limit: 2 }]) {
-        const want = index.listEntryPassages(entryId, { viewer, ...filter })
+        const want = index.reference.listEntryPassages(entryId, { viewer, ...filter })
         const have = index.listEntryPassagesFast(entryId, { viewer, ...filter })
         assert.deepEqual(have, want, `${label}: passages ${entryId} ${JSON.stringify({ viewer, ...filter })}`)
         readsCompared++
@@ -158,6 +158,15 @@ function compareWithFull(label) {
   }
 }
 const ok = message => console.log(`ok ${message}`)
+// CI runs this check as two registered parts on different runners (verify-ci.mjs splitChecks,
+// 2026-12-14 weekly shard check: 402 s in one piece, 182 s of it the random steps). Both parts build
+// the library paper by paper (step 1); 'random' then runs step 5 only, 'rest' every other step. Each
+// step compares against a whole recompute, so no assertion needs the other part's changes; 'rest' does
+// run steps 6-10 on a library the random steps have not churned (fewer twins and sense write-backs).
+// Unset runs all.
+const part = process.env.EQB_OTTER_DELTAS_PART || 'all'
+if (!['all', 'random', 'rest'].includes(part)) throw new Error(`EQB_OTTER_DELTAS_PART must be random or rest, not ${part}`)
+const runs = name => part === 'all' || part === name
 
 // 1. Build paper by paper with deltas.
 const live = new Map()
@@ -170,7 +179,7 @@ compareWithFull('build')
 ok(`deltas: ${live.size} papers built one by one match a whole recompute`)
 
 // 2. Publish, withdraw and revise three papers.
-{
+if (runs('rest')) {
   const [added, removed, revised] = [pool.at(-1), [...live.values()][1], [...live.values()][2]]
   const published = variant(added, { visibility: 'public', tier: 'gaokao', year: 2024 })
   write(published)
@@ -185,7 +194,7 @@ ok(`deltas: ${live.size} papers built one by one match a whole recompute`)
 }
 
 // 3. The same text in two papers: a gaokao public copy takes over the representative rows, and gives them back.
-{
+if (runs('rest')) {
   const base = [...live.values()].find(paper => paper.tier === 'mock' && paper.visibility === 'staff')
   const repsOf = paperId => index.db.prepare('SELECT SUM(rep_all) AS n, COUNT(*) AS total FROM occurrence WHERE paper_id = ?').get(paperId)
   const before = repsOf(base.paperId)
@@ -211,7 +220,7 @@ function senseRows(count) {
   return chosen.map(row => ({ paperId: row.paper_id, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
     entryId: row.entry_id, senseId: `${row.entry_id}#${1 + Math.floor(random() * 3)}`, blockHash: row.block_hash }))
 }
-{
+if (runs('rest')) {
   const ambiguous = index.db.prepare('SELECT COUNT(*) AS n FROM occurrence WHERE ambiguous = 1').get().n
   const result = index.writeSenseAnnotations(senseRows(60), { source: 'agent', ruleVersion: 'test' })
   assert.equal(result.accepted, 60)
@@ -220,7 +229,7 @@ function senseRows(count) {
 }
 
 // 5. 200 random steps: publish, withdraw, revise, change visibility, twin, sense write-back; compared every 20.
-{
+if (runs('random')) {
   let lastOp = null
   const ops = { publish: 0, withdraw: 0, revise: 0, visibility: 0, twin: 0, sense: 0 }
   for (let step = 1; step <= 200; step++) {
@@ -271,7 +280,7 @@ function senseRows(count) {
 }
 
 // 6. Drift audit: a count edited behind the index's back is found, fixed and named.
-{
+if (runs('rest')) {
   const victim = index.db.prepare("SELECT entry_id FROM entry_stat WHERE audience = 'all' ORDER BY gaokao + mock DESC LIMIT 1").get().entry_id
   index.db.prepare("UPDATE entry_stat SET mock = mock + 3 WHERE entry_id = ? AND audience = 'all'").run(victim)
   index.db.prepare("UPDATE occurrence SET rep_all = 1 - rep_all WHERE id = (SELECT MIN(id) FROM occurrence WHERE entry_id = ?)").run(victim)
@@ -292,7 +301,7 @@ function senseRows(count) {
 }
 
 // 7. A count that a delta would take below zero marks the entry dirty instead of storing it.
-{
+if (runs('rest')) {
   const paper = [...live.values()][0]
   const entry = index.db.prepare('SELECT entry_id FROM occurrence WHERE paper_id = ? AND ambiguous = 0 AND role <> \'answer\' LIMIT 1').get(paper.paperId).entry_id
   index.db.prepare('DELETE FROM entry_stat WHERE entry_id = ?').run(entry)
@@ -318,9 +327,9 @@ function senseRows(count) {
   ok('deltas: a count that would go negative marks the entry dirty, and the recompute restores it (stats and list facets)')
 }
 
-// 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer as the current ones
-// (they read such an entry the current way until its recompute), with no staff row for a student and no throw.
-{
+// 7b. Entries left dirty (a bulk write without deltas, a failed paper): the fast readers answer `updating` (no old-way
+// read of the entry's rows), then the same as the reference once the recompute has run.
+if (runs('rest')) {
   const papers = [...live.values()]
   const flipped = variant(papers[0], { visibility: papers[0].visibility === 'public' ? 'staff' : 'public' })
   indexPaper(index, flipped, { match, matcherVersion, recompute: false })
@@ -330,20 +339,36 @@ function senseRows(count) {
   live.delete(failed.paperId)
   const dirty = index.dirtyEntryIds()
   assert(dirty.length > 0, 'the bulk write and the failed paper left entries dirty')
-  for (const entryId of dirty.slice(0, 40)) {
+  // The most frequent dirty entry (the fixture's "the") first.
+  const busiest = index.db.prepare(`SELECT entry_id FROM occurrence WHERE entry_id IN (SELECT entry_id FROM stat_dirty)
+    GROUP BY entry_id ORDER BY COUNT(*) DESC LIMIT 1`).get().entry_id
+  const checked = [busiest, ...dirty.filter(id => id !== busiest).slice(0, 39)]
+  for (const entryId of checked) {
     for (const viewer of VIEWERS) {
-      assert.deepEqual(index.listEntryOccurrencesFast(entryId, { viewer }), index.listEntryOccurrences(entryId, { viewer }), `dirty ${entryId}`)
-      assert.deepEqual(index.listEntryPassagesFast(entryId, { viewer }), index.listEntryPassages(entryId, { viewer }), `dirty passages ${entryId}`)
+      const occurrences = index.listEntryOccurrencesFast(entryId, { viewer })
+      assert.equal(occurrences.updating, true, `dirty ${entryId}`)
+      assert.equal(occurrences.items.length, 0)
+      const passages = index.listEntryPassagesFast(entryId, { viewer })
+      assert.equal(passages.updating, true, `dirty passages ${entryId}`)
+      assert.equal(passages.items.length, 0)
     }
   }
   index.recomputeStats(index.dirtyEntryIds())
+  for (const entryId of checked) {
+    for (const viewer of VIEWERS) {
+      const occurrences = index.listEntryOccurrencesFast(entryId, { viewer })
+      assert.equal(occurrences.updating, undefined, `recomputed ${entryId}`)
+      assert.deepEqual(occurrences, index.reference.listEntryOccurrences(entryId, { viewer }), `recomputed ${entryId}`)
+      assert.deepEqual(index.listEntryPassagesFast(entryId, { viewer }), index.reference.listEntryPassages(entryId, { viewer }), `recomputed passages ${entryId}`)
+    }
+  }
   index.db.prepare("DELETE FROM paper_index WHERE status = 'failed'").run()
   compareWithFull('after a bulk write and a failed paper')
-  ok(`fast lists: ${Math.min(40, dirty.length)} dirty entries (bulk write, failed paper) read the current way, then match after the recompute`)
+  ok(`fast lists: ${checked.length} dirty entries (bulk write, failed paper; busiest ${busiest}) answer updating, then match the reference after the recompute`)
 }
 
 // 8. The writer: a reconcile in the audit hour withdraws papers by deltas, then audits the whole library once.
-{
+if (runs('rest')) {
   const copy = path.join(tmp, 'writer.sqlite')
   index.db.exec(`VACUUM INTO '${copy}'`)
   {
@@ -381,6 +406,63 @@ function senseRows(count) {
   after.close()
   ok(`writer: withdrew ${result.removed} papers by deltas, then the 4:00 PT audit checked the whole library clean`)
 
+  // Dirty entries (they answer `updating`): watched after every reconcile and write-back, alert past 10 minutes with
+  // the count, cleared by the next reconcile.
+  {
+    const dirtyFile = path.join(tmp, 'dirty.sqlite')
+    index.db.exec(`VACUUM INTO '${dirtyFile}'`)
+    const marked = index.db.prepare('SELECT DISTINCT entry_id FROM occurrence ORDER BY entry_id LIMIT 3').all().map(row => row.entry_id)
+    {
+      const made = openOtterIndex({ filePath: dirtyFile })
+      made.setMeta('index_enabled', '1')
+      made.close()
+    }
+    let now = Date.parse('2026-12-12T18:00:00Z')
+    const dirtyLines = []
+    const dirtyConditions = []
+    const watcher = createOtterWriter({ rootDir: tmp, openDatabase: () => new DatabaseSync(bankFile, { readOnly: true }), paperAssetsDir: tmp,
+      logger: { info: line => dirtyLines.push(line), warn: line => dirtyLines.push(line) }, pauseMs: 0, sliceRestMaxMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: dirtyFile }, loadPaper: async () => null, clock: () => now,
+      onCondition: (key, value) => { if (key === 'otter-stat-dirty') dirtyConditions.push(value) } })
+    await watcher.reconcile()
+    // Left dirty outside a reconcile (as a write-back whose delta went below zero does).
+    const side = new DatabaseSync(dirtyFile)
+    for (const entryId of marked) side.prepare('INSERT OR IGNORE INTO stat_dirty (entry_id) VALUES (?)').run(entryId)
+    side.close()
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    now += 9 * 60_000
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    assert.equal(dirtyConditions.filter(Boolean).length, 0, 'no alert within 10 minutes')
+    now += 2 * 60_000
+    await watcher.writeSenseAnnotations([], { source: 'editor' })
+    assert(dirtyLines.some(line => line.includes(`ALERT dirty entries: ${marked.length} entries dirty for over 10 minutes`)), dirtyLines.join(' | '))
+    assert.match(dirtyConditions.at(-1)?.text ?? '', new RegExp(`${marked.length} 个词条超过 10 分钟`))
+    await watcher.reconcile()
+    assert.equal(dirtyConditions.at(-1), null, 'the reconcile redid them and cleared the alert')
+    // A write-back with dirty entries left never pushes back a sooner reconcile (a publish's).
+    {
+      const again = new DatabaseSync(dirtyFile)
+      again.prepare('INSERT OR IGNORE INTO stat_dirty (entry_id) VALUES (?)').run(marked[0])
+      again.close()
+      watcher.schedule(300)
+      await watcher.writeSenseAnnotations([], { source: 'editor' })
+      const until = Date.now() + 5000
+      for (;;) {
+        const look = new DatabaseSync(dirtyFile, { readOnly: true })
+        const left = look.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n
+        look.close()
+        if (!left) break
+        assert(Date.now() < until, 'the publish reconcile ran at its own time, not 30 s later')
+        await new Promise(resolve => setTimeout(resolve, 100))
+      }
+    }
+    await watcher.stop()
+    const checkedFile = new DatabaseSync(dirtyFile, { readOnly: true })
+    assert.equal(checkedFile.prepare('SELECT COUNT(*) AS n FROM stat_dirty').get().n, 0)
+    checkedFile.close()
+    ok('writer: entries dirty over 10 minutes alert with their count; the next reconcile redoes them and clears it')
+  }
+
   // A big sense batch through the writer goes in chunks of 500 and still equals a whole recompute.
   const db = new DatabaseSync(copy, { readOnly: true })
   const rows = db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
@@ -406,7 +488,7 @@ function senseRows(count) {
 
 // 9. List tables backfill on a file from before them: keys, indexes, entries, cut short by deadlines (as the writer's
 // per-reconcile budget does), with writes in between; then a generation moved by older code starts it over.
-{
+if (runs('rest')) {
   const copy = path.join(tmp, 'backfill.sqlite')
   index.db.exec(`VACUUM INTO '${copy}'`)
   const old = new DatabaseSync(copy)
@@ -441,8 +523,9 @@ function senseRows(count) {
     written += result.entries
     runs++
     if (result.done) break
+    // A slow machine takes many more 40 ms runs: removals stop at one paper left, so pick() always has a paper to copy.
     if (runs % 3 === 0) indexPaper(target, twin(pick(papers), `paper-backfill-${runs}`, { tier: 'gaokao', year: 2018, visibility: 'public' }), { match, matcherVersion })
-    else if (runs % 3 === 1) target.writeSenseAnnotations(senseFor(), { source: 'agent', ruleVersion: 'test' })
+    else if (runs % 3 === 1 || papers.length <= 1) target.writeSenseAnnotations(senseFor(), { source: 'agent', ruleVersion: 'test' })
     else target.removePaper(papers.splice(Math.floor(random() * papers.length), 1)[0].paperId)
   }
   assert(runs > 3, `the backfill took several runs: ${runs}`)
@@ -474,7 +557,9 @@ function senseRows(count) {
   const prior = new DatabaseSync(viaWriter)
   prior.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DELETE FROM entry_facet; DELETE FROM entry_group;
     UPDATE occurrence SET tier_rank = NULL, year_key = NULL; DELETE FROM meta WHERE key LIKE 'list_%';
-    INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1'`)
+    INSERT INTO meta (key, value) VALUES ('index_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = '1';
+    CREATE INDEX occurrence_rep_public ON occurrence (entry_id, rep_public, paper_id);
+    CREATE INDEX occurrence_rep_all ON occurrence (entry_id, rep_all, paper_id)`)
   prior.close()
   const bankFile = path.join(tmp, 'bank-all.sqlite')
   const bank = new DatabaseSync(bankFile)
@@ -486,11 +571,23 @@ function senseRows(count) {
     logger: { info: line => lines.push(line), warn: line => lines.push(line) }, pauseMs: 0, sliceRestMaxMs: 0, entries,
     env: { QUESTION_BANK_OTTER_INDEX_PATH: viaWriter }, loadPaper: async () => null, clock: () => Date.parse('2026-12-12T20:30:00Z') })
   await writer.reconcile()
+  // The replaced indexes go one per reconcile (read in slices first, then dropped).
+  await writer.reconcile()
   await writer.stop()
   assert(lines.some(line => /list keys written for \d+ papers/.test(line)), lines.join(' | '))
   assert(lines.some(line => /built 2 list table indexes/.test(line)), lines.join(' | '))
   assert(lines.some(line => /list tables: \d+ entries written, backfill done/.test(line)), lines.join(' | '))
   const filled = openOtterIndex({ filePath: viaWriter })
+  const occurrenceRows = filled.db.prepare('SELECT COUNT(*) AS n FROM occurrence').get().n
+  assert(occurrenceRows > 2000, 'more rows than one warm page, so paging is exercised')
+  for (const name of ['occurrence_rep_public', 'occurrence_rep_all']) {
+    const line = lines.find(text => text.includes(`dropped ${name} (`)) ?? ''
+    const read = line.match(/\((\d+) rows read in \d+ ms, drop \d+ ms\)/)
+    assert(read, lines.join(' | '))
+    assert.equal(Number(read[1]), occurrenceRows, `${name}: the warm pass read every index row once`)
+  }
+  assert.deepEqual(filled.obsoleteIndexes(), [], 'the replaced indexes are gone')
+  assert.equal(filled.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE 'occurrence_rep_%'").get().n, 0)
   assert(filled.tablesReady(), 'the writer finished the backfill')
   const filledCounts = counts(filled.db)
   filled.recomputeAllStats()
@@ -500,36 +597,40 @@ function senseRows(count) {
 }
 
 // 10. Worst case for one slice: a gaokao public copy of the biggest paper takes every shared row over from it.
-{
+if (runs('rest')) {
   // As the writer's connection (manualCheckpoint): checkpoints run between slices, never inside a commit.
   index.db.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 0')
   const biggest = index.db.prepare('SELECT paper_id, COUNT(*) AS n FROM occurrence GROUP BY paper_id ORDER BY n DESC LIMIT 1').get()
   const source = live.get(biggest.paper_id)
-  let longest = 0
-  let last = performance.now()
-  const timed = { match, matcherVersion, recompute: true, sliceMs: 0, pause: async () => { const took = performance.now() - last; if (took > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  step ${took.toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`); longest = Math.max(longest, took); last = performance.now() } }
-  for (const [label, run] of [['publish', () => indexPaperSliced(index, twin(source, 'paper-worst-twin', { tier: 'gaokao', year: 2010, visibility: 'public' }), timed)]]) {
+  // Guards the slicing of a same-text publish/withdraw: without it (facet and group writes in one step) the worst step
+  // was 136–158 ms locally and over 1 s on the production file; sliced it is 22–35 ms locally, 170 ms once on a busy
+  // CI runner. The gate has room for a shared runner (300 ms, OTTER_SLICE_LIMIT_MS to change it), and an attempt
+  // over it is retried (up to 3, the best attempt counts), so one scheduling hiccup does not fail the check.
+  const limitMs = Number(process.env.OTTER_SLICE_LIMIT_MS ?? 300)
+  let worst = Infinity
+  for (let attempt = 1; attempt <= 3 && worst >= limitMs; attempt++) {
+    let longest = 0
+    let last = performance.now()
+    const timed = { match, matcherVersion, recompute: true, sliceMs: 0, pause: async () => { const took = performance.now() - last; if (took > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  step ${took.toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`); longest = Math.max(longest, took); last = performance.now() } }
     last = performance.now()
-    await run()
+    await indexPaperSliced(index, twin(source, 'paper-worst-twin', { tier: 'gaokao', year: 2010, visibility: 'public' }), timed)
     longest = Math.max(longest, performance.now() - last)
-    console.log(`  worst same-text ${label}: ${biggest.n} rows in ${biggest.paper_id}, longest step ${longest.toFixed(1)} ms`)
+    let removeLongest = 0
+    const steps = index.removePaperSteps('paper-worst-twin')
+    for (;;) {
+      const at = performance.now()
+      const step = steps.next()
+      if (performance.now() - at > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  withdraw step ${(performance.now() - at).toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`)
+      removeLongest = Math.max(removeLongest, performance.now() - at)
+      if (step.done) break
+    }
+    console.log(`  worst same-text (attempt ${attempt}): ${biggest.n} rows in ${biggest.paper_id}, longest publish step ${longest.toFixed(1)} ms, withdraw ${removeLongest.toFixed(1)} ms`)
+    worst = Math.min(worst, Math.max(longest, removeLongest))
   }
-  let removeLongest = 0
-  const steps = index.removePaperSteps('paper-worst-twin')
-  for (;;) {
-    const at = performance.now()
-    const step = steps.next()
-    if (performance.now() - at > 20 && process.env.OTTER_SLICE_DEBUG) console.log(`  withdraw step ${(performance.now() - at).toFixed(1)} ms after ${index.lastSql()?.replace(/\s+/g, ' ').slice(0, 120)}`)
-    removeLongest = Math.max(removeLongest, performance.now() - at)
-    if (step.done) break
-  }
-  console.log(`  worst same-text withdraw: longest step ${removeLongest.toFixed(1)} ms`)
   index.db.exec('PRAGMA wal_autocheckpoint = 1000')
   compareWithFull('worst-case twin')
-  // Wall-clock on a shared CI runner is not a gate (BUB-486: timing checks don't fail on scheduling): the number is
-  // printed for the record; OTTER_SLICE_LIMIT_MS makes it one on a quiet machine.
-  if (process.env.OTTER_SLICE_LIMIT_MS) assert(Math.max(longest, removeLongest) < Number(process.env.OTTER_SLICE_LIMIT_MS), 'a step stays under the limit')
-  ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${Math.max(longest, removeLongest).toFixed(1)} ms`)
+  assert(worst < limitMs, `the worst step of a same-text publish/withdraw stays under ${limitMs} ms (best of 3: ${worst.toFixed(1)} ms)`)
+  ok(`slices: same-text copy of the biggest paper (${biggest.n} rows) publishes and withdraws in steps of at most ${worst.toFixed(1)} ms (limit ${limitMs})`)
 }
 console.log(`  fast list reads compared: ${readsCompared}`)
 

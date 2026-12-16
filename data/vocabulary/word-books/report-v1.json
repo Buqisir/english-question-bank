@@ -73,9 +73,9 @@
    "cardsWithBorrowedImage": 34,
    "primaryWithBorrowedImage": 15,
    "primaryWithBorrowedDisplayableImage": 9,
-   "wordsWithImage": 1499,
-   "imageNotOnPrimarySense": 409,
-   "imageSenseUnaligned": 2,
+   "wordsWithImage": 1497,
+   "imageNotOnPrimarySense": 407,
+   "imageSenseUnaligned": 0,
    "imageSenseHasNoCard": 241,
    "imageNotOnPrimarySenseWords": [
     "volunteer: 图=志愿者 / 常考=做志愿服务(37)",
@@ -200,7 +200,6 @@
     "link: 图=连接 / 常考=使相关联(3)",
     "supply: 图=提供 / 常考=供应(3)",
     "original: 图=原作 / 常考=最初的；原有的(2)",
-    "extend: 图=延伸 / 常考=发出(4)",
     "disappear: 图=消失 / 常考=不复存在；消亡(4)",
     "wander: 图=闲逛 / 常考=漫无目的地走(4)",
     "equal: 图=平等的 / 常考=相等的(3)",
@@ -241,7 +240,6 @@
     "cheat: 图=欺骗 / 常考=破例；偷偷违背约定(6)",
     "highlight: 图=最精彩部分 / 常考=强调；突出(2)",
     "reflect: 图=反射 / 常考=反映(4)",
-    "essential: 图=本质的 / 常考=必不可少的(4)",
     "critical: 图=批评的 / 常考=批判性的；审慎分析的(2)",
     "remind: 图=提醒 / 常考=使想起(4)",
     "appreciate: 图=感激 / 常考=欣赏；赏识(3)",
@@ -489,19 +487,19 @@
     "socialist: 图=社会主义者 / 常考=社会主义的(0)"
    ],
    "sets": {
-    "eqb-original-svg-v1": 581,
-    "koboyo-full-v1": 918
+    "eqb-original-svg-v1": 580,
+    "koboyo-full-v1": 917
    }
   },
   "juniorScreen": {
    "cards": 3786,
-   "cardsWithImage": 1466,
+   "cardsWithImage": 1462,
    "cardsWithDisplayableImage": 4,
    "primaryCards": 1501,
-   "primaryWithImage": 1160,
+   "primaryWithImage": 1158,
    "primaryWithDisplayableImage": 3,
-   "cardsWithBorrowedImage": 59,
-   "primaryWithBorrowedImage": 14,
+   "cardsWithBorrowedImage": 55,
+   "primaryWithBorrowedImage": 12,
    "primaryWithBorrowedDisplayableImage": 0,
    "wordsWithImage": 1501,
    "imageNotOnPrimarySense": 358,

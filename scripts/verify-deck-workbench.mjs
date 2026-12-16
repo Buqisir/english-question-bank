@@ -1,0 +1,320 @@
+#!/usr/bin/env node
+// verify-resource: browser-render
+//
+// 课件台一期 B（BUB-474，规格第 9 节第 3、4、6 条）：真浏览器（Chromium；装了 WebKit 时也跑 WebKit）里走一遍课件台页面。
+// 本地无登录（开放）模式打开 ?view=deck：开始页生成、点进文本框改字、撤销、重做、藏起和显示答案、加一页、删一页（不确认，可撤销）、
+// 放映请求浏览器全屏、先出答案再翻页、Esc 退出、浏览器退出全屏时放映跟着关、导出 PPT（文件里有改过的字、每页有备注、有答案的页带点击出现）、刷新后「接着上次的改」内容还在。
+// 另查：member 账号直接开地址是「暂不可用」，整卷页题组操作条上没有「做成课件」（staff 有）；窄屏（390）只读预览不下载编辑器；
+// 首页不下载课件台代码；全程没有站外请求。接口用 Playwright 拦截，数据是夹具 paper-zj-2024-jan（和整卷页同一个打开接口）。
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { fulfillPaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const requireFromApp = createRequire(new URL('../app/package.json', import.meta.url))
+const playwright = requireFromApp('playwright')
+const JSZip = requireFromApp('jszip')
+
+let passed = 0
+let failed = 0
+function check(name, condition, details = '') {
+  if (condition) { passed += 1; console.log(`PASS ${name}`) } else { failed += 1; console.error(`FAIL ${name}${details ? `\n  ${details}` : ''}`) }
+}
+
+const paperId = 'paper-zj-2024-jan'
+const groupId = 'group-zj-2024-jan-reading-b'
+const store = path.join(rootDir, 'test-fixtures/paper-canonical/publications/ticket-32-remaining-v1/store/')
+const db = new DatabaseSync(path.join(store, 'publication.sqlite'), { readOnly: true })
+// 夹具的阅读规范卷没有划线标记：给 B 篇第 1 段的文字节点加上 underline（规范卷投影 inlines[].marks 的合法值），
+// 查「整卷页画得出划线的卷，课件也画得出」——原文页和带第 1 段的题目页上要有下划线。
+const UNDERLINED_NODE = 'text:para-zj-2024-jan-reading-b-1'
+const markUnderline = value => Array.isArray(value) ? value.map(markUnderline)
+  : value && typeof value === 'object'
+    ? { ...Object.fromEntries(Object.entries(value).map(([key, item]) => [key, markUnderline(item)])), ...(value.kind === 'text' && value.nodeId === UNDERLINED_NODE ? { marks: ['underline'] } : {}) }
+    : value
+const consumption = markUnderline(createCanonicalConsumerRuntime({ rootDir: store, db }).load({ paperId, consumerId: 'screen', version: 'v1' }))
+db.close()
+const capture = JSON.parse(readFileSync(path.join(store, paperId, 'versions/v1/paper-asset.json'), 'utf8'))
+const asset = JSON.parse(Buffer.from(capture.documents.find(row => row.roles.includes('asset-projection')).encodedBytes, 'base64'))
+const analysesDir = path.join(rootDir, 'test-fixtures/retired-paper-assets/paper-zj-2024-jan/latest/analyses/')
+const readingAnalysis = JSON.parse(readFileSync(path.join(analysesDir, 'reading-choice-analysis-v1.json'), 'utf8'))
+const actors = {
+  open: null,
+  owner: { id: 'fixture-owner', username: 'Owner', role: 'owner', accountKind: 'human' },
+  member: { id: 'fixture-member', username: 'Member', role: 'member', accountKind: 'human' },
+}
+
+const vite = await createServer({ root: path.join(rootDir, 'app'), logLevel: 'error', server: { host: '127.0.0.1', port: 0 } })
+await vite.listen()
+const origin = vite.resolvedUrls.local[0].replace(/\/$/u, '')
+const deckUrl = `${origin}/?view=deck&paperId=${paperId}&groupId=${groupId}`
+
+async function preparePage(context, role, { external, scripts, errors }) {
+  const page = await context.newPage()
+  page.setDefaultTimeout(20000)
+  // 「ResizeObserver loop completed…」是浏览器的提示（WebKit 在整卷页上会报），不算页面出错。
+  page.on('pageerror', error => { if (!/^ResizeObserver loop/u.test(error.message)) errors.push(error.message) })
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (/^(data|blob):/u.test(url.protocol)) return
+    if (url.origin !== origin) external.push(request.url())
+    else scripts.push(url.pathname)
+  })
+  const actor = actors[role]
+  const actorScope = actor ? { authMode: 'enforced', userId: actor.id, role: actor.role, accountKind: actor.accountKind } : undefined
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/auth/me') return route.fulfill({ json: actor ? { authRequired: true, user: actor } : { authRequired: false, user: null } })
+    if (url.pathname === '/api/paper-browse/open') {
+      return fulfillPaperBrowseOpenScreen(route, { asset, consumption, legacyAnalysis: { 'reading-choice-analysis-v1.json': readingAnalysis }, ...(actorScope && { actorScope }) })
+    }
+    if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
+    if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })
+    return route.fulfill({ status: 404, json: {} })
+  })
+  await page.route('**/paper-assets/**', route => {
+    const match = /\/analyses\/([a-z0-9-]+\.json)$/u.exec(new URL(route.request().url()).pathname)
+    if (match) {
+      try { return route.fulfill({ contentType: 'application/json', body: readFileSync(path.join(analysesDir, match[1])) }) } catch { /* 404 below */ }
+    }
+    return route.fulfill({ status: 404, body: '' })
+  })
+  return page
+}
+
+const loadsEditor = paths => paths.some(item => /@openmaic[+/]editor|features\/deck\/DeckWorkbench/u.test(item))
+const loadsDeck = paths => paths.some(item => /features\/deck\//u.test(item))
+
+// 不用固定毫秒等待：反复看条件，直到成立或超时（超时返回 false，由 check 报失败）。
+async function until(condition, timeout = 8000) {
+  const end = Date.now() + timeout
+  for (;;) {
+    if (await condition()) return true
+    if (Date.now() > end) return false
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+}
+
+async function run(browserType, { label, launch = {}, optional = false }) {
+  let browser
+  try {
+    browser = await browserType.launch(launch)
+  } catch (error) {
+    if (optional) { console.log(`SKIP ${label}：没装（${String(error.message).split('\n')[0]}）`); return }
+    throw error
+  }
+  try {
+    const seen = { external: [], scripts: [], errors: [] }
+    // 1) 课件台主流程（电脑宽度）。
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
+    const page = await preparePage(context, 'open', seen)
+    await page.goto(deckUrl)
+    const generate = page.getByRole('button', { name: /^生成 \d+ 页课件$/u })
+    await generate.waitFor()
+    await generate.click()
+    const stage = page.locator('.deck-stage')
+    const title = stage.locator('[id="eqb-deck-edit-g:title:1"]')
+    await title.waitFor()
+    const thumbs = page.locator('.deck-thumb')
+    const pageCount = await thumbs.count()
+    check(`${label}：生成了课件`, pageCount >= 4, `页数 ${pageCount}`)
+    const underlinedNow = () => thumbs.evaluateAll(nodes => nodes.map(node => /text-decoration: underline;?">When was the last time/u.test(node.innerHTML)))
+    await until(async () => (await underlinedNow()).filter(Boolean).length >= 2)
+    const underlined = await underlinedNow()
+    const kinds = await thumbs.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? ''))
+    check(`${label}：原卷划线画到原文页和题目页`, underlined.some((on, i) => on && kinds[i].includes('原文')) && underlined.some((on, i) => on && kinds[i].includes('每题一页')),
+      kinds.filter((_, i) => underlined[i]).join('、'))
+    const original = await title.innerText()
+
+    const hitBox = async id => stage.locator(`[data-select-element-id="${id}"]`).boundingBox()
+    const titleBox = await hitBox('g:title:1')
+    const editing = () => page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
+    // 第一下选中，第二下进文字编辑：点到光标进了可编辑区为止。
+    await until(async () => {
+      await page.mouse.click(titleBox.x + 30, titleBox.y + titleBox.height / 2)
+      return until(editing, 600)
+    })
+    await page.keyboard.press('End')
+    await page.keyboard.type(' ZZQ')
+    await page.mouse.click(1420, 885)
+    await until(async () => !(await editing()) && (await title.innerText()).includes('ZZQ'))
+    check(`${label}：点进文本框改字`, (await title.innerText()).includes('ZZQ'), await title.innerText())
+    await page.keyboard.press('Control+z')
+    await until(async () => await title.innerText() === original)
+    const undone = await title.innerText()
+    await page.locator('[data-deck-action="redo"]').click()
+    await until(async () => (await title.innerText()).includes('ZZQ'))
+    check(`${label}：撤销（Ctrl+Z）、重做（顶栏）`, undone === original && (await title.innerText()).includes('ZZQ'), `${undone} / ${await title.innerText()}`)
+
+    // 窗口变窄（缩放、半屏）再变回来：预览和重新挂载的课件台都是改过的版本，不回到旧稿。
+    await page.setViewportSize({ width: 800, height: 900 })
+    await page.locator('.deck-preview-page').first().waitFor()
+    await until(async () => (await page.locator('.deck-preview').innerText()).includes('ZZQ'))
+    const narrowText = await page.locator('.deck-preview').innerText()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await title.waitFor()
+    await until(async () => (await title.innerText()).includes('ZZQ'))
+    check(`${label}：窗口变窄再变宽，改过的字还在`, narrowText.includes('ZZQ') && (await title.innerText()).includes('ZZQ'), await title.innerText())
+
+    // 答案：默认藏起，按「显示答案」出来。
+    const questionIndex = await thumbs.evaluateAll(items => items.findIndex(item => /每题一页/u.test(item.getAttribute('aria-label') ?? '')))
+    await thumbs.nth(questionIndex).click()
+    await stage.locator('.slide-element').first().waitFor()
+    const ids = () => stage.locator('.slide-element').evaluateAll(items => items.map(item => item.id.replace(/^eqb-deck-edit-/u, '')))
+    const hiddenIds = await ids()
+    await page.locator('[data-deck-action="answers"]').click()
+    await until(async () => (await ids()).includes('g:answer:1'))
+    const shownIds = await ids()
+    // 每题一页是双栏：原文段一直在，依据框是答案的一部分（藏答案时不画）。
+    check(`${label}：每题一页有原文段和依据框`, hiddenIds.includes('g:paragraph:1') && !hiddenIds.includes('g:evidence:1')
+      && shownIds.includes('g:paragraph:1') && shownIds.includes('g:evidence:1'), `${hiddenIds} / ${shownIds}`)
+    check(`${label}：藏起和显示答案`, !hiddenIds.includes('g:answer:1') && shownIds.includes('g:answer:1'), `${hiddenIds} / ${shownIds}`)
+    await page.locator('[data-deck-action="answers"]').click()
+
+    // 加一页（空白页），再用 Delete 直接删掉，提示里点「撤销」放回来，再删一次。
+    await page.locator('[data-deck-action="add"]').click()
+    await page.locator('[data-deck-add="blank"]').click()
+    await until(async () => await thumbs.count() === pageCount + 1)
+    check(`${label}：加一页`, await thumbs.count() === pageCount + 1)
+    // 等「加一页」框关完（关的时候焦点会回到「加一页」按钮），再把焦点放到缩略图上按 Delete。
+    await page.getByRole('dialog', { name: '加一页' }).waitFor({ state: 'hidden' })
+    await until(async () => await page.locator('[data-deck-action="add"]').evaluate(node => node === document.activeElement) || await page.getByRole('dialog').count() === 0, 2000)
+    await page.locator('.deck-thumb[aria-current="true"]').focus()
+    await page.keyboard.press('Delete')
+    await until(async () => await thumbs.count() === pageCount)
+    const afterDelete = await thumbs.count()
+    const noConfirm = await page.getByRole('alertdialog').count() === 0
+    await page.locator('.eqb-toast-action', { hasText: '撤销' }).click()
+    await until(async () => await thumbs.count() === pageCount + 1)
+    const afterUndo = await thumbs.count()
+    await page.locator('.deck-thumb[aria-current="true"]').focus()
+    await page.keyboard.press('Delete')
+    await until(async () => await thumbs.count() === pageCount)
+    check(`${label}：删一页不确认、可撤销`, noConfirm && afterDelete === pageCount && afterUndo === pageCount + 1 && await thumbs.count() === pageCount,
+      `${afterDelete} / ${afterUndo} / ${await thumbs.count()}`)
+
+    // 放映：第一下出答案，第二下翻页，Esc 退出并停在放到的那一页。
+    await thumbs.nth(questionIndex).click()
+    await page.locator('[data-deck-action="present"]').click()
+    const show = page.locator('.deck-show')
+    await show.waitFor()
+    const inFullscreen = () => page.evaluate(() => document.fullscreenElement?.classList.contains('deck-show') ?? false)
+    const fullscreen = await until(inFullscreen, 3000)
+    const before = await show.innerText()
+    check(`${label}：放映第一步前原文段可见`, await show.getAttribute('data-deck-show-step') === '0' && before.includes('When was the last time'), before.slice(0, 80))
+    await page.keyboard.press('Space')
+    await until(async () => await show.getAttribute('data-deck-show-step') === '1')
+    const revealed = await show.getAttribute('data-deck-show-step') === '1' && (await show.innerText()).length > before.length
+    await show.click()
+    await until(async () => await show.getAttribute('data-deck-show-page') === String(questionIndex + 2))
+    const next = await show.getAttribute('data-deck-show-page')
+    await page.keyboard.press('Escape')
+    await until(async () => await show.count() === 0 && await page.evaluate(() => document.fullscreenElement === null))
+    check(`${label}：放映先出答案再翻页，Esc 退出`, revealed && next === String(questionIndex + 2) && await show.count() === 0
+      && await page.evaluate(() => document.fullscreenElement === null)
+      && await page.locator('.deck-thumb[aria-current="true"]').getAttribute('data-page-key') === await thumbs.nth(questionIndex + 1).getAttribute('data-page-key'),
+    fullscreen ? '浏览器全屏' : '浏览器没给全屏，页面内全屏')
+    if (label === 'chromium') check(`${label}：放映进入浏览器全屏`, fullscreen)
+    if (fullscreen) {
+      // 浏览器那边退出全屏（老师按了浏览器的退出），放映跟着关。
+      // 上一次退出全屏还在过渡时浏览器会拒绝新的全屏请求：没进全屏就关掉重开，最多三次。
+      await until(async () => {
+        await page.locator('[data-deck-action="present"]').click()
+        await show.waitFor()
+        if (await until(inFullscreen, 1500)) return true
+        await page.keyboard.press('Escape')
+        await until(async () => await show.count() === 0)
+        return false
+      }, 6000)
+      await page.evaluate(() => document.exitFullscreen())
+      await until(async () => await show.count() === 0)
+      check(`${label}：退出浏览器全屏时放映跟着关`, await show.count() === 0)
+    }
+
+    // 导出。
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-deck-action="export"]').click()])
+    const zip = await JSZip.loadAsync(readFileSync(await download.path()))
+    const slides = Object.keys(zip.files).filter(name => /^ppt\/slides\/slide\d+\.xml$/u.test(name))
+    const xml = await Promise.all(slides.map(name => zip.file(name).async('string')))
+    const notes = Object.keys(zip.files).filter(name => /^ppt\/notesSlides\/notesSlide\d+\.xml$/u.test(name))
+    check(`${label}：导出 PPT（页数、备注、改过的字、点击出现）`, slides.length === pageCount && notes.length === pageCount
+      && xml.some(item => item.includes('ZZQ')) && xml.some(item => item.includes('<p:timing>')),
+    `${slides.length} 页、${notes.length} 份备注`)
+
+    // 刷新：本机保存的内容还在。
+    // 等本机保存写进 IndexedDB（改过的字在里面）再刷新。
+    await until(() => page.evaluate(() => new Promise(resolve => {
+      const open = indexedDB.open('eqb-deck')
+      open.onerror = () => resolve(false)
+      open.onsuccess = () => {
+        const db = open.result
+        if (!db.objectStoreNames.contains('recipes')) { db.close(); resolve(false); return }
+        const all = db.transaction('recipes').objectStore('recipes').getAll()
+        all.onsuccess = () => { db.close(); resolve(JSON.stringify(all.result).includes('ZZQ')) }
+        all.onerror = () => { db.close(); resolve(false) }
+      }
+    })))
+    await page.reload()
+    await page.getByRole('button', { name: '接着上次的改' }).click()
+    await title.waitFor()
+    check(`${label}：刷新后接着上次的改`, (await title.innerText()).includes('ZZQ') && await thumbs.count() === pageCount)
+    await context.close()
+
+    // 2) 窄屏只读预览：不下载编辑器。
+    const narrow = { external: seen.external, scripts: [], errors: seen.errors }
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const phonePage = await preparePage(phone, 'open', narrow)
+    await phonePage.goto(deckUrl)
+    await phonePage.locator('.deck-preview-page').first().waitFor()
+    check(`${label}：窄屏只读预览，不下载编辑器`, await phonePage.locator('[data-deck-action="export"]').count() === 1 && !loadsEditor(narrow.scripts))
+    await phone.close()
+
+    // 3) 首页不下载课件台代码。
+    const home = { external: seen.external, scripts: [], errors: seen.errors }
+    const homeContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const homePage = await preparePage(homeContext, 'open', home)
+    await homePage.goto(`${origin}/`)
+    await homePage.waitForLoadState('networkidle')
+    check(`${label}：首页不下载课件台代码`, !loadsDeck(home.scripts), home.scripts.filter(item => /deck|openmaic/u.test(item)).join(', '))
+    await homeContext.close()
+
+    // 4) 只对 staff：member 开地址是「暂不可用」，整卷页没有入口；owner 有入口。
+    for (const role of ['member', 'owner']) {
+      const roleSeen = { external: seen.external, scripts: [], errors: seen.errors }
+      const roleContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+      const rolePage = await preparePage(roleContext, role, roleSeen)
+      if (role === 'member') {
+        await rolePage.goto(deckUrl)
+        await rolePage.getByText('暂不可用').waitFor()
+        check(`${label}：member 直接开地址是「暂不可用」，不下载课件台代码`, !loadsDeck(roleSeen.scripts))
+      }
+      await rolePage.goto(`${origin}/?view=paper-browse&paperId=${paperId}&focusGroupId=${groupId}`)
+      await rolePage.locator('.paper-browse-group-dock').waitFor({ state: 'attached' })
+      // 等题组操作条的按钮画出来（入口和它们同一次渲染），owner 等到入口出现。
+      await rolePage.locator('.paper-browse-group-dock button').first().waitFor({ state: 'attached' })
+      if (role === 'owner') await rolePage.locator('[data-deck-entry="paper"]').first().waitFor().catch(() => {})
+      const entries = await rolePage.locator('[data-deck-entry="paper"]').count()
+      check(`${label}：整卷页「做成课件」${role === 'owner' ? '有' : '没有'}`, role === 'owner' ? entries > 0 : entries === 0, `入口 ${entries} 个`)
+      await roleContext.close()
+    }
+
+    check(`${label}：全程没有站外请求`, seen.external.length === 0, seen.external.slice(0, 5).join(', '))
+    check(`${label}：没有页面报错`, seen.errors.length === 0, seen.errors.slice(0, 3).join(' | '))
+  } finally {
+    await browser.close()
+  }
+}
+
+try {
+  await run(playwright.chromium, { label: 'chromium', launch: { channel: 'chromium' } })
+  await run(playwright.webkit, { label: 'webkit', optional: true })
+} finally {
+  await vite.close()
+}
+console.log(`\n${passed} passed, ${failed} failed`)
+if (failed) process.exit(1)

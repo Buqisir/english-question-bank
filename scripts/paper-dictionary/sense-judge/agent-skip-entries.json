@@ -1,0 +1,135 @@
+{
+  "version": "agent-skip-1",
+  "note": "Agent 单词判义不判的虚词封闭名单：Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」（cmsg_01CyYXScK5TKGqhaHmnFCe5FAzWPM9xD3krcBpMVTrF13D）。名单只管 Agent 题包：名单里的词条不出 Agent 题包、不写任何标记；近邻对这些词条有把握时照常写回。have/do、情态动词、as、one/other、up/out/off 等带方向的小词照常判。放回时从名单删掉即可。",
+  "groups": [
+    {
+      "name": "冠词",
+      "entryIds": [
+        "w:the",
+        "w:a"
+      ]
+    },
+    {
+      "name": "人称、物主、反身代词",
+      "entryIds": [
+        "w:i",
+        "w:you",
+        "w:he",
+        "w:she",
+        "w:it",
+        "w:we",
+        "w:they",
+        "w:me",
+        "w:him",
+        "w:her",
+        "w:us",
+        "w:them",
+        "w:my",
+        "w:your",
+        "w:his",
+        "w:its",
+        "w:our",
+        "w:their",
+        "w:mine",
+        "w:yours",
+        "w:hers",
+        "w:ours",
+        "w:theirs",
+        "w:myself",
+        "w:yourself",
+        "w:himself",
+        "w:herself",
+        "w:itself",
+        "w:ourselves",
+        "w:themselves"
+      ]
+    },
+    {
+      "name": "指示、不定代词",
+      "entryIds": [
+        "w:this",
+        "w:that",
+        "w:these",
+        "w:those",
+        "w:some",
+        "w:any",
+        "w:each",
+        "w:every",
+        "w:all",
+        "w:both",
+        "w:either",
+        "w:neither",
+        "w:none",
+        "w:another",
+        "w:something",
+        "w:anything",
+        "w:nothing",
+        "w:everything",
+        "w:someone",
+        "w:anyone",
+        "w:everyone",
+        "w:nobody",
+        "w:somebody",
+        "w:anybody",
+        "w:everybody"
+      ]
+    },
+    {
+      "name": "疑问词、关系词",
+      "entryIds": [
+        "w:what",
+        "w:which",
+        "w:who",
+        "w:whom",
+        "w:whose",
+        "w:when",
+        "w:where",
+        "w:why",
+        "w:how"
+      ]
+    },
+    {
+      "name": "基本介词（不含 as，以及 up/down/out/off/over/under/into/through 等带方向、常进短语的小词）",
+      "entryIds": [
+        "w:of",
+        "w:to",
+        "w:in",
+        "w:on",
+        "w:at",
+        "w:for",
+        "w:with",
+        "w:from",
+        "w:by",
+        "w:about",
+        "w:than"
+      ]
+    },
+    {
+      "name": "连词",
+      "entryIds": [
+        "w:and",
+        "w:or",
+        "w:but",
+        "w:nor",
+        "w:if",
+        "w:because",
+        "w:though",
+        "w:although",
+        "w:unless"
+      ]
+    },
+    {
+      "name": "be（系动词和助动词用法分不开，整体先不判）",
+      "entryIds": [
+        "w:be"
+      ]
+    },
+    {
+      "name": "其他",
+      "entryIds": [
+        "w:not",
+        "w:yes"
+      ]
+    }
+  ]
+}

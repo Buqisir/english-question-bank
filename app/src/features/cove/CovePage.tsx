@@ -17,6 +17,11 @@ import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { describeError } from '../shared/errorCopy'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink.tsx'
 import { flowerGrowth, flowerStageLabel } from '../../../../shared/keepsakes/keepsakes.mjs'
+import { flowerSpecies } from '../../../../shared/keepsakes/cove.mjs'
+import { CoveScene } from '../../shared-ui/cove/CoveScene.tsx'
+import { KeepsakeFigure } from '../../shared-ui/cove/KeepsakeFigure.tsx'
+import { COVE_LIFE, coveTodayText, type CoveLifeKey } from '../../shared-ui/cove/coveCopy.ts'
+import { calendarWeather, coveTimeOfDay, coveVisitors } from '../../shared-ui/cove/ecology.ts'
 import { markKeepsakesSeen, readKeepsakes, type Keepsake, type KeepsakeList } from './coveApi.ts'
 import { KEEPSAKE_NAME, coveCopy as copy, coveDate, keepsakeSentence } from './coveCopy.ts'
 import '../my-space/MySpaceHome.css'
@@ -27,13 +32,39 @@ export type CovePageProps = {
   onBack: () => void
   onOpenHome: () => void
   onOpenPaper: (paperId: string, groupId: string | null) => void
-  /**
-   * 画面那一格（K2 的 CoveScene）。拿到清单后渲染；freshIds 只用于新物件淡入一次，不得画红点或数字。
-   * 不给就只有清单，清单本身完整可用。
-   */
-  renderScene?: (data: { list: KeepsakeList; freshIds: string[] }) => ReactNode
-  /** 清单每行左边 36px 的小图（K2 的 KeepsakeFigure）。装饰，读屏不念。 */
-  renderFigure?: (item: Keepsake, list: KeepsakeList) => ReactNode
+}
+
+/**
+ * 画面那一格（K2 的 CoveScene）。freshIds 只用于新物件淡入一次，不得画红点或数字。
+ * 画面本身 aria-hidden；下面一句文字（今天的天气和来访，或点中的生物/花的名字）给读屏和看不清画的人。
+ */
+function CoveScenePanel({ list, freshIds }: { list: KeepsakeList; freshIds: string[] }): ReactNode {
+  const [selected, setSelected] = useState<string | number | null>(null)
+  const [life, setLife] = useState<CoveLifeKey | null>(null)
+  const tod = coveTimeOfDay(new Date())
+  const weather = calendarWeather(list.today, tod)
+  const pickedLife = life ? COVE_LIFE[life] : null
+  const pickedItem = selected !== null ? list.items.find(item => item.id === selected) : undefined
+  const pickedFlower = pickedItem?.kind === 'flower' ? flowerSpecies(list.coveSeed, pickedItem.id) : null
+  const info = pickedLife ?? pickedFlower
+  return (
+    <>
+      <CoveScene
+        coveSeed={list.coveSeed}
+        today={list.today}
+        keepsakes={list.items}
+        freshIds={freshIds}
+        selectedId={selected}
+        onSelectKeepsake={id => { setLife(null); setSelected(current => (current === id ? null : id)) }}
+        onSelectLife={key => { setSelected(null); setLife(current => (current === key ? null : key)) }}
+      />
+      <p className="cove-scene-caption" aria-live="polite">
+        {info
+          ? <><b>{info.zh}</b>{'\u3000'}<i lang="en">{info.en}</i><br /><i lang="en">{info.sentence}</i></>
+          : coveTodayText(weather.state, coveVisitors(list.today, tod, weather))}
+      </p>
+    </>
+  )
 }
 
 type Load = { state: 'loading' } | { state: 'loaded'; list: KeepsakeList } | { state: 'error'; message: string }
@@ -56,7 +87,7 @@ function paperHref(item: Keepsake) {
   return `?${params}`
 }
 
-export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScene, renderFigure }: CovePageProps): ReactNode {
+export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePageProps): ReactNode {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   // 这次进来时还没看过的那几件：只在本次渲染里用来淡入一次，然后告诉服务器看过了。
   const [freshIds, setFreshIds] = useState<string[]>([])
@@ -92,6 +123,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
   }
 
   const list = load.state === 'loaded' ? load.list : null
+  const night = coveTimeOfDay(new Date()) === 'night'
 
   return (
     <div className="my-space-page my-space-home cove-page">
@@ -103,9 +135,9 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
           <p>{copy.intro}</p>
         </div>
 
-        {/* 电脑：画面挂上后左边画面、右边约 340px 清单（第五版原型）；没画面时清单限宽约 560px。手机上下排。 */}
-        <div className="cove-body" data-scene={list && list.items.length > 0 && renderScene ? 'true' : 'false'}>
-        {list && list.items.length > 0 && renderScene && <div className="cove-scene-slot">{renderScene({ list, freshIds })}</div>}
+        {/* 电脑：左边画面、右边约 340px 清单（第五版原型）；还没东西时只有清单，限宽约 560px。手机上下排。 */}
+        <div className="cove-body" data-scene={list && list.items.length > 0 ? 'true' : 'false'}>
+        {list && list.items.length > 0 && <div className="cove-scene-slot"><CoveScenePanel list={list} freshIds={freshIds} /></div>}
         <div className="cove-list-column">
 
         {waiting && <SkeletonGate pending={pending} phase={phase} label={copy.loading} skeleton={<CoveSkeleton />} />}
@@ -120,7 +152,8 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
               {list.items.map(item => {
                 const stage = item.kind === 'flower' ? flowerStageLabel(flowerGrowth(item.day, list.today).days) : undefined
                 const date = coveDate(item.day, list.today)
-                const name = KEEPSAKE_NAME[item.kind] ?? ''
+                // 花写品种名（和画面里点花出的名字一致）。
+                const name = item.kind === 'flower' ? flowerSpecies(list.coveSeed, item.id).zh : KEEPSAKE_NAME[item.kind] ?? ''
                 const sentence = keepsakeSentence(item, list.today, stage)
                 const label = `${date} · ${name} · ${sentence}`
                 const action = item.paperId
@@ -129,8 +162,9 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper, renderScen
                   : undefined
                 return (
                   <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
-                    {/* K2 的 KeepsakeFigure（36px）挂在这一格；没挂上前留空，行结构不变。 */}
-                    <span className="cove-line-figure" aria-hidden="true">{renderFigure?.(item, list)}</span>
+                    <span className="cove-line-figure" aria-hidden="true">
+                      <KeepsakeFigure kind={item.kind} id={item.id} coveSeed={list.coveSeed} day={item.day} today={list.today} night={night} />
+                    </span>
                     <span className="cove-line-text">
                       <span className="cove-line-meta">{date} · {name}</span>
                       <span className="cove-line-sentence">{sentence}</span>

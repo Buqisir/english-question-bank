@@ -154,6 +154,12 @@ export function createAuthRoutes({ loginThrottle = createLoginThrottle() } = {})
             username: context.session.username,
             role: context.session.role,
             accountKind: context.session.accountKind || 'human',
+            // ADR-0030: computed for this request (account type's pack + active grants).
+            accountType: context.session.accountType,
+            capabilities: context.session.capabilities || [],
+            limits: context.session.limits || {},
+            // 管理台「按某一档看网站」：正在预览时是 { pack, label }，前端每页顶上出一条提示。
+            preview: context.session.preview || null,
           },
         })
         return

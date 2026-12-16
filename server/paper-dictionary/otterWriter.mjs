@@ -1,10 +1,13 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath } from './otterIndex.mjs'
-import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
+import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
+import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
 
@@ -29,10 +32,25 @@ function threadReadBytes() {
 // as long, and its disk reads and writes are spread out instead of crowding the server's own reads (12-11
 // withdraw on prod: 18 s of full IO pressure in 4 minutes while the main thread stalled 442 and 867 ms).
 const SLICE_REST_MAX_MS = 50
+// Disk reads after which a step yields early (12-13 prod: cold steps read 6–12 MB at about 12 MB/s, 0.66–1.0 s).
+const HEAVY_STEP_BYTES = 2 * 1024 * 1024
+// An entry dirty this long raises an alert (planning 12-13); one left after a reconcile brings the next one this soon.
+const DIRTY_ALERT_MS = 10 * 60_000
+const DIRTY_RETRY_MS = 30_000
+const DIRTY_RETRY_LIMIT = 3
 // A long reconcile (a full rebuild runs for minutes) copies the WAL back this often, between steps with no write
 // transaction open, so the WAL does not grow until the end (12-11 prod: 1.8 GB after a 14-minute rebuild that a
 // deploy cut short before its closing checkpoint).
 const MID_CHECKPOINT_INTERVAL_MS = 60_000
+// ...and sooner once the WAL file grows past this (journal_size_limit cuts it back to 64 MB at each restart): a
+// full rebuild writes 500–770 MiB a minute (12-15 prod, 306 papers: 60 s alone let the WAL reach about 774 MiB).
+const MID_CHECKPOINT_WAL_BYTES = 96 * 1024 * 1024
+// The WAL size checks look at the file at most this often (one stat call).
+const WAL_SIZE_CHECK_MS = 500
+// The stop line of contract §8.1 (planning 12-15): past it a second, louder alert, naming a full rebuild if one runs.
+const WAL_STOP_BYTES = 512 * 1024 * 1024
+// A writer slice past this holds the write lock long enough to be an alert, not only a slow-step line (planning 12-15).
+const LONG_SLICE_ALERT_MS = 1000
 // A WAL file past this size, a failed checkpoint, or three incomplete ones in a row get an alert and a
 // TRUNCATE checkpoint right after the reconcile.
 const WAL_ALERT_BYTES = 256 * 1024 * 1024
@@ -57,7 +75,8 @@ export function createOtterWriter({
   sliceRestMaxMs = SLICE_REST_MAX_MS, midCheckpointIntervalMs = MID_CHECKPOINT_INTERVAL_MS,
   intervalMs = 5 * 60_000, loadPaper = loadPaperForIndex, entries: givenEntries = null,
   // Only the backfill script: it fills a file that is not enabled yet, then enables it.
-  ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES,
+  ignoreEnabled = false, walAlertBytes = WAL_ALERT_BYTES, walStopBytes = WAL_STOP_BYTES,
+  midCheckpointWalBytes = MID_CHECKPOINT_WAL_BYTES,
   onGeneration = () => {}, onCondition = () => {},
   // onActivity({ reconciling, since }) when a reconcile starts and ends: other background work can wait for it.
   onActivity = () => {},
@@ -114,6 +133,7 @@ export function createOtterWriter({
       if (!ready) return null
     }
     index = openOtterIndex({ filePath, manualCheckpoint: true })
+    index.setHeavyStep?.(heavyStep)
     return index
   }
 
@@ -129,6 +149,9 @@ export function createOtterWriter({
     if (sliceMs > SLOW_STEP_MS) {
       const detail = slow ? `${slow.readKb === null ? '' : `, read ${slow.readKb} KB`}${slow.sql ? `, last statement: ${slow.sql}` : ''}` : ''
       logger.warn?.(`[otter-index] slow step ${name}: ${Math.round(sliceMs)} ms without yielding${detail}`)
+    }
+    if (sliceMs > LONG_SLICE_ALERT_MS) {
+      logger.warn?.(`[otter-index] ALERT writer slice ${name}: ${Math.round(sliceMs)} ms > ${LONG_SLICE_ALERT_MS} ms in one step`)
     }
   }
   // The longest slice's disk reads and the statement fetched last before it ended.
@@ -179,6 +202,21 @@ export function createOtterWriter({
     try { return action() } finally { phase.done() }
   }
   // Drives a generator, giving the event loop back after each RECOMPUTE_SLICE_MS of steps.
+  // Steps yield early once HEAVY_STEP_BYTES have been read from disk since the last such yield (the index checks this
+  // between rows; every 16th call reads /proc). The count starts lazily, so every way a step is driven (sliced phases,
+  // indexPaperSliced, drains) is bounded the same: at least one yield per 2 MB read. Reads between steps and yields
+  // for time also count, which only makes the next yield come earlier.
+  let heavyFrom = null
+  let heavyCalls = 0
+  const heavyStep = () => {
+    if (++heavyCalls % 16) return false
+    const now = threadReadBytes()
+    if (now === null) return false
+    if (heavyFrom === null) { heavyFrom = now; return false }
+    if (now - heavyFrom <= HEAVY_STEP_BYTES) return false
+    heavyFrom = null
+    return true
+  }
   async function sliced(name, steps) {
     const phase = track(name)
     try {
@@ -227,12 +265,20 @@ export function createOtterWriter({
   // After every reconcile, on this connection (in the writer worker, so off the server's event loop): a PASSIVE
   // checkpoint, one log line with the WAL size, and a TRUNCATE when the WAL would otherwise keep growing.
   function checkpoint(target) {
-    const before = walBytes()
+    let before = walBytes()
     let result = null
     let failure = null
     const started = performance.now()
     try { result = target.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get() } catch (error) { failure = error }
     const ms = Math.round(performance.now() - started)
+    // Frames, not the file: a file cut back at a restart can be smaller than what this reconcile wrote since.
+    if (result) before = Math.max(before, frameBytes(result.log))
+    walLines(before)
+    const peak = Math.max(walPeakBytes, before)
+    if (walPeakBytes) logger.info?.(`[otter-index] wal peak this reconcile ${mb(peak)} MB`)
+    walPeakBytes = 0
+    // Stays set through the reconcile that crossed it (the watcher sees it), cleared by the next one that did not.
+    if (peak <= walStopBytes) onCondition('otter-wal-stop', null)
     const incomplete = result && result.log > result.checkpointed
     incompleteRuns = incomplete ? incompleteRuns + 1 : 0
     logger.info?.(`[otter-index] wal ${mb(before)} MB, checkpoint ${failure ? `failed: ${failure.message}`
@@ -260,21 +306,54 @@ export function createOtterWriter({
     }
   }
 
-  // PASSIVE only, no alert: the closing checkpoint of the reconcile still judges the WAL.
+  // PASSIVE only (never blocks a reader): every midCheckpointIntervalMs, or sooner once the WAL file passes
+  // midCheckpointWalBytes. Each one logs the WAL it copied, from its frame count (the file size after a
+  // restart says nothing of what was written since), and raises the WAL alerts mid-rebuild, not only after it.
   let midCheckpointAt = 0
+  let walCheckedAt = 0
+  let walPeakBytes = 0
+  // Set while a reconcile rebuilds more than half of the papers: the WAL alerts name it.
+  let rebuildNote = null
+  let framePageBytes = null
+  const frameBytes = frames => {
+    if (framePageBytes === null) {
+      try { framePageBytes = Number(index.db.prepare('PRAGMA page_size').get().page_size) + 24 } catch { framePageBytes = 4096 + 24 }
+    }
+    return frames * framePageBytes
+  }
   function midCheckpoint() {
-    if (!phases || !index || index.writeOpen() || performance.now() - midCheckpointAt < midCheckpointIntervalMs) return
-    midCheckpointAt = performance.now()
+    if (!phases || !index || index.writeOpen()) return
+    const now = performance.now()
+    let due = now - midCheckpointAt >= midCheckpointIntervalMs
+    if (!due && now - walCheckedAt >= WAL_SIZE_CHECK_MS) {
+      walCheckedAt = now
+      due = walBytes() > midCheckpointWalBytes
+    }
+    if (!due) return
+    midCheckpointAt = now
     const started = performance.now()
     try {
       const result = index.db.prepare('PRAGMA wal_checkpoint(PASSIVE)').get()
       const ms = Math.round(performance.now() - started)
-      const line = `[otter-index] mid-reconcile checkpoint ${result.checkpointed}/${result.log} frames in ${ms} ms`
+      const bytes = frameBytes(result.log)
+      walPeakBytes = Math.max(walPeakBytes, bytes)
+      const line = `[otter-index] mid-reconcile checkpoint ${result.checkpointed}/${result.log} frames (${mb(bytes)} MB) in ${ms} ms`
       // Not part of a slice (the writer thread only): a long one still gets a warning line.
       if (ms > SLOW_STEP_MS) logger.warn?.(line)
       else logger.info?.(line)
+      walLines(bytes)
     } catch (error) {
       logger.warn?.(`[otter-index] mid-reconcile checkpoint failed: ${error.message}`)
+    }
+  }
+  // The two WAL lines of contract §8.1, on the size a checkpoint found: the alert line, and the stop line.
+  function walLines(bytes) {
+    const context = rebuildNote ? `；${rebuildNote}` : ''
+    if (bytes > walStopBytes) {
+      logger.warn?.(`[otter-index] ALERT otter WAL stop line: ${mb(bytes)} MB > ${mb(walStopBytes)} MB${rebuildNote ? ` during ${rebuildNote}` : ''}`)
+      onCondition('otter-wal-stop', { text: `词典库 WAL 越过停止线：${mb(bytes)} MB（线 ${mb(walStopBytes)} MB）${context}。按契约 §8.1 报规划，不要重启服务` })
+    } else if (bytes > walAlertBytes) {
+      logger.warn?.(`[otter-index] ALERT otter WAL: ${mb(bytes)} MB > ${mb(walAlertBytes)} MB at a checkpoint${rebuildNote ? ` during ${rebuildNote}` : ''}`)
     }
   }
 
@@ -303,6 +382,7 @@ export function createOtterWriter({
       phases = null
       // The WAL starts over (and is cut back to journal_size_limit) once it is copied.
       if (index && !stopping) checkpoint(index)
+      rebuildNote = null
       announce()
     }
   }
@@ -330,7 +410,9 @@ export function createOtterWriter({
         // row a new form makes: the scan alone is a superset of the papers whose rows change.
         const reached = await sliced('affected-papers', target.papersWithTokensSteps(sets))
         syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: [...reached] }))
-        logger.info?.(`[otter-index] ${changed.length} entries changed the matcher: rebuilding ${reached.size} of ${target.indexedPapers().size} papers`)
+        const total = target.indexedPapers().size
+        logger.info?.(`[otter-index] ${changed.length} entries changed the matcher: rebuilding ${reached.size} of ${total} papers`)
+        if (reached.size * 2 > total) rebuildNote = `全卷重建中（${reached.size}/${total} 卷）`
       }
     }
     if (full) {
@@ -338,10 +420,11 @@ export function createOtterWriter({
       if (holdFullRebuild) {
         logger.warn?.(`[otter-index] ALERT full rebuild held (release with QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0): ${full}`)
         // Set again every reconcile (5 minutes) while held: the alert watcher reminds every 2 hours until it is released.
-        onCondition('otter-full-rebuild', { text: `词典索引等待放行全量重建（约 13 分钟）：${full}。放行：低峰在生产 .env 设 QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0 并重启服务，对账跑完后去掉再重启` })
+        onCondition('otter-full-rebuild', { text: `词典索引等待放行全量重建（约 15–30 分钟，有导题并发时取上限）：${full}。放行：低峰在生产 .env 设 QUESTION_BANK_OTTER_HOLD_FULL_REBUILD=0 并重启服务，对账跑完后去掉再重启` })
         return true
       }
       logger.warn?.(`[otter-index] ALERT full rebuild of every paper: ${full}`)
+      rebuildNote = `全卷重建中（${target.indexedPapers().size} 卷）`
       syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: [...target.indexedPapers().keys()] }))
     }
     onCondition('otter-full-rebuild', null)
@@ -359,8 +442,54 @@ export function createOtterWriter({
     return false
   }
 
+  // sense-moves.json 变了（按内容摘要）才跑：按其中 rehome 表（词条合并用；moves 表只给一次性补录）先把被并义项的
+  // 标注改挂到保留词条，再做同一轮的增量重建，
+  // 重建出来的保留词条新行直接是已判（otterIndex senseMoveRows）。
+  // Written one paper's rows at a time (at most 200), without the per-write count deltas (recompute: false only marks
+  // the entries dirty; the rebuild this same reconcile runs moves the counts), yielding between batches: 12-15 prod
+  // wrote 176 rows in one 15.7 s step that read 298 MB for count deltas and held the write lock throughout.
+  const SENSE_MOVE_WRITE_ROWS = 200
+  async function applySenseMoves(target) {
+    const file = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : null
+    const digest = text === null ? 'none' : createHash('sha256').update(text).digest('hex').slice(0, 16)
+    if (target.meta('sense_moves_digest') === digest) return 0
+    let rehome = {}
+    try {
+      rehome = text === null ? {} : JSON.parse(text).rehome ?? {}
+    } catch (error) {
+      // 坏文件不拦对账（新卷照常建）；摘要不写，修好后下一轮再跑。
+      logger.warn?.(`[otter-index] ALERT sense-moves.json unreadable, re-homing skipped: ${error.message}`)
+      return 0
+    }
+    const rows = syncStep('sense-moves', () => target.senseMoveRows(rehome))
+    let copied = 0
+    const batches = []
+    for (const paperRows of Map.groupBy(rows, row => row.paperId).values()) {
+      for (let at = 0; at < paperRows.length; at += SENSE_MOVE_WRITE_ROWS) batches.push(paperRows.slice(at, at + SENSE_MOVE_WRITE_ROWS))
+    }
+    const phase = track('sense-moves-write')
+    try {
+      for (const [i, batch] of batches.entries()) {
+        if (i) await phase.pause()
+        copied += target.writeSenseAnnotations(batch, { source: 'legacy-moved', recompute: false }).accepted
+      }
+    } finally { phase.done() }
+    target.setMeta('sense_moves_digest', digest)
+    if (rows.length) logger.info?.(`[otter-index] sense-moves ${digest}: ${copied} of ${rows.length} annotations re-homed`)
+    return copied
+  }
+
   async function reconcileWith(target, { only = null } = {}) {
     const all = await matchEntries()
+    await applySenseMoves(target)
+    // Rows from before the writing-prompt rule go once, without rebuilding the papers (12-15 prod: 563 rows of
+    // w:paragraph in 282 of 306 papers; a rebuild of those would take about half an hour).
+    if (target.meta('writing_prompt_rule') !== WRITING_PROMPT_RULE) {
+      const dropped = await sliced('writing-prompts', target.dropWritingPromptRowsSteps())
+      target.setMeta('writing_prompt_rule', WRITING_PROMPT_RULE)
+      if (dropped.rows) logger.info?.(`[otter-index] writing prompts ${WRITING_PROMPT_RULE}: ${dropped.rows} rows of ${dropped.entries} entries dropped in ${dropped.papers} papers`)
+    }
     const held = await planMatchChanges(target)
     // The entry table (headwords, lists) follows every entry change; the old whole-set version stays in meta
     // as its digest, written only after the papers it reaches are marked.
@@ -377,6 +506,16 @@ export function createOtterWriter({
     // sense queue's paper list answers null for them.
     const counts = await sliced('fill-paper-counts', target.fillPaperCountsSteps())
     if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
+    // 实词待判（规划 12-16）：判义虚词名单变了才整列重算，一卷一个事务；名单没有或读坏，这一列保持 NULL。
+    const skipList = readSenseSkipList(rootDir)
+    // 发布包里本来就有这个文件：不在和读坏一样告警（各记一次）。
+    const skipProblem = skipList.missing ? 'missing' : skipList.error ?? ''
+    if (skipProblem && target.meta('sense_skip_error') !== skipProblem) {
+      logger.warn?.(`[otter-index] ALERT ${SENSE_SKIP_LIST_FILE} ${skipList.missing ? 'missing' : 'unreadable'}, content pending counts left null${skipList.error ? `: ${skipList.error}` : ''}`)
+      target.setMeta('sense_skip_error', skipProblem)
+    } else if (!skipProblem && target.meta('sense_skip_error')) target.setMeta('sense_skip_error', '')
+    const skip = await sliced('sense-skip', target.syncSenseSkipSteps(skipList.digest ? skipList : null))
+    if (skip?.filled) logger.info?.(`[otter-index] content pending counts (${skipList.digest}) filled for ${skip.filled} papers`)
     // List indexes a file from before them still lacks, before any write here (seconds on a big file: this
     // thread is the writer's own, sense writes wait in their queue meanwhile).
     const pending = target.pendingIndexes()
@@ -466,6 +605,7 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] extra entries: ${error.message}`)
     }
     await fillListTables(target)
+    if (!listTablesOff) await dropObsoleteIndexes(target)
     await auditIfDue(target)
     // Deltas that would have gone negative (counts already drifted): counted in meta, raised until the audit clears it.
     const drift = JSON.parse(target.meta('stat_drift') ?? 'null')
@@ -510,6 +650,20 @@ export function createOtterWriter({
     }
     if (!tables.done) again = true
   }
+  // The indexes the list table indexes replaced (contract §8.3): one per reconcile, read into the page cache in slices
+  // first, then dropped on this thread (sense writes wait for the drop only, not for the reading).
+  async function dropObsoleteIndexes(target) {
+    const [name, ...rest] = target.obsoleteIndexes()
+    if (!name) return
+    const started = Date.now()
+    const rows = await sliced('warm-old-index', target.warmIndexSteps(name))
+    const warmed = Date.now() - started
+    buildingIndexes = true
+    const dropStart = Date.now()
+    try { syncStep('drop-old-index', () => target.db.exec(`DROP INDEX IF EXISTS ${name}`)) } finally { buildingIndexes = false }
+    logger.info?.(`[otter-index] dropped ${name} (${rows} rows read in ${warmed} ms, drop ${Date.now() - dropStart} ms)`)
+    if (rest.length) again = true
+  }
 
   // Recomputes a rotating batch of entries whole and compares them with the stored counts; a difference is fixed,
   // logged by entry and raised as a condition. Sliced like any other step.
@@ -550,6 +704,30 @@ export function createOtterWriter({
     }
   }
 
+  // Dirty entries answer `updating` on the list reads until their recompute (contract §8.3), so they must not stay:
+  // every reconcile redoes them, one left at its end brings the next reconcile in 30 s, and any entry dirty for more
+  // than DIRTY_ALERT_MS raises an alert with the count (first seen per entry, in this worker's memory).
+  const dirtySince = new Map()
+  function watchDirty() {
+    const target = current()
+    if (!target) return 0
+    let ids
+    try { ids = target.dirtyEntryIds() } catch { return 0 }
+    const now = clock()
+    const live = new Set(ids)
+    for (const id of dirtySince.keys()) if (!live.has(id)) dirtySince.delete(id)
+    for (const id of ids) if (!dirtySince.has(id)) dirtySince.set(id, now)
+    const stale = ids.filter(id => now - dirtySince.get(id) > DIRTY_ALERT_MS)
+    if (stale.length) {
+      logger.warn?.(`[otter-index] ALERT dirty entries: ${stale.length} entries dirty for over ${DIRTY_ALERT_MS / 60_000} minutes (${ids.length} dirty): ${stale.slice(0, 20).join(', ')}`)
+      onCondition('otter-stat-dirty', { text: `词典有 ${stale.length} 个词条超过 ${DIRTY_ALERT_MS / 60_000} 分钟还在「更新中」（共 ${ids.length} 个待重算）：${stale.slice(0, 5).join('、')}` })
+    } else {
+      // Cleared unconditionally (like otter-wal): a restarted worker does not know it had raised it.
+      onCondition('otter-stat-dirty', null)
+    }
+    return ids.length
+  }
+
   function run(options) {
     if (running) {
       again = true
@@ -563,19 +741,36 @@ export function createOtterWriter({
       })
       .finally(() => {
         running = null
+        const dirtyLeft = stopping ? 0 : watchDirty()
         if (again && !stopping) {
           again = false
           schedule(1000)
+        } else {
+          retryDirty(dirtyLeft)
         }
       })
     return running
   }
 
+  let timerDue = null
   function schedule(delayMs = 5000) {
     if (disabled || stopping) return
     clearTimeout(timer)
-    timer = setTimeout(() => run(), delayMs)
+    timerDue = Date.now() + delayMs
+    timer = setTimeout(() => { timerDue = null; run() }, delayMs)
     timer.unref?.()
+  }
+  // A dirty retry only ever brings a reconcile forward: a sooner one already set (a publish) is kept. After
+  // DIRTY_RETRY_LIMIT retries that cleared nothing it stops; the 5-minute interval goes on and the alert shows it.
+  let dirtyRetries = 0
+  let dirtyBefore = Infinity
+  function retryDirty(count) {
+    if (!count) { dirtyRetries = 0; dirtyBefore = Infinity; return }
+    dirtyRetries = count < dirtyBefore ? 1 : dirtyRetries + 1
+    dirtyBefore = count
+    if (dirtyRetries > DIRTY_RETRY_LIMIT) return
+    if (timerDue !== null && timerDue <= Date.now() + DIRTY_RETRY_MS) return
+    schedule(DIRTY_RETRY_MS)
   }
 
   // A sense write waits until no paper transaction is open and no index is being built (the reconcile gives the
@@ -587,7 +782,13 @@ export function createOtterWriter({
   async function writeSenseAnnotations(rows, options, { deadline = Infinity } = {}) {
     const total = { accepted: 0, rejected: [], touched: 0 }
     let target = null
+    // 一批的耗时分解（规划线程 12-13：写回一次 3.6 s 在等什么）：等写入口的时间、各块事务的时间。超过 1 s 记一行。
+    const started = performance.now()
+    let waited = 0
+    let worstChunk = 0
+    let chunks = 0
     for (let at = 0; at < rows.length || at === 0; at += SENSE_WRITE_ROWS) {
+      const waitStart = performance.now()
       for (;;) {
         if (stopping) throw stopped()
         if (at === 0 && Date.now() > deadline) throw Object.assign(new Error('otter sense write waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
@@ -596,12 +797,22 @@ export function createOtterWriter({
         if (!buildingIndexes && !target.writeOpen()) break
         await sleep(5)
       }
+      waited += performance.now() - waitStart
+      const chunkStart = performance.now()
       const result = target.writeSenseAnnotations(rows.slice(at, at + SENSE_WRITE_ROWS), options)
+      worstChunk = Math.max(worstChunk, performance.now() - chunkStart)
+      chunks++
       total.accepted += result.accepted
       total.rejected.push(...result.rejected)
       total.touched += result.touched
       announce()
       if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
+    }
+    // A write-back whose delta went below zero leaves its entries dirty: the next reconcile redoes them.
+    if (!running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
+    const ms = performance.now() - started
+    if (ms > 1000) {
+      logger.info?.(`[otter-index] sense write ${rows.length} rows (${total.touched} touched) in ${Math.round(ms)} ms: ${chunks} chunks, worst ${Math.round(worstChunk)} ms, waited ${Math.round(waited)} ms for the writer`)
     }
     return { ...total, generation: target.generation }
   }
@@ -643,6 +854,8 @@ export function createOtterWriter({
       index?.close()
       index = null
       onCondition('otter-wal', null)
+      onCondition('otter-wal-stop', null)
+      onCondition('otter-stat-dirty', null)
     },
   }
 }

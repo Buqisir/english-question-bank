@@ -105,3 +105,30 @@ test('剪口吸到停顿上：开头去掉上一句的尾音，结尾不切掉�
   const far = applyDictationCuts(planDictationAudio([{ sourceKey: 'p', start: 0.6, end: 2.8 }]), [cut])
   assert.equal(far.largeMoves.length, 1, '挪了 0.5 s 以上的记下来')
 })
+
+test('预览先在 worker 里预校验来源卷（同草稿卷），预校验失败不挡请求', async () => {
+  for (const failPrepare of [false, true]) {
+    const routes = createListeningDictationRoutes({ enabled: true, audioCache: {} })
+    const preview = routes.find(route => route.method === 'POST' && route.pattern.test('/api/listening-dictations/preview'))
+    const events = []
+    const sent = []
+    const context = {
+      session: { accountKind: 'human', role: 'owner' },
+      sendJson: (_response, status, body) => sent.push([status, body]),
+      readJsonBody: async () => ({ sources: [{ paperId: 'paper-x', segmentIds: ['s1'] }, { paperId: 'paper-x', segmentIds: ['s2'] }] }),
+      resolveDataUserId: () => 'u1',
+      prepareCanonicalPapers: async (ids, consumerId) => {
+        events.push(['prepare', ids, consumerId])
+        if (failPrepare) throw new Error('worker down')
+      },
+      loadCanonicalConsumption: () => { events.push(['load']); throw Object.assign(new Error('gone'), { status: 404 }) },
+      openDatabase: () => { events.push(['load']); throw Object.assign(new Error('gone'), { status: 404 }) },
+      paperAssetsDir: '/nonexistent',
+    }
+    const request = { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173' } }
+    await preview.handle({ request, response: fakeResponse(), context, match: ['/api/listening-dictations/preview'] })
+    assert.ok(events.length, JSON.stringify(sent))
+    assert.deepEqual(events[0], ['prepare', ['paper-x'], 'screen'], `prepare first (failPrepare=${failPrepare})`)
+    assert.equal(sent.length, 1, 'the request still answers once')
+  }
+})

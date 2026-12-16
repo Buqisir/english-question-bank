@@ -72,7 +72,7 @@ export function VocabularyHandwritingSelector({
       cancel={{ label: '取消' }}
       confirm={{
         // 生成中：键上的字不换、不变淡，用 Button busy（DESIGN.md §5 Waiting）。
-        label: `生成 ${selectedCount} 词练字纸`,
+        label: `生成 ${selectedCount} 词字帖`,
         busy,
         disabled: selectedCount === 0,
         onClick: () => onConfirm(entries.filter((entry) => selectedIds.has(entry.id)).map((entry) => entry.id), mode),

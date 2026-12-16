@@ -590,8 +590,9 @@ async function pushSimilarVectors(paperId) {
   if (!file) fail('push-similar-vectors requires --file <similar-vectors-v1.json>')
   const body = readFileSync(path.resolve(file))
   // --merge (BUB-384 fill-pending): keep the stored groups this upload does not name.
-  const merge = process.argv.includes('--merge') ? '?merge=1' : ''
-  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}${merge}`, {
+  // --kind listening (BUB-475): listening topic vectors share the route; kind defaults to passage.
+  const query = new URLSearchParams({ ...(process.argv.includes('--merge') ? { merge: '1' } : {}), ...(option('--kind') ? { kind: option('--kind') } : {}) })
+  const result = await api(`/api/similar-vectors/${encodeURIComponent(paperId)}${query.size ? `?${query}` : ''}`, {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: 'similar_vectors_uploaded' }))
@@ -681,6 +682,25 @@ async function pushRecLabels(paperId) {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: 'rec_labels_uploaded' }))
+}
+
+// 语法单空题库盲做质检（scripts/grammar-single-blank/qc.mjs）：取待质检清单、写回质检结果。不针对单卷。
+async function grammarBlankQc(command) {
+  if (command === 'grammar-blank-qc-queue') {
+    const out = option('--out')
+    if (!out) fail('grammar-blank-qc-queue requires --out <queue.json>')
+    const all = process.argv.includes('--all') ? '&all=1' : ''
+    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=2000${all}`)
+    writeFileSync(path.resolve(out), `${JSON.stringify(queue, null, 1)}\n`)
+    console.log(JSON.stringify({ items: queue.items?.length ?? 0, total: queue.total, stats: queue.stats }))
+    return
+  }
+  const file = option('--file')
+  if (!file) fail('push-grammar-blank-qc requires --file <qc-upload.json>')
+  const result = await api('/api/grammar-single-blank/qc', {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(path.resolve(file)),
+  })
+  console.log(JSON.stringify({ ...result, status: 'grammar_blank_qc_uploaded' }))
 }
 
 async function pushRevision(paperId) {
@@ -2293,6 +2313,10 @@ async function main() {
       ? api(route(id, true), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(file), signal: AbortSignal.timeout(30_000) })
       : api(route(id), { signal: AbortSignal.timeout(30_000) })))
     console.log(JSON.stringify(await upload(path.resolve(dir), { firstOnly: process.argv.includes('--first-only'), interval, call })))
+    return
+  }
+  if (['grammar-blank-qc-queue', 'push-grammar-blank-qc'].includes(command)) {
+    await grammarBlankQc(command)
     return
   }
   if (!['rollback', 'rollback-status', 'promote', 'request-publication', 'publication-status', 'redeem-publication'].includes(command)) assertNotNck1SourceOnly(paperId, command)

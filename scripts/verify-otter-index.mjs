@@ -8,17 +8,39 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
-import { blocksOf, matcher } from '../server/paper-dictionary/otterMatch.mjs'
+import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
+import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
+import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
-import { readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
+import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
+import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+
+{
+  // Entry files are named after headwords (w-in-secret.json), so the repo's secret-file ignore rules must not hide
+  // them: an ignored entry file silently never reaches main (w:in-secret was missing for that reason).
+  const repo = path.resolve(import.meta.dirname, '..')
+  for (const name of ['w-in-secret.json', 'w-secret-sauce.json', 'w-Secret.json', 'w-api-key.json', 'w-API_KEY.json']) {
+    let ignored = true
+    try { execFileSync('git', ['check-ignore', '-q', '--no-index', `server/paper-dictionary/otter-data/entries/${name}`], { cwd: repo, stdio: 'pipe' }) } catch (error) {
+      if (error.status !== 1) throw error
+      ignored = false
+    }
+    assert(!ignored, `.gitignore hides dictionary entry ${name}`)
+  }
+  const hidden = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--', 'server/paper-dictionary/otter-data/entries/*.json'],
+    { cwd: repo, encoding: 'utf8' }).trim()
+  assert.equal(hidden, '', `ignored files under otter-data: ${hidden}`)
+}
 
 {
   // Textbook bold words (textbookLists) are indexed like curriculum words; other unlisted words only serve lookup.
@@ -36,6 +58,37 @@ import { healthConditions } from '../server/observability.mjs'
   assert.notEqual(matcherVersionFor(listed), matcherVersionFor(unlisted), 'textbook marks change the matcher version')
   const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
   assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
+  {
+    // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
+    // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
+    const match = createIndexMatcher(real)
+    const phrasesIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+      .filter(row => match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    assert(phrasesIn('He shook his head, and the poster caught her eye.').includes('w:shake-ones-head=shook his head'))
+    assert(phrasesIn('He shook his head, and the poster caught her eye.').includes('w:catch-ones-eye=caught her eye'))
+    assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
+    assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
+    assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
+    const keys = matchKeysFor(real)
+    const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
+    for (const id of ['w:boarding-school', 'w:sort-of', 'w:see-you']) {
+      const entry = real.get(id)
+      const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+      const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
+        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      assert.equal(keys.get(id).fp, digest(['phrase', entry.headword, entry.variants, forms, patterns]), `${id} keeps its fingerprint`)
+    }
+    {
+      const entry = real.get('w:shake-ones-head')
+      const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
+      const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
+        tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
+      assert.notEqual(keys.get('w:shake-ones-head').fp, digest(['phrase', entry.headword, entry.variants, forms, patterns]),
+        'an expanded phrase gets a new fingerprint (the incremental rebuild reaches it)')
+      assert(keys.get('w:shake-ones-head').keys.sets.some(set => set.includes('shook')), 'its token sets carry the inflected first word')
+    }
+  }
   execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
   // The server reads and builds the same entries and matcher in slices.
   let pauses = 0
@@ -58,6 +111,110 @@ import { healthConditions } from '../server/observability.mjs'
   for (; !matchedBlock.done; matchedBlock = blockSteps.next()) sentenceYields++
   assert(sentenceYields >= 60, `one yield per sentence (${sentenceYields})`)
   assert.deepEqual(matchedBlock.value, built.value('paper-x', merged))
+  // A parts-only form only checks the fixed words of a slotted pattern: "so that" (purpose) goes to
+  // w:so-that-phrase, not to w:so-that (so … that …) by the entryId tie-break; so tired that still does.
+  const twinMatch = createIndexMatcher(real)
+  const twinText = 'She saved money so that she could travel. He was so tired that he slept. I went up to her.'
+  const twins = phraseWinners(twinMatch('paper-x', { ...sample, raw: twinText, hash: hashPhraseBlock(twinText) })
+    .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
+  assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
+    JSON.stringify(twins))
+  // otter-data/entry-redirects.json: a merged entry stays a file but makes no rows; every sense it had goes
+  // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
+  const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')
+  const { redirects } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
+  const { rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
+  const sensesOf = id => JSON.parse(readFileSync(path.join(dataDir, 'entries', `${id.replace(':', '-')}.json`), 'utf8')).senses
+  for (const [from, { to, notMoved = [] }] of Object.entries(redirects)) {
+    assert(real.has(from) && real.has(to), `redirect ${from} -> ${to}: both entries exist`)
+    assert(!redirects[to] && from !== to, `redirect ${from} -> ${to} is not a chain or a loop`)
+    assert.equal(real.get(from).redirectTo, to, 'readMatchEntries marks the redirect')
+    for (const { senseId } of sensesOf(from)) {
+      assert(Object.hasOwn(rehome, senseId) || notMoved.includes(senseId), `redirect ${from}: sense ${senseId} has no rehome target and is not notMoved`)
+      const target = rehome[senseId]
+      if (target) assert(sensesOf(target.split('#')[0]).some(sense => sense.senseId === target), `rehome ${senseId} -> ${target} exists`)
+    }
+  }
+  // The entry page lists senses by origin (gaokao / mock) plus the folded ones: an unfolded sense of origin
+  // dictionary shows nowhere, so a dictionary sense stays folded until its counts give it a paper origin.
+  for (const name of readdirSync(path.join(dataDir, 'entries'))) {
+    const { senses } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
+    for (const sense of senses) assert(sense.origin !== 'dictionary' || sense.folded, `${sense.senseId}: origin dictionary must be folded`)
+  }
+  for (const [senseId, target] of Object.entries(rehome)) {
+    const from = senseId.split('#')[0]
+    assert(redirects[from], `rehome ${senseId}: only senses of a redirected entry are re-homed`)
+    assert(target === null || target.split('#')[0] === redirects[from].to, `rehome ${senseId} -> ${target}: into the entry it redirects to`)
+  }
+  for (const ids of Object.values(real.sharedForms)) assert(!ids.some(id => redirects[id]), `shared-forms lists a redirected entry: ${ids}`)
+  assert.deepEqual(sliced.get('w:how-about-doing-sth').redirectTo, 'w:how-about-sth', 'readMatchEntriesAsync marks redirects too')
+  const mergedText = 'How about going out tonight? She brought these old ideas to life.'
+  const mergedRows = entries => {
+    const match = createIndexMatcher(entries)
+    return match('paper-x', { ...sample, raw: mergedText, hash: hashPhraseBlock(mergedText) })
+      .filter(row => match.phraseIds.has(row.entryId)).map(row => row.entryId)
+  }
+  const unmarked = new Map([...real].map(([id, entry]) => [id, { ...entry, redirectTo: undefined }]))
+  unmarked.sharedForms = real.sharedForms
+  assert(mergedRows(unmarked).includes('w:how-about-doing-sth'), 'without the redirect the source entry matches')
+  const redirectedRows = mergedRows(real)
+  assert(!redirectedRows.some(id => redirects[id]), `redirected entries make no rows: ${redirectedRows}`)
+  assert(redirectedRows.includes('w:how-about-sth') && redirectedRows.includes('w:bring-to-life'), `the kept entries take them: ${redirectedRows}`)
+  assert(!matchKeysFor(real).has('w:how-about-doing-sth'), 'a redirected entry has no match key')
+  // Lookup (search / find / findId) lands on the kept entry, never on a redirected one (BUB-512).
+  const otter = openOtterDictionary(path.resolve(import.meta.dirname, '..'))
+  for (const [query, kept] of [['how about doing', 'w:how-about-sth'], ['be based on', 'w:base-on'], ['little ones', 'w:little-one'],
+    ['bring sth to life', 'w:bring-to-life']]) {
+    const found = otter.search(query, null)
+    assert.equal(found?.entryId, kept, `search ${query}: ${JSON.stringify(found)}`)
+    assert(!found.alternatives.some(item => redirects[item.entryId] || item.entryId === kept), `search ${query} alternatives: ${JSON.stringify(found)}`)
+  }
+  // The shared resolver (user data read paths): old entry → kept, old sense → rehome target, others as they are.
+  const resolver = createEntryRedirects()
+  assert.equal(resolver.entry('w:used-to-do'), 'w:used-to')
+  assert.equal(resolver.entry('w:used-to'), 'w:used-to')
+  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', moved: true })
+  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', moved: false })
+  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, moved: true }, 'no rehome target: shown by entry')
+  // A git shard row of a merged entry whose sense has no rehome target would vanish from lookups (findPhrases
+  // drops it): none may exist; send such a sense to the sense judge before listing it as notMoved.
+  const occurrenceDir = path.join(dataDir, 'occurrences')
+  for (const name of readdirSync(occurrenceDir).filter(file => file.endsWith('.ndjson'))) {
+    for (const line of readFileSync(path.join(occurrenceDir, name), 'utf8').split('\n')) {
+      if (!line.includes('"entryId":"w:') || !line.trim()) continue
+      const row = JSON.parse(line)
+      if (redirects[row.entryId] && row.senseId) assert(resolver.sense(row.senseId).senseId, `${name}: ${row.senseId} has no rehome target`)
+    }
+  }
+  // entryById: an old id gives the kept entry marked redirectedFrom; the kept entry lists the old headwords
+  // (「也写作」); the board / worker projection list leaves the old entries out.
+  const viaOld = otter.entryById('w:be-based-on')
+  assert.equal(viaOld.entryId, 'w:base-on')
+  assert.equal(viaOld.redirectedFrom, 'w:be-based-on')
+  assert.equal(otter.entryById('w:base-on').redirectedFrom, undefined, 'the cached kept entry is not marked')
+  assert(otter.entryById('w:base-on').mergedHeadwords.includes('be based on sth'), JSON.stringify(otter.entryById('w:base-on').mergedHeadwords))
+  assert(otter.isRedirected('w:be-based-on') && !otter.isRedirected('w:base-on'), 'the board leaves redirected entries out')
+  // The git shards still hold rows of merged entries (lookups on papers before the index is ready): they
+  // locate by the old entry's spelling and come back as the kept entry with the rehomed sense.
+  const usedToText = "When he stood in front of the house where he grew up as a child, he saw a lady standing in the entrance. \"There’s something about me,\" he thought – and it took him a few seconds but he finally remembered what she used to look like."
+  const usedToAt = usedToText.indexOf('used to look')
+  const usedToHits = otter.findPhrases('paper-gaokao-2021-zhejiang-jan', { groupId: 'group:paper-gaokao-2021-zhejiang-jan:reading-a',
+    text: usedToText, leaves: [{ kind: 'paragraph', id: 'block:paper-gaokao-2021-zhejiang-jan:reading-a:5', start: 0, end: usedToText.length }] },
+  { start: usedToAt, end: usedToAt + 7 }, null).map(hit => [hit.entry.entryId, hit.sense.senseId])
+  assert.deepEqual(usedToHits, [['w:used-to', 'w:used-to#s1']], JSON.stringify(usedToHits))
+  for (const from of Object.keys(redirects)) {
+    const { headword } = JSON.parse(readFileSync(path.join(dataDir, 'entries', `${from.replace(':', '-')}.json`), 'utf8'))
+    assert.equal(otter.entryById(from)?.entryId, redirects[from].to, `entryById(${from})`)
+    assert(!redirects[otter.findId(headword)], `findId(${headword}) skips the redirected ${from}`)
+    const found = otter.search(headword, null)
+    assert(found && ![found.entryId, ...found.alternatives.map(item => item.entryId)].some(id => redirects[id]), `search ${headword}: ${JSON.stringify(found)}`)
+  }
+  const soThat = real.get('w:so-that')
+  const untagged = new Map([['w:so-that', { ...soThat, forms: soThat.forms.map(form => ({ ...form, tags: [] })) }]])
+  const tagged = matchKeysFor(new Map([['w:so-that', soThat]])).get('w:so-that')
+  assert.notEqual(tagged.fp, matchKeysFor(untagged).get('w:so-that').fp, 'tagging a form parts-only changes the fingerprint')
+  const formless = matchKeysFor(new Map([['w:so-that', { ...soThat, forms: [] }]])).get('w:so-that')
+  assert.deepEqual(tagged.keys, formless.keys, 'a parts-only form adds no match keys')
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
@@ -253,32 +410,32 @@ try {
     'an annotation bound to an old block hash does not settle the changed sentence')
 
   // Entry occurrences: filters, facets, cursor, sentence text; passages grouped by question group.
-  const page = index.listEntryOccurrences('w:address', { limit: 2 })
+  const page = index.reference.listEntryOccurrences('w:address', { limit: 2 })
   assert.equal(page.total, 5)
   assert.equal(page.items.length, 2)
   assert(page.nextCursor)
-  const rest = index.listEntryOccurrences('w:address', { cursor: page.nextCursor, limit: 10 })
+  const rest = index.reference.listEntryOccurrences('w:address', { cursor: page.nextCursor, limit: 10 })
   assert.equal(rest.items.length, 3)
   assert.equal(rest.nextCursor, null)
   assert.deepEqual(page.facets.groupTypes, { reading: 3, listening: 2 })
-  assert.equal(index.listEntryOccurrences('w:address', { groupType: 'listening' }).total, 2)
+  assert.equal(index.reference.listEntryOccurrences('w:address', { groupType: 'listening' }).total, 2)
   // Long blocks the real exam shares (paragraph 2) are listed once, at the real exam, with the mock paper in alsoIn
   // for staff; the mock's own paragraph 1 (v3 changed the real one) and its short blocks (< 40 chars) are its own.
-  assert.equal(index.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 4)
-  const staffPage = index.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 20 })
+  assert.equal(index.reference.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, 4)
+  const staffPage = index.reference.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 20 })
   assert.equal(staffPage.total, 9)
   assert.deepEqual(staffPage.items.filter(item => item.alsoIn.length).map(item => [item.tier, item.blockKind,
     item.alsoIn.map(other => other.paperId).join()]), [['gaokao', 'paragraph', 'paper-mock-otter-staff']])
-  assert(index.listEntryOccurrences('w:address', { limit: 20 }).items.every(item => item.alsoIn.length === 0), 'staff copies never named to the public')
-  assert.deepEqual(index.listEntryPassages('w:address', { viewer: { staff: true } }).items[0].alsoIn.map(item => item.paperId), ['paper-mock-otter-staff'])
-  assert.equal(index.listEntryOccurrences('w:address', { tier: 'mock' }).total, 0)
+  assert(index.reference.listEntryOccurrences('w:address', { limit: 20 }).items.every(item => item.alsoIn.length === 0), 'staff copies never named to the public')
+  assert.deepEqual(index.reference.listEntryPassages('w:address', { viewer: { staff: true } }).items[0].alsoIn.map(item => item.paperId), ['paper-mock-otter-staff'])
+  assert.equal(index.reference.listEntryOccurrences('w:address', { tier: 'mock' }).total, 0)
   assert(page.items.every(item => item.sentenceText.includes(item.surface)))
-  assert.equal(index.listEntryOccurrences('w:observation').total, 0, 'answer rows hidden from entry occurrences')
-  assert.equal(index.listEntryOccurrences('w:observation', { role: 'answer' }).total, 0)
-  assert.equal(index.listEntryOccurrences('w:observation', { viewer: { answers: true } }).total, 1)
-  assert.equal(index.listEntryPassages('w:observation').items.length, 0, 'answer rows hidden from passages')
-  assert(index.listEntryOccurrences('w:address').items.every(item => item.isCorrect === null))
-  const passages = index.listEntryPassages('w:address', {})
+  assert.equal(index.reference.listEntryOccurrences('w:observation').total, 0, 'answer rows hidden from entry occurrences')
+  assert.equal(index.reference.listEntryOccurrences('w:observation', { role: 'answer' }).total, 0)
+  assert.equal(index.reference.listEntryOccurrences('w:observation', { viewer: { answers: true } }).total, 1)
+  assert.equal(index.reference.listEntryPassages('w:observation').items.length, 0, 'answer rows hidden from passages')
+  assert(index.reference.listEntryOccurrences('w:address').items.every(item => item.isCorrect === null))
+  const passages = index.reference.listEntryPassages('w:address', {})
   assert.deepEqual(passages.items.map(item => [item.groupId.split(':').at(-1), item.hits]), [['reading-a', 3], ['listening.long-form', 2]])
   const board = index.frequencyBoard({ sort: 'recent5', kind: 'word', limit: 3 })
   assert.deepEqual(board.items.slice(0, 2).map(item => item.entryId), ['w:the', 'w:address'])
@@ -312,7 +469,16 @@ try {
   assert.equal(index.entryStats(['w:address'])['w:address'], undefined)
   assert.equal(index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 5)
   index.close()
-  assert.equal(emptyOtterIndex('missing').listEntryOccurrences('w:x').total, 0)
+  // The old full-entry reads (no list index behind them) are a test oracle only: nothing under server/ calls them.
+  {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs')
+    const serverDir = new URL('../server/', import.meta.url)
+    const callers = readdirSync(serverDir, { recursive: true }).filter(file => /\.m?js$/.test(file) && statSync(new URL(file.split(/[\\/]/).join('/'), serverDir)).isFile()
+      && file.split(/[\\/]/).join('/') !== 'paper-dictionary/otterIndex.mjs'
+      && /listEntry(Occurrences|Passages)\b/.test(readFileSync(new URL(file.split(/[\\/]/).join('/'), serverDir), 'utf8')))
+    assert.deepEqual(callers, [], 'only the reference oracle reads an entry the old way')
+  }
+  assert.equal(emptyOtterIndex('missing').listEntryOccurrencesFast('w:x').total, 0)
   console.log('ok otter index store: viewer and answer filters, annotations by anchor, ambiguity, incremental counts, withdrawal')
 
   // ---- the same text in several papers counts once; papers still count each ----
@@ -329,13 +495,13 @@ try {
     single.gaokaoRecent5 + short, single.unassigned.gaokao + short], 'two identical papers: long text once, short blocks each')
   assert.deepEqual(twice.senses, single.senses)
   assert.equal(twice.papers, 2, 'papers are counted as they are')
-  const listed = dedupe.listEntryOccurrences('w:address', { limit: 50 })
+  const listed = dedupe.reference.listEntryOccurrences('w:address', { limit: 50 })
   assert.equal(listed.total, twice.gaokao)
   assert.deepEqual(listed.items.filter(item => item.alsoIn.length).map(item => [item.paperId, item.blockKind,
     item.alsoIn.map(o => o.paperId).join()]), [['paper-gaokao-2025-a', 'paragraph', 'paper-gaokao-2025-b'],
     ['paper-gaokao-2025-a', 'paragraph', 'paper-gaokao-2025-b']], 'long text listed at the representative, the copy in alsoIn')
   // Identical one-word options in two papers each count: how often a word was a cloze option must stay right.
-  const optionRows = dedupe.listEntryOccurrences('w:leaf', { role: 'option', limit: 50 })
+  const optionRows = dedupe.reference.listEntryOccurrences('w:leaf', { role: 'option', limit: 50 })
   assert.equal(optionRows.total, 2, 'short identical options count per paper')
   assert(optionRows.items.every(item => item.alsoIn.length === 0))
   // Representatives: real exam before mock, public before staff; each audience picks among what it can see.
@@ -349,12 +515,12 @@ try {
   const staffView = statOf({ staff: true })
   assert.deepEqual([staffView.gaokao, staffView.mock, staffView.papers], [single.gaokao, short, 2],
     'staff count the long text once, at the real exam')
-  const publicList = dedupe.listEntryOccurrences('w:address', { limit: 50 })
+  const publicList = dedupe.reference.listEntryOccurrences('w:address', { limit: 50 })
   assert(publicList.items.every(item => item.paperId === 'paper-mock-2026-p' && item.alsoIn.length === 0), 'no staff paper named to the public')
-  assert.equal(dedupe.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, short,
+  assert.equal(dedupe.reference.listEntryOccurrences('w:address', { viewer: { staff: true }, tier: 'mock' }).total, short,
     'a mock copy of real-exam text is not a mock occurrence')
   indexPaper(dedupe, paperFor('paper-gaokao-2025-p'), options)
-  assert(dedupe.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 50 }).items
+  assert(dedupe.reference.listEntryOccurrences('w:address', { viewer: { staff: true }, limit: 50 }).items
     .filter(item => item.alsoIn.length).every(item => item.paperId === 'paper-gaokao-2025-p'), 'a public real exam is preferred over a staff one')
   // A place still ambiguous in one paper and settled in its copy: counted and listed at the settled copy.
   const raw = (paperId, tier) => ({ paperId, versionName: 'v1', publicationDigest: 'd', visibility: 'public', tier, year: 2024,
@@ -365,9 +531,9 @@ try {
   dedupe.replacePaper(raw('paper-gaokao-amb', 'gaokao'), ambBlock, [{ ...ambRow, ambiguous: true }, { ...ambRow, entryId: 'w:bank2', ambiguous: true }])
   dedupe.replacePaper(raw('paper-mock-amb', 'mock'), ambBlock, [{ ...ambRow, ambiguous: false }])
   assert.equal(dedupe.entryStats(['w:bank'])['w:bank'].mock, 1)
-  const settledList = dedupe.listEntryOccurrences('w:bank', { tier: 'mock' })
+  const settledList = dedupe.reference.listEntryOccurrences('w:bank', { tier: 'mock' })
   assert.deepEqual([settledList.total, settledList.facets.tier], [1, { mock: 1 }], 'list and counts pick the same representative')
-  assert.equal(dedupe.listEntryPassages('w:bank').total, 1)
+  assert.equal(dedupe.reference.listEntryPassages('w:bank').total, 1)
   dedupe.close()
   // Long answer text dedupes among answers only: answer viewers see one answer row (copy in alsoIn) plus the
   // passage holding the same words; viewers without answers never see answer-only papers in alsoIn.
@@ -376,15 +542,15 @@ try {
   indexPaper(answers, paperFor('paper-gaokao-2025-x', { answer: longAnswer }), options)
   indexPaper(answers, paperFor('paper-gaokao-2025-y', { answer: longAnswer }), options)
   indexPaper(answers, paperFor('paper-gaokao-2025-z', { text: longAnswer, answer: 'zorbling' }), options)
-  const withAnswerRows = answers.listEntryOccurrences('w:observation', { viewer: { answers: true }, limit: 50 })
+  const withAnswerRows = answers.reference.listEntryOccurrences('w:observation', { viewer: { answers: true }, limit: 50 })
   assert.deepEqual(withAnswerRows.items.map(item => [item.paperId, item.role, item.alsoIn.map(o => o.paperId).join()]),
     [['paper-gaokao-2025-x', 'answer', 'paper-gaokao-2025-y'], ['paper-gaokao-2025-z', 'passage', '']],
     'answer text dedupes against answer text only')
   assert.equal(withAnswerRows.total, 2)
-  const noAnswerRows = answers.listEntryOccurrences('w:observation', { limit: 50 })
+  const noAnswerRows = answers.reference.listEntryOccurrences('w:observation', { limit: 50 })
   assert.deepEqual(noAnswerRows.items.map(item => [item.paperId, item.role, item.alsoIn.length]), [['paper-gaokao-2025-z', 'passage', 0]],
     'answer-only copies stay out of alsoIn without answer access')
-  assert.deepEqual(answers.listEntryPassages('w:observation').items.map(item => [item.paperId, item.alsoIn.length]),
+  assert.deepEqual(answers.reference.listEntryPassages('w:observation').items.map(item => [item.paperId, item.alsoIn.length]),
     [['paper-gaokao-2025-z', 0]])
   answers.close()
   // A file from before the stored flags: lists answer `pending` until the list indexes (built on another
@@ -393,14 +559,14 @@ try {
   const fresh = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
   for (const id of ['paper-gaokao-2025-m1', 'paper-gaokao-2025-m2']) indexPaper(fresh, paperFor(id), options)
   indexPaper(fresh, paperFor('paper-mock-2026-m3', { tier: 'mock', visibility: 'staff' }), options)
-  const expected = JSON.stringify([fresh.listEntryOccurrences('w:address', { limit: 50 }),
-    fresh.listEntryPassages('w:address', { viewer: { staff: true } }), fresh.entryStats(['w:address'])])
+  const expected = JSON.stringify([fresh.reference.listEntryOccurrences('w:address', { limit: 50 }),
+    fresh.reference.listEntryPassages('w:address', { viewer: { staff: true } }), fresh.entryStats(['w:address'])])
   fresh.close()
   const old = new DatabaseSync(migrateFile)
   old.exec(`DROP INDEX occurrence_list_public; DROP INDEX occurrence_list_all; DROP TABLE entry_facet; DROP TABLE entry_group;
     ALTER TABLE occurrence DROP COLUMN tier_rank; ALTER TABLE occurrence DROP COLUMN year_key;
     DELETE FROM meta WHERE key LIKE 'list_%';
-    DROP INDEX occurrence_rep_public; DROP INDEX occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
+    DROP INDEX IF EXISTS occurrence_rep_public; DROP INDEX IF EXISTS occurrence_rep_all; DROP INDEX block_hash; DROP INDEX occurrence_block;
     ALTER TABLE occurrence DROP COLUMN rep_public; ALTER TABLE occurrence DROP COLUMN rep_all;
     UPDATE meta SET value = 'stats-3-block-dedupe-40' WHERE key = 'stats_version'`)
   old.close()
@@ -410,9 +576,9 @@ try {
   assert.equal(probe.status().listsReady, false)
   probe.close()
   const migrated = openOtterIndex({ filePath: migrateFile, now: () => Date.UTC(2026, 11, 10) })
-  assert.equal(migrated.pendingIndexes().length, 4, 'opening an existing file builds no index on the main thread')
-  assert.equal(migrated.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')
-  assert.equal(migrated.listEntryPassages('w:address').pending, true)
+  assert.equal(migrated.pendingIndexes().length, 2, 'opening an existing file builds no index on the main thread')
+  assert.equal(migrated.reference.listEntryOccurrences('w:address').pending, true, 'lists wait for the flags')
+  assert.equal(migrated.reference.listEntryPassages('w:address').pending, true)
   for (const sql of migrated.pendingIndexes()) migrated.db.exec(sql)
   migrated.indexesBuilt()
   assert.equal(migrated.pendingIndexes().length, 0)
@@ -421,8 +587,8 @@ try {
   for (const _ of migrated.recomputeStatsSteps(migrated.statEntryIds())) steps++
   assert(steps >= migrated.statEntryIds().length, 'the recompute yields at least once per entry')
   migrated.setMeta('stats_version', OTTER_STATS_VERSION)
-  assert.equal(JSON.stringify([migrated.listEntryOccurrences('w:address', { limit: 50 }),
-    migrated.listEntryPassages('w:address', { viewer: { staff: true } }), migrated.entryStats(['w:address'])]), expected,
+  assert.equal(JSON.stringify([migrated.reference.listEntryOccurrences('w:address', { limit: 50 }),
+    migrated.reference.listEntryPassages('w:address', { viewer: { staff: true } }), migrated.entryStats(['w:address'])]), expected,
   'after the migration lists and counts match a fresh build')
   // A write between two steps of an entry leaves that entry dirty instead of writing stale flags.
   const interrupted = migrated.recomputeStatsSteps(['w:address'])
@@ -527,11 +693,16 @@ try {
       tier: ref.paper_id.includes('mock') ? 'mock' : 'gaokao' })
   }
   // Any warning fails the test, except a slow step: that is timing, and a shared CI runner stretches it.
-  const quiet = { info() {}, warn(message) { if (!/slow step/.test(message)) throw new Error(message) } }
+  const quiet = { info() {}, warn(message) { if (!/slow step|agent-skip-entries\.json missing/.test(message)) throw new Error(message) } }
   const service = createOtterIndexService({ rootDir: directory, openDatabase, paperAssetsDir: directory, env, logger: quiet,
     pauseMs: 0, loadPaper, inProcess: true })
   assert.deepEqual(await service.reconcile(), { skipped: 'not-ready' }, 'nothing happens before the backfill enables the file')
-  assert.equal(service.index.listEntryOccurrences('w:address').total, 0)
+  // The service reads no full entry list (no route uses one): count through the test oracle on a read-only connection.
+  const serviceListed = viewer => {
+    const reader = openOtterIndex({ filePath: serviceFile, readOnly: true })
+    try { return reader.reference?.listEntryOccurrences('w:address', { viewer }).total ?? 0 } finally { reader.close?.() }
+  }
+  assert.equal(serviceListed(), 0)
   const enabled = openOtterIndex({ filePath: serviceFile })
   enabled.setMeta('index_enabled', '1')
   enabled.close()
@@ -542,9 +713,9 @@ try {
     pauseMs: 0, loadPaper, entries, inProcess: true })
   const first = await withEntries.reconcile()
   assert.deepEqual(first, { indexed: 2, removed: 0, failed: 0, skipped: 0 })
-  assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 0, 'soft-published papers stay staff-only')
+  assert.equal(serviceListed(), 0, 'soft-published papers stay staff-only')
   // Two staff papers with the same text: long-text places listed once (second paper in alsoIn), short blocks each.
-  assert.equal(withEntries.index.listEntryOccurrences('w:address', { viewer: { staff: true } }).total, 8)
+  assert.equal(serviceListed({ staff: true }), 8)
   assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].papers, 2)
   assert.deepEqual(await withEntries.reconcile(), { indexed: 0, removed: 0, failed: 0, skipped: 0 }, 'an unchanged catalog does nothing')
   const live = new DatabaseSync(bankPath)
@@ -553,7 +724,7 @@ try {
   live.prepare("UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = 'paper-mock-otter-staff'").run()
   live.close()
   assert.deepEqual(await withEntries.reconcile(), { indexed: 1, removed: 1, failed: 0, skipped: 0 })
-  assert.equal(withEntries.index.listEntryOccurrences('w:address').total, 5, 'the Owner-published version is public')
+  assert.equal(serviceListed(), 5, 'the Owner-published version is public')
   assert.equal(withEntries.index.entryStats(['w:address'], { viewer: { staff: true } })['w:address'].mock, 0, 'withdrawn paper removed')
   assert.deepEqual(loads, ['paper-gaokao-2025-otter@v1', 'paper-mock-otter-staff@v1', 'paper-gaokao-2025-otter@v2'])
   assert.throws(() => withEntries.index.db.prepare("DELETE FROM occurrence").run(), 'consumers get a read-only connection')
@@ -617,7 +788,7 @@ try {
 // ---- the writer worker: the server's only writer of otter.sqlite ----
 async function verifyWriterWorker() {
   // Any warning fails the test, except a slow step: that is timing, and a shared CI runner stretches it.
-  const quiet = { info() {}, warn(message) { if (!/slow step/.test(message)) throw new Error(message) } }
+  const quiet = { info() {}, warn(message) { if (!/slow step|agent-skip-entries\.json missing/.test(message)) throw new Error(message) } }
   const quietWarn = { info() {}, warn() {} }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
   async function until(check, what, timeoutMs = 20_000) {
@@ -667,7 +838,8 @@ async function verifyWriterWorker() {
       }))
     } finally { db.close() }
   }
-  const papers = ['paper-gaokao-2021-w1', 'paper-gaokao-2022-w2', 'paper-gaokao-2023-w3', 'paper-mock-w4']
+  // Gaokao ids come both ways (paper-gaokao-2023-… and paper-2023-…): counts must not pick them by id.
+  const papers = ['paper-gaokao-2021-w1', 'paper-gaokao-2022-w2', 'paper-2023-w3', 'paper-mock-w4']
   for (const paperId of papers) {
     writePaper(paperId)
     publishTo(paperId, 'v1')
@@ -680,6 +852,7 @@ async function verifyWriterWorker() {
     env: { QUESTION_BANK_OTTER_INDEX_PATH: referenceFile }, loadPaper: (await import(loadPaperModule)).loadPaper })
   assert.equal((await reference.reconcile()).indexed, papers.length)
   await reference.stop()
+  const readsChecked = await verifyReads(referenceFile, root)
   // A long reconcile copies the WAL back between steps; a stop copies what a cut-short reconcile committed.
   {
     const lines = []
@@ -699,6 +872,27 @@ async function verifyWriterWorker() {
     assert(!lines.some(line => /checkpoint failed|mid-reconcile checkpoint failed/.test(line)), lines.join(' | '))
     assert.equal(statSync(`${walFile}-wal`, { throwIfNoEntry: false })?.size ?? 0, 0, 'closing after the stop checkpoint leaves no WAL behind')
   }
+  // By WAL size too (the interval alone let a 12-15 prod full rebuild reach about 774 MiB): with no interval due, a
+  // WAL file past midCheckpointWalBytes is copied back mid-reconcile; each checkpoint logs its size from the frame
+  // count, and past the stop line raises the louder alert and the otter-wal-stop condition.
+  {
+    const lines = []
+    const conditions = []
+    const capture = { info: line => lines.push(line), warn: line => lines.push(line) }
+    const walFile = path.join(root, 'wal-volume.sqlite')
+    enable(walFile)
+    const writer = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: capture, pauseMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: walFile }, loadPaper: (await import(loadPaperModule)).loadPaper,
+      midCheckpointIntervalMs: 1e9, midCheckpointWalBytes: 0, walAlertBytes: 1, walStopBytes: 2,
+      onCondition: (key, value) => conditions.push([key, value]) })
+    assert.equal((await writer.reconcile()).indexed, papers.length)
+    await writer.stop()
+    assert(lines.some(line => /mid-reconcile checkpoint \d+\/\d+ frames \([\d.]+ MB\)/.test(line)), `volume checkpoints: ${lines.join(' | ')}`)
+    assert(lines.some(line => /ALERT otter WAL stop line: [\d.]+ MB > /.test(line)), `stop line: ${lines.join(' | ')}`)
+    assert(conditions.some(([key, value]) => key === 'otter-wal-stop' && /越过停止线/.test(value?.text)), JSON.stringify(conditions))
+    assert(lines.some(line => /wal peak this reconcile [\d.]+ MB/.test(line)), lines.join(' | '))
+    assert(!lines.some(line => /checkpoint failed/.test(line)), lines.join(' | '))
+  }
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
   const lifetimeFile = path.join(root, 'lifetime.sqlite')
@@ -709,7 +903,27 @@ async function verifyWriterWorker() {
   assert.throws(() => openOtterIndex({ filePath: liveFile }), /writer worker/, 'the main thread cannot open the file for writing')
   const readOnlyView = openOtterIndex({ filePath: liveFile, readOnly: true })
   assert.equal(readOnlyView.available, true, 'reads still open')
+  // The same call forbids the list reads on this thread (read switch, contract §8.3): they run in the insights worker.
+  for (const read of [() => readOnlyView.listEntryPassagesFast('w:address'), () => readOnlyView.listEntryOccurrencesFast('w:address'),
+    () => readOnlyView.entrySummaries(['w:address']), () => readOnlyView.entryPassageGroups('w:address'),
+    () => readOnlyView.frequencyBoard({}), () => readOnlyView.boardRowsSteps({}).next(), () => readOnlyView.realPapers({})]) {
+    assert.throws(read, error => error.code === 'OTTER_MAIN_THREAD_LIST_READ', 'list reads throw on the main thread')
+  }
   readOnlyView.close()
+  // In the insights worker the same reads answer, the same as on this thread before the call.
+  {
+    const view = openOtterIndex({ filePath: referenceFile, readOnly: true })
+    const client = createInsightsWorkerClient({ rootDir: root, logger: quietWarn })
+    try {
+      for (const [op, args, expected] of readsChecked) {
+        assert.deepEqual(await client.call(view, op, args), expected, `${op} in the worker equals the in-process read`)
+      }
+    } finally {
+      await client.stop()
+      view.close()
+    }
+    console.log('ok otter reads in the insights worker: summary, board and passages answer there, the main thread throws')
+  }
   const env = { QUESTION_BANK_OTTER_INDEX_PATH: liveFile }
   const base = { rootDir: root, openDatabase: openBank, paperAssetsDir: root, bankDbPath: bankFile, env, pauseMs: 0, entries,
     loadPaperModule, quietWorker: true, logger: quietWarn }
@@ -836,4 +1050,90 @@ async function verifyWriterWorker() {
   assert(Date.now() - started < 30_000, 'a started service does not hold the process open')
   assert.match(child('await'), /^settled /m, 'an awaited reconcile keeps the process up until its reply')
   console.log('ok otter writer worker: crash mid-reconcile equals a clean build, publish/sense/withdraw flow, stop, cap, deadline, restart cap, process lifetime')
+}
+
+// ---- read switch (contract §8.3): the entry badge, the board and the passages from the side tables ----
+// Returns [op, args, result] triples the worker must answer the same way.
+async function verifyReads(file, rootDir) {
+  const index = openOtterIndex({ filePath: file, readOnly: true })
+  try {
+    assert.equal(index.tablesReady(), true, 'the reconcile filled the list tables')
+    const reads = createOtterReads({ rootDir, levels: new Map(), pause: async () => {} })
+    const raw = sql => index.db.prepare(sql).all()
+    const staff = { staff: true }
+    // Summary: the stored counts, the gaokao papers the entry is in and its option hits.
+    const summary = reads.summary(index, { entryIds: ['w:address'], ...staff })
+    // What students read: representatives in passages, transcripts and options; no stems, answers or ambiguous places.
+    const read = raw(`SELECT p.tier, COUNT(*) AS n, COUNT(DISTINCT o.paper_id) AS papers, SUM(o.role = 'option') AS options
+      FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = 'w:address' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option') GROUP BY p.tier`)
+    const stat = { gaokao: read.find(row => row.tier === 'gaokao')?.n ?? 0, mock: read.find(row => row.tier === 'mock')?.n ?? 0 }
+    const stems = raw("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:address' AND role = 'stem' AND rep_all = 1")[0].n
+    const counts = summary.entries['w:address'].counts
+    assert.equal(counts.real, stat.gaokao)
+    assert.equal(counts.mock, stat.mock)
+    assert.equal(counts.options, read.find(row => row.tier === 'gaokao')?.options ?? 0)
+    assert(stems > 0, 'the fixture has stems, which are left out')
+    const gaokaoPapers = read.find(row => row.tier === 'gaokao')?.papers ?? 0
+    assert.equal(counts.papers, gaokaoPapers)
+    assert(counts.papers > 0 && counts.papers <= 3, JSON.stringify(counts))
+    assert.equal(summary.realPapers, 3, 'staff see the three staff gaokao papers')
+    const known = raw("SELECT DISTINCT year FROM paper_index WHERE tier = 'gaokao' AND year IS NOT NULL").map(item => item.year)
+    assert.deepEqual(summary.years, Array.from({ length: Math.max(...known) - Math.min(...known) + 1 }, (_, i) => Math.min(...known) + i))
+    // Students see no staff paper: no counts, no papers (the empty state is the frontend's).
+    const student = reads.summary(index, { entryIds: ['w:address'] })
+    assert.equal(student.realPapers, 0)
+    assert.equal(student.entries['w:address'].counts.real, 0)
+    // Board: the same page shape as the git version.
+    const board = await reads.board(index, { query: { sort: 'real', level: 'all', q: 'address' }, ...staff })
+    const row = board.items.find(item => item.entryId === 'w:address')
+    assert(row && row.counts.real === stat.gaokao && row.rank >= 1 && ['word', 'phrase'].includes(row.kind), JSON.stringify(board).slice(0, 400))
+    assert.equal(board.realPapers, 3)
+    const studentBoard = await reads.board(index, { query: { sort: 'real', level: 'all' } })
+    assert.equal(studentBoard.total, 0, 'nothing counted for students while every paper is staff')
+    // Passages: real papers first, newer first; every sentence highlights the entry.
+    const passages = reads.passages(index, { entryId: 'w:address', ...staff })
+    assert(passages.total > 0 && passages.groups.length === Math.min(passages.total, 50))
+    const years = passages.groups.map(group => (group.source === 'real' ? 0 : 1) * 1e4 - (group.year ?? 0))
+    assert.deepEqual(years, [...years].sort((a, b) => a - b), 'real first, newer first')
+    for (const group of passages.groups) {
+      assert(group.places.length >= 1 && group.places.length <= 5)
+      for (const place of group.places) {
+        const points = [...place.sentenceText]
+        assert(place.highlightRanges?.length, JSON.stringify(place))
+        for (const [a, b] of place.highlightRanges) assert.match(points.slice(a, b).join(''), /^address/i, JSON.stringify(place))
+      }
+    }
+    assert.equal(passages.facets.source.real + passages.facets.source.mock, passages.total)
+    assert.equal(reads.passages(index, { entryId: 'w:address', senseId: 'w:address#s99', ...staff }).total, 0, 'a sense with no place keeps no group')
+    const realOnly = reads.passages(index, { entryId: 'w:address', source: 'real', ...staff })
+    assert(realOnly.groups.every(group => group.source === 'real') && realOnly.total === passages.facets.source.real)
+    assert.equal(reads.passages(index, { entryId: 'w:address' }).total, 0, 'students see no staff passage')
+    // Question stems are not what students read: a group counts only its passage and option places, a group where the
+    // entry is only in stems is not listed, its paper is not counted, and no listed place is a stem.
+    const stemEntry = raw(`SELECT entry_id FROM occurrence WHERE rep_all = 1 AND ambiguous = 0 AND role = 'stem'
+      GROUP BY entry_id ORDER BY COUNT(*) DESC, entry_id LIMIT 1`)[0]?.entry_id
+    assert(stemEntry, 'the fixture has words in question stems')
+    const readGroups = new Map(raw(`SELECT paper_id || '/' || group_id AS k, COUNT(*) AS n FROM occurrence
+      WHERE entry_id = '${stemEntry}' AND rep_all = 1 AND ambiguous = 0 AND role IN ('passage', 'option') GROUP BY paper_id, group_id`)
+      .map(item => [item.k, item.n]))
+    const stemPassages = reads.passages(index, { entryId: stemEntry, ...staff })
+    assert.equal(stemPassages.total, readGroups.size, `${stemEntry}: groups with something to read`)
+    for (const group of stemPassages.groups) {
+      assert.equal(group.hits, readGroups.get(`${group.paperId}/${group.groupId}`), `${stemEntry}: ${group.groupId}`)
+      for (const place of group.places) assert(['passage', 'option'].includes(place.role), JSON.stringify(place))
+    }
+    const stemPapers = raw(`SELECT COUNT(DISTINCT o.paper_id) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
+      WHERE o.entry_id = '${stemEntry}' AND p.tier = 'gaokao' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option')`)[0].n
+    assert.equal(reads.summary(index, { entryIds: [stemEntry], ...staff }).entries[stemEntry].counts.papers, stemPapers, stemEntry)
+    console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
+    return [
+      ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],
+      ['otterBoard', { query: { sort: 'real', level: 'all', q: 'address' }, ...staff }, board],
+      ['otterPassages', { entryId: 'w:address', ...staff }, passages],
+      ['otterSummary', { entryIds: ['w:address'] }, student],
+    ]
+  } finally {
+    index.close()
+  }
 }

@@ -108,6 +108,8 @@ export type GrammarFillBlankAnalysis = {
   voice?: string | null
   agreementSensitive?: boolean | null
   form?: string | null
+  /** 判断路线（导题讲评 similarityProfile.route），语法单空题库按它分「同考点的空」。旧讲评没有。 */
+  similarityProfile?: { route?: string | null } | null
 }
 
 export type GrammarFillGroupAnalysis = ObjectiveTeachingGroup & {
@@ -145,6 +147,8 @@ export type GrammarFillBlankAnalysisView = {
   hint: string | null
   facetKey: string
   labelZh: string
+  /** 判断路线，没有时 null。 */
+  route: string | null
   answer: string
   role: GrammarFillRole | null
   reason: string
@@ -452,6 +456,7 @@ function buildAnalysisViews(
       hint: blankAnalysis.hint,
       facetKey: blankAnalysis.facetKey,
       labelZh: facetEntry.labelZh,
+      route: blankAnalysis.similarityProfile?.route ?? null,
       answer: blankAnalysis.answer,
       role: blankAnalysis.role ?? null,
       reason: blankAnalysis.reason,

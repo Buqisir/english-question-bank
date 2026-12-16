@@ -46,8 +46,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-15",
   "headword": "mean to",
   "senses": [
     {
@@ -264,6 +264,47 @@
       "counts": {
         "gaokao": 3,
         "mock": 4
+      }
+    },
+    {
+      "senseId": "w:mean-to#s-new-9907a20a5a9599ac",
+      "pos": "短语",
+      "glossZh": "对（某人）意味着；对……重要",
+      "note": "mean sth to sb。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mean-to#s-new-0991a2141ec7047d",
+      "pos": "短语",
+      "glossZh": "注定要……",
+      "note": "be meant to do。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:mean-to#s-new-a8659a83dd41f7ba",
+      "pos": "短语",
+      "glossZh": "按规定或约定应该做……",
+      "note": "be meant to do，近 be supposed to do。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
       }
     }
   ],

@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+// 义项资产表（BUB-519）：词典和背词共用的一张表，按獭獭词典义项编号（senseId）记图、图注例句、录音。
+// 构建期脚本，运行时只读生成的 server/paper-dictionary/otter-data/sense-assets-v1.json，不调模型。
+//
+//   node scripts/sense-assets/build-sense-assets.mjs           生成
+//   node scripts/sense-assets/build-sense-assets.mjs --check   只核对已提交的文件是否和重新生成的一致，并跑校验
+//
+// 原则（Owner 2026-12-15 19:26 PT 同意，方案 Doc「獭獭词典做背词的底子」线程二）：
+// - 图挂义项，不挂单词。自写例句是这张图的图注，和图永远配套；真题例句不进这张表，由词典服务按义项另列。
+// - 来源（只读，不改）：
+//   1. 3000 词第一批图 data/vocabulary/gaokao-frequency-visual-selection-v1.json，教学义 → 义项按
+//      data/vocabulary/word-books/sense-alignment-v1.json（词书构建的对齐结果）；能不能给学生看按
+//      word-books/image-review-v1.json（和词书构建同一口径，Owner 批过的一律显示）。
+//   2. 第 001、002 批重画（image-prompts/batch-00N.json 已直接写了 otterSenseId）：画完记进 batch-00N-done.json、
+//      不在 redo 里、文件已在 app/public 下的才算有图。这些图登记进词书仍由「做獭獭背词的词书目录与内容」线程做：
+//      表里 wordBooks=false 的图词书构建不取，等那边登记时改成 true（见 WORD_BOOK_REGISTERED）。
+//   3. drawStatus=no-image（Owner 定不配图）的义项记 noImage，校验它没有图。
+// - 义项被撤下或词条并进别的词条时，按 sense-moves.json 的 moves / rehome 改挂；改挂不到的报错。
+//
+// 表里一行一个义项（只收有图、有图注或定了不配图的义项；同一义项的旧图连图注收在 otherImages，词书构建按 fromWord 取第一批图），另附 form：分词形容词义（interest 的「感兴趣的」）
+// 在真题里实际用的词形（interested），背词卡词头用它。词典给义项加 form 字段（BUB-518）以后优先读那个字段。
+
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
+
+const VERSION = 'sense-assets-v1'
+const OUT_REL = 'server/paper-dictionary/otter-data/sense-assets-v1.json'
+const VISUAL_BASE = '/vocabulary-assets/gaokao-frequency-v1/visuals'
+const PUBLIC_VISUALS = new URL(`app/public${VISUAL_BASE}/`, ROOT)
+const PROMPTS = 'data/vocabulary/word-books/image-prompts'
+const CHECK = process.argv.includes('--check')
+
+// 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
+const WORD_BOOK_REGISTERED = { 1: false, 2: false }
+
+const otter = loadOtterEntries()
+const senseById = new Map()
+for (const entry of otter.values()) for (const sense of entry.senses) senseById.set(sense.senseId, { entry, sense })
+const movesFile = readJson('server/paper-dictionary/otter-data/sense-moves.json')
+const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
+
+const problems = []
+// 已知、不算错的情况（如教学义在词典里没有对应义项，词书构建也不出卡）。
+const warnings = []
+
+/** 撤下的义项跟到新家（moves 表、词条合并的 rehome 表）；跟不到返回 null。 */
+function resolveSense(senseId) {
+  let id = senseId
+  const trail = []
+  for (let i = 0; i < 6 && id; i += 1) {
+    if (has(movesFile.moves, id)) { trail.push(id); id = movesFile.moves[id]; continue }
+    if (has(movesFile.rehome ?? {}, id)) { trail.push(id); id = movesFile.rehome[id]; continue }
+    break
+  }
+  if (!id || !senseById.has(id)) return { senseId: null, movedFrom: trail[0] ?? senseId }
+  const entryId = senseById.get(id).entry.entryId
+  if (has(redirects, entryId)) return { senseId: null, movedFrom: senseId, redirectedEntry: entryId }
+  return { senseId: id, movedFrom: trail.length ? trail[0] : null }
+}
+
+const publicFile = (set, file) => existsSync(new URL(`${set}/${file}`, PUBLIC_VISUALS))
+
+// ---------- 1. 第一批图（3000 词，每词一张） ----------
+const alignment = readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows
+const alignedSense = new Map(alignment.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row.senseId]))
+const imageReview = new Map(readJson('data/vocabulary/word-books/image-review-v1.json').rows.map((row) => [row.gaokaoEntryId, row]))
+const reviewed = new Map(readJson('data/vocabulary/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
+
+const rows = new Map()
+function rowFor(senseId) {
+  let row = rows.get(senseId)
+  if (!row) {
+    const { entry, sense } = senseById.get(senseId)
+    row = {
+      senseId,
+      entryId: entry.entryId,
+      headword: entry.headword,
+      pos: sense.pos || null,
+      gloss: sense.glossZh,
+      counts: { gaokao: sense.counts?.gaokao || 0, mock: sense.counts?.mock || 0 },
+      form: null,
+      image: null,
+      caption: null,
+      audio: null,
+      noImage: null,
+      otherImages: [],
+      words: [],
+    }
+    rows.set(senseId, row)
+  }
+  return row
+}
+const addWord = (row, gaokaoEntryId) => { if (gaokaoEntryId && !row.words.includes(gaokaoEntryId)) row.words.push(gaokaoEntryId) }
+
+/** 同一义项有新旧几张图时：能显示的优先，再按批次新的优先；其余记进 otherImages。 */
+function placeImage(row, image, caption) {
+  const rank = (img) => [img.display ? 1 : 0, img.batch ?? 0]
+  const better = (a, b) => { const ka = rank(a); const kb = rank(b); return ka[0] !== kb[0] ? ka[0] > kb[0] : ka[1] > kb[1] }
+  if (!row.image) { row.image = image; row.caption = caption; return }
+  if (better(image, row.image)) {
+    row.otherImages.push({ ...row.image, caption: row.caption })
+    row.image = image
+    row.caption = caption
+  } else {
+    row.otherImages.push({ ...image, caption })
+  }
+}
+
+for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries) {
+  if (!visual.asset?.path) continue
+  const rawSense = alignedSense.get(`${visual.entryId}|${visual.teachingSense}`)
+  if (!rawSense) {
+    warnings.push({ kind: 'v1-teaching-sense-not-in-dictionary', gaokaoEntryId: visual.entryId, teachingSense: visual.teachingSense })
+    continue
+  }
+  const { senseId, movedFrom } = resolveSense(rawSense)
+  if (!senseId) { problems.push({ kind: 'v1-sense-gone', gaokaoEntryId: visual.entryId, senseId: rawSense }); continue }
+  const set = visual.asset.path.split('/')[4]
+  const file = visual.asset.path.split('/').pop()
+  const ownerApproved = visual.qa?.status === 'owner_approved'
+  const verdict = imageReview.get(visual.entryId) || null
+  let display = false
+  let displayReason = 'not-reviewed'
+  if (ownerApproved) { display = true; displayReason = 'owner-approved' } else if (verdict) { display = verdict.verdict === 'ok'; displayReason = `review-${verdict.verdict}` }
+  const image = {
+    set,
+    file,
+    mode: visual.visualMode,
+    alt: visual.asset.alt || null,
+    width: visual.asset.width || null,
+    height: visual.asset.height || null,
+    source: 'visual-selection-v1',
+    batch: 0,
+    fromWord: visual.entryId,
+    teachingSense: visual.teachingSense,
+    qaStatus: ownerApproved ? 'owner_approved' : 'machine_pass_pending_owner',
+    display,
+    displayReason,
+    review: verdict ? { verdict: verdict.verdict, reason: verdict.reason || null, by: verdict.by } : null,
+    wordBooks: true,
+    ...(movedFrom ? { movedFrom } : {}),
+  }
+  // 图注：sentence-scene 图绑定的那句；direct-sense 图取 3000 词同一教学义的第一句已审例句。
+  let caption = null
+  if (visual.visualMode === 'sentence-scene' && visual.sentence) {
+    caption = { english: visual.sentence.english, chinese: visual.sentence.chinese, highlight: visual.sentence.highlight, source: 'bound-example', exampleId: `${visual.entryId}:${visual.sentence.candidateId}` }
+  } else {
+    const example = reviewed.get(visual.entryId)?.examples?.find((x) => x.teachingSense === visual.teachingSense)
+    if (example) caption = { english: example.english, chinese: example.chinese, highlight: example.highlight, source: 'teaching-example', exampleId: `${visual.entryId}:${example.candidateId}` }
+  }
+  const row = rowFor(senseId)
+  addWord(row, visual.entryId)
+  placeImage(row, image, caption)
+}
+
+// ---------- 2. 重画批次 ----------
+function loadBatch(n) {
+  const path = `${PROMPTS}/batch-00${n}.json`
+  if (!existsSync(new URL(path, ROOT))) return null
+  const batch = readJson(path)
+  const done = existsSync(new URL(`${PROMPTS}/batch-00${n}-done.json`, ROOT)) ? readJson(`${PROMPTS}/batch-00${n}-done.json`) : []
+  const redo = existsSync(new URL(`${PROMPTS}/batch-00${n}-redo.json`, ROOT)) ? readJson(`${PROMPTS}/batch-00${n}-redo.json`) : []
+  return { batch, done, redo }
+}
+
+const captionFrom = (sentence) => sentence ? {
+  english: sentence.english,
+  chinese: sentence.chinese,
+  highlight: sentence.highlight,
+  source: sentence.type === 'approved' ? 'teaching-example' : sentence.type === 'new-owner-approved' ? 'owner-approved-new' : sentence.type,
+  ...(sentence.exampleId ? { exampleId: sentence.exampleId } : {}),
+} : null
+
+const noImageCaption = new Map()
+for (const n of [1, 2]) {
+  const loaded = loadBatch(n)
+  if (!loaded) continue
+  const { batch, done, redo } = loaded
+  const doneFiles = new Map(done.map((d) => [d.outputFile, d]))
+  const redoFiles = new Set(redo.map((d) => d.outputFile ?? d.file).filter(Boolean))
+  for (const item of batch.items) {
+    const { senseId, movedFrom, redirectedEntry } = resolveSense(item.otterSenseId)
+    if (!senseId) { problems.push({ kind: `batch-${n}-sense-gone`, seq: item.seq ?? item.batchIndex, senseId: item.otterSenseId, redirectedEntry }); continue }
+    const status = item.drawStatus ?? 'draw'
+    const caption = captionFrom(item.sentence)
+    // 新写例句没批的不当图注（batch-001 里的 new-pending-owner）。
+    const usableCaption = caption && caption.source !== 'new-pending-owner' ? caption : null
+    const row = rowFor(senseId)
+    addWord(row, item.gaokaoEntryId)
+    if (status === 'no-image') {
+      row.noImage = { by: 'owner', decided: item.ownerDecision || null, batch: n }
+      noImageCaption.set(row.senseId, usableCaption)
+      continue
+    }
+    if (status === 'hold-owner') continue
+    let image = null
+    if (status === 'library-pick' && !item.library) continue // batch-001 的库存图只写了名字（libraryPick），没有文件
+    if (status === 'library-pick') {
+      // 库存图：登记时由词书线程拷进 app/public；还没拷的先只记来源，不显示。
+      const lib = item.library
+      const file = lib.file.split('/').pop()
+      const servedSet = ['eqb-original-svg-v2', 'koboyo-full-v1'].find((set) => publicFile(set, file)) || null
+      image = {
+        set: servedSet, file, mode: lib.mode || 'direct-sense', alt: null, width: null, height: null,
+        source: `batch-00${n}-library`, batch: n, library: { source: lib.source, slug: lib.slug, file: lib.file, weak: Boolean(lib.weak) },
+        qaStatus: 'owner_batch', display: Boolean(servedSet), displayReason: servedSet ? 'library-pick' : 'not-registered', review: null,
+        wordBooks: WORD_BOOK_REGISTERED[n],
+      }
+    } else {
+      const file = item.draw?.outputFile ?? item.outputFile
+      const drawn = doneFiles.has(file) && !redoFiles.has(file) && publicFile('eqb-original-svg-v2', file)
+      if (!drawn) continue
+      image = {
+        set: 'eqb-original-svg-v2', file, mode: item.mode || item.library?.mode || 'sentence-scene',
+        alt: item.draw?.altZh ?? item.altZh ?? null, width: 1024, height: 768,
+        source: `batch-00${n}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: 'redrawn',
+        review: doneFiles.get(file).note ? { note: doneFiles.get(file).note } : null,
+        wordBooks: WORD_BOOK_REGISTERED[n],
+      }
+    }
+    if (movedFrom) image.movedFrom = movedFrom
+    if (item.replacedSense) image.replacedSense = item.replacedSense
+    if (!usableCaption && image.mode === 'sentence-scene') image.display = false, image.displayReason = 'caption-pending'
+    placeImage(row, image, usableCaption)
+  }
+}
+
+// Owner 定不配图的义项：旧图收进 otherImages，词典不显示。词书卡片上的旧图由词书线程登记第 002 批时一起撤。
+for (const row of rows.values()) {
+  if (!row.noImage) continue
+  if (row.image) row.otherImages.push({ ...row.image, caption: row.caption, ownerNoImage: true })
+  row.image = null
+  row.caption = noImageCaption.get(row.senseId) ?? row.caption
+}
+
+// ---------- 3. 分词形容词义的实际词形 ----------
+// 词典义项有 form 字段就用它（BUB-518 加）；没有时从真题例句里数：形容词义、词条有分词形式（或释义括号里写了词形），
+// 真题例句一半以上用的是同一个分词形式。
+export function inferForm(entry, sense) {
+  if (sense.form) return sense.form
+  if (!/^adj/.test(sense.pos || '') || entry.kind === 'phrase') return null
+  const candidates = new Set((entry.forms || []).filter((f) => (f.tags || []).includes('participle')).map((f) => f.form.toLowerCase()))
+  const paren = [...String(sense.glossZh).matchAll(/[（(]([a-z-]+)[）)]/g)].map((m) => m[1].toLowerCase())
+  for (const p of paren) candidates.add(p)
+  candidates.delete(entry.headword.toLowerCase())
+  if (!candidates.size) return null
+  const counts = new Map()
+  let total = 0
+  for (const example of sense.examples || []) {
+    if (example.tier !== 'gaokao') continue
+    total += 1
+    const text = example.text.toLowerCase()
+    const target = example.target ? text.slice(example.target.start, example.target.end) : ''
+    let hit = candidates.has(target) ? target : null
+    if (!hit) for (const form of candidates) if (new RegExp(`\\b${form}\\b`).test(text)) { hit = form; break }
+    if (hit) counts.set(hit, (counts.get(hit) || 0) + 1)
+  }
+  const top = [...counts].sort((a, b) => b[1] - a[1])[0]
+  if (top && top[1] * 2 >= total) return top[0]
+  return paren[0] && paren[0] !== entry.headword.toLowerCase() ? paren[0] : null
+}
+
+const forms = new Map()
+for (const { entry, sense } of senseById.values()) {
+  if (has(redirects, entry.entryId) || has(movesFile.moves, sense.senseId)) continue
+  const form = inferForm(entry, sense)
+  if (form) forms.set(sense.senseId, form)
+}
+for (const [senseId, form] of forms) {
+  const { sense } = senseById.get(senseId)
+  // 只给真题考过的或已有资产的义项记，表不至于收进一堆没人看的行。
+  if ((sense.counts?.gaokao || 0) > 0 || rows.has(senseId)) rowFor(senseId).form = form
+}
+
+// ---------- 4. 校验 ----------
+for (const row of rows.values()) {
+  if (!senseById.has(row.senseId)) problems.push({ kind: 'sense-missing', senseId: row.senseId })
+  if (has(redirects, row.entryId)) problems.push({ kind: 'entry-redirected', senseId: row.senseId })
+  if (row.noImage && row.image) problems.push({ kind: 'no-image-has-image', senseId: row.senseId })
+  if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
+  if (row.image?.set && !publicFile(row.image.set, row.image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${row.image.set}/${row.image.file}` })
+  if (row.caption && row.caption.highlight && !row.caption.english.toLowerCase().includes(String(row.caption.highlight).toLowerCase())) {
+    problems.push({ kind: 'caption-highlight-missing', senseId: row.senseId, highlight: row.caption.highlight })
+  }
+}
+
+// ---------- 5. 统计 ----------
+const list = [...rows.values()].sort((a, b) => a.senseId.localeCompare(b.senseId))
+for (const row of list) { if (!row.otherImages.length) delete row.otherImages; row.words.sort() }
+let examSenses = 0
+let examPhraseSenses = 0
+for (const { entry, sense } of senseById.values()) {
+  if (has(redirects, entry.entryId) || has(movesFile.moves, sense.senseId)) continue
+  if ((sense.counts?.gaokao || 0) > 0) { examSenses += 1; if (entry.kind === 'phrase') examPhraseSenses += 1 }
+}
+const shown = list.filter((row) => row.image?.display)
+const exam = (row) => row.counts.gaokao > 0
+const stats = {
+  rows: list.length,
+  withImage: list.filter((row) => row.image).length,
+  withDisplayableImage: shown.length,
+  examSenses,
+  examPhraseSenses,
+  examSensesWithImage: list.filter((row) => exam(row) && row.image).length,
+  examSensesWithDisplayableImage: shown.filter(exam).length,
+  examPhraseSensesWithDisplayableImage: shown.filter((row) => exam(row) && otter.get(row.entryId)?.kind === 'phrase').length,
+  displayableImageOnZeroCountSense: shown.filter((row) => !exam(row)).length,
+  bySource: Object.fromEntries(Object.entries(Object.groupBy(shown, (row) => row.image.source)).map(([k, v]) => [k, v.length])),
+  pendingWordBookRegistration: shown.filter((row) => !row.image.wordBooks).length,
+  noImage: list.filter((row) => row.noImage).length,
+  formSenses: list.filter((row) => row.form).length,
+  problems: problems.length,
+}
+
+const head = {
+  schemaVersion: 'sense-assets-v1',
+  version: VERSION,
+  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。生成：node scripts/sense-assets/build-sense-assets.mjs。',
+  imageBasePath: VISUAL_BASE,
+  stats,
+  problems,
+  warnings,
+}
+const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "rows": [\n${list.map((row) => JSON.stringify(row)).join(',\n')}\n ]\n}\n`
+
+const outUrl = new URL(OUT_REL, ROOT)
+if (CHECK) {
+  const current = existsSync(outUrl) ? readFileSync(outUrl, 'utf8') : ''
+  if (current !== text) { console.error(`${OUT_REL} 和重新生成的不一致：先跑 node scripts/sense-assets/build-sense-assets.mjs`); process.exit(1) }
+  if (problems.length) { console.error(`义项资产表有 ${problems.length} 处问题`, problems.slice(0, 20)); process.exit(1) }
+  console.log('sense-assets ok', JSON.stringify(stats))
+} else {
+  writeFileSync(outUrl, text)
+  console.log(JSON.stringify(stats, null, 1))
+  if (problems.length) console.log('problems', JSON.stringify(problems.slice(0, 40), null, 1))
+}

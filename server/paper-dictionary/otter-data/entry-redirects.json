@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "note": "并进别的词条的旧词条（源 → 保留）。源词条文件留着，但不参与出现索引匹配（otterMatch 跳过、匹配指纹里没有它），出处为空；读侧把源 id 跳到保留词条由 BUB-512 做。源词条的每个义项要么在 sense-moves.json 的 rehome 表里有去向（null = 不搬），要么写进 notMoved。不许链式和循环。2026-12-15 BUB-509 孪生短语合并。",
+  "redirects": {
+    "w:as-many-as-phrase": {
+      "to": "w:as-many-as"
+    },
+    "w:be-based-on": {
+      "to": "w:base-on"
+    },
+    "w:bring-sth-to-life": {
+      "to": "w:bring-to-life"
+    },
+    "w:cant-help-doing-sth": {
+      "to": "w:cant-help"
+    },
+    "w:feel-like-doing-sth": {
+      "to": "w:feel-like"
+    },
+    "w:free-up": {
+      "to": "w:free-sb-sth-up"
+    },
+    "w:get-out-of-doing-sth": {
+      "to": "w:get-out-of"
+    },
+    "w:had-better-do-sth": {
+      "to": "w:had-better"
+    },
+    "w:heat-up-sth": {
+      "to": "w:heat-up"
+    },
+    "w:how-about-doing-sth": {
+      "to": "w:how-about-sth"
+    },
+    "w:keep-sth-in-mind": {
+      "to": "w:keep-in-mind"
+    },
+    "w:left-over": {
+      "to": "w:leave-over"
+    },
+    "w:little-ones": {
+      "to": "w:little-one"
+    },
+    "w:look-forward-to-doing-sth": {
+      "to": "w:look-forward-to"
+    },
+    "w:look-to-do": {
+      "to": "w:look-to"
+    },
+    "w:meant-to": {
+      "to": "w:mean-to"
+    },
+    "w:no-such-thing-as-slot": {
+      "to": "w:no-such-thing-as"
+    },
+    "w:set-about-doing": {
+      "to": "w:set-about"
+    },
+    "w:set-about-doing-sth": {
+      "to": "w:set-about"
+    },
+    "w:take-sb-in": {
+      "to": "w:take-in"
+    },
+    "w:turn-sb-off": {
+      "to": "w:turn-off"
+    },
+    "w:used-to-do": {
+      "to": "w:used-to"
+    }
+  }
+}

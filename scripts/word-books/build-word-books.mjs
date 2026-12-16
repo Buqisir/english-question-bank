@@ -50,10 +50,18 @@ const gaokao = loadGaokao()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
 const review = readJson('data/vocabulary/word-books/sense-alignment-review-v1.json')
 const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row]))
-const visuals = new Map(readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries.map((e) => [e.entryId, e]))
-const imageReviewPath = new URL('data/vocabulary/word-books/image-review-v1.json', ROOT)
-const imageReview = existsSync(imageReviewPath) ? readJson('data/vocabulary/word-books/image-review-v1.json') : { rows: [] }
-const imageVerdict = new Map(imageReview.rows.map((row) => [row.gaokaoEntryId, row]))
+// 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
+// 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
+const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v1.json')
+const imageOfWord = new Map()
+const formOfSense = new Map()
+for (const row of senseAssets.rows) {
+  if (row.form) formOfSense.set(row.senseId, row.form)
+  for (const image of [row.image ? { ...row.image, caption: row.caption } : null, ...(row.otherImages || [])]) {
+    if (!image?.wordBooks || !image.fromWord) continue
+    if (!imageOfWord.has(image.fromWord)) imageOfWord.set(image.fromWord, { senseId: row.senseId, image })
+  }
+}
 const audio = {}
 const audioBase = {}
 for (const accent of ['american', 'british']) {
@@ -197,40 +205,27 @@ function audioFor(word, cardEntry) {
 }
 
 // 词图只跟它画的那个义项走。
-function imageFor(word, alignedSenseOf) {
-  const visual = visuals.get(word.g.entryId)
-  if (!visual?.asset?.path) return null
-  const senseId = alignedSenseOf(visual.teachingSense)
-  const set = visual.asset.path.split('/')[4]
-  const ownerApproved = visual.qa?.status === 'owner_approved'
-  const verdict = imageVerdict.get(word.g.entryId) || null
-  const bound = visual.visualMode === 'sentence-scene' && visual.sentence
-    ? { exampleId: `${word.g.entryId}:${visual.sentence.candidateId}`, english: visual.sentence.english, chinese: visual.sentence.chinese, highlight: visual.sentence.highlight }
+function imageFor(word) {
+  const hit = imageOfWord.get(word.g.entryId)
+  if (!hit) return null
+  const { image, senseId } = hit
+  const bound = image.mode === 'sentence-scene' && image.caption?.source === 'bound-example'
+    ? { exampleId: image.caption.exampleId, english: image.caption.english, chinese: image.caption.chinese, highlight: image.caption.highlight }
     : null
-  // 能不能显示：Owner 批过的一律显示；其余看复查结论（ok 才显示）。复查没覆盖到的不显示。
-  let display = false
-  let displayReason = 'not-reviewed'
-  if (ownerApproved) {
-    display = true
-    displayReason = 'owner-approved'
-  } else if (verdict) {
-    display = verdict.verdict === 'ok'
-    displayReason = `review-${verdict.verdict}`
-  }
   return {
     senseId,
-    teachingSense: visual.teachingSense,
-    file: visual.asset.path.split('/').pop(),
-    set,
-    mode: visual.visualMode,
-    alt: visual.asset.alt || null,
-    width: visual.asset.width || null,
-    height: visual.asset.height || null,
+    teachingSense: image.teachingSense,
+    file: image.file,
+    set: image.set,
+    mode: image.mode,
+    alt: image.alt,
+    width: image.width,
+    height: image.height,
     boundExample: bound,
-    qaStatus: ownerApproved ? 'owner_approved' : 'machine_pass_pending_owner',
-    display,
-    displayReason,
-    review: verdict ? { verdict: verdict.verdict, reason: verdict.reason || null, by: verdict.by } : null,
+    qaStatus: image.qaStatus,
+    display: image.display,
+    displayReason: image.displayReason,
+    review: image.review,
   }
 }
 
@@ -250,7 +245,6 @@ const wordItems = new Map()
 for (const word of words) {
   if (!word.entry) continue
   const { list, aligned } = wordCandidates(word)
-  const alignedSenseOf = (teachingSense) => word.teaching.find((row) => row.teachingSense === teachingSense)?.senseId || null
   const rankKey = ({ sense }) => [gaokaoCount(sense), mockCount(sense), aligned.has(sense.senseId) ? 1 : 0, sense.folded ? 0 : 1]
   const sorted = [...list].sort((a, b) => {
     const ka = rankKey(a)
@@ -260,7 +254,7 @@ for (const word of words) {
   })
   const primary = sorted[0]
   const chosen = sorted.filter((item, i) => i === 0 || gaokaoCount(item.sense) > 0)
-  const image = imageFor(word, alignedSenseOf)
+  const image = imageFor(word)
   const keys = []
   chosen.forEach((item, i) => {
     const key = cardKey(item.entry.entryId, item.sense.senseId)
@@ -276,6 +270,8 @@ for (const word of words) {
       entryId: item.entry.entryId,
       senseId: item.sense.senseId,
       headword: item.entry.headword,
+      // 分词形容词义（interest 的「感兴趣的」）卡片词头显示真题里实际的词形（interested），见义项资产表 form。
+      ...(formOfSense.has(item.sense.senseId) ? { headwordForm: formOfSense.get(item.sense.senseId) } : {}),
       pos: item.sense.pos || null,
       gloss: item.sense.glossZh,
       glossShort: shortGloss(item.sense.glossZh),
@@ -296,7 +292,8 @@ for (const word of words) {
       const from = { entryId: drawn.entry.entryId, senseId: image.senseId, pos: drawn.sense.pos, gloss: image.teachingSense }
       for (const key of keys) {
         const card = cards.get(key)
-        if (card.image || !sameMeaningOtherPos(from, card)) continue
+        // 分词形容词义的卡要画「感兴趣的人」这类画面，不借原形词的图。
+        if (card.image || card.headwordForm || !sameMeaningOtherPos(from, card)) continue
         card.image = { ...image, borrowedFrom: image.senseId }
       }
     }

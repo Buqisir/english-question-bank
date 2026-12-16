@@ -155,3 +155,57 @@
 .otter-occurrences-skeleton > .otter-occurrences { gap: var(--eqb-space-2); }
 .otter-occurrences-skeleton-chip { flex: none; justify-self: start; }
 .otter-occurrences-skeleton .eqb-source-line-text > .eqb-skeleton-over { grid-column: 1 / -1; overflow: hidden; }
+
+/* 拆词卡（BUB-518）：un- + happy + -ness 一行，词缀说明在下面，释义同词条的 .otter-gloss。 */
+.otter-breakdown { display: grid; gap: var(--eqb-space-2); }
+.otter-breakdown :where(p, ul, dl, dd) { margin: 0; }
+.otter-breakdown-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eqb-space-1) var(--eqb-space-2);
+  font: 600 var(--eqb-font-size-lg)/1.3 var(--otter-serif);
+}
+.otter-breakdown--quick .otter-breakdown-formula { font-size: var(--eqb-font-size-md); }
+.otter-breakdown-formula .eqb-chip { align-self: center; font-family: inherit; font-weight: 400; }
+.otter-breakdown-plus { color: var(--eqb-color-text-muted); font-weight: 400; }
+.otter-breakdown-affix { color: var(--eqb-color-text-muted); }
+.otter-breakdown-base,
+.otter-breakdown-phrase a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+.otter-breakdown-base:focus-visible,
+.otter-breakdown-phrase a:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
+.otter-breakdown-notes { display: grid; gap: var(--eqb-space-1); font-size: var(--eqb-font-size-control); }
+.otter-breakdown-notes > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: baseline; gap: var(--eqb-space-2); }
+.otter-breakdown-notes dt { font-family: var(--otter-serif); color: var(--eqb-color-text-muted); }
+/* 例词跟在说明后面；放不下时整组换到下一行，仍对齐说明那一栏。 */
+.otter-breakdown-notes dd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--eqb-space-2); }
+.otter-breakdown-examples { color: var(--eqb-color-text-muted); font-family: var(--otter-serif); }
+.otter-breakdown-senses { list-style: none; padding: 0; display: grid; gap: var(--eqb-space-1); }
+.otter-breakdown--full .otter-breakdown-senses {
+  border-top: 1px solid var(--eqb-color-border-subtle);
+  padding-block-start: var(--eqb-space-3);
+}
+.otter-breakdown-phrase { font-size: var(--eqb-font-size-control); }
+
+/* 义项配图（BUB-519）：宽时图放在义项右边，释义和例句在左；窄时（手机、侧栏）图在释义下面、例句上面。
+   li 保持列表项（要编号），里面包一层网格；窄时文字那层 display: contents，按 order 把图排到释义后面。 */
+.otter-senses ol { container: otter-senses / inline-size; }
+.otter-sense--figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.otter-sense--figure > .otter-sense-text { display: contents; }
+.otter-sense-text > * { order: 2; }
+.otter-sense-text > .otter-gloss { order: 0; }
+.otter-sense--figure > .otter-sense-figure { order: 1; max-inline-size: 200px; margin-block: var(--eqb-space-2); }
+@container otter-senses (min-width: 520px) {
+  .otter-sense--figure {
+    grid-template-columns: minmax(0, 1fr) 176px;
+    column-gap: var(--eqb-space-4);
+    align-items: start;
+  }
+  .otter-sense--figure > .otter-sense-text { display: grid; align-content: start; }
+  .otter-sense--figure > .otter-sense-figure { margin-block: 0; }
+}
+/* 网格里的「更多例句」键不拉满、靠左，和没图的义项一样（覆盖网格项默认的 stretch）。 */
+.otter-sense--figure .eqb-button { justify-self: start; }

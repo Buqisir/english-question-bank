@@ -13,9 +13,14 @@ import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
+import { renderAnswerSheetPdf } from '../exports/answerSheetRenderer.mjs'
+import { displayPaperRegion } from '../../shared/paperRegion.mjs'
+import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
+import { transientErrorResponse } from '../renderErrors.mjs'
 
 export const PAPER_BROWSE_OPEN_PATH = '/api/paper-browse/open'
 export const PAPER_BROWSE_SLICE_PATH = '/api/paper-browse/slice'
+export const PAPER_BROWSE_ANSWER_SHEET_PATH = '/api/paper-browse/answer-sheet'
 const INVENTORY_TIMEOUT_MS = 500
 const legacySidecars = new Map([
   ['reading', 'reading-choice-analysis-v1.json'],
@@ -209,6 +214,67 @@ function paperSliceRoute() {
   }))
 }
 
+// The paper's province from its sources row (cleaned), '' when unknown. One
+// indexed lookup through the paper's first group.
+function paperRegion(db, asset) {
+  const groupId = Object.keys(asset?.content?.groups || {})[0]
+  if (!groupId) return ''
+  try {
+    const row = db.prepare(`SELECT s.region FROM question_groups qg JOIN passages p ON p.id = qg.passage_id
+      JOIN sources s ON s.id = p.source_id WHERE qg.id = ?`).get(groupId)
+    return displayPaperRegion(row?.region)
+  } catch {
+    return ''
+  }
+}
+
+// 练习用答题卡 (2026-12-10): a printable A4 answer sheet for one published
+// paper, drawn from its question numbers, option counts and writing tasks.
+// Same visibility as the paper page; the sheet carries no answers.
+function paperAnswerSheetRoute() {
+  return defineRoute('GET', /^\/api\/paper-browse\/answer-sheet$/, input => withServerTiming(input.response, async () => {
+    const { context, response, url } = input
+    const { paperAssetsDir } = context
+    try {
+      response.setHeader('cache-control', 'private, no-store')
+      if (url.searchParams.has('reviewRevision')) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'An answer sheet reads published papers only')
+      }
+      const listening = url.searchParams.get('listening') ?? 'auto'
+      if (!['auto', 'with', 'without'].includes(listening) || url.searchParams.getAll('listening').length > 1) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'listening must be auto, with or without')
+      }
+      const color = url.searchParams.get('color') ?? 'ink'
+      if (!['ink', 'red'].includes(color) || url.searchParams.getAll('color').length > 1) {
+        throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'color must be ink or red')
+      }
+      const target = readTarget(url.searchParams)
+      const { asset, region } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
+        const published = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
+        return { asset: published, region: paperRegion(db, published) }
+      }, { includeScreenSource: true })
+      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening, color })
+      if (response.destroyed) return
+      response.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdfBytes.length,
+        'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+        'x-file-name': encodeURIComponent(fileName),
+        'x-answer-sheet-fit': `${model.layout};listening=${model.listening};line=${fit.linePitch}mm;compact=${fit.compact};color=${model.color}`,
+      })
+      response.end(pdfBytes)
+    } catch (error) {
+      if (response.destroyed) return
+      if (error.code === 'ANSWER_SHEET_EMPTY') return context.sendJson(response, 409, { error: error.message, code: error.code })
+      const font = paperFontUnavailableResponse(error)
+      if (font) return context.sendJson(response, font.status, font.body)
+      const transient = transientErrorResponse(error, { lane: 'exports' })
+      if (transient) return context.sendJson(response, transient.status, transient.body)
+      sendRouteError(context, response, error)
+    }
+  }))
+}
+
 export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {
   // The open route stays first: callers and verify scripts take it as [0].
   // B8: Server-Timing and the request log split each open into phases.
@@ -282,5 +348,5 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
     } catch (error) {
       sendRouteError(context, response, error)
     }
-  })), paperSliceRoute()]
+  })), paperSliceRoute(), paperAnswerSheetRoute()]
 }

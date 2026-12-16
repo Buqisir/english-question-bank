@@ -40,11 +40,10 @@ export function readSensePriority(rootDir) {
 }
 
 // 真题 single-sense 捷径不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）。
+// 折叠义也算义项（BUB-509）：1 个常见义加几个折叠义的词条不是单义项，否则卷里用的折叠义会被直写成常见义。
 export function singleSenseOf(entry, tier) {
   if (tier === 'gaokao' || !entry) return null
-  const open = entry.senses.filter(sense => !sense.folded)
-  const senses = open.length ? open : entry.senses
-  return senses.length === 1 ? senses[0].senseId : null
+  return entry.senses.length === 1 ? entry.senses[0].senseId : null
 }
 
 export function listQueuePapers(index) {
@@ -53,12 +52,15 @@ export function listQueuePapers(index) {
   // Counts the writer keeps on paper_index. A paper it has not filled yet (just after the columns were added, or an
   // older file) answers null, meaning still counting: counting here would read the occurrence table on the main
   // thread. Callers skip such a paper or ask again later.
-  const hasCounts = db.prepare('PRAGMA table_info(paper_index)').all().some(column => column.name === 'pending_count')
+  const columns = new Set(db.prepare('PRAGMA table_info(paper_index)').all().map(column => column.name))
+  const hasCounts = columns.has('pending_count')
+  // pendingContent：去掉判义虚词名单之后的待判数（规划 12-16）；null = 还在数，或名单没读到。
   return db.prepare(`SELECT paper_id, version_name, tier, year, visibility, indexed_at,
-      ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'}
+      ${hasCounts ? 'pending_count AS pending, occurrence_count AS total' : 'NULL AS pending, NULL AS total'},
+      ${columns.has('pending_content_count') ? 'pending_content_count' : 'NULL'} AS pending_content
     FROM paper_index WHERE status = 'indexed' ORDER BY pending IS NULL, pending DESC, paper_id`).all()
     .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
-      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, total: row.total }))
+      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, pendingContent: row.pending_content, total: row.total }))
 }
 
 function sentenceBounds(db, paperId) {
@@ -93,6 +95,8 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set() 
   const bounds = sentenceBounds(db, paperId)
   const items = []
   const byPlace = new Map()
+  // 每处在卷里的位置（第一行的排序键），分页游标用：判义写回会让前面的处离开队列，按位置续翻不会跳过或重复。
+  const positions = new Map()
   for (const row of rows) {
     const place = row.candidate_group !== null && row.candidate_group !== undefined
       ? `g:${row.candidate_group}` : `o:${row.id}`
@@ -105,6 +109,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set() 
         ambiguous: Boolean(row.ambiguous), candidates: [], inBudget: false, singleSense: null,
       }
       byPlace.set(place, item)
+      positions.set(item, [row.ordinal, row.sentence, row.start_cp, row.entry_id])
       items.push(item)
     }
     item.candidates.push(row.entry_id)
@@ -143,12 +148,82 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set() 
     const entry = entries.get(id)
     return [id, entry ? { headword: entry.headword, kind: entry.kind, senses: entry.senses } : null]
   }))
-  return {
+  const result = {
     schema: SENSE_QUEUE_SCHEMA,
     paper: { paperId, versionName: paper.version_name, tier: paper.tier, year: paper.year ?? null,
       visibility: paper.visibility, indexedAt: paper.indexed_at },
     entries: senseEntries,
     items,
+  }
+  // 不进 JSON：只给 queuePage 分页用。
+  Object.defineProperty(result, 'positions', { value: positions })
+  return result
+}
+
+const comparePosition = (a, b) => {
+  for (let at = 0; at < a.length; at++) {
+    if (a[at] === b[at]) continue
+    return typeof a[at] === 'number' ? a[at] - b[at] : (a[at] < b[at] ? -1 : 1)
+  }
+  return 0
+}
+export const SENSE_QUEUE_KINDS = new Set(['phrase', 'word'])
+export const SENSE_QUEUE_MAX_LIMIT = 5000
+
+// 读查询参数：kind（phrase / word）、limit（1..5000）、cursor（上一页的 nextCursor）。都不带就是整份。
+// 返回 { kind, limit, cursor } 或抛 400。
+export function queuePageOptions(searchParams) {
+  const kind = searchParams?.get('kind') ?? null
+  if (kind !== null && !SENSE_QUEUE_KINDS.has(kind)) throw Object.assign(new Error('kind 只能是 phrase 或 word'), { status: 400 })
+  const rawLimit = searchParams?.get('limit') ?? null
+  const limit = rawLimit === null ? null : Number(rawLimit)
+  if (limit !== null && !(Number.isInteger(limit) && limit >= 1 && limit <= SENSE_QUEUE_MAX_LIMIT)) {
+    throw Object.assign(new Error(`limit 要是 1 到 ${SENSE_QUEUE_MAX_LIMIT} 的整数`), { status: 400 })
+  }
+  const rawCursor = searchParams?.get('cursor') ?? null
+  let cursor = null
+  if (rawCursor !== null) {
+    try { cursor = JSON.parse(Buffer.from(rawCursor, 'base64url').toString('utf8')) } catch { cursor = null }
+    const valid = Array.isArray(cursor) && cursor.length === 4 && Number.isInteger(cursor[0]) && Number.isInteger(cursor[1])
+      && Number.isInteger(cursor[2]) && typeof cursor[3] === 'string'
+    if (!valid) throw Object.assign(new Error('cursor 不对'), { status: 400 })
+  }
+  return { kind, limit, cursor }
+}
+
+// 整份清单按 kind 筛、按位置分页。inBudget 已按整份卷算好，筛选和分页不改它。
+// 带了 kind、limit 或 cursor 时：entries 只留这一页用到的词条，返回加 nextCursor（没有下一页为 null）；
+// kind=word 的每处另加 inPhrase：这处落在同一块里某个待判短语的范围内。什么都不带时和原来的整份一样。
+export function queuePage(result, { kind = null, limit = null, cursor = null } = {}) {
+  if (!result || (kind === null && limit === null && cursor === null)) return result
+  const entries = result.entries
+  const isPhrase = item => item.candidates.some(id => entries[id]?.kind === 'phrase')
+  const phraseSpans = new Map()
+  if (kind === 'word') {
+    for (const item of result.items) {
+      if (!isPhrase(item)) continue
+      if (!phraseSpans.has(item.blockKey)) phraseSpans.set(item.blockKey, [])
+      phraseSpans.get(item.blockKey).push([item.start, item.end])
+    }
+  }
+  let items = result.items
+  if (kind === 'phrase') items = items.filter(isPhrase)
+  else if (kind === 'word') items = items.filter(item => !isPhrase(item))
+  if (cursor) items = items.filter(item => comparePosition(result.positions.get(item), cursor) > 0)
+  const more = limit !== null && items.length > limit
+  if (limit !== null) items = items.slice(0, limit)
+  const last = more ? result.positions.get(items.at(-1)) : null
+  if (kind === 'word') {
+    items = items.map(item => ({ ...item, inPhrase: (phraseSpans.get(item.blockKey) ?? [])
+      .some(([start, end]) => item.start >= start && item.end <= end) }))
+  }
+  const used = new Set(items.flatMap(item => item.candidates))
+  return {
+    schema: result.schema,
+    paper: result.paper,
+    entries: Object.fromEntries(Object.entries(entries).filter(([id]) => used.has(id))),
+    items,
+    nextCursor: last ? Buffer.from(JSON.stringify(last)).toString('base64url') : null,
   }
 }
 

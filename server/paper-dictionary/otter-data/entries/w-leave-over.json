@@ -43,8 +43,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-15",
   "headword": "leave (sth) over",
   "senses": [
     {
@@ -128,6 +128,20 @@
       "senseId": "w:leave-over#s2",
       "pos": "短语",
       "glossZh": "住手；别再这样做了",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:leave-over#s-new-9585b1987caacb22",
+      "pos": "短语",
+      "glossZh": "剩下的；没用完的",
+      "note": "常用 be left over 或作后置定语。",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

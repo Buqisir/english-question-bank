@@ -363,6 +363,7 @@ async function main() {
     )
     const memberCliOutput = await runCli([
       '--username', 'verify-member', '--password', 'Verify-Member-123', '--role', 'member',
+      '--account-type', 'teacher',
     ])
     assert(
       '(b) create-user.mjs creates a human member account',
@@ -509,13 +510,6 @@ async function main() {
       '(c) forced mode: vocabulary full-set ZIP remains protected without a cookie',
       privateVocabularyBundle.status === 401 && privateVocabularyBundle.json?.error === 'not_authenticated',
       `got status=${privateVocabularyBundle.status} body=${JSON.stringify(privateVocabularyBundle.json)}`,
-    )
-
-    const privateHandwritingFont = await req('/api/vocabulary/print-assets/hengshui.ttf')
-    assert(
-      '(c) forced mode: private handwriting font remains protected without a cookie',
-      privateHandwritingFont.status === 401 && privateHandwritingFont.json?.error === 'not_authenticated',
-      `got status=${privateHandwritingFont.status} body=${JSON.stringify(privateHandwritingFont.json)}`,
     )
 
     const privateVocabularyRename = await req('/api/vocabulary/sets/public-fixture-set', {

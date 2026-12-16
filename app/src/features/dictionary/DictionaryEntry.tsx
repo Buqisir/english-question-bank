@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '../../shared-ui/Button'
 import { Chip } from '../../shared-ui/Chip'
 import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
+import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { fetchOtterEntry, fetchOtterSenseExamples, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
@@ -13,6 +14,7 @@ import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
+import { WordBreakdown } from './WordBreakdown'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -79,6 +81,16 @@ export function DictionaryEntry(props: EntryProps) {
     return () => controller.abort()
   }, [word, attempt])
 
+  // 旧地址里是被并掉的词条 id（BUB-512）：服务器给的是保留词条，把地址换成它，不留中间页，返回键也不回旧地址。
+  const redirectedFrom = full && word && loaded?.redirectedFrom === word ? loaded.entryId : null
+  useEffect(() => {
+    if (!redirectedFrom) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('w') !== word) return
+    url.searchParams.set('w', redirectedFrom)
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [redirectedFrom, word])
+
   // 没例句的义项：词条先出来，再去生产词典索引里补一句（失败或没就绪就保持只列义项）。
   const missingSenseIds = full && entry ? [
     ...entry.senses.filter(s => !s.folded && s.origin !== 'dictionary'),
@@ -127,7 +139,7 @@ export function DictionaryEntry(props: EntryProps) {
   const badge = entry && !isPhrase ? (frequency
     ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
       realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
-    : entry.counts ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
+    : entry.counts && entry.frequencySource !== 'index' ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   const quickSense = context ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -159,6 +171,9 @@ export function DictionaryEntry(props: EntryProps) {
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
         {badge}
       </header>}
+      {full && Boolean(entry?.mergedHeadwords?.length) && (
+        <p className="otter-alternatives">也写作：<span lang="en">{entry?.mergedHeadwords?.join('、')}</span></p>
+      )}
       {props.density === 'full' && Boolean(props.alternatives?.length) && (
         <p className="otter-alternatives">也可能是：{props.alternatives?.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
@@ -167,7 +182,10 @@ export function DictionaryEntry(props: EntryProps) {
       )}
       {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}
       {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
-      {!quick && entry === null && <Notice kind="info">该词暂未加入</Notice>}
+      {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
+      {!quick && entry === null && (word && !word.startsWith('w:')
+        ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
+        : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
@@ -182,20 +200,29 @@ export function DictionaryEntry(props: EntryProps) {
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
             icon={<DisclosureIcon size={12} expanded={otherOpen} />}>{title}</Button> : <h3>{title}</h3>}
           {(!folded || otherOpen) && <ol>
-            {senses.map(sense => <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
-              <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
-              {fillFor(sense).length > 0 && <SourceLineList label="例句">
-                {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
-                  <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
-                    ranges={example.highlightRanges} layout="sentence" label={example.source.label}
-                    href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
-              </SourceLineList>}
-              {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
-                icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
-                onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
-                {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
-              </Button>}
-            </li>)}
+            {senses.map(sense => {
+              const body = <>
+                <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
+                {fillFor(sense).length > 0 && <SourceLineList label="例句">
+                  {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
+                    <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
+                      ranges={example.highlightRanges} layout="sentence" label={example.source.label}
+                      href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
+                </SourceLineList>}
+                {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
+                  icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
+                  onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
+                  {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
+                </Button>}
+              </>
+              return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
+                {sense.asset ? <div className="otter-sense--figure">
+                  <div className="otter-sense-text">{body}</div>
+                  <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
+                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption} />
+                </div> : body}
+              </li>
+            })}
           </ol>}
         </section>
       ))}

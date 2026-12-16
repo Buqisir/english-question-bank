@@ -183,7 +183,7 @@ assert.equal(states.find((state) => state.id === entries[0].id).status, 'pending
 const meaningOnlyPrint = buildCombinedVocabularyPrintPayload(userDb, 'teacher-a', {
   studentId: student.id,
   programId: 'wanwei-round-one-v1',
-  title: '认词错词练字纸',
+  title: '认词错词字帖',
   entryIds: [entries[0].id],
 })
 assert.deepEqual(

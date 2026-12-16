@@ -54,6 +54,10 @@ export function openPaperDictionary(filePath) {
 const searchFormQueries = new WeakMap()
 const unsupportedSearchTags = new Set(['archaic', 'obsolete', 'dialectal', 'colloquial', 'misspelling', 'nonstandard', 'error'])
 export const isStandardSearchForm = (tags = []) => !tags.some(tag => unsupportedSearchTags.has(tag))
+// A phrase form tagged parts-only is only there so locatePhraseOccurrence accepts the fixed words of a slotted
+// pattern (so … that → "so that"); the index matcher does not search it as a contiguous phrase, so it does not
+// tie with the twin entry whose headword it is (w:so-that-phrase). docs/cuts/otter-index/contract.md §4.
+export const isPartsOnlyForm = (tags = []) => tags.includes('parts-only')
 
 export function lookupSearchForms(db, form) {
   if (!db) return []

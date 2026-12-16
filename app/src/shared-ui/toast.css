@@ -12,8 +12,9 @@
   left: 0;
   right: 0;
   /* --eqb-toast-clearance：页面底部有常驻条（草稿卷视图条、手机底栏）时，由页面在 :root 上设它的高度加间距，
-     提示抬到条上面，不压住它（BUB-467）。没设就是 0。 */
-  bottom: calc(var(--eqb-space-5) + var(--eqb-toast-clearance, 0px));
+     提示抬到条上面，不压住它（BUB-467）。没设就是 0。
+     --eqb-sticky-bar-height：StickyActionBar 吸底时自己写的条高（BUB-386），两个变量各管各的，相加。 */
+  bottom: calc(var(--eqb-space-5) + var(--eqb-toast-clearance, 0px) + var(--eqb-sticky-bar-height, 0px));
   z-index: 32;
   display: grid;
   justify-items: center;
@@ -89,8 +90,9 @@
  * 不占满一整行：一句「题组已移出 · 撤销」铺满 358 宽，右边空一大片，还会盖住卷面右下角的浮键（协调人复核 2026-11-15）。 */
 @media (max-width: 640px) {
   .eqb-toast-region {
-    /* 手机底栏这类常驻条也要让开：同样加上页面量出来的 --eqb-toast-clearance（线程 2 实测，12-10）。 */
-    bottom: calc(var(--eqb-space-4) + env(safe-area-inset-bottom, 0px) + var(--eqb-toast-clearance, 0px));
+    /* 手机底栏这类常驻条也要让开：同样加上页面量出来的 --eqb-toast-clearance（线程 2 实测，12-10）。
+       页面有吸底操作条时（StickyActionBar 写的 --eqb-sticky-bar-height）抬到条的上方；条贴着视口底，这时不再另加安全区。 */
+    bottom: calc(var(--eqb-space-4) + var(--eqb-sticky-bar-height, env(safe-area-inset-bottom, 0px)) + var(--eqb-toast-clearance, 0px));
   }
 }
 

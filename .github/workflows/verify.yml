@@ -153,6 +153,15 @@ jobs:
           if [ "$APT_CACHE_HIT" != true ] ||
             ! sudo apt-get "${archive_options[@]}" install --no-download --download-only --yes "${packages[@]}"; then
             echo "downloaded=true" >> "$GITHUB_OUTPUT"
+            # We install nothing from third-party repositories on the hosted image, and one failing
+            # source fails the whole `apt-get update` (2026-12-15 631bd5565: packages.microsoft.com
+            # answered 403 on both attempts and verify-10 went red). Use the Ubuntu archive only.
+            for source in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+              if [ -f "$source" ] && grep -q 'packages\.microsoft\.com' "$source"; then
+                echo "Dropping apt source $source (packages.microsoft.com)"
+                sudo rm -f "$source"
+              fi
+            done
             # Bound slow downloads without interrupting dpkg. A cold download is ~312 MB, ~1.5 min on
             # a healthy mirror; give the runner's mirror 4 min before moving to archive.ubuntu.com
             # (2026-12-08: a slow EC2 mirror used the whole 10 min, then the primary took 97 s).

@@ -58,3 +58,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Word breakdowns (`otter-data/word-breakdowns.json`)
+
+- Glosses are copied from the Open Dictionary derivative above (`eqb-dictionary.sqlite`, core
+  and common senses only); the same CC BY-SA 4.0 terms apply.
+- ECDICT (MIT, above) supplies only the frequency filter (exam tag or BNC/COCA rank ≤ 20000).
+- Segmentations are produced by our own spelling rules (`scripts/paper-dictionary/word-breakdown/`).
+  They were cross-checked at build time against MorphoLex-en: Sánchez-Gutiérrez, C. H., Mailhot, H.,
+  Deacon, S. H., & Wilson, M. A. (2018). MorphoLex: A derivational morphological database for 70,000
+  English words. *Behavior Research Methods, 50*(4), 1568–1580. https://doi.org/10.3758/s13428-017-0981-8
+  MorphoLex data is used only for that local check and is not stored in this repository.
+- Whether a word's meaning can be read from its parts was judged once at build time
+  (`judgments.tsv`); words judged opaque get glosses only.

@@ -6,11 +6,13 @@
 `origin/main`，按当前 SHA 查最新自然 Verify 的 20 个 job 和仍影响该 SHA 的失败。
 红灯期间只推修复或撤销。
 
-- 推 main 一律经 `node scripts/ship-main.mjs --push`。它先跑推前小检：CI 中位 ≤5 秒的全部检查、
-  源码里引用了改动文件的检查、`scripts/lib/frequentlyRedChecks.json` 里 ≤30 秒的常红检查，改了
-  `app/` 或 `shared/` 再加 app build/typecheck；慢检查列为留给 CI。失败的检查会在 origin/main 上复跑，
-  main 上也失败的算本机环境问题，不拦。云端容器实测约 1 到 2 分钟。不加 `--push` 只检查不推，
-  `--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。）
+- 推 main 一律经 `node scripts/ship-main.mjs --push`。它先跑推前小检，只选和改动相关的检查：
+  源码里引用了改动文件的检查（≤120 秒）、`scripts/lib/frequentlyRedChecks.json` 里 ≤30 秒的常红检查、
+  下一条的页面浏览器检查，改了 `app/` 或 `shared/` 再加 app build/typecheck；慢检查列为留给 CI，
+  和改动无关的检查全交给 CI。失败的检查会在 origin/main 上复跑，main 上也失败的算本机环境问题，不拦。
+  不加 `--push` 只检查不推，`--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。
+  Owner 2026-12-15 定：不再每次跑「CI 中位 ≤5 秒的全部检查」，那一项约 190 个，连同页面检查和复跑让
+  预检涨到 13–55 分钟；代价是 main 偶尔红一次再修。）
 - 改动碰到的页面浏览器检查（启动浏览器、打开应用页面的检查，含 verify.yml 里 e2e-seams 直接跑的脚本）
   不论多慢都本地跑，不留给 CI。ship-main 按导入图自动判断：改了应用外壳（main.tsx、App.tsx、AuthGate
   及其静态导入、index.html、Vite 配置）就跑全部页面检查；改了按需加载的页面只跑打开那个 view 的检查；

@@ -11,7 +11,7 @@ import { defineRoute } from '../router/index.mjs'
 import { paperHidden } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
-import { createInsightsWorkerClient } from './otterInsightsClient.mjs'
+import { createInsightsWorkerClient, shareInsightsClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
@@ -121,6 +121,8 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
   }
   const insightsFor = context => (client ??= createInsightsWorkerClient({ rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, logger,
     entryProjection: typeof context.paperDictionary?.otterDictionary === 'function' ? projectionFrom(context.paperDictionary) : null }))
+  // 判义队列接口合用这个 worker（同一个客户端）。测试注入的假客户端不登记。
+  if (!insights) shareInsightsClient(insightsFor)
   const ready = (context, response) => {
     if (context.otterIndex?.ready) return true
     send(response, 503, { error: '词典索引还没启用' })

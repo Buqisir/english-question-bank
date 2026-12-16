@@ -14,6 +14,7 @@ import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink
 import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
+import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
 import { Notice } from '../../shared-ui/Notice'
@@ -154,7 +155,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       surface={lookup.word}
       pending={lookup.status === 'loading'}
       notice={<>
-        {lookup.status === 'not-found' && <Notice kind="info">该词暂未加入</Notice>}
+        {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" notFound={<Notice kind="info">该词暂未加入</Notice>} />}
         {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow

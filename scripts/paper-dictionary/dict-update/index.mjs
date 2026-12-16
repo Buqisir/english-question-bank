@@ -51,6 +51,11 @@ for (const file of readdirSync(dir('entries')).filter(f => f.endsWith('.json')))
   names.set(entry.entryId, join('entries', file))
   entries.set(entry.entryId, entry)
 }
+// 并进别的词条的旧词条（otter-data/entry-redirects.json）不参与匹配，和出现索引一致；词条本身照常读写。
+const matchEntries = () => {
+  const redirects = JSON.parse(read(dir('entry-redirects.json')) ?? '{}').redirects ?? {}
+  return new Map([...entries].filter(([id]) => !Object.hasOwn(redirects, id)))
+}
 const counters = () => ({ gaokao: 0, mock: 0 })
 const fingerprint = row => JSON.stringify([row.blockHash, row.sentence, row.start, row.end, row.entryId, row.parts])
 const ref = b => JSON.stringify([b.groupId, b.id])
@@ -158,7 +163,7 @@ async function prepare() {
       locator.sentence, example.target.start, example.target.end)
     legacyQuotes.set(key, example.text)
   }
-  const match = matcher(entries)
+  const match = matcher(matchEntries())
   const packets = new Map()
   const stats = { added: 0, changed: 0, withdrawn: 0, hits: 0, automatic: 0, pending: counters() }
   let legacyDropped = 0
@@ -607,7 +612,7 @@ async function addReplacementExamples(available, detail, updated, current) {
     }
   }
   if (!wanted.size) return
-  const match = matcher(entries)
+  const match = matcher(matchEntries())
   for (const summary of [...available].sort((a, b) => tierOf(a).localeCompare(tierOf(b)))) {
     const id = summary.paperId
     if (updated.has(id) || !exists(shard(id))) continue

@@ -30,8 +30,9 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from '../se
 import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
-import { openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
+import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
+import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -956,6 +957,13 @@ evilRuntime.close()
     routeBy('GET', url.pathname).handle({ response, url, context: phraseContext })
     return response
   }
+  // The entry route awaits its frequency badge (read switch: it may come from the insights worker).
+  const getEntry = async params => {
+    const response = createResponse()
+    const url = new URL(`http://localhost/api/paper-dictionary/entry?${new URLSearchParams(params)}`)
+    await routeBy('GET', url.pathname).handle({ response, url, context: phraseContext })
+    return response
+  }
   check('search accepts inflected phrases with possessive variants',
     ["Make up one’s mind", 'MADE UP YOUR MIND', 'made up her mind', 'Making Up Their Mind', 'makes up Amy’s mind']
       .every(w => get('search', { w }).parsed?.entryId === 'w:make-up-ones-mind'))
@@ -972,15 +980,15 @@ evilRuntime.close()
     get('search', { w: 'Running' }).parsed?.entryId === 'w:run'
     && get('search', { w: 'children' }).parsed?.entryId === 'w:child')
   check('word fallback keeps straight and curly apostrophe forms distinct like main',
-    get('entry', { w: "can't" }).parsed?.entryId === 'w:cant'
-    && get('entry', { w: 'can’t' }).statusCode === 404)
+    (await getEntry({ w: "can't" })).parsed?.entryId === 'w:cant'
+    && (await getEntry({ w: 'can’t' })).statusCode === 404)
   check('an absent phrase returns 404', get('search', { w: 'unknown phrase' }).statusCode === 404)
-  check('entry by ID resolves related phrase links', get('entry', { id: 'w:give' }).parsed?.relatedPhraseLinks?.[0]?.headword === 'give up')
-  const highlighted = id => get('entry', { id }).parsed?.senses[0].examples[0].highlightRanges
+  check('entry by ID resolves related phrase links', (await getEntry({ id: 'w:give' })).parsed?.relatedPhraseLinks?.[0]?.headword === 'give up')
+  const highlighted = async id => (await getEntry({ id })).parsed?.senses[0].examples[0].highlightRanges
     ?.map(([start, end]) => phraseText.slice(start, end)).join('|')
   check('phrase examples use the indexed fixed parts or contiguous range',
-    highlighted('w:give-up') === 'gave|up' && highlighted('w:make-up-ones-mind') === 'made up her mind')
-  check('word examples retain the original highlighting path', highlighted('w:give') === undefined)
+    await highlighted('w:give-up') === 'gave|up' && await highlighted('w:make-up-ones-mind') === 'made up her mind')
+  check('word examples retain the original highlighting path', await highlighted('w:give') === undefined)
   const second = await select('Due to', laterText.indexOf('Due to'), 'later')
   const third = await select('Due to', laterText.lastIndexOf('Due to'), 'later')
   const selectEdited = (text) => {
@@ -1123,8 +1131,8 @@ evilRuntime.close()
       ['makes up Amy’s mind', 'make-up-ones-mind'], ['applying herself', 'apply-oneself'],
       ['Amy’s heart sinks', 'ones-heart-sinks'], ['did it up', 'do-up'],
       ['knock him down/over', 'knock-sb-sth-down-over'],
-      ['ask him out', 'ask-out'], ['bring the book to life', 'bring-sth-to-life'],
-      ['is about to read', 'be-about-to-do'], ['look forward to reading', 'look-forward-to-doing-sth'],
+      ['ask him out', 'ask-out'], ['bring the book to life', 'bring-to-life'],
+      ['is about to read', 'be-about-to-do'], ['look forward to reading', 'look-forward-to'],
     ],
     'separable objects': [['turn it off', 'turn-off'], ['picked her up', 'pick-up']],
     'spelling variants': [
@@ -1141,8 +1149,18 @@ evilRuntime.close()
         `got ${dict.searchId(query)}`)
     }
   }
+  {
+    // 题干例句不出（12-16 规划：w:base-on#s2 的「What is Norman's story based on?」是听力设问）。
+    const baseOn = dict.entryById('w:base-on')
+    const s2 = baseOn?.senses.find(sense => sense.senseId === 'w:base-on#s2')
+    check('Otter git examples leave out question stems', Boolean(s2)
+      && !s2.examples.some(example => /Norman.s story based on/.test(example.text))
+      && baseOn.senses.flatMap(sense => sense.examples).every(example => !isStemExample(example))
+      && isStemExample({ source: { locator: { question: 15, questionId: 'question:listening:15', sentence: 1 } } })
+      && !isStemExample({ source: { locator: { option: 'A', question: 1, questionId: 'question:1', sentence: 1 } } }))
+  }
   for (const [query, primary, alternate] of [
-    ['based on', 'w:be-based-on', 'w:base-on'], ['BASED ON', 'w:be-based-on', 'w:base-on'], ['base on', 'w:base-on'],
+    ['based on', 'w:base-on'], ['BASED ON', 'w:base-on'], ['base on', 'w:base-on'],
     ['left', 'w:left', 'w:leave'], ['saw', 'w:saw', 'w:see'], ['found', 'w:found', 'w:find'],
     ['lay', 'w:lay', 'w:lie'], ['rose', 'w:rose', 'w:rise'],
   ]) {
@@ -1306,13 +1324,36 @@ async function verifyBrowser() {
       const item = (rank, headword, papers) => ({ rank, entryId: 'w:' + headword, headword, kind: phrase ? 'phrase' : 'word',
         level: phrase ? 'phrase' : 'required', counts: { real: papers * 2, recent: papers, mock: 9, papers, options: 1,
         byYear: { 2024: 1, 2026: 3 }, byType: { reading: papers } } })
-      const items = phrase ? [item(1, 'take off', 4)] : [item(1, 'improve', 26), item(2, 'challenge', 23)]
+      // __boardMode：'updating' 词典索引在更新；'hidden' 学生看不到任何真题卷（读侧库后）。
+      const mode = window.__boardMode
+      const items = mode ? [] : phrase ? [item(1, 'take off', 4)] : [item(1, 'improve', 26), item(2, 'challenge', 23)]
       return Promise.resolve(new Response(JSON.stringify({ total: items.length, sort: params.get('sort') || 'papers',
-        level: params.get('level') || 'senior', levels: { required: 2, elective: 1, phrase: 1, initial: 3 },
-        years: [2020, 2021, 2022, 2023, 2024, 2025, 2026], realPapers: 37, items }),
+        level: params.get('level') || 'senior', levels: mode ? {} : { required: 2, elective: 1, phrase: 1, initial: 3 },
+        years: [2020, 2021, 2022, 2023, 2024, 2025, 2026], realPapers: mode ? 0 : 37, items,
+        ...(mode === 'updating' ? { pending: true, updating: true } : {}) }),
         { status: 200, headers: { 'content-type': 'application/json' } }))
     }
     createRoot(document.getElementById('root')).render(React.createElement(WordFrequencyBoard, { onOpenWord: id => { window.__opened = id } }))
+  `
+  // 词条页（BUB-512）：用被并的旧 id 打开，服务器给保留词条和 redirectedFrom；地址换成保留 id，不多一条历史；词头下写「也写作」。
+  const entryHarness = `
+    import React from 'react'
+    import { createRoot } from 'react-dom/client'
+    import '/@fs/${rootDir}/app/src/index.css'
+    import { DictionaryEntry } from '/@fs/${rootDir}/app/src/features/dictionary/DictionaryEntry.tsx'
+    window.__entryCalls = []
+    const sense = { senseId: 'w:base-on#s1', pos: '短语', glossZh: '以……为基础', origin: 'gaokao', folded: false,
+      counts: { gaokao: 3, mock: 1 }, examples: [] }
+    window.fetch = (url) => {
+      window.__entryCalls.push(String(url))
+      const body = String(url).includes('/entry?')
+        ? { entryId: 'w:base-on', version: 1, headword: 'base sth on sth', lists: [], variants: [], forms: [], pronunciations: [],
+          counts: { gaokao: 3, mock: 1 }, senses: [sense], kind: 'phrase', redirectedFrom: 'w:be-based-on', mergedHeadwords: ['be based on sth'] }
+        : { pending: true, examples: {} }
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }))
+    }
+    const word = new URLSearchParams(location.search).get('w')
+    createRoot(document.getElementById('root')).render(React.createElement(DictionaryEntry, { word, density: 'full' }))
   `
   const plugin = {
     name: 'paper-dictionary-harness',
@@ -1320,6 +1361,7 @@ async function verifyBrowser() {
     resolveId(id, importer) {
       if (id === '/__dict-harness.js') return '\0dict-harness'
       if (id === '/__board-harness.js') return '\0board-harness'
+      if (id === '/__entry-harness.js') return '\0entry-harness'
       if (id.endsWith('/sourceProjection.mjs') && importer?.endsWith('/selection/usePaperSelectionTranslation.tsx')) {
         return '\0dict-source'
       }
@@ -1327,6 +1369,7 @@ async function verifyBrowser() {
     load(id) {
       if (id === '\0dict-harness') return harness
       if (id === '\0board-harness') return boardHarness
+      if (id === '\0entry-harness') return entryHarness
       if (id === '\0dict-source') {
         return `export function buildSelectionSourceFromConsumption(consumption) {
           if (!consumption?.selectionSource) throw new Error('missing')
@@ -1338,8 +1381,8 @@ async function verifyBrowser() {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split('?')[0]
-        if (pathname !== '/dict' && pathname !== '/board') return next()
-        const script = pathname === '/board' ? '/__board-harness.js' : '/__dict-harness.js'
+        if (pathname !== '/dict' && pathname !== '/board' && pathname !== '/entry') return next()
+        const script = pathname === '/board' ? '/__board-harness.js' : pathname === '/entry' ? '/__entry-harness.js' : '/__dict-harness.js'
         const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="${script}"></script></body></html>`
         void server.transformIndexHtml(request.url, html).then((transformed) => {
           response.setHeader('content-type', 'text/html; charset=utf-8')
@@ -1387,6 +1430,27 @@ async function verifyBrowser() {
     await page.setViewportSize({ width: 390, height: 800 })
     check('on a phone the board drops the column header', !(await page.locator('.word-frequency-columns').isVisible()))
     await page.setViewportSize({ width: 1280, height: 800 })
+    await page.evaluate(() => { window.__boardMode = 'updating' })
+    await page.getByRole('button', { name: '阅读', exact: true }).click()
+    await page.waitForSelector('.eqb-empty-state', { timeout: 8000 })
+    check('while the dictionary index updates the board shows 更新中 with a refresh, not empty rows',
+      (await page.locator('.eqb-empty-state').innerText()).includes('更新中，稍后刷新')
+      && await page.locator('.word-frequency-row').count() === 0)
+    await page.evaluate(() => { window.__boardMode = 'hidden' })
+    await page.getByRole('button', { name: '刷新' }).click()
+    await page.waitForFunction(() => document.body.innerText.includes('真题出处整理中'))
+    check('with no readable real paper the board says 真题出处整理中 and never shows 0/37',
+      !(await page.locator('.word-frequency').innerText()).includes('0 份') && !/\/\s*0\b/.test(await page.locator('.word-frequency').innerText()))
+
+    await page.goto(`http://127.0.0.1:${port}/entry?view=word&w=w%3Abe-based-on`)
+    await page.waitForFunction(() => document.body.innerText.includes('base sth on sth'), null, { timeout: 15000 })
+    const historyLength = await page.evaluate(() => history.length)
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('w') === 'w:base-on', null, { timeout: 5000 })
+    check('opening a merged entry id lands on the kept entry and the address says the kept id, with no extra history entry',
+      new URL(page.url()).searchParams.get('view') === 'word' && await page.evaluate(() => history.length) === historyLength
+      && (await page.evaluate(() => window.__entryCalls[0])).includes('id=w%3Abe-based-on'))
+    check('the kept entry lists the merged headword under 也写作',
+      (await page.locator('.otter-alternatives').innerText()).includes('也写作：be based on sth'))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })
@@ -1578,6 +1642,25 @@ async function verifyBrowser() {
   }
   check('frequency and passages routes are registered',
     Boolean(routeBy('GET', '/api/paper-dictionary/frequency')) && Boolean(routeBy('GET', '/api/paper-dictionary/entries/w%3Aadopt/passages')))
+  {
+    // The read switch: with the side index ready (the server's facade has ready, not available) the board is read in the
+    // insights worker; QUESTION_BANK_OTTER_READS=git and a not-ready index keep the git data.
+    const calls = []
+    shareInsightsClient(() => ({ call: async (_index, op, args) => { calls.push(op); return { side: true, op, staff: args.staff } } }))
+    // This fixture has no otter dictionary: the git board answers 503, which is fine here (only who answers counts).
+    const settle = promise => promise.catch(error => ({ error: error.code }))
+    try {
+      const side = await settle(runtime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: true } }, userId: 'local' }))
+      check('the board reads the side index in the insights worker once it is ready', side?.side === true && calls.join() === 'otterBoard', JSON.stringify(side))
+      const notReady = await settle(runtime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: false } }, userId: 'local' }))
+      const gitRuntime = createPaperDictionaryRuntime({ rootDir: temp, env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_OTTER_READS: 'git' },
+        loadSource: () => source })
+      const rolledBack = await settle(gitRuntime.frequency({ query: { sort: 'real' }, context: { ...context, otterIndex: { ready: true } }, userId: 'local' }))
+      check('a not-ready index and the git switch keep the git board', !notReady?.side && !rolledBack?.side && calls.length === 1)
+    } finally {
+      shareInsightsClient(null)
+    }
+  }
 }
 
 try {

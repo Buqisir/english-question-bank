@@ -130,6 +130,7 @@ async function installApi(page, state) {
       return route.fulfill({ status: 404, json: { error: 'Not found', code: 'LISTENING_NOTEBOOK_NOT_FOUND' } })
     }
     if (pathname === '/api/paper-dictionary/search') return route.fulfill({ status: 404, json: { error: 'Not found' } })
+    if (pathname === '/api/paper-dictionary/breakdown') return route.fulfill({ status: 404, json: { error: '该词暂未加入' } })
     return route.fulfill({ status: 404, json: { error: 'Not mocked' } })
   })
   await page.route('**/paper-assets/**', (route) => route.fulfill({ status: 404, body: '' }))

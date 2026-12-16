@@ -55,11 +55,13 @@
   "forms": [
     {
       "form": "so as to",
-      "tags": []
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-15",
   "headword": "so … as to …",
   "senses": [
     {

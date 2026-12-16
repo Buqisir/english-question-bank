@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { QuestionBank, RotateCcw, Sliders } from '../icons'
+import { BookOpen, QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
@@ -26,7 +26,7 @@ import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCop
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
 import { HomeContinueSection, HomeDailyPassage } from './ConciergeHomeSections.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
-import { Button } from '../shared-ui/Button.tsx'
+import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
 import { Notice } from '../shared-ui/Notice.tsx'
 import { EmptyState } from '../shared-ui/EmptyState.tsx'
@@ -96,6 +96,8 @@ export type ConciergeDeskProps = {
   browseActive?: boolean
   /** home-blank — whisper click: pushes `?view=browse`. */
   onEnterBrowse?: () => void
+  /** 教材单元入口（只对 staff 给；不给就不出这个键）。 */
+  onOpenTextbook?: () => void
   /** home-blank — wordmark click (logo=home semantics): clears the browse param. */
   onExitBrowse?: () => void
 
@@ -225,6 +227,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     onRetryData,
     browseActive,
     onEnterBrowse,
+    onOpenTextbook,
     recentlyOpened = [],
     currentDraftPaperId = null,
     currentDraftGroupCount = 0,
@@ -812,17 +815,37 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               clearLabel="清除搜索"
             />
             {/* 题库还没拿到（在连或没连上）时不出这个键：原来会写成「浏览全部 0 套卷」，像是题库空了。 */}
-            {isHomeScreen && onEnterBrowse && !dataLoading && (
-              // 构件厂第 4 步第八页：换成 shared-ui/Button 次要灰中号带图标（高 32，原来也是 32）。
-              <Button
-                className="concierge-browse-entry"
-                tone="subtle"
-                icon={<QuestionBank size={16} aria-hidden="true" />}
-                onClick={handleEnterBrowse}
-                disabled={dataLoading}
-              >
-                浏览全部 {catalogPaperCount} 套卷
-              </Button>
+            {isHomeScreen && !dataLoading && (onEnterBrowse || onOpenTextbook) && (
+              // 教材单元入口（BUB-385，Owner 2026-12-10 19:28 PT 定方案 A）：和「浏览全部 N 套卷」同级的次要键，只对 staff 给。
+              <div className="concierge-home-entries">
+                {onEnterBrowse && (
+                  // 构件厂第 4 步第八页：换成 shared-ui/Button 次要灰中号带图标（高 32，原来也是 32）。
+                  <Button
+                    className="concierge-browse-entry"
+                    tone="subtle"
+                    icon={<QuestionBank size={16} aria-hidden="true" />}
+                    onClick={handleEnterBrowse}
+                    disabled={dataLoading}
+                  >
+                    浏览全部 {catalogPaperCount} 套卷
+                  </Button>
+                )}
+                {onOpenTextbook && (
+                  <ButtonLink
+                    className="concierge-textbook-entry"
+                    tone="subtle"
+                    icon={<BookOpen size={16} aria-hidden="true" />}
+                    href="?view=textbook"
+                    onClick={event => {
+                      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                      event.preventDefault()
+                      onOpenTextbook()
+                    }}
+                  >
+                    教材单元
+                  </ButtonLink>
+                )}
+              </div>
             )}
             {isBrowseScreen && !dataLoading && state.kind === 'empty' && (
               <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="筛选">
@@ -971,6 +994,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             ))}
           </ul>
         )}
+
+      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达。 */}
+      {!dataLoading && filters.groupType === 'grammar_cloze' && (state.kind === 'empty' || state.kind === 'results') && (
+        <p className="concierge-grammar-points-link">
+          <ButtonLink href="/?view=grammar-points" size="sm" tone="strong">语法填空 · 按考点挑单空小题</ButtonLink>
+        </p>
+      )}
 
       {connectingSkeletonShown && (
         <>
