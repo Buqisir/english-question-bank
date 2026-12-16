@@ -5,6 +5,7 @@ import { Button, ButtonLink } from '../../shared-ui/Button'
 import { Chip } from '../../shared-ui/Chip'
 import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
+import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { fetchOtterEntry, fetchOtterSenseExamples, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
@@ -186,20 +187,29 @@ export function DictionaryEntry(props: EntryProps) {
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
             icon={<DisclosureIcon size={12} expanded={otherOpen} />}>{title}</Button> : <h3>{title}</h3>}
           {(!folded || otherOpen) && <ol>
-            {senses.map(sense => <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
-              <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
-              {fillFor(sense).length > 0 && <SourceLineList label="例句">
-                {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
-                  <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
-                    ranges={example.highlightRanges} layout="sentence" label={example.source.label}
-                    href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
-              </SourceLineList>}
-              {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
-                icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
-                onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
-                {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
-              </Button>}
-            </li>)}
+            {senses.map(sense => {
+              const body = <>
+                <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
+                {fillFor(sense).length > 0 && <SourceLineList label="例句">
+                  {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
+                    <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
+                      ranges={example.highlightRanges} layout="sentence" label={example.source.label}
+                      href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
+                </SourceLineList>}
+                {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
+                  icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
+                  onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
+                  {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
+                </Button>}
+              </>
+              return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
+                {sense.asset ? <div className="otter-sense--figure">
+                  <div className="otter-sense-text">{body}</div>
+                  <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
+                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption} />
+                </div> : body}
+              </li>
+            })}
           </ol>}
         </section>
       ))}

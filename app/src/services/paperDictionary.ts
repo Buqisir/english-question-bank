@@ -118,6 +118,13 @@ export type OtterSense = {
   counts: WordCounts
   folded: boolean
   examples: OtterExample[]
+  /** 义项配图和图注（义项资产表，BUB-519）；只有能给学生看的图才有。 */
+  asset?: OtterSenseAsset
+}
+
+export type OtterSenseAsset = {
+  image: { src: string; width: number | null; height: number | null; mode: string; alt: string | null }
+  caption: { english: string; chinese: string; highlight: string | null } | null
 }
 
 export type OtterEntry = {
