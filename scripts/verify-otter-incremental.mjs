@@ -261,6 +261,16 @@ try {
     mkdirSync(path.dirname(listFile), { recursive: true })
     try {
       assert.equal(read(file, 'SELECT COUNT(*) AS n FROM paper_index WHERE pending_content_count IS NOT NULL')[0].n, 0, 'no list: null')
+      {
+        // The base build ran without the list: it alerted then (meta sense_skip_error = missing) and stays quiet now.
+        const db = new DatabaseSync(file)
+        assert.equal(db.prepare("SELECT value FROM meta WHERE key = 'sense_skip_error'").get()?.value, 'missing')
+        db.prepare("DELETE FROM meta WHERE key = 'sense_skip_error'").run()
+        db.close()
+      }
+      const missing = await reconcile(file, entries)
+      assert.equal(missing.lines.filter(text => /ALERT .*agent-skip-entries\.json missing/.test(text)).length, 1, 'a missing list alerts once')
+      assert.equal((await reconcile(file, entries)).lines.filter(text => /ALERT/.test(text)).length, 0, 'and not again')
       writeFileSync(listFile, readFileSync(path.join(rootDir, 'scripts', 'paper-dictionary', 'sense-judge', 'agent-skip-entries.json')))
       const run = await reconcile(file, entries)
       assert(run.lines.some(text => /content pending counts \(agent-skip-.*\) filled for \d+ papers/.test(text)), run.lines.join(' | '))

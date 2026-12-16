@@ -508,10 +508,12 @@ export function createOtterWriter({
     if (counts?.filled) logger.info?.(`[otter-index] paper counts filled for ${counts.filled} papers`)
     // 实词待判（规划 12-16）：判义虚词名单变了才整列重算，一卷一个事务；名单没有或读坏，这一列保持 NULL。
     const skipList = readSenseSkipList(rootDir)
-    if (skipList.error && target.meta('sense_skip_error') !== skipList.error) {
-      logger.warn?.(`[otter-index] ALERT ${SENSE_SKIP_LIST_FILE} unreadable, content pending counts left null: ${skipList.error}`)
-      target.setMeta('sense_skip_error', skipList.error)
-    } else if (!skipList.error && target.meta('sense_skip_error')) target.setMeta('sense_skip_error', '')
+    // 发布包里本来就有这个文件：不在和读坏一样告警（各记一次）。
+    const skipProblem = skipList.missing ? 'missing' : skipList.error ?? ''
+    if (skipProblem && target.meta('sense_skip_error') !== skipProblem) {
+      logger.warn?.(`[otter-index] ALERT ${SENSE_SKIP_LIST_FILE} ${skipList.missing ? 'missing' : 'unreadable'}, content pending counts left null${skipList.error ? `: ${skipList.error}` : ''}`)
+      target.setMeta('sense_skip_error', skipProblem)
+    } else if (!skipProblem && target.meta('sense_skip_error')) target.setMeta('sense_skip_error', '')
     const skip = await sliced('sense-skip', target.syncSenseSkipSteps(skipList.digest ? skipList : null))
     if (skip?.filled) logger.info?.(`[otter-index] content pending counts (${skipList.digest}) filled for ${skip.filled} papers`)
     // List indexes a file from before them still lacks, before any write here (seconds on a big file: this

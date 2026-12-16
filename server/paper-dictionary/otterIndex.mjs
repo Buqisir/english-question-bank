@@ -980,9 +980,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   // 名单变了（digest 不同）：换掉 sense_skip_entry、整列置空，再一卷一个事务补算，每卷后让出。名单读不到（list 为 null）：
   // 删掉 digest 和名单，整列保持 NULL。中途重启时 digest 已写，下一轮接着补 NULL 的卷。
+  // pending_content_generation 跟着 generation 走（bump）：回滚到不认这一列的代码期间写过的卷不会更新它，升级回来时
+  // 两个 generation 对不上，整列重算（eqb-reviewer 12-16）。
   function* syncSenseSkipSteps(list) {
     const digest = list?.digest ?? null
-    if ((meta('sense_skip_digest') ?? null) !== digest) {
+    if ((meta('sense_skip_digest') ?? null) !== digest || meta('pending_content_generation') !== meta('generation')) {
       transaction(() => {
         q('DELETE FROM sense_skip_entry').run()
         if (digest) {
@@ -991,6 +993,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           setMeta('sense_skip_digest', digest)
         } else q("DELETE FROM meta WHERE key = 'sense_skip_digest'").run()
         q('UPDATE paper_index SET pending_content_count = NULL').run()
+        setMeta('pending_content_generation', meta('generation') ?? '0')
       })
       yield
     }
@@ -1029,7 +1032,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const previous = meta('generation') ?? '0'
     const generation = Number(previous) + 1
     setMeta('generation', generation)
-    for (const key of ['paper_counts_generation', 'list_tables_generation']) {
+    for (const key of ['paper_counts_generation', 'list_tables_generation', 'pending_content_generation']) {
       if ((meta(key) ?? '0') === previous) setMeta(key, generation)
     }
   }

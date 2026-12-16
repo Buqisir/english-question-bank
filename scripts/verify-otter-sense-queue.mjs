@@ -118,6 +118,15 @@ try {
   assert(listQueuePapers(index).some(paper => paper.pendingContent === null), 'stopped halfway')
   assert(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled >= 1, 'the next run fills the rest')
   assert(listQueuePapers(index).every(paper => paper.pendingContent !== null))
+  // A rollback to code without the column: writes there bump generation but leave the column stale. Forward again,
+  // the generation mismatch recounts every paper (eqb-reviewer 12-16).
+  {
+    const fresh = JSON.stringify(listQueuePapers(index))
+    index.db.prepare("UPDATE meta SET value = '-1' WHERE key = 'pending_content_generation'").run()
+    index.db.exec('UPDATE paper_index SET pending_content_count = 999')
+    assert(drain(index.syncSenseSkipSteps(skipOf(['w:address']))).filled >= 2, 'a generation mismatch recounts with the same list')
+    assert.equal(JSON.stringify(listQueuePapers(index)), fresh, 'stale counts from a rollback are replaced')
+  }
   const contentBefore = mockPaper().pendingContent
   {
     const { readSenseSkipList, SENSE_SKIP_LIST_FILE } = await import('../server/paper-dictionary/senseSkipList.mjs')
