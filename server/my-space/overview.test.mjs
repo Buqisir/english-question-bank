@@ -72,6 +72,20 @@ test('drafts: counts only own active papers, continue picks the latest one with 
   assert.deepEqual(listDraftShelf(db, 'u2').draftPapers.map(row => row.id), ['d4'])
 })
 
+test('drafts: content blocks (unit practice, grammar single-blank) count as groups; removed blocks do not', () => {
+  const db = new DatabaseSync(':memory:')
+  draftTables(db)
+  db.exec(`CREATE TABLE draft_paper_blocks (id TEXT PRIMARY KEY, draft_paper_id TEXT NOT NULL, removed_at TEXT)`)
+  addDraft(db, 'd1', 'u1', '2026-12-01 10:00:00', 2)
+  addDraft(db, 'd2', 'u1', '2026-12-02 10:00:00', 0)
+  db.prepare('INSERT INTO draft_paper_blocks (id, draft_paper_id) VALUES (?, ?)').run('b1', 'd2')
+  db.prepare('INSERT INTO draft_paper_blocks (id, draft_paper_id, removed_at) VALUES (?, ?, ?)').run('b2', 'd2', '2026-12-02 11:00:00')
+  db.prepare('INSERT INTO draft_paper_blocks (id, draft_paper_id) VALUES (?, ?)').run('b3', 'd1')
+  assert.deepEqual(listDraftShelf(db, 'u1').draftPapers.map(row => [row.id, row.itemCount]), [['d2', 1], ['d1', 3]])
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.deepEqual(overview.today.rows.map(row => [row.id, row.itemCount]), [['d2', 1]])
+})
+
 test('listening: due counts undictated mistakes; weakness is not a today row (it sits beside the weakest skill bar)', () => {
   const db = new DatabaseSync(':memory:')
   ensureListeningAttemptsShape(db)

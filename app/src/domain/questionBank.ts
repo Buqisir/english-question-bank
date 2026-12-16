@@ -162,14 +162,42 @@ export type DraftPaperItem = {
   groupMissing: boolean
   /** 原卷被 Owner 撤回为软发布（仅管理可见）：这一组暂时不可用，原卷重新上线后自动恢复。 */
   groupWithdrawn?: boolean
+  /**
+   * 这一项是草稿卷内容块（单元练习、单句语法填空等），不是题库里的题组。
+   * 服务端分开给 blocks，前端合进 items（services/draftPapers.ts withBlockItems）：
+   * id 是块 id，groupId 是「block:<块 id>」（卷面 data-group-id 也是它），questionGroup 为 null。
+   */
+  contentBlock?: DraftContentBlockInfo
   createdAt: string
   updatedAt: string
+}
+
+export type DraftContentBlockInfo = {
+  kind: string
+  /** 结构栏、页轨里的名字，例如「单元练习 · 13 道」。 */
+  label: string
+  /** 还能出的题数（下线的不算）。 */
+  questionCount: number
+  offlineCount: number
+}
+
+/** 服务端 GET 草稿卷带的内容块（server/draft-paper/draftPaperBlocks.mjs presentDraftBlock）。 */
+export type DraftPaperBlock = {
+  id: string
+  kind: string
+  orderIndex: number
+  pageBreakBefore: boolean
+  view?: { label?: string; itemCount?: number; onlineCount?: number; offlineCount?: number }
+  createdAt?: string
+  updatedAt?: string
 }
 
 // print-form: 词数启发式建议已退役；分页建议改由 /pagination 响应携带
 // （真分页衍生），draft GET 不再返回 pageBreakSuggestions。
 export type DraftPaper = DraftPaperSummary & {
+  /** 题组和内容块按 orderIndex 合在一起（内容块见 DraftPaperItem.contentBlock）。 */
   items: DraftPaperItem[]
+  blocks?: DraftPaperBlock[]
   printHtml: string
 }
 

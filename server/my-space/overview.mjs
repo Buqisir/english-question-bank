@@ -40,10 +40,21 @@ const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
 
 // —— 草稿卷 ——
 
+// 内容块（单元练习、单句语法填空）也算一组：只有块的草稿卷不能显示「0 组」，也要能「接着做」。
+// 老库可能还没建 draft_paper_blocks（第一次加块时才建），没有就不数。
+function blockCountSql(db) {
+  return hasTable(db, 'draft_paper_blocks')
+    ? ' + (SELECT COUNT(*) FROM draft_paper_blocks b WHERE b.draft_paper_id = d.id AND b.removed_at IS NULL)' : ''
+}
+function blockExistsSql(db) {
+  return hasTable(db, 'draft_paper_blocks')
+    ? ' OR EXISTS (SELECT 1 FROM draft_paper_blocks b WHERE b.draft_paper_id = d.id AND b.removed_at IS NULL)' : ''
+}
+
 function draftRows(db, learnerId, limit) {
   return db.prepare(`
     SELECT d.id, d.title, d.updated_at AS updatedAt, d.current_marker AS isCurrent,
-      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockCountSql(db)} AS itemCount
     FROM draft_papers d
     WHERE d.user_id = ? AND d.status = 'active'
     ORDER BY d.updated_at DESC, d.created_at DESC
@@ -65,9 +76,9 @@ function draftSummary(db, learnerId) {
   const recent = draftRows(db, learnerId, RECENT)
   const resume = db.prepare(`
     SELECT d.id, d.title, d.updated_at AS updatedAt,
-      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id) AS itemCount
+      (SELECT COUNT(*) FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockCountSql(db)} AS itemCount
     FROM draft_papers d WHERE d.user_id = ? AND d.status = 'active'
-      AND EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)
+      AND (EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockExistsSql(db)})
     ORDER BY d.updated_at DESC, d.created_at DESC LIMIT 1
   `).get(learnerId)
   return {

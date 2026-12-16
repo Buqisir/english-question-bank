@@ -23,7 +23,7 @@ import { SortableList, type SortableVia } from '../../shared-ui/Sortable.tsx'
 import { Tooltip } from '../../shared-ui/Tooltip.tsx'
 import { readingLetter } from '../../domain/groupDisplayName'
 import { groupTypeLabel, type DraftPaperItem } from '../../domain/questionBank'
-import { draftItemLabel } from './draftItemLabel.ts'
+import { draftItemLabel, draftItemQuestionCount } from './draftItemLabel.ts'
 import { groupPageRange, nearestGroupOnFace, type RailFace } from './draftPaperFaces.ts'
 
 // 单页缩略图 28 × 40（A4 比例）。
@@ -289,8 +289,8 @@ export function DraftPaperStructure(props: DraftPaperStructureProps): ReactNode 
             const pages = item.groupMissing ? '' : groupPageRange(faces, item.groupId)
             const selected = item.groupId === selectedGroupId
             // 全名 · 题型 · N 题放在悬停提示里，行上只留名字、辨认信息、页码。
-            const groupTypeText = groupTypeLabel[item.questionGroup?.groupType || 'other']
-            const questionCount = item.questionGroup?.questionCount || 0
+            const groupTypeText = item.contentBlock ? '内容块' : groupTypeLabel[item.questionGroup?.groupType || 'other']
+            const questionCount = draftItemQuestionCount(item)
             const rowTitle = item.groupMissing
               ? undefined
               : `${label}${source ? `（${source}）` : ''} · ${groupTypeText} · ${questionCount} 题`
