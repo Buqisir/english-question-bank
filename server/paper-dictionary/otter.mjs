@@ -58,8 +58,14 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
   return [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
 }
 
+// 题干（含听力设问）不是学生读到的正文，例句不出（规划 12-10 口径，切读路径后 12-16 补到 git 例句）：定位只有
+// questionId、没有选项的那句就是题干。词条文件里 27683 句有 758 句是这种（584 个词条）。去掉后这个义项没有例句的，
+// 词条页照常请 sense-examples 从侧库补一句，侧库那边也不取题干。
+export const isStemExample = example => Boolean(example?.source?.locator?.questionId) && example.source.locator.option === undefined
+
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
+    sense.examples = sense.examples.filter(example => !isStemExample(example))
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source

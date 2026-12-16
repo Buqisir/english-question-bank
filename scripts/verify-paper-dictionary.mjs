@@ -30,7 +30,7 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from '../se
 import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
-import { openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
+import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
@@ -1148,6 +1148,16 @@ evilRuntime.close()
       check(`Otter search ${label}: ${query}`, dict.searchId(query) === (expected && `w:${expected}`),
         `got ${dict.searchId(query)}`)
     }
+  }
+  {
+    // 题干例句不出（12-16 规划：w:base-on#s2 的「What is Norman's story based on?」是听力设问）。
+    const baseOn = dict.entryById('w:base-on')
+    const s2 = baseOn?.senses.find(sense => sense.senseId === 'w:base-on#s2')
+    check('Otter git examples leave out question stems', Boolean(s2)
+      && !s2.examples.some(example => /Norman.s story based on/.test(example.text))
+      && baseOn.senses.flatMap(sense => sense.examples).every(example => !isStemExample(example))
+      && isStemExample({ source: { locator: { question: 15, questionId: 'question:listening:15', sentence: 1 } } })
+      && !isStemExample({ source: { locator: { option: 'A', question: 1, questionId: 'question:1', sentence: 1 } } }))
   }
   for (const [query, primary, alternate] of [
     ['based on', 'w:base-on'], ['BASED ON', 'w:base-on'], ['base on', 'w:base-on'],
