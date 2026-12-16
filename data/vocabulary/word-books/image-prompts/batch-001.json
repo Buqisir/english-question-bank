@@ -3,7 +3,7 @@
   "batch": "001",
   "createdAt": "2026-12-14 PT",
   "styleGuide": "data/vocabulary/word-books/image-prompts/style-guide-v2.md",
-  "note": "按背词学习顺序，高中词书主卡（每词最常考义项）没有可显示图的前 50 个词。图挂在獭獭词典义项 otterSenseId 上，过生词按 gaokaoEntryId 共用。sentence.type：approved=3000 词已审例句；exam-sentence=真题原句；new-pending-owner=新写例句，Owner 批过才能和图绑定。 12-14 PT：promptPrefix 加了人物要像原装图的要求；第 1–5 张里有人物的 4 张（volunteer、creative、adult、exhibition）按新前缀重画，覆盖原文件。 12-14 PT 第二次：Owner 嫌人和景太多不够简约，50 条场景全部精简（人少、道具少），前缀加了「能少则少」，第 1–5 张全部按新场景重画。 12-14 PT 第三次：Owner 定先在库里找图（原装图、Koboyo），找不到再画。第 6–50 张里 14 张用库存图（drawStatus=library-pick，不用画），31 张要画，见 drawQueue。",
+  "note": "按背词学习顺序，高中词书主卡（每词最常考义项）没有可显示图的前 50 个词。图挂在獭獭词典义项 otterSenseId 上，过生词按 gaokaoEntryId 共用。sentence.type：approved=3000 词已审例句；exam-sentence=真题原句；new-pending-owner=新写例句，Owner 批过才能和图绑定。 12-14 PT：promptPrefix 加了人物要像原装图的要求；第 1–5 张里有人物的 4 张（volunteer、creative、adult、exhibition）按新前缀重画，覆盖原文件。 12-14 PT 第二次：Owner 嫌人和景太多不够简约，50 条场景全部精简（人少、道具少），前缀加了「能少则少」，第 1–5 张全部按新场景重画。 12-14 PT 第三次：Owner 定先在库里找图（原装图、Koboyo），找不到再画。第 6–50 张里 14 张用库存图（drawStatus=library-pick，不用画），31 张要画，见 drawQueue。 12-16 PT：Owner 整批批准 14 句新写例句（type=new-owner-approved）。",
   "promptPrefix": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out. ",
   "items": [
     {
@@ -20,7 +20,7 @@
         "english": "On weekends, the students volunteer at a community park.",
         "chinese": "周末，学生们在社区公园做志愿服务。",
         "highlight": "volunteer",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Two students in plain T-shirts pick up litter in a park: one holds a trash bag open, the other drops a bottle into it with a grabber stick. Only a tree trunk and a path edge behind them.",
@@ -144,7 +144,7 @@
         "english": "There has been a sharp decline in the number of fish in the lake.",
         "chinese": "湖里鱼的数量急剧下降。",
         "highlight": "decline",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": "gaokao-frequency-0835-decline.svg",
       "scene": "Two small panels, same lake edge: left, many fish under the water surface; right, only two small fish. No people, no net, no other props.",
@@ -230,7 +230,7 @@
         "english": "Her parents' concern grew when she did not come home on time.",
         "chinese": "她没按时回家，父母越来越担忧。",
         "highlight": "concern",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "A mother at a dark window holds a phone and looks out with worry; a wall clock (hands only) beside the window. One person only.",
@@ -291,7 +291,7 @@
         "english": "Gardening has a calming effect on the students.",
         "chinese": "园艺对学生有镇静作用。",
         "highlight": "effect",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Two small panels, same boy: left, tense at a desk with a crumpled paper; right, calm and smiling while watering a plant in a pot. Nothing else.",
@@ -347,7 +347,7 @@
         "english": "Regular exercise has a positive effect on your health.",
         "chinese": "经常锻炼对健康有益。",
         "highlight": "positive",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Two small panels, same teenager: left, tired and slumped at a desk; right, jogging upright with a bright face, a single tree behind. Nothing else.",
@@ -378,7 +378,7 @@
         "english": "Growing your own vegetables can be very rewarding.",
         "chinese": "自己种菜会很有收获。",
         "highlight": "rewarding",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Half-body: a girl in gardening gloves proudly holds up a basket of ripe tomatoes she grew; one young plant beside her.",
@@ -434,7 +434,7 @@
         "english": "The coach gave me some useful tips on swimming.",
         "chinese": "教练给了我一些有用的游泳建议。",
         "highlight": "tips",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Poolside: a coach crouches and shows the arm stroke with his own arm; a student in the water copies him. Two people, a strip of pool edge.",
@@ -458,7 +458,7 @@
         "english": "The old man walks in the park every day throughout the year.",
         "chinese": "老人一年到头每天都在公园散步。",
         "highlight": "throughout",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Four small panels in a row: the same old man walking past the same tree in spring blossom, summer leaves, falling autumn leaves and snow. Very simple figures.",
@@ -581,7 +581,7 @@
         "english": "Everyone has a different learning style.",
         "chinese": "每个人的学习方式都不一样。",
         "highlight": "style",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Three students side by side learning the same thing in different ways: one with headphones, one drawing in a notebook, one reading aloud. Half-body, no background.",
@@ -605,7 +605,7 @@
         "english": "Add a small amount of salt to the soup.",
         "chinese": "往汤里加少量盐。",
         "highlight": "amount",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": "gaokao-frequency-0706-amount.svg",
       "scene": "Close view: fingers hold a pinch of salt above a pot of soup; a salt jar beside the pot. One hand, one pot, one jar.",
@@ -840,7 +840,7 @@
         "english": "We should take the weather into account when planning the trip.",
         "chinese": "计划旅行时我们应该把天气考虑进去。",
         "highlight": "account",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Half-body: a girl beside a backpack points at a tablet showing a rain-cloud symbol; her mother puts an umbrella into the backpack. Two people.",
@@ -1037,7 +1037,7 @@
         "english": "The survival rate of the young trees is very high.",
         "chinese": "这些小树的成活率很高。",
         "highlight": "rate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": "gaokao-frequency-0932-rate.svg",
       "scene": "A row of ten young trees: nine green and growing, one bare and dry; a farmer kneels beside them. One person.",
@@ -1261,7 +1261,7 @@
         "english": "These plants lack water.",
         "chinese": "这些植物缺水。",
         "highlight": "lack",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": null,
       "scene": "Wilted plants in dry, cracked soil; an empty watering can on its side; a girl kneels and touches the dry earth, worried.",
@@ -1322,7 +1322,7 @@
         "english": "The magician handed out flyers to promote his show.",
         "chinese": "魔术师发传单宣传他的演出。",
         "highlight": "promote",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "replaces": "gaokao-frequency-0651-promote.svg",
       "scene": "A magician in a top hat hands a flyer (only a top-hat-and-rabbit picture) to a passer-by. Two people, no street background.",
