@@ -6,10 +6,11 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
 import { numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
+import { createWordGuess } from './wordGuess.mjs'
 
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
-const WORD = /^[a-z]+(?:-[a-z]+)?$/u
+const WORD = /^[a-z]+(?:-[a-z]+)*$/u
 
 /** 复数、三单（rebuilds、unhappinesses）表里不单收，退一步找原形。 */
 function candidates(word) {
@@ -21,10 +22,12 @@ function candidates(word) {
 }
 
 /**
- * createWordBreakdowns({ file, entryById }) → { lookup(surface) }
+ * createWordBreakdowns({ file, entryById, find }) → { lookup(surface) }
  *   entryById(id)：词条（要 headword）；词根词条不在了（被并掉、删了）就不给拆解和词根链接，只给释义。
+ *   find(form)：按词头、变体、屈折形找词条；表里没有的词靠它现场拆（wordGuess.mjs）。
  */
-export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => null } = {}) {
+export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => null, find = () => null } = {}) {
+  const guess = createWordGuess({ find })
   let loading = null
   const load = () => {
     loading ??= readFile(file, 'utf8').then(text => JSON.parse(text)).catch(error => {
@@ -39,7 +42,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     if (!WORD.test(word) || word.length > 48) return null
     const table = await load()
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
-    if (!found) return numberLookup(word, table.version)
+    if (!found) return numberLookup(word, table.version) ?? guessLookup(word, table.version)
     const row = table.words[found]
     const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
     const kind = row.kind === 'compound' ? 'compound' : 'derivation'
@@ -93,6 +96,27 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
       senses: number.senses,
       attribution: '',
     }
+  }
+
+  // 现场拆（superteams → super- + team）：部件各给常用义或词缀说明，不替整个词编释义。
+  function guessLookup(word, version) {
+    for (const form of candidates(word)) {
+      const guessed = guess(form)
+      if (!guessed) continue
+      return {
+        schemaVersion: WORD_BREAKDOWN_SCHEMA,
+        version,
+        word: form,
+        kind: guessed.kind,
+        guessed: true,
+        base: guessed.base ? { entryId: guessed.base.entryId, headword: guessed.base.headword } : null,
+        phrase: guessed.phrase ? { entryId: guessed.phrase.entryId, headword: guessed.phrase.headword } : null,
+        parts: guessed.parts,
+        senses: [],
+        attribution: '',
+      }
+    }
+    return null
   }
 
   return { lookup, load }

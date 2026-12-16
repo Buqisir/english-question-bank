@@ -185,6 +185,8 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 export type WordBreakdown = {
   word: string
   kind: 'derivation' | 'compound'
+  /** 表里没有、按构词现场拆的（superteams）：没有整词释义，部件各带常用义。 */
+  guessed?: boolean
   base: OtterEntryLink | null
   /** 合成词对应的短语词条（breakthrough → break through）。 */
   phrase: OtterEntryLink | null
