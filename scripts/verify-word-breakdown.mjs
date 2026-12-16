@@ -12,6 +12,7 @@ const files = [
   'server/paper-dictionary/wordBreakdown.test.mjs',
   'shared/paper-dictionary/formSense.test.mjs',
   'server/paper-dictionary/wordGuess.test.mjs',
+  'server/paper-dictionary/otterSearchFallback.test.mjs',
 ].map(file => path.join(root, file))
 const node = spawnSync(process.execPath, ['--test', ...files], { cwd: root, stdio: 'inherit' })
 process.exit(node.status ?? 1)

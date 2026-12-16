@@ -13,6 +13,8 @@ const table = {
     breakthrough: { kind: 'compound', parts: [['break', 'part', 'w:break'], ['through', 'part', 'w:through']], phrase: 'w:break-through', senses: [{ pos: 'n.', zh: '重大突破' }] },
     recovery: { base: 'w:recover', parts: [['recover', 'base'], ['y', 'suffix']], senses: [{ pos: 'n.', zh: '康复' }] },
     rainy: { base: 'w:rain', parts: [['rain', 'base'], ['y', 'suffix']], senses: [{ pos: 'adj.', zh: '下雨的' }] },
+    contribute: { kind: 'rootOf', related: 'w:contribution', senses: [{ pos: 'v.', zh: '贡献' }] },
+    uphold: { senses: [{ pos: 'v.', zh: '支撑住' }] },
     enforce: { base: 'w:force', parts: [['en', 'prefix'], ['force', 'base']], senses: [{ pos: 'v.', zh: '执行；实施' }] },
     gone: { base: 'w:gone', parts: [['gone', 'base'], ['ly', 'suffix']], senses: [{ pos: 'adv.', zh: '某义' }] },
   },
@@ -22,7 +24,7 @@ const file = path.join(dir, 'word-breakdowns.json')
 writeFileSync(file, JSON.stringify(table))
 const entries = new Map([['w:happy', { entryId: 'w:happy', headword: 'happy' }], ['w:break', { entryId: 'w:break', headword: 'break' }],
   ['w:through', { entryId: 'w:through', headword: 'through' }], ['w:recover', { entryId: 'w:recover', headword: 'recover' }],
-  ['w:rain', { entryId: 'w:rain', headword: 'rain' }], ['w:break-through', { entryId: 'w:break-through', headword: 'break through' }]])
+  ['w:rain', { entryId: 'w:rain', headword: 'rain' }], ['w:contribution', { entryId: 'w:contribution', headword: 'contribution' }], ['w:break-through', { entryId: 'w:break-through', headword: 'break through' }]])
 const breakdowns = createWordBreakdowns({ file, entryById: id => entries.get(id) ?? null })
 
 test('派生词给部件、词缀说明、词根链接和释义', async () => {
@@ -90,4 +92,40 @@ test('数词组合按规则现算：分数、两位数、序数', async () => {
   assert.equal(await numbers.lookup('one-thirds'), null)
   assert.equal(await numbers.lookup('five-third'), null)
   assert.equal(await numbers.lookup('well-done'), null)
+})
+
+test('数量词组合：68-year-old、three-year-old、two-week、sixth-floor', async () => {
+  assert.equal((await breakdowns.lookup('68-year-old')).senses[0].zh, '68岁的')
+  assert.equal((await breakdowns.lookup('three-year-olds')).senses[0].zh, '三岁的人')
+  assert.equal((await breakdowns.lookup('two-week')).senses[0].zh, '两周的')
+  assert.equal((await breakdowns.lookup('sixth-floor')).senses[0].zh, '六楼的')
+  assert.equal((await breakdowns.lookup('21st-century')).senses[0].zh, '21世纪的')
+})
+
+test('课标只收了派生词的词根：给释义和相关词，屈折形退回原形', async () => {
+  const result = await breakdowns.lookup('contributes')
+  assert.equal(result.kind, 'rootOf')
+  assert.equal(result.parts, null)
+  assert.deepEqual(result.related, { entryId: 'w:contribution', headword: 'contribution' })
+  assert.equal((await breakdowns.lookup('contributing')).word, 'contribute')
+})
+
+test('侧表原文义：和拆词结果合并排在前面，锚点原句对上的标本文', async () => {
+  const strayFile = path.join(dir, 'stray-glosses.json')
+  writeFileSync(strayFile, JSON.stringify({ version: 'stray-test', words: {
+    uphold: { forms: ['uphold'], senses: [{ pos: 'v.', zh: '维护；坚持', anchors: [{ sentence: 'People there uphold an important local saying: ____ nourishes.' }] }], status: 'active' },
+    generative: { forms: ['generative'], status: 'active', senses: [
+      { pos: 'adj.', zh: '生成式的', anchors: [{ sentence: 'the impact of generative AI can be felt' }] },
+      { pos: 'adj.', zh: '有成效的', anchors: [{ sentence: '“I trust that the failures themselves can be generative.”' }] }] },
+    gone: { forms: ['gone'], status: 'withdrawn', senses: [{ pos: 'adj.', zh: '撤销了的', anchors: [] }] },
+  } }))
+  const withStray = createWordBreakdowns({ file, strayFile, entryById: id => entries.get(id) ?? null })
+  const uphold = await withStray.lookup('uphold', { context: 'Song. People there uphold an important local saying: “Rice …”' })
+  assert.deepEqual(uphold.senses.map(sense => sense.zh), ['维护；坚持', '支撑住'])
+  assert.equal(uphold.senses[0].inContext, true)
+  const generative = await withStray.lookup('generative', { context: '“I trust that the failures themselves can be generative.” she said.' })
+  assert.equal(generative.kind, 'gloss')
+  assert.deepEqual(generative.senses.map(sense => [sense.zh, Boolean(sense.inContext)]), [['有成效的', true], ['生成式的', false]])
+  assert.deepEqual((await withStray.lookup('generative')).senses.map(sense => sense.zh), ['生成式的', '有成效的'])
+  assert.notEqual((await withStray.lookup('gone')).senses[0].zh, '撤销了的')
 })

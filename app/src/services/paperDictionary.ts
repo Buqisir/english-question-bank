@@ -184,19 +184,26 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
 export type WordBreakdown = {
   word: string
-  kind: 'derivation' | 'compound'
+  /** rootOf：课标只收了派生词的词根（contribute ← contribution），只给释义和相关词；gloss：只有侧表原文义。 */
+  kind: 'derivation' | 'compound' | 'rootOf' | 'gloss'
   /** 表里没有、按构词现场拆的（superteams）：没有整词释义，部件各带常用义。 */
   guessed?: boolean
   base: OtterEntryLink | null
   /** 合成词对应的短语词条（breakthrough → break through）。 */
   phrase: OtterEntryLink | null
   parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string; zh?: string; examples?: string[] }[] | null
-  senses: { pos: string; zh: string }[]
+  /** rootOf 的相关词（contribution）。 */
+  related?: OtterEntryLink | null
+  /** inContext：侧表原文义里锚点原句就是点词这一段的那条（排在最前）。 */
+  senses: { pos: string; zh: string; inContext?: boolean }[]
   attribution: string
 }
 
-export async function fetchWordBreakdown(word: string, signal: AbortSignal): Promise<WordBreakdown | null> {
-  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/breakdown?${new URLSearchParams({ w: word })}`, { signal }), signal)
+/** context：点词所在段落的文字（可选），侧表原文义按它排序。 */
+export async function fetchWordBreakdown(word: string, signal: AbortSignal, context = ''): Promise<WordBreakdown | null> {
+  const params = new URLSearchParams({ w: word })
+  if (context) params.set('c', context.slice(0, 1500))
+  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/breakdown?${params}`, { signal }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<WordBreakdown>(response)

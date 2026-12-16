@@ -251,8 +251,56 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
   // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
   const keptId = entryId => redirects.get(entryId) ?? entryId
+  // 只作为短语开头出现的词（according → according to、kung → kung fu）：单查这个词时进以它开头的短语，
+  // 几条都以它开头就按真题+模拟次数排，其余放进「也可能是」（BUB-518）。
+  let phraseStarts = null
+  function phraseStartingWith(surface) {
+    const word = normalizeSearch(surface)
+    if (!/^[a-z]+(?:-[a-z]+)*$/u.test(word)) return null
+    if (!phraseStarts) {
+      phraseStarts = new Map()
+      for (const { entryId, headword, counts } of phraseEntries.values()) {
+        const first = normalizeSearch(headword).split(' ')[0]
+        const score = (counts?.gaokao ?? 0) + (counts?.mock ?? 0)
+        const list = phraseStarts.get(first) ?? phraseStarts.set(first, []).get(first)
+        list.push({ entryId, headword, score })
+      }
+      for (const list of phraseStarts.values()) list.sort((a, b) => b.score - a.score || a.headword.localeCompare(b.headword))
+    }
+    const list = phraseStarts.get(word)
+    if (!list?.length) return null
+    return { entryId: list[0].entryId, alternatives: list.slice(1, 6).map(({ entryId, headword }) => ({ entryId, headword })) }
+  }
+  // 连字符、空格写法不同的同一个词（e-mail → email、co-worker → coworker、wellbeing → well-being）：
+  // 去掉连字符、连字符换空格、不带连字符的词在中间加连字符或空格，各试一次；只认命中单词词条的词头或变体本身，
+  // 不认词形（built in 不能落到短语 build in 上）（BUB-518，规划线程 12-16）。
+  const searchById = new Map(searchEntries.map(entry => [entry.entryId, entry]))
+  function spellingVariant(surface, db, find) {
+    const word = normalizeSearch(surface)
+    if (!/^[a-z]+(?:[- ][a-z]+)*$/u.test(word)) return null
+    const tries = new Set()
+    if (/[- ]/u.test(word)) {
+      tries.add(word.replace(/[- ]/gu, ''))
+      tries.add(word.replace(/-/gu, ' '))
+      tries.add(word.replace(/ /gu, '-'))
+    } else {
+      for (let at = 2; at <= word.length - 2; at++) {
+        tries.add(`${word.slice(0, at)}-${word.slice(at)}`)
+        tries.add(`${word.slice(0, at)} ${word.slice(at)}`)
+      }
+    }
+    tries.delete(word)
+    for (const variant of tries) {
+      const hit = rawSearch(variant, db, find)
+      const entry = hit && searchById.get(hit.entryId)
+      if (entry?.kind !== 'word') continue
+      const spellings = [entry.headword, ...(entry.variants ?? [])].map(normalizeSearch)
+      if (spellings.includes(variant)) return { entryId: entry.entryId, alternatives: [] }
+    }
+    return null
+  }
   function search(surface, db, find) {
-    const result = rawSearch(surface, db, find)
+    const result = rawSearch(surface, db, find) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])

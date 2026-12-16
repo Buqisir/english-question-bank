@@ -21,6 +21,7 @@ import {
 } from '../../../services/paperTranslation.ts'
 import { DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
+import { breakdownContextOf } from '../../dictionary/breakdownContext'
 import { WordBreakdown } from '../../dictionary/WordBreakdown'
 import { Button } from '../../../shared-ui/Button'
 import { Menu } from '../../../shared-ui/Menu'
@@ -1018,7 +1019,7 @@ export function usePaperSelectionTranslation({
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
               {dictionaryResult?.status === 'not-found' && (snapshot.word
-                ? <WordBreakdown word={surface} density="quick" notFound={<Notice kind="info">该词暂未加入</Notice>} />
+                ? <WordBreakdown word={surface} density="quick" context={breakdownContextOf(snapshot.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />
                 : <Notice kind="info">该词暂未加入</Notice>)}
               {copyError && <Notice kind="error">{copyError}</Notice>}
             </>}
