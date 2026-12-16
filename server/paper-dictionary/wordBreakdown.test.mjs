@@ -147,3 +147,24 @@ test('侧表里判不透明的词，查词卡都不显示拆解（真表）', as
     assert.equal(card.parts, null, lemma)
   }
 })
+
+test('正式词条和拆词表、侧表不重叠（真表；升了词条的词要从两张表撤掉）', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const dir = path.join(import.meta.dirname, 'otter-data')
+  const owner = new Map()
+  for (const file of readdirSync(path.join(dir, 'entries'))) {
+    const entry = JSON.parse(readFileSync(path.join(dir, 'entries', file), 'utf8'))
+    for (const form of [entry.headword, ...entry.variants ?? [], ...(entry.forms ?? []).map(item => item.form)]) {
+      owner.set(String(form).toLowerCase(), entry.entryId)
+    }
+  }
+  const breakdowns = JSON.parse(readFileSync(path.join(dir, 'word-breakdowns.json'), 'utf8')).words
+  const stray = JSON.parse(readFileSync(path.join(dir, 'stray-glosses.json'), 'utf8')).words
+  const clash = [
+    ...Object.keys(breakdowns).filter(word => owner.has(word)).map(word => `拆词表 ${word} = ${owner.get(word)}`),
+    ...Object.entries(stray).filter(([, row]) => row.status !== 'withdrawn')
+      .flatMap(([lemma, row]) => [lemma, ...row.forms ?? []])
+      .filter(word => owner.has(word)).map(word => `侧表 ${word} = ${owner.get(word)}`),
+  ]
+  assert.deepEqual(clash, [])
+})

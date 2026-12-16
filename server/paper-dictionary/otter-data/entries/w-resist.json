@@ -1,0 +1,104 @@
+{
+  "entryId": "w:resist",
+  "headword": "resist",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈzɪst/",
+    "us": "/rɪˈzɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:resist#p-main",
+      "ipa": {
+        "uk": "/rɪˈzɪst/",
+        "us": "/rɪˈzɪst/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "resisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "resisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "resists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:resist#s1",
+      "pos": "v.",
+      "glossZh": "抵抗；反抗",
+      "pronunciationId": "w:resist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:resist#s2",
+      "pos": "v.",
+      "glossZh": "抵挡住；忍住",
+      "pronunciationId": "w:resist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:resist#s3",
+      "pos": "v.",
+      "glossZh": "反对；拒绝接受",
+      "pronunciationId": "w:resist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

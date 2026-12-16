@@ -1,0 +1,93 @@
+{
+  "entryId": "w:appoint",
+  "headword": "appoint",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈpɔɪnt/",
+    "us": "/əˈpɔɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appoint#p-main",
+      "ipa": {
+        "uk": "/əˈpɔɪnt/",
+        "us": "/əˈpɔɪnt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "appointed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "appointing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "appoints",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appoint#s1",
+      "pos": "v.",
+      "glossZh": "任命；委派",
+      "pronunciationId": "w:appoint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:appoint#s2",
+      "pos": "v.",
+      "glossZh": "确定（时间、地点）",
+      "pronunciationId": "w:appoint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

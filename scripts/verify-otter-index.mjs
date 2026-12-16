@@ -58,6 +58,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.notEqual(matcherVersionFor(listed), matcherVersionFor(unlisted), 'textbook marks change the matcher version')
   const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
   assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
+  // 课标只收了派生词的词根（curriculumRoot）也进索引（BUB-518，Owner 12-16）。
+  const root = new Map([['w:contribute', { ...listed.get('w:saw'), entryId: 'w:contribute', headword: 'contribute',
+    forms: [{ form: 'contributed', tags: ['past'] }], curriculumRoot: true }]])
+  root.sharedForms = {}
+  const rootPaper = { paperId: 'paper-mock-root', groups: [{ groupId: 'group:paper-mock-root:reading-a',
+    passage: { paragraphs: [{ paragraphId: 'p1', text: 'Everyone contributed to the project.' }] } }] }
+  assert.deepEqual(matcher(root)(rootPaper.paperId, Object.values(blocksOf(rootPaper))[0]).map(row => [row.entryId, row.surface]),
+    [['w:contribute', 'contributed']])
+  assert.equal(real.get('w:contribute')?.curriculumRoot, true, 'readMatchEntries carries curriculumRoot')
   {
     // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
     // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
@@ -69,6 +78,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
     assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // BUB-518 升词条（Owner 12-16）：anymore 是短语 any more 的写法变体，单 token 也计进短语；cannot 挂 can 的否定形。
+    assert(phrasesIn("She doesn't live here anymore.").includes('w:any-more=anymore'))
+    const wordsIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+      .filter(row => !match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    assert(wordsIn('You cannot miss it.').includes('w:can=cannot'))
+    assert(wordsIn('She practiced every day.').includes('w:practice=practiced'))
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)

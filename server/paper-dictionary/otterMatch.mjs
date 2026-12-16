@@ -18,9 +18,13 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 // sharedForms (ambiguous mode only): forms listed in otter-data/shared-forms.json give every listed entry as a
 // candidate instead of letting the entry with that exact headword take the occurrence.
 // 单词只收课标词条（lists 含 3000/3100）和教材黑体词条（textbookLists，如人教版 2019 的 beg、framework）；
+// 课标只收了派生词的词根（curriculumRoot，contribute ← contribution，BUB-518 升词条，Owner 12-16 批）也进索引。
 // 其余单词词条（ECDICT 超纲词等）只供查词，不进出现索引。
+// otter.sqlite entry.lists_json 里代表 curriculumRoot 的标记（见 otterIndex storedListsOf、frequency.levelOf）。
+export const CURRICULUM_ROOT_LIST = 'curriculum-root'
 export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
   || Boolean(entry.textbookLists?.length)
+  || entry.curriculumRoot === true
 
 // 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
 // 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。

@@ -1,0 +1,80 @@
+{
+  "entryId": "w:educate",
+  "headword": "educate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈedʒukeɪt/",
+    "us": "/ˈedʒukeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:educate#p-main",
+      "ipa": {
+        "uk": "/ˈedʒukeɪt/",
+        "us": "/ˈedʒukeɪt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "educated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "educates",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "educating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:educate#s1",
+      "pos": "v.",
+      "glossZh": "教育；培养",
+      "pronunciationId": "w:educate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

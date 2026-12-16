@@ -85,8 +85,9 @@ function addMatchEntry(entries, text, onEntry = null) {
   const parsed = JSON.parse(text)
   onEntry?.(parsed)
   const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
-    version = 0 } = parsed
+    version = 0, curriculumRoot = false } = parsed
   entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
+    ...curriculumRoot === true ? { curriculumRoot: true } : {},
     forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
 }
 
@@ -126,7 +127,7 @@ export function matcherVersionFor(entries) {
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
       entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
-      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : []]))
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`

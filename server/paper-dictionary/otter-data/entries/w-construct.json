@@ -1,0 +1,116 @@
+{
+  "entryId": "w:construct",
+  "headword": "construct",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈstrʌkt/",
+    "us": "/kənˈstrʌkt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:construct#p-main",
+      "ipa": {
+        "uk": "/kənˈstrʌkt/",
+        "us": "/kənˈstrʌkt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    },
+    {
+      "pronunciationId": "w:construct#p-noun",
+      "ipa": {
+        "uk": "/ˈkɒnstrʌkt/",
+        "us": "/ˈkɑːnstrʌkt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "constructed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "constructing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "constructs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:construct#s1",
+      "pos": "v.",
+      "glossZh": "建造；修建",
+      "pronunciationId": "w:construct#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:construct#s2",
+      "pos": "v.",
+      "glossZh": "构建（句子、理论）",
+      "pronunciationId": "w:construct#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:construct#s3",
+      "pos": "n.",
+      "glossZh": "概念；构想",
+      "pronunciationId": "w:construct#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

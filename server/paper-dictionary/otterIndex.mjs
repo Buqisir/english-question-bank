@@ -2,10 +2,14 @@ import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
-import { fold, tokens } from './otterMatch.mjs'
+import { CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
 // (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
+// entry.lists_json 只给看板分档用：课标词根（curriculumRoot）在这里带一个标记，levelOf 据此归「词根」档，
+// 不改 entry 表结构。matcher 和已知词口径读的是 git 词条本身，不读这一列。
+const storedListsOf = entry => [...entry.lists ?? [], ...entry.curriculumRoot ? [CURRICULUM_ROOT_LIST] : []]
+
 export const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+(?:\s*[:：.]|\s)/iu
 
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
@@ -1346,7 +1350,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (let at = 0; at < all.length; at += WRITE_STEP_ROWS) {
       transaction(() => {
         for (const entry of all.slice(at, at + WRITE_STEP_ROWS)) {
-          upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
+          upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(storedListsOf(entry)), String(entry.version ?? 0))
         }
       })
       yield

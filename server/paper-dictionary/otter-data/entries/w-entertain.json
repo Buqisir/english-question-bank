@@ -1,0 +1,106 @@
+{
+  "entryId": "w:entertain",
+  "headword": "entertain",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌentəˈteɪn/",
+    "us": "/ˌentərˈteɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:entertain#p-main",
+      "ipa": {
+        "uk": "/ˌentəˈteɪn/",
+        "us": "/ˌentərˈteɪn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "entertained",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "entertaining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "entertains",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:entertain#s1",
+      "pos": "v.",
+      "glossZh": "使快乐；娱乐",
+      "pronunciationId": "w:entertain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:entertain#s2",
+      "pos": "v.",
+      "glossZh": "招待；款待",
+      "pronunciationId": "w:entertain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:entertain#s3",
+      "pos": "v.",
+      "glossZh": "考虑（想法、建议）",
+      "pronunciationId": "w:entertain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

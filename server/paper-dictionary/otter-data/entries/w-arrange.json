@@ -1,0 +1,104 @@
+{
+  "entryId": "w:arrange",
+  "headword": "arrange",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈreɪndʒ/",
+    "us": "/əˈreɪndʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arrange#p-main",
+      "ipa": {
+        "uk": "/əˈreɪndʒ/",
+        "us": "/əˈreɪndʒ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "arranged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "arranges",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "arranging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arrange#s1",
+      "pos": "v.",
+      "glossZh": "安排；筹划",
+      "pronunciationId": "w:arrange#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:arrange#s2",
+      "pos": "v.",
+      "glossZh": "整理；排列",
+      "pronunciationId": "w:arrange#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:arrange#s3",
+      "pos": "v.",
+      "glossZh": "改编（乐曲）",
+      "pronunciationId": "w:arrange#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

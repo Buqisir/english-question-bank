@@ -1,0 +1,93 @@
+{
+  "entryId": "w:possess",
+  "headword": "possess",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈzes/",
+    "us": "/pəˈzes/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:possess#p-main",
+      "ipa": {
+        "uk": "/pəˈzes/",
+        "us": "/pəˈzes/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "possessed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "possesses",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "possessing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:possess#s1",
+      "pos": "v.",
+      "glossZh": "拥有；具有",
+      "pronunciationId": "w:possess#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:possess#s2",
+      "pos": "v.",
+      "glossZh": "（想法、情绪）控制；支配",
+      "pronunciationId": "w:possess#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

@@ -63,6 +63,20 @@
         "participle",
         "present"
       ]
+    },
+    {
+      "form": "practiced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "practicing",
+      "tags": [
+        "participle",
+        "present"
+      ]
     }
   ],
   "counts": {
@@ -574,8 +588,8 @@
       "reason": "历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-16",
   "relatedPhrases": [
     "w:in-practice",
     "w:practice-makes-perfect",
