@@ -80,7 +80,7 @@ export function sharedSenseFamiliarity() {
 let sharedCurriculum
 export function sharedCurriculumIndex() {
   sharedCurriculum ??= buildCurriculumIndex(JSON.parse(readFileSync(
-    new URL('../../data/vocabulary/gaokao-frequency-source-content-v1.json', import.meta.url), 'utf8')))
+    new URL('../../server/vocabulary-data/gaokao-frequency-source-content-v1.json', import.meta.url), 'utf8')))
   return sharedCurriculum
 }
 

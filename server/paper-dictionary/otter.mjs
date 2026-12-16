@@ -79,7 +79,7 @@ function readOptional(read, fallback) {
   }
 }
 
-const OTTER_VOCABULARY_FILE = 'data/vocabulary/gaokao-frequency-source-content-v1.json'
+const OTTER_VOCABULARY_FILE = 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'
 const CURRICULUM_TAGS = new Set(['initial', 'required', 'elective'])
 
 /** 课标档：高考词表里 curriculumTag 为 initial / required / elective 的词头（各变体折叠后）→ 档名。 */

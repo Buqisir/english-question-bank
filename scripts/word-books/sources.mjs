@@ -40,9 +40,9 @@ export function buildHeadwordIndex(otter) {
 }
 
 export function loadGaokao() {
-  const source = readJson('data/vocabulary/gaokao-frequency-source-content-v1.json')
-  const reviewed = new Map(readJson('data/vocabulary/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
-  const overrides = new Map(readJson('data/vocabulary/gaokao-frequency-headword-overrides-v1.json').entries.map((e) => [e.sourceOrder, e.headword]))
+  const source = readJson('server/vocabulary-data/gaokao-frequency-source-content-v1.json')
+  const reviewed = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
+  const overrides = new Map(readJson('server/vocabulary-data/gaokao-frequency-headword-overrides-v1.json').entries.map((e) => [e.sourceOrder, e.headword]))
   return source.entries
     .slice()
     .sort((a, b) => a.sourceOrder - b.sourceOrder)

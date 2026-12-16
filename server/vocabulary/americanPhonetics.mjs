@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 const manifest = JSON.parse(readFileSync(
-  new URL('../../data/vocabulary/wanwei-american-phonetics-v1.json', import.meta.url),
+  new URL('../../server/vocabulary-data/wanwei-american-phonetics-v1.json', import.meta.url),
   'utf8',
 ))
 

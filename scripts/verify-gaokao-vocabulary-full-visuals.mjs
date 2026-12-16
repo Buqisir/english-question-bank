@@ -9,7 +9,7 @@ import path from 'node:path'
 const rootDir = path.resolve(import.meta.dirname, '..')
 const readJson = (relativePath) => JSON.parse(readFileSync(path.join(rootDir, relativePath), 'utf8'))
 const sha256 = (value) => createHash('sha256').update(value).digest('hex')
-const learning = readJson('data/vocabulary/gaokao-frequency-learning-reviewed-v1.json').entries
+const learning = readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries
 const manifestPayload = readJson('data/vocabulary/gaokao-frequency-visual-manifest-v1.json')
 const bindingsPayload = readJson('data/vocabulary/gaokao-frequency-visual-bindings-v1.json')
 const manifest = manifestPayload.entries

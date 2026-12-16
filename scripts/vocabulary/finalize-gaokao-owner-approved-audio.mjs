@@ -138,8 +138,8 @@ function analyzeAudio(filePath) {
 }
 
 const fullManifestPaths = {
-  american: 'data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json',
-  british: 'data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json',
+  american: 'server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json',
+  british: 'server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json',
 }
 const fullManifests = Object.fromEntries(Object.entries(fullManifestPaths).map(([accent, file]) => [accent, readJson(file)]))
 const ownerQaPath = 'docs/cuts/gaokao-vocabulary-3000/evidence/gaokao-frequency-full-3000-audio-owner-qa-v1.json'

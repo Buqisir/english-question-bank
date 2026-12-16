@@ -274,6 +274,7 @@ const registry = {
   'scripts/verify-connected-speech.mjs',
   'scripts/verify-listening-dictation.mjs',
   'scripts/verify-unit-pack-store.mjs',
+  'scripts/verify-release-data-paths.mjs',
   'scripts/verify-listening-renditions.mjs',
   'scripts/verify-member-reports.mjs',
   'scripts/verify-deck.mjs',

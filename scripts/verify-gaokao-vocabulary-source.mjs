@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const sourceMap = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-map-v1.json'), 'utf8'))
-const sourceContent = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8'))
+const sourceContent = JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'), 'utf8'))
 const sourceLedger = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-ledger-v1.json'), 'utf8'))
 const expectedPdfSha = 'c170bac21049be80115c22974cd029f10921dad675653131e5754681485cb4bb'
 

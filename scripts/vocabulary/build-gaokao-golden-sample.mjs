@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const rootDir = path.resolve(import.meta.dirname, '../..')
-const content = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-frequency-source-content-v1.json'), 'utf8')).entries
+const content = JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/gaokao-frequency-source-content-v1.json'), 'utf8')).entries
 const overlap = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/gaokao-wanwei-overlap-audit-v1.json'), 'utf8')).entries
 const selectedOrders = [
   1, 4, 26, 31, 74, 111, 123, 133, 265, 317,

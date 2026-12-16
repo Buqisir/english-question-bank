@@ -12,14 +12,14 @@ const accents = [
   {
     name: "american",
     repairManifest: path.join(scratch, "american-manifest.json"),
-    fullManifest: path.join(root, "data/vocabulary/gaokao-frequency-full-american-audio-manifest-v1.json"),
+    fullManifest: path.join(root, "server/vocabulary-data/gaokao-frequency-full-american-audio-manifest-v1.json"),
     repairAudio: path.join(scratch, "american/google-neural2-us-c-v1"),
     publicAudio: path.join(root, "app/public/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1"),
   },
   {
     name: "british",
     repairManifest: path.join(scratch, "british-manifest.json"),
-    fullManifest: path.join(root, "data/vocabulary/gaokao-frequency-full-british-audio-manifest-v1.json"),
+    fullManifest: path.join(root, "server/vocabulary-data/gaokao-frequency-full-british-audio-manifest-v1.json"),
     repairAudio: path.join(scratch, "british/google-neural2-gb-d-v1"),
     publicAudio: path.join(root, "app/public/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1"),
   },

@@ -23,7 +23,7 @@ const extractPathData = (svg) => [...svg.matchAll(/<path\b[^>]*\bd="([^"]+)"/g)]
 const [manifest, wanweiManifest, sourceContent, gaps, spec] = await Promise.all([
   readJson(manifestPath),
   readJson(resolve(repoRoot, "data/vocabulary/wanwei-visual-manifest-v1.json")),
-  readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-source-content-v1.json")),
+  readJson(resolve(repoRoot, "server/vocabulary-data/gaokao-frequency-source-content-v1.json")),
   readJson(resolve(repoRoot, "data/vocabulary/gaokao-frequency-original-svg-gap-audit-v1.json")),
   readFile(resolve(repoRoot, "docs/cuts/gaokao-vocabulary-3000/spec.md"), "utf8"),
 ]);
