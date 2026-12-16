@@ -114,9 +114,10 @@ test('侧表原文义：和拆词结果合并排在前面，锚点原句对上�
   const strayFile = path.join(dir, 'stray-glosses.json')
   writeFileSync(strayFile, JSON.stringify({ version: 'stray-test', words: {
     uphold: { forms: ['uphold'], senses: [{ pos: 'v.', zh: '维护；坚持', anchors: [{ sentence: 'People there uphold an important local saying: ____ nourishes.' }] }], status: 'active' },
-    generative: { forms: ['generative'], status: 'active', senses: [
+    generative: { forms: ['generative'], transparent: false, status: 'active', senses: [
       { pos: 'adj.', zh: '生成式的', anchors: [{ sentence: 'the impact of generative AI can be felt' }] },
       { pos: 'adj.', zh: '有成效的', anchors: [{ sentence: '“I trust that the failures themselves can be generative.”' }] }] },
+    unhappiness: { forms: ['unhappiness'], transparent: false, status: 'active', senses: [{ pos: 'n.', zh: '测试用', anchors: [] }] },
     gone: { forms: ['gone'], status: 'withdrawn', senses: [{ pos: 'adj.', zh: '撤销了的', anchors: [] }] },
   } }))
   const withStray = createWordBreakdowns({ file, strayFile, entryById: id => entries.get(id) ?? null })
@@ -128,4 +129,21 @@ test('侧表原文义：和拆词结果合并排在前面，锚点原句对上�
   assert.deepEqual(generative.senses.map(sense => [sense.zh, Boolean(sense.inContext)]), [['有成效的', true], ['生成式的', false]])
   assert.deepEqual((await withStray.lookup('generative')).senses.map(sense => sense.zh), ['生成式的', '有成效的'])
   assert.notEqual((await withStray.lookup('gone')).senses[0].zh, '撤销了的')
+  // 侧表判不透明的：拆词表有拆解也不显示，只给释义
+  const opaque = await withStray.lookup('unhappiness')
+  assert.equal(opaque.parts, null)
+  assert.equal(opaque.base, null)
+  assert.equal(opaque.senses[0].zh, '测试用')
+})
+
+test('侧表里判不透明的词，查词卡都不显示拆解（真表）', async () => {
+  const { readFileSync } = await import('node:fs')
+  const real = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data/stray-glosses.json'), 'utf8'))
+  const live = createWordBreakdowns({ entryById: id => ({ entryId: id, headword: id.slice(2) }), find: form => ({ entryId: `w:${form}`, headword: form, kind: 'word', senses: [] }) })
+  const opaque = Object.entries(real.words).filter(([, row]) => row.transparent === false && row.status === 'active')
+  assert.ok(opaque.length >= 10)
+  for (const [lemma] of opaque) {
+    const card = await live.lookup(lemma)
+    assert.equal(card.parts, null, lemma)
+  }
 })
