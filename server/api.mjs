@@ -254,7 +254,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
       step('vectors', () => similarVectorStore.rewarm())
       // 新卷 / 改过概要的卷进听力推荐和向量待补（BUB-475）：后台分片重建，旧快照先照用。
       // 待补接口自己每次重建，所以补算不受这一步快慢影响。
-      step('listening', () => { void listeningRecLabelStore.refresh() })
+      step('listening', () => void listeningRecLabelStore.refresh())
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
       step('groupSearch', () => groupSearchIndexStore.rewarm())
