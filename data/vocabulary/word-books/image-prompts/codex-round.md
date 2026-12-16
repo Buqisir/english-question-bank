@@ -32,3 +32,10 @@ Owner 每轮只发一句话（例：「按 codex-round.md 画 25 张」）。张
 - 开工先看 batch-003-redo.json：里面有条目就先按 reason 重画这些（覆盖原文件名），再接着画新的；重画的张数算在本轮张数里。重画完把对应条目从 redo 文件删掉，并在 done.json 那条的 note 写「已重画」。
 - 背景要更空：不要每张都加门、书架、盆栽、杯子当填充。只画例句需要的人和物，背景最多一两根线（地面、桌沿）。人最多 3 个，能 1–2 个就 1–2 个。
 - 文件尽量 ≤40 KB；超过 45 KB 多半是画面太满，先减东西再重出。
+
+## 第 003 批画完以后：补画第 001 批剩下的 31 张（12-16 PT 加）
+
+第 003 批 163 张都记进 batch-003-done.json 以后，接着按 batch-001.json 的 drawQueue（31 个 batchIndex）顺序画，做法和上面一样。区别只有三处：
+- 条目用 batchIndex 编号（不是 seq），画面、避免、文件名在同一条的 scene、avoid、outputFile 字段里，prompt 字段已拼好前缀；
+- 画完记进 batch-001-done.json（已有 5 条，格式：batchIndex、outputFile、note），往后追加；
+- 联系表叫 review/batch-001-round-NN.png，退回的写 batch-001-redo.json。
