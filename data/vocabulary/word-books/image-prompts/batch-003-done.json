@@ -498,5 +498,320 @@
     "seq": 127,
     "outputFile": "gaokao-frequency-0450-quality--honesty-quality.svg",
     "note": "退回多找零钱表现诚实品质，可能看成付款。"
+  },
+  {
+    "seq": 128,
+    "outputFile": "gaokao-frequency-1618-ban--plastic-bag-ban.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "gaokao-frequency-1132-issue--latest-magazine-issue.svg",
+    "note": ""
+  },
+  {
+    "seq": 133,
+    "outputFile": "gaokao-frequency-0675-average--average-temperature.svg",
+    "note": "七个小太阳汇总为一个太阳，平均温度和具体数值需结合例句。"
+  },
+  {
+    "seq": 134,
+    "outputFile": "gaokao-frequency-0626-positive--positive-reviews.svg",
+    "note": "以影院门口的掌声与竖拇指表示好评。"
+  },
+  {
+    "seq": 135,
+    "outputFile": "gaokao-frequency-0894-path--path-to-success.svg",
+    "note": ""
+  },
+  {
+    "seq": 136,
+    "outputFile": "gaokao-frequency-0451-reward--reward-kindness-smile.svg",
+    "note": "场景提示与例句的施受角色相反，按例句画男生帮忙搬箱，女生微笑致谢。"
+  },
+  {
+    "seq": 137,
+    "outputFile": "gaokao-frequency-1384-attack--football-attack.svg",
+    "note": ""
+  },
+  {
+    "seq": 138,
+    "outputFile": "gaokao-frequency-0894-path--comet-path.svg",
+    "note": ""
+  },
+  {
+    "seq": 139,
+    "outputFile": "gaokao-frequency-0747-beyond--beyond-mountains-lake.svg",
+    "note": ""
+  },
+  {
+    "seq": 140,
+    "outputFile": "gaokao-frequency-1187-strength--strength-listening.svg",
+    "note": "用耐心倾听表现长处，也可能理解成安慰。"
+  },
+  {
+    "seq": 141,
+    "outputFile": "gaokao-frequency-0995-delay--airport-snow-delay.svg",
+    "note": ""
+  },
+  {
+    "seq": 142,
+    "outputFile": "gaokao-frequency-0507-power--solar-powered-boat.svg",
+    "note": ""
+  },
+  {
+    "seq": 143,
+    "outputFile": "gaokao-frequency-0799-measure--measures-reduce-pollution.svg",
+    "note": "画烟囱安装过滤器和植树两种减污措施，政府主体由例句说明。"
+  },
+  {
+    "seq": 144,
+    "outputFile": "gaokao-frequency-1135-official--official-announcement.svg",
+    "note": ""
+  },
+  {
+    "seq": 145,
+    "outputFile": "gaokao-frequency-1182-movement--environmental-movement.svg",
+    "note": "用戴同款帽子的志愿者植树表现环保运动。"
+  },
+  {
+    "seq": 146,
+    "outputFile": "otter-take-into-account-s1--take-weather-into-account.svg",
+    "note": ""
+  },
+  {
+    "seq": 149,
+    "outputFile": "gaokao-frequency-1431-genius--music-genius-child.svg",
+    "note": "按人数限制只画小琴手和惊讶的父母。"
+  },
+  {
+    "seq": 150,
+    "outputFile": "gaokao-frequency-0599-type--helpful-type-person.svg",
+    "note": "用自己淋雨、为老人撑伞的行为表现乐于助人的性格。"
+  },
+  {
+    "seq": 151,
+    "outputFile": "gaokao-frequency-0949-determine--attitude-determines-success.svg",
+    "note": "用坚持爬坡和中途放弃对照，态度决定成败需结合例句。"
+  },
+  {
+    "seq": 152,
+    "outputFile": "gaokao-frequency-1625-bother--sorry-to-bother.svg",
+    "note": ""
+  },
+  {
+    "seq": 153,
+    "outputFile": "gaokao-frequency-1499-diet--doctor-diet-plan.svg",
+    "note": ""
+  },
+  {
+    "seq": 154,
+    "outputFile": "gaokao-frequency-0439-focus--hard-to-focus.svg",
+    "note": ""
+  },
+  {
+    "seq": 156,
+    "outputFile": "gaokao-frequency-0531-inspire--sunset-inspired-poem.svg",
+    "note": "用望着海上落日写作表现激发灵感，诗歌体裁见例句。"
+  },
+  {
+    "seq": 157,
+    "outputFile": "gaokao-frequency-0766-demand--teacher-demand-explanation.svg",
+    "note": "用老师在破窗旁抱臂等学生解释表现要求。"
+  },
+  {
+    "seq": 158,
+    "outputFile": "gaokao-frequency-1368-quit--quit-job-own-business.svg",
+    "note": ""
+  },
+  {
+    "seq": 159,
+    "outputFile": "gaokao-frequency-0439-focus--lesson-focus-listening.svg",
+    "note": ""
+  },
+  {
+    "seq": 160,
+    "outputFile": "gaokao-frequency-1163-link--music-link-people.svg",
+    "note": "小提琴和琵琶合奏表现音乐的纽带作用。"
+  },
+  {
+    "seq": 161,
+    "outputFile": "gaokao-frequency-0290-company--enjoy-company-friends.svg",
+    "note": ""
+  },
+  {
+    "seq": 162,
+    "outputFile": "otter-be-to-blame-s1--rain-to-blame.svg",
+    "note": "旅客看表、站务员指向暴雨，因果关系需结合例句。"
+  },
+  {
+    "seq": 163,
+    "outputFile": "gaokao-frequency-1359-confirm--confirm-hotel-booking.svg",
+    "note": "用电话、勾选表单和前台点头表现确认，酒店预订见例句。"
+  },
+  {
+    "seq": 164,
+    "outputFile": "gaokao-frequency-1326-practical--practical-teaching-experience.svg",
+    "note": "以指导老师观察志愿者带孩子读书表现实际教学经验。"
+  },
+  {
+    "seq": 165,
+    "outputFile": "gaokao-frequency-0376-volunteer--study-volunteers.svg",
+    "note": "为遵守三人上限，用两位志愿者代表参与测试的群体。"
+  },
+  {
+    "seq": 166,
+    "outputFile": "gaokao-frequency-1397-philosophy--school-philosophy.svg",
+    "note": "借老师扶孩子上台阶表现每个孩子都能学会的教育理念，需结合例句。"
+  },
+  {
+    "seq": 167,
+    "outputFile": "gaokao-frequency-0477-event--real-events-story.svg",
+    "note": "通过村民建桥的旧照片表现真实事件。"
+  },
+  {
+    "seq": 168,
+    "outputFile": "gaokao-frequency-1384-attack--asthma-attack-inhaler.svg",
+    "note": ""
+  },
+  {
+    "seq": 169,
+    "outputFile": "gaokao-frequency-2297-decrease--traffic-decrease.svg",
+    "note": ""
+  },
+  {
+    "seq": 170,
+    "outputFile": "gaokao-frequency-1028-trend--fashion-trend.svg",
+    "note": ""
+  },
+  {
+    "seq": 171,
+    "outputFile": "gaokao-frequency-1120-ahead--team-ahead-goals.svg",
+    "note": "记分牌用两枚足球与空格对照表示领先两球。"
+  },
+  {
+    "seq": 173,
+    "outputFile": "gaokao-frequency-1617-shoot--cat-shot-out.svg",
+    "note": ""
+  },
+  {
+    "seq": 174,
+    "outputFile": "otter-sink-in-s1--good-news-sink-in.svg",
+    "note": "两格画出同一人读信从不敢相信到微笑，经过几天才接受消息需结合例句。"
+  },
+  {
+    "seq": 175,
+    "outputFile": "gaokao-frequency-0742-limit--baggage-weight-limit.svg",
+    "note": "用取出书减重和秤的指针表现限重，具体公斤数见例句。"
+  },
+  {
+    "seq": 176,
+    "outputFile": "gaokao-frequency-1690-trick--trick-learning-words.svg",
+    "note": "卡片按要求留白，记单词的诀窍需结合例句。"
+  },
+  {
+    "seq": 177,
+    "outputFile": "gaokao-frequency-0766-demand--demanding-nursing-job.svg",
+    "note": "本条例句使用 demanding，画夜班护士奔忙和病人微笑表示工作辛苦而有意义。"
+  },
+  {
+    "seq": 178,
+    "outputFile": "gaokao-frequency-0947-publish--magazine-published-story.svg",
+    "note": "用学生在校刊中找到本人小像表现作品刊登。"
+  },
+  {
+    "seq": 179,
+    "outputFile": "gaokao-frequency-0861-infer--infer-from-tone.svg",
+    "note": "用听者后退思索表现从对方语气推断情绪，也可能看成争执。"
+  },
+  {
+    "seq": 180,
+    "outputFile": "gaokao-frequency-1297-independent--independent-college.svg",
+    "note": "用独自做饭、洗衣和书本表现生活自理。"
+  },
+  {
+    "seq": 181,
+    "outputFile": "gaokao-frequency-0819-responsibility--responsibility-environment.svg",
+    "note": "师生清理河岸、栽树表现共同责任。"
+  },
+  {
+    "seq": 182,
+    "outputFile": "gaokao-frequency-1437-branch--bank-branch.svg",
+    "note": "用地图上的同款银行建筑表现多家分行。"
+  },
+  {
+    "seq": 183,
+    "outputFile": "gaokao-frequency-1717-negative--sitting-negative-effect.svg",
+    "note": ""
+  },
+  {
+    "seq": 184,
+    "outputFile": "gaokao-frequency-1424-indicate--arrows-indicate-exit.svg",
+    "note": ""
+  },
+  {
+    "seq": 185,
+    "outputFile": "gaokao-frequency-0976-variety--variety-of-species.svg",
+    "note": ""
+  },
+  {
+    "seq": 186,
+    "outputFile": "gaokao-frequency-1607-capacity--capacity-learn-languages.svg",
+    "note": "以三本有不同图案的书和交谈表现语言学习能力。"
+  },
+  {
+    "seq": 187,
+    "outputFile": "gaokao-frequency-1037-access--access-village-by-boat.svg",
+    "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "otter-ahead-of-s1--cars-ahead-of-us.svg",
+    "note": ""
+  },
+  {
+    "seq": 191,
+    "outputFile": "gaokao-frequency-0389-view--view-problem-differently.svg",
+    "note": "两人分别指向半杯水的空处和有水处，表示看法不同。"
+  },
+  {
+    "seq": 192,
+    "outputFile": "gaokao-frequency-0907-range--bird-range-map.svg",
+    "note": "按避免国界要求用局部地形和虚线提示鸟类分布范围，具体地区见例句。"
+  },
+  {
+    "seq": 193,
+    "outputFile": "gaokao-frequency-1473-engage--engaging-lesson.svg",
+    "note": ""
+  },
+  {
+    "seq": 194,
+    "outputFile": "gaokao-frequency-0809-character--strong-character.svg",
+    "note": "用跌倒后撑起身体继续打球表现坚毅的性格。"
+  },
+  {
+    "seq": 195,
+    "outputFile": "gaokao-frequency-0799-measure--measure-good-school.svg",
+    "note": "用天平对比试卷与学生多方面活动，表示成绩并非唯一衡量标准。"
+  },
+  {
+    "seq": 196,
+    "outputFile": "gaokao-frequency-0573-major--major-literature.svg",
+    "note": "无书名文字，阅读场景不能独立表明英语文学专业，需结合例句。"
+  },
+  {
+    "seq": 197,
+    "outputFile": "gaokao-frequency-2201-senior--senior-position.svg",
+    "note": "以主持会议、同事听讲记录表现高层职务。"
+  },
+  {
+    "seq": 199,
+    "outputFile": "gaokao-frequency-1873-scholarship--museum-scholarship-visit.svg",
+    "note": "画学生下校车后由博物馆人员迎接，资助和免费参观需结合例句。"
+  },
+  {
+    "seq": 200,
+    "outputFile": "gaokao-frequency-1765-female--female-voice-option.svg",
+    "note": ""
   }
 ]
