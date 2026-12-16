@@ -62,7 +62,7 @@ export function numberCompound(word) {
 }
 
 // 数量 + 单位（BUB-518 补，规划线程 12-16）：68-year-old、three-year-old、two-week、five-minute、sixth-floor、21st-century。
-const UNITS = { year: '年', month: '个月', week: '周', day: '天', hour: '小时', minute: '分钟', second: '秒', mile: '英里',
+const UNITS = { year: '年', month: '个月', week: '周', day: '天', night: '晚', hour: '小时', minute: '分钟', second: '秒', mile: '英里',
   meter: '米', metre: '米', kilometer: '公里', kilometre: '公里', foot: '英尺', inch: '英寸', page: '页' }
 const ORDINAL_UNITS = { floor: n => `${n}楼的`, grade: n => `${n}年级的`, century: n => `${n}世纪的` }
 const twoAs = (n, text) => n === 2 ? '两' : text

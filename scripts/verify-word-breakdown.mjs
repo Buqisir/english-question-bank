@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Verification: 拆词卡（BUB-518）. Runs the unit tests for the build-time segmenter, the runtime breakdown
 // lookup (derivations, compounds with phrase links, number compounds like one-tenth) and the form/sense
-// guard (a past-tense-only form such as sprang never gets a noun sense).
+// guard (a past-tense-only form such as sprang never gets a noun sense), and the stray-gloss daily increment's
+// ledger, answer checks, blind-review settling and candidate filter.
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +14,7 @@ const files = [
   'shared/paper-dictionary/formSense.test.mjs',
   'server/paper-dictionary/wordGuess.test.mjs',
   'server/paper-dictionary/otterSearchFallback.test.mjs',
+  'scripts/paper-dictionary/stray-gloss/daily.test.mjs',
 ].map(file => path.join(root, file))
 const node = spawnSync(process.execPath, ['--test', ...files], { cwd: root, stdio: 'inherit' })
 process.exit(node.status ?? 1)
