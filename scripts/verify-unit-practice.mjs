@@ -218,6 +218,11 @@ try {
   const block = created.draftPaper.blocks[0]
   assert('createDraftPaperWithBlock makes a titled draft holding just the block',
     created.draftPaper.title === '必修第一册 Unit 1 单元词汇练习' && created.draftPaper.blocks.length === 1 && block.kind === 'unit-pack-practice')
+  // 12-15 bug：只有块的草稿卷在顶栏、列表里不能算 0 组（顶栏按钮会变灰、打不开）。
+  assert('a block-only draft counts as one group in the current summary and the list',
+    store.getCurrentDraftPaperSummary('u1')?.count === 1 && created.draftPaper.itemCount === 1
+      && store.listDraftPapers('u1').find(row => row.id === created.draftPaper.id)?.itemCount === 1,
+    JSON.stringify(store.getCurrentDraftPaperSummary('u1')))
   assert('block view counts items and names the unit', block.view.onlineCount === all.entries.length && block.view.unit.book === '必修第一册', JSON.stringify(block.view).slice(0, 300))
   const viewText = JSON.stringify(block.view.items)
   assert('block view never carries answers', !/volunteers|recommended|recommends/.test(viewText.replace(/"before":"[^"]*"|"after":"[^"]*"/g, '')), viewText.slice(0, 400))
