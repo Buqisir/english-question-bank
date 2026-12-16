@@ -19,8 +19,8 @@ assert.deepEqual(unignored, [...REPO_DATA_DIRS].sort(),
   `.gitignore 里提交进仓库的 data/ 子目录变了（${unignored.join(', ')}）：生产 data/ 是共享目录、不随部署更新，服务端要读的放 server/ 下，再更新 REPO_DATA_DIRS`)
 
 const patterns = REPO_DATA_DIRS.flatMap((dir) => [
-  new RegExp(`data/${dir}\\b`, 'u'),
-  new RegExp(`['"]data['"]\\s*,\\s*['"]${dir}['"]`, 'u'),
+  new RegExp(`data/${dir}(?=/|['"\`]|$)`, 'u'),
+  new RegExp(`['"\`]data['"\`]\\s*,\\s*['"\`]${dir}['"\`]`, 'u'),
 ])
 
 const SOURCE = /\.(mjs|cjs|js|ts|mts)$/u
