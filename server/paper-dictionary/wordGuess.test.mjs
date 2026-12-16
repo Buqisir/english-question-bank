@@ -12,6 +12,8 @@ const entries = {
   stand: { senses: [{ pos: 'v.', glossZh: '站立' }] },
   up: { senses: [{ pos: 'adv.', glossZh: '向上' }] },
   to: { senses: [{ pos: 'prep.', glossZh: '到' }] },
+  perceive: { senses: [{ pos: 'v.', glossZh: '察觉' }] },
+  decide: { senses: [{ pos: 'v.', glossZh: '决定' }] },
   date: { senses: [{ pos: 'n.', glossZh: '日期' }] },
   'up to date': { kind: 'phrase', senses: [{ pos: '短语', glossZh: '最新的' }] },
 }
@@ -35,4 +37,9 @@ test('带连字符：每段都要查得到，动词变形取动词义，前缀�
   assert.equal(show(guess('co-founder')), 'co:prefix:共同；一起 found:base:创立 er:suffix:构成名词，表示做某事的人或物')
   assert.equal(guess('up-to-date').phrase.headword, 'up to date')
   assert.equal(guess('well-xyzzy'), null)
+})
+
+test('词干变了拼法的派生词倒推词头（misperception、decision）', () => {
+  assert.equal(show(guess('misperception')), 'mis:prefix:错误地；不好地 perceive:base:察觉 ion:suffix:加在动词后，构成名词，表示行为或结果')
+  assert.equal(guess('decision').base.headword, 'decide')
 })
