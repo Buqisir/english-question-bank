@@ -11,7 +11,7 @@
 //   1. 3000 词第一批图 data/vocabulary/gaokao-frequency-visual-selection-v1.json，教学义 → 义项按
 //      data/vocabulary/word-books/sense-alignment-v1.json（词书构建的对齐结果）；能不能给学生看按
 //      word-books/image-review-v1.json（和词书构建同一口径，Owner 批过的一律显示）。
-//   2. 第 001、002 批重画（image-prompts/batch-00N.json 已直接写了 otterSenseId）：画完记进 batch-00N-done.json、
+//   2. 第 001–003 批重画（image-prompts/batch-00N.json 已直接写了 otterSenseId）：画完记进 batch-00N-done.json、
 //      不在 redo 里、文件已在 app/public 下的才算有图。这些图登记进词书仍由「做獭獭背词的词书目录与内容」线程做：
 //      表里 wordBooks=false 的图词书构建不取，等那边登记时改成 true（见 WORD_BOOK_REGISTERED）。
 //   3. drawStatus=no-image（Owner 定不配图）的义项记 noImage，校验它没有图。
@@ -31,7 +31,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: false, 2: false }
+const WORD_BOOK_REGISTERED = { 1: false, 2: false, 3: false }
 
 const otter = loadOtterEntries()
 const senseById = new Map()
@@ -173,7 +173,7 @@ const captionFrom = (sentence) => sentence ? {
 } : null
 
 const noImageCaption = new Map()
-for (const n of [1, 2]) {
+for (const n of [1, 2, 3]) {
   const loaded = loadBatch(n)
   if (!loaded) continue
   const { batch, done, redo } = loaded
