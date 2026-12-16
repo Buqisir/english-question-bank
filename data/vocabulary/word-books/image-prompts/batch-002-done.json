@@ -3218,5 +3218,400 @@
     "seq": 836,
     "outputFile": "gaokao-frequency-2197-depth--girl-gives-deep-answer.svg",
     "note": "用树根比喻思考深度，需结合例句。"
+  },
+  {
+    "seq": 838,
+    "outputFile": "gaokao-frequency-2335-finance--town-finances-new-playground.svg",
+    "note": "游乐场交钥匙表现市政建设，出资义需结合例句。"
+  },
+  {
+    "seq": 839,
+    "outputFile": "gaokao-frequency-2344-romantic--parents-watching-romantic-film.svg",
+    "note": "电影画面仅画牵手特写，避免四个人像。"
+  },
+  {
+    "seq": 840,
+    "outputFile": "gaokao-frequency-2894-resistance--neighbours-resist-cutting-old-tree.svg",
+    "note": ""
+  },
+  {
+    "seq": 841,
+    "outputFile": "gaokao-frequency-2929-accuse--girl-accuses-classmate.svg",
+    "note": ""
+  },
+  {
+    "seq": 842,
+    "outputFile": "gaokao-frequency-2945-comic--boy-reading-comic-book.svg",
+    "note": ""
+  },
+  {
+    "seq": 843,
+    "outputFile": "gaokao-frequency-1999-tension--tension-between-two-teams.svg",
+    "note": "两队各用一名学生代表，教师在中间缓解紧张。"
+  },
+  {
+    "seq": 844,
+    "outputFile": "gaokao-frequency-2180-crime--police-keep-city-safe.svg",
+    "note": "依原提示画警察归还遗失书包，减少犯罪需结合例句。"
+  },
+  {
+    "seq": 846,
+    "outputFile": "gaokao-frequency-2774-dignity--treated-with-dignity.svg",
+    "note": ""
+  },
+  {
+    "seq": 847,
+    "outputFile": "gaokao-frequency-2800-cite--student-cites-book-in-essay.svg",
+    "note": "用写作时指回书页表现引用。"
+  },
+  {
+    "seq": 849,
+    "outputFile": "gaokao-frequency-2977-pessimistic--friend-cheers-pessimistic-boy.svg",
+    "note": ""
+  },
+  {
+    "seq": 851,
+    "outputFile": "gaokao-frequency-2564-violence--solve-conflict-without-violence.svg",
+    "note": "用和解握手表现拒绝暴力的句意。"
+  },
+  {
+    "seq": 853,
+    "outputFile": "gaokao-frequency-2704-incredible--incredible-view-from-mountain-top.svg",
+    "note": ""
+  },
+  {
+    "seq": 854,
+    "outputFile": "gaokao-frequency-2751-thorough--thorough-room-cleaning.svg",
+    "note": ""
+  },
+  {
+    "seq": 855,
+    "outputFile": "gaokao-frequency-2778-frontier--space-travel-frontier.svg",
+    "note": "航天员与探月火箭表现科学前沿。"
+  },
+  {
+    "seq": 856,
+    "outputFile": "gaokao-frequency-2994-subsequent--subsequent-tests-easier.svg",
+    "note": ""
+  },
+  {
+    "seq": 857,
+    "outputFile": "gaokao-frequency-2644-leak--surprise-party-plan-leaked.svg",
+    "note": ""
+  },
+  {
+    "seq": 858,
+    "outputFile": "gaokao-frequency-2880-episode--happy-childhood-trip-memory.svg",
+    "note": "以童年露营照片表现一段经历，照片仅留一位家长。"
+  },
+  {
+    "seq": 860,
+    "outputFile": "gaokao-frequency-2971-millimetre-millimeter--ant-a-few-millimetres-long.svg",
+    "note": "以放大镜下跨几格的蚂蚁表示几毫米，单位见例句。"
+  },
+  {
+    "seq": 863,
+    "outputFile": "gaokao-frequency-2642-envy--sister-envies-prize.svg",
+    "note": ""
+  },
+  {
+    "seq": 864,
+    "outputFile": "gaokao-frequency-2662-occupation--nursing-occupation.svg",
+    "note": "用护士工作表现职业，也可能先想到护理。"
+  },
+  {
+    "seq": 865,
+    "outputFile": "gaokao-frequency-2673-clone--boy-clone-of-his-father.svg",
+    "note": ""
+  },
+  {
+    "seq": 866,
+    "outputFile": "gaokao-frequency-2680-worthy--worthy-opponents-shake-hands.svg",
+    "note": "棋手握手表现尊重，值得敬重的含义需结合例句。"
+  },
+  {
+    "seq": 867,
+    "outputFile": "gaokao-frequency-2715-amateur--amateur-photographer-birds.svg",
+    "note": "拍鸟的休闲服摄影者暗示业余爱好，身份需结合例句。"
+  },
+  {
+    "seq": 868,
+    "outputFile": "gaokao-frequency-2747-niece--aunt-gives-gift-to-niece.svg",
+    "note": "送礼的亲属关系由例句交代。"
+  },
+  {
+    "seq": 870,
+    "outputFile": "gaokao-frequency-2781-mild--girl-with-mild-cold-resting.svg",
+    "note": ""
+  },
+  {
+    "seq": 872,
+    "outputFile": "gaokao-frequency-2940-breast--child-points-at-robins-breast.svg",
+    "note": "指向鸟胸，纯黑白无法直接表达红色。"
+  },
+  {
+    "seq": 873,
+    "outputFile": "gaokao-frequency-2990-sour--milk-soured-out-of-fridge.svg",
+    "note": ""
+  },
+  {
+    "seq": 874,
+    "outputFile": "gaokao-frequency-2166-recite--student-recites-poem-from-memory.svg",
+    "note": ""
+  },
+  {
+    "seq": 876,
+    "outputFile": "gaokao-frequency-2695-madam--boy-returns-scarf-to-madam.svg",
+    "note": "以礼貌归还围巾表现称呼语境，称呼需读例句。"
+  },
+  {
+    "seq": 877,
+    "outputFile": "gaokao-frequency-2830-compose--water-molecule-model.svg",
+    "note": ""
+  },
+  {
+    "seq": 878,
+    "outputFile": "gaokao-frequency-2891-patent--inventor-receives-patent.svg",
+    "note": "发明和证书表现专利，申请阶段由例句说明。"
+  },
+  {
+    "seq": 879,
+    "outputFile": "gaokao-frequency-2985-rhyme--children-learn-rhyme.svg",
+    "note": "用猫戴帽子呼应英语押韵，读音需结合教学。"
+  },
+  {
+    "seq": 880,
+    "outputFile": "gaokao-frequency-2400-reform--classroom-before-after-reform.svg",
+    "note": "精简为排桌听讲和圆桌讨论，表现课堂改革。"
+  },
+  {
+    "seq": 881,
+    "outputFile": "gaokao-frequency-2467-weapon--hard-work-as-secret-weapon.svg",
+    "note": "用书本台阶表现勤奋是成功秘诀。"
+  },
+  {
+    "seq": 882,
+    "outputFile": "gaokao-frequency-2494-poison--guide-warning-poison-mushroom.svg",
+    "note": ""
+  },
+  {
+    "seq": 883,
+    "outputFile": "gaokao-frequency-2836-harmonious--new-building-harmonious-with-old.svg",
+    "note": ""
+  },
+  {
+    "seq": 884,
+    "outputFile": "gaokao-frequency-2898-territory--bird-marks-its-territory.svg",
+    "note": ""
+  },
+  {
+    "seq": 886,
+    "outputFile": "gaokao-frequency-2966-idiom--teacher-explains-idiom.svg",
+    "note": "用黑板上的裂冰和学生开始交谈对应破冰习语。"
+  },
+  {
+    "seq": 887,
+    "outputFile": "gaokao-frequency-2974-nephew--aunt-takes-nephew-to-zoo.svg",
+    "note": "看长颈鹿的亲属关系由例句交代。"
+  },
+  {
+    "seq": 889,
+    "outputFile": "gaokao-frequency-2716-applaud--teachers-praise-boys-effort.svg",
+    "note": ""
+  },
+  {
+    "seq": 890,
+    "outputFile": "gaokao-frequency-2812-minority--minority-raise-hands.svg",
+    "note": "按三人上限改为三名学生一人举手，保留少数关系。"
+  },
+  {
+    "seq": 891,
+    "outputFile": "gaokao-frequency-2826-backward--boy-walks-backward-in-snow.svg",
+    "note": ""
+  },
+  {
+    "seq": 892,
+    "outputFile": "gaokao-frequency-2954-enterprise--woman-works-at-large-enterprise.svg",
+    "note": "大楼和工牌表现大型企业，地点由例句说明。"
+  },
+  {
+    "seq": 895,
+    "outputFile": "gaokao-frequency-1857-accent--conversation-with-accent.svg",
+    "note": "以不同声线表示口音差异，法语口音需结合例句。"
+  },
+  {
+    "seq": 897,
+    "outputFile": "gaokao-frequency-1952-acquire--girl-acquires-english-abroad.svg",
+    "note": "用抵达时不安和后来流利交流表现获得语言能力。"
+  },
+  {
+    "seq": 898,
+    "outputFile": "gaokao-frequency-2320-extension--road-extension-being-built.svg",
+    "note": ""
+  },
+  {
+    "seq": 899,
+    "outputFile": "gaokao-frequency-2342-b-c--ancient-olympic-race.svg",
+    "note": "以古希腊赛跑表示时代背景，公元前和年份由例句交代。"
+  },
+  {
+    "seq": 901,
+    "outputFile": "gaokao-frequency-2790-symphony--garden-symphony-of-colours.svg",
+    "note": "黑白花朵和闻香表现色香交融，比喻义需结合例句。"
+  },
+  {
+    "seq": 902,
+    "outputFile": "gaokao-frequency-2838-mercy--kind-king-shows-mercy.svg",
+    "note": "只保留国王和男孩，突出宽恕。"
+  },
+  {
+    "seq": 905,
+    "outputFile": "gaokao-frequency-2934-bacon--bacon-and-eggs-breakfast.svg",
+    "note": ""
+  },
+  {
+    "seq": 906,
+    "outputFile": "gaokao-frequency-2949-consultation--doctor-consultation-at-desk.svg",
+    "note": ""
+  },
+  {
+    "seq": 907,
+    "outputFile": "gaokao-frequency-2975-noble--noble-choice-to-teach-in-village.svg",
+    "note": "用山村教学表现高尚选择，价值判断需结合例句。"
+  },
+  {
+    "seq": 910,
+    "outputFile": "gaokao-frequency-2168-ought-to--finish-homework-before-dinner.svg",
+    "note": "晚餐准备时先写作业，应该的语气需由例句补充。"
+  },
+  {
+    "seq": 911,
+    "outputFile": "gaokao-frequency-2226-export--tea-loaded-for-export.svg",
+    "note": ""
+  },
+  {
+    "seq": 913,
+    "outputFile": "gaokao-frequency-2772-choke--girl-chokes-on-fish-bone.svg",
+    "note": ""
+  },
+  {
+    "seq": 914,
+    "outputFile": "gaokao-frequency-2783-murder--reader-finishes-mystery-novel.svg",
+    "note": "按指定场景画读者和推理小说，案件类型需结合例句。"
+  },
+  {
+    "seq": 915,
+    "outputFile": "gaokao-frequency-2789-subscribe--boy-receives-subscribed-magazine.svg",
+    "note": ""
+  },
+  {
+    "seq": 917,
+    "outputFile": "gaokao-frequency-2831-comprise--team-comprises-five-students.svg",
+    "note": "限三人，画三名学生和两侧画外队友的手，五只书包表示五位成员。"
+  },
+  {
+    "seq": 918,
+    "outputFile": "gaokao-frequency-2870-aboard--passengers-all-aboard-ferry.svg",
+    "note": "依例句改为乘客已登船并离港，码头人员在收绳。"
+  },
+  {
+    "seq": 919,
+    "outputFile": "gaokao-frequency-2895-respective--students-return-to-their-seats.svg",
+    "note": ""
+  },
+  {
+    "seq": 921,
+    "outputFile": "gaokao-frequency-2947-confucianism--teacher-explains-confucianism.svg",
+    "note": "改为学生向持古籍的教师行礼表现尊师，精简画中人物。"
+  },
+  {
+    "seq": 922,
+    "outputFile": "gaokao-frequency-2948-constitution--club-follows-its-constitution.svg",
+    "note": "用规则手册和举手投票表现社团章程，两年一次需结合例句。"
+  },
+  {
+    "seq": 923,
+    "outputFile": "gaokao-frequency-2970-liberation--feeling-of-liberation-after-exam.svg",
+    "note": "举臂和舒气表示解脱，考试结束需结合例句。"
+  },
+  {
+    "seq": 924,
+    "outputFile": "gaokao-frequency-1636-astonish--magic-trick-astonishes-audience.svg",
+    "note": ""
+  },
+  {
+    "seq": 925,
+    "outputFile": "gaokao-frequency-2080-civil--neighbours-civil-duty-cleanup.svg",
+    "note": "以社区清洁表现公民义务。"
+  },
+  {
+    "seq": 926,
+    "outputFile": "gaokao-frequency-2463-mankind--wheel-changed-mankind.svg",
+    "note": "从石轮到现代交通表现人类发展，需结合例句理解。"
+  },
+  {
+    "seq": 927,
+    "outputFile": "gaokao-frequency-2815-primitive--primitive-room-sized-computer.svg",
+    "note": ""
+  },
+  {
+    "seq": 929,
+    "outputFile": "gaokao-frequency-2928-abuse--shelter-cares-for-abused-dogs.svg",
+    "note": "依原提示只画收容所照护，受虐经历由例句说明。"
+  },
+  {
+    "seq": 930,
+    "outputFile": "gaokao-frequency-2931-anyhow--family-goes-anyhow-despite-rain.svg",
+    "note": "雨天仍穿雨衣出发，转折语气需结合例句。"
+  },
+  {
+    "seq": 932,
+    "outputFile": "gaokao-frequency-2996-tobacco--doctor-warns-about-tobacco.svg",
+    "note": "以烟草植株和肺部模型提示危害，植物种类需结合例句。"
+  },
+  {
+    "seq": 933,
+    "outputFile": "gaokao-frequency-2511-pudding--girl-makes-chocolate-pudding.svg",
+    "note": ""
+  },
+  {
+    "seq": 934,
+    "outputFile": "gaokao-frequency-2691-behalf--students-raise-money-for-hospital.svg",
+    "note": "按例句改为学生替儿童医院募款，原场景是捐赠玩具和书。"
+  },
+  {
+    "seq": 935,
+    "outputFile": "gaokao-frequency-2780-liberty--bird-regains-its-liberty.svg",
+    "note": ""
+  },
+  {
+    "seq": 936,
+    "outputFile": "gaokao-frequency-2808-greedy--greedy-boy-eats-all-cookies.svg",
+    "note": ""
+  },
+  {
+    "seq": 937,
+    "outputFile": "gaokao-frequency-2926-yoghurt--yoghurt-with-fruit.svg",
+    "note": ""
+  },
+  {
+    "seq": 939,
+    "outputFile": "gaokao-frequency-2955-entitle--author-names-her-new-book.svg",
+    "note": "以海上小船暗示书名，不画文字，命名动作需结合例句。"
+  },
+  {
+    "seq": 940,
+    "outputFile": "gaokao-frequency-2964-handkerchief--girl-wipes-glasses-with-handkerchief.svg",
+    "note": ""
+  },
+  {
+    "seq": 942,
+    "outputFile": "gaokao-frequency-2984-radium--radium-glowing-clock-hands.svg",
+    "note": "用夜色和发亮的钟面表现夜光，镭元素本身依赖例句。"
+  },
+  {
+    "seq": 944,
+    "outputFile": "gaokao-frequency-2992-strait--ship-sails-through-strait.svg",
+    "note": ""
   }
 ]
