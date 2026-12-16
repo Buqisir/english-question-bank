@@ -126,7 +126,7 @@ export type OtterEntry = {
   headword: string
   lists: string[]
   variants: string[]
-  forms: { form: string }[]
+  forms: { form: string; tags?: string[] }[]
   pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string }[]
   counts: WordCounts
   senses: OtterSense[]
