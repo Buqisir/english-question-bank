@@ -169,7 +169,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     return createPortal(
       <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
         hints={{ peek: '', half: '', full: '' }} peek={quick}>
-        {entry ? <DictionaryEntry density="full" headless entry={entry} /> : null}
+        {entry ? <DictionaryEntry density="full" headless entry={entry} surface={lookup.word} /> : null}
       </DockedSheet>,
       document.body,
     )
