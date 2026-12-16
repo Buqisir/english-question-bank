@@ -1910,9 +1910,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
   // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
   // times an hour, do not change which papers an entry is in. Option hits come from one scan of the facet rows.
+  // A misfit mark (§7.5) can take an entry out of a paper, so the last misfit log id is part of the stamp too.
   const papersStampNow = () => {
     const row = q("SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index WHERE status = 'indexed'").get()
-    return `${row.n}|${row.len}|${row.at}`
+    const misfit = q('SELECT MAX(id) AS id FROM sense_misfit_log').get()
+    return `${row.n}|${row.len}|${row.at}|${misfit.id ?? 0}`
   }
   function* boardRowsSteps({ viewer, gaokaoPapers = null } = {}) {
     assertListReadAllowed('boardRows')
@@ -2147,7 +2149,6 @@ const LIST_TABLE_INDEXES = [
 const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
 // Index rows read per step when warming a replaced index before its DROP (about 100–200 KB of index pages).
 const WARM_INDEX_ROWS = 2000
-// Bumped when the list rows' meaning changes: the backfill writes every entry again.
 // 误配（「不是这个词条」，契约 §7.5）的校验和预演：只读，主线程的只读连接也能跑。
 // rows: [{ paperId, blockKey, sentence, start, end, entryId, blockHash }]；action 'mark' 去掉这一处的这个词条，
 // 'revoke' 撤销已有标记（这份卷要重新匹配才放回）。返回接受的行、拒收原因、会去掉的出现行数和预演指纹

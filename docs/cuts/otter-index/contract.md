@@ -243,8 +243,6 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 规模（2026-12-15 存储线程审查）：revoke/clear 一批连同之前还没重新匹配完的卷（`paper_index.matcher_version = ''`）最多 15 份卷（`MISFIT_REMATCH_MAX_PAPERS`，对账超过 20 份走整库重算），超出的行预演时就拒收为 `tooManyPapers`，分批再来；mark 不重新匹配，不受这个限制。写入线程按卷分块，每个事务最多 4 份卷、500 行（`misfitChunks`），块间让出。`expect` 只在第一块前对整批核对，之后的块若被同时发卷改掉，那部分拒收，执行量仍不超过预演。全量重建等放行（held）时对账不比 matcher_version，返回 `rematchHeld: true`：这些卷要等放行后才重新匹配。15 + 5 的余量只算了同时发卷；同一轮若还有词条变化要重建的卷，三者合计超过 20 份时那一轮仍走整库重算（概率低，发生时 dirty 告警会响）。
 - 超时：2000 行分散在很多卷时，后面的块可能超过接口回复超时，调用方收到 503，写入线程仍会把这一批写完；重新预演后重试是安全的（已写的行会是 alreadyMarked / notMarked / notAnnotated）。
 
-- 规模（2026-12-15 存储线程审查）：revoke/clear 一批连同之前还没重新匹配完的卷（`paper_index.matcher_version = ''`）最多 15 份卷（`MISFIT_REMATCH_MAX_PAPERS`，对账超过 20 份走整库重算），超出的行预演时就拒收为 `tooManyPapers`，分批再来；mark 不重新匹配，不受这个限制。写入线程按卷分块，每个事务最多 4 份卷、500 行（`misfitChunks`），块间让出。`expect` 只在第一块前对整批核对，之后的块若被同时发卷改掉，那部分拒收，执行量仍不超过预演。全量重建等放行（held）时对账不比 matcher_version，返回 `rematchHeld: true`：这些卷要等放行后才重新匹配。
-
 ### 7.6 Agent 单词判义：虚词不判、盲审（2026-12-16）
 - Owner 12-16 03:13 PT 卡片定「虚词不判，只判实词」。名单是 `scripts/paper-dictionary/sense-judge/agent-skip-entries.json`（版本 `agent-skip-1`，89 个词条：冠词，人称/物主/反身代词，指示/不定代词，疑问词和关系词，基本介词 of/to/in/on/at/for/with/from/by/about/than，连词 and/or/but/nor/if/because/though/although/unless，be，not/yes）。have/do、情态动词、as、one/other、up/out/off 等带方向的小词照常判。
 - 名单只管 Agent 题包：名单里的词条不出 Agent 题包，不写任何标记，从名单删掉就放回队列。近邻（和单义项）对这些词条有把握时照常写回，不拦；所以虚词有一部分判义是正常的，不是漏网。
