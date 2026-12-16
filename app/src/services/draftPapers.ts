@@ -1,4 +1,4 @@
-import type { DraftPaper, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
+import type { DraftPaper, DraftPaperItem, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
 import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
@@ -7,6 +7,47 @@ import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/dr
 // DraftPaperSummary（engine-rewire 合并后并行锁解除），施工期的交叉类型
 // 绕行（DraftPaper & { printForm }）已退役——单一类型真源回归 questionBank.ts。
 export type { DraftPrintForm } from '../domain/questionBank'
+
+// 草稿卷内容块（单元练习、单句语法填空等）：服务端 GET 把它们单独放在 blocks 里，和题组共用 orderIndex。
+// 工作台、结构栏、页轨、导出键都只看 items，所以这里把块合进 items（BUB-386 线上 bug：只有块的卷显示「0 组」、
+// 卷面空白、导出灰掉）。块的条目 id 就是块 id（draft-block-…），groupId 是卷面锚点「block:<块 id>」。
+// 删除、恢复、前置分页按 id / groupId 转到 /blocks 接口；排序走草稿卷 PATCH items（服务端两张表都认）。
+export const DRAFT_BLOCK_GROUP_PREFIX = 'block:'
+const DRAFT_BLOCK_ITEM_ID = /^draft-block-[0-9a-f-]{36}$/
+
+export function isContentBlockItemId(itemId: string): boolean {
+  return DRAFT_BLOCK_ITEM_ID.test(itemId)
+}
+
+export function withBlockItems(draftPaper: DraftPaper): DraftPaper {
+  const blocks = draftPaper?.blocks ?? []
+  if (!blocks.length || draftPaper.items.some((item) => item.contentBlock)) return draftPaper
+  const blockItems: DraftPaperItem[] = blocks.map((block) => {
+    const online = Number(block.view?.onlineCount ?? 0)
+    return {
+      id: block.id,
+      draftPaperId: draftPaper.id,
+      groupId: `${DRAFT_BLOCK_GROUP_PREFIX}${block.id}`,
+      sourcePaperId: '',
+      orderIndex: Number(block.orderIndex || 0),
+      pageBreakBefore: block.pageBreakBefore === true,
+      printReady: online > 0,
+      printUnavailableReason: online > 0 ? null : '这一块的题都已下线',
+      questionGroup: null,
+      groupMissing: false,
+      contentBlock: {
+        kind: block.kind,
+        label: block.view?.label || '内容块',
+        questionCount: online,
+        offlineCount: Number(block.view?.offlineCount ?? 0),
+      },
+      createdAt: block.createdAt ?? '',
+      updatedAt: block.updatedAt ?? '',
+    }
+  })
+  const items = [...draftPaper.items, ...blockItems].sort((a, b) => a.orderIndex - b.orderIndex)
+  return { ...draftPaper, items, itemCount: items.length }
+}
 
 export function isUncertainDraftWrite(error: unknown): boolean {
   return !(error instanceof ApiError) || error.status === 0 || error.status >= 500
@@ -48,7 +89,7 @@ export async function fetchCurrentDraftPaper(create = true): Promise<DraftPaper>
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 // similar-workbench-swap (E7): thin wrapper around the specific-draft-paper
@@ -73,7 +114,7 @@ export async function addGroupToDraftPaper(
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function fetchDraftPaper(id: string, versionType: 'student' | 'teacher' = 'student'): Promise<DraftPaper> {
@@ -84,7 +125,7 @@ export async function fetchDraftPaper(id: string, versionType: 'student' | 'teac
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ draftPaper: DraftPaper; addedItemId: string | null }> {
@@ -97,7 +138,7 @@ export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ dr
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper; addedItemId?: string | null }
-  return { draftPaper: data.draftPaper, addedItemId: data.addedItemId ?? null }
+  return { draftPaper: withBlockItems(data.draftPaper), addedItemId: data.addedItemId ?? null }
 }
 
 /** 草稿卷内容块（单句语法填空等）放进当前草稿卷（没有就新建），放在最后。 */
@@ -112,7 +153,7 @@ export async function addBlockToCurrentDraftPaper(
   })
   if (!response.ok) throw await apiErrorFromResponse(response)
   const data = (await response.json()) as { draftPaper: DraftPaper; addedBlockId?: string | null }
-  return { draftPaper: data.draftPaper, addedBlockId: data.addedBlockId ?? null }
+  return { draftPaper: withBlockItems(data.draftPaper), addedBlockId: data.addedBlockId ?? null }
 }
 
 export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Promise<{
@@ -128,11 +169,12 @@ export async function migrateAssemblyBasketToDraftPaper(groupIds: string[]): Pro
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
-  return (await response.json()) as {
+  const data = (await response.json()) as {
     draftPaper: DraftPaper
     migratedCount: number
     skippedCount: number
   }
+  return { ...data, draftPaper: withBlockItems(data.draftPaper) }
 }
 
 // The workbench preview: the server renders the 学生卷 once (draft-paper-v2 spec section 2/5,
@@ -246,7 +288,7 @@ export async function replaceDraftPaperItem(
   )
   if (!response.ok) throw await apiErrorFromResponse(response)
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function updateDraftPaper(
@@ -266,7 +308,7 @@ export async function updateDraftPaper(
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function patchDraftPaperItem(
@@ -274,8 +316,9 @@ export async function patchDraftPaperItem(
   itemId: string,
   input: { pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
+  const kind = isContentBlockItemId(itemId) ? 'blocks' : 'items'
   const response = await draftWriteFetch(
-    apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
+    apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/${kind}/${encodeURIComponent(itemId)}`),
     {
       body: JSON.stringify(input),
       headers: { 'content-type': 'application/json' },
@@ -286,13 +329,29 @@ export async function patchDraftPaperItem(
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function deleteDraftPaperItem(draftPaperId: string, itemId: string): Promise<{
   draftPaper: DraftPaper
   removed: { itemId: string; groupId: string; orderIndex: number; pageBreakBefore: boolean }
 }> {
+  if (isContentBlockItemId(itemId)) {
+    // 内容块软删，同一个 id 撤销时原样放回（restoreDraftPaperItem 按 groupId 的 block: 前缀转过去）。
+    const response = await draftWriteFetch(
+      apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/blocks/${encodeURIComponent(itemId)}`),
+      { method: 'DELETE' },
+    )
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const data = (await response.json()) as {
+      draftPaper: DraftPaper
+      removed: { blockId: string; orderIndex: number; pageBreakBefore: boolean }
+    }
+    return {
+      draftPaper: withBlockItems(data.draftPaper),
+      removed: { itemId, groupId: `${DRAFT_BLOCK_GROUP_PREFIX}${itemId}`, orderIndex: data.removed.orderIndex, pageBreakBefore: data.removed.pageBreakBefore },
+    }
+  }
   const response = await draftWriteFetch(
     apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/${encodeURIComponent(itemId)}`),
     { method: 'DELETE' },
@@ -300,20 +359,24 @@ export async function deleteDraftPaperItem(draftPaperId: string, itemId: string)
   if (!response.ok) {
     throw await apiErrorFromResponse(response)
   }
-  return (await response.json()) as {
+  const data = (await response.json()) as {
     draftPaper: DraftPaper
     removed: { itemId: string; groupId: string; orderIndex: number; pageBreakBefore: boolean }
   }
+  return { ...data, draftPaper: withBlockItems(data.draftPaper) }
 }
 
 export async function restoreDraftPaperItem(
   draftPaperId: string,
   input: { groupId: string; orderIndex: number; pageBreakBefore: boolean },
 ): Promise<DraftPaper> {
+  const blockId = input.groupId.startsWith(DRAFT_BLOCK_GROUP_PREFIX) ? input.groupId.slice(DRAFT_BLOCK_GROUP_PREFIX.length) : null
   const response = await draftWriteFetch(
-    apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/restore`),
+    apiPath(blockId
+      ? `/api/draft-papers/${encodeURIComponent(draftPaperId)}/blocks/${encodeURIComponent(blockId)}/restore`
+      : `/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/restore`),
     {
-      body: JSON.stringify(input),
+      body: JSON.stringify(blockId ? { orderIndex: input.orderIndex, pageBreakBefore: input.pageBreakBefore } : input),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
     },
@@ -322,7 +385,7 @@ export async function restoreDraftPaperItem(
     throw await apiErrorFromResponse(response)
   }
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function downloadDraftPaperPdf(
@@ -359,14 +422,14 @@ export async function createBlankDraftPaper(input: { title?: string } = {}): Pro
   })
   if (!response.ok) throw await apiErrorFromResponse(response)
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 export async function copyDraftPaper(draftPaperId: string): Promise<DraftPaper> {
   const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/copy`), { method: 'POST' })
   if (!response.ok) throw await apiErrorFromResponse(response)
   const data = (await response.json()) as { draftPaper: DraftPaper }
-  return data.draftPaper
+  return withBlockItems(data.draftPaper)
 }
 
 /** 单元练习一键出纸（BUB-386）：按练法和题数从单元包挑题，新建草稿卷或加进当前草稿卷。 */

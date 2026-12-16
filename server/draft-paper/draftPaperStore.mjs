@@ -1349,14 +1349,15 @@ export function createDraftPaperStore({
     }
   }
 
-  function rowToDraftPaperSummary(row, itemRows = []) {
+  // blockCount：内容块（单元练习、单句语法填空）也算一组，否则只有块的草稿卷在列表里显示「0 组」。
+  function rowToDraftPaperSummary(row, itemRows = [], blockCount = 0) {
     return {
       id: row.id,
       ...draftMetadataEditFields(row),
       subject: row.subject,
       status: row.status,
       isCurrent: Number(row.current_marker || 0) === 1,
-      itemCount: itemRows.length,
+      itemCount: itemRows.length + blockCount,
       totalQuestions: itemRows.reduce((sum, item) => sum + Number(item.questionGroup?.questionCount || 0), 0),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -1461,7 +1462,7 @@ export function createDraftPaperStore({
     // see plan.md 侦察事实). The real, pagination-derived replacement is computed
     // in getDraftPaperPagination below, from the actual rendered page layout.
     return {
-      ...rowToDraftPaperSummary(row, items),
+      ...rowToDraftPaperSummary(row, items, blocks.length),
       items,
       blocks,
       printHtml: '',
@@ -1487,7 +1488,7 @@ export function createDraftPaperStore({
         )
         .all(userId)
       return withQuestionGroupWorkset(bankDb, () =>
-        rows.map(row => rowToDraftPaperSummary(row, getDraftPaperItems({ userDb, bankDb }, row.id))))
+        rows.map(row => rowToDraftPaperSummary(row, getDraftPaperItems({ userDb, bankDb }, row.id), readDraftBlockRows(userDb, row.id).length)))
     } finally {
       userDb.close()
       bankDb.close()

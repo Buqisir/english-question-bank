@@ -289,6 +289,7 @@ const registry = {
   'scripts/verify-draft-workbench-motion.mjs',
   'scripts/verify-draft-form-flip.mjs',
   'scripts/verify-draft-page-rail.mjs',
+  'scripts/verify-draft-block-only.mjs',
   'scripts/verify-h11a-http-client.mjs',
   'scripts/verify-h12a-entry-modal.mjs',
   'scripts/verify-restart1-local-search-intent.mjs',
