@@ -13,6 +13,7 @@ const table = {
     breakthrough: { kind: 'compound', parts: [['break', 'part', 'w:break'], ['through', 'part', 'w:through']], phrase: 'w:break-through', senses: [{ pos: 'n.', zh: '重大突破' }] },
     recovery: { base: 'w:recover', parts: [['recover', 'base'], ['y', 'suffix']], senses: [{ pos: 'n.', zh: '康复' }] },
     rainy: { base: 'w:rain', parts: [['rain', 'base'], ['y', 'suffix']], senses: [{ pos: 'adj.', zh: '下雨的' }] },
+    enforce: { base: 'w:force', parts: [['en', 'prefix'], ['force', 'base']], senses: [{ pos: 'v.', zh: '执行；实施' }] },
     gone: { base: 'w:gone', parts: [['gone', 'base'], ['ly', 'suffix']], senses: [{ pos: 'adv.', zh: '某义' }] },
   },
 }
@@ -33,6 +34,13 @@ test('派生词给部件、词缀说明、词根链接和释义', async () => {
   assert.match(result.parts[0].zh, /不/u)
   assert.match(result.parts[2].zh, /名词/u)
   assert.equal(result.senses[0].zh, '不快乐；不幸福')
+})
+
+test('-ing/-ed 退回有动词义的原形', async () => {
+  assert.equal((await breakdowns.lookup('enforcing'))?.word, 'enforce')
+  assert.equal((await breakdowns.lookup('enforced'))?.word, 'enforce')
+  // 原形没有动词义的不退（rainying 不是词，也不该落到 rainy）
+  assert.equal((await breakdowns.lookup('pettied'))?.word, undefined)
 })
 
 test('复数退回原形；拆不可信的只给释义；词根词条不在了也只给释义', async () => {
