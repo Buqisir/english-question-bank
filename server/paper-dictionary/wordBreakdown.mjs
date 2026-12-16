@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
+import { numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
 
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
@@ -38,7 +39,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     if (!WORD.test(word) || word.length > 48) return null
     const table = await load()
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
-    if (!found) return null
+    if (!found) return numberLookup(word, table.version)
     const row = table.words[found]
     const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
     const kind = row.kind === 'compound' ? 'compound' : 'derivation'
@@ -69,6 +70,28 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
       parts,
       senses: row.senses,
       attribution: '释义：Open Dictionary / Wiktionary 衍生数据（CC BY-SA 4.0）',
+    }
+  }
+
+  // 数词组合（one-tenth、twenty-first）按规则现算：部件能链到词条的链上（thirds → third，halves → half）。
+  function numberLookup(word, version) {
+    const number = numberCompound(word)
+    if (!number) return null
+    const entryOf = piece => piece === 'a' ? null
+      : entryById(`w:${piece}`) ?? entryById(`w:${piece === 'halves' ? 'half' : piece.replace(/s$/u, '')}`)
+    return {
+      schemaVersion: WORD_BREAKDOWN_SCHEMA,
+      version,
+      word,
+      kind: 'compound',
+      base: null,
+      phrase: null,
+      parts: number.parts.map(piece => {
+        const entry = entryOf(piece)
+        return { text: piece, kind: 'part', ...(entry ? { entryId: entry.entryId } : {}) }
+      }),
+      senses: number.senses,
+      attribution: '',
     }
   }
 
