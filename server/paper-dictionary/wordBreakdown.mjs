@@ -21,6 +21,18 @@ function candidates(word) {
   return out
 }
 
+/** -ing/-ed（enforcing、reconsidered）：表里只收原形，退回去的原形还得有动词义才算。 */
+function verbCandidates(word) {
+  const out = []
+  const stem = word.match(/^(.{3,})(?:ing|ed)$/u)?.[1]
+  if (!stem) return out
+  out.push(stem, `${stem}e`)
+  if (/([b-df-hj-np-tv-z])\1$/u.test(stem)) out.push(stem.slice(0, -1))
+  if (word.endsWith('ied')) out.push(`${word.slice(0, -3)}y`)
+  return out
+}
+const hasVerbSense = row => row.senses?.some(sense => /^v/u.test(sense.pos ?? ''))
+
 /**
  * createWordBreakdowns({ file, entryById, find }) → { lookup(surface) }
  *   entryById(id)：词条（要 headword）；词根词条不在了（被并掉、删了）就不给拆解和词根链接，只给释义。
@@ -42,6 +54,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, entryById = () => nu
     if (!WORD.test(word) || word.length > 48) return null
     const table = await load()
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
+      ?? verbCandidates(word).find(form => Object.hasOwn(table.words, form) && hasVerbSense(table.words[form]))
     if (!found) return numberLookup(word, table.version) ?? guessLookup(word, table.version)
     const row = table.words[found]
     const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
