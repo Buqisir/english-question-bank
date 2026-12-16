@@ -40,6 +40,7 @@ import { createUsageLedger, unavailableLedger } from '../paper-translation/usage
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { createSenseAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
+import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
@@ -403,12 +404,14 @@ export function createPaperDictionaryRuntime({
     const hits = slices.flatMap(({ stream, segment }) => otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
     const exact = slices.length === 1 ? hits.filter(hit => hit.exact) : []
     const primary = exact.length === 1 ? exact[0] : null
-    const match = word ? otter?.findOccurrence(body.paperId, slice.stream, word) : null
+    const match = word ? senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface) : null
     const found = word ? otter?.find(word.surface) : null
     const entry = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
-    const phrases = [...new Map(hits.filter(hit => hit !== primary).map(({ entry, sense, source }) => [
+    // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
+    const nearby = word && entry && !hits.length ? otter?.nearbyPhrases?.(slice.stream, word, entry) ?? [] : []
+    const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh }) => [
       JSON.stringify([entry.entryId, sense.senseId, source]),
-      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId, glossZh: sense.glossZh, source },
+      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId, glossZh: glossZh ?? sense.glossZh, source },
     ])).values()]
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
@@ -658,17 +661,22 @@ export function createPaperDictionaryRuntime({
       selectedText: word.surface,
       ...record,
     })
-    const match = otter?.findOccurrence(body.paperId, slice.stream, word)
+    const match = senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface)
     if (match) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
     const entry = otter?.find(word.surface)
     if (entry && entry.kind !== 'phrase') {
       const noMatch = { status: 'none', match: null, phrase: null, otterSenseId: null }
       const occurrence = readOtterOccurrence(slice.stream, word)
-      if (!occurrence || occurrence.sentence.length > SENSE_PICK_MAX_OCCURRENCE_UTF16 || !entry.senses.length) {
+      // 只能是过去式的词形（sprang、took）只从动词义里挑；只剩一个动词义就直接给它。
+      const senses = pastTenseOnly(entry, word.surface) ? entry.senses.filter(isVerbSense) : entry.senses
+      if (pastTenseOnly(entry, word.surface) && senses.length === 1) {
+        return respond({ status: 'ok', match: null, phrase: null, otterSenseId: senses[0].senseId })
+      }
+      if (!occurrence || occurrence.sentence.length > SENSE_PICK_MAX_OCCURRENCE_UTF16 || !senses.length) {
         return respond(noMatch)
       }
       const { sentence, start, end } = occurrence
-      const candidates = entry.senses.map(({ senseId, pos, glossZh }) => ({ senseId, pos, glossZh }))
+      const candidates = senses.map(({ senseId, pos, glossZh }) => ({ senseId, pos, glossZh }))
       const cacheKey = createHash('sha256').update(JSON.stringify([
         SENSE_PICK_PROMPT_VERSION, senseModel, entry.entryId, entry.version,
         body.paperId, source.sourceRevision, segment.streamId, segment.start, segment.end, sentence,

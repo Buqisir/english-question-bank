@@ -281,6 +281,7 @@ const registry = {
   'scripts/verify-deck-workbench.mjs',
   'scripts/verify-deck-bundle.mjs',
   'scripts/verify-community-usage.mjs',
+  'scripts/verify-word-breakdown.mjs',
   'scripts/verify-grammar-single-blank.mjs',
   'scripts/verify-unit-practice.mjs',
   'scripts/verify-similar-workbench-swap.mjs',

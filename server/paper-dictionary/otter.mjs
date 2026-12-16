@@ -25,6 +25,8 @@ function leafLocator(leaf) {
   return leaf.id
 }
 
+const PLACEHOLDERS = new Set(['sb', 'sth', 'somebody', 'something', 'someone', 'doing', 'oneself', 'one', "one's"])
+
 export function readOtterOccurrence(stream, word) {
   const leaf = stream.leaves.find(item => item.start <= word.start && item.end >= word.end)
   if (!leaf) return null
@@ -428,6 +430,30 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
           const exact = !word && start >= leaf.start && end <= leaf.end && from === indexed.from && to === indexed.to
           return [{ entry, sense, exact, source }]
         })
+      })
+    },
+    // 句中紧跟着的短语（Sprang up → spring up）：预制的短语索引没收到这一处（选项、题干常漏）时现场比对。
+    // 只认「原形 + 固定词」的短语（spring up、give in），带 sb/sth/doing 这类占位的不比。不判义，两个常用义都列出来。
+    nearbyPhrases(stream, word, entry) {
+      const leaf = stream.leaves.find(item => item.start <= word.start && item.end >= word.end)
+      const links = entry?.relatedPhrases ? this.relatedPhrases(entry) : []
+      if (!leaf || !links.length) return []
+      const after = stream.text.slice(word.end, leaf.end)
+      const source = {
+        groupId: stream.groupId,
+        ...(leaf.kind === 'paragraph' ? { paragraphId: leaf.id } : {}),
+        ...(leaf.kind === 'option' || leaf.kind === 'question-stem'
+          ? { questionId: leafLocator(leaf).split('#')[0] } : {}),
+      }
+      return links.flatMap(link => {
+        const [head, ...rest] = link.headword.toLowerCase().split(/\s+/u)
+        if (head !== entry.headword.toLowerCase() || !rest.length || rest.some(token => !/^[a-z]+$/u.test(token) || PLACEHOLDERS.has(token))) return []
+        const pattern = new RegExp(`^${rest.map(token => `\\s+${token}`).join('')}(?![a-z])`, 'iu')
+        if (!pattern.test(after)) return []
+        const phrase = entryById(link.entryId)
+        if (!phrase?.senses.length) return []
+        return [{ entry: phrase, sense: phrase.senses[0], exact: false, source,
+          glossZh: phrase.senses.slice(0, 2).map(sense => sense.glossZh).join('；') }]
       })
     },
     findOccurrence(paperId, stream, word) {

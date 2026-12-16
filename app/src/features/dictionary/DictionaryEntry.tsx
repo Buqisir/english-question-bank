@@ -1,3 +1,4 @@
+import { isVerbSense, pastTenseOnly } from '../../../../shared/paper-dictionary/formSense.mjs'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
@@ -140,7 +141,9 @@ export function DictionaryEntry(props: EntryProps) {
     ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
       realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
     : entry.counts && entry.frequencySource !== 'index' ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
-  const quickSense = context ?? entry?.senses[0]
+  // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
+  const quickSense = context ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
+    ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
   const forms = entry ? [entry.headword, ...entry.variants, ...entry.forms.map(item => item.form)] : []

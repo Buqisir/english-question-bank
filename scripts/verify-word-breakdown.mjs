@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// Verification: 拆词卡（BUB-518）. Runs the unit tests for the build-time segmenter, the runtime breakdown
+// lookup (derivations, compounds with phrase links, number compounds like one-tenth) and the form/sense
+// guard (a past-tense-only form such as sprang never gets a noun sense).
+import { spawnSync } from 'node:child_process'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const files = [
+  'scripts/paper-dictionary/word-breakdown/segment.test.mjs',
+  'server/paper-dictionary/wordBreakdown.test.mjs',
+  'shared/paper-dictionary/formSense.test.mjs',
+].map(file => path.join(root, file))
+const node = spawnSync(process.execPath, ['--test', ...files], { cwd: root, stdio: 'inherit' })
+process.exit(node.status ?? 1)
