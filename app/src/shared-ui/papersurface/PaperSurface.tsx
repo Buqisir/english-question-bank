@@ -1562,6 +1562,7 @@ function PaperSurfaceQuestionItem({
   const stemKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
     event.preventDefault()
+    if (event.repeat) return
     onQuestionClick(question.id)
   }
   const clozeChoiceMapping =
