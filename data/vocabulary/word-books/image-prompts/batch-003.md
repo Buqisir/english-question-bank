@@ -368,11 +368,11 @@
 
 ## 53. flight n.（飞行）
 - 义项：`w:flight#s1`，真题 6 次，等级 A
-- 例句（新写，待 Owner 批）：The flight from Beijing to London takes about eleven hours. / 从北京飞到伦敦大约需要十一个小时。
-- 画面：A passenger plane flies high above the clouds; through one window a passenger looks out at the clouds below.
-- 避免：No airline logo or text.
-- 中文 alt：客机在云层之上飞行，乘客望向窗外。
-- 文件名：`gaokao-frequency-0674-flight--plane-flight-clouds.svg`
+- 例句（新写，待 Owner 批）：He took his first balloon flight over the green hills. / 他第一次乘热气球飞越青山。
+- 画面：A hot-air balloon with a basket floats high above rolling green hills; a young man in the basket looks down with an excited smile.
+- 避免：No text or logos on the balloon.
+- 中文 alt：热气球飞越青山，男孩第一次乘坐。
+- 文件名：`gaokao-frequency-0674-flight--balloon-flight-hills.svg`
 
 ## 54. decline v.（下降；减少；衰退）
 - 义项：`w:decline#s2`，真题 7 次，等级 B
@@ -685,11 +685,10 @@
 
 ## 96. stress v.（使感到紧张）
 - 义项：`w:stress#s3`，真题 4 次，等级 B
-- 例句（新写，待 Owner 批）：Too much homework can stress students out. / 过多的作业会让学生感到紧张。
-- 画面：A student sits at a desk behind a tall stack of workbooks, holding his head with both hands; a clock on the wall.
-- 避免：No numbers on the clock.
-- 中文 alt：作业堆成山，学生感到紧张。
-- 文件名：`gaokao-frequency-0830-stress--homework-stress.svg`
+- 例句（新写，待 Owner 批）：Moving to a new school stressed him at first, but he soon made new friends. / 刚转学时他很紧张，但很快就交到了新朋友。
+- 画面：Two small frames: left, a new boy stands alone and tense at a classroom door holding his bag strap; right, the same boy laughs with two new friends at lunch.
+- 中文 alt：刚转学时他很紧张，后来交到新朋友。
+- 文件名：`gaokao-frequency-0830-stress--new-school-stressed.svg`
 
 ## 97. ignore v.（忽略；未予考虑）
 - 义项：`w:ignore#s2`，真题 3 次，等级 B
@@ -1248,7 +1247,7 @@
 
 ## 174. sink in 短语（逐渐被理解；慢慢被领会）
 - 义项：`w:sink-in#s1`，真题 6 次，等级 C
-- 例句（新写，待 Owner 批）：It took a few days for the good news to sink in. / 过了好几天，这个好消息才被慢慢领会。
+- 例句（新写，待 Owner 批）：It took a few days for the good news to sink in. / 过了好几天，这个好消息才让人真正回过神来。
 - 画面：A girl holds an acceptance letter, staring at it in disbelief on day one, then smiling widely on a later day; two small frames side by side.
 - 避免：No text on the letter.
 - 中文 alt：女孩过了几天才慢慢反应过来好消息。
@@ -1432,15 +1431,16 @@
 
 ## 199. scholarship n.（活动费用资助）
 - 义项：`w:scholarship#s2`，真题 4 次，等级 C
-- 例句（新写，待 Owner 批）：The club got a small scholarship to cover the cost of the trip. / 社团获得了一小笔资助来支付旅行费用。
-- 画面：A school club leader receives an envelope from a teacher while club members cheer with backpacks and a camping tent ready.
-- 避免：No text on the envelope.
-- 中文 alt：社团获得资助，可以出发活动了。
-- 文件名：`gaokao-frequency-1873-scholarship--club-scholarship-trip.svg`
+- 例句（新写，待 Owner 批）：The museum offers scholarships so that schools in poor areas can visit for free. / 博物馆提供资助，让贫困地区的学校可以免费来参观。
+- 画面：Students step down from a school bus in front of a museum with columns; a smiling museum guide at the entrance waves them in.
+- 避免：No text or signs.
+- 中文 alt：学生下校车，馆员在博物馆门口迎接。
+- 文件名：`gaokao-frequency-1873-scholarship--museum-scholarship-visit.svg`
 
 ## 200. female adj.（带有女性特征的）
 - 义项：`w:female#s3`，真题 4 次，等级 C
-- 例句（新写，待 Owner 批）：The singer has a soft, female voice. / 这位歌手有着柔和的女声。
-- 画面：A woman singer on a small stage sings softly into a microphone; soft music notes float out; listeners close their eyes.
-- 中文 alt：女歌手用柔和的女声演唱。
-- 文件名：`gaokao-frequency-1765-female--female-voice-singer.svg`
+- 例句（新写，待 Owner 批）：You can choose a male or female voice for the voice assistant. / 你可以给语音助手选男声或女声。
+- 画面：A hand holds a phone; the screen shows two large option buttons side by side, each with a simple head icon (one short hair, one long hair) and sound-wave lines; a finger is about to tap one.
+- 避免：No text or letters on the screen.
+- 中文 alt：手机上有男声、女声两个语音选项。
+- 文件名：`gaokao-frequency-1765-female--female-voice-option.svg`
