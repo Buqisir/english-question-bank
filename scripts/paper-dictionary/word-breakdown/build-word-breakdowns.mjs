@@ -23,7 +23,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
-import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from './segment.mjs'
+import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from '../../../shared/paper-dictionary/segment.mjs'
 
 export const WORD_BREAKDOWN_RULES = 'breakdown-1'
 const rootDir = path.resolve(import.meta.dirname, '../../..')

@@ -528,6 +528,7 @@ export function createPaperDictionaryRuntime({
   // 拆词卡（BUB-518）：查词落空时前端再问这里。词根词条不在了（被并掉）就只给释义。
   const wordBreakdowns = createWordBreakdowns({
     entryById: id => (otter?.available ? otter.entryById(id) : null),
+    find: form => (otter?.available ? otter.find(form) : null),
   })
   async function breakdown({ surface, context, userId }) {
     admitEntry(context, userId)

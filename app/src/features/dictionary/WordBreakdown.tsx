@@ -49,20 +49,21 @@ export function WordBreakdown({ word, density, notFound }: {
               : <span className={`otter-breakdown-affix otter-breakdown-affix--${part.kind}`}>{partLabel(part)}</span>}
           </Fragment>)}
         </p>
-        {!compound && <dl className="otter-breakdown-notes">
-          {result.parts.filter(part => part.kind !== 'base' && part.zh).map((part, index) => <div key={index}>
+        {/* 现场拆的词（guessed）没有整词释义，词根和每个部件也各列一条常用义。 */}
+        <dl className="otter-breakdown-notes">
+          {result.parts.filter(part => part.zh && (result.guessed || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
             <dt lang="en">{partLabel(part)}</dt>
             <dd>{part.zh}{!quick && part.examples?.length ? <span className="otter-breakdown-examples" lang="en">
               {part.examples.join(', ')}</span> : null}</dd>
           </div>)}
-        </dl>}
+        </dl>
         {result.phrase && <p className="otter-breakdown-phrase">
           短语 <a lang="en" href={wordHref(result.phrase.entryId)}>{result.phrase.headword}</a>
         </p>}
       </>}
-      <ul className="otter-breakdown-senses">
+      {senses.length > 0 && <ul className="otter-breakdown-senses">
         {senses.map((sense, index) => <li key={index} className="otter-gloss"><i lang="en">{sense.pos}</i> {sense.zh}</li>)}
-      </ul>
+      </ul>}
     </section>
   )
 }

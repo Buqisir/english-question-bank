@@ -1,0 +1,108 @@
+// 查词落空、拆词表和数词规则也没有时，按构词现场拆（BUB-518，Owner 12-16「修共性」：superteams、
+// 各种带连字符的合成词都查不到）。只拆不编：每个部件链到它的词条、给它的常用义或词缀说明，
+// 不替整个词编一个意思。
+//   1. 带连字符：每段都能查到（well-dressed、state-of-the-art、ex-wife），前一段是前缀的按前缀讲；
+//   2. 不带连字符：前缀 + 词（superteam、unfollow）；词 + 后缀，靠拼写规则拼得回来（lovingly、resetting）；
+//      两个词拼成（bookstand）。两段都要是真正的词头（不认屈折形），短于 3 个字母的不拆，免得乱拆。
+import { AFFIXES, affixNote } from '../../shared/paper-dictionary/affixes.mjs'
+import { isVerbSense } from '../../shared/paper-dictionary/formSense.mjs'
+import { segmentDerivation } from '../../shared/paper-dictionary/segment.mjs'
+
+const PREFIXES = Object.keys(AFFIXES).filter(key => key.endsWith('-')).map(key => key.slice(0, -1))
+  .sort((a, b) => b.length - a.length)
+// 带连字符时第一段是这些就按前缀讲（ex-wife、self-study、co-founder），不当一个词。
+const HYPHEN_PREFIXES = new Set(PREFIXES)
+const MIN_PART = 3
+
+/**
+ * createWordGuess({ find }) → guess(word)
+ *   find(form) → 词条（headword、senses、kind）或 null；认词头、变体、屈折形。
+ */
+export function createWordGuess({ find }) {
+  // 部件的常用义；部件是动词变形（dressed、driving）时取动词义，不取排第一的名词义（dress「连衣裙」）。
+  const gloss = (entry, text) => {
+    const senses = (entry?.senses ?? []).filter(sense => !sense.folded)
+    const tags = new Set((entry?.forms ?? []).filter(item => item.form.toLowerCase() === text).flatMap(item => item.tags ?? []))
+    const verbForm = text !== entry?.headword?.toLowerCase() && (tags.has('past') || tags.has('participle'))
+    return (verbForm ? senses.find(isVerbSense) : null)?.glossZh ?? senses[0]?.glossZh ?? entry?.senses?.[0]?.glossZh ?? null
+  }
+  const wordEntry = form => {
+    const entry = find(form)
+    return entry && entry.kind !== 'phrase' ? entry : null
+  }
+  // 两词拼合、前缀后面的词：只认词头本身（carpet 不拆成 car + pet 那种拼巧了的，起码两段都得是正经词头）。
+  const exactEntry = form => {
+    const entry = wordEntry(form)
+    return entry && entry.headword.toLowerCase() === form ? entry : null
+  }
+  const part = (text, entry) => ({ text, kind: 'part', entryId: entry.entryId, ...(gloss(entry, text) ? { zh: gloss(entry, text) } : {}) })
+  const base = (text, entry) => ({ text, kind: 'base', entryId: entry.entryId, ...(gloss(entry, text) ? { zh: gloss(entry, text) } : {}) })
+  const affix = (text, kind) => {
+    const note = affixNote(text, kind)
+    return { text, kind, ...(note ? { zh: note.zh } : {}) }
+  }
+
+  function hyphenated(word) {
+    const pieces = word.split('-')
+    if (pieces.length < 2 || pieces.some(piece => !piece)) return null
+    if (pieces.length === 2 && HYPHEN_PREFIXES.has(pieces[0])) {
+      const entry = wordEntry(pieces[1])
+      if (entry) return { kind: 'derivation', base: entry, parts: [affix(pieces[0], 'prefix'), base(pieces[1], entry)] }
+      // co-founder：后一段本身是派生词（found + -er）。
+      const inner = suffixed(pieces[1])
+      if (inner) return { ...inner, parts: [affix(pieces[0], 'prefix'), ...inner.parts] }
+    }
+    const entries = pieces.map(wordEntry)
+    if (entries.some(entry => !entry)) return null
+    // 连起来正好是短语词条（up-to-date ↔ up to date）：卡片上先指短语。
+    const phrase = find(pieces.join(' '))
+    return { kind: 'compound', base: null, phrase: phrase?.kind === 'phrase' ? phrase : null,
+      parts: pieces.map((piece, at) => part(piece, entries[at])) }
+  }
+
+  // 词 + 后缀：从长到短试词头，拼写规则拼得回来才算（lovingly ← love、resetting ← reset）。
+  function suffixed(word) {
+    for (let length = word.length - 1; length >= MIN_PART; length--) {
+      const stem = word.slice(0, length)
+      for (const form of new Set([stem, `${stem}e`, stem.replace(/i$/u, 'y'), stem.replace(/(.)\1$/u, '$1')])) {
+        const entry = exactEntry(form)
+        if (!entry) continue
+        const segmented = segmentDerivation(word, form)
+        if (segmented && !segmented.prefixes.length && segmented.suffixes.length) {
+          return { kind: 'derivation', base: entry, parts: [base(form, entry), ...segmented.suffixes.map(text => affix(text, 'suffix'))] }
+        }
+      }
+    }
+    return null
+  }
+
+  function closed(word) {
+    for (const prefix of PREFIXES) {
+      const rest = word.slice(prefix.length)
+      if (!word.startsWith(prefix) || rest.length < MIN_PART) continue
+      const entry = exactEntry(rest)
+      if (entry) return { kind: 'derivation', base: entry, parts: [affix(prefix, 'prefix'), base(rest, entry)] }
+      const inner = suffixed(rest)
+      if (inner) return { ...inner, parts: [affix(prefix, 'prefix'), ...inner.parts] }
+    }
+    const derived = suffixed(word)
+    if (derived) return derived
+    // 两个词拼成：两段越平均越可信（bookstand 取 book + stand，不取 books + tand）。
+    let best = null
+    for (let at = MIN_PART; at <= word.length - MIN_PART; at++) {
+      const left = exactEntry(word.slice(0, at))
+      const right = left && exactEntry(word.slice(at))
+      if (!right) continue
+      const balance = Math.min(at, word.length - at)
+      if (!best || balance > best.balance) {
+        best = { balance, kind: 'compound', base: null, parts: [part(word.slice(0, at), left), part(word.slice(at), right)] }
+      }
+    }
+    return best && { kind: best.kind, base: null, parts: best.parts }
+  }
+
+  return function guess(word) {
+    if (!/^[a-z]+(?:-[a-z]+)*$/u.test(word)) return null
+    return word.includes('-') ? hyphenated(word) : closed(word)
+  }
+}
