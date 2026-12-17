@@ -276,11 +276,23 @@ try {
       assert(run.lines.some(text => /content pending counts \(agent-skip-.*\) filled for \d+ papers/.test(text)), run.lines.join(' | '))
       assert.equal(run.indexed, 0, 'no paper is rebuilt for the list')
       const skip = new Set(JSON.parse(readFileSync(listFile, 'utf8')).groups.flatMap(group => group.entryIds))
-      const expected = read(file, "SELECT paper_id, entry_id, COUNT(*) AS n FROM occurrence WHERE sense_id IS NULL GROUP BY 1, 2")
-        .reduce((map, row) => map.set(row.paper_id, (map.get(row.paper_id) ?? 0) + (skip.has(row.entry_id) ? 0 : row.n)), new Map())
+      // 已判短语的固定词不算待判（规划 12-17）：固定词段取 parts_json，没有就是整个范围。
+      const judgedParts = read(file, `SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.parts_json FROM occurrence o
+          JOIN entry e ON e.entry_id = o.entry_id WHERE e.kind = 'phrase' AND o.sense_id IS NOT NULL`)
+        .flatMap(row => (row.parts_json ? JSON.parse(row.parts_json) : [[row.start_cp, row.end_cp]])
+          .map(([from, to]) => ({ key: `${row.paper_id}|${row.block_key}|${row.sentence}`, from, to })))
+      const fixedWord = row => judgedParts.some(part => part.key === `${row.paper_id}|${row.block_key}|${row.sentence}`
+        && row.start_cp >= part.from && row.end_cp <= part.to)
+      const expected = read(file, `SELECT o.paper_id, o.entry_id, o.block_key, o.sentence, o.start_cp, o.end_cp, e.kind FROM occurrence o
+          LEFT JOIN entry e ON e.entry_id = o.entry_id WHERE o.sense_id IS NULL`)
+        .reduce((map, row) => map.set(row.paper_id, (map.get(row.paper_id) ?? 0)
+          + (skip.has(row.entry_id) || (row.kind !== 'phrase' && fixedWord(row)) ? 0 : 1)), new Map())
+      const leftOut = read(file, `SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, e.kind FROM occurrence o
+          LEFT JOIN entry e ON e.entry_id = o.entry_id WHERE o.sense_id IS NULL`).filter(row => row.kind !== 'phrase' && fixedWord(row)).length
       const got = read(file, "SELECT paper_id, pending_count, pending_content_count FROM paper_index WHERE status = 'indexed'")
       for (const row of got) assert.equal(row.pending_content_count, expected.get(row.paper_id) ?? 0, row.paper_id)
       assert(got.some(row => row.pending_content_count < row.pending_count), 'function words leave the count')
+      assert(leftOut > 0, 'the sample has fixed words of judged phrases, left out of the counts')
       writeFileSync(listFile, '{"version": "agent-skip-9", "groups": [')
       const broken = await reconcile(file, entries)
       assert.equal(broken.lines.filter(text => /ALERT .*agent-skip-entries\.json unreadable/.test(text)).length, 1, 'one alert for a broken list')

@@ -8,6 +8,7 @@
 // - 同形词表（shared-forms.json）漏了词条数据里新出现的同形词，或两张表互相打架。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -252,7 +253,9 @@ try {
     assert.deepEqual(pages.map(({ inPhrase, ...item }) => item), JSON.parse(JSON.stringify(want)), `${kind ?? 'all'}: pages add up to the whole list`)
     if (kind === 'word') {
       const spans = phrasePaper.items.filter(isPhrase)
-      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && item.start >= span.start && item.end <= span.end))
+      // 同块同句、落在待判短语的固定词里（offsets 是句内的，不同句不比）。
+      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && span.sentence === item.sentence
+        && (span.parts ?? [[span.start, span.end]]).some(([from, to]) => item.start >= from && item.end <= to)))
       assert(pages.some(item => item.inPhrase), 'some word sits inside a pending phrase in the sample')
     }
   }
@@ -456,6 +459,7 @@ try {
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
   await verifyPhraseSweep()
+  await verifyJudgedPhraseFixedWords()
   // auto-swept（规划线程 12-16 定）：自动两路判光的卷 7 天不读；之后有 Agent 写回（release）或卷重建过（indexedAt 更晚）就提前放回。
   const { autoSweptPapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const auto = [{ at: '2026-12-16T11:00:00Z', paperId: 'gk-a' }, { at: '2026-12-16T11:00:00Z', paperId: 'gk-b' },
@@ -620,5 +624,73 @@ async function verifyPhraseSweep() {
     console.log('ok phrase sweep marks only fully answered phrase packets')
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+}
+
+// 短语判成义项后，它的固定词不再单独判义，空位里的词照常判（规划 12-17）；短语行没了（重建后不再匹配）单词回到待判。
+async function verifyJudgedPhraseFixedWords() {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-phrase-fixed-')))
+  try {
+    const words = ['put', 'phone', 'down', 'look', 'forward', 'sky'].map(headword => word(headword))
+    const putDown = ['w:put-down', { entryId: 'w:put-down', kind: 'phrase', headword: 'put down', variants: [], forms: [], lists: [], version: 1,
+      pattern: { tokens: ['put', 'down'], separable: true, alternatives: [['put', 'down'], ['put', { slot: 'sb/sth' }, 'down']] } }]
+    const lookForward = ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
+      forms: [], lists: [], pattern: null, version: 1 }]
+    const all = new Map([...words, putDown, lookForward])
+    all.sharedForms = {}
+    const senses = new Map([...['w:put', 'w:phone', 'w:down', 'w:look', 'w:forward', 'w:sky'].map(id => senseEntry(id, 2)),
+      senseEntry('w:put-down', 2, 'phrase'), senseEntry('w:look-forward-to', 1, 'phrase')])
+    const body = 'He put his phone down. We look forward to the sky.'
+    const index = openOtterIndex({ filePath: path.join(dir, 'otter.sqlite'), now: () => Date.UTC(2026, 11, 17) })
+    index.syncEntries(all)
+    indexPaper(index, paperFor('paper-mock-fixed', 'mock', body), { match: createIndexMatcher(all), matcherVersion: 'test-1' })
+    const drain = steps => { for (let step = steps.next(); !step.done; step = steps.next()) { /* run */ } }
+    drain(index.fillPaperCountsSteps())
+    const surfaces = () => pendingForPaper(index, senses, 'paper-mock-fixed').items
+      .filter(item => !item.candidates.some(id => senses.get(id)?.kind === 'phrase')).map(item => item.surface).sort()
+    const pending = () => listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-fixed').pending
+    const rowsPending = () => pendingForPaper(index, senses, 'paper-mock-fixed').items.reduce((sum, item) => sum + item.candidates.length, 0)
+    assert.deepEqual(surfaces(), ['down', 'forward', 'look', 'phone', 'put', 'sky'], 'before the phrases are judged every word is pending')
+    const queue = pendingForPaper(index, senses, 'paper-mock-fixed')
+    const phraseItem = id => queue.items.find(item => item.candidates.includes(id))
+    assert.deepEqual(phraseItem('w:put-down').parts?.length, 2, 'a phrase with a gap carries its fixed-word parts')
+    assert.equal(phraseItem('w:look-forward-to').parts, null, 'a contiguous phrase has no parts')
+    const page = queuePage(queue, { kind: 'word', limit: 100, cursor: null })
+    assert.deepEqual(page.items.filter(item => item.inPhrase).map(item => item.surface).sort(), ['down', 'forward', 'look', 'put'],
+      'a pending phrase holds its fixed words, not the word in its gap')
+    const anchorOf = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start, end: item.end, blockHash: item.blockHash })
+    await writeSenseRows(index, senses, { source: 'agent', ruleVersion: 'agent-v1', rows: [
+      { ...anchorOf(phraseItem('w:put-down')), entryId: 'w:put-down', senseId: 'w:put-down#s1' },
+      { ...anchorOf(phraseItem('w:look-forward-to')), entryId: 'w:look-forward-to', senseId: 'w:look-forward-to#s1' }] })
+    assert.deepEqual(surfaces(), ['phone', 'sky'], 'a judged phrase takes its fixed words out of the queue; the gap word stays')
+    assert.equal(pending(), rowsPending(), 'the paper count leaves out the same rows as the queue')
+    assert.equal(pending(), 2)
+    // 口径版本变了：整列置空后重算，结果相同。
+    index.setMeta('pending_rule', 'old-rule')
+    drain(index.fillPaperCountsSteps())
+    assert.equal(pending(), 2, 'a rule change recounts every paper under the current rule')
+    // 回滚到旧代码：它的 bump 带着 paper_counts_generation 走、不碰 pending_rule_generation，按旧口径写了计数。
+    // 升级回来时 pending_rule_generation 对不上，整列重算（eqb-reviewer 12-17 Must Fix）。
+    {
+      const db = new DatabaseSync(path.join(dir, 'otter.sqlite'))
+      const next = String(Number(db.prepare("SELECT value FROM meta WHERE key = 'generation'").get().value) + 1)
+      for (const key of ['generation', 'paper_counts_generation']) db.prepare('UPDATE meta SET value = ? WHERE key = ?').run(next, key)
+      db.prepare("UPDATE paper_index SET pending_count = 6 WHERE paper_id = 'paper-mock-fixed'").run()
+      db.close()
+    }
+    assert.equal(pending(), 6, 'the old code left an old-rule count')
+    drain(index.fillPaperCountsSteps())
+    assert.equal(pending(), 2, 'after a rollback and a redeploy the counts are redone under the current rule')
+    // 短语行没了（这里：词典里删掉 put down 后重建这份卷；误配删行同理）：它的固定词回到待判。
+    const without = new Map([...words, lookForward])
+    without.sharedForms = {}
+    index.syncEntries(without)
+    indexPaper(index, paperFor('paper-mock-fixed', 'mock', body), { match: createIndexMatcher(without), matcherVersion: 'test-2' })
+    assert.deepEqual(surfaces(), ['down', 'phone', 'put', 'sky'], 'when the phrase row is gone its words are pending again')
+    assert.equal(pending(), rowsPending())
+    index.close()
+    console.log('ok judged phrases: fixed words leave the queue and the counts, gap words stay, words come back when the phrase row goes')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 }

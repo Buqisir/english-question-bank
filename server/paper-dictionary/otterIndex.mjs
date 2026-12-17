@@ -3,6 +3,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
+import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
 // (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
@@ -95,6 +96,8 @@ CREATE TABLE IF NOT EXISTS extra_entry (
   version INTEGER NOT NULL, updated_at TEXT NOT NULL);
 `
 
+// 卷的待判计数口径：phrase-fixed-1 = 已判短语的固定词不算待判（规划 12-17）。改口径就改这个值，写入线程整列重算。
+export const PENDING_RULE = 'phrase-fixed-1'
 const ROLE_OF = { paragraph: 'passage', transcript: 'passage', stem: 'stem', option: 'option', bank: 'option', answer: 'answer' }
 export const roleOf = blockKind => ROLE_OF[blockKind] ?? 'passage'
 
@@ -971,16 +974,33 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (const id of ids) insert.run(id)
   }
   // In the caller's transaction, after the paper's occurrence rows changed (one paper's rows, through its index).
+  // 待判不算已判短语的固定词（phraseCover.mjs，规划 12-17）：这卷有已判短语时，数出落在固定词里的待判单词行再减掉。
   function refreshPaperCounts(paperId) {
+    const covered = coveredPending(paperId)
     q(`UPDATE paper_index SET occurrence_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1),
-      pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) WHERE paper_id = ?1`).run(paperId)
-    refreshContentPending(paperId)
+      pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) - ?2 WHERE paper_id = ?1`)
+      .run(paperId, covered.all)
+    refreshContentPending(paperId, covered)
+  }
+  function coveredPending(paperId) {
+    const parts = judgedPhraseParts(db, paperId)
+    const covered = { all: 0, content: 0 }
+    if (!parts.size) return covered
+    for (const row of q(`SELECT o.block_key, o.sentence, o.start_cp, o.end_cp,
+        o.entry_id IN (SELECT entry_id FROM sense_skip_entry) AS skipped FROM occurrence o
+        LEFT JOIN entry e ON e.entry_id = o.entry_id
+      WHERE o.paper_id = ? AND o.sense_id IS NULL AND e.kind IS NOT 'phrase'`).all(paperId)) {
+      if (!coveredByParts(parts, row.block_key, row.sentence, row.start_cp, row.end_cp)) continue
+      covered.all++
+      if (!row.skipped) covered.content++
+    }
+    return covered
   }
   // 实词待判：名单已同步（有 sense_skip_digest）才算，否则 NULL。和 pending_count 同一个口径，只多去掉名单里的词条。
-  function refreshContentPending(paperId) {
+  function refreshContentPending(paperId, covered = coveredPending(paperId)) {
     q(`UPDATE paper_index SET pending_content_count = CASE WHEN EXISTS (SELECT 1 FROM meta WHERE key = 'sense_skip_digest')
       THEN (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL
-        AND entry_id NOT IN (SELECT entry_id FROM sense_skip_entry)) END WHERE paper_id = ?1`).run(paperId)
+        AND entry_id NOT IN (SELECT entry_id FROM sense_skip_entry)) - ?2 END WHERE paper_id = ?1`).run(paperId, covered.content)
   }
   // 名单变了（digest 不同）：换掉 sense_skip_entry、整列置空，再一卷一个事务补算，每卷后让出。名单读不到（list 为 null）：
   // 删掉 digest 和名单，整列保持 NULL。中途重启时 digest 已写，下一轮接着补 NULL 的卷。
@@ -1013,10 +1033,16 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Fills the counts of papers indexed before the columns existed: one paper per transaction, a yield after each.
   function* fillPaperCountsSteps() {
     let filled = 0
-    if (meta('paper_counts_generation') !== meta('generation')) {
+    // 计数口径变了（PENDING_RULE）也整列重算：两列一起置空，一卷一个事务补。
+    // pending_rule_generation 只有懂这个口径的代码的 bump 才跟着走：回滚到旧代码期间写过的卷按旧口径算，
+    // 升级回来时它和 generation 对不上，整列重算（eqb-reviewer 12-17）。
+    if (meta('paper_counts_generation') !== meta('generation') || meta('pending_rule') !== PENDING_RULE
+      || meta('pending_rule_generation') !== meta('generation')) {
       transaction(() => {
-        q('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL').run()
+        q('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL, pending_content_count = NULL').run()
         setMeta('paper_counts_generation', meta('generation') ?? '0')
+        setMeta('pending_rule', PENDING_RULE)
+        setMeta('pending_rule_generation', meta('generation') ?? '0')
       })
       yield
     }
@@ -1036,7 +1062,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const previous = meta('generation') ?? '0'
     const generation = Number(previous) + 1
     setMeta('generation', generation)
-    for (const key of ['paper_counts_generation', 'list_tables_generation', 'pending_content_generation']) {
+    for (const key of ['paper_counts_generation', 'list_tables_generation', 'pending_content_generation', 'pending_rule_generation']) {
       if ((meta(key) ?? '0') === previous) setMeta(key, generation)
     }
   }

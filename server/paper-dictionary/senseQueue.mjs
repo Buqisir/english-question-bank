@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { senseEntryOf } from './otter.mjs'
 import { roleOf } from './otterIndex.mjs'
+import { coveredByParts, judgedPhraseParts, phrasePartsOf } from './phraseCover.mjs'
 
 export const SENSE_QUEUE_SCHEMA = 'otter-sense-queue-v1'
 export const SENSE_SOURCES = new Set(['agent', 'neighbor', 'single-sense'])
@@ -118,11 +119,16 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     WHERE o.paper_id = ? AND o.sense_id IS NULL ORDER BY o.ordinal, o.sentence, o.start_cp, o.entry_id`).all(paperId)
   const bounds = sentenceBounds(db, paperId)
+  // 已判短语的固定词不再单独判义（规划 12-17）；空位里的词照常判。和 paper_index 的待判计数同一口径。
+  const judgedParts = judgedPhraseParts(db, paperId)
+  const isPhraseId = id => entries.get(id)?.kind === 'phrase'
   const items = []
   const byPlace = new Map()
   // 每处在卷里的位置（第一行的排序键），分页游标用：判义写回会让前面的处离开队列，按位置续翻不会跳过或重复。
   const positions = new Map()
   for (const row of rows) {
+    if (judgedParts.size && !isPhraseId(row.entry_id)
+      && coveredByParts(judgedParts, row.block_key, row.sentence, row.start_cp, row.end_cp)) continue
     const place = row.candidate_group !== null && row.candidate_group !== undefined
       ? `g:${row.candidate_group}` : `o:${row.id}`
     let item = byPlace.get(place)
@@ -132,6 +138,8 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
         role: row.role, sentence: row.sentence, start: row.start_cp, end: row.end_cp, surface: row.surface,
         blockHash: row.block_hash, sentenceText: sentenceText(row.text, bounds.get(row.block_key) ?? [], row.sentence),
         ambiguous: Boolean(row.ambiguous), candidates: [], inBudget: false, singleSense: null,
+        // 固定词的位置（有空位的短语才有，连写短语为 null）：挂起范围内单词时只挂固定词，空位里的词不挂。
+        parts: row.parts_json ? phrasePartsOf(row.parts_json, row.start_cp, row.end_cp) : null,
       }
       byPlace.set(place, item)
       positions.set(item, [row.ordinal, row.sentence, row.start_cp, row.entry_id])
@@ -222,7 +230,7 @@ export function queuePageOptions(searchParams) {
 
 // 整份清单按 kind 筛、按位置分页。inBudget 已按整份卷算好，筛选和分页不改它。
 // 带了 kind、limit 或 cursor 时：entries 只留这一页用到的词条，返回加 nextCursor（没有下一页为 null）；
-// kind=word 的每处另加 inPhrase：这处落在同一块里某个待判短语的范围内。什么都不带时和原来的整份一样。
+// kind=word 的每处另加 inPhrase：这处落在同一句里某个待判短语的固定词里（空位里的词不算）。什么都不带时和原来的整份一样。
 export function queuePage(result, { kind = null, limit = null, cursor = null } = {}) {
   if (!result || (kind === null && limit === null && cursor === null)) return result
   const entries = result.entries
@@ -231,8 +239,9 @@ export function queuePage(result, { kind = null, limit = null, cursor = null } =
   if (kind === 'word') {
     for (const item of result.items) {
       if (!isPhrase(item)) continue
-      if (!phraseSpans.has(item.blockKey)) phraseSpans.set(item.blockKey, [])
-      phraseSpans.get(item.blockKey).push([item.start, item.end])
+      const key = `${item.blockKey}#${item.sentence}`
+      if (!phraseSpans.has(key)) phraseSpans.set(key, [])
+      phraseSpans.get(key).push(...item.parts ?? [[item.start, item.end]])
     }
   }
   let items = result.items
@@ -243,7 +252,7 @@ export function queuePage(result, { kind = null, limit = null, cursor = null } =
   if (limit !== null) items = items.slice(0, limit)
   const last = more ? result.positions.get(items.at(-1)) : null
   if (kind === 'word') {
-    items = items.map(item => ({ ...item, inPhrase: (phraseSpans.get(item.blockKey) ?? [])
+    items = items.map(item => ({ ...item, inPhrase: (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
       .some(([start, end]) => item.start >= start && item.end <= end) }))
   }
   const used = new Set(items.flatMap(item => item.candidates))
