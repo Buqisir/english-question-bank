@@ -66,6 +66,7 @@ const hasImage = (senseId) => Boolean(assets.get(senseId)?.image?.display) || ['
 const canBorrowFrom = (group, sourceId, memberId) => {
   const image = assets.get(sourceId)?.image
   if (!image?.display || image.conceptFrom) return false
+  if ((group.notBorrowable ?? []).some((b) => b.image === sourceId && b.members.includes(memberId))) return false
   return image.mode === 'direct-sense' || (group.borrowable ?? []).some((b) => b.image === sourceId && b.members.includes(memberId))
 }
 const conceptOf = new Map()

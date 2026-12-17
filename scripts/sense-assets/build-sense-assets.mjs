@@ -239,7 +239,7 @@ for (const row of rows.values()) {
 // ---------- 概念组借图（规划线程 12-16 PT）----------
 // sense-concepts-v1.json 同组义项可以共用一张图：组员自己没有能显示的图时，借组里另一个义项能显示的图，记 conceptFrom。
 // 只在组里逐张写了 borrowable（被借的义项、借给谁、理由）才借。sentence-scene 的图离开自己的例句看不懂，默认不借；
-// direct-sense 的图原则上能借，但先只列成候选（conceptBorrowCandidates），规划看过逐张写进 borrowable 才借。
+// direct-sense 的图原则上能借，但先只列成候选（conceptBorrowCandidates），规划看过逐张写进 borrowable 才借，不借的写进 notBorrowable。
 // 借来的图在词典里不带图注（见 senseAssets.mjs）；词书卡用组员自己已批的例句当图注，没有就不放。
 export const listedBorrowers = (group, sourceId) => (group.borrowable ?? []).filter((b) => b.image === sourceId).flatMap((b) => b.members)
 const conceptBorrows = []
@@ -257,14 +257,17 @@ for (const group of conceptGroups.values()) {
       const existing = rows.get(memberId)
       if (existing?.noImage || existing?.image?.display) continue
       if (!listed.has(memberId)) {
-        if (source.image.mode === 'direct-sense') conceptBorrowCandidates.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId, file: `${source.image.set}/${source.image.file}` })
+        const refused = (group.notBorrowable ?? []).some((b) => b.image === sourceId && b.members.includes(memberId))
+        if (source.image.mode === 'direct-sense' && !refused) conceptBorrowCandidates.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId, file: `${source.image.set}/${source.image.file}` })
         continue
       }
       const row = rowFor(memberId)
       if (row.pos !== source.pos) { problems.push({ kind: 'concept-borrow-mixed-pos', conceptId: group.conceptId, senseId: memberId, from: sourceId }); continue }
       if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
-      const { review, movedFrom, replacedSense, ...rest } = source.image
-      row.image = { ...rest, conceptFrom: sourceId, conceptId: group.conceptId, displayReason: 'concept-borrow' }
+      // 借来的这份按义项挂卡（不带 fromWord，免得词书把它当成原词的第一批图）；替代文字里点了原词名的不要。
+      const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
+      const alt = rest.alt && !new RegExp(`\\b${source.headword}\\b`, 'i').test(rest.alt) ? rest.alt : null
+      row.image = { ...rest, alt, conceptFrom: sourceId, conceptId: group.conceptId, displayReason: 'concept-borrow' }
       // 组员自己的图注只留已批的（真题配套例句、已审教学例句、Owner 批的新例句）。
       if (row.caption && !['bound-example', 'teaching-example', 'owner-approved-new'].includes(row.caption.source)) row.caption = null
       conceptBorrows.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId })
