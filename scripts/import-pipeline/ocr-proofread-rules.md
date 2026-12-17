@@ -13,7 +13,7 @@
   "items": [
     { "lines": "L02-L06", "text": "确认后的原文" },
     { "lines": "L20", "text": "26. What does the underlined phrase “through the roof” in paragraph 4 mean?",
-      "emphasis": [{ "text": "through the roof", "marks": ["bold", "underline"] }] }
+      "emphasis": [{ "text": "through the roof", "marks": ["underline"] }] }
   ],
   "furniture": ["L41", "w133-w139"]
 }
@@ -61,7 +61,9 @@
 ## 强调
 
 原页正文或题干里真实的局部粗体或下划线，在 item 加
-`"emphasis": [{"text": "through the roof", "marks": ["bold", "underline"]}]`。同一 item 出现多次时加
+`"emphasis": [{"text": "through the roof", "marks": ["underline"]}]`。划线词（题干说 underlined 的词句、
+原文里对应的画线处）只标 `["underline"]`，不另加 `bold`：金样卷划线词只画线、不加粗，显示层见到
+下划线也一律不加粗。只有原页单独加粗、没有画线的字才标 `["bold"]`。同一 item 出现多次时加
 `"occurrence": 2`。不标题号、选项字母或整段标题。
 
 ## 图片与图表

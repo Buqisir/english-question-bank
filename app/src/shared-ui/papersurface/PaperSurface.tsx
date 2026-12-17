@@ -28,6 +28,7 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../../../../shared/papersurface/readingParagraphLayout.mjs'
+import { sourceMarksAttr, displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
 import {
   applicationWritingNoticeLines,
   writingNoticeDisplayInlines,
@@ -589,7 +590,7 @@ function CanonicalContinuationWritingMaterial({
                 <span
                   key={inline.nodeId}
                   data-canonical-content-node-id={inline.nodeId}
-                  data-source-marks={inline.marks?.join(' ')}
+                  data-source-marks={sourceMarksAttr(inline.marks)}
                 >
                   {inline.text}
                 </span>
@@ -630,7 +631,7 @@ function CanonicalContinuationWritingMaterial({
               >
                 {marked
                   ? writingNoticeDisplayInlines(block.inlines, line.lineIndex, line.preserveSourceNumbering).map((inline, part) => (
-                      <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={inline.marks?.join(' ')}>{inline.text}</span>
+                      <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={sourceMarksAttr(inline.marks)}>{inline.text}</span>
                     ))
                   : line.text}
               </span>
@@ -707,7 +708,7 @@ function CanonicalApplicationWritingPrompt({
                       >
                         {marked
                           ? writingNoticeDisplayInlines(sourceBlock.inlines, line.lineIndex, line.preserveSourceNumbering).map((inline, part) => (
-                              <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={inline.marks?.join(' ')}>{inline.text}</span>
+                              <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={sourceMarksAttr(inline.marks)}>{inline.text}</span>
                             ))
                           : line.text}
                       </span>
@@ -717,7 +718,7 @@ function CanonicalApplicationWritingPrompt({
                   <span
                     key={inline.nodeId}
                     data-canonical-content-node-id={inline.nodeId}
-                    data-source-marks={inline.marks?.join(' ')}
+                    data-source-marks={sourceMarksAttr(inline.marks)}
                   >
                     {inline.text}
                   </span>
@@ -759,10 +760,10 @@ function renderCanonicalReadingInlines(
       <span
         key={inline.nodeId}
         data-canonical-content-node-id={inline.nodeId}
-        data-source-marks={inline.marks?.join(' ')}
+        data-source-marks={sourceMarksAttr(inline.marks)}
       >
-        {tableCell && inline.marks?.includes('bold')
-          ? <strong>{inline.marks.includes('italic') ? <em>{inline.text}</em> : inline.text}</strong>
+        {tableCell && displaysBold(inline.marks)
+          ? <strong>{inline.marks?.includes('italic') ? <em>{inline.text}</em> : inline.text}</strong>
           : tableCell && inline.marks?.includes('italic') ? <em>{inline.text}</em> : inline.text}
       </span>
     )
@@ -1664,7 +1665,7 @@ function PaperSurfaceQuestionItem({
                         <span
                           key={inline.nodeId}
                           data-canonical-content-node-id={inline.nodeId}
-                          data-source-marks={inline.marks?.join(' ')}
+                          data-source-marks={sourceMarksAttr(inline.marks)}
                         >
                           {inline.text}
                         </span>
@@ -1704,7 +1705,7 @@ function PaperSurfaceQuestionItem({
                     <span
                       key={inline.nodeId}
                       data-canonical-content-node-id={inline.nodeId}
-                      data-source-marks={inline.marks?.join(' ')}
+                      data-source-marks={sourceMarksAttr(inline.marks)}
                     >
                       {inline.text}
                     </span>
@@ -1870,7 +1871,7 @@ function PaperSurfaceOptionList({
                     <span
                       key={inline.nodeId}
                       data-canonical-content-node-id={inline.nodeId}
-                      data-source-marks={inline.marks?.join(' ')}
+                      data-source-marks={sourceMarksAttr(inline.marks)}
                     >
                       {inline.text}
                     </span>
