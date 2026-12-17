@@ -23,5 +23,160 @@
     "batchIndex": 5,
     "outputFile": "gaokao-frequency-1200-exhibition--visitors-at-art-exhibition.svg",
     "note": ""
+  },
+  {
+    "batchIndex": 7,
+    "outputFile": "gaokao-frequency-0942-host--hosts-welcoming-conference-guests.svg",
+    "note": "按提示用会场迎宾表现主办，主办国需看例句。"
+  },
+  {
+    "batchIndex": 8,
+    "outputFile": "gaokao-frequency-0599-type--girl-identifying-desert-plant-type.svg",
+    "note": "用卡片和同形仙人掌对应表现同一类型。"
+  },
+  {
+    "batchIndex": 10,
+    "outputFile": "gaokao-frequency-0477-event--school-charity-event-stalls.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 12,
+    "outputFile": "gaokao-frequency-0663-expert--computer-expert-explaining.svg",
+    "note": "以女专家指导同事操作电脑表现专业能力，也可能理解为普通讲解。"
+  },
+  {
+    "batchIndex": 15,
+    "outputFile": "gaokao-frequency-1081-concept--teacher-explaining-concept-examples.svg",
+    "note": "用苹果和球下落演示概念，抽象词义需结合例句。"
+  },
+  {
+    "batchIndex": 16,
+    "outputFile": "gaokao-frequency-1040-tip--coach-giving-swimming-tips.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 19,
+    "outputFile": "gaokao-frequency-0628-tend--family-eating-more-winter.svg",
+    "note": "以窗外下雪和添第二碗表现冬季多吃，习惯倾向需结合例句。"
+  },
+  {
+    "batchIndex": 20,
+    "outputFile": "gaokao-frequency-0608-approach--new-approach-ramp-and-cart.svg",
+    "note": "用斜坡代替台阶，表现换一种解决办法。"
+  },
+  {
+    "batchIndex": 21,
+    "outputFile": "gaokao-frequency-0797-style--three-learning-styles.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 22,
+    "outputFile": "gaokao-frequency-0706-amount--pinch-of-salt-into-soup.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 23,
+    "outputFile": "gaokao-frequency-0557-performance--disappointing-exam-performance.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 24,
+    "outputFile": "gaokao-frequency-1201-aspect--model-house-every-aspect.svg",
+    "note": "用两人从不同角度看同一座模型房屋比喻从各方面考虑问题。"
+  },
+  {
+    "batchIndex": 25,
+    "outputFile": "gaokao-frequency-0892-extra--host-bringing-extra-chairs.svg",
+    "note": "按三人上限保留一位已入座者、一位等候的客人和搬来额外椅子的主人。"
+  },
+  {
+    "batchIndex": 27,
+    "outputFile": "gaokao-frequency-0758-material--teacher-making-teaching-material.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 28,
+    "outputFile": "gaokao-frequency-0638-behavio-u-r--good-behavior-in-class.svg",
+    "note": "用帮同学捡铅笔和老师微笑表现良好行为。"
+  },
+  {
+    "batchIndex": 29,
+    "outputFile": "gaokao-frequency-0887-replace--replacing-broken-window-glass.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 30,
+    "outputFile": "gaokao-frequency-0562-case--lost-hikers-asking-for-help.svg",
+    "note": "用岔路迷路、打电话求助表现具体情形，短语含义需结合例句。"
+  },
+  {
+    "batchIndex": 31,
+    "outputFile": "gaokao-frequency-1090-account--taking-weather-into-account.svg",
+    "note": "对照雨天预报和收伞入包，表现考虑天气。"
+  },
+  {
+    "batchIndex": 33,
+    "outputFile": "gaokao-frequency-1132-issue--club-discussing-empty-cash-box.svg",
+    "note": "空钱箱和三人讨论表现资金不足这个问题，需结合例句。"
+  },
+  {
+    "batchIndex": 34,
+    "outputFile": "gaokao-frequency-0553-moment--helicopter-arrives-at-that-moment.svg",
+    "note": "直升机刚到、绳梯放下这一刻也可能被理解为救援。"
+  },
+  {
+    "batchIndex": 35,
+    "outputFile": "gaokao-frequency-1015-spot--perfect-picnic-spot.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 36,
+    "outputFile": "gaokao-frequency-0861-infer--inferring-anger-from-tone.svg",
+    "note": "用电话里的急促声音和想法泡里的生气表情表现从语气推断。"
+  },
+  {
+    "batchIndex": 38,
+    "outputFile": "gaokao-frequency-0932-rate--young-trees-survival-rate.svg",
+    "note": "十棵幼树中九棵长叶、一棵枯萎，以黑白线稿表现高成活率。"
+  },
+  {
+    "batchIndex": 39,
+    "outputFile": "gaokao-frequency-0636-earn--nurse-earning-respect.svg",
+    "note": "以病人握手致谢表现赢得尊重，辛勤工作需结合例句。"
+  },
+  {
+    "batchIndex": 41,
+    "outputFile": "gaokao-frequency-0720-global--global-video-call.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 42,
+    "outputFile": "gaokao-frequency-1087-suitable--choosing-suitable-party-dress.svg",
+    "note": "以礼服和登山装对照表现着装合适，聚会场合见例句。"
+  },
+  {
+    "batchIndex": 44,
+    "outputFile": "gaokao-frequency-0784-recommend--teacher-recommending-book.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 47,
+    "outputFile": "gaokao-frequency-0479-memory--old-man-trip-memory.svg",
+    "note": "按三人上限，回忆画面保留年轻时的自己和孩子。"
+  },
+  {
+    "batchIndex": 48,
+    "outputFile": "gaokao-frequency-0651-promote--magician-promoting-show.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 49,
+    "outputFile": "gaokao-frequency-0918-lower--lowering-voice-in-library.svg",
+    "note": ""
+  },
+  {
+    "batchIndex": 50,
+    "outputFile": "gaokao-frequency-0907-range--store-wide-range-of-products.svg",
+    "note": ""
   }
 ]
