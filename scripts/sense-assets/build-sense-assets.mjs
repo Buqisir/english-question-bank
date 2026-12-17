@@ -31,7 +31,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: false }
+const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true }
 
 const otter = loadOtterEntries()
 const senseById = new Map()
