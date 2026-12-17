@@ -8,7 +8,7 @@
       "drop",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "drop",
@@ -24,6 +24,34 @@
       ],
       [
         "drops",
+        "off"
+      ],
+      [
+        "drop",
+        {
+          "slot": "sb/sth"
+        },
+        "off"
+      ],
+      [
+        "dropped",
+        {
+          "slot": "sb/sth"
+        },
+        "off"
+      ],
+      [
+        "dropping",
+        {
+          "slot": "sb/sth"
+        },
+        "off"
+      ],
+      [
+        "drops",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]
@@ -49,10 +77,14 @@
     {
       "form": "dropping off",
       "tags": []
+    },
+    {
+      "form": "drops off",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-17",
   "headword": "drop (sb/sth) off",
   "senses": [
     {

@@ -13,6 +13,26 @@
       [
         "cancel",
         "out"
+      ],
+      [
+        "cancels",
+        "out"
+      ],
+      [
+        "cancelled",
+        "out"
+      ],
+      [
+        "canceled",
+        "out"
+      ],
+      [
+        "cancelling",
+        "out"
+      ],
+      [
+        "canceling",
+        "out"
       ]
     ]
   },
@@ -29,10 +49,30 @@
     {
       "form": "cancel out",
       "tags": []
+    },
+    {
+      "form": "cancels out",
+      "tags": []
+    },
+    {
+      "form": "cancelled out",
+      "tags": []
+    },
+    {
+      "form": "canceled out",
+      "tags": []
+    },
+    {
+      "form": "cancelling out",
+      "tags": []
+    },
+    {
+      "form": "canceling out",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-17",
   "headword": "cancel (sth) out",
   "senses": [
     {
