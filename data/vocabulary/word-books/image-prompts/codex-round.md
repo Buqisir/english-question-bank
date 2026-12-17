@@ -17,8 +17,8 @@
 
 ## 每张的做法
 
-1. 读这条的 sentence（例句，图注会显示它）。有 scene / avoid 就照着画。
-2. **没有 scene 的条目（v3Index 101 起）由你自己写画面**：先想现实中哪个场景里这句话自然会发生，写一句英文画面描述（地点、谁或什么、在做什么、取景远近），守上面五条；写进 done 那条的 scene 字段。好例子：redraw-v3.json 前 100 条，以及 batch-001.json 里 drawQueue 那 31 条（styleVersion 3）。
+1. 读这条的 sentence（例句，图注会显示它）、scene、avoid、people。864 条的画面都已写好，照着画，不要自己改构思。
+2. people 是 none 的整张不画人；hands 的只画手，不画脸；people 的才画人，而且按上面第 2 条画。
 3. prompt = redraw-v3.json 的 promptPrefix + "Example sentence: <sentence> Scene: <scene> Avoid: <avoid>"。用图像模型出 PNG（横版，至少 1536×1024），风格参考图：
    - 人物：eqb-original-svg-v1 里的 romantic、slice、key、however、later、local、dream、expect；
    - 无人构图：gaokao-frequency-0097-little、0149-through、0180-off、1428-absorb、0546-everything。
@@ -28,6 +28,6 @@
 
 ## 记录和提交
 
-- 每画完一张，在 redraw-v3-done.json 追加：{"v3Index", "outputFile", "scene", "people": "none" | "hands" | "people", "note"}。没把握的写 note。
+- 每画完一张，在 redraw-v3-done.json 追加：{"v3Index", "outputFile", "note"}。没把握的写 note。
 - 每画满 100 张：拼一张联系表 review/redraw-v3-NN.png（每格写 v3Index 和单词），提交一次，提交信息「词图 v3 重画：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
 - 全部画完后回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
