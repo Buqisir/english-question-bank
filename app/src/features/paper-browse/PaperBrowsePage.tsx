@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
+import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -66,12 +66,16 @@ import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
+import { SegmentedField } from '../../shared-ui/OptionField.tsx'
+import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
+import { Popover } from '../../shared-ui/Popover.tsx'
+import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
@@ -118,8 +122,7 @@ import {
 } from '../../../../shared/paper-canonical/grammarFillPublicGeometryFixtures.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { FluidHoverList } from '../../components/FluidHoverList'
-import { DisclosureIcon, DownloadFeedbackIcon } from '../../icons/MotionIcons'
-import { iconMotionInput } from '../../icons/motionInput'
+import { DownloadFeedbackIcon } from '../../icons/MotionIcons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
 import { WritingPaperPage, type UnofficialReferenceEssay } from '../paper-intelligence/WritingPaperPage'
 import {
@@ -770,13 +773,14 @@ const paperBrowseContentStyle: PaperBrowseContentStyle = {
   '--ps-page-margin-top': paperSurfaceTokens.pageMarginTop,
 }
 
-const LECTURE_PANEL_WIDTH = 440
+// BUB-522（Owner 2026-12-16 选 410 栏 · 讲评字 15）：栏从 440 收到 410，卷面在 1470 宽从 1.15 到 1.20。
+const LECTURE_PANEL_WIDTH = 410
 const RAIL_WIDTH = 120
-const LECTURE_RAIL_WIDTH = 72
 const GUTTER_WIDTH = 140
 const PAPER_BASE_WIDTH = 794
+// BUB-522（Owner 2026-12-16）：≥1440 宽目录改成弹出（不再占一栏），纸栏变宽、倍数跟着变大；纸的白边不动。
 const GRID_GAP = 24
-// 794px paper + 440px notes + 72px rail + gaps and shell padding must fit.
+// 794px paper + 410px notes + one gap and shell padding must fit.
 const DOCKED_LECTURE_MIN_WIDTH = 1440
 
 /**
@@ -789,11 +793,12 @@ function paperScreenZoomForShell(shell: HTMLElement, projector = false): number 
   // Reserve the docked layout even while closed: toggling only moves the paper.
   // Match CSS's viewport breakpoint even when the scrollbar narrows the shell.
   const canDockLecture = window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches
-  const railWidth = canDockLecture ? LECTURE_RAIL_WIDTH : RAIL_WIDTH
+  // ≥1440：目录是弹出的，不占栏；只剩纸和讲评栏两栏。
+  const railColumn = canDockLecture ? 0 : RAIL_WIDTH + GRID_GAP
   const lectureColumn = canDockLecture ? GRID_GAP + LECTURE_PANEL_WIDTH : 0
   const shellStyle = getComputedStyle(shell)
   const shellPadding = parseFloat(shellStyle.paddingLeft) + parseFloat(shellStyle.paddingRight)
-  const contentColumnWidth = shell.clientWidth - shellPadding - railWidth - GRID_GAP - lectureColumn
+  const contentColumnWidth = shell.clientWidth - shellPadding - railColumn - lectureColumn
   const gutterReserve = canDockLecture ? 0 : GUTTER_WIDTH
   const available = contentColumnWidth - gutterReserve
   const raw = Math.max(1, Math.min(1.35, available / PAPER_BASE_WIDTH))
@@ -1668,9 +1673,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 投屏（K1，2026-12-10）：讲评态的放大并排模式，URL projector=1。显过答案的题记在本页会话里，切回来仍显着。
   const [projector, setProjector] = useState(() => readProjectorParam())
   const [revealedAnswerIds, setRevealedAnswerIds] = useState<ReadonlySet<string>>(() => new Set())
-  const [openReadingOverviewGroupIds, setOpenReadingOverviewGroupIds] = useState<Set<string>>(
-    () => new Set(),
-  )
+  // BUB-522（Owner 2026-12-17）：阅读讲评栏顶「整篇 | 24 A | 25 D …」分段条选在「整篇」的题组；选题就清掉。
+  const [readingWholeGroupId, setReadingWholeGroupId] = useState<string | null>(null)
   const [readingEvidenceAnchorReadyId, setReadingEvidenceAnchorReadyId] =
     useState<string | null>(null)
   const [openSevenChoiceQuestionIds, setOpenSevenChoiceQuestionIds] = useState<string[]>([])
@@ -1823,6 +1827,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const similarDeepLinkAppliedRef = useRef(false)
   const lectureToggleRef = useRef<HTMLButtonElement | null>(null)
   const [paperScreenZoom, setPaperScreenZoom] = useState(1)
+  // BUB-522：深链定位要等第一次量完倍数再滚。原来在倍数 1 时就滚，倍数改成 1.35 后纸整体变长，
+  // 落点会停在目标上面一大截（1.05 时只差 5%，看不出来）。
+  const [paperZoomMeasured, setPaperZoomMeasured] = useState(false)
   // 程序化滚动（rail 点击/深链/证据滚动）沉降期标记——钢琴键高亮仍跟
   // scrollspy，这段窗口避免中间锚点把 activeAnchor 闪乱。
   const isProgrammaticScrollRef = useRef(false)
@@ -1842,6 +1849,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const railNavRef = useRef<HTMLElement | null>(null)
   const railPanelRef = useRef<HTMLDivElement | null>(null)
   const [railVerticallyCentered, setRailVerticallyCentered] = useState(true)
+  // BUB-522：≥1440（非投屏）目录收成左边一个「目录」键，点开弹出同一份目录。
+  const [tocOpen, setTocOpen] = useState(false)
+  const tocTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [viewportDocked, setViewportDocked] = useState(
     () => typeof window !== 'undefined'
       && window.matchMedia(`(min-width: ${DOCKED_LECTURE_MIN_WIDTH}px)`).matches,
@@ -1935,7 +1945,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setLectureAnalysisFetched(false)
     setLectureAnalysisLoading(false)
     setLectureSelection(null)
-    setOpenReadingOverviewGroupIds(new Set())
+    setReadingWholeGroupId(null)
     setOpenSevenChoiceQuestionIds([])
 
     async function load(allowPrefetch = true): Promise<void> {
@@ -2355,7 +2365,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // questionId is present).
   useEffect(() => {
     if (focusAppliedRef.current || suppressInitialFocusScroll) return
-    if (loading || !asset) return
+    if (loading || !asset || !paperZoomMeasured) return
     const targetGroupId = focusGroupId || (questionId ? asset.content.questions[questionId]?.groupId ?? null : null)
     if (!targetGroupId) return
     const scroller = scrollerRef.current
@@ -2373,7 +2383,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (pickingGroups) setRailClickedAnchor(targetGroupId)
     const destination = paragraph || target
     destination.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' })
-  }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups, suppressInitialFocusScroll])
+  }, [focusGroupId, focusParagraphId, questionId, loading, asset, pickingGroups, suppressInitialFocusScroll, paperZoomMeasured])
 
   // 讲评深链的预选和 URL 写回共用同一就绪条件。解析未到时保留入口，
   // 选中后由下一次提交的 lectureSelection 接管 URL。
@@ -2837,6 +2847,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [asset, canonicalConsumption, writingSkipIndices])
 
   const dockedLecture = lectureOpen && (viewportDocked || projectorActive)
+  const tocPopover = viewportDocked && !projectorActive
+  // BUB-522：≥1440 停靠（非投屏）时讲评栏底一条固定条放「配相似」和「草稿卷」，右下角浮着的草稿丸不再压栏里的字。
+  const lectureActionBar = viewportDocked && !projectorActive && !reviewRevision
+  // 窗口变窄或进投屏时目录回到常驻栏，弹出层跟着不显示。
+  const tocShown = tocPopover && tocOpen
 
   const railGroupAnchors = useMemo(() => {
     const anchors = new Set<string>()
@@ -2931,7 +2946,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   useLayoutEffect(() => {
     if (loading || !asset) return
     updateRailActivePlate(true)
-  }, [effectiveActiveAnchor, asset, loading, updateRailActivePlate])
+  }, [effectiveActiveAnchor, asset, loading, updateRailActivePlate, tocShown])
 
   useLayoutEffect(() => {
     if (loading || !asset) return
@@ -2952,7 +2967,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       window.removeEventListener('resize', syncGeometry)
       panel.removeEventListener('scroll', syncGeometry)
     }
-  }, [asset, dockedLecture, loading, railParts, updateRailActivePlate])
+  }, [asset, dockedLecture, loading, railParts, updateRailActivePlate, tocShown])
 
   useLayoutEffect(() => {
     const rail = railNavRef.current
@@ -2983,6 +2998,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const node = shellRef.current
       if (!node) return
       setPaperScreenZoom(paperScreenZoomForShell(node, projectorActive))
+      setPaperZoomMeasured(true)
     }
 
     computeZoom()
@@ -3059,6 +3075,21 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     : null
   const panelGroupId = (followPlayback ? playbackGroup?.groupId : null) ?? lectureSelection?.groupId ?? null
 
+  // BUB-522 第 4 条：阅读换了一道题（点卷面题号或栏顶分段条），讲评栏要是已经往下滚过了分段条，
+  // 就一下子回到分段条（下面紧跟新题题干），不留在上一题讲解的半中间。只看换题，换选项、点依据不动；
+  // 本来就在栏顶附近的不动。
+  const lectureQuestionKey = lectureSelection ? `${lectureSelection.groupId}:${lectureSelection.questionId}` : null
+  useLayoutEffect(() => {
+    if (!lectureQuestionKey) return
+    const panel = rightPanelRef.current
+    const bar = panel?.querySelector<HTMLElement>('.paper-browse-reading-switch')
+    if (!panel || !bar) return
+    // ≥1440 停靠时讲评栏整栏 zoom 15/14：getBoundingClientRect 是放大后的像素，scrollTop 是栏自己的像素，先除回去。
+    const zoom = (panel as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1
+    const target = panel.scrollTop + (bar.getBoundingClientRect().top - panel.getBoundingClientRect().top) / zoom - 8
+    if (panel.scrollTop > target + 1) panel.scrollTop = Math.max(0, target)
+  }, [lectureQuestionKey])
+
   // 刀 2: 当前显式选中题的 lectureFocus —— 只喂给 panelGroupId 对应那组的
   // PaperSurface 挂载，其余题组永远拿 null（讲评开着也不跨组高亮）。
   const lectureFocusForSelection: LectureFocus | null = useMemo(() => {
@@ -3110,6 +3141,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (!lectureSelection?.questionId) return empty
     if (selectionAnswerHidden) return empty
     if (panelGroupId !== lectureSelection.groupId) return empty
+    if (readingWholeGroupId === lectureSelection.groupId) return empty
     if (panelGroupModel?.kind !== 'reading') return empty
     const evidenceId = lectureSelection.evidenceId
     const kind = evidenceId ? panelGroupModel.model.evidenceKindById[evidenceId] ?? null : null
@@ -3131,7 +3163,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       paragraphId: row?.paragraphId ?? null,
       figureRegion: row?.figureRegion ?? null,
     }
-  }, [lectureOpen, lectureSelection, panelGroupId, panelGroupModel, selectionAnswerHidden])
+  }, [lectureOpen, lectureSelection, panelGroupId, panelGroupModel, readingWholeGroupId, selectionAnswerHidden])
 
   // Canonical Reading renders its semantic blocks directly and therefore
   // does not mount the legacy textMap evidence spans that the shared dotted
@@ -3187,6 +3219,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       setRailClickedAnchor(anchor)
     }
     setActiveAnchor(anchor)
+    // BUB-522：从弹出的目录选了一项就收起（焦点不还给「目录」键）。
+    setTocOpen(false)
     // 每次都从 ref 取活节点：冷加载沉降期 scroller 容器本身也可能被
     // 替换，闭包捕获的旧节点 detached 后 querySelector 永远查空。
     const queryTarget = () =>
@@ -3254,6 +3288,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   function selectLectureQuestion(groupId: string, questionId: string): void {
     setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
+    setReadingWholeGroupId(null)
     // similar-rail (E2): 换到新题时讲评栏 body 回落到解析态——「配相似」
     // 结果列表只在同一道题上跨滚动/跨面板持续，换题就该重新走 CTA。不清
     // similarRequest/selection 本身，只切视图态：这样若用户误点又点回原题
@@ -4305,7 +4340,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const analysis = activeQuestionId ? entry.model.analysisByQuestionId[activeQuestionId] ?? null : null
       return (
         <PaperAssetAnalysisPanel
-          teachingContent={entry.model.teachingContent}
+          // BUB-522：整篇材料挪到「整篇」视图，单题视图只讲这道题。
+          teachingContent={null}
           analysis={analysis}
           hasActiveQuestion={hasActiveQuestion}
           activeOptionLabel={activeOptionLabel}
@@ -4445,7 +4481,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       ? groupModels[groupId]
       : null
     const readingOverview = readingEntry?.model.overview ?? ''
-    const readingOverviewOpen = openReadingOverviewGroupIds.has(groupId)
     const readingQuestions = group.groupType === 'reading'
       ? group.questionIds
           .map((questionId) => ({
@@ -4505,72 +4540,34 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const hasActiveQuestion = Boolean(activeQuestionId)
     const activeEvidenceId = hasActiveQuestion ? lectureSelection?.evidenceId ?? null : null
     const activeOptionLabel = hasActiveQuestion ? lectureSelection?.optionLabel ?? null : null
+    // 阅读「整篇」：没选题，或在分段条上点了「整篇」。这时下面是简介 + 篇章结构 / 全文译文 / 长难句卡片，不出单题讲解。
+    const readingWhole = group.groupType === 'reading' && (readingWholeGroupId === groupId || !activeQuestionId)
     return (
       <div className="paper-browse-lecture-body">
         {group.groupType === 'reading' ? (
           <>
             <div className="paper-browse-reading-header">
               {lectureTitle && <h4 className="paper-browse-lecture-title">{lectureTitle}</h4>}
-              {readingOverview && (
-                <Button
-                  tone="quiet"
-                  size="sm"
-                  className="paper-browse-reading-overview-toggle"
-                  {...iconMotionInput}
-                  aria-expanded={readingOverviewOpen}
-                  aria-controls={`paper-browse-reading-overview-${groupId}`}
-                  onClick={() => {
-                    setOpenReadingOverviewGroupIds((previous) => {
-                      const next = new Set(previous)
-                      if (next.has(groupId)) next.delete(groupId)
-                      else next.add(groupId)
-                      return next
-                    })
-                  }}
-                >
-                  文章简介
-                  <DisclosureIcon expanded={readingOverviewOpen} size={16} />
-                </Button>
-              )}
-              {readingOverview && (
-                <p
-                  id={`paper-browse-reading-overview-${groupId}`}
-                  className="paper-browse-reading-overview"
-                  hidden={!readingOverviewOpen}
-                >
-                  {readingOverview}
-                </p>
-              )}
             </div>
             {readingQuestions.length > 0 && (
-              <FluidHoverList
-                as="nav"
-                axis="xy"
-                itemSelector="button"
-                gapClick={false}
-                className="paper-browse-reading-question-nav"
-                aria-label={`${lectureTitle ?? group.title}题目与答案`}
-              >
-                {readingQuestions.map(({ questionId, question, answer: officialAnswer }) => {
-                  const selected = activeQuestionId === questionId
-                  // 投屏先藏后显：没显过的题只露题号。
-                  const answer = answerHidden(questionId) ? null : officialAnswer
-                  return (
-                    <button
-                      key={questionId}
-                      type="button"
-                      aria-pressed={selected}
-                      aria-label={answer
-                        ? `第 ${question.questionNo} 题，答案 ${answer}`
-                        : officialAnswer ? `第 ${question.questionNo} 题` : `第 ${question.questionNo} 题，答案未入库`}
-                      onClick={() => selectLectureQuestion(groupId, questionId)}
-                    >
-                      <span>{question.questionNo}</span>
-                      {answer && <span className="paper-browse-reading-question-answer">{answer}</span>}
-                    </button>
-                  )
-                })}
-              </FluidHoverList>
+              <SegmentedField
+                className="paper-browse-reading-switch"
+                label={`${lectureTitle ?? group.title}：整篇或题目`}
+                hideLabel
+                value={readingWhole ? 'whole' : activeQuestionId ?? 'whole'}
+                options={[
+                  { value: 'whole', label: '整篇' },
+                  ...readingQuestions.map(({ questionId, question, answer: officialAnswer }) => {
+                    // 投屏先藏后显：没显过的题只露题号。
+                    const answer = answerHidden(questionId) ? null : officialAnswer
+                    return { value: questionId, label: answer ? `${question.questionNo} ${answer}` : String(question.questionNo) }
+                  }),
+                ]}
+                onChange={(value) => {
+                  if (value === 'whole') setReadingWholeGroupId(groupId)
+                  else selectLectureQuestion(groupId, value)
+                }}
+              />
             )}
           </>
         ) : (
@@ -4603,7 +4600,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                     收起答案
                   </Button>
                 )}
-                {renderLectureAnalysisPanel({
+                {readingWhole ? (
+                  <div className="paper-browse-reading-whole">
+                    {readingOverview && <p className="paper-browse-reading-overview">{readingOverview}</p>}
+                    {readingEntry?.model.teachingContent
+                      ? <ObjectiveTeachingContent content={readingEntry.model.teachingContent} discourseOpen />
+                      : !readingOverview && <p className="paper-browse-lecture-empty">选一道题看讲评</p>}
+                  </div>
+                ) : renderLectureAnalysisPanel({
                   groupId,
                   group,
                   hasActiveQuestion,
@@ -4620,9 +4624,15 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             (program.md Q5) 渲染，写作/听力题组即便被选中也不出现这个按钮。
             E6: cloze/sevenChoices 的小题相似已下线——CTA 保留原位，文案改
             「相似篇章」，点击改调 /api/similar-passages（种子=当前题组）。 */}
-        {!reviewRevision && hasActiveQuestion && activeQuestionId && SIMILAR_SUPPORTED_GROUP_TYPES.has(group.groupType) && !projectorActive && (
-          <div className="similar-cta">
-            {/* owner 拍板 2026-07-10：按钮在最左，说明文字跟在右边 */}
+        {!lectureActionBar && renderSimilarCta(groupId, group, hasActiveQuestion, activeQuestionId)}
+      </div>
+    )
+  }
+
+  /** 「配相似 / 相似篇章」键：≥1440 停靠时放进讲评栏底的固定条（BUB-522），其余宽度和投屏照旧跟在解析下面。 */
+  function renderSimilarButton(groupId: string, group: PaperContentGroup, hasActiveQuestion: boolean, activeQuestionId: string | null): ReactNode {
+    if (!asset || reviewRevision || !hasActiveQuestion || !activeQuestionId || !SIMILAR_SUPPORTED_GROUP_TYPES.has(group.groupType) || projectorActive) return null
+    return (
             <Button
               tone="primary"
               size="sm"
@@ -4645,9 +4655,46 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             >
               {SIMILAR_PASSAGES_MODE_GROUP_TYPES.has(group.groupType) ? '相似篇章' : '配相似'}
             </Button>
-          </div>
-        )}
-      </div>
+    )
+  }
+
+  function renderSimilarCta(groupId: string, group: PaperContentGroup, hasActiveQuestion: boolean, activeQuestionId: string | null): ReactNode {
+    const button = renderSimilarButton(groupId, group, hasActiveQuestion, activeQuestionId)
+    if (!button) return null
+    // owner 拍板 2026-07-10：按钮在最左，说明文字跟在右边
+    return <div className="similar-cta">{button}</div>
+  }
+
+  function renderDraftButton(className: string): ReactNode {
+    return (
+      <Button
+        tone="strong"
+        size="sm"
+        className={className}
+        onClick={() => onOpenDraftPaperWorkbench(currentDraftPaperId)}
+        aria-label={currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）：打开草稿卷`}
+        disabled={!currentDraftPaperId || !currentDraftGroupCount}
+        icon={<BoardList size={16} />}
+      >
+        {currentDraftGroupCount === null ? '草稿卷' : `草稿卷（${currentDraftGroupCount} 组）`}
+      </Button>
+    )
+  }
+
+  /** 讲评栏底固定条（BUB-522）：左「配相似 / 相似篇章」（看解析且选了题才有），右「草稿卷（N 组）」。 */
+  function renderLectureActionBar(): ReactNode {
+    if (!asset || !lectureActionBar) return null
+    const groupId = panelGroupId
+    const group = groupId ? asset.content.groups[groupId] : undefined
+    const selectedQuestionId = group && lectureSelection?.groupId === groupId ? lectureSelection.questionId : null
+    const similarButton = similarView === 'similar' || !groupId || !group
+      ? null
+      : renderSimilarButton(groupId, group, Boolean(selectedQuestionId), selectedQuestionId)
+    return (
+      <StickyActionBar surface="paper" liftToasts={false} className="paper-browse-lecture-actions">
+        {similarButton}
+        {!showGroupDock && renderDraftButton('paper-browse-lecture-draft')}
+      </StickyActionBar>
     )
   }
 
@@ -5607,7 +5654,31 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ref={railNavRef}
           aria-label="目录"
         >
-          {renderQuietRail(dockedLecture)}
+          {tocPopover ? (
+            <>
+              <button
+                ref={tocTriggerRef}
+                type="button"
+                className="paper-browse-toc-trigger"
+                aria-expanded={tocShown}
+                aria-haspopup="dialog"
+                onClick={() => setTocOpen((open) => !open)}
+              >
+                <List size={16} aria-hidden="true" />
+                <span className="paper-browse-toc-trigger-label">目录</span>
+              </button>
+              <Popover
+                open={tocShown}
+                onClose={() => setTocOpen(false)}
+                anchorRef={tocTriggerRef}
+                label="目录"
+                placement="right"
+                className="paper-browse-toc-popover"
+              >
+                {renderQuietRail(false)}
+              </Popover>
+            </>
+          ) : renderQuietRail(dockedLecture)}
         </nav>
         {paperSelection.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
@@ -5685,6 +5756,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             data-lecture-motion={lectureOpen ? (lectureShown ? 'shown' : 'before') : 'leaving'} inert={!lectureOpen || undefined}>
             {lectureSheet ? null : lectureOpen ? (lecturePanelCacheRef.current = renderLecturePanel()) : lecturePanelCacheRef.current}
             {lectureRailFontError && <p className="paper-browse-lecture-empty" role="alert" data-paper-ui="">{lectureRailFontError}</p>}
+            {!lectureSheet && renderLectureActionBar()}
           </aside>
         ))}
         {!paperSelection.dictionaryPanel && lectureSheet && (
@@ -5718,6 +5790,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             activeEvidenceId={readingEvidenceLineContext.evidenceId}
             activeEvidenceKind={readingEvidenceLineContext.kind}
             leftSelectorPreset="paper-surface"
+            showOffscreenHint
           />
         )}
       </div>
@@ -5832,7 +5905,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       )}
       {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 App.css .eqb-button.basket-chip。
           读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。 */}
-      {!reviewRevision && !showGroupDock && (
+      {!reviewRevision && !showGroupDock && !(lectureActionBar && lectureOpen) && (
         <Button
           tone="strong"
           size="sm"

@@ -591,6 +591,24 @@
   display: none;
 }
 
+/* BUB-522（Owner 2026-12-17）：原文那头滚出可见区时不画线，在讲解那头左边挂一个小签指方向，
+ * 点了把原文滚回来。签的右边离讲解那头 10px，竖直对齐讲解那头的中线；虚线边、颜色跟线一致。 */
+.eqb-button.pi-line-offscreen-hint {
+  position: absolute;
+  z-index: 6;
+  transform: translate(calc(-100% - 10px), -50%);
+  border: 1px dashed rgba(var(--eqb-color-success-rgb), 0.55);
+  border-radius: 999px;
+  background: var(--eqb-color-paper);
+  color: var(--eqb-color-success);
+  white-space: nowrap;
+}
+
+.eqb-button.pi-line-offscreen-hint--trap {
+  border-color: rgba(var(--eqb-color-warning-rgb), 0.6);
+  color: var(--eqb-color-warning-text);
+}
+
 /*
  * The dashed evidence path.
  *

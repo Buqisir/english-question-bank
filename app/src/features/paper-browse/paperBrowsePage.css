@@ -11,7 +11,7 @@
  *
  * Layout model: 挑题态(默认) = quiet 目录 rail + 卷面居中，右侧 gutter
  * 放「加入」钮。讲评态 = rail / 卷面 / 讲评栏三栏并存。讲评栏固定宽度
- * 440px，≥1440px 视口时是常驻第三栏（独立滚动）；<1440px 视口时改为
+ * 440px（≥1440 停靠时 410px、整栏放大 15/14，目录改弹出，见文件末 BUB-522），≥1440px 视口时是常驻栏（独立滚动）；<1440px 视口时改为
  * 右侧抽屉浮层（覆盖卷面，带背景蒙层可点击关闭）。讲评开关在顶栏。
  */
 
@@ -69,10 +69,11 @@
   background: var(--eqb-color-bg, #F3F5F1);
 }
 
+/* BUB-522（Owner 2026-12-16）：≥1440 目录不再占一栏，收成左边的「目录」键（弹出）；只剩纸和讲评栏两栏。 */
 @media screen and (min-width: 1440px) {
   .paper-browse-shell,
   .paper-browse-skeleton-shell {
-    grid-template-columns: 72px minmax(0, 1fr) 440px;
+    grid-template-columns: minmax(0, 1fr) 410px;
   }
 
   .paper-browse-content {
@@ -95,8 +96,9 @@
    同一帧起步、同一条曲线、同一个时长；合上反过来，快一档（-exit）。184 > 64，走「大位移」档。
    演示站要和卷行展开分开调手感时，在 .paper-browse-page 上就近改 --motion-travel-large(-exit)，不另起名字。
    起止状态由 PaperBrowsePage 的 data-lecture-motion 切（before → shown → leaving），过渡写在下面。 */
+/* BUB-522：两栏以后，关着讲评时纸居中要挪 (410 + 24) / 2 = 217px（原来三栏是 (440 − 72) / 2 = 184）。 */
 .paper-browse-page {
-  --pb-lecture-shift: 184px;
+  --pb-lecture-shift: 217px;
 }
 
 @media screen and (min-width: 1440px) and (prefers-reduced-motion: no-preference) {
@@ -123,7 +125,7 @@
   }
 }
 
-.paper-browse-content[data-moving] ~ .pi-line-overlay {
+.paper-browse-content[data-moving] ~ :is(.pi-line-overlay, .pi-line-offscreen-hint) {
   visibility: hidden;
 }
 
@@ -904,76 +906,29 @@
   gap: 8px 16px;
 }
 
-.paper-browse-reading-overview-toggle {
-  /* 讲评栏「文章简介」：Owner 2026-11-14 决定 #1 换成 Button 淡墨小号（quiet sm），原来手写的颜色、字号、内边距和悬停变色删了。
-   * 原来右内边距是 0、箭头贴齐这一行的右边；现在用负边距抵掉 sm 的右内边距（--eqb-space-2），箭头还在原来的位置。 */
-  margin-right: calc(-1 * var(--eqb-space-2));
-}
-
-/* 字和后面的展开箭头都在 Button 的标签里：标签排成一行，间距和改前一样是 --eqb-space-1（4px）。 */
-.paper-browse-reading-overview-toggle > .eqb-button-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--eqb-space-1);
-}
-
 .paper-browse-reading-overview {
-  flex-basis: 100%;
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--pb-lecture-font-body);
   line-height: 1.7;
-  opacity: 1;
-  transform: translateY(0);
-  /* 动效角色「出现 · 贴着键出来的」：从键那边落下 4px。减少动态效果时只淡入（--motion-reveal-shift 归零）。 */
-  transition: opacity var(--motion-reveal), transform var(--motion-reveal);
-  @starting-style {
-    opacity: 0;
-    transform: translateY(calc(var(--motion-reveal-shift) * -1));
-  }
 }
 
-.paper-browse-reading-overview-toggle[data-icon-motion='instant'] ~ .paper-browse-reading-overview {
-  transition: none;
+/* BUB-522（Owner 2026-12-17）：栏顶「整篇 | 24 A | 25 D …」用共享分段选择（SegmentedField），
+   原来的「文章简介」开合键和一排题号键（FluidHoverList）去掉；整组拉满栏宽、每项等分。 */
+.paper-browse-reading-switch {
+  margin: 8px 0 14px;
 }
 
-
-.paper-browse-reading-question-nav {
-  --fh-radius: 8px;
+.paper-browse-reading-switch .eqb-segmented {
   display: flex;
-  align-self: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px 0;
+  width: 100%;
 }
 
-.paper-browse-reading-question-nav button {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--paper-ink-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
+.paper-browse-reading-switch .eqb-segmented-option {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 var(--eqb-space-1);
   font-variant-numeric: tabular-nums;
-}
-
-/* This selected paper surface intentionally overrides FluidHoverList's
- * transient hover surface: selection stays visible while hover still glides. */
-.paper-browse-reading-question-nav button[aria-pressed='true'] {
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-1);
-  color: var(--paper-ink-strong);
-  font-weight: 600;
-}
-
-.paper-browse-reading-question-nav button[aria-pressed='true'] .paper-browse-reading-question-answer {
-  color: var(--eqb-color-success);
 }
 
 .paper-browse-lecture-range {
@@ -1616,6 +1571,10 @@
   .paper-browse-shell .pi-line-overlay {
     display: none;
   }
+
+  .paper-browse-shell .pi-line-offscreen-hint {
+    display: none;
+  }
 }
 
 /* ─── similar-rail (E2) — 讲评栏「配相似」CTA + 结果态 ───
@@ -1805,10 +1764,6 @@
    都在 toast.css。原来这里把它抬到 32 层的那条删了（Toast 的播报区本来就在 32 层）。 */
 
 @media (prefers-reduced-motion: reduce) {
-  .paper-browse-reading-overview-toggle svg {
-    transition: none;
-  }
-
   .similar-rcard {
     transition: none;
   }
@@ -2535,6 +2490,10 @@
     display: block;
   }
 
+  .paper-browse-page--projector .paper-browse-shell .pi-line-offscreen-hint {
+    display: inline-flex;
+  }
+
   /* 窄于 1440 时整卷页把 shell 改成自己滚（见上面 .paper-browse-page--group-dock），顶栏就一直占着上面 72–132px。
    * 投屏改回整页滚：顶栏滚走，1366×768 也能多出两三行卷面；目录和讲评栏照旧 sticky。 */
   .paper-browse-page--projector.paper-browse-page--group-dock {
@@ -2659,4 +2618,128 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .paper-browse-usedby-short { display: inline; }
+}
+
+/* ─── BUB-522 整卷页卷面放大（Owner 2026-12-16 选 1.35 倍档） ───
+ * ≥1440 宽、不投屏：
+ * - 目录收成左边贴边的竖条「目录」键（共享 Popover 弹出同一份目录），不再占一栏；
+ * - 纸的白边和原卷一样（Owner 12-16 09:06 PT 试过收到 40 后要求改回 91），倍数由
+ *   PaperBrowsePage.tsx 的 paperScreenZoomForShell 按 794 算，上限 1.35。
+ * 投屏（.paper-browse-page--projector）有自己的三栏和重排，不经过这里；Print / PDF 也不经过这里。 */
+@media screen and (min-width: 1440px) {
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-rail {
+    position: fixed;
+    left: 6px;
+    top: 50%;
+    z-index: 20;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    transform: translateY(-50%);
+  }
+
+  .paper-browse-skeleton-rail {
+    display: none;
+  }
+
+  /* 左边留出「目录」键的位置（键在 6–32），右边内衬收到 16：1470 宽、有常驻滚动条（内宽 1455）时
+   * 纸栏 1455 − 36 − 16 − 24 − 440 = 939。 */
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-shell,
+  .paper-browse-skeleton-shell {
+    padding-left: 36px;
+    padding-right: 16px;
+  }
+}
+
+.paper-browse-toc-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 26px;
+  padding: 10px 0;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: 8px;
+  background: var(--desk-surface, #FAFCF8);
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.paper-browse-toc-trigger:hover,
+.paper-browse-toc-trigger[aria-expanded='true'] {
+  background: var(--eqb-color-paper);
+  color: var(--eqb-color-text);
+}
+
+.paper-browse-toc-trigger:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.paper-browse-toc-trigger-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+.paper-browse-toc-popover .paper-browse-rail-panel {
+  width: 104px;
+  max-width: 104px;
+  background: transparent;
+}
+
+/* BUB-522（Owner 2026-12-16 在演示站比过四版后选「410 栏 · 讲评字 15」）：≥1440 停靠讲评（不含投屏）时，
+ * 整栏按 15/14 放大，正文 14→15、中文小字和标签同比例变大（做法同投屏 --pb-projector-panel-zoom，
+ * top/height 先除回去）；栏内左右留白 16→12；选项的中文跟在英文同一行，放不下再自然折行。 */
+@media screen and (min-width: 1440px) {
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-lecture-panel {
+    --pb-docked-panel-zoom: calc(15 / 14);
+    zoom: var(--pb-docked-panel-zoom);
+    top: calc(24px / var(--pb-docked-panel-zoom));
+    height: calc((100vh - 48px) / var(--pb-docked-panel-zoom));
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* 栏底固定条（共享 StickyActionBar，PaperBrowsePage renderLectureActionBar）：左「配相似」、右「草稿卷」。
+     右下角浮着的草稿丸这时不出，原来给它让的 72px 底部净空也不要了。 */
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-lecture-panel:has(> .paper-browse-lecture-actions) {
+    padding-bottom: 0;
+  }
+
+  .paper-browse-lecture-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--eqb-space-2);
+    margin: auto -12px 0;
+    padding: 10px 12px;
+  }
+
+  .paper-browse-lecture-panel:has(> .paper-browse-lecture-actions) > .paper-browse-lecture-body {
+    padding-bottom: 16px;
+  }
+
+  .paper-browse-lecture-actions:empty {
+    display: none;
+  }
+
+  .paper-browse-lecture-actions .paper-browse-lecture-draft {
+    margin-left: auto;
+  }
+
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-lecture-panel .pi-ps-analysis-option-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+  }
+
+  .paper-browse-page:not(.paper-browse-page--projector) .paper-browse-lecture-panel button.pi-ps-analysis-option-row {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
 }

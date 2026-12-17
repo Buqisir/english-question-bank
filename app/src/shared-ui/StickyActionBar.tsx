@@ -8,6 +8,8 @@
  * 条里怎么排（flex / grid、内衬、键的宽度）由调用处定；吸底时底部要加 env(safe-area-inset-bottom)，也由调用处写进内衬。
  * 打印时不吸底。
  * 吸底时把自己的高度写到根元素的 --eqb-sticky-bar-height 上，底部提示（Toast）抬到条的上方，两者不叠（BUB-386 Fable 12-10）。
+ * liftToasts={false}：条吸在某个栏自己的滚动区底部、不在屏幕底边时（整卷页讲评栏底，BUB-522），不抬提示，
+ * 也不写根元素——改根元素上的变量会让整页重算样式，开讲评栏那一下实测慢了约 20ms。
  */
 
 import { useCallback, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react'
@@ -26,10 +28,12 @@ function publishStuckHeight() {
 type StickyActionBarProps = HTMLAttributes<HTMLDivElement> & {
   stick?: 'always' | 'narrow'
   surface?: 'desk' | 'paper'
+  /** 默认 true：吸底时把高度报给底部提示（Toast）。条不在屏幕底边时给 false。 */
+  liftToasts?: boolean
   ref?: Ref<HTMLDivElement>
 }
 
-export function StickyActionBar({ stick = 'always', surface = 'desk', className, ref, ...rest }: StickyActionBarProps) {
+export function StickyActionBar({ stick = 'always', surface = 'desk', liftToasts = true, className, ref, ...rest }: StickyActionBarProps) {
   const own = useRef<HTMLDivElement | null>(null)
   const setRef = useCallback((node: HTMLDivElement | null) => {
     own.current = node
@@ -38,7 +42,7 @@ export function StickyActionBar({ stick = 'always', surface = 'desk', className,
   }, [ref])
   useLayoutEffect(() => {
     const node = own.current
-    if (!node || typeof ResizeObserver === 'undefined') return
+    if (!liftToasts || !node || typeof ResizeObserver === 'undefined') return
     const update = () => {
       // 宽屏上的 narrow 条不吸底（普通工具条），不用抬提示。
       if (getComputedStyle(node).position === 'sticky') stuckHeights.set(node, node.getBoundingClientRect().height)
@@ -55,7 +59,7 @@ export function StickyActionBar({ stick = 'always', surface = 'desk', className,
       stuckHeights.delete(node)
       publishStuckHeight()
     }
-  }, [stick])
+  }, [stick, liftToasts])
   return (
     <div
       ref={setRef}

@@ -28,6 +28,10 @@ import { DatabaseSync } from 'node:sqlite'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 
+// 看得见的那个草稿卷入口：平时是右下角浮着的 .basket-chip；整卷页挑题组时是题组操作条里的键；
+// ≥1440 开着讲评时换成讲评栏底固定条里的「草稿卷」（BUB-522）。
+const DRAFT_CHIP = ':is(.basket-chip, .paper-browse-lecture-draft, .paper-browse-group-dock-draft):visible'
+
 // BUB-376 第 4 步：题组名单收进「目录」浮层，平时不挂；页轨上的 data-draft-order 是同一份顺序。
 const draftOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
 const waitForDraftGroup = (page, groupId) => page.waitForFunction((id) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').includes(id), groupId, { timeout: 10_000 })
@@ -294,7 +298,7 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
     held = { route, response: await route.fetch() }
     await page.evaluate(() => console.log('fixture-held-current-summary'))
   }
-  const count = number => page.locator('.basket-chip').getByText(`草稿卷（${number} 组）`, { exact: true })
+  const count = number => page.locator(DRAFT_CHIP).getByText(`草稿卷（${number} 组）`, { exact: true })
   await page.route(targetedDraft, rejectDetail)
   await page.route(summaryUrl, holdSummary)
   try {
@@ -414,7 +418,7 @@ async function verifyRetiredDraftRead(page, draftId) {
     const memberCard = await searchAndOpenGroupCard(page, MEMBER_GROUP_TITLE, MEMBER_GROUP_ID)
     await openGroupDetailFromRow(page, memberCard)
     await page.getByRole('button', { name: '加入草稿卷' }).click()
-    const newCount = page.locator('.basket-chip').getByText('草稿卷（2 组）', { exact: true })
+    const newCount = page.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true })
     await newCount.waitFor()
     await staleRead.route.fulfill({ response: staleRead.snapshot })
     staleRead = undefined
@@ -441,7 +445,7 @@ async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
   if (!removed.ok()) fail('Automatic reconciliation fixture could not remove its prior item', String(removed.status()))
   await page.goto(detail)
   await page.getByRole('button', { name: '加入草稿卷' }).waitFor()
-  await page.locator('.basket-chip').click()
+  await page.locator(DRAFT_CHIP).click()
   await page.waitForURL(/view=draft-paper/)
   await page.locator('.draft-paper-rail').waitFor()
 
@@ -480,7 +484,7 @@ async function verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftId) {
     if (addRequests !== 0) fail('A newer write escaped before the automatic UNKNOWN read settled')
     await pending.route.fulfill({ response: pending.response })
     pending = undefined
-    await page.locator('.basket-chip').getByText('草稿卷（2 组）', { exact: true }).waitFor()
+    await page.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true }).waitFor()
     if (addRequests !== 1) fail('Exactly one newer write should follow the automatic read', String(addRequests))
     pass('Automatic UNKNOWN verification holds the App write queue until its read settles')
   } finally {
@@ -574,7 +578,7 @@ async function runOwnerFlow(browser) {
       }
       const { draftPaper } = await ownerAddResponse.json()
       const confirmedCount = draftPaper.items.length
-      await page.locator('.basket-chip').getByText(`草稿卷（${confirmedCount} 组）`, { exact: true }).waitFor({ timeout: 10_000 })
+      await page.locator(DRAFT_CHIP).getByText(`草稿卷（${confirmedCount} 组）`, { exact: true }).waitFor({ timeout: 10_000 })
       pass('Owner adds a group and the draft chip displays its authoritative count while the full corpus is held')
       await Promise.all(firstCorpus.splice(0).map(({ route, snapshot }) => route.fulfill({ response: snapshot })))
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -584,9 +588,9 @@ async function runOwnerFlow(browser) {
       pass('The stale successful corpus cannot overwrite the new group membership')
 
       await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).click()
-      await page.locator('.basket-chip').getByText('草稿卷（0 组）', { exact: true }).waitFor({ timeout: 10_000 })
+      await page.locator(DRAFT_CHIP).getByText('草稿卷（0 组）', { exact: true }).waitFor({ timeout: 10_000 })
       await page.getByRole('button', { name: '加入草稿卷' }).click({ clickCount: 2 })
-      await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor({ timeout: 10_000 })
+      await page.locator(DRAFT_CHIP).getByText('草稿卷（1 组）', { exact: true }).waitFor({ timeout: 10_000 })
       pass('Undo and repeated add update the chip from the server while the corpus remains blocked')
       await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'both-failed')
       await verifyNoArgumentDraftRefresh(page, context, pendingCorpus, 'failed')
@@ -610,7 +614,7 @@ async function runOwnerFlow(browser) {
       try {
         await page.getByRole('button', { name: '加入草稿卷' }).click()
         await page.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
-        await page.locator('.basket-chip').getByText('草稿卷（1 组）', { exact: true }).waitFor()
+        await page.locator(DRAFT_CHIP).getByText('草稿卷（1 组）', { exact: true }).waitFor()
         if (await page.locator('.detail-view').getByRole('button', { name: '撤回', exact: true }).count()) {
           fail('UNKNOWN add cannot create an undo receipt for an existing row')
         }
@@ -629,7 +633,7 @@ async function runOwnerFlow(browser) {
     }
 
     // C3: open workbench via basket-chip.
-    await page.locator('.basket-chip').click()
+    await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(/view=draft-paper/)
     await page.locator('.draft-workbench-shell').waitFor({ timeout: 10_000 })
     await waitForDraftGroup(page, OWNER_GROUP_ID)
@@ -758,7 +762,7 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
     if (!memberAddResponse.ok()) {
       fail('Member add-to-draft request should succeed', await memberAddResponse.text().catch(() => `HTTP ${memberAddResponse.status()}`))
     }
-    await page.locator('.basket-chip').click()
+    await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(/view=draft-paper/)
     await page.locator('.draft-workbench-shell').waitFor({ timeout: 10_000 })
     await waitForDraftGroup(page, MEMBER_GROUP_ID)
@@ -801,7 +805,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
       VALUES (?, ?, ?, ?)
     `).run('summary-probe-item-' + suffix, draftId, 'summary-probe-missing-' + suffix, 10 + suffix))
     const getCurrent = async () => (await (await context.request.get(base + '/api/draft-papers/current?create=1')).json()).draftPaper
-    const badge = number => page.locator('.basket-chip').getByText(`草稿卷（${number} 组）`, { exact: true })
+    const badge = number => page.locator(DRAFT_CHIP).getByText(`草稿卷（${number} 组）`, { exact: true })
     const waitSummary = () => page.waitForResponse(response => response.url() === summaryPath && response.ok())
     const assertSummary = async (response, expected) => {
       const { draftSummary } = await response.json()
@@ -849,7 +853,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
     await backFromMySpace()
     await assertSummary(await differentDraftSummary, { id: second.id, count: 1 })
     await badge(1).waitFor()
-    await page.locator('.basket-chip').click()
+    await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(url => url.searchParams.get('draftPaperId') === second.id)
     pass('Returning from My Space opens the newly confirmed draft when the previous summary named a different draft')
 
@@ -985,7 +989,7 @@ async function verifyBatchWriteBoundary(browser, mode) {
     }
     if (unknown) {
       await firstTab.getByText(mixed ? /已加入 1 篇，1 篇没加入，1 篇待核实/ : /已加入 1 篇，1 篇待核实/).waitFor()
-      await firstTab.getByText('草稿卷（1 组）', { exact: true }).last().waitFor()
+      await firstTab.locator(DRAFT_CHIP).getByText('草稿卷（1 组）', { exact: true }).waitFor()
       let timer
       try {
         await Promise.race([currentDraftGate.promise, new Promise((_, reject) => {
@@ -1002,7 +1006,7 @@ async function verifyBatchWriteBoundary(browser, mode) {
       }
       await held.route.fulfill({ response: held.snapshot })
       held = undefined
-      await firstTab.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+      await firstTab.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true }).waitFor()
       if (writes.length !== groupIds.length || currentDraftRequests !== 2 || legacyVerificationReads.length
         || await firstTab.getByRole('button', { name: '撤回', exact: true }).count()) {
         fail('UNKNOWN batch must retain G1 and perform only one POST per group with no undo',
@@ -1010,7 +1014,7 @@ async function verifyBatchWriteBoundary(browser, mode) {
       }
       if (mixed) {
         await firstTab.locator('.similar-toast').getByRole('button', { name: '重试' }).click({ clickCount: 2 })
-        await firstTab.getByText('草稿卷（3 组）', { exact: true }).last().waitFor()
+        await firstTab.locator(DRAFT_CHIP).getByText('草稿卷（3 组）', { exact: true }).waitFor()
         if (JSON.stringify(writes) !== JSON.stringify([...groupIds, RETRY_GROUP_ID])) {
           fail('Mixed retry must dispatch only the definitely failed G3, once', JSON.stringify(writes))
         }
@@ -1069,12 +1073,20 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
   const dockAdd = dock.getByRole('button', { name: '加入草稿卷', exact: true })
   const dockUndo = dock.getByRole('button', { name: '撤回', exact: true })
   const dockOpen = dock.getByRole('link', { name: '已加入，打开草稿卷' })
+  // BUB-522：≥1440 目录收在「目录」键后面（弹出，选了就收起），先点开再选；选完再打开核一下当前项。
+  const tocTrigger = page.locator('.paper-browse-toc-trigger')
+  const openToc = async () => {
+    if (await tocTrigger.count() && await tocTrigger.getAttribute('aria-expanded') !== 'true') await tocTrigger.click()
+  }
   const switchGroup = async groupId => {
     const target = page.locator(`[data-paper-browse-rail-anchor="${groupId}"]`)
+    await openToc()
     await target.click()
+    await openToc()
     await target.waitFor()
     await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-current') === 'true',
       `[data-paper-browse-rail-anchor="${groupId}"]`)
+    if (await tocTrigger.count()) await tocTrigger.click()
   }
   const activeDraft = async () => (await (await context.request.get(currentUrl + '?create=1')).json()).draftPaper
   const readSummary = async () => (await (await context.request.get(summaryUrl)).json()).draftSummary
@@ -1198,11 +1210,11 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     await visitAppRoute(page, '/?view=my-space&spaceSection=files')
     await leaveMySpaceForBrowse(page)
     const d2Summary = await readSummary()
-    await page.getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).last().waitFor()
+    await page.locator(DRAFT_CHIP).getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).waitFor()
     await visitAppRoute(page, detailUrl)
     await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
     if (await ownerLink.count()) fail('Failed cards must not retain the old D1 member link after D2 confirmation')
-    await page.locator('.basket-chip').click()
+    await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(url => url.searchParams.get('draftPaperId') === d2.id)
     pass('D2 summary disarms old D1 links on cards failure while keeping the public detail')
     await page.unroute(groupsUrl, failCards)
@@ -1211,7 +1223,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     // visible, then add it from another session during an explicit verify.
     await page.goto(base + `/?view=detail&groupId=${RETRY_GROUP_ID}`)
     await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
-    await page.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+    await page.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true }).waitFor()
     await add(RETRY_GROUP_ID)
     let denied = 0
     const rejectVerification = route => {
@@ -1225,7 +1237,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     while (denied < 2 && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
     await visitAppRoute(page, `/?view=detail&groupId=${RETRY_GROUP_ID}`)
     await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
-    if (denied !== 2 || await ownerLink.count() || !(await page.getByText('草稿卷（2 组）', { exact: true }).last().isVisible())) {
+    if (denied !== 2 || await ownerLink.count() || !(await page.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true }).isVisible())) {
       fail('Same-ID cards must not promote a new member when both summaries fail', String(denied))
     }
     pass('Same-ID cards cannot promote new membership when both verification summaries fail')
@@ -1314,7 +1326,7 @@ async function verifyQueuedUndoDraftIdentity(browser, mode) {
       && request.postDataJSON().groupId === RETRY_GROUP_ID)
     firstRelease.resolve()
     await batchSecond
-    await page.getByText('草稿卷（2 组）', { exact: true }).last().waitFor()
+    await page.locator(DRAFT_CHIP).getByText('草稿卷（2 组）', { exact: true }).waitFor()
     await waitForDraftHref(page, dock, d2?.id ?? d1.id)
     if (mode !== 'stable') await lecture.focus()
     if (mode === 'return') setFixtureCurrent(user.id, d1.id)

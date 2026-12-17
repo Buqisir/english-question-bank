@@ -265,6 +265,53 @@ button.pi-ps-analysis-option-row:focus-visible {
   font-size: 0.8125rem;
   line-height: 1.6;
 }
+/* BUB-522（Owner 2026-12-17）：答案依据引文里标出定位词（绿下划线）和答案所在那段（加粗），
+ * 下面「怎么定位」只写词对词，「为什么选 X」只写说明，不再整句重复原文。 */
+.pi-ps-analysis-quote-cue {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--eqb-color-success-rgb), 0.8);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.pi-ps-analysis-quote-answer {
+  font-weight: 600;
+}
+.pi-ps-analysis-locate-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.pi-ps-analysis-locate-line > svg {
+  align-self: center;
+  color: var(--paper-ink-muted);
+}
+.pi-ps-analysis-locate-line .pi-ps-analysis-pair-source {
+  display: inline;
+  font-weight: 600;
+}
+.pi-ps-analysis-locate-role,
+.pi-ps-analysis-locate-zh {
+  color: var(--paper-ink-muted);
+  font-size: 0.8125rem;
+}
+.pi-ps-analysis-locate-cue {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--eqb-color-success-rgb), 0.8);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.pi-ps-analysis-paraphrases--why p {
+  margin-top: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.pi-ps-analysis-paraphrases--why .pi-ps-analysis-pair-target + p {
+  margin-top: 8px;
+}
 .pi-ps-analysis-question-focus {
   margin-top: 16px;
 }
@@ -682,8 +729,10 @@ button.pi-ps-analysis-distractor--selected {
 .pi-objective-teaching {
   margin-bottom: 12px;
 }
-.pi-objective-teaching-section + .pi-objective-teaching-section {
-  margin-top: 8px;
+.pi-objective-teaching {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .pi-objective-teaching-summary {
   cursor: pointer;
@@ -706,10 +755,96 @@ button.pi-ps-analysis-distractor--selected {
 .pi-objective-long-sentences p {
   margin: 0 0 8px;
 }
-.pi-objective-discourse p > b {
-  margin-inline-end: 8px;
+/* BUB-522（Owner 2026-12-17）：整篇材料改卡片，和选项卡同一族（细边、12 圆角、不投影）。
+   卡头「名字 + 几段 / 几句」，右边「展开 / 收起」。 */
+.pi-objective-card {
+  border: 1px solid rgba(44, 40, 32, 0.14);
+  border-radius: 12px;
+}
+.pi-objective-card[data-open] {
+  border-color: rgba(44, 40, 32, 0.24);
+}
+.pi-objective-card > .pi-objective-teaching-summary {
+  width: 100%;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--paper-ink-strong);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.pi-objective-card > .pi-objective-teaching-summary:hover {
+  background: rgba(44, 40, 32, 0.04);
+}
+.pi-objective-card > .pi-objective-teaching-summary:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: -2px;
+}
+.pi-objective-card[data-open] > .pi-objective-teaching-summary {
+  border-bottom: 1px solid rgba(44, 40, 32, 0.10);
+  border-radius: 12px 12px 0 0;
+}
+.pi-objective-card-count {
+  color: var(--paper-ink-muted);
+  font-size: 0.8125rem;
+}
+.pi-objective-card-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--paper-ink-muted);
+  font-size: 0.8125rem;
+}
+.pi-objective-card .pi-objective-translation,
+.pi-objective-card .pi-objective-discourse,
+.pi-objective-card .pi-objective-long-sentences {
+  margin-top: 0;
+  padding: 12px 14px 6px;
+}
+.pi-objective-discourse-summary {
   font-family: var(--paper-font-sans);
+}
+.pi-objective-discourse-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-family: var(--paper-font-sans);
+}
+.pi-objective-discourse-list li {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pi-objective-discourse-no {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(44, 40, 32, 0.06);
+  color: var(--paper-ink-muted);
   font-size: 0.75rem;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+.pi-objective-discourse-list b {
+  display: block;
+  color: var(--paper-ink-strong);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.pi-objective-discourse-list p {
+  margin: 2px 0 0;
+  color: var(--paper-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
 /* 题号标记（.pi-objective-mark*）挪到了 shared-ui/questionMarks.css，题本录音稿也用（2026-12-10）。 */
 .pi-objective-long-sentences u {

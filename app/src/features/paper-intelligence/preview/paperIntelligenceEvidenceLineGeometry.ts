@@ -211,3 +211,18 @@ export function computeOverlayGeometry(
   const d = `M ${tx.toFixed(2)} ${ty.toFixed(2)} C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${sx.toFixed(2)} ${sy.toFixed(2)}`
   return { width, height, d }
 }
+
+/**
+ * Where an anchor's y sits against the visible band of its column
+ * (BUB-522, Owner 2026-12-17): the line is only drawn when BOTH ends are
+ * inside their visible band; otherwise the host can point the reader
+ * "above" or "below". `top`/`bottom` are viewport coordinates of the band
+ * (the column's rect clipped to the viewport).
+ */
+export type AnchorSide = 'visible' | 'above' | 'below'
+
+export function anchorSide(y: number, top: number, bottom: number): AnchorSide {
+  if (y < top) return 'above'
+  if (y > bottom) return 'below'
+  return 'visible'
+}

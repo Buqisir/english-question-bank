@@ -4,6 +4,54 @@ import { FluidHoverList } from '../../components/FluidHoverList'
 import type { PaperAssetQuestionAnalysisView } from './paperAssetSurfaceAdapter.ts'
 import { ObjectiveTeachingContent } from './ObjectiveTeachingContent.tsx'
 import type { ObjectiveTeachingView } from './objectiveTeachingContentAdapter.ts'
+import type { LocationParaphrase } from '../../domain/paperAsset.ts'
+
+type QuoteMark = { text: string; kind: 'cue' | 'answer' }
+
+/** 不分大小写找第一处，找不到给 -1。 */
+function findLoose(haystack: string, needle: string): number {
+  const direct = haystack.indexOf(needle)
+  return direct >= 0 ? direct : haystack.toLowerCase().indexOf(needle.toLowerCase())
+}
+
+/** 题干定位在原文里落在哪几个词：有 targetCue 用它；没有时（题干和原文写法相同）用题干那几个词。 */
+function locateCue(pair: LocationParaphrase): string | null {
+  if (pair.sourceRole !== 'stem') return null
+  const cue = pair.targetCue?.trim() || pair.sourceText.trim()
+  const at = findLoose(pair.targetText, cue)
+  return at >= 0 ? pair.targetText.slice(at, at + cue.length) : null
+}
+
+/**
+ * BUB-522（Owner 2026-12-17）：答案依据只引一次原文，定位用的词和答案所在那段在引文里标出来
+ * （定位词画线、答案那段加粗），下面就不再整句重复原文。标不上的词不标，不猜位置。
+ */
+function renderMarkedQuote(quote: string, marks: QuoteMark[]): ReactNode {
+  const spans: Array<{ start: number; end: number; kind: QuoteMark['kind'] }> = []
+  for (const mark of marks) {
+    const text = mark.text.trim()
+    if (!text) continue
+    const start = findLoose(quote, text)
+    if (start < 0) continue
+    const end = start + text.length
+    if (spans.some((span) => start < span.end && end > span.start)) continue
+    spans.push({ start, end, kind: mark.kind })
+  }
+  if (spans.length === 0) return quote
+  spans.sort((a, b) => a.start - b.start)
+  const parts: ReactNode[] = []
+  let at = 0
+  for (const span of spans) {
+    if (span.start > at) parts.push(quote.slice(at, span.start))
+    const text = quote.slice(span.start, span.end)
+    parts.push(span.kind === 'cue'
+      ? <span key={span.start} className="pi-ps-analysis-quote-cue">{text}</span>
+      : <strong key={span.start} className="pi-ps-analysis-quote-answer">{text}</strong>)
+    at = span.end
+  }
+  if (at < quote.length) parts.push(quote.slice(at))
+  return parts
+}
 
 export type PaperAssetAnalysisPanelProps = {
   teachingContent?: ObjectiveTeachingView | null
@@ -53,6 +101,17 @@ export function PaperAssetAnalysisPanel({
   const activeLabel = analysis.options.some((option) => option.label === activeOptionLabel)
     ? activeOptionLabel
     : analysis.answer
+  const supportQuotes = analysis.supportEvidenceRows.map((row) => row.quote)
+  const quoteCovers = (text: string): boolean => supportQuotes.some((quote) => findLoose(quote, text.trim()) >= 0)
+  const stemPairs = analysis.locationParaphrases.filter((pair) => pair.sourceRole === 'stem')
+  const optionPairs = analysis.locationParaphrases.filter((pair) => pair.sourceRole !== 'stem')
+  const quoteMarks: QuoteMark[] = analysis.locationParaphrases.flatMap((pair): QuoteMark[] => {
+    const cue = locateCue(pair)
+    return [
+      ...(cue ? [{ text: cue, kind: 'cue' as const }] : []),
+      ...(pair.answerText ? [{ text: pair.answerText, kind: 'answer' as const }] : []),
+    ]
+  })
 
   return (
     <div className="pi-ps-analysis" data-pi-question-id={analysis.questionId}>
@@ -141,20 +200,60 @@ export function PaperAssetAnalysisPanel({
                           aria-pressed={row.evidenceId === activeEvidenceId}
                           onClick={() => onSelectEvidence(row.evidenceId)}
                         >
-                          <blockquote>{row.quote}</blockquote>
+                          <blockquote>{renderMarkedQuote(row.quote, quoteMarks)}</blockquote>
                         </button>
                       ))}
-                      {analysis.locationParaphrases.length > 0 && (
+                      {stemPairs.length > 0 && (
                         <div className="pi-ps-analysis-synonym">
-                          <h4>定位关系 / 同义替换</h4>
+                          <h4>怎么定位</h4>
                           <ul className="pi-ps-analysis-paraphrases">
-                            {analysis.locationParaphrases.map((item, index) => (
+                            {stemPairs.map((item, index) => {
+                              const cue = locateCue(item)
+                              // 题干和原文用词不同才有 targetCue，画「题干 X → 原文 Y」；用词相同就是原词复现，不再写两遍。
+                              const reworded = Boolean(cue && item.targetCue)
+                              return (
+                                <li key={`${item.sourceText}-${index}`}>
+                                  <span className="pi-ps-analysis-locate-line">
+                                    <span className="pi-ps-analysis-locate-role">题干</span>
+                                    <span className="pi-ps-analysis-pair-source">{item.sourceText}</span>
+                                    {item.sourceZh && <span className="pi-ps-analysis-locate-zh">{item.sourceZh}</span>}
+                                    {reworded ? (
+                                      <>
+                                        <ArrowRight size={14} aria-hidden="true" />
+                                        <span className="pi-ps-analysis-locate-role">原文</span>
+                                        <span className="pi-ps-analysis-locate-cue">{cue}</span>
+                                        {item.targetCueZh && <span className="pi-ps-analysis-locate-zh">{item.targetCueZh}</span>}
+                                      </>
+                                    ) : cue && <span className="pi-ps-analysis-locate-role">原词复现</span>}
+                                  </span>
+                                  {(!cue || !quoteCovers(item.targetText)) && (
+                                    <span className="pi-ps-analysis-pair-target">
+                                      <ArrowRight size={16} aria-hidden="true" />
+                                      <span>{cue ? renderMarkedQuote(item.targetText, [{ text: cue, kind: 'cue' }]) : item.targetText}</span>
+                                    </span>
+                                  )}
+                                  {item.note && <p>{item.note}</p>}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      )}
+                      {optionPairs.length > 0 && (
+                        <div className="pi-ps-analysis-synonym">
+                          <h4>为什么选 {option.label}</h4>
+                          <ul className="pi-ps-analysis-paraphrases pi-ps-analysis-paraphrases--why">
+                            {optionPairs.map((item, index) => (
                               <li key={`${item.sourceText}-${index}`}>
-                                <span className="pi-ps-analysis-pair-source">{item.sourceText}</span>
-                                <span className="pi-ps-analysis-pair-target">
-                                  <ArrowRight size={16} aria-hidden="true" />
-                                  <span>{item.targetText}</span>
-                                </span>
+                                {(!item.note || !quoteCovers(item.targetText)) && (
+                                  <>
+                                    <span className="pi-ps-analysis-pair-source">{item.sourceText}</span>
+                                    <span className="pi-ps-analysis-pair-target">
+                                      <ArrowRight size={16} aria-hidden="true" />
+                                      <span>{item.targetText}</span>
+                                    </span>
+                                  </>
+                                )}
                                 {item.note && <p>{item.note}</p>}
                               </li>
                             ))}
