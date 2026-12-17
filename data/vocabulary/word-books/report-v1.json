@@ -65,11 +65,11 @@
  "images": {
   "gaokaoCore": {
    "cards": 2336,
-   "cardsWithImage": 1790,
-   "cardsWithDisplayableImage": 1711,
+   "cardsWithImage": 1792,
+   "cardsWithDisplayableImage": 1716,
    "primaryCards": 1499,
-   "primaryWithImage": 1492,
-   "primaryWithDisplayableImage": 1489,
+   "primaryWithImage": 1494,
+   "primaryWithDisplayableImage": 1494,
    "cardsWithBorrowedImage": 17,
    "primaryWithBorrowedImage": 3,
    "primaryWithBorrowedDisplayableImage": 3,

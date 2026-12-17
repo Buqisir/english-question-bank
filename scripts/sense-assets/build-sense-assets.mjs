@@ -95,8 +95,9 @@ const addWord = (row, gaokaoEntryId) => { if (gaokaoEntryId && !row.words.includ
 
 /** 同一义项有新旧几张图时：能显示的优先，再按批次新的优先；其余记进 otherImages。 */
 function placeImage(row, image, caption) {
-  const rank = (img) => [img.display ? 1 : 0, img.batch ?? 0]
-  const better = (a, b) => { const ka = rank(a); const kb = rank(b); return ka[0] !== kb[0] ? ka[0] > kb[0] : ka[1] > kb[1] }
+  // 先比能否显示，再比画风版本（Owner 12-16 PT 定的 v3「像从现实里挑来的图」优先于旧画风），最后比批次。
+  const rank = (img) => [img.display ? 1 : 0, img.styleVersion ?? 2, img.batch ?? 0]
+  const better = (a, b) => { const ka = rank(a); const kb = rank(b); for (let i = 0; i < ka.length; i += 1) if (ka[i] !== kb[i]) return ka[i] > kb[i]; return false }
   if (!row.image) { row.image = image; row.caption = caption; return }
   if (better(image, row.image)) {
     row.otherImages.push({ ...row.image, caption: row.caption })
@@ -217,6 +218,7 @@ for (const n of [1, 2, 3]) {
         source: `batch-00${n}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: 'redrawn',
         review: doneFiles.get(file).note ? { note: doneFiles.get(file).note } : null,
         wordBooks: WORD_BOOK_REGISTERED[n],
+        ...(item.styleVersion ? { styleVersion: item.styleVersion } : {}),
       }
     }
     if (movedFrom) image.movedFrom = movedFrom
