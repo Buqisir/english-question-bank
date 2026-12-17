@@ -50,13 +50,6 @@
       ]
     },
     {
-      "form": "willing",
-      "tags": [
-        "participle",
-        "present"
-      ]
-    },
-    {
       "form": "would",
       "tags": [
         "past"
@@ -374,8 +367,8 @@
       "reason": "专业或古旧"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-17",
   "relatedPhrases": [
     "w:ill-will",
     "w:will-do"
