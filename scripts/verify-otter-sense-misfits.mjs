@@ -10,6 +10,7 @@ import { MISFIT_REMATCH_MAX_PAPERS, openOtterIndex, planSenseMisfits } from '../
 import { MISFIT_CHUNK_PAPERS, misfitChunks } from '../server/paper-dictionary/otterWriter.mjs'
 import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createSenseMisfitRoutes, parseMisfitBody } from '../server/paper-dictionary/senseMisfitRoutes.mjs'
+import { pendingForPaper } from '../server/paper-dictionary/senseQueue.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-misfits-')))
 const word = (headword, forms = [], kind = 'word') => [`w:${headword.replaceAll(' ', '-')}`, { entryId: `w:${headword.replaceAll(' ', '-')}`,
@@ -157,6 +158,55 @@ try {
   console.log('ok sense misfits: revoke/clear cap the papers waiting for a re-match; writes go a few papers per transaction')
   console.log('ok sense misfits: Owner/import only, dry run first and read-only, stale plans refused, marked rows leave and come back on revoke; clear touches only automatic senses')
   index.close()
+
+  // 已判短语的固定词不算待判（存储线程 75a492c5e）；短语行被标误配删掉后，它的固定词回到待判，
+  // 卷的待判计数在同一事务里跟着变（refreshPaperCounts），和队列一致。
+  {
+    const fixedIndex = openOtterIndex({ filePath: path.join(directory, 'fixed.sqlite'), now: () => Date.UTC(2026, 11, 17) })
+    fixedIndex.syncEntries(matchEntries)
+    const fixedPaper = { ...paper, paperId: 'paper-mock-fixed', groups: [{ ...paper.groups[0], groupId: 'group:paper-mock-fixed:reading-a',
+      passage: { paragraphs: [{ paragraphId: 'block:paper-mock-fixed:reading-a:1', text: 'It is kind of cold. The sky is blue.' }] } }] }
+    indexPaper(fixedIndex, fixedPaper, { match, matcherVersion: 'test-1' })
+    fixedIndex.setMeta('index_enabled', '1')
+    const senseOf = (id, kind = 'word') => [id, { entryId: id, kind, headword: id.slice(2), senses: [1, 2].map(n => ({ senseId: `${id}#s${n}`, glossZh: `义${n}` })) }]
+    const senses = new Map([senseOf('w:kind'), senseOf('w:of'), senseOf('w:sky'), senseOf('w:kind-of', 'phrase')])
+    const queue = () => pendingForPaper(fixedIndex, senses, 'paper-mock-fixed').items
+    const words = () => queue().filter(item => !item.candidates.includes('w:kind-of')).map(item => item.surface).sort()
+    const queueRows = () => queue().reduce((sum, item) => sum + item.candidates.length, 0)
+    const pendingCount = () => fixedIndex.db.prepare('SELECT pending_count FROM paper_index WHERE paper_id = ?').get('paper-mock-fixed').pending_count
+    const phraseRow = fixedIndex.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:kind-of'`).get()
+    const phraseAnchor = { paperId: phraseRow.paper_id, blockKey: phraseRow.block_key, sentence: phraseRow.sentence, start: phraseRow.start_cp,
+      end: phraseRow.end_cp, entryId: phraseRow.entry_id, blockHash: phraseRow.block_hash }
+    assert.deepEqual(words(), ['kind', 'of', 'sky'])
+    fixedIndex.writeSenseAnnotations([{ ...phraseAnchor, senseId: 'w:kind-of#s1' }], { source: 'neighbor', ruleVersion: 'neighbor-b-v1' })
+    assert.deepEqual(words(), ['sky'], 'a judged phrase keeps its fixed words out of the queue')
+    assert.equal(pendingCount(), queueRows(), 'and out of the paper count')
+    const fixedCall = async (session, body) => {
+      const sent = {}
+      await routes[0].handle({ request: {}, response: { setHeader() {} }, url: new URL('http://x/api/paper-dictionary/sense-misfits'),
+        context: { authMode: 'enforced', session, otterIndex: fixedIndex, readJsonBody: async () => body,
+          sendJson: (_r, status, payload) => Object.assign(sent, { status, payload }) } })
+      return sent
+    }
+    const run = async action => {
+      const request = { action, reason: '误配：kind of 在这里不是短语（测试）', rows: [phraseAnchor] }
+      const dry = await fixedCall(owner, { ...request, dryRun: true })
+      assert.equal(dry.payload.rows, 1, `${action} dry run plans the phrase row`)
+      const done = await fixedCall(owner, { ...request, expect: { rows: dry.payload.rows, digest: dry.payload.digest } })
+      assert.equal(done.status, 200)
+    }
+    await run('clear')
+    assert.equal(fixedIndex.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:kind-of'").get().n, 1, 'clear keeps the phrase row')
+    assert.deepEqual(words(), ['kind', 'of', 'sky'], 'once the phrase is no longer judged its fixed words are pending again')
+    assert.equal(pendingCount(), queueRows(), 'and counted again')
+    await run('mark')
+    assert.equal(fixedIndex.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:kind-of'").get().n, 0, 'the misfit phrase row is gone')
+    assert.deepEqual(words(), ['kind', 'of', 'sky'], 'its fixed words are pending again')
+    assert.equal(pendingCount(), queueRows(), 'the paper count moved in the same transaction')
+    fixedIndex.close()
+    console.log('ok sense misfits: marking a judged phrase row as a misfit puts its fixed words back to pending, counts included')
+  }
 } finally {
   rmSync(directory, { recursive: true, force: true })
 }
