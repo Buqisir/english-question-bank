@@ -13,10 +13,6 @@
       [
         "no",
         "one"
-      ],
-      [
-        "no",
-        "one's"
       ]
     ]
   },
@@ -29,14 +25,9 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [
-    {
-      "form": "no one's",
-      "tags": []
-    }
-  ],
-  "version": 2,
-  "updatedAt": "2026-12-17",
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-11-25",
   "headword": "no one",
   "senses": [
     {
