@@ -31,6 +31,17 @@ const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').mo
 const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
 const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows.map((row) => [row.senseId, row]))
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
+// 所有批次（batch-00N.json）里还在画、还没有自己能显示的图的义项（规划线程 12-16 PT：001 和 003 撞了 26 个义项，
+// 出批次时没排除已排进别的批次的义项）：不进排队；同一义项不能同时在两个批次里画；--check 时有重叠直接报错。
+const inFlight = new Map()
+for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.json`, ROOT)); n += 1) {
+  for (const item of readJson(`${P}/batch-${String(n).padStart(3, '0')}.json`).items) {
+    if (!['draw', 'library-pick'].includes(item.drawStatus ?? 'draw')) continue
+    const image = assets.get(item.otterSenseId)?.image
+    if (image?.display && !image.conceptFrom) continue
+    inFlight.set(item.otterSenseId, [...(inFlight.get(item.otterSenseId) ?? []), n])
+  }
+}
 const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
 const concepts = readJson(`${P}/sense-concepts-v1.json`).groups
 const instruction = readJson(`${P}/instruction-words-v1.json`)
@@ -88,7 +99,7 @@ for (const { entry, sense } of senseById.values()) {
   const gaokao = sense.counts?.gaokao || 0
   if (!gaokao) continue
   const asset = assets.get(sense.senseId)
-  if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId)) continue
+  if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId) || inFlight.has(sense.senseId)) continue
   const grade = grades.get(sense.senseId) ?? 'unrated'
   const mock = sense.counts?.mock || 0
   const stage = stageOf(entry)
@@ -135,6 +146,8 @@ for (const item of items) {
 }
 let rank = 0
 for (const item of queued) if (!item.reuse && !item.sharesWith) item.drawRank = ++rank
+for (const [senseId, batches] of inFlight) if (batches.length > 1) problems.push({ kind: 'sense-in-two-batches', senseId, batches })
+for (const item of queued) if (item.drawRank && inFlight.has(item.senseId)) problems.push({ kind: 'queued-sense-in-batch', senseId: item.senseId, batches: inFlight.get(item.senseId) })
 
 const toDraw = queued.filter((item) => item.drawRank)
 const stats = {
@@ -153,6 +166,7 @@ const stats = {
   phrasesInFirst300: toDraw.slice(0, 300).filter((item) => item.kind === 'phrase').length,
   withHiddenImage: toDraw.filter((item) => item.hiddenImage).length,
   withCaption: toDraw.filter((item) => item.caption).length,
+  inFlightBatchSenses: inFlight.size,
   problems: problems.length,
 }
 
@@ -170,8 +184,8 @@ const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "queue": [
 const url = new URL(OUT_REL, ROOT)
 if (CHECK) {
   const current = existsSync(url) ? readFileSync(url, 'utf8') : ''
-  if (current !== text) { console.error(`${OUT_REL} 和重新生成的不一致：先跑 node scripts/sense-assets/build-next-queue.mjs`); process.exit(1) }
   if (problems.length) { console.error(problems.slice(0, 20)); process.exit(1) }
+  if (current !== text) { console.error(`${OUT_REL} 和重新生成的不一致：先跑 node scripts/sense-assets/build-next-queue.mjs`); process.exit(1) }
   console.log('next-queue ok', JSON.stringify(stats))
 } else {
   writeFileSync(url, text)
