@@ -38,7 +38,7 @@ import { createTranslationScheduler } from '../paper-translation/scheduler.mjs'
 import { createSingleFlight } from '../paper-translation/singleFlight.mjs'
 import { createUsageLedger, unavailableLedger } from '../paper-translation/usageLedger.mjs'
 import { lookupSurface, openPaperDictionary } from './store.mjs'
-import { createSenseAssets } from './senseAssets.mjs'
+import { createSenseAssets, dedupeEntryAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
@@ -487,7 +487,7 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    return { ...entry, senses, ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    return { ...entry, senses: dedupeEntryAssets(senses), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 

@@ -1,22 +1,22 @@
 {
  "schemaVersion": "sense-assets-v1",
  "version": "sense-assets-v1",
- "note": "按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。生成：node scripts/sense-assets/build-sense-assets.mjs。",
+ "note": "按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。",
  "imageBasePath": "/vocabulary-assets/gaokao-frequency-v1/visuals",
  "stats": {
   "rows": 3582,
   "withImage": 3514,
-  "withDisplayableImage": 1813,
+  "withDisplayableImage": 1814,
   "examSenses": 7017,
   "examPhraseSenses": 1166,
   "examSensesWithImage": 2806,
-  "examSensesWithDisplayableImage": 1410,
+  "examSensesWithDisplayableImage": 1411,
   "examPhraseSensesWithDisplayableImage": 11,
   "displayableImageOnZeroCountSense": 403,
   "bySource": {
    "batch-002-draw": 722,
    "visual-selection-v1": 664,
-   "batch-003-draw": 142,
+   "batch-003-draw": 143,
    "batch-002-library": 216,
    "batch-001-draw": 35,
    "batch-003-library": 33,
@@ -25,6 +25,8 @@
   "pendingWordBookRegistration": 0,
   "noImage": 5,
   "formSenses": 75,
+  "conceptBorrowed": 1,
+  "conceptBorrowCandidates": 23,
   "problems": 0
  },
  "problems": [],
@@ -38,6 +40,146 @@
    "kind": "v1-teaching-sense-not-in-dictionary",
    "gaokaoEntryId": "gaokao-frequency-1771-essential",
    "teachingSense": "本质的"
+  }
+ ],
+ "conceptBorrowCandidates": [
+  {
+   "senseId": "w:story#s1",
+   "from": "w:tale#s1",
+   "conceptId": "c005",
+   "file": "koboyo-full-v1/gaokao-frequency-2117-tale--story.svg"
+  },
+  {
+   "senseId": "w:writer#s1",
+   "from": "w:author#s1",
+   "conceptId": "c006",
+   "file": "eqb-original-svg-v1/gaokao-frequency-0111-author.svg"
+  },
+  {
+   "senseId": "w:buy#s1",
+   "from": "w:purchase#s1",
+   "conceptId": "c007",
+   "file": "koboyo-full-v1/gaokao-frequency-1343-purchase--shopping-cart.svg"
+  },
+  {
+   "senseId": "w:teacher#s1",
+   "from": "w:educator#s1",
+   "conceptId": "c009",
+   "file": "koboyo-full-v1/gaokao-frequency-2288-educator--teacher-group-students.svg"
+  },
+  {
+   "senseId": "w:doctor#s1",
+   "from": "w:physician#s1",
+   "conceptId": "c011",
+   "file": "koboyo-full-v1/gaokao-frequency-1965-physician--doctor.svg"
+  },
+  {
+   "senseId": "w:business#s1",
+   "from": "w:company#s1",
+   "conceptId": "c023",
+   "file": "eqb-original-svg-v1/gaokao-frequency-0290-company.svg"
+  },
+  {
+   "senseId": "w:play#s4",
+   "from": "w:drama#s1",
+   "conceptId": "c029",
+   "file": "koboyo-full-v1/gaokao-frequency-2164-drama--drama.svg"
+  },
+  {
+   "senseId": "w:meeting#s1",
+   "from": "w:conference#s1",
+   "conceptId": "c041",
+   "file": "koboyo-full-v1/gaokao-frequency-1562-conference--meeting.svg"
+  },
+  {
+   "senseId": "w:cook#s2",
+   "from": "w:chef#s1",
+   "conceptId": "c045",
+   "file": "koboyo-full-v1/gaokao-frequency-1650-chef--chef.svg"
+  },
+  {
+   "senseId": "w:watch#s2",
+   "from": "w:observe#s1",
+   "conceptId": "c047",
+   "file": "koboyo-full-v1/holding-telescope-eye.svg"
+  },
+  {
+   "senseId": "w:picture#s1",
+   "from": "w:image#s1",
+   "conceptId": "c050",
+   "file": "koboyo-full-v1/gaokao-frequency-0855-image--photo-border.svg"
+  },
+  {
+   "senseId": "w:help#s2",
+   "from": "w:aid#s1",
+   "conceptId": "c052",
+   "file": "koboyo-full-v1/gaokao-frequency-1575-aid--person-helping-another.svg"
+  },
+  {
+   "senseId": "w:attend#s1",
+   "from": "w:participate#s1",
+   "conceptId": "c053",
+   "file": "koboyo-full-v1/sports-day-race.svg"
+  },
+  {
+   "senseId": "w:join#s3",
+   "from": "w:participate#s1",
+   "conceptId": "c053",
+   "file": "koboyo-full-v1/sports-day-race.svg"
+  },
+  {
+   "senseId": "w:show#s8",
+   "from": "w:performance#s1",
+   "conceptId": "c054",
+   "file": "koboyo-full-v1/gaokao-frequency-0557-performance--singer-microphone.svg"
+  },
+  {
+   "senseId": "w:competition#s1",
+   "from": "w:contest#s1",
+   "conceptId": "c055",
+   "file": "koboyo-full-v1/gaokao-frequency-2010-contest--tug-war.svg"
+  },
+  {
+   "senseId": "w:game#s2",
+   "from": "w:contest#s1",
+   "conceptId": "c055",
+   "file": "koboyo-full-v1/gaokao-frequency-2010-contest--tug-war.svg"
+  },
+  {
+   "senseId": "w:match#s1",
+   "from": "w:contest#s1",
+   "conceptId": "c055",
+   "file": "koboyo-full-v1/gaokao-frequency-2010-contest--tug-war.svg"
+  },
+  {
+   "senseId": "w:take#s7",
+   "from": "w:shoot#s3",
+   "conceptId": "c056",
+   "file": "koboyo-full-v1/videographer.svg"
+  },
+  {
+   "senseId": "w:illness#s1",
+   "from": "w:disease#s1",
+   "conceptId": "c060",
+   "file": "koboyo-full-v1/face-thermometer.svg"
+  },
+  {
+   "senseId": "w:medicine#s1",
+   "from": "w:drug#s1",
+   "conceptId": "c061",
+   "file": "koboyo-full-v1/gaokao-frequency-2294-drug--pharmacist-bottle.svg"
+  },
+  {
+   "senseId": "w:afraid#s1",
+   "from": "w:frightened#s1",
+   "conceptId": "c071",
+   "file": "koboyo-full-v1/gaokao-frequency-2128-frightened--scared.svg"
+  },
+  {
+   "senseId": "w:afraid#s1",
+   "from": "w:scare#s2",
+   "conceptId": "c071",
+   "file": "koboyo-full-v1/gaokao-frequency-1526-scare--scared.svg"
   }
  ],
  "rows": [
@@ -2066,7 +2208,7 @@
 {"senseId":"w:missing#s2","entryId":"w:missing","headword":"missing","pos":"adj.","gloss":"缺失的","counts":{"gaokao":1,"mock":20},"form":null,"image":{"set":"eqb-original-svg-v1","file":"gaokao-frequency-1847-missing.svg","mode":"sentence-scene","alt":"警员向公园工作人员出示带孩子头像的 Missing 告示，另一名警员张望搜寻，人物和搜索目的清楚","width":300,"height":250,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-1847-missing","teachingSense":"丢失的","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"not-reviewed","review":null,"wordBooks":true},"caption":{"english":"The police are searching for the missing child.","chinese":"警方正在搜寻失踪的孩子。","highlight":"missing","source":"bound-example","exampleId":"gaokao-frequency-1847-missing:a"},"audio":null,"noImage":null,"words":["gaokao-frequency-1847-missing"]},
 {"senseId":"w:mission#s1","entryId":"w:mission","headword":"mission","pos":"n.","gloss":"特定的任务或行动","counts":{"gaokao":2,"mock":27},"form":null,"image":{"set":"eqb-original-svg-v2","file":"gaokao-frequency-1948-mission--team-completes-rescue-mission.svg","mode":"sentence-scene","alt":"救援队成功完成了任务。","width":1024,"height":768,"source":"batch-002-draw","batch":2,"qaStatus":"owner_round","display":true,"displayReason":"redrawn","review":null,"wordBooks":true},"caption":{"english":"The team completed the mission successfully.","chinese":"团队成功完成了任务。","highlight":"mission","source":"teaching-example","exampleId":"gaokao-frequency-1948-mission:a"},"audio":null,"noImage":null,"otherImages":[{"set":"koboyo-full-v1","file":"gaokao-frequency-1948-mission--cartoon-flag-mission.svg","mode":"direct-sense","alt":"带靶心的任务旗是目标导向任务的稳定视觉，直接表达当前教学义“任务/使命”。","width":285,"height":285,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-1948-mission","teachingSense":"任务","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"review-bad","review":{"verdict":"bad","reason":"unclear","by":"model-prefab-2026-12-10"},"wordBooks":true,"caption":{"english":"The team completed the mission successfully.","chinese":"团队成功完成了任务。","highlight":"mission","source":"teaching-example","exampleId":"gaokao-frequency-1948-mission:a"}}],"words":["gaokao-frequency-1948-mission"]},
 {"senseId":"w:mist#s1","entryId":"w:mist","headword":"mist","pos":"n.","gloss":"薄雾","counts":{"gaokao":1,"mock":7},"form":null,"image":{"set":"eqb-original-svg-v2","file":"gaokao-frequency-2628-mist--mountain-thin-morning-mist.svg","mode":"sentence-scene","alt":"清晨薄雾笼罩着山。","width":1024,"height":768,"source":"batch-002-draw","batch":2,"qaStatus":"owner_round","display":true,"displayReason":"redrawn","review":null,"wordBooks":true},"caption":{"english":"The mountain was covered in a thin mist in the morning.","chinese":"早晨山上笼罩着一层薄雾。","highlight":"mist","source":"teaching-example","exampleId":"gaokao-frequency-2628-mist:a"},"audio":null,"noImage":null,"otherImages":[{"set":"koboyo-full-v1","file":"gaokao-frequency-2628-mist--misty-morning.svg","mode":"direct-sense","alt":"田野和山丘笼罩在薄薄晨雾中。","width":244,"height":146,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-2628-mist","teachingSense":"薄雾","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"review-bad","review":{"verdict":"bad","reason":"unclear","by":"model-prefab-2026-12-10"},"wordBooks":true,"caption":{"english":"The mountain was covered in a thin mist in the morning.","chinese":"早晨山上笼罩着一层薄雾。","highlight":"mist","source":"teaching-example","exampleId":"gaokao-frequency-2628-mist:a"}}],"words":["gaokao-frequency-2628-mist"]},
-{"senseId":"w:mistake#s1","entryId":"w:mistake","headword":"mistake","pos":"n.","gloss":"错误；失误","counts":{"gaokao":45,"mock":126},"form":null,"image":{"set":"koboyo-full-v1","file":"gaokao-frequency-0661-mistake--person-correcting-mistake.svg","mode":"sentence-scene","alt":"人物用橡皮擦掉作业纸上的错误叉号","width":197,"height":212,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-0661-mistake","teachingSense":"错误","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"not-reviewed","review":null,"wordBooks":true},"caption":{"english":"Please correct the mistake in your homework.","chinese":"请改正你作业中的错误。","highlight":"mistake","source":"bound-example","exampleId":"gaokao-frequency-0661-mistake:c"},"audio":null,"noImage":null,"words":["gaokao-frequency-0661-mistake"]},
+{"senseId":"w:mistake#s1","entryId":"w:mistake","headword":"mistake","pos":"n.","gloss":"错误；失误","counts":{"gaokao":45,"mock":126},"form":null,"image":{"set":"eqb-original-svg-v2","file":"gaokao-frequency-1078-error--error-in-calculation.svg","mode":"sentence-scene","alt":"老师指出作业里计算的错误，学生在改。","width":1024,"height":768,"source":"batch-003-draw","batch":3,"qaStatus":"owner_round","display":true,"displayReason":"concept-borrow","wordBooks":true,"conceptFrom":"w:error#s1","conceptId":"c016"},"caption":{"english":"Please correct the mistake in your homework.","chinese":"请改正你作业中的错误。","highlight":"mistake","source":"bound-example","exampleId":"gaokao-frequency-0661-mistake:c"},"audio":null,"noImage":null,"otherImages":[{"set":"koboyo-full-v1","file":"gaokao-frequency-0661-mistake--person-correcting-mistake.svg","mode":"sentence-scene","alt":"人物用橡皮擦掉作业纸上的错误叉号","width":197,"height":212,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-0661-mistake","teachingSense":"错误","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"not-reviewed","review":null,"wordBooks":true,"caption":{"english":"Please correct the mistake in your homework.","chinese":"请改正你作业中的错误。","highlight":"mistake","source":"bound-example","exampleId":"gaokao-frequency-0661-mistake:c"}}],"words":["gaokao-frequency-0661-mistake"]},
 {"senseId":"w:mistake#s4","entryId":"w:mistake","headword":"mistake","pos":"adj.","gloss":"错误的（因误解而形成的）","counts":{"gaokao":1,"mock":3},"form":"mistaken","image":null,"caption":null,"audio":null,"noImage":null,"words":[]},
 {"senseId":"w:mix#s1","entryId":"w:mix","headword":"mix","pos":"v.","gloss":"混合；搅拌","counts":{"gaokao":1,"mock":16},"form":null,"image":{"set":"eqb-original-svg-v1","file":"gaokao-frequency-1379-mix.svg","mode":"sentence-scene","alt":"水从壶中倒入有面粉的碗里，另一只手同时搅拌","width":300,"height":250,"source":"visual-selection-v1","batch":0,"fromWord":"gaokao-frequency-1379-mix","teachingSense":"混合","qaStatus":"machine_pass_pending_owner","display":false,"displayReason":"not-reviewed","review":null,"wordBooks":true},"caption":{"english":"Mix the flour and water to make a dough.","chinese":"把面粉和水混合做成面团。","highlight":"Mix","source":"bound-example","exampleId":"gaokao-frequency-1379-mix:a"},"audio":null,"noImage":null,"words":["gaokao-frequency-1379-mix"]},
 {"senseId":"w:mix#s5","entryId":"w:mix","headword":"mix","pos":"adj.","gloss":"混合的；多种成分组成的","counts":{"gaokao":1,"mock":12},"form":"mixed","image":null,"caption":null,"audio":null,"noImage":null,"words":[]},

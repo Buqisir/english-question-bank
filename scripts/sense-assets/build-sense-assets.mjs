@@ -236,6 +236,42 @@ for (const row of rows.values()) {
   row.caption = noImageCaption.get(row.senseId) ?? row.caption
 }
 
+// ---------- 概念组借图（规划线程 12-16 PT）----------
+// sense-concepts-v1.json 同组义项可以共用一张图：组员自己没有能显示的图时，借组里另一个义项能显示的图，记 conceptFrom。
+// 只在组里逐张写了 borrowable（被借的义项、借给谁、理由）才借。sentence-scene 的图离开自己的例句看不懂，默认不借；
+// direct-sense 的图原则上能借，但先只列成候选（conceptBorrowCandidates），规划看过逐张写进 borrowable 才借。
+// 借来的图在词典里不带图注（见 senseAssets.mjs）；词书卡用组员自己已批的例句当图注，没有就不放。
+export const listedBorrowers = (group, sourceId) => (group.borrowable ?? []).filter((b) => b.image === sourceId).flatMap((b) => b.members)
+const conceptBorrows = []
+const conceptBorrowCandidates = []
+const conceptGroups = new Map(readJson(`${PROMPTS}/sense-concepts-v1.json`).groups.map((group) => [group.conceptId, group]))
+for (const group of conceptGroups.values()) {
+  for (const sourceId of group.members) {
+    const source = rows.get(sourceId)
+    if (!source?.image?.display || source.image.conceptFrom) continue
+    const listed = new Set(listedBorrowers(group, sourceId))
+    for (const id of listed) if (!group.members.includes(id)) problems.push({ kind: 'concept-borrow-not-member', conceptId: group.conceptId, senseId: id })
+    for (const memberId of group.members) {
+      if (memberId === sourceId) continue
+      if (!senseById.has(memberId)) { problems.push({ kind: 'concept-member-missing', conceptId: group.conceptId, senseId: memberId }); continue }
+      const existing = rows.get(memberId)
+      if (existing?.noImage || existing?.image?.display) continue
+      if (!listed.has(memberId)) {
+        if (source.image.mode === 'direct-sense') conceptBorrowCandidates.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId, file: `${source.image.set}/${source.image.file}` })
+        continue
+      }
+      const row = rowFor(memberId)
+      if (row.pos !== source.pos) { problems.push({ kind: 'concept-borrow-mixed-pos', conceptId: group.conceptId, senseId: memberId, from: sourceId }); continue }
+      if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
+      const { review, movedFrom, replacedSense, ...rest } = source.image
+      row.image = { ...rest, conceptFrom: sourceId, conceptId: group.conceptId, displayReason: 'concept-borrow' }
+      // 组员自己的图注只留已批的（真题配套例句、已审教学例句、Owner 批的新例句）。
+      if (row.caption && !['bound-example', 'teaching-example', 'owner-approved-new'].includes(row.caption.source)) row.caption = null
+      conceptBorrows.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId })
+    }
+  }
+}
+
 // ---------- 3. 分词形容词义的实际词形 ----------
 // 词典义项有 form 字段就用它（BUB-518 加）；没有时从真题例句里数：形容词义、词条有分词形式（或释义括号里写了词形），
 // 真题例句一半以上用的是同一个分词形式。
@@ -280,7 +316,15 @@ for (const row of rows.values()) {
   if (!senseById.has(row.senseId)) problems.push({ kind: 'sense-missing', senseId: row.senseId })
   if (has(redirects, row.entryId)) problems.push({ kind: 'entry-redirected', senseId: row.senseId })
   if (row.noImage && row.image) problems.push({ kind: 'no-image-has-image', senseId: row.senseId })
-  if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
+  if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption && !row.image.conceptFrom) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
+  if (row.image?.conceptFrom) {
+    // 借来的图：被借的义项要有能显示的、自己的图（不是借来的），同一张文件，同词性，组里写了 borrowable。
+    const from = rows.get(row.image.conceptFrom)
+    const group = conceptGroups.get(row.image.conceptId)
+    const ok = from?.image?.display && !from.image.conceptFrom && from.image.file === row.image.file && from.pos === row.pos
+      && group?.members.includes(row.senseId) && listedBorrowers(group, from.senseId).includes(row.senseId)
+    if (!ok) problems.push({ kind: 'concept-borrow-invalid', senseId: row.senseId, from: row.image.conceptFrom })
+  }
   if (row.image?.set && !publicFile(row.image.set, row.image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${row.image.set}/${row.image.file}` })
   if (row.caption && row.caption.highlight && !row.caption.english.toLowerCase().includes(String(row.caption.highlight).toLowerCase())) {
     problems.push({ kind: 'caption-highlight-missing', senseId: row.senseId, highlight: row.caption.highlight })
@@ -312,17 +356,20 @@ const stats = {
   pendingWordBookRegistration: shown.filter((row) => !row.image.wordBooks).length,
   noImage: list.filter((row) => row.noImage).length,
   formSenses: list.filter((row) => row.form).length,
+  conceptBorrowed: conceptBorrows.length,
+  conceptBorrowCandidates: conceptBorrowCandidates.length,
   problems: problems.length,
 }
 
 const head = {
   schemaVersion: 'sense-assets-v1',
   version: VERSION,
-  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。生成：node scripts/sense-assets/build-sense-assets.mjs。',
+  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
   imageBasePath: VISUAL_BASE,
   stats,
   problems,
   warnings,
+  conceptBorrowCandidates,
 }
 const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "rows": [\n${list.map((row) => JSON.stringify(row)).join(',\n')}\n ]\n}\n`
 

@@ -19,8 +19,12 @@ export function compactSenseAssets(table) {
         height: image.height ?? null,
         mode: image.mode,
         alt: image.alt ?? null,
+        ...(image.conceptFrom ? { conceptFrom: image.conceptFrom } : {}),
       },
-      caption: row.caption ? { english: row.caption.english, chinese: row.caption.chinese, highlight: row.caption.highlight ?? null } : null,
+      // 借同概念组的图（conceptFrom）在词典里只给图、不给图注：组员自己的例句是给词书卡用的（规划线程 12-16 PT）。
+      caption: row.caption && !image.conceptFrom
+        ? { english: row.caption.english, chinese: row.caption.chinese, highlight: row.caption.highlight ?? null }
+        : null,
     })
   }
   return map
@@ -49,4 +53,23 @@ export function createSenseAssets({ file = DEFAULT_FILE, read = readFile, logger
       return assets.get(senseId) ?? null
     },
   }
+}
+
+/**
+ * 同一词条里同一张图只出一次（概念组借图碰上同词条的两个义项时）：留给自己画的那个义项，借来的那份去掉。
+ * senses 是已带 asset 的义项列表，返回新列表。
+ */
+export function dedupeEntryAssets(senses) {
+  const own = new Set(senses.filter(sense => sense.asset && !sense.asset.image.conceptFrom).map(sense => sense.asset.image.src))
+  const seen = new Set()
+  return senses.map(sense => {
+    const src = sense.asset?.image.src
+    if (!src) return sense
+    if ((sense.asset.image.conceptFrom && own.has(src)) || seen.has(src)) {
+      const { asset, ...rest } = sense
+      return rest
+    }
+    seen.add(src)
+    return sense
+  })
 }

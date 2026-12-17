@@ -18,7 +18,7 @@
   {"conceptId": "c013", "label": "收到", "members": ["w:get#s2", "w:receive#s1"]},
   {"conceptId": "c014", "label": "建议", "members": ["w:advise#s1", "w:recommend#s2", "w:suggest#s1"]},
   {"conceptId": "c015", "label": "交谈", "members": ["w:conversation#s1", "w:talk#s4"]},
-  {"conceptId": "c016", "label": "错误", "members": ["w:error#s1", "w:mistake#s1"]},
+  {"conceptId": "c016", "label": "错误", "members": ["w:error#s1", "w:mistake#s1"], "borrowable": [{"image": "w:error#s1", "members": ["w:mistake#s1"], "reason": "老师指出作业里的计算错误、学生在改；mistake 自己的例句 Please correct the mistake in your homework. 和图对得上", "decidedBy": "规划线程 2026-12-16 PT"}]},
   {"conceptId": "c017", "label": "旅行", "members": ["w:travel#s3", "w:trip#s1"]},
   {"conceptId": "c018", "label": "放置", "members": ["w:lay#s4", "w:place#s6", "w:put#s1", "w:set#s7"]},
   {"conceptId": "c020", "label": "方法", "members": ["w:approach#s1", "w:means#s1", "w:method#s1"]},

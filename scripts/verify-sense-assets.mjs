@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { compactSenseAssets, createSenseAssets } from '../server/paper-dictionary/senseAssets.mjs'
+import { readFileSync } from 'node:fs'
+import { compactSenseAssets, createSenseAssets, dedupeEntryAssets } from '../server/paper-dictionary/senseAssets.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 for (const script of ['scripts/sense-assets/build-sense-assets.mjs', 'scripts/sense-assets/build-next-queue.mjs']) {
@@ -41,4 +42,32 @@ assert.equal(assets.of('w:b#s1'), null)
 const missing = createSenseAssets({ file: 'x', read: async () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) }, logger: { warn() { throw new Error('ENOENT 不该告警') } } })
 await missing.load()
 assert.equal(missing.of('w:a#s1'), null)
+// 概念组借图（规划线程 12-16 PT）：借来的图在词典不带图注；同一词条里同一张图只出一次，留给自己画的义项。
+const borrowed = compactSenseAssets({ imageBasePath: '/v', rows: [
+  { senseId: 'w:e#s2', image: { display: true, set: 's', file: 'e.svg', mode: 'direct-sense', conceptFrom: 'w:e#s1' },
+    caption: { english: 'An e.', chinese: '一个戊。', source: 'bound-example' } },
+] }).get('w:e#s2')
+assert.equal(borrowed.caption, null, '借来的图不带图注')
+assert.equal(borrowed.image.conceptFrom, 'w:e#s1')
+const own = { image: { src: '/v/s/e.svg' }, caption: null }
+const lent = { image: { src: '/v/s/e.svg', conceptFrom: 'w:e#s1' }, caption: null }
+assert.deepEqual(dedupeEntryAssets([{ senseId: 'w:e#s2', asset: lent }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }]),
+  [{ senseId: 'w:e#s2' }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }], '同词条借来的那份去掉')
+
+// 真表：conceptFrom 指向能显示的、自己的图（同文件、同词性），并且组里逐张写了 borrowable（direct-sense 只进候选）。
+const real = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v1.json', import.meta.url), 'utf8'))
+const groups = new Map(JSON.parse(readFileSync(new URL('../data/vocabulary/word-books/image-prompts/sense-concepts-v1.json', import.meta.url), 'utf8')).groups
+  .map(group => [group.conceptId, group]))
+const rowById = new Map(real.rows.map(row => [row.senseId, row]))
+for (const row of real.rows) {
+  const image = row.image
+  if (!image?.conceptFrom) continue
+  const from = rowById.get(image.conceptFrom)
+  assert.ok(from?.image?.display && !from.image.conceptFrom, `${row.senseId} 借的 ${image.conceptFrom} 要有能显示的自己的图`)
+  assert.equal(from.image.file, image.file, `${row.senseId} 和被借的图是同一张`)
+  assert.equal(from.pos, row.pos, `${row.senseId} 和 ${image.conceptFrom} 词性相同`)
+  const group = groups.get(image.conceptId)
+  assert.ok(group?.borrowable?.some(b => b.image === image.conceptFrom && b.members.includes(row.senseId) && b.reason),
+    `${row.senseId} 借图要在 ${image.conceptId} 里逐张写 borrowable（带理由）`)
+}
 console.log('sense assets ok')
