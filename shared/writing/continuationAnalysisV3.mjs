@@ -230,20 +230,32 @@ function checkEssay(essay, label, context, problems, warnings) {
   const paragraphs = essay.trim().split(/\n[ \t]*\n/).map((p) => p.trim())
   if (/\n[ \t]*\n[ \t]*\n/.test(essay)) problems.push(`${label}.essay has more than one blank line between paragraphs`)
   if (paragraphs.length !== 2) problems.push(`${label}.essay has ${paragraphs.length} paragraphs, want 2`)
+  // Each paragraph opens with the starter words alone (essayStarter). Analyses
+  // written before 2026-12-07 (329549877) repeat the starter as printed, with its
+  // "Paragraph N:" label; those stay valid, with a warning, so already approved
+  // revisions keep projecting (print preview 500 on 2025 Ⅱ and 2025 八省, 2026-12-17).
+  const opened = starters.map(({ opening }) => opening)
   paragraphs.slice(0, 2).forEach((paragraph, index) => {
-    const starter = starters[index]
-    if (!normalizeContinuationText(paragraph).startsWith(normalizeContinuationText(starter))) {
+    const { opening, printed } = starters[index]
+    const text = normalizeContinuationText(paragraph)
+    const form = [opening, printed].find((candidate) => text.startsWith(normalizeContinuationText(candidate)))
+    if (form === undefined) {
       problems.push(`${label}.essay paragraph ${index + 1} does not start with starter ${index + 1}`)
-    } else if (!paragraph.startsWith(starter.trim())) {
+      return
+    }
+    opened[index] = form
+    if (form !== opening) {
+      warnings.push(`${label}.essay paragraph ${index + 1} repeats starter ${index + 1} as printed, label included`)
+    } else if (!paragraph.startsWith(opening.trim())) {
       warnings.push(`${label}.essay paragraph ${index + 1} matches starter ${index + 1} only after quote normalisation`)
     }
   })
-  const newWords = countContinuationWords(essay) - starters.reduce((sum, s) => sum + countContinuationWords(s), 0)
+  const newWords = countContinuationWords(essay) - opened.reduce((sum, s) => sum + countContinuationWords(s), 0)
   if (newWords < range[0] || newWords > range[1]) {
     problems.push(`${label}.essay has ${newWords} new words, want ${range[0]}–${range[1]}`)
   }
   let body = normalizeContinuationText(essay)
-  for (const starter of starters) body = body.replace(normalizeContinuationText(starter), ' ')
+  for (const starter of opened) body = body.replace(normalizeContinuationText(starter), ' ')
   const tokens = (body.match(WORD) || []).map((w) => w.toLowerCase())
   for (let i = 0; i + COPY_RUN <= tokens.length; i += 1) {
     const run = tokens.slice(i, i + COPY_RUN).join(' ')
@@ -295,7 +307,7 @@ export function checkContinuationAnalysisV3(analysis, { material = '', starters 
   const opening = starters.map(essayStarter)
   const sources = [material, ...starters, ...opening]
   const shared = {
-    starters: opening,
+    starters: starters.map((printed, index) => ({ opening: opening[index], printed })),
     runs: copyRuns(material),
     known: new Set(sources.flatMap(source => (source.match(WORD) || []).map(word => word.toLowerCase()))),
     sourceShare: directSpeechShare(material),
