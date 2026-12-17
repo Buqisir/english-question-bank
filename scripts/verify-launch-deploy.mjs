@@ -372,6 +372,16 @@ exit 0
       && result.stderr.includes('some immutable files did not reach R2'),
     `backup: a failed immutable-file copy still pushes the snapshots, marks the prefix incomplete and fails the run (${copies.length} copies)`)
   }
+  {
+    // The host unit's RCLONE_BWLIMIT day/night timetable must not be overridden by a flag.
+    const argsPath = join(fixtureDir, 'timetable.args')
+    const env = { ...backupEnv, EQB_TEST_RCLONE_ARGS: argsPath, RCLONE_BWLIMIT: '08:00,1M 23:30,3M' }
+    delete env.EQB_R2_BWLIMIT
+    const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env })
+    const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []).filter((call) => call.startsWith('copy\0'))
+    assert(result.stdout.includes('==> Push complete.') && copies.length === 7 && copies.every((call) => !call.includes('\0--bwlimit\0')),
+      'backup: with RCLONE_BWLIMIT set and no EQB_R2_BWLIMIT, no --bwlimit flag overrides the timetable')
+  }
 
   {
     // Otter dictionary index (WAL): snapshotted with the other dbs; on the export day its
