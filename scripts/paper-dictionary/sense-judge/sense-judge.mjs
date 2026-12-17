@@ -264,11 +264,12 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const byIdx = new Map(packet.map(item => [item.idx, item]))
   const rows = []
   const newSenses = []
+  const unsure = []
   for (const answer of answers) {
     const item = byIdx.get(answer.idx)
     if (!item) throw new Error(`答案 idx ${answer.idx} 不在题包里`)
     if (answer.pick === 'NONE') { newSenses.push({ ...answer, item }); continue }
-    if (answer.pick === 'UNSURE') continue
+    if (answer.pick === 'UNSURE') { unsure.push(item); continue }
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
     rows.push(agentRow(item, entry.entryId, answer.pick))
@@ -278,6 +279,17 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
+  // Agent 题包（agent-pack 出的目录）里判不出的处记账，7 天内不再出题包；同一目录重跑 apply 不重复记。
+  const summaryFile = path.join(dir, 'summary.json')
+  if (!dryRun && unsure.length && existsSync(LIBRARY) && existsSync(summaryFile) && readJson(summaryFile).agentPack) {
+    const ledger = path.join(LIBRARY, AGENT_UNSURE_FILE)
+    const known = new Set(readLines(ledger).map(agentItemKey))
+    const at = new Date().toISOString()
+    const lines = unsure.filter(item => !known.has(agentItemKey(item))).map(item => JSON.stringify({ at, pick: 'UNSURE',
+      entryIds: item.entries.map(entry => entry.entryId), paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence,
+      start: item.start, end: item.end, blockHash: item.blockHash }))
+    if (lines.length) appendFileSync(ledger, lines.join('\n') + '\n')
+  }
   const result = await writeBack('agent', rows, { dryRun })
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
   const accepted = rows.filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
@@ -501,7 +513,16 @@ export function agentSkipEntries(file = path.join(here, 'agent-skip-entries.json
 // priority：缺例句义项所在的词条（规划 12-16：例句不出题干后 74 个义项没了例句），这些词条的处排最前，
 // 也收模拟卷（daily 读到哪份收哪份），但只收正文和选项，不收题干（题干的处不会成为例句）。
 export const isStemItem = item => { try { return JSON.parse(item.blockKey)[1] === 'stem' } catch { return false } }
-export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set()) {
+// Agent 判不出（UNSURE）的处（规划 12-17：首日 1,500 处里 566 处 UNSURE）：apply 记进 agent-unsure.ndjson，
+// 和 phrase-skip 同一套锚点字段外加 entryIds，7 天内不再出题包，免得每天把额度花在同一批判不出的处上。
+// 只管 Agent 题包；近邻、单义项照常判这些处。
+export const AGENT_UNSURE_FILE = 'agent-unsure.ndjson'
+export const AGENT_UNSURE_DAYS = 7
+export const agentItemKey = item => skipKey(item) + '|' + (item.entryIds ?? item.entries.map(entry => entry.entryId)).join(',')
+export function recentAgentUnsure(lines, now = Date.now()) {
+  return new Set(lines.filter(line => now - Date.parse(line.at) < AGENT_UNSURE_DAYS * 86400_000).map(agentItemKey))
+}
+export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set(), unsure = new Set()) {
   const seen = new Set()
   const keep = []
   const urgent = item => item.entries.some(entry => priority.has(entry.entryId))
@@ -509,8 +530,8 @@ export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS,
   for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(item => !urgent(item))]) {
     if (item.tier !== 'gaokao' && !urgent(item)) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
-    const key = skipKey(item) + '|' + item.entries.map(entry => entry.entryId).join(',')
-    if (seen.has(key)) continue
+    const key = agentItemKey(item)
+    if (seen.has(key) || unsure.has(key)) continue
     seen.add(key)
     keep.push(item)
   }
@@ -558,15 +579,17 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   const packets = dirs.map(dir => readLines(path.join(dir, 'packet.ndjson')).map(item => ({ ...item, sourceDir: dir })))
   const all = packets.flat().length
   const priority = new Set(priorityFile ? readPriority(priorityFile) : [])
-  const items = agentPackItems(packets, skip, maxRows, priority)
+  const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure)
+  const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-agent-'))
   writeLines(path.join(dir, 'packet.ndjson'), items)
   writeFileSync(path.join(dir, 'grouped.md'), groupedText(items))
   const skipped = packets.flat().filter(item => item.entries.every(entry => skip.has(entry.entryId))).length
   const urgentRows = items.filter(item => item.entries.some(entry => priority.has(entry.entryId))).length
-  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, priorityRows: urgentRows }, null, 2))
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, priorityRows: urgentRows }, null, 2))
   if (priority.size) say(`缺例句词条优先：${urgentRows} 处`)
-  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}）：看 ${path.join(dir, 'grouped.md')}，`
+  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
     + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return dir
 }

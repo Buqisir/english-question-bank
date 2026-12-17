@@ -455,7 +455,18 @@ try {
     assert.deepEqual(urgent.map(item => [item.entries[0].entryId, item.tier, item.blockKey.startsWith('[') ? JSON.parse(item.blockKey)[1] : null]),
       [['w:infer', 'mock', 'passage'], ['w:infer', 'gaokao', 'option'], ['w:make', 'gaokao', null]],
       'priority entries first, mock rows too, stems left out')
-    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first')
+    // 判不出（UNSURE）的处 7 天内不再出题包（规划 12-17）。
+    const { recentAgentUnsure, agentItemKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const day = 86400_000
+    const now = Date.parse('2026-12-17T12:00:00Z')
+    const unsureLine = (item, daysAgo) => ({ at: new Date(now - daysAgo * day).toISOString(), pick: 'UNSURE',
+      entryIds: item.entries.map(entry => entry.entryId), paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence,
+      start: item.start, end: item.end, blockHash: item.blockHash })
+    const unsure = recentAgentUnsure([unsureLine(row(1, 'w:make'), 1), unsureLine(row(2, 'w:take'), 8)], now)
+    assert(unsure.has(agentItemKey(row(1, 'w:make'))) && !unsure.has(agentItemKey(row(2, 'w:take'))), 'UNSURE kept 7 days, then back')
+    assert.deepEqual(agentPackItems(packets, skip, 10, new Set(), unsure).map(item => [item.entries[0].entryId, item.start]),
+      [['w:take', 2], ['w:take', 50], ['w:make', 3]], 'a row judged UNSURE in the last 7 days stays out of the Agent packet')
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first; UNSURE rows sit out 7 days')
   }
   {
     const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

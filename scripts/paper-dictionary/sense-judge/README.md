@@ -15,3 +15,4 @@
 - Agent 单词判义（2026-12-16，Owner 定「虚词不判，只判实词」）：`agent-pack <daily 工作目录...> [--max-rows 1500]` 把当天 daily 出的题包并成一包，只要真题，跳过 `agent-skip-entries.json` 里的虚词（不写任何标记，放回就从名单删掉），同组候选词条的处排在一起，`grouped.md` 里义项只列一次；照常 `apply <目录>` 写回。每天一个任务判 1,000–1,500 处，不开并行子代理。
 - Agent 盲审（2026-12-16）：`agent-review --count 30 --since <当天 UTC 0 点>` 抽当天 Agent 写回的处，题包交新起的独立子代理作答（只给题），`review-apply` 后不一致的交另一个新起子代理盲裁，`review-settle` 记在 `review-results.ndjson`（rule `agent-review-1`，和近邻 review-2 分开）。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回，报规划线程。
 - 缺例句义项优先（2026-12-16）：`agent-pack ... --priority <名单>`（每行一个 entryId，或 JSON 数组 / `{ entryIds | entries | items }`），名单词条的处排最前，模拟卷读到也收，但只收正文和选项、不收题干。名单来自存储线程 `otter-dictionary/stem-only-senses/`。daily 输出另有 `pendingContentByTier`（去掉虚词名单的实词待判，服务端还在数时为 null）。
+- 判不出的处跳过（2026-12-17，规划线程定）：Agent 题包 `apply` 时把 UNSURE 的处记进样本库目录的 `agent-unsure.ndjson`（锚点字段同 `phrase-skip.ndjson`，另加 `entryIds`），7 天内 `agent-pack` 不再收这些处；近邻、单义项照常判。
