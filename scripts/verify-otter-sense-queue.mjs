@@ -490,6 +490,16 @@ try {
     assert(insideJudgedPhrase(at('w:set', 7, 10), gapSpans) && insideJudgedPhrase(at('w:off', 21, 24), gapSpans), 'fixed words of a gapped phrase stay out')
     assert(!insideJudgedPhrase(at('w:alarm', 15, 20), gapSpans), 'the word in the gap is judged as usual')
     assert(!insideJudgedPhrase({ ...at('w:alarm', 15, 20), sentenceText: 'x' }, gapSpans), 'ledger spans only hold back words of the phrase id')
+    // 待判短语挂起单词：有 parts 只挂固定词，空位里的词照常判；没有 parts 按整个范围（存储线程 75a492c5e）。
+    const { phraseHold } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const holdQueue = { entries: { 'w:set-off': { kind: 'phrase' } }, items: [
+      { blockKey: 'b', sentence: 1, start: 7, end: 24, candidates: ['w:set-off'], parts: [[7, 10], [21, 24]] },
+      { blockKey: 'b', sentence: 2, start: 0, end: 17, candidates: ['w:set-off'], parts: null }] }
+    const isPhraseItem = item => (item.candidates ?? []).includes('w:set-off')
+    const held = phraseHold(holdQueue, isPhraseItem)
+    const w = (sentence, start, end) => ({ blockKey: 'b', sentence, start, end, candidates: ['w:x'] })
+    assert(held(w(1, 7, 10)) && held(w(1, 21, 24)) && !held(w(1, 15, 20)), 'gapped phrase holds its fixed words only')
+    assert(held(w(2, 4, 9)) && !held(w(3, 4, 9)), 'no parts: the whole span, same block and sentence only')
     console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first; UNSURE rows sit out 7 days; bare words and words inside judged phrases left out')
   }
   {

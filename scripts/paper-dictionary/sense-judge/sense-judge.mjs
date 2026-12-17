@@ -177,6 +177,19 @@ export function dropSkippedPhrases(queue, skipped) {
   return { ...queue, items: (queue.items ?? []).filter(item => !(isPhrase(item) && skipped.has(skipKey(item)))) }
 }
 
+// 挂起只挂短语的固定词（存储线程 75a492c5e，规划 12-17）：短语处带 parts（有空位时每段固定词的 [start, end]，
+// 句内偏移；连写短语为 null）就按 parts 挂，空位里的词照常判；没有 parts（旧接口）按整个范围。同块同句才比。
+export function phraseHold(queue, isPhrase) {
+  const phraseSpans = new Map()
+  for (const item of (queue.items ?? []).filter(isPhrase)) {
+    const key = `${item.blockKey}#${item.sentence}`
+    const spans = Array.isArray(item.parts) && item.parts.length ? item.parts : [[item.start, item.end]]
+    phraseSpans.set(key, [...phraseSpans.get(key) ?? [], ...spans])
+  }
+  return item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
+    .some(([start, end]) => start <= item.start && item.end <= end)
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
@@ -198,13 +211,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   // 等同一处的短语行判完再说（短语判成义项 → 单词行不判义；短语误配 → 放回照常判）。
   // 队列项带 candidates，近邻结果只带 entryId。
   const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase')
-  const phraseSpans = new Map()
-  for (const item of queue.items.filter(isPhrase)) {
-    const key = `${item.blockKey}#${item.sentence}`
-    phraseSpans.set(key, [...phraseSpans.get(key) ?? [], [item.start, item.end]])
-  }
-  const inPhrase = item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
-    .some(([start, end]) => start <= item.start && item.end <= end)
+  const inPhrase = phraseHold(queue, isPhrase)
   const held = queue.items.filter(inPhrase).length
   // 原句去掉这个词后不到 3 个词的（选项、答案块里的孤词）不走近邻和单义项（规划线程 12-13 定），退回给 Agent 题包。
   const keyOf = row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end])
