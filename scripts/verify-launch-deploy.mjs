@@ -336,11 +336,13 @@ try {
   printf '%s\000' "$@"
   printf '\000'
 } >> "$EQB_TEST_RCLONE_ARGS"
+case "$1:$3" in copy:*"$EQB_TEST_RCLONE_FAIL_DEST"*) [ -n "$EQB_TEST_RCLONE_FAIL_DEST" ] && exit 1 ;; esac
+exit 0
 `, { mode: 0o755 })
   // Check copy completion independently of the later Bash mapfile retention step.
   for (const [mode, invocation, copyFlags, completion] of [
     ['dry run', ['--dry-run'], ['--dry-run'], '==> Dry run complete.'],
-    ['real run', [], ['--bwlimit', '2M'], '==> Push complete.'],
+    ['real run', [], ['--bwlimit', '2M', '--retries', '10', '--retries-sleep', '60s'], '==> Push complete.'],
   ]) {
     const argsPath = join(fixtureDir, `${mode}.args`)
     const result = spawnSync(backupScriptPath, invocation, {
@@ -354,6 +356,21 @@ try {
       '--exclude', '/.review-upload-parts/**', ...copyFlags].join('\0')
     assert(copies.length === 7 && copies.filter((call) => call.includes('\0--exclude\0')).length === 1
       && copies.includes(expected), `backup ${mode} passes the exact root-anchored exclusion to only the Import Ops copy`)
+  }
+
+  {
+    // 2026-12-17: R2 501s left a few immutable files behind and the run stopped before any
+    // database snapshot went out, three nights in a row. Snapshots must still go out.
+    const argsPath = join(fixtureDir, 'immutable-fail.args')
+    const result = spawnSync(backupScriptPath, [], { encoding: 'utf8',
+      env: { ...backupEnv, EQB_TEST_RCLONE_ARGS: argsPath, EQB_TEST_RCLONE_FAIL_DEST: '/files/published-blobs' } })
+    const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
+      .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+    assert(result.status !== 0 && result.stdout.includes('==> Push complete.')
+      && copies.some((call) => call[1].endsWith('/question-bank.sqlite'))
+      && copies.some((call) => call[1].endsWith('/INCOMPLETE-immutable-files.txt') && /\/\d{8}T\d{6}Z\/$/.test(call[2]))
+      && result.stderr.includes('some immutable files did not reach R2'),
+    `backup: a failed immutable-file copy still pushes the snapshots, marks the prefix incomplete and fails the run (${copies.length} copies)`)
   }
 
   {

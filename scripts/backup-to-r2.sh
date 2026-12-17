@@ -44,6 +44,8 @@
 #                                  them); otherwise a mktemp -d dir is used and
 #                                  cleaned up via trap.
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
+#   EQB_R2_RETRIES / EQB_R2_RETRIES_SLEEP  default: 10 / 60s, rclone passes for the
+#                                  immutable-file copies (R2 sometimes answers 501)
 #   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
 #   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs. Search phrases
 #                                  (BUB-382, QUESTION_BANK_SEARCH_PHRASES_ROOT) default to a
@@ -307,9 +309,26 @@ if [[ "$HAVE_RCLONE" -eq 0 ]]; then
 fi
 
 # Copy the files referenced by the snapshots before exposing the dated prefix.
+# 2026-12-17: R2 answers some PUTs of files written during the run with 501 NotImplemented;
+# rclone's default 3 quick passes left 6-13 such files and the whole backup stopped here
+# for three nights, so no database snapshot went out. Retry longer, and if files are
+# still missing, push the snapshots anyway with an INCOMPLETE marker and fail the run.
+R2_RETRY=(--retries "${EQB_R2_RETRIES:-10}" --retries-sleep "${EQB_R2_RETRIES_SLEEP:-60s}")
+IMMUTABLE_FAILED=0
 echo "==> Copying immutable files to $FILES_PREFIX"
-[[ -d "$IMPORT_OPS_ROOT" ]] && "${import_ops_copy[@]}" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
-[[ -d "$BLOB_ROOT" ]] && rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
+if [[ -d "$IMPORT_OPS_ROOT" ]] && ! "${import_ops_copy[@]}" --bwlimit "${EQB_R2_BWLIMIT:-1M}" "${R2_RETRY[@]}"; then
+  echo "ERROR: import-ops files did not all reach $FILES_PREFIX; snapshots still go out" >&2
+  IMMUTABLE_FAILED=1
+fi
+if [[ -d "$BLOB_ROOT" ]] && ! rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" --bwlimit "${EQB_R2_BWLIMIT:-1M}" "${R2_RETRY[@]}"; then
+  echo "ERROR: private blobs did not all reach $FILES_PREFIX; snapshots still go out" >&2
+  IMMUTABLE_FAILED=1
+fi
+if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
+  printf 'Immutable files were incomplete when this prefix was written (%s). A later run copies them.\n' "$STAMP" \
+    > "$SNAPSHOT_DIR/INCOMPLETE-immutable-files.txt"
+  rclone copy "$SNAPSHOT_DIR/INCOMPLETE-immutable-files.txt" "$REMOTE_PREFIX/" "${R2_RETRY[@]}"
+fi
 
 echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"
 rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" --bwlimit "${EQB_R2_BWLIMIT:-1M}"
@@ -347,6 +366,10 @@ else
   echo "    nothing to prune ($TOTAL_PREFIXES prefixes <= retention $RETENTION_COUNT)"
 fi
 
+if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
+  echo "FATAL: snapshots pushed, but some immutable files did not reach R2 (see ERROR above)" >&2
+  exit 1
+fi
 if [[ "$OTTER_FAILED" -eq 1 ]]; then
   echo "FATAL: backup pushed, but the otter dictionary index step failed (see ERROR above)" >&2
   exit 1
