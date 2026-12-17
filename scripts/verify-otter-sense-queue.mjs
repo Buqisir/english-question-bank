@@ -436,7 +436,8 @@ try {
     assert(skip.has('w:the') && skip.has('w:be') && !skip.has('w:have'), 'the/be skipped, have still judged')
     const senses = id => [{ senseId: `${id}#s1`, pos: 'v.', glossZh: '义1' }, { senseId: `${id}#s2`, pos: 'v.', glossZh: '义2', folded: true }]
     const row = (idx, entryId, tier = 'gaokao', start = idx) => ({ idx, paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1,
-      blockHash: 'h', marked: `s${idx}`, tier, entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
+      blockHash: 'h', marked: `s${idx}`, sentenceText: `sentence number ${idx} here`, tier,
+      entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
     const packets = [[row(0, 'w:the'), row(1, 'w:make'), row(2, 'w:take'), row(3, 'w:make')],
       [row(0, 'w:make', 'mock', 40), row(1, 'w:make', 'gaokao', 1), row(2, 'w:take', 'gaokao', 50)]]
     const items = agentPackItems(packets, skip, 10)
@@ -466,7 +467,30 @@ try {
     assert(unsure.has(agentItemKey(row(1, 'w:make'))) && !unsure.has(agentItemKey(row(2, 'w:take'))), 'UNSURE kept 7 days, then back')
     assert.deepEqual(agentPackItems(packets, skip, 10, new Set(), unsure).map(item => [item.entries[0].entryId, item.start]),
       [['w:take', 2], ['w:take', 50], ['w:make', 3]], 'a row judged UNSURE in the last 7 days stays out of the Agent packet')
-    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first; UNSURE rows sit out 7 days')
+    // 1–3 个词的句子不出题（缺例句优先的词条除外）；已判短语里的单词行不出题（规划 12-17）。
+    const { judgedPhraseSpans, insideJudgedPhrase } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const bare = { ...row(5, 'w:take', 'gaokao', 60), sentenceText: 'taken' }
+    assert.deepEqual(agentPackItems([[bare]], skip, 10).length, 0, 'a bare answer word stays out')
+    assert.deepEqual(agentPackItems([[{ ...bare, entries: [{ entryId: 'w:infer', senses: senses('w:infer') }] }]], skip, 10, new Set(['w:infer'])).length, 1,
+      'a bare word of a stem-only-sense entry still goes in')
+    const word = { ...row(6, 'w:least', 'gaokao', 34), end: 39, sentenceText: 'or at least it should be' }
+    const spans = judgedPhraseSpans({ phraseIds: new Set(['w:at-least', 'w:take-up']),
+      occurrenceLines: [{ paperId: 'p', sentenceText: 'or at least it should be', start: 31, end: 39, surface: 'at least', entryId: 'w:at-least', senseId: 'w:at-least#s2' }],
+      ledgerLines: [{ entryId: 'w:take-up', senseId: 'w:take-up#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 0, end: 7 } }] })
+    assert(insideJudgedPhrase(word, spans), 'a word inside a judged phrase (git occurrences) is found')
+    assert(insideJudgedPhrase({ ...row(7, 'w:up', 'gaokao', 5), end: 7 }, spans), 'a word inside a judged phrase (picks-ledger) is found')
+    assert(!insideJudgedPhrase({ ...row(8, 'w:it', 'gaokao', 40), end: 42, sentenceText: 'or at least it should be' }, spans), 'words beside the phrase stay')
+    assert.equal(agentPackItems([[word]], skip, 10, new Set(), new Set(), { phraseSpans: spans }).length, 0, 'judged-phrase words stay out of the packet')
+    // 带空位的短语：只挡固定词，空位里的实词照常出题。
+    const gapText = 'please set the alarm off now'
+    const gapSpans = judgedPhraseSpans({ phraseIds: new Set(['w:set-off']), occurrenceLines: [{ paperId: 'p', sentenceText: gapText, start: 7, end: 24,
+      surface: 'set the alarm off', entryId: 'w:set-off', senseId: 'w:set-off#s1', parts: [[7, 10], [21, 24]] }],
+      ledgerLines: [{ entryId: 'w:set-off', senseId: 'w:set-off#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 7, end: 24 } }] })
+    const at = (entryId, start, end) => ({ ...row(9, entryId, 'gaokao', start), end, sentenceText: gapText })
+    assert(insideJudgedPhrase(at('w:set', 7, 10), gapSpans) && insideJudgedPhrase(at('w:off', 21, 24), gapSpans), 'fixed words of a gapped phrase stay out')
+    assert(!insideJudgedPhrase(at('w:alarm', 15, 20), gapSpans), 'the word in the gap is judged as usual')
+    assert(!insideJudgedPhrase({ ...at('w:alarm', 15, 20), sentenceText: 'x' }, gapSpans), 'ledger spans only hold back words of the phrase id')
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first; UNSURE rows sit out 7 days; bare words and words inside judged phrases left out')
   }
   {
     const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
