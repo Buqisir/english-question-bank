@@ -48,11 +48,19 @@ export function handoutThemeVars(theme = 'mist') {
   return `--hd-ink: ${c.ink}; --hd-muted: ${c.muted}; --hd-deep: ${c.deep}; --hd-mid: ${c.mid}; --hd-soft: ${c.soft}; --hd-hit: ${c.hit}; --hd-line: ${c.line}; --hd-analysis: ${c.analysis}; --hd-caution: ${c.caution}; --hd-caution-text: ${c.cautionText}; --hd-answer: ${c.answer}; --hd-paper: ${c.paper};`
 }
 
+// 标题字（宋体 / 黑体）：黑体字体文件不进仓库，只在演示站放（Fable 2026-12-18：做成标题字档给 Owner 对着选）。
+// 字体在 /fonts/handout/handout-sans.woff2（演示站有），PDF 时由服务端按环境变量给的文件内联。没有文件就回退系统黑体。
+export const HANDOUT_SANS_FAMILY = 'EQB Handout Sans'
+
 export const HANDOUT_CSS = `
+.hd-doc { ${handoutThemeVars('mist')} }
+.hd-doc[data-hd-theme='mono'] { ${handoutThemeVars('mono')} }
+.hd-doc[data-hd-theme='large'] { ${handoutThemeVars('large')} }
 .hd-doc {
   --g: 2.75pt;
   --zh: "EQB Termes", "EQB Source Han Serif", serif;
   --corpus: "EQB Termes", "EQB Source Han Serif", serif;
+  --head: var(--zh);
   color: var(--hd-ink);
   font: 400 10.5pt/16.5pt var(--zh);
   -webkit-print-color-adjust: exact;
@@ -60,6 +68,7 @@ export const HANDOUT_CSS = `
   font-kerning: normal;
   text-rendering: geometricPrecision;
 }
+.hd-doc[data-hd-head='sans'] { --head: "EQB Termes", "${HANDOUT_SANS_FAMILY}", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
 .hd-doc *, .hd-doc *::before, .hd-doc *::after { box-sizing: border-box; }
 .hd-doc h1, .hd-doc h2, .hd-doc p { margin: 0; padding: 0; }
 
@@ -87,6 +96,19 @@ export const HANDOUT_CSS = `
 .hd-clip > .hd-block { position: relative; }
 
 /* 页脚：页码居中；第一页右上角班级姓名行。 */
+.hd-chrome { position: absolute; inset: 0; pointer-events: none; }
+.hd-header, .hd-footer {
+  position: absolute;
+  left: ${HANDOUT_PAGE.bodyLeftMm}mm;
+  max-width: 110mm;
+  overflow: hidden;
+  color: var(--hd-muted);
+  font: 400 9pt/13.75pt var(--zh);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hd-header { top: 12mm; }
+.hd-footer { bottom: 10mm; }
 .hd-folio {
   position: absolute;
   bottom: 10mm;
@@ -113,8 +135,8 @@ export const HANDOUT_CSS = `
 .hd-block--h2 { padding-top: calc(2 * var(--g)); padding-bottom: calc(2 * var(--g)); }
 
 .hd-p { font: 400 10.5pt/16.5pt var(--zh); text-align: justify; }
-.hd-h1 { font: 700 18pt/27.5pt var(--zh); color: var(--hd-ink); letter-spacing: 0.02em; }
-.hd-h2 { font: 700 12pt/19.25pt var(--zh); color: var(--hd-deep); }
+.hd-h1 { font: 700 18pt/27.5pt var(--head); color: var(--hd-ink); letter-spacing: 0.02em; }
+.hd-h2 { font: 700 12pt/19.25pt var(--head); color: var(--hd-deep); }
 
 /* 记号 */
 .hd-doc strong { font-weight: 700; }
@@ -153,7 +175,7 @@ export const HANDOUT_CSS = `
 
 /* 盒子：知识框、易错提醒、色块面板 */
 .hd-box { position: relative; padding: calc(3 * var(--g)) 4mm; border-radius: 7pt; }
-.hd-box-title .hd-p { font-weight: 700; color: var(--bx-deep); text-align: start; }
+.hd-box-title .hd-p { font-weight: 700; font-family: var(--head); color: var(--bx-deep); text-align: start; }
 .hd-box-title { margin-bottom: var(--g); }
 .hd-box--kbox.hd-st-soft .hd-box { background: var(--bx-soft); border: 0.75pt solid var(--bx-line); }
 .hd-box--kbox.hd-st-line .hd-box { background: var(--hd-paper); border: 0.75pt solid var(--bx-deep); }
@@ -197,7 +219,7 @@ export const HANDOUT_CSS = `
 /* 站内资源块（第 3 步）：引用原题的快照，样子跟正文一路，按行跨页（不画外框，拆开不会断框）。 */
 .hd-block--res { padding-bottom: calc(3 * var(--g)); }
 .hd-res-head { display: flex; align-items: baseline; gap: 3mm; padding-bottom: var(--g); }
-.hd-res-title { color: var(--hd-deep); font: 700 10.5pt/16.5pt var(--zh); }
+.hd-res-title { color: var(--hd-deep); font: 700 10.5pt/16.5pt var(--head); }
 .hd-res-source { color: var(--hd-muted); font: 400 9pt/16.5pt var(--zh); }
 .hd-rp { margin: 0; font: 400 10.5pt/16.5pt var(--zh); text-align: justify; white-space: pre-wrap; }
 .hd-rp:empty::before { content: '\\200b'; }
@@ -207,10 +229,11 @@ export const HANDOUT_CSS = `
 .hd-res-p + .hd-res-q, .hd-res-o + .hd-res-q { margin-top: calc(2 * var(--g)); }
 .hd-res-o { padding-left: 5mm; text-indent: 0; text-align: start; }
 .hd-res-w { padding-left: 5mm; text-indent: -5mm; text-align: start; }
+.hd-res-wgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
 .hd-res-h { margin-top: calc(2 * var(--g)); color: var(--hd-deep); font-weight: 700; text-indent: 0; text-align: start; }
 .hd-res-h:first-of-type { margin-top: 0; }
 .hd-res-a { text-indent: 0; text-align: start; }
-.hd-res--answers .hd-res-title { color: var(--hd-ink); font: 700 14pt/22pt var(--zh); }
+.hd-res--answers .hd-res-title { color: var(--hd-ink); font: 700 14pt/22pt var(--head); }
 .hd-res--answers .hd-res-head { padding-bottom: calc(2 * var(--g)); }
 
 /* 书写区 */
@@ -232,6 +255,43 @@ export const HANDOUT_CSS = `
 .hd-float { position: absolute; pointer-events: auto; }
 .hd-float--note { padding: calc(2 * var(--g)) 3mm; border: 0.75pt solid var(--hd-line); border-radius: 6pt; background: var(--hd-hit); }
 .hd-float .hd-p { font-size: 10pt; line-height: 15pt; text-align: start; }
+
+/* ---------- 第 4 步：学生版、黑白复印、大字版 ---------- */
+
+/* 学生版：例题卡的解析不印（「只印在老师版」的块和答案页由排版直接不排）。 */
+.hd-doc[data-hd-edition='student'] .hd-ex-ana { display: none; }
+
+/* 黑白复印：浅底全去掉、颜色都换墨色；深底色块换成描边加粗字（复印机印不好大片深底）。 */
+.hd-doc[data-hd-theme='mono'] .hd-block { --bx-deep: #111111; --bx-soft: #FFFFFF; --bx-line: #888888; --bx-hit: #FFFFFF; }
+.hd-doc[data-hd-theme='mono'] .hd-box--panel.hd-st-solid .hd-box { background: none; border: 1.5pt solid #111111; color: #111111; }
+.hd-doc[data-hd-theme='mono'] .hd-box--panel.hd-st-solid .hd-box-title .hd-p { color: #111111; }
+.hd-doc[data-hd-theme='mono'] .hd-box--panel.hd-st-solid .hd-box-body .hd-p { font-weight: 700; }
+.hd-doc[data-hd-theme='mono'] .hd-box--panel.hd-st-soft .hd-box,
+.hd-doc[data-hd-theme='mono'] .hd-box--kbox.hd-st-soft .hd-box { border: 0.75pt solid #888888; }
+.hd-doc[data-hd-theme='mono'] .hd-box--caution .hd-box { border: 0.75pt solid #888888; border-left: 3pt solid #111111; }
+.hd-doc[data-hd-theme='mono'] .hd-ex-ana { border-top: 0.75pt dashed #888888; }
+.hd-doc[data-hd-theme='mono'] .hd-ex-tag { color: #111111; }
+.hd-doc[data-hd-theme='mono'] .hd-block--example.hd-st-plain .hd-ex-ana { border-left-color: #111111; }
+.hd-doc[data-hd-theme='mono'] mark.hd-hl { background: none; text-decoration: underline 1.2pt #111111; text-underline-offset: 2.5pt; }
+.hd-doc[data-hd-theme='mono'] .hd-float--note { border-color: #888888; }
+
+/* 大字版：正文 13pt（约大四分之一），标题、小字、格子同比放大；颜色同雾薄荷。 */
+.hd-doc[data-hd-theme='large'] { --g: 3.4pt; font-size: 13pt; line-height: 20.4pt; }
+.hd-doc[data-hd-theme='large'] .hd-p,
+.hd-doc[data-hd-theme='large'] .hd-rp,
+.hd-doc[data-hd-theme='large'] .hd-res-title,
+.hd-doc[data-hd-theme='large'] .hd-li::before { font-size: 13pt; line-height: 20.4pt; }
+.hd-doc[data-hd-theme='large'] .hd-f { min-height: 20.4pt; }
+.hd-doc[data-hd-theme='large'] .hd-h1 { font-size: 22pt; line-height: 34pt; }
+.hd-doc[data-hd-theme='large'] .hd-h2 { font-size: 15pt; line-height: 23.8pt; }
+.hd-doc[data-hd-theme='large'] .hd-res-source,
+.hd-doc[data-hd-theme='large'] .hd-ex-source .hd-p { font-size: 11pt; line-height: 20.4pt; }
+.hd-doc[data-hd-theme='large'] .hd-ex-tag,
+.hd-doc[data-hd-theme='large'] .hd-box--kbox.hd-st-tab .hd-box-title .hd-p,
+.hd-doc[data-hd-theme='large'] .hd-tb .hd-tb-head .hd-p { font-size: 11.5pt; line-height: 19pt; }
+.hd-doc[data-hd-theme='large'] .hd-res--answers .hd-res-title { font-size: 17pt; line-height: 27pt; }
+.hd-doc[data-hd-theme='large'] .hd-float .hd-p { font-size: 12pt; line-height: 18pt; }
+.hd-doc[data-hd-theme='large'] .hd-block { --hd-wr-line: 11mm; }
 
 @media print {
   .hd-doc .hd-sheet { break-after: page; }

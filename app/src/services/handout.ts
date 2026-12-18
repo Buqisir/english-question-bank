@@ -1,6 +1,7 @@
 // 讲义台（BUB-535）的保存：和字帖同一套文档接口 /api/workshop/documents，tool = 'handout'。
 import type { HandoutRecipe } from '../../../shared/handout/handoutRecipe.mjs'
-import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
+import { directDownloadTarget, saveBlobToTarget } from './fileDownload.ts'
+import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
 
 export type HandoutDocument = {
   id: string
@@ -78,4 +79,14 @@ export async function listHandoutDocuments(): Promise<{ id: string; title: strin
   const response = await apiFetch(apiPath('/api/workshop/documents?tool=handout'))
   if (!response.ok) throw await apiErrorFromResponse(response)
   return ((await response.json()) as { documents: { id: string; title: string; updatedAt: string }[] }).documents
+}
+
+/** 导出 PDF（第 4 步）：服务端按同一份排版量、摆、打印，页数和屏幕一致。传当前配方（含没存的改动）。 */
+export async function downloadHandoutPdf(recipe: HandoutRecipe) {
+  const target = directDownloadTarget()
+  const response = await apiFetch(apiPath('/api/workshop/pdf'), { ...json({ recipe }), method: 'POST' })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const name = decodeHeaderValue(response.headers.get('x-file-name')) || `${recipe.title || '讲义'}.pdf`
+  await saveBlobToTarget(await response.blob(), name, target)
+  return { pageCount: Number.parseInt(response.headers.get('x-handout-page-count') ?? '', 10) || 0 }
 }

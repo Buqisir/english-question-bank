@@ -1,4 +1,7 @@
 /* 讲义台外壳（BUB-535）。纸面本身的样式在 shared/handout/handoutStyles.mjs（屏幕和 PDF 共用）。 */
+
+/* 标题字「黑体」：字体文件不进仓库，只在演示站放（public/fonts/handout/ 已在本机排除）；没有文件时回退系统黑体。 */
+@font-face { font-family: 'EQB Handout Sans'; src: url('/fonts/handout/handout-sans.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
 .handout-page {
   min-height: 100vh;
   background: var(--eqb-color-bg);
@@ -15,6 +18,20 @@
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* 侧栏和草稿卷同一个规矩（Owner 2026-12-11「分两类，纸不动」）：宽屏左右各留 72 的边，纸栏永远是中间那一列，
+   结构栏从左边起、站内资源从右边起叠在纸上面，开关它们纸的位置和大小都不变；留白放不下盖到纸边时换成抽屉那档投影。 */
+@media (min-width: 1100px) {
+  .handout-desk {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+    gap: 0;
+  }
+  .handout-desk > .handout-column { grid-column: 2; grid-row: 1; }
+  .handout-desk > .handout-outline-panel[data-mode='dock'] { grid-column: 1 / 3; grid-row: 1; justify-self: start; z-index: 8; }
+  .handout-desk > .handout-res-panel[data-mode='dock'] { grid-column: 2 / 4; grid-row: 1; justify-self: end; z-index: 8; }
+  .handout-desk > .eqb-side-panel[data-mode='dock'].is-covering { box-shadow: var(--elev-3); }
 }
 
 .handout-band-row {
@@ -116,12 +133,20 @@
 .handout-outline-row[aria-current='true'] { background: var(--eqb-color-state-selected); font-weight: 600; }
 .handout-outline-kind { color: var(--eqb-color-text-muted); font-size: 12px; font-weight: 400; }
 .handout-outline-row[data-kind='text'] .handout-outline-label { padding-left: 12px; }
-.handout-outline-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.handout-outline-main { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.handout-outline-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .handout-outline-page { color: var(--eqb-color-text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .handout-settings { padding: 12px 4px; }
 .handout-settings-label { margin: 0 0 8px; font-weight: 600; }
 .handout-settings-note { margin: 12px 0 0; color: var(--eqb-color-text-muted); font-size: 13px; }
+.handout-settings .handout-settings-label:not(:first-child) { margin-top: 16px; }
+.handout-settings .handout-settings-note { margin: 6px 0 0; }
+.handout-settings-checks { display: flex; flex-direction: column; gap: 8px; }
+.handout-settings-pad { padding: 0 var(--eqb-space-4) var(--eqb-space-3); }
+.handout-settings-pad > .handout-settings { padding-top: 0; }
+.handout-outline-tag { flex: none; padding: 0 4px; color: var(--eqb-color-text-muted); font-size: 11px; white-space: nowrap; }
+.handout-outline-label[data-hidden] { color: var(--eqb-color-text-muted); text-decoration: line-through; text-decoration-color: var(--eqb-color-border); }
 
 .handout-missing { display: grid; justify-items: center; gap: 16px; padding: 96px 16px; }
 

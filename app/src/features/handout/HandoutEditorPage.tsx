@@ -15,6 +15,7 @@ import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, RotateCcw, Settings, Trash, Underline } from '../../icons'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
+import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { SelectField, TextField } from '../../shared-ui/Field.tsx'
@@ -26,13 +27,13 @@ import { SidePanel } from '../../shared-ui/SidePanel.tsx'
 import { SlashMenu } from '../../shared-ui/SlashMenu.tsx'
 import { ViewDock } from '../../shared-ui/ViewDock.tsx'
 import '../../shared-ui/selection.css'
-import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX, handoutThemeVars } from '../../../../shared/handout/handoutStyles.mjs'
+import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX } from '../../../../shared/handout/handoutStyles.mjs'
 import {
-  HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
+  HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
   HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
-  HandoutConflictError, createHandoutDocument, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
+  HandoutConflictError, createHandoutDocument, downloadHandoutPdf, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
 } from '../../services/handout.ts'
 import { INSERT_ITEMS, KIND_NAMES, KIND_SHORT, TEXT_KINDS, filterInsertItems, type HandoutKind, type InsertKey } from './handoutCatalog.ts'
 import {
@@ -87,8 +88,10 @@ function useNarrow() {
   return narrow
 }
 
+const RIGHT_PANEL_W = 296
+
 const EMPTY_STATE: HandoutEngineState = {
-  outline: [], pageCount: 1, selectedId: null, selectedIds: [], selected: null, selectedFloat: null, frags: [], floats: [], canUndo: false, canRedo: false, revision: 0,
+  outline: [], pageCount: 1, theme: 'mist', page: { ...HANDOUT_PAGE_DEFAULTS }, selectedId: null, selectedIds: [], selected: null, selectedFloat: null, frags: [], floats: [], canUndo: false, canRedo: false, revision: 0,
 }
 
 /** 档位下拉：「样式：浅底 ⌄」，点开勾着当前那一档。 */
@@ -145,7 +148,6 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [outlineOpen, setOutlineOpen] = useState(true)
   const [tab, setTab] = useState<'outline' | 'paper' | 'res' | 'settings'>('paper')
   const [focusEdit, setFocusEdit] = useState<string | null>(null)
-  const [theme, setTheme] = useState<HandoutRecipe['theme']>('mist')
   const [textSel, setTextSel] = useState<HandoutTextSel | null>(null)
   const [noteOpen, setNoteOpen] = useState<HandoutTextSel | null>(null)
   const [noteDraft, setNoteDraft] = useState('')
@@ -155,7 +157,13 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [tplBusy, setTplBusy] = useState(false)
   const [toast, setToast] = useState<{ message: string; token: number; kind: 'success' | 'error' } | null>(null)
   const toastSeq = useRef(0)
-  const [resOpen, setResOpen] = useState(false)
+  // 右边一次只开一样：站内资源或讲义设置（和草稿卷的右栏一样）。
+  const [rightPanel, setRightPanel] = useState<'res' | 'settings' | null>(null)
+  const settingsOpen = rightPanel === 'settings'
+  const [exporting, setExporting] = useState(false)
+  // 页脚的字边打边存会每个字记一格撤销：先放在草稿里，离开输入框或回车时才写进讲义。
+  const [footerDraft, setFooterDraft] = useState('')
+  const [footerSeen, setFooterSeen] = useState('')
   const [fresh, setFresh] = useState<Map<string, HandoutResBlock>>(new Map())
   const [draftOpen, setDraftOpen] = useState(false)
   const [draftPaper, setDraftPaper] = useState('')
@@ -232,7 +240,6 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         loadedFor.current = { key: docRef.current.id, engine }
         lastRecipe.current = recipe
         setTitle(recipe.title)
-        setTheme(recipe.theme)
         await engine.load(recipe, 0)
         if (cancelled) return
         savedRevision.current = 0
@@ -307,10 +314,31 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   }, [])
   const scale = useMemo(() => {
     const room = Math.max(200, columnWidth - (narrow ? 16 : 48))
-    if (zoom === 'fit') return Math.min(narrow ? 1 : 1.25, room / PAGE_W)
+    // 适合页宽只看窗口（草稿卷「纸不动」）：宽屏让纸落在两侧钉住的栏（左 248、右 296）之间，开关栏都不用动纸；
+    // 窗口窄到放不下时才用满中间那列，由栏盖住纸边。
+    const between = columnWidth - 2 * (RIGHT_PANEL_W - 72 + 16)
+    if (zoom === 'fit') return Math.min(narrow ? 1 : 1.25, (!narrow && window.innerWidth >= 1100 && between >= 640 ? between : room) / PAGE_W)
     if (zoom === 'page') return Math.max(ZOOM_MIN, Math.min(1, (window.innerHeight - 180) / PAGE_H))
     return zoom
   }, [zoom, columnWidth, narrow])
+  // 钉住的两栏叠在纸两侧的留白里；盖到纸边时换成抽屉那档投影（和草稿卷一样，纸本身不动）。
+  const [panelCover, setPanelCover] = useState({ left: false, right: false })
+  useLayoutEffect(() => {
+    const check = () => {
+      const sheet = pagesRef.current?.querySelector('.hd-sheet')?.getBoundingClientRect()
+      const left = document.querySelector('.handout-desk > .handout-outline-panel[data-mode="dock"]')?.getBoundingClientRect()
+      const right = document.querySelector('.handout-desk > .handout-res-panel[data-mode="dock"]')?.getBoundingClientRect()
+      const next = { left: Boolean(sheet && left && left.right > sheet.left + 0.5), right: Boolean(sheet && right && right.left < sheet.right - 0.5) }
+      setPanelCover(prev => (prev.left === next.left && prev.right === next.right ? prev : next))
+    }
+    check()
+    let frame = window.requestAnimationFrame(() => { frame = window.requestAnimationFrame(check) })
+    window.addEventListener('resize', check)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', check)
+    }
+  }, [outlineOpen, rightPanel, scale, loadState])
   const stepZoom = (dir: -1 | 1) => setZoom(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((scale + dir * 0.1) * 10) / 10)))
   const pageCount = engineState.pageCount
   const stackHeight = pageCount * PAGE_H + (pageCount - 1) * PAGE_GAP
@@ -528,8 +556,11 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             }}
           >
             <span className="handout-outline-kind">{KIND_SHORT[item.kind]}</span>
-            <span className="handout-outline-label">{item.label || '（空）'}</span>
-            <span className="handout-outline-page">{item.page}</span>
+            <span className="handout-outline-main">
+              <span className="handout-outline-label" data-hidden={item.hidden || undefined}>{item.label || '（空）'}</span>
+              {item.teacher && <span className="handout-outline-tag">老师版</span>}
+            </span>
+            <span className="handout-outline-page">{item.hidden ? '–' : item.page}</span>
           </button>
         </li>
       ))}
@@ -545,6 +576,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       ] : []),
       { key: 'copy', label: '复制', shortcut: narrow ? undefined : { label: '⌘D', aria: 'Control+D' }, onSelect: () => engine?.duplicateBlocks(ids) },
       ...(one ? [{ key: 'break', label: '从新一页开始', checked: one.pageBreak, onSelect: () => engine?.togglePageBreak(one.id) }] : []),
+      ...(one ? [{ key: 'teacher', label: '只印在老师版', checked: one.teacher, onSelect: () => engine?.setAttr([one.id], 'teacher', !one.teacher) }] : []),
       ...(narrow && one ? [{ key: 'sep', separator: true as const }, ...insertItems(one.id).map(entry => ({ ...entry, label: `在后面插入${(entry as { label: string }).label}` }))] : []),
     ]
   }
@@ -552,7 +584,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const kindControls = (() => {
     if (!selected || multi || !engine) return null
     const { id, kind, attrs } = selected
-    const set = (key: string) => (value: string) => engine.setAttr([id], key, key === 'lines' ? Number(value) : value)
+    const set = (key: string) => (value: string) => engine.setAttr([id], key, key === 'lines' || key === 'cols' ? Number(value) : value)
     if (TEXT_KINDS.includes(kind)) {
       return (
         <>
@@ -571,9 +603,16 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       )
     }
     if (kind === 'res') {
-      return stale.has(id)
-        ? <Button tone="strong" size="sm" onClick={() => refreshRes(id)}>换成新版</Button>
-        : <span className="handout-band-summary">原题引用 · 和原题一致</span>
+      return (
+        <>
+          {attrs.kind === 'words' && (
+            <LevelMenu name="栏数" value={String(attrs.cols === 1 ? 1 : 2)} levels={[{ key: '1', label: '一栏' }, { key: '2', label: '两栏' }]} onPick={set('cols')} />
+          )}
+          {stale.has(id)
+            ? <Button tone="strong" size="sm" onClick={() => refreshRes(id)}>换成新版</Button>
+            : <span className="handout-band-summary">原题引用 · 和原题一致</span>}
+        </>
+      )
     }
     const styleKey = kind === 'kbox' || kind === 'caution' || kind === 'panel' ? kind : kind as 'example' | 'table' | 'writing'
     return (
@@ -650,14 +689,64 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     </ObjectToolbar>
   )
 
-  const settings = (
+  const look = engineState.page
+  const setPage = (patch: Partial<HandoutRecipe['page']>) => engine?.setLook({ page: patch })
+  if (footerSeen !== look.footerText) {
+    // 讲义里的页脚变了（撤销、换讲义）：草稿跟着换。
+    setFooterSeen(look.footerText)
+    setFooterDraft(look.footerText)
+  }
+  const exportPdf = async () => {
+    if (!engine || exporting) return
+    setExporting(true)
+    try {
+      const { pageCount: printed } = await downloadHandoutPdf(engine.recipe())
+      setToast({ message: `PDF 已生成，共 ${printed} 页`, token: ++toastSeq.current, kind: 'success' })
+    } catch {
+      setToast({ message: 'PDF 没生成出来，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+    } finally {
+      setExporting(false)
+    }
+  }
+  const pageSettings = (
     <div className="handout-settings">
       <p className="handout-settings-label">主题</p>
       <div className="handout-kind-chips" role="group" aria-label="主题">
-        <ChipToggle pressed={theme === 'mist'} onClick={() => setTheme('mist')}>雾薄荷</ChipToggle>
-        <ChipToggle pressed={false} disabled>黑白复印 · 稍后</ChipToggle>
-        <ChipToggle pressed={false} disabled>大字版 · 稍后</ChipToggle>
+        {([['mist', '雾薄荷'], ['mono', '黑白复印'], ['large', '大字版']] as const).map(([key, label]) => (
+          <ChipToggle key={key} pressed={engineState.theme === key} onClick={() => engine?.setLook({ theme: key })}>{label}</ChipToggle>
+        ))}
       </div>
+      <p className="handout-settings-label">版本</p>
+      <div className="handout-kind-chips" role="group" aria-label="版本">
+        <ChipToggle pressed={look.edition === 'teacher'} onClick={() => setPage({ edition: 'teacher' })}>老师版</ChipToggle>
+        <ChipToggle pressed={look.edition === 'student'} onClick={() => setPage({ edition: 'student' })}>学生版</ChipToggle>
+      </div>
+      <p className="handout-settings-note">学生版不印例题解析、答案页和标了「只印在老师版」的块。</p>
+      <p className="handout-settings-label">标题字</p>
+      <div className="handout-kind-chips" role="group" aria-label="标题字">
+        <ChipToggle pressed={look.headFont === 'serif'} onClick={() => setPage({ headFont: 'serif' })}>宋体</ChipToggle>
+        <ChipToggle pressed={look.headFont === 'sans'} onClick={() => setPage({ headFont: 'sans' })}>黑体</ChipToggle>
+      </div>
+      <p className="handout-settings-label">页面</p>
+      <div className="handout-settings-checks">
+        <Checkbox checked={look.folio} onChange={event => setPage({ folio: event.target.checked })}>页码</Checkbox>
+        <Checkbox checked={look.nameLine} onChange={event => setPage({ nameLine: event.target.checked })}>班级姓名行</Checkbox>
+        <Checkbox checked={look.header} onChange={event => setPage({ header: event.target.checked })}>页眉（讲义名）</Checkbox>
+        <Checkbox checked={look.footer} onChange={event => setPage({ footer: event.target.checked })}>页脚</Checkbox>
+        {look.footer && (
+          <TextField label="页脚写什么" value={footerDraft} maxLength={HANDOUT_LIMITS.footerText} placeholder="例如：高二（3）班 · 第 5 周"
+            onChange={event => setFooterDraft(event.target.value)} onBlur={() => setPage({ footerText: footerDraft.trim() })}
+            onKeyDown={(event) => { if (event.key === 'Enter') setPage({ footerText: footerDraft.trim() }) }} />
+        )}
+        <Checkbox checked={look.answers} disabled={look.edition === 'student'} onChange={event => setPage({ answers: event.target.checked })}>文末答案页</Checkbox>
+      </div>
+      <p className="handout-settings-label">导出</p>
+      <Button tone="primary" size="sm" busy={exporting} onClick={() => void exportPdf()}>导出 PDF</Button>
+    </div>
+  )
+  const settings = (
+    <div className="handout-settings">
+      {pageSettings}
       <p className="handout-settings-label">一键成稿</p>
       {draftMenu}
       <p className="handout-settings-label">模板</p>
@@ -724,8 +813,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     />
   ) : null
 
-  const docStyle = useMemo(() => handoutThemeVars(theme), [theme])
-  const paperStyleTag = useMemo(() => <style>{`${HANDOUT_CSS}\n.handout-page .hd-doc { ${docStyle} }`}</style>, [docStyle])
+  const paperStyleTag = useMemo(() => <style>{HANDOUT_CSS}</style>, [])
 
   return (
     <div className="handout-page" data-narrow={narrow || undefined}>
@@ -757,7 +845,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             onClose={() => setOutlineOpen(false)}
             closeLabel="收起结构"
             stickyTop={12}
-            className="handout-outline-panel"
+            className={`handout-outline-panel${panelCover.left ? ' is-covering' : ''}`}
           >
             {outline}
             <div className="handout-outline-foot">{engine && insertMenu(engineState.selectedId, '构件')}</div>
@@ -768,7 +856,12 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             <div className="handout-band-row">
               {!outlineOpen && <Button tone="subtle" size="sm" icon={<List size={16} aria-hidden="true" />} label="打开结构" onClick={() => setOutlineOpen(true)} />}
               {band}
-              {!resOpen && <Button tone="subtle" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} onClick={() => setResOpen(true)}>站内资源</Button>}
+              {!rightPanel && (
+                <>
+                  <Button tone="subtle" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} onClick={() => setRightPanel('res')}>站内资源</Button>
+                  <Button tone="subtle" size="sm" icon={<Settings size={16} aria-hidden="true" />} onClick={() => setRightPanel('settings')}>讲义设置</Button>
+                </>
+              )}
             </div>
           )}
           <div className="handout-stage" style={{ height: stackHeight * scale + 48 }}>
@@ -803,14 +896,15 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         {!narrow && (
           <SidePanel
             side="right"
-            open={resOpen}
-            title="站内资源"
-            onClose={() => setResOpen(false)}
-            closeLabel="收起站内资源"
+            open={rightPanel !== null}
+            width={RIGHT_PANEL_W}
+            title={settingsOpen ? '讲义设置' : '站内资源'}
+            onClose={() => setRightPanel(null)}
+            closeLabel={settingsOpen ? '收起讲义设置' : '收起站内资源'}
             stickyTop={12}
-            className="handout-res-panel"
+            className={`handout-res-panel${panelCover.right ? ' is-covering' : ''}`}
           >
-            {resourcePanel}
+            {settingsOpen ? <div className="handout-settings-pad">{pageSettings}</div> : resourcePanel}
           </SidePanel>
         )}
         {/* 量高度的容器：不缩放、版心宽、看不见。 */}
@@ -953,7 +1047,7 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
         <span className="handout-focus-title">改文字</span>
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
       </div>
-      <div className="handout-focus-body hd-doc" ref={hostRef} />
+      <div className="handout-focus-body hd-doc" data-hd-theme={engine.recipe().theme} ref={hostRef} />
       <FocusFormatBar getView={() => viewRef.current} />
     </div>
   )
@@ -1011,7 +1105,7 @@ function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; owne
         <span className="handout-focus-title">改文字</span>
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
       </div>
-      <div className="handout-focus-body handout-focus-fields hd-doc" ref={listRef}>
+      <div className="handout-focus-body handout-focus-fields hd-doc" data-hd-theme={engine.recipe().theme} ref={listRef}>
         {fields.map(([key]) => (
           <div key={key} className="handout-focus-field">
             <p className="handout-focus-field-name">{fieldName(key)}</p>

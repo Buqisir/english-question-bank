@@ -76,7 +76,18 @@ function resHtml(block) {
   const snap = block.snap || {}
   const source = snap.source?.length ? `<span class="hd-res-source">${handoutRunsHtml(snap.source)}</span>` : ''
   const head = `<div class="hd-res-head"><span class="hd-res-title">${handoutRunsHtml(snap.title)}</span>${source}</div>`
-  const body = (snap.body || []).map(para => `<p class="hd-rp hd-res-${para.k}">${handoutRunsHtml(para.t)}</p>`).join('')
+  const para = item => `<p class="hd-rp hd-res-${item.k}">${handoutRunsHtml(item.t)}</p>`
+  let body = ''
+  const list = snap.body || []
+  for (let i = 0; i < list.length; i += 1) {
+    // 两栏生词：连着的词条装进一个两列网格，左右对齐成行（分页按行截，和文字一样）。
+    if (block.kind === 'words' && block.cols !== 1 && list[i].k === 'w') {
+      let j = i
+      while (j < list.length && list[j].k === 'w') j += 1
+      body += `<div class="hd-res-wgrid">${list.slice(i, j).map(para).join('')}</div>`
+      i = j - 1
+    } else body += para(list[i])
+  }
   return `<div class="hd-res hd-res--${block.kind}" contenteditable="false">${head}${body}</div>`
 }
 
@@ -113,4 +124,17 @@ export function handoutBlockHtml(block, ctx = {}) {
 /** 文本框（浮动层）：外层定位，里面一栏 body。 */
 export function handoutFloatHtml(item) {
   return `<div class="hd-float hd-float--${item.style}" data-fid="${escapeHandoutHtml(item.id)}" style="left: ${item.x}mm; top: ${item.y}mm; width: ${item.w}mm">${handoutFieldHtml('body', item.body)}</div>`
+}
+
+/**
+ * 每页纸边上的东西（第 4 步）：页码（下居中）、班级姓名行（第一页右上）、页眉（讲义名，左上，每页）、
+ * 页脚（自己写的一行字，左下，每页）。不占版心，开关不影响分页。屏幕和服务端 PDF 用同一个函数。
+ */
+export function handoutSheetChromeHtml(page = {}, { index = 0, title = '' } = {}) {
+  const parts = []
+  if (page.header && title) parts.push(`<div class="hd-header">${escapeHandoutHtml(title)}</div>`)
+  if (index === 0 && page.nameLine !== false) parts.push('<div class="hd-nameline">班级 ________    姓名 ________</div>')
+  if (page.footer && page.footerText) parts.push(`<div class="hd-footer">${escapeHandoutHtml(page.footerText)}</div>`)
+  if (page.folio !== false) parts.push(`<div class="hd-folio">${index + 1}</div>`)
+  return parts.join('')
 }

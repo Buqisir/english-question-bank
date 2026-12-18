@@ -14,11 +14,11 @@ import { Decoration, DecorationSet, EditorView } from 'prosemirror-view'
 import { keymap } from 'prosemirror-keymap'
 import { baseKeymap, toggleMark } from 'prosemirror-commands'
 import type { Node as PMNode } from 'prosemirror-model'
-import { handoutBlockClass, handoutBlockHtml, handoutBlockInnerHtml, handoutFloatHtml } from '../../../../shared/handout/handoutHtml.mjs'
+import { handoutBlockClass, handoutBlockHtml, handoutBlockInnerHtml, handoutFloatHtml, handoutSheetChromeHtml } from '../../../../shared/handout/handoutHtml.mjs'
 import { measureHandoutBlock, paginateHandout, type HandoutFrag, type HandoutMeasured } from '../../../../shared/handout/handoutPaginate.mjs'
 import { HANDOUT_BODY_HEIGHT_PX, HANDOUT_COL2_X_PX, HANDOUT_HALF_WIDTH_PX, HANDOUT_PAGE } from '../../../../shared/handout/handoutStyles.mjs'
 import {
-  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutAnswerBlock, handoutBlockFields, newHandoutBlockId,
+  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutAnswerBlock, handoutBlockFields, newHandoutBlockId,
   type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import { ensurePaperFonts, paperFontsReady, requiredPaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
@@ -40,7 +40,7 @@ export type EngineBlock = {
 
 export type EngineFloat = { readonly id: string; readonly page: number; readonly x: number; readonly y: number; readonly w: number; readonly style: 'note' | 'plain'; readonly doc: PMNode }
 
-export type HandoutOutlineItem = { id: string; kind: HandoutKind; label: string; page: number; pageBreak: boolean }
+export type HandoutOutlineItem = { id: string; kind: HandoutKind; label: string; page: number; pageBreak: boolean; teacher: boolean; hidden: boolean }
 export type HandoutFragGeom = { id: string; page: number; y: number; h: number; col: 0 | 1 | null }
 export type HandoutFloatGeom = { id: string; page: number; x: number; y: number; w: number; h: number; style: 'note' | 'plain' }
 export type HandoutSelectedBlock = { id: string; kind: HandoutKind; type: HandoutBlockType; attrs: Attrs }
@@ -48,6 +48,9 @@ export type HandoutSelectedBlock = { id: string; kind: HandoutKind; type: Handou
 export type HandoutEngineState = {
   outline: HandoutOutlineItem[]
   pageCount: number
+  /** 主题和页面设置（第 4 步），撤销能撤。 */
+  theme: HandoutRecipe['theme']
+  page: HandoutRecipe['page']
   /** 主选中块（最后点的那块）。 */
   selectedId: string | null
   /** Shift 选中的一串块（按文档顺序），单选时只有一块。 */
@@ -69,7 +72,8 @@ export type HandoutSlash = { id: string; query: string; left: number; top: numbe
 export type HandoutSlashKey = 'up' | 'down' | 'enter' | 'escape'
 
 type Focus = { id: string; pos: number; field?: string } | null
-type Snapshot = { blocks: EngineBlock[]; floats: EngineFloat[]; focus: Focus }
+type Look = { theme: HandoutRecipe['theme']; page: HandoutRecipe['page'] }
+type Snapshot = { blocks: EngineBlock[]; floats: EngineFloat[]; focus: Focus; look: Look }
 type HistoryEntry = Snapshot & { kind: string; at: number; key: string | null }
 type Owner = { kind: 'block' | 'float'; id: string }
 
@@ -154,7 +158,7 @@ export function engineBlockToRecipe(block: EngineBlock): HandoutBlock {
   let out: HandoutBlock
   if (block.type === 'heading') {
     const node = block.doc!.firstChild!
-    out = { id: block.id, type: 'heading', level: node.attrs.level === 1 ? 1 : 2, text: fragmentToRuns(node.content), ...(attrs.pageBreak ? { pageBreak: true } : {}) }
+    out = { id: block.id, type: 'heading', level: node.attrs.level === 1 ? 1 : 2, text: fragmentToRuns(node.content), ...(attrs.pageBreak ? { pageBreak: true } : {}), ...(attrs.teacher ? { teacher: true } : {}) }
   } else if (block.type === 'text') {
     out = { id: block.id, type: 'text', text: fragmentToRuns(block.doc!.firstChild!.content), ...attrs } as HandoutBlock
   } else {
@@ -242,7 +246,7 @@ export class HandoutEngine {
   private destroyed = false
   private title = ''
   private theme: HandoutRecipe['theme'] = 'mist'
-  private page: HandoutRecipe['page'] = { folio: true, nameLine: true }
+  private page: HandoutRecipe['page'] = { ...HANDOUT_PAGE_DEFAULTS }
   private slash: HandoutSlash | null = null
   private selView: EditorView | null = null
   private shiftDragging = false
@@ -284,7 +288,8 @@ export class HandoutEngine {
     this.revision = revision
     this.title = recipe.title
     this.theme = recipe.theme
-    this.page = recipe.page
+    this.page = { ...HANDOUT_PAGE_DEFAULTS, ...recipe.page }
+    this.applyLook()
     this.blocks = recipe.blocks.map(blockFromRecipe)
     if (!this.blocks.length) this.blocks = [this.emptyText()]
     this.floats = (recipe.floats ?? []).map(floatFromRecipe)
@@ -310,8 +315,19 @@ export class HandoutEngine {
 
   setTitle(title: string) {
     this.title = title
+    this.refreshChrome()
     this.bump()
     this.emit()
+  }
+
+  /** 页码、班级姓名行、页眉、页脚：和服务端 PDF 用同一个函数画。 */
+  private refreshChrome() {
+    this.sheets.forEach((sheet, index) => {
+      const chrome = sheet.querySelector('.hd-chrome') as HTMLElement | null
+      if (!chrome) return
+      const html = handoutSheetChromeHtml(this.page, { index, title: this.title })
+      if (chrome.innerHTML !== html) chrome.innerHTML = html
+    })
   }
 
   private emptyText(): EngineBlock {
@@ -399,8 +415,56 @@ export class HandoutEngine {
     return blockFromRecipe({ ...made, id: ANSWER_BLOCK_ID })
   }
 
+  /** 学生版：「只印在老师版」的块不排；答案页只在老师版、且页面设置开着时排。 */
   private laidBlocks() {
-    return this.answerBlock ? [...this.blocks, this.answerBlock] : this.blocks
+    const student = this.page.edition === 'student'
+    const blocks = student ? this.blocks.filter(block => !block.attrs.teacher) : this.blocks
+    return this.answerBlock && this.page.answers && !student ? [...blocks, this.answerBlock] : blocks
+  }
+
+  /** 主题、学生版、标题字挂在纸面容器上（屏幕纸面和量高度的容器同一套），CSS 按它换样子。 */
+  private applyLook() {
+    // 黑体标题：字体到了再量一遍（没到时量的是回退字）。
+    if (this.page.headFont === 'sans' && !document.fonts.check('700 12pt "EQB Handout Sans"', '讲')) {
+      void document.fonts.load('700 12pt "EQB Handout Sans"', '讲').then(() => {
+        if (this.destroyed) return
+        this.measureCache.clear()
+        this.layout()
+      }).catch(() => {})
+    }
+    for (const el of [this.opts.pages.closest('.hd-doc'), this.opts.measure.closest('.hd-doc')]) {
+      if (!(el instanceof HTMLElement)) continue
+      el.dataset.hdTheme = this.theme
+      el.dataset.hdEdition = this.page.edition
+      el.dataset.hdHead = this.page.headFont
+    }
+  }
+
+  private lookKey() {
+    return `${this.theme}|${this.page.edition}|${this.page.headFont}`
+  }
+
+  /** 换主题、改页面设置：记一格撤销；影响字形的（主题、学生版、标题字）要重新量。 */
+  setLook(next: { theme?: HandoutRecipe['theme']; page?: Partial<HandoutRecipe['page']> }) {
+    const theme = next.theme ?? this.theme
+    const page = { ...this.page, ...next.page }
+    if (theme === this.theme && JSON.stringify(page) === JSON.stringify(this.page)) return
+    this.record('look', null)
+    this.putLook({ theme, page })
+  }
+
+  private putLook(look: Look) {
+    const before = this.lookKey()
+    this.theme = look.theme
+    this.page = look.page
+    this.applyLook()
+    if (this.lookKey() !== before) this.measureCache.clear()
+    this.bump()
+    this.layout()
+  }
+
+  private look(): Look {
+    return { theme: this.theme, page: this.page }
   }
 
   private sheet(index: number) {
@@ -411,10 +475,10 @@ export class HandoutEngine {
       const body = document.createElement('div')
       body.className = 'hd-sheet-body'
       sheet.append(body)
-      const folio = document.createElement('div')
-      folio.className = 'hd-folio'
-      folio.setAttribute('aria-hidden', 'true')
-      sheet.append(folio)
+      const chrome = document.createElement('div')
+      chrome.className = 'hd-chrome'
+      chrome.setAttribute('aria-hidden', 'true')
+      sheet.append(chrome)
       const floats = document.createElement('div')
       floats.className = 'hd-floats'
       sheet.append(floats)
@@ -443,19 +507,7 @@ export class HandoutEngine {
       })
       gone.remove()
     }
-    this.sheets.forEach((sheet, index) => {
-      const folio = sheet.querySelector('.hd-folio') as HTMLElement
-      folio.textContent = this.page.folio ? String(index + 1) : ''
-      let name = sheet.querySelector('.hd-nameline') as HTMLElement | null
-      if (index === 0 && this.page.nameLine) {
-        if (!name) {
-          name = document.createElement('div')
-          name.className = 'hd-nameline'
-          name.textContent = '班级 ________    姓名 ________'
-          sheet.append(name)
-        }
-      } else name?.remove()
-    })
+    this.refreshChrome()
     for (const [id, views] of this.fragViews) {
       if (!byBlock.has(id)) {
         views.forEach(item => this.destroyFrag(item))
@@ -579,7 +631,7 @@ export class HandoutEngine {
   private shapeOf(block: EngineBlock, blockClass: string) {
     // 资源块的快照换了（换成新版、答案页变了）要重画：按快照对象认。
     const snap = block.type === 'res' ? snapSerial(block.attrs.snap) : ''
-    return `${blockClass}|${block.attrs.nrows ?? ''}x${block.attrs.ncols ?? ''}|${block.attrs.lines ?? ''}|${snap}`
+    return `${blockClass}|${block.attrs.nrows ?? ''}x${block.attrs.ncols ?? ''}|${block.attrs.lines ?? ''}|${block.attrs.cols ?? ''}|${snap}`
   }
 
   private ownsView(item: FragView, view: EditorView | null) {
@@ -1043,7 +1095,7 @@ export class HandoutEngine {
     if (merge) {
       last.at = now
     } else {
-      this.undoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus, kind, at: now, key })
+      this.undoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus, look: this.look(), kind, at: now, key })
       if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift()
     }
     this.redoStack = []
@@ -1052,7 +1104,7 @@ export class HandoutEngine {
   undo = () => {
     const entry = this.undoStack.pop()
     if (!entry) return true
-    this.redoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus })
+    this.redoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus, look: this.look() })
     this.restore(entry)
     return true
   }
@@ -1060,7 +1112,7 @@ export class HandoutEngine {
   redo = () => {
     const entry = this.redoStack.pop()
     if (!entry) return true
-    this.undoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus, kind: 'redo', at: 0, key: null })
+    this.undoStack.push({ blocks: this.blocks, floats: this.floats, focus: this.focus, look: this.look(), kind: 'redo', at: 0, key: null })
     this.restore(entry)
     return true
   }
@@ -1068,6 +1120,13 @@ export class HandoutEngine {
   private restore(snapshot: Snapshot) {
     this.blocks = snapshot.blocks
     this.floats = snapshot.floats
+    if (snapshot.look.theme !== this.theme || snapshot.look.page !== this.page) {
+      const before = this.lookKey()
+      this.theme = snapshot.look.theme
+      this.page = snapshot.look.page
+      this.applyLook()
+      if (this.lookKey() !== before) this.measureCache.clear()
+    }
     this.selectedIds = this.selectedIds.filter(id => this.indexOf(id) >= 0)
     if (this.primaryId && this.indexOf(this.primaryId) < 0) this.primaryId = this.selectedIds[0] ?? null
     if (this.selectedFloat && this.floatIndex(this.selectedFloat) < 0) this.selectedFloat = null
@@ -1492,7 +1551,7 @@ export class HandoutEngine {
   /** 换档位：样式、颜色、宽度、间距、列表、书写区行数、从新一页开始。 */
   setAttr(ids: string[], key: string, value: unknown) {
     const set = new Set(ids)
-    const clear = value === undefined || value === null || (key === 'list' && value === 'none') || (key === 'pageBreak' && !value)
+    const clear = value === undefined || value === null || (key === 'list' && value === 'none') || ((key === 'pageBreak' || key === 'teacher') && !value)
     let changed = false
     const next = this.blocks.map((block) => {
       if (!set.has(block.id)) return block
@@ -1533,7 +1592,7 @@ export class HandoutEngine {
 
   private withKind(block: EngineBlock, kind: HandoutKind): EngineBlock {
     const content = block.doc!.firstChild!.content
-    const pageBreak = block.attrs.pageBreak ? { pageBreak: true } : {}
+    const pageBreak = { ...(block.attrs.pageBreak ? { pageBreak: true } : {}), ...(block.attrs.teacher ? { teacher: true } : {}) }
     if (kind === 'h1' || kind === 'h2') {
       return { id: block.id, type: 'heading', doc: handoutSchema.nodes.doc.create(null, handoutSchema.nodes.heading.create({ level: kind === 'h1' ? 1 : 2 }, content)), attrs: pageBreak }
     }
@@ -1682,8 +1741,12 @@ export class HandoutEngine {
         label: blockLabel(block).slice(0, 40),
         page: pageOf.get(block.id) ?? 1,
         pageBreak: !!block.attrs.pageBreak,
+        teacher: !!block.attrs.teacher,
+        hidden: !!block.attrs.teacher && this.page.edition === 'student',
       })),
       pageCount: this.pageCount,
+      theme: this.theme,
+      page: this.page,
       selectedId: primary ? primary.id : null,
       selectedIds: this.selectedIds,
       selected: primary ? { id: primary.id, kind: blockKind(primary), type: primary.type, attrs: primary.attrs } : null,

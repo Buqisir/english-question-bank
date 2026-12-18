@@ -26,6 +26,7 @@ import {
   planCopybookPdf,
   printCopybookHtml,
 } from './copybookPdf.mjs'
+import { handoutPdfFileName, printHandoutPdf } from './handoutPdf.mjs'
 
 // Teacher toolbox documents and 字帖 PDF (handwriting editor phase 1 B).
 //   GET    /api/workshop/documents?tool=copybook
@@ -163,7 +164,11 @@ export async function buildCopybookPdf({ recipe, students, printHtml = printCopy
   return { ...result, plan }
 }
 
-export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
+export async function buildHandoutPdf({ recipe, printPdf = printHandoutPdf }) {
+  return printPdf(recipe)
+}
+
+export function createWorkshopRoutes({ buildPdf = buildCopybookPdf, buildHandout = buildHandoutPdf } = {}) {
   return [
     defineRoute('GET', /^\/api\/workshop\/documents$/, ({ request, response, context }) => {
       const requestId = randomUUID()
@@ -241,7 +246,7 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
         if (hasDocument === hasRecipe) {
           throw new CopybookPdfError('请给出文档或内容其中之一。', 400, 'workshop_pdf_source_invalid')
         }
-        const { recipe, title, students, skipped } = withUserDb(context, (db) => {
+        const { recipe, title, students, skipped, handout } = withUserDb(context, (db) => {
           let source
           if (hasDocument) {
             const document = getWorkshopDocument(db, userId, body.documentId)
@@ -249,7 +254,17 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
           } else {
             source = { tool: body.recipe?.tool, recipe: body.recipe, title: body.recipe?.title }
           }
-          if (source.tool !== 'copybook') throw new CopybookPdfError('目前只能给字帖出 PDF。', 400, 'workshop_pdf_tool_unsupported')
+          if (source.tool === 'handout') {
+            // 讲义（BUB-535 第 4 步）：配方校验后整份交给 handoutPdf 量、摆、打印。
+            const checkedHandout = validateHandoutRecipe(source.recipe)
+            if (!checkedHandout?.ok) {
+              throw new CopybookPdfError('讲义内容无效。', 400, 'workshop_recipe_invalid', {
+                details: Array.isArray(checkedHandout?.errors) ? checkedHandout.errors.slice(0, 20) : [],
+              })
+            }
+            return { recipe: checkedHandout.recipe, title: source.title, students: [], skipped: 0, handout: true }
+          }
+          if (source.tool !== 'copybook') throw new CopybookPdfError('目前只能给字帖和讲义出 PDF。', 400, 'workshop_pdf_tool_unsupported')
           const checked = validateCopybookRecipe(source.recipe)
           if (!checked?.ok) {
             throw new CopybookPdfError('字帖内容无效。', 400, 'workshop_recipe_invalid', {
@@ -263,7 +278,7 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
         // One PDF at a time per user, across API processes. Taken before the
         // rate count, so a double click's refused second request costs nothing.
         release = runtimeState().tryLease('copybook-pdf', userId, PDF_LEASE_MS)
-        if (!release) throw new CopybookPdfError('上一份字帖还在生成，请等它完成。', 429, 'copybook_pdf_busy')
+        if (!release) throw new CopybookPdfError(handout ? '上一份 PDF 还在生成，请等它完成。' : '上一份字帖还在生成，请等它完成。', 429, 'copybook_pdf_busy')
         const admission = runtimeState().admit('copybook-pdf', userId, PDF_RATE)
         if (!admission.allowed) {
           throw new CopybookPdfError('生成得太频繁了，请稍后再试。', 429, 'copybook_pdf_rate_limited', {
@@ -271,6 +286,20 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
           })
         }
 
+        if (handout) {
+          const made = await buildHandout({ recipe })
+          const fileName = handoutPdfFileName(title, recipe.page?.edition)
+          if (response.destroyed || response.writableEnded) return
+          response.writeHead(200, {
+            'cache-control': 'private, no-store',
+            'content-type': 'application/pdf',
+            'content-disposition': `attachment; filename="handout.pdf"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+            'x-handout-page-count': String(made.pageCount),
+            'x-file-name': encodeURIComponent(fileName),
+          })
+          response.end(Buffer.from(made.pdfBytes))
+          return
+        }
         const result = await buildPdf({ recipe, students })
         const fileName = pdfFileName(title, result.plan.copies)
         if (response.destroyed || response.writableEnded) return

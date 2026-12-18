@@ -17,16 +17,18 @@ export type HandoutResKind = 'group' | 'blank' | 'words'
 export type HandoutResRole = 'p' | 'q' | 'o' | 'w' | 'h' | 'a'
 export type HandoutResRef = { ids: string[]; paperId?: string; facets?: string[]; hash: string; at?: string }
 export type HandoutResSnap = { title: HandoutRun[]; source: HandoutRun[]; body: { k: HandoutResRole; t: HandoutRun[] }[]; answers: { q: string; a: string }[] }
-export type HandoutResBlock = { id: string; type: 'res'; kind: HandoutResKind | 'answers'; ref: HandoutResRef; snap: HandoutResSnap; pageBreak?: boolean }
-export type HandoutBlock = HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock | HandoutResBlock
+export type HandoutResBlock = { id: string; type: 'res'; kind: HandoutResKind | 'answers'; cols?: 1 | 2; ref: HandoutResRef; snap: HandoutResSnap; pageBreak?: boolean }
+export type HandoutBlock = (HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock | HandoutResBlock) & { teacher?: boolean }
 export type HandoutBlockType = HandoutBlock['type']
 export type HandoutFloat = { id: string; page: number; x: number; y: number; w: number; body: HandoutParas; style: 'note' | 'plain' }
+export type HandoutPage = { folio: boolean; nameLine: boolean; header: boolean; footer: boolean; footerText: string; answers: boolean; edition: 'student' | 'teacher'; headFont: 'serif' | 'sans' }
+export declare const HANDOUT_PAGE_DEFAULTS: Readonly<HandoutPage>
 export type HandoutRecipe = {
   schemaVersion: 1
   tool: 'handout'
   title: string
   theme: HandoutTheme
-  page: { folio: boolean; nameLine: boolean }
+  page: HandoutPage
   blocks: HandoutBlock[]
   floats: HandoutFloat[]
 }
@@ -46,7 +48,7 @@ export declare const HANDOUT_WRITING_LINES: readonly number[]
 export declare const HANDOUT_STYLE_LEVELS: Readonly<Record<HandoutBoxVariant | 'example' | 'table' | 'writing', readonly HandoutLevel[]>>
 export declare const HANDOUT_COLORABLE: readonly string[]
 export declare const HANDOUT_HALFABLE: readonly string[]
-export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; resText: number; resParas: number; resAnswers: number; totalText: number; runs: number; paragraphs: number; tableRows: number; tableCols: number; floats: number; note: number; idChars: number }>
+export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; resText: number; resParas: number; resAnswers: number; totalText: number; footerText: number; runs: number; paragraphs: number; tableRows: number; tableCols: number; floats: number; note: number; idChars: number }>
 export declare function newHandoutBlockId(): string
 export declare function runsText(runs: HandoutRun[] | undefined): string
 export declare function handoutBlockText(block: HandoutBlock): string

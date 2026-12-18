@@ -27,6 +27,11 @@ export const HANDOUT_BOX_VARIANTS = Object.freeze(['kbox', 'caution', 'panel'])
 // 字上的记号：加粗、下划线、着重号、高亮、挖空、加注（加注带一句小字 n）。
 export const HANDOUT_MARKS = Object.freeze(['b', 'u', 'dot', 'hl', 'blank', 'note'])
 export const HANDOUT_THEMES = Object.freeze(['mist', 'mono', 'large'])
+/**
+ * 页面设置（第 4 步）：页码、班级姓名行、页眉（讲义名）、页脚（一行自己写的字）、文末答案页、
+ * 学生版 / 老师版（学生版不印解析、只印在老师版的块和答案页）、标题字（宋体 / 黑体，黑体只在演示站有字体文件）。
+ */
+export const HANDOUT_PAGE_DEFAULTS = Object.freeze({ folio: true, nameLine: true, header: false, footer: false, footerText: '', answers: true, edition: 'teacher', headFont: 'serif' })
 
 // 档位。每种构件能选哪些样式见 HANDOUT_STYLE_LEVELS；颜色、宽度、间距各构件共用。
 export const HANDOUT_COLOR_LEVELS = Object.freeze([
@@ -58,6 +63,7 @@ export const HANDOUT_LIMITS = Object.freeze({
   resParas: 240,
   resAnswers: 80,
   totalText: 80000,
+  footerText: 40,
   runs: 400,
   paragraphs: 60,
   tableRows: 20,
@@ -190,7 +196,7 @@ export function defaultHandoutRecipe(title = '未命名讲义') {
     tool: HANDOUT_TOOL,
     title,
     theme: 'mist',
-    page: { folio: true, nameLine: true },
+    page: { ...HANDOUT_PAGE_DEFAULTS },
     blocks: [
       createHandoutBlock('heading', { level: 1, text: textRuns(title) }),
       createHandoutBlock('text', { text: [] }),
@@ -324,6 +330,8 @@ function validateBlock(raw, path, errors, ids) {
   }
   const limit = block.type === 'res' ? HANDOUT_LIMITS.resText : HANDOUT_LIMITS.blockText
   if ([...handoutBlockText(block)].length > limit) fail(errors, path, `一块最多 ${limit} 个字`)
+  // 「只印在老师版」：学生版不排这一块（讲评的答案与解析、讲法提示）。
+  if (raw.teacher === true) block.teacher = true
   return block
 }
 
@@ -348,6 +356,8 @@ function validateRes(raw, path, errors, pageBreak) {
   if (answers.length > HANDOUT_LIMITS.resAnswers) fail(errors, `${path}.snap.answers`, `答案最多 ${HANDOUT_LIMITS.resAnswers} 条`)
   return {
     id: raw.id, type: 'res', kind,
+    // 生词块分一栏 / 两栏（默认两栏）；其余资源块没有这项。
+    ...(kind === 'words' ? { cols: raw.cols === 1 ? 1 : 2 } : {}),
     ref: cleanRef,
     snap: {
       title: validateRuns(snap.title ?? [], `${path}.snap.title`, errors),
@@ -418,9 +428,18 @@ export function validateHandoutRecipe(raw) {
   if ([...title].length > HANDOUT_LIMITS.title) fail(errors, 'title', `名字最多 ${HANDOUT_LIMITS.title} 个字`)
   const theme = HANDOUT_THEMES.includes(raw.theme) ? raw.theme : 'mist'
   if (raw.theme !== undefined && raw.theme !== theme) fail(errors, 'theme', '主题无效')
+  const rawPage = raw.page && typeof raw.page === 'object' ? raw.page : {}
+  const footerText = typeof rawPage.footerText === 'string' ? rawPage.footerText.replace(/\s+/g, ' ').trim() : ''
+  if ([...footerText].length > HANDOUT_LIMITS.footerText) fail(errors, 'page.footerText', `页脚最多 ${HANDOUT_LIMITS.footerText} 个字`)
   const page = {
-    folio: raw.page?.folio !== false,
-    nameLine: raw.page?.nameLine !== false,
+    folio: rawPage.folio !== false,
+    nameLine: rawPage.nameLine !== false,
+    header: rawPage.header === true,
+    footer: rawPage.footer === true,
+    footerText: [...footerText].slice(0, HANDOUT_LIMITS.footerText).join(''),
+    answers: rawPage.answers !== false,
+    edition: rawPage.edition === 'student' ? 'student' : 'teacher',
+    headFont: rawPage.headFont === 'sans' ? 'sans' : 'serif',
   }
   const blocks = []
   const ids = new Set()

@@ -1,7 +1,7 @@
 // 讲义台「站内资源」（BUB-535 第 3 步）：把站内的题组、语法单空题、本卷生词拼成资源块的快照。
 // 快照只在插入和「换成新版」时拼一次；块里存原题引用（ids）+ 快照 + 快照指纹，打开讲义时重新拼一份比指纹，
 // 不一样就说明原题改过了。运行时不调模型。
-import { handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_PAGE_DEFAULTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { grammarSourceLine } from '../../../../shared/grammar-single-blank/sourceLine.mjs'
@@ -63,7 +63,16 @@ export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
     body.push({ k: 'p', t: passageRuns(paragraph) })
   }
   const answers: HandoutResSnap['answers'] = []
-  for (const question of detail.questions ?? []) {
+  const questions = detail.questions ?? []
+  const optionKey = (question: (typeof questions)[number]) => [...(question.options ?? [])].sort((x, y) => x.displayOrder - y.displayOrder).map(option => `${option.label}${option.content}`).join('|')
+  // 七选五这类：每题挂的是同一组选项，只在语篇后面印一次，下面不再逐题重复。
+  const shared = questions.length > 1 && questions.every(question => !(question.stem ?? '').trim() || (question.stem ?? '').trim() === String(question.questionNo ?? '').trim())
+    && optionKey(questions[0]) !== '' && questions.every(question => optionKey(question) === optionKey(questions[0]))
+  if (shared) {
+    const options = [...(questions[0].options ?? [])].sort((x, y) => x.displayOrder - y.displayOrder)
+    for (const option of options) body.push({ k: 'o', t: [run(`${option.label}. `, ['b']), run(option.content)] })
+  }
+  for (const question of shared ? [] : questions) {
     const no = String(question.questionNo ?? '').trim()
     const stem = (question.stem ?? '').trim()
     const hasStem = stem && stem !== no
@@ -76,6 +85,9 @@ export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
       body.push(...optionParas(`${no}.`, options))
     }
     if (question.answer) answers.push({ q: `${no}.`, a: String(question.answer).trim() })
+  }
+  if (shared) {
+    for (const question of questions) if (question.answer) answers.push({ q: `${String(question.questionNo ?? '').trim()}.`, a: String(question.answer).trim() })
   }
   const paperId = detail.canonicalPaperId ?? null
   return {
@@ -244,8 +256,9 @@ export async function lectureRecipe(paper: { paperId: string; title: string; gro
     if (card.groupType === 'writing' || !questions.length) {
       blocks.push(textBlock('', '写作思路：'))
     } else {
-      blocks.push({ id: newHandoutBlockId(), type: 'box', variant: 'kbox', title: [{ t: '答案与解析' }], body: [[]], style: 'soft', color: 'mint', width: 'full', space: 'normal' })
-      const body: HandoutRun[][] = []
+      // 讲评初稿的答案与解析默认只印在老师版；讲评自己每题都有答案，所以文末答案页默认关（页面设置里能开）。
+      blocks.push({ id: newHandoutBlockId(), type: 'box', variant: 'kbox', title: [{ t: '答案与解析' }], body: [[]], style: 'soft', color: 'mint', width: 'full', space: 'normal', teacher: true })
+      const lines: { head: string; note: string }[] = []
       for (const question of questions) {
         const no = String(question.questionNo ?? '').trim()
         const answer = String(question.answer ?? '').trim()
@@ -260,8 +273,12 @@ export async function lectureRecipe(paper: { paperId: string; title: string; gro
           if (found?.reason) note = found.reason
         }
         if (!note) note = String(question.explanation ?? '').trim()
-        body.push([{ t: `${no}. ${answer}`, m: ['b'] }, ...(note ? [{ t: `\u2002${note}` }] : [])])
+        lines.push({ head: `${no}. ${answer}`, note })
       }
+      // 有解析一题一段；一题解析都没有时和答案页一样五个一行（完形 15 题排成 3 行）。
+      const body: HandoutRun[][] = lines.some(line => line.note)
+        ? lines.map(line => [run(line.head, ['b']), ...(line.note ? [run(`\u2002${line.note}`)] : [])])
+        : Array.from({ length: Math.ceil(lines.length / 5) }, (_, i) => [run(lines.slice(i * 5, i * 5 + 5).map(line => line.head).join('\u3000\u3000'), ['b'])])
       const box = blocks[blocks.length - 1]
       if (box.type === 'box') box.body = body.length ? body : [[]]
     }
@@ -276,7 +293,7 @@ export async function lectureRecipe(paper: { paperId: string; title: string; gro
     blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'words', ref: { ids: words.map(item => item.entryId).filter(id => /^[A-Za-z0-9._:-]{1,160}$/.test(id)), paperId: paper.paperId, hash: handoutSnapHash(snap) }, snap })
   }
   onProgress?.(groups.length + 1, groups.length + 1)
-  return { schemaVersion: 1, tool: 'handout', title: `${short} 讲评`.slice(0, 80), theme: 'mist', page: { folio: true, nameLine: true }, blocks, floats: [] }
+  return { schemaVersion: 1, tool: 'handout', title: `${short} 讲评`.slice(0, 80), theme: 'mist', page: { ...HANDOUT_PAGE_DEFAULTS, answers: false }, blocks, floats: [] }
 }
 
 const SECTION_NAMES: Record<string, string> = {
