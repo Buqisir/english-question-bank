@@ -465,6 +465,16 @@ export const PHRASE_MAX_PAPERS = 10
 export const PHRASE_DEFAULT_PAPERS = 5
 const PHRASE_SLOW_MS = 1000
 const PHRASE_GAP_MS = 3000
+// 短语题包收哪些行：短语行、不在 phrase-skip 里；句子只有 1–3 个词的（选项里光秃秃一个短语、All right. 这类）
+// 和 Agent 单词同一条规则跳过（规划 12-18：124 处 UNSURE 里 83 处是选项光短语，判不出），计数 skippedBare。
+// 这些处留在待判里，不占每天的额度。
+export function phrasePacketRows(queue, skipped) {
+  const phraseRows = (queue.items ?? []).filter(item => (item.candidates ?? [item.entryId]).some(id => queue.entries?.[id]?.kind === 'phrase'))
+    .filter(item => !skipped.has(skipKey(item)))
+  const rows = phraseRows.filter(item => !isBareItem(item))
+  return { rows, bare: phraseRows.length - rows.length }
+}
+
 async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > PHRASE_MAX_PAPERS) throw new Error(`--max 要是 1 到 ${PHRASE_MAX_PAPERS} 的整数`)
   requireLedgers()
@@ -478,6 +488,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
   await sleep(PHRASE_GAP_MS)
   const packet = []
   const perPaper = []
+  let skippedBare = 0
   // 已扫过短语的卷（短语行都答过：判义、误配或拿不准）7 天内不再读，免得每天读的 12 份都花在同一批剩下的误配行上。
   const swept = recentlySwept(readLines(path.join(LIBRARY, 'phrase-swept.ndjson')))
   const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
@@ -497,8 +508,8 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
       continue
     }
     writeFileSync(path.join(dir, 'queues', `${paper.paperId}.json`), JSON.stringify(queue))
-    const all = queue.items.filter(item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase'))
-      .filter(item => !skipped.has(skipKey(item)))
+    const { rows: all, bare } = phrasePacketRows(queue, skipped)
+    skippedBare += bare
     const items = all.slice(0, maxRows - packet.length)
     for (const item of items) packet.push(packetItem(item, queue, packet.length))
     // complete：这份卷的短语行全进了题包；apply 后据此记「已扫过」。
@@ -508,7 +519,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
     await sleep(PHRASE_GAP_MS)
   }
   writeLines(path.join(dir, 'packet.ndjson'), packet)
-  const summary = { work: dir, rows: packet.length, papers: perPaper }
+  const summary = { work: dir, rows: packet.length, papers: perPaper, skippedBare }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
   say(`短语题包 ${packet.length} 处，来自 ${perPaper.filter(row => row.phraseRows).length} 份卷：${path.join(dir, 'packet.ndjson')}；`
     + `答案写 answers.ndjson，再跑 sense-judge.mjs apply ${dir}`)
