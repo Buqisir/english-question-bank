@@ -465,13 +465,21 @@ export const PHRASE_MAX_PAPERS = 10
 export const PHRASE_DEFAULT_PAPERS = 5
 const PHRASE_SLOW_MS = 1000
 const PHRASE_GAP_MS = 3000
-// 短语题包收哪些行：短语行、不在 phrase-skip 里；句子只有 1–3 个词的（选项里光秃秃一个短语、All right. 这类）
-// 和 Agent 单词同一条规则跳过（规划 12-18：124 处 UNSURE 里 83 处是选项光短语，判不出），计数 skippedBare。
-// 这些处留在待判里，不占每天的额度。
+// 短语题包收哪些行：短语行、不在 phrase-skip 里；选项块里整句去掉这个短语后不剩词的（完形、语法选项里光秃秃
+// 一个短语）跳过（规划 12-18：124 处 UNSURE 里 83 处是这种，判不出），计数 skippedBare，留在待判里不占额度。
+// 正文和听力原文里的短句（How about you?、All right.）照常进包；单词那边的 1–3 词规则（isBareItem）不变。
+export function isBarePhraseOption(item) {
+  let kind = item.blockKind
+  if (!kind) { try { kind = JSON.parse(item.blockKey)[1] } catch { kind = null } }
+  if (kind !== 'option') return false
+  const text = [...String(item.sentenceText ?? '')]
+  const rest = [...text.slice(0, item.start), ...text.slice(item.end)].join('')
+  return !/[\p{L}\p{N}]/u.test(rest)
+}
 export function phrasePacketRows(queue, skipped) {
   const phraseRows = (queue.items ?? []).filter(item => (item.candidates ?? [item.entryId]).some(id => queue.entries?.[id]?.kind === 'phrase'))
     .filter(item => !skipped.has(skipKey(item)))
-  const rows = phraseRows.filter(item => !isBareItem(item))
+  const rows = phraseRows.filter(item => !isBarePhraseOption(item))
   return { rows, bare: phraseRows.length - rows.length }
 }
 

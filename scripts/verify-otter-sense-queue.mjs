@@ -602,13 +602,16 @@ try {
   console.log('ok phrase-skip: misfit phrase rows stay out of run/daily, their words go back to the usual paths')
   console.log('ok phrase-skip UNSURE: fixed words stay held; only NONE puts words back')
   const { phrasePacketRows } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
-  const bq = { entries: { 'w:by-herself': { kind: 'phrase' }, 'w:by': { kind: 'word' } }, items: [
-    { ...anchor, sentence: 1, start: 0, end: 10, candidates: ['w:by-herself'], sentenceText: 'by herself' },
-    { ...anchor, sentence: 2, start: 13, end: 23, candidates: ['w:by-herself'], sentenceText: 'She lived by herself in a small town.' },
-    { ...anchor, sentence: 2, start: 13, end: 15, candidates: ['w:by'], sentenceText: 'She lived by herself in a small town.' }] }
+  const opt = JSON.stringify(['g', 'option', 'q:1:0'])
+  const tr = JSON.stringify(['g', 'transcript', 'l:1'])
+  const bq = { entries: { 'w:take-up': { kind: 'phrase' }, 'w:how-about-sth': { kind: 'phrase' } }, items: [
+    { ...anchor, blockKey: opt, sentence: 1, start: 0, end: 7, candidates: ['w:take-up'], sentenceText: 'take up' },
+    { ...anchor, blockKey: tr, sentence: 1, start: 0, end: 9, candidates: ['w:how-about-sth'], sentenceText: 'How about you?' },
+    { ...anchor, blockKey: opt, sentence: 1, start: 9, end: 16, candidates: ['w:take-up'], sentenceText: 'He will take up the post.' }] }
   const pr = phrasePacketRows(bq, new Set())
-  assert.deepEqual([pr.rows.map(item => item.sentence), pr.bare], [[2], 1], 'phrase packet skips bare option phrases (1-3 words) and counts them')
-  console.log('ok phrase packet: bare 1-3 word phrase rows sit out, counted as skippedBare')
+  assert.deepEqual([pr.rows.map(item => item.sentenceText), pr.bare], [['How about you?', 'He will take up the post.'], 1],
+    'phrase packet skips only option phrases with nothing else in the sentence; short transcript lines stay in')
+  console.log('ok phrase packet: bare option phrases sit out (skippedBare); short dialogue lines stay in')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
