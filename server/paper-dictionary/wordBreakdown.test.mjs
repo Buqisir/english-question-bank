@@ -169,3 +169,12 @@ test('正式词条和拆词表、侧表不重叠（真表；升了词条的词�
   ]
   assert.deepEqual(clash, [])
 })
+
+test('分开写的名词合成词：侧表按原写法查，复数退回原形，拆解借连字符写法（BUB-509 分诊 12-18）', async () => {
+  const frame = await breakdowns.lookup('time frame')
+  assert.equal(frame.word, 'time frame')
+  assert.equal(frame.senses[0].zh, '时限；时间范围')
+  assert.equal((await breakdowns.lookup('peace  lilies')).word, 'peace lily')
+  // 侧表没有的多词组合不出卡
+  assert.equal(await breakdowns.lookup('no such thing'), null)
+})

@@ -12,6 +12,7 @@ export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
 const DEFAULT_STRAY_FILE = path.join(import.meta.dirname, 'otter-data/stray-glosses.json')
 const WORD = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
+const OPEN_COMPOUND = /^[a-z]+(?: [a-z]+){1,2}$/u
 
 /** 复数、三单（rebuilds、unhappinesses）表里不单收，退一步找原形。 */
 function candidates(word) {
@@ -95,10 +96,12 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
    * 拆词表/数词规则/现场拆的结果和侧表原文义合在一起：侧表义项排在前面，同样的释义不重复。
    */
   async function lookup(surface, { context = '' } = {}) {
-    const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-')
-    if (!WORD.test(word) || word.length > 48) return null
-    const [base, stray] = await Promise.all([breakdownOf(word), straySenses(word, context)])
-    if (!stray) return base
+    const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-').replace(/\s+/gu, ' ')
+    // 分开写的名词合成词（time frame、sitting room）：侧表按原写法查，拆解借连字符写法现场拆（BUB-509 分诊 12-18）。
+    const open = OPEN_COMPOUND.test(word)
+    if ((!open && !WORD.test(word)) || word.length > 48) return null
+    const [base, stray] = await Promise.all([breakdownOf(open ? word.replace(/ /gu, '-') : word), straySenses(word, context)])
+    if (!stray) return open ? null : base
     if (!base) {
       const { version } = await load()
       return { schemaVersion: WORD_BREAKDOWN_SCHEMA, version, word: stray.lemma, kind: 'gloss', base: null, phrase: null,
@@ -107,8 +110,9 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
     const seen = new Set(stray.senses.map(sense => sense.zh))
     const senses = [...stray.senses, ...base.senses.filter(sense => !seen.has(sense.zh))]
     // 侧表判了意思不透明（generative 不是「generate + -ive」能看出来的）：拆解一律不显示，只给释义。
-    if (!stray.transparent) return { ...base, base: null, phrase: null, parts: null, guessed: undefined, senses }
-    return { ...base, senses }
+    const shown = open ? word : base.word
+    if (!stray.transparent) return { ...base, word: shown, base: null, phrase: null, parts: null, guessed: undefined, senses }
+    return { ...base, word: shown, senses }
   }
 
   async function breakdownOf(word) {

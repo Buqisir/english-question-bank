@@ -1,5 +1,5 @@
 {
- "version": "stray-1-11352f8e50c5",
+ "version": "stray-1-72b3244aca40",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -30,6 +30,13 @@
    "createdAt": "2026-12-18",
    "source": "big-inv-338papers.json",
    "review": "盲审 43 词错 1"
+  },
+  {
+   "batchId": "sg-20261218-open",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-18",
+   "source": "BUB-509 triage 2026-12-18 (picks-ledger sentences)",
+   "review": "盲审 6 词错 0"
   }
  ],
  "words": {
@@ -7783,6 +7790,33 @@
    "batchId": "sg-20261218-x-2",
    "status": "active"
   },
+  "peace lily": {
+   "forms": [
+    "peace lily",
+    "peace lilies"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "白鹤芋（一种室内观叶植物，开白色佛焰苞花）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:seven-choices",
+       "sentence": "Aloe vera, peace lilies and spider plants are some of the species that are easy to grow indoors."
+      },
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:seven-choices",
+       "sentence": "Plants like peace lilies and devil’s ivy are among the best"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
+   "status": "active"
+  },
   "people-to-people": {
    "forms": [
     "people-to-people"
@@ -8624,6 +8658,27 @@
     }
    ],
    "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "register office": {
+   "forms": [
+    "register office"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "登记处；注册处",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:writing-short-error-correction",
+       "sentence": "Turn left when you walk out of this register office, pass the bookstore and you’ll see it."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
    "status": "active"
   },
   "repairman": {
@@ -9581,6 +9636,27 @@
    "batchId": "sg-sample-001",
    "status": "active"
   },
+  "sitting room": {
+   "forms": [
+    "sitting room"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "客厅；起居室",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:writing-short-error-correction",
+       "sentence": "And the sitting room is big."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
+   "status": "active"
+  },
   "six-meter-tall": {
    "forms": [
     "six-meter-tall"
@@ -9832,6 +9908,27 @@
    "batchId": "sg-20261218-x-3",
    "status": "active"
   },
+  "starting salary": {
+   "forms": [
+    "starting salary"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "起薪；入职工资",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.short-dialogue",
+       "sentence": "The company I did a field project for offered me a job at a good starting salary."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
+   "status": "active"
+  },
   "startup": {
    "forms": [
     "startup",
@@ -10047,6 +10144,27 @@
    "batchId": "sg-20261218-x-3",
    "status": "active"
   },
+  "tea table": {
+   "forms": [
+    "tea table"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "茶几",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-national-a",
+       "groupId": "group:paper-gaokao-2024-national-a:writing-short-error-correction",
+       "sentence": "I’m the one who asked about the price of a glass tea table top."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
+   "status": "active"
+  },
   "tea-producing": {
    "forms": [
     "tea-producing"
@@ -10113,6 +10231,32 @@
     }
    ],
    "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "time frame": {
+   "forms": [
+    "time frame"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "时限；时间范围",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:reading-b",
+       "sentence": "To make some of my landscape shots, I have traveled up to four hours away to shoot within a 10-minute time frame."
+      },
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-a",
+       "sentence": "Waitlisted? If you wish to remain on the list, you may have to email back within a certain time frame ( it’ll say in the email) to keep your spot."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-open",
    "status": "active"
   },
   "time-honored": {

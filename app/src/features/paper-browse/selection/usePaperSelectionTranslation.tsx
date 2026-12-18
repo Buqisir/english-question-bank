@@ -46,6 +46,9 @@ import './selectionOverlay.css'
 import './sentence-analysis/sentenceAnalysis.css'
 import { errorText } from '../../shared/errorCopy'
 
+// 两三个词分开写的名词合成词（time frame、sitting room）：查词落空时也给拆词卡，侧表有整体意思（BUB-509 分诊 12-18）。
+const OPEN_COMPOUND = /^[A-Za-z]+(?: [A-Za-z]+){1,2}$/u
+
 const sentenceAnalysisProvider = createSentenceAnalysisProvider(SENTENCE_ANALYSIS_MODE)
 
 type SelectionSenseState = DictionarySenseState | { status: 'otter'; senseId: string }
@@ -1018,7 +1021,7 @@ export function usePaperSelectionTranslation({
             pending={lookupState === 'loading'}
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
-              {dictionaryResult?.status === 'not-found' && (snapshot.word
+              {dictionaryResult?.status === 'not-found' && (snapshot.word || OPEN_COMPOUND.test(surface.trim())
                 ? <WordBreakdown word={surface} density="quick" context={breakdownContextOf(snapshot.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />
                 : <Notice kind="info">该词暂未加入</Notice>)}
               {copyError && <Notice kind="error">{copyError}</Notice>}
