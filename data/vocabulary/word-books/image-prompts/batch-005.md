@@ -1,8 +1,8 @@
-# 词图第 005 批（95 张，画风 v3）
+# 词图第 005 批（96 张，画风 v3）
 
-第 005 批 = 词书补的教学义新卡（规划 12-18 定：教学例句挂不上任何卡时按教学义补卡，teaching-examples-v1.json 的 teachingCards，177 张）里还没有可显示图、也不在第 004 批的 95 张（高中书 84、初中书 11；faith 是 Owner 12-15 定的不配图词，不画）。每张按这张卡自己的教学例句画（exampleId；commit 用 Owner 12-18 批的新写句，type new-owner-approved），图挂这张卡的义项 otterSenseId。同词多个义项都要画，所以 outputFile 带义项号。画风 v3：像图库里现实的一刻；people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。
+第 005 批 = 词书补的教学义新卡（规划 12-18 定：教学例句挂不上任何卡时按教学义补卡，teaching-examples-v1.json 的 teachingCards，177 张）里还没有可显示图、也不在第 004 批的 96 张（高中书 85、初中书 11；faith 信任排在队尾 seq 96：Owner 12-15 定不配图的是 faith#s3，这张是 s1）。每张按这张卡自己的教学例句画（exampleId；commit 用 Owner 12-18 批的新写句，type new-owner-approved），图挂这张卡的义项 otterSenseId。同词多个义项都要画，所以 outputFile 带义项号。画风 v3：像图库里现实的一刻；people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。
 
-统计：高中书 84 + 初中书 11；有人 56 / 只有手 14 / 无人 25（无人或只有手 41.1%）。
+统计：高中书 85 + 初中书 11；有人 57 / 只有手 14 / 无人 25（无人或只有手 40.6%）。
 
 | # | 词 | 义项 | 例句 | 人 | 画面 |
 |---|---|---|---|---|---|
@@ -101,3 +101,4 @@
 | 93 | lock | n. 锁 | The lock on the suitcase is broken. | none | Close-up of a suitcase with its metal lock snapped open and hanging loose from the clasp. |
 | 94 | pity | n. 可惜的事 | It's a pity that you can't come to the party. | people | At a lively party, a girl stands by a window holding a phone to her ear, an empty chair with a small gift box beside her. |
 | 95 | oil | n. 油 | Add a little oil to the pan. | hands | Close-up at the stove: a hand tips a bottle and pours a little oil into a frying pan. |
+| 96 | faith | n. 信任 | The team has great faith in their coach. | people | A sports team in a tight circle around their coach on the field, everyone listening closely with hands on each other's shoulders. |
