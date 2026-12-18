@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "good job",
   "senses": [
     {
@@ -60,6 +60,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:good-job#s-new-749f0f7dd034c3a3",
+      "pos": "短语",
+      "glossZh": "（do a good job）做得好；干得出色",
+      "note": "do a good job (of doing sth)：cell phones do a good job。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
