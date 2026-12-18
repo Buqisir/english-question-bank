@@ -1498,5 +1498,505 @@
     "seq": 300,
     "outputFile": "gaokao-frequency-1096-sing--b004--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "gaokao-frequency-1379-mix--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 302,
+    "outputFile": "gaokao-frequency-1583-strict--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 303,
+    "outputFile": "gaokao-frequency-0960-either--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 304,
+    "outputFile": "gaokao-frequency-1911-cheap--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 305,
+    "outputFile": "gaokao-frequency-0781-loud--b004--v3.svg",
+    "note": "未使用震动提示线，手机来电要结合例句理解。"
+  },
+  {
+    "seq": 306,
+    "outputFile": "gaokao-frequency-1338-impossible--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 307,
+    "outputFile": "gaokao-frequency-1603-careful--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 308,
+    "outputFile": "gaokao-frequency-1307-april--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 309,
+    "outputFile": "gaokao-frequency-1100-south--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 310,
+    "outputFile": "gaokao-frequency-1624-certainly--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "gaokao-frequency-1166-wonderful--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 312,
+    "outputFile": "gaokao-frequency-1963-hometown--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 313,
+    "outputFile": "gaokao-frequency-1099-general--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 314,
+    "outputFile": "gaokao-frequency-1425-western--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 315,
+    "outputFile": "gaokao-frequency-1841-lady--b004--v3.svg",
+    "note": "黑白稿不显示红裙颜色。"
+  },
+  {
+    "seq": 316,
+    "outputFile": "gaokao-frequency-1420-january--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 317,
+    "outputFile": "gaokao-frequency-1754-afford--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 318,
+    "outputFile": "gaokao-frequency-1730-twenty--b004--v3.svg",
+    "note": "教室后排视角有遮挡，未保证恰好二十人。"
+  },
+  {
+    "seq": 319,
+    "outputFile": "gaokao-frequency-1371-guess--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 320,
+    "outputFile": "gaokao-frequency-1854-asleep--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 321,
+    "outputFile": "gaokao-frequency-1601-yesterday--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "gaokao-frequency-0927-hundred--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 323,
+    "outputFile": "gaokao-frequency-2095-pronunciation--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 324,
+    "outputFile": "gaokao-frequency-2323-hen--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 325,
+    "outputFile": "gaokao-frequency-0980-dark--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 326,
+    "outputFile": "gaokao-frequency-0839-lie--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 327,
+    "outputFile": "gaokao-frequency-0957-die--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 328,
+    "outputFile": "gaokao-frequency-1352-valuable--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 329,
+    "outputFile": "gaokao-frequency-2099-beside--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 330,
+    "outputFile": "gaokao-frequency-1008-america--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 331,
+    "outputFile": "gaokao-frequency-1709-alive--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 332,
+    "outputFile": "gaokao-frequency-1196-dollar--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 333,
+    "outputFile": "gaokao-frequency-1389-fair--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "gaokao-frequency-1679-wise--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 335,
+    "outputFile": "gaokao-frequency-1894-mine--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 336,
+    "outputFile": "gaokao-frequency-1553-pretty--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 337,
+    "outputFile": "gaokao-frequency-1764-neither--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 338,
+    "outputFile": "gaokao-frequency-1845-wet--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 339,
+    "outputFile": "gaokao-frequency-1559-boss--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 340,
+    "outputFile": "gaokao-frequency-1372-separate--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 341,
+    "outputFile": "gaokao-frequency-2024-nor--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 342,
+    "outputFile": "gaokao-frequency-1870-steal--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 343,
+    "outputFile": "gaokao-frequency-1103-whom--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 344,
+    "outputFile": "gaokao-frequency-1453-dead--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 345,
+    "outputFile": "gaokao-frequency-1831-tonight--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 346,
+    "outputFile": "gaokao-frequency-2119-southern--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 347,
+    "outputFile": "gaokao-frequency-1626-invent--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 348,
+    "outputFile": "gaokao-frequency-1719-pollute--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 349,
+    "outputFile": "gaokao-frequency-1642-thirty--b004--v3.svg",
+    "note": "侧面座位有遮挡，未保证恰好三十人。"
+  },
+  {
+    "seq": 350,
+    "outputFile": "gaokao-frequency-1349-advise--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 351,
+    "outputFile": "gaokao-frequency-1250-refuse--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 352,
+    "outputFile": "gaokao-frequency-1021-nervous--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 353,
+    "outputFile": "gaokao-frequency-1577-hate--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 354,
+    "outputFile": "gaokao-frequency-1423-succeed--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 355,
+    "outputFile": "gaokao-frequency-1703-shake--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 356,
+    "outputFile": "gaokao-frequency-1777-twice--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 357,
+    "outputFile": "gaokao-frequency-1167-kill--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 358,
+    "outputFile": "gaokao-frequency-1888-glad--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 359,
+    "outputFile": "gaokao-frequency-1647-private--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 360,
+    "outputFile": "gaokao-frequency-2169-countryside--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 361,
+    "outputFile": "gaokao-frequency-1119-round--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 362,
+    "outputFile": "gaokao-frequency-1632-pocket--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 363,
+    "outputFile": "gaokao-frequency-2328-awful--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 364,
+    "outputFile": "gaokao-frequency-1981-purple--b004--v3.svg",
+    "note": "墙面涂色动作可见，黑白图未表现紫色。"
+  },
+  {
+    "seq": 365,
+    "outputFile": "gaokao-frequency-1252-fat--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 366,
+    "outputFile": "gaokao-frequency-0667-weekend--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 367,
+    "outputFile": "gaokao-frequency-0914-necessary--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "gaokao-frequency-1335-leader--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 369,
+    "outputFile": "gaokao-frequency-1284-discovery--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 370,
+    "outputFile": "gaokao-frequency-0881-block--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 371,
+    "outputFile": "gaokao-frequency-1479-spirit--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 372,
+    "outputFile": "gaokao-frequency-1812-proper--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 373,
+    "outputFile": "gaokao-frequency-1367-sky--b004--v3.svg",
+    "note": "黑白图表现晴空，未直接表现蓝色。"
+  },
+  {
+    "seq": 374,
+    "outputFile": "gaokao-frequency-1392-fa-n--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 375,
+    "outputFile": "gaokao-frequency-1248-vacation--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 376,
+    "outputFile": "gaokao-frequency-1646-none--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 377,
+    "outputFile": "gaokao-frequency-1940-yard--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 378,
+    "outputFile": "gaokao-frequency-1215-whenever--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 379,
+    "outputFile": "gaokao-frequency-0965-yes--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 380,
+    "outputFile": "gaokao-frequency-1457-seldom--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 381,
+    "outputFile": "gaokao-frequency-1350-trade--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 382,
+    "outputFile": "gaokao-frequency-2189-pioneer--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 383,
+    "outputFile": "gaokao-frequency-1299-excuse--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 384,
+    "outputFile": "gaokao-frequency-1184-regret--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 385,
+    "outputFile": "gaokao-frequency-1655-grammar--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 386,
+    "outputFile": "gaokao-frequency-1912-fifteen--b004--v3.svg",
+    "note": "按教室结对活动呈现，未保证恰好十五人。"
+  },
+  {
+    "seq": 387,
+    "outputFile": "gaokao-frequency-1966-fifth--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 388,
+    "outputFile": "gaokao-frequency-2218-fantastic--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 389,
+    "outputFile": "gaokao-frequency-1724-capital--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 390,
+    "outputFile": "gaokao-frequency-2362-twelve--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 391,
+    "outputFile": "gaokao-frequency-2375-thirsty--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 392,
+    "outputFile": "gaokao-frequency-2503-grandson--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 393,
+    "outputFile": "gaokao-frequency-1978-absent--b004--v3.svg",
+    "note": "按 none 要求，用书包和课本占据其他座位，窗边留出空桌椅。"
+  },
+  {
+    "seq": 394,
+    "outputFile": "gaokao-frequency-2258-mad--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 395,
+    "outputFile": "gaokao-frequency-0943-solve--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 396,
+    "outputFile": "gaokao-frequency-1147-ourselves--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 397,
+    "outputFile": "gaokao-frequency-1387-blue--b004--v3.svg",
+    "note": "黑白图无法直接表现裙子和天空的蓝色。"
+  },
+  {
+    "seq": 398,
+    "outputFile": "gaokao-frequency-1443-blood--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 399,
+    "outputFile": "gaokao-frequency-1824-november--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 400,
+    "outputFile": "gaokao-frequency-2131-brave--b004--v3.svg",
+    "note": ""
   }
 ]
