@@ -201,7 +201,11 @@ function buildEntry(word) {
     if (edit.add) {
       const group = groups.find(item => POS[item.pos] === edit.add.pos) ?? { pos: Object.keys(POS).find(key => POS[key] === edit.add.pos), missing: true }
       const sense = { zh: edit.add.zh, group, priority: 'core' }
+      // at：front / end / after:原释义（overnight 的「一夜之间」排在副词「过夜」后）。
+      const after = edit.add.at.startsWith('after:') ? senses.findIndex(item => item.zh === edit.add.at.slice(6)) : -1
+      if (edit.add.at.startsWith('after:') && after < 0) throw new Error(`${word}: 补义项找不到「${edit.add.at.slice(6)}」`)
       if (edit.add.at === 'front') senses.unshift(sense)
+      else if (after >= 0) senses.splice(after + 1, 0, sense)
       else senses.push(sense)
       continue
     }
@@ -324,12 +328,16 @@ if (!dryRun) {
   report.formRows = Object.keys(breakdowns.words).filter(word => !written.has(word) && formsOfWritten.has(word))
   for (const word of [...written, ...report.formRows]) delete breakdowns.words[word]
   for (const word of formsOfWritten) written.add(word)
+  // version 跟内容哈希走（同 build-word-breakdowns.mjs 和 stray-gloss/daily.mjs 的 stamp），格式也同它们。
+  const contentHash = words => createHash('sha256').update(JSON.stringify(words)).digest('hex').slice(0, 12)
+  breakdowns.version = `${breakdowns.version.replace(/-[0-9a-f]{12}$/u, '')}-${contentHash(breakdowns.words)}`
   writeFileSync(breakdownFile, `${JSON.stringify(breakdowns)}\n`)
   let strayRemoved = 0
   for (const [lemma, row] of Object.entries(strays.words)) {
     if (written.has(lemma) || (row.forms ?? []).some(form => written.has(form))) { delete strays.words[lemma]; strayRemoved++ }
   }
-  if (strayRemoved) writeFileSync(strayFile, `${JSON.stringify(strays, null, 2)}\n`)
+  // 升成词条的侧表词直接撤（词条命中优先，不是判错，不记 withdrawn）。
+  if (strayRemoved) writeFileSync(strayFile, `${JSON.stringify({ ...strays, version: `stray-1-${contentHash(strays.words)}` }, null, 1)}\n`)
   report.strayRemoved = strayRemoved
   // 升了词条的课标词根（rootOf）从人工看过的 rootOfListed 清单撤掉（verify-stray-word 对照它，同 12-16 那笔）。
   const rootListFile = path.join(rootDir, 'scripts/paper-dictionary/extra-entries/root-of-listed.txt')

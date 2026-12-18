@@ -67,6 +67,19 @@
     },
     {
       "senseId": "w:overnight#s2",
+      "pos": "adv.",
+      "glossZh": "一夜之间；突然",
+      "pronunciationId": "w:overnight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overnight#s3",
       "pos": "adj.",
       "glossZh": "夜间的；过夜的",
       "pronunciationId": "w:overnight#p-main",

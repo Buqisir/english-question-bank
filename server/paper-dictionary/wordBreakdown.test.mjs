@@ -198,3 +198,16 @@ test('升了词条的派生词、合成词：indexTier 只取三档，构词行�
   }
   assert.deepEqual(problems, [])
 })
+
+test('升了词条的派生词：看板层级 derived（课标派生词），进索引、算课标词根同类', async () => {
+  const { levelOf } = await import('./frequency.mjs')
+  const { indexedWordEntry } = await import('./otterMatch.mjs')
+  const none = new Map()
+  for (const indexTier of ['derived', 'compound', 'opaque']) {
+    assert.equal(levelOf({ headword: 'carefully', kind: 'word', indexTier }, none), 'derived')
+    assert.equal(indexedWordEntry({ kind: 'word', lists: [], indexTier }), true)
+  }
+  assert.equal(levelOf({ headword: 'carefully', kind: 'word', lists: ['curriculum-derived'] }, none), 'derived')
+  assert.equal(levelOf({ headword: 'zzz', kind: 'word', indexTier: 'bogus' }, none), 'beyond')
+  assert.equal(indexedWordEntry({ kind: 'word', lists: [], indexTier: 'bogus' }), false)
+})

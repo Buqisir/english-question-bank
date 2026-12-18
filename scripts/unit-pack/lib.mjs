@@ -8,6 +8,7 @@ import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
 import { createIndexMatcher, readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
+import { indexedWordEntry } from '../../server/paper-dictionary/otterMatch.mjs'
 import { isStandardSearchForm } from '../../server/paper-dictionary/store.mjs'
 
 export const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -297,7 +298,8 @@ const isIndexed = (data, entryId) => {
   const entry = data.matchEntries.get(entryId)
   if (!entry) return false
   if (entry.kind === 'phrase') return true
-  return entry.lists?.some(l => l === '3000' || l === '3100') || Boolean(entry.textbookLists?.length)
+  // 课标词根（curriculumRoot）、升了词条的派生/合成词（indexTier）也进索引（同 otterMatch.indexedWordEntry）。
+  return indexedWordEntry(entry) || Boolean(entry.textbookLists?.length)
 }
 
 // 本地造库工具会把月考、模拟卷标成 gaokao：按卷名再滤一道（Fable 验收 12-10，paper-960d0f8d）。
