@@ -6554,6 +6554,12 @@
    "teachingSense": "模式",
    "pick": "s2",
    "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0052-take",
+   "teachingSense": "取",
+   "pick": "s1",
+   "note": "词典 12-17 给 take 补了折叠义「采取」后规则拿不准；例句 He took his wallet from his pocket. 是拿取（2026-12-18 复核）"
   }
  ]
 }
