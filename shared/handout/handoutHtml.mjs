@@ -127,12 +127,12 @@ export function handoutFloatHtml(item) {
 }
 
 /**
- * 每页纸边上的东西（第 4 步）：页码（下居中）、班级姓名行（第一页右上）、页眉（讲义名，左上，每页）、
+ * 每页纸边上的东西（第 4 步）：页码（下居中）、班级姓名行（第一页右上）、页眉（讲义名，左上，第一页不印：和大标题重复）、
  * 页脚（自己写的一行字，左下，每页）。不占版心，开关不影响分页。屏幕和服务端 PDF 用同一个函数。
  */
 export function handoutSheetChromeHtml(page = {}, { index = 0, title = '' } = {}) {
   const parts = []
-  if (page.header && title) parts.push(`<div class="hd-header">${escapeHandoutHtml(title)}</div>`)
+  if (page.header && title && index > 0) parts.push(`<div class="hd-header">${escapeHandoutHtml(title)}</div>`)
   if (index === 0 && page.nameLine !== false) parts.push('<div class="hd-nameline">班级 ________    姓名 ________</div>')
   if (page.footer && page.footerText) parts.push(`<div class="hd-footer">${escapeHandoutHtml(page.footerText)}</div>`)
   if (page.folio !== false) parts.push(`<div class="hd-folio">${index + 1}</div>`)

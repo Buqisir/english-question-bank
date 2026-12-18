@@ -227,8 +227,8 @@ export const HANDOUT_CSS = `
 .hd-res-q { margin-top: var(--g); text-indent: 0; }
 .hd-res-q:first-of-type { margin-top: 0; }
 .hd-res-p + .hd-res-q, .hd-res-o + .hd-res-q { margin-top: calc(2 * var(--g)); }
-.hd-res-o { padding-left: 5mm; text-indent: 0; text-align: start; }
-.hd-res-w { padding-left: 5mm; text-indent: -5mm; text-align: start; }
+.hd-res .hd-res-o { padding-left: 5mm; text-indent: 0; text-align: start; }
+.hd-res .hd-res-w { padding-left: 5mm; text-indent: -5mm; text-align: start; }
 .hd-res-wgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
 .hd-res-h { margin-top: calc(2 * var(--g)); color: var(--hd-deep); font-weight: 700; text-indent: 0; text-align: start; }
 .hd-res-h:first-of-type { margin-top: 0; }

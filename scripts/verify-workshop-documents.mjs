@@ -27,6 +27,7 @@ import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { defaultHandoutRecipe, handoutAnswerBlock, handoutSnapHash, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
+import { paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -98,6 +99,21 @@ check('unknown tool and empty title are refused',
     answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => item.t.includes('24 C'))))
   check('a handout template still refuses a copybook recipe',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout-template', title: 't', recipe: recipe() }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
+}
+{
+  // 讲义分页：标题后面是拆不开的资源块（行太少）时，标题跟着它去下一页，不在页尾落单（第 4 步验收）。
+  const lines = n => Array.from({ length: n }, (_, i) => ({ top: i * 20, bottom: i * 20 + 18 }))
+  const items = [
+    { id: 'fill', height: 900, lines: null },
+    { id: 'h', height: 40, lines: null, keepWithNext: true },
+    { id: 'res', height: 70, lines: lines(3) },
+  ]
+  const { frags } = paginateHandout(items, 1000)
+  const page = id => frags.find(f => f.id === id)?.page
+  check('a heading followed by an unsplittable res block moves with it', page('h') === 1 && page('res') === 1, JSON.stringify(frags))
+  const split = paginateHandout([{ id: 'fill', height: 900, lines: null }, { id: 'h', height: 40, lines: null, keepWithNext: true }, { id: 'res', height: 400, lines: lines(20) }], 1000).frags
+  check('a heading followed by a long res block stays when two lines fit after it',
+    split.find(f => f.id === 'h').page === 0 && split.filter(f => f.id === 'res').length === 2, JSON.stringify(split))
 }
 check('an invalid recipe is refused with details',
   (() => { try { createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 't', recipe: { tool: 'copybook' } }, { validateRecipe }); return false } catch (error) { return error.code === 'workshop_recipe_invalid' && Array.isArray(error.details) } })())

@@ -49,10 +49,14 @@ export function measureHandoutBlock(el, textEl) {
   return { height, lines: lines.length > 1 ? lines : null }
 }
 
-/** 标题下面至少要跟着的高度：下一块是文字块就是它的第一行，构件就是整块。 */
+/**
+ * 标题下面至少要跟着的高度：下一块拆得开（文字块、资源块，行数够两边各留 MIN_LINES 行）
+ * 就是它的前 MIN_LINES 行；拆不开（行太少、构件）就是整块，不然整块挪走时标题落单。
+ */
 function leadHeight(item) {
   if (!item) return 0
-  if (item.lines?.length) return item.lines[0].bottom
+  const lines = item.lines
+  if (lines?.length >= 2 * MIN_LINES) return lines[MIN_LINES - 1].bottom
   return item.height
 }
 
@@ -82,8 +86,9 @@ export function paginateHandout(items, bodyHeight) {
     }
     if (item.pageBreak && y > 0) newPage()
     if (item.keepWithNext && y > 0) {
-      const need = item.height + Math.min(leadHeight(items[index + 1]), bodyHeight / 3)
-      if (y + need > bodyHeight + EPS) newPage()
+      // 下一块拆不开又比一整页还高时不管（标题跟过去也放不下）。
+      const need = item.height + leadHeight(items[index + 1])
+      if (need <= bodyHeight + EPS && y + need > bodyHeight + EPS) newPage()
     }
     if (!item.lines) {
       if (y > 0 && y + item.height > bodyHeight + EPS) newPage()
