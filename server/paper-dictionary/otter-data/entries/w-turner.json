@@ -47,6 +47,19 @@
     {
       "senseId": "w:turner#s1",
       "pos": "n.",
+      "glossZh": "翻动的人；翻页的人",
+      "pronunciationId": "w:turner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:turner#s2",
+      "pos": "n.",
       "glossZh": "厨房翻面工具",
       "pronunciationId": "w:turner#p-main",
       "origin": "dictionary",
