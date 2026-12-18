@@ -18,6 +18,14 @@ const PRINT_CSS = `
   #ed [data-page] { margin: 0 !important; border-color: transparent !important; break-after: page; }
   #ed [data-page-body] { border-color: transparent !important; }
 }`
+// 补测 A（e = pagination-plus）：扩展没有打印样式。空隙块 = 页脚边距 76 + 页间空隙 42 + 页眉边距 68 + 行内盒的一行行高 24.5，
+// 屏幕上页距 1190 px，不是 A4 的 1122.5 px。打印时去掉页间空隙和那一行行高，页距正好 = 18 mm + 259 mm + 20 mm
+const PRINT_CSS_E = `@media print {
+  #pages .rm-pagination-gap { display: none !important; }
+  #pages .breaker { font-size: 0 !important; line-height: 0 !important; }
+  #ed { display: block !important; }
+  #ed .ProseMirror { margin: 0 auto !important; }
+}`
 const norm = (s) => s.replace(/\s+/g, '')
 const browser = await chromium.launch()
 async function load(ap, n, opts) {
@@ -35,7 +43,7 @@ for (const ap of AP.split(',')) for (const n of NS.split(',')) {
   await s.ctx.close()
   const v = await load(ap, n, { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })
   const server = await v.p.evaluate(() => window.spike.summary())
-  await v.p.addStyleTag({ content: PRINT_CSS })
+  await v.p.addStyleTag({ content: PRINT_CSS + (ap === 'e' ? PRINT_CSS_E : '') })
   const file = `out/pdf/${ap}${n}.pdf`
   await v.p.pdf({ path: file, preferCSSPageSize: true, printBackground: true })
   await v.ctx.close()

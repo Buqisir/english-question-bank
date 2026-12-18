@@ -46,8 +46,31 @@ window.__x = {
   },
 }` })
 
+// 补测 A（e = pagination-plus）：没有页元素，页是按空隙块位置算出的「虚拟页」，这里把 __x 换成按 y 范围取字
+if (ap === 'e') await p.addScriptTag({ content: `
+Object.assign(window.__x, {
+  pages() { return spike.pageRects().map((r, i) => ({ i, scrollIntoView() { window.scrollTo(0, spike.pageRects()[i].bottom + window.scrollY - innerHeight) } })) },
+  chars(k) {
+    const pr = spike.pageRects()[k - 1], out = []
+    const w = document.createTreeWalker(document.querySelector('#ed .ProseMirror'), NodeFilter.SHOW_TEXT)
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.parentElement.closest('p') || n.parentElement.closest('#pages')) continue
+      const rg = document.createRange()
+      for (let i = 0; i < n.length; i += 1) { if (/\\s/.test(n.data[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); const r = rg.getClientRects()[0]; if (!r || !r.width) continue; const y = (r.top + r.bottom) / 2; if (y < pr.top || y > pr.bottom) continue; out.push({ x: r.left, r: r.right, y, top: r.top, bottom: r.bottom, ch: n.data[i] }) }
+    }
+    return out
+  },
+  caret() {
+    const s = getSelection(); if (!s.rangeCount) return null
+    const rg = s.getRangeAt(0).cloneRange(); rg.collapse(false)
+    const r = rg.getClientRects()[0] || rg.getBoundingClientRect()
+    const ra = s.getRangeAt(0).cloneRange(); ra.collapse(true); const a = ra.getClientRects()[0] || ra.getBoundingClientRect()
+    const node = s.focusNode.nodeType === 1 ? s.focusNode : s.focusNode.parentElement
+    return { page: spike.pageOfY((r.top + r.bottom) / 2), x: Math.round(r.left), y: Math.round(r.top), text: s.toString().length, inEditor: !!node.closest('#ed'), anchorPage: spike.pageOfY((a.top + a.bottom) / 2), inGap: (() => { const yy = (r.top + r.bottom) / 2; return spike.pageRects().some((p) => yy > p.bottom && yy < p.gapBottom) })() }
+  },
+})` })
 // 选一个页界：第 k 页的最后一行是正文，且（能找到的话）这一段延续到 k+1 页
-const k = await p.evaluate(() => {
+const k = ap === 'e' ? await p.evaluate(() => { const n = spike.pageCount(); for (let i = 1; i < n; i += 1) { const a = spike.pidsOnPage(i), b = spike.pidsOnPage(i + 1); if (a.length && a[a.length - 1] === b[0] && window.__x.chars(i).length && window.__x.chars(i + 1).length) return i } return 2 }) : await p.evaluate(() => {
   const ps = window.__x.pages()
   for (let i = 1; i < ps.length - 1; i += 1) {
     const lastP = [...ps[i - 1].querySelectorAll('p[data-pid]')].pop()

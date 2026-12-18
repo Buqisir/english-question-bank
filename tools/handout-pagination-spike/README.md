@@ -14,3 +14,10 @@ node bench/hidden.mjs                     # 做法 2 被裁掉的段落数
 - b = 做法 2 整篇 Tiptap + hugs7/tiptap-extension-pagination 2.1.4（src/b.js）
 - c = 做法 3 流式编辑 + Paged.js 0.4.3 整篇重排预览（src/c.js）
 - 字体软链到 app/public/fonts/paper（Termes + 思源宋体 CN）。
+
+## 补测（12-18）
+
+- `e.html` / `src/e.js`：tiptap-pagination-plus 3.1.0（整篇 Tiptap + 浮动的页间空隙），页是按空隙块位置算出的虚拟页。
+- `bench/eprobe.mjs`（页界压字、构件被穿过、截图）、`bench/edrag.mjs`（跨页拖选逐步记录）；`run.mjs`、`cross.mjs`、`pdf.mjs` 也认 `e`。
+- 做法 1：`bench/zoom.mjs`、`bench/zoomlines.mjs`（缩放显示对 PDF）、`bench/webkit.mjs`（WebKit 屏幕对 Chromium PDF，要先 `playwright install webkit` 并装系统库）、`bench/samepage.mjs`（同页跨块拖选）。
+- 结果见共享文件夹 handout-editor/spike/report.md 第八节。
