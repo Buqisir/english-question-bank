@@ -40,10 +40,10 @@ const BLANK_PAGE_PX = 60
 const FIGURE_MIN_SCALE = 0.7
 const FIGURE_GAP_FRACTION = 1 / 3
 const FIGURE_SCALE_ROUNDS = 8
-// Least share of the page a unit starting inside a block must fill on its
-// first page (Fable 12-18): 20% in strict-style tiers, 12% (chrome plus a
-// couple of lines) elsewhere.
-const MIN_START_FRACTION = Object.freeze({ strict: 0.2, flex: 0.12 })
+// What a unit starting inside a block must bring onto its first page (Fable
+// 12-18): strict-style tiers 20% of the page; flex and over (continuous
+// setting) at least 3 body lines after any heading, or one full option line.
+const START_RULE = Object.freeze({ strict: Object.freeze({ fraction: 0.2 }), flex: Object.freeze({ bodyLines: 3, optionLines: 1 }) })
 
 // Owner 2026-12-17 (BUB-524): the no-listening ladder. Font size never drops.
 // strict: one passage per page, every block 16–20pt, blocks of ≤4 groups / ≤3 pages.
@@ -52,13 +52,13 @@ const MIN_START_FRACTION = Object.freeze({ strict: 0.2, flex: 0.12 })
 //   continuation keep a roomy page each; leading spread capped at 3pt.
 // comfort12: three A3 sheets, ≤12 pages, strict rules, fewest pages.
 export const NO_LISTENING_TIERS = Object.freeze([
-  Object.freeze({ tier: 'strict', budget: 8, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: false, minStartFraction: 0.2 }),
-  Object.freeze({ tier: 'flex15', budget: 8, min: 15, good: 15, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
-  Object.freeze({ tier: 'flex14', budget: 8, min: 14, good: 14, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
-  Object.freeze({ tier: 'comfort12', budget: 12, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: true, minStartFraction: 0.2 }),
+  Object.freeze({ tier: 'strict', budget: 8, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: false, startRule: START_RULE.strict }),
+  Object.freeze({ tier: 'flex15', budget: 8, min: 15, good: 15, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, startRule: START_RULE.flex, clozeFirst: true }),
+  Object.freeze({ tier: 'flex14', budget: 8, min: 14, good: 14, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, startRule: START_RULE.flex, clozeFirst: true }),
+  Object.freeze({ tier: 'comfort12', budget: 12, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: true, startRule: START_RULE.strict }),
   // Fable 12-18 (D): when the continuation cannot keep one page in comfort12,
   // the three sheets go flexible, never below 15pt (Owner 12-17).
-  Object.freeze({ tier: 'comfort12flex', budget: 12, min: 15, good: 15, maxGroups: 12, maxSpan: 12, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
+  Object.freeze({ tier: 'comfort12flex', budget: 12, min: 15, good: 15, maxGroups: 12, maxSpan: 12, spread: 3, fewestPages: false, startRule: START_RULE.flex, clozeFirst: true }),
 ])
 const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
 const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, measure: [14, 18], budget: 8 })
@@ -448,7 +448,34 @@ export async function inspectBlockProduct(page) {
     }
     return out
   })
-  return { groups, clipped, figureGaps, unitPages }
+  // Lines a unit brings onto its first page, inside its group (not the section
+  // chrome before it): body text lines (headings excluded) and option lines.
+  const unitStartLines = await page.evaluate(() => {
+    const pages = [...document.querySelectorAll('.pagedjs_page')]
+    const heading = '.section-header,.canonical-reading-title,.canonical-reading-passage-letter,.canonical-reading-subtitle,.canonical-reading-column-heading,.reading-meta-instruction,[data-canonical-writing-chrome-role],h1,h2,h3,h4'
+    const option = '.canonical-options,.options-inline,.options-grid--listening,.canonical-option-bank-item,.canonical-option-bank-region'
+    const out = {}
+    for (const element of document.querySelectorAll('.pagedjs_page [data-pdf-unit]')) {
+      const unit = element.getAttribute('data-pdf-unit')
+      const pageNumber = pages.indexOf(element.closest('.pagedjs_page')) + 1
+      if (out[unit] && out[unit].page <= pageNumber) continue
+      const body = new Set(); const options = new Set()
+      for (const group of element.querySelectorAll('[data-canonical-group-id]')) {
+        const walker = document.createTreeWalker(group, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+          const node = walker.currentNode
+          if (!node.textContent.trim() || node.parentElement.closest(heading)) continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          const target = node.parentElement.closest(option) ? options : body
+          for (const rect of range.getClientRects()) if (rect.width && rect.height) target.add(Math.round(rect.top / 4))
+        }
+      }
+      out[unit] = { page: pageNumber, bodyLines: body.size, optionLines: options.size }
+    }
+    return out
+  })
+  return { groups, clipped, figureGaps, unitPages, unitStartLines }
 }
 
 // Renders a plan; without fixed figure scales, shrinks whole-image figures
@@ -485,7 +512,8 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
     }
     if (!changed) break
   }
-  return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages, figureScales: scales }
+  return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages,
+    unitStartLines: result.inspection.unitStartLines, figureScales: scales }
 }
 
 // Fable 12-18 (BUB-530 review, A/B): a unit that starts inside a block must
@@ -493,13 +521,18 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
 // line or two) at a page foot is a defect everywhere; strict-style tiers also
 // refuse a new group starting below 80% of the page. Returns unit indexes that
 // must open their own block instead.
-function lowStarts(plan, result, areaPt, fraction) {
+function lowStarts(plan, result, areaPt, rule) {
   const low = []
   for (const block of plan) {
     for (let unit = block.from + 1; unit <= block.to; unit += 1) {
       const pages = Object.entries(result.unitPages?.[unit] ?? {}).map(([page, px]) => [Number(page), px]).sort((a, b) => a[0] - b[0])
       if (pages.length < 2) continue
-      if (pages[0][1] < fraction * areaPt * PX_PER_PT) low.push(unit)
+      if (rule.fraction !== undefined) {
+        if (pages[0][1] < rule.fraction * areaPt * PX_PER_PT) low.push(unit)
+      } else {
+        const lines = result.unitStartLines?.[unit]
+        if (!lines || (lines.bodyLines < rule.bodyLines && lines.optionLines < rule.optionLines)) low.push(unit)
+      }
     }
   }
   return low
@@ -542,7 +575,7 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
     const spill = findSpill(solution.plan, units, result)
     const blank = blankPages(result)
     const intact = writingIntact(result, units)
-    const low = spill ? [] : lowStarts(solution.plan, result, model.areaPt, tier.minStartFraction ?? MIN_START_FRACTION.flex)
+    const low = spill ? [] : lowStarts(solution.plan, result, model.areaPt, tier.startRule ?? START_RULE.flex)
     log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, round, pages: result.pageCount,
       spill: spill ? units[solution.plan[spill.index].from].id : null, blank, lowStart: low.map(index => units[index].id) })
     if (low.length) {
@@ -739,7 +772,7 @@ async function planListening8(html, render) {
   const attempts = [STANDARD_BOX, floor].flatMap(boxFloor => [9, 10, 11, 12].flatMap(budget => layouts.map(layout => [budget, layout, boxFloor])))
   for (const [budget, layout, boxFloor] of attempts) {
     const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false,
-      floor: { ...boxFloor }, minStartFraction: MIN_START_FRACTION.flex, ...layout }
+      floor: { ...boxFloor }, startRule: START_RULE.flex, ...layout }
     const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
       writing: layout.writing, plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }

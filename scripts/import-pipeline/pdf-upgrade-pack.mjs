@@ -7,6 +7,7 @@
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --status   # read only
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --disable  # serve the old products again
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --enable
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --dry-run  # plans only, nothing stored; compares with the recorded pack
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --download <edition> <out.pdf>
 //     # read only; works with the switch off and for a disabled pack (for checking)
 //
@@ -19,9 +20,9 @@ const [paperId, flag, edition, outFile] = process.argv.slice(2)
 const origin = process.env.EQB_ORIGIN || 'https://eqbank.cc'
 const fail = message => { console.error(message); process.exit(1) }
 const download = flag === '--download'
-if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || ![undefined, '--status', '--disable', '--enable', '--download'].includes(flag)
+if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || ![undefined, '--status', '--disable', '--enable', '--download', '--dry-run'].includes(flag)
   || (download && (!['noListening8', 'listening8', 'listeningComfort'].includes(edition) || !outFile))) {
-  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable|--download <noListening8|listening8|listeningComfort> <out.pdf>]')
+  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable|--dry-run|--download <noListening8|listening8|listeningComfort> <out.pdf>]')
 }
 if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) fail('没有 EQBANK_AGENT_CLOUD_PASSWORD')
 
@@ -46,7 +47,7 @@ if (download) {
 const response = flag === '--status'
   ? await fetch(url, { headers })
   : await fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
-    body: JSON.stringify(flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
+    body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
 const body = await response.json().catch(() => null)
 console.log(JSON.stringify({ status: response.status, ...body }, null, 2))
 if (!response.ok) process.exit(1)

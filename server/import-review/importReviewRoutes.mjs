@@ -1,12 +1,12 @@
 import { agentSoftPublishActor } from './agentSoftPublish.mjs'
-import { timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import {
   existsSync,
   readFileSync,
 } from 'node:fs'
 import path from 'node:path'
 
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
@@ -242,6 +242,13 @@ function requireSameOrigin(request, response, context, trustedPublicOrigin, csrf
     && origin && ((host && [`https://${host}`, `http://${host}`].includes(origin)) || origin === trusted)) return true
   context.sendJson(response, 403, { error: 'same_origin_required' })
   return false
+}
+
+// Hashes like a blob store but keeps nothing (upgrade-pack dry runs).
+function dryRunBlobStore() {
+  return { identity: 'dry-run', async put(bytes) {
+    return { sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, byteLength: bytes.length }
+  } }
 }
 
 function sendBinary(
@@ -1646,9 +1653,22 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const source = withBankDatabase(true, db => upgradePackSource(db, paperId))
       const blobStore = getBlobStore?.()
       if (!blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
-      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPaginatedPaper,
-        studentHtml: async includeListening => printHtml(source.revisionId,
-          workerPrintHtml ? null : await printProjection(source.revisionId), 'student', includeListening) })
+      const studentHtml = async includeListening => printHtml(source.revisionId,
+        workerPrintHtml ? null : await printProjection(source.revisionId), 'student', includeListening)
+      if (input?.dryRun === true) {
+        // Plans only: nothing is stored or recorded. Compares with the
+        // recorded pack's plans so a planner change can be checked per paper.
+        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPaginatedPaper, studentHtml })
+        const current = withBankDatabase(true, db => readUpgradePackRow(db, source.paperId, source.publicationDigest))
+        const recorded = current ? await readUpgradePackManifest({ row: current, blobStore }) : null
+        const plans = Object.fromEntries(manifest.files.map(file => [file.edition, file.plan]))
+        const samePlans = recorded ? Object.fromEntries(manifest.files.map(file => [file.edition,
+          stableStringify(file.plan) === stableStringify(recorded.files.find(entry => entry.edition === file.edition)?.plan ?? null)])) : null
+        context.sendJson(response, 200, { dryRun: true, source, pageCounts: manifest.pageCounts, plans, samePlans,
+          recordedPlans: recorded ? Object.fromEntries(recorded.files.map(file => [file.edition, file.plan])) : null })
+        return
+      }
+      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPaginatedPaper, studentHtml })
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
