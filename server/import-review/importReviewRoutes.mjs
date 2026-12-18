@@ -79,6 +79,7 @@ const ownerPublicationErrors = new Map([
   ['IMPORT_REVIEW_PROMOTION_STALE', '发布涉及的版本已变化。请刷新状态并核对当前版本。'],
   ['IMPORT_REVIEW_PROMOTION_VISIBILITY_CONFLICT', '本次发布范围与原发布记录冲突。请刷新状态并核对当前发布范围。'],
   ['IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。'],
+  ['IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', '服务器内存紧张，这次没有发布。请过几分钟再试。'],
   ['IMPORT_REVIEW_PROMOTION_WITHDRAWN', '这一版已撤回。请让 Agent 返修后软发布新版，再转正。'],
   ['IMPORT_REVIEW_PUBLICATION_CONTENT_REJECTED', '发布内容与已审核内容不一致。请联系维护者核对原审核记录。'],
   ['IMPORT_REVIEW_APPROVAL_IDENTITY_MISMATCH', '发布内容未能匹配原审核记录。请刷新状态并联系维护者核对。'],

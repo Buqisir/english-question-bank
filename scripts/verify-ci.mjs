@@ -47,6 +47,7 @@ const storageScripts = [
   'server/paper-canonical/sourceCaptureAtRest.test.mjs',
   'server/paper-canonical/playbackBinding.test.mjs',
   'server/paper-canonical/canonicalValidationWorker.test.mjs',
+  'server/import-review/promotionMemoryGate.test.mjs',
   'server/draft-paper/draftCanonicalPrepare.test.mjs',
   'server/paper-canonical/validatedConsumptionCache.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',

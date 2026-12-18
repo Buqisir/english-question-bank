@@ -23,6 +23,7 @@
 | `verify-import-ops-prune.mjs` | 清理（BUB-378）误删最新/进行中/发布在用的修订或 blob、硬链接共享文件，长查询占库锁挡住服务写入或整表进内存，已清理修订返回 500 而非 410 |
 | `sourceCaptureAtRest.test.mjs` (`server/paper-canonical/`) | 存储规则 ADR-0028：捕获 Source Capture 拆开存（at-rest）后读时拼回不逐字节一致、证据缺失或被改仍放行、整份文件不优先、非 source-capture 路径被误改 |
 | `playbackBinding.test.mjs` (`server/paper-canonical/`) | BUB-481：捕获音频请求又去全量校验整份 publication（读 Source Capture）、播放描述被替换或与数据库所选版本的摘要不符仍放行 |
+| `promotionMemoryGate.test.mjs` (`server/import-review/`) | BUB-532：捕获发布在 cgroup 匿名内存没留出一个发布进程的余量时照样起进程、把页缓存算进占用、等不到余量时不报可重试的 503，或开关关着仍去读 cgroup |
 | `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |

@@ -20,6 +20,9 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
 import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
 
+import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { logEvent } from '../observability.mjs'
+
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
 async function timedPhase(name, action) {
   const started = performance.now()
@@ -452,6 +455,9 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         replacesOperationId = previous.id
       }
     }
+    // BUB-532: let finalize's memory settle before forking a promotion process.
+    await timedPhase('memory_headroom', () => waitForPromotionMemoryHeadroom({
+      log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
     const owner = await timedPhase('process_identity', async () => {
       await reconcileDeadReviewCompatibilityLeader()
       return reviewProcessIdentity()
