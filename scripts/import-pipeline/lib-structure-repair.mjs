@@ -15,6 +15,7 @@ const INDENT = 0.012
 const normalize = text => String(text ?? '').replace(/\s+/gu, '')
 const same = (a, b) => digestJson(a) === digestJson(b)
 const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
+export const OPEN_END = /(?:,|(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my))$/iu
 
 // Paragraph text as the page prints it: a blank shows its number.
 export function blockText(block) {
@@ -132,7 +133,9 @@ export function verifyParagraphJoin(sources, finding) {
   }
   const textA = blockText(a.block).trim()
   const textB = blockText(b.block).trim()
-  const lower = /^[a-z]/u.test(textB)
+  // A lowercase start continues the sentence; so does any start after a comma or a function word,
+  // and a number (「before VAR, ⏎ 82% of」, 「in ⏎ AI's」: Fable 2026-12-18).
+  const lower = /^[a-z\d]/u.test(textB) || OPEN_END.test(textA)
   if (!lower) {
     // A capital start needs the upper half to run to the right margin with no sentence end,
     // so a title or a short last line is never taken for a broken paragraph.

@@ -63,6 +63,14 @@ test('a paragraph broken across pages joins only when the next page starts at th
   mixed.evidence.documents[0].pages[0].observations.push(...after.observations)
   mixed.confirmation.documents[0].pages[0].orderedItems.push(after.confirmed)
   ok(/不是跨页续段/u.test(verifyParagraphJoin(mixed, finding).reason))
+
+  // A half stopping on a comma or a function word continues whatever the next line starts with.
+  const shortIn = item(2, 'i1', 0.8, [[0.13, 'Join', 'the', 'class'], [0.09, 'the', 'trust', 'in']])
+  const name = item(3, 'i2', 0.1, [[0.09, 'AI’s', 'capacity.', 'Dive'], [0.09, 'and', 'home.']])
+  deepStrictEqual(verifyParagraphJoin(sources([shortIn, name]), { excerpt: 'trust in ⏎ AI’s capacity' }).itemIds, ['i1', 'i2'])
+  const comma = item(2, 'i1', 0.8, [[0.13, 'Join', 'the', 'class'], [0.09, 'before', 'VAR,']])
+  const number = item(3, 'i2', 0.1, [[0.09, '82%', 'of', 'the'], [0.09, 'calls', 'stood.']])
+  deepStrictEqual(verifyParagraphJoin(sources([comma, number]), { excerpt: 'before VAR, ⏎ 82% of' }).itemIds, ['i1', 'i2'])
 })
 
 test('W8 is a false alarm when only the first line is indented', () => {

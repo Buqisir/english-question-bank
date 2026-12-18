@@ -35,6 +35,12 @@ export function visualLines(observations) {
   return lines
 }
 
+// An upper half stopping on a comma or a function word cannot end a paragraph, so the lower
+// half's capital (a name, AI) proves nothing (Fable 2026-12-18). A comma alone does not: poems and
+// lists capitalise every line after one, so those keep the same-page pattern check.
+const FUNCTION_WORD = /(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my)$/iu
+export const openEnded = text => /,$/u.test(text) || FUNCTION_WORD.test(text)
+
 export function exclusion(upper, lower) {
   const a = blockText(upper).trim()
   const b = blockText(lower).trim()
@@ -113,7 +119,7 @@ export function detect(sources) {
       if (linesB[0].x - margin > INDENT) { rejected.push({ ...record, reason: '下段首行比上段左边界靠右' }); continue }
       const last = linesA.at(-1)
       const fill = (last.right - margin) / Math.max(1e-6, right - margin)
-      const capital = /^\p{Lu}/u.test(blockText(lower).trim())
+      const capital = /^\p{Lu}/u.test(blockText(lower).trim()) && !FUNCTION_WORD.test(blockText(upper).trim())
       if (fill < FULL || (capital && fill < 0.95)) {
         rejected.push({ ...record, reason: `上段末行只写到 ${Math.round(fill * 100)}%${capital ? '（下段大写开头要 95%）' : ''}` }); continue
       }
