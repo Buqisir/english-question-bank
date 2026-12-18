@@ -2743,3 +2743,13 @@
     padding-bottom: 0.375rem;
   }
 }
+
+/* 卷头方阵（BUB-524）：手机上一行放不下，方阵挪到卷名上方，卷名照常折行。 */
+@media (max-width: 640px) {
+  .paper-browse-content .canonical-paper-cover-name { margin-inline: 0; }
+  .paper-browse-content .canonical-cover-name-matrix {
+    order: -1;
+    flex-basis: 100%;
+    margin-bottom: 4pt;
+  }
+}

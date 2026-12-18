@@ -229,9 +229,10 @@ import type { LectureFocus, PaperSurfaceFocusIntent } from '../../../../shared/p
 import { writingPromptBlocksForDisplay } from '../../../../shared/paper-canonical/writingPresentation.mjs'
 import {
   paperOpeningForConsumption,
-  mockPaperCoverName,
   ownsCompletePaperOpening,
 } from '../../../../shared/paper-canonical/listeningPresentation.mjs'
+import { paperCoverName } from '../../../../shared/paper-canonical/paperCoverName.mjs'
+import { PaperCoverTitle } from './PaperCoverTitle'
 import { exportPaperAnswerSheet, exportPaperProductPdf, paperAnswerSheetUrl, paperProductPdfUrl } from '../../services/questionGroups.ts'
 import { FROZEN_PAPER_PDF_PRODUCTS, type FrozenPaperPdfEdition } from '../../../../shared/paperPdfProducts.mjs'
 import { buildAnswerSheetModel } from '../../../../shared/answer-sheet/answerSheetModel.mjs'
@@ -413,8 +414,12 @@ function paperBrowseFontRuns(
   const groupIds = asset.content.blocks.flatMap(block => block.type === 'group' ? [block.groupId] : [])
   if (ownsCompletePaperOpening(consumption, groupIds)) {
     const opening = paperOpeningForConsumption(consumption)
-    text.add(mockPaperCoverName(consumption.paperSourceType, asset.paper.title, consumption.paperHeaderTitle) ?? undefined, true)
-    text.add(opening.title, true)
+    const cover = paperCoverName({ sourceType: consumption.paperSourceType, paperId: consumption.paperId, paperName: asset.paper.title })
+    if (cover?.kind === 'line') text.add(cover.text, true)
+    else if (cover) {
+      text.add(cover.lead + cover.rest, true)
+      text.add(cover.matrix.flat().join(''))
+    } else text.add(opening.title, true)
     text.add('注意事项：', true)
     opening.notices.forEach((notice: string) => text.add(notice))
   }
@@ -5688,12 +5693,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               // 卷头是 div 不是 <header>：它在 main 地标里面，用 <header> 会多出一个放错地方的 banner（axe landmark-banner-is-top-level）。
               // 样子只靠 class，Print 那边的卷头（print-renderer）不归这里管。
               <div className="canonical-paper-opening" data-canonical-paper-opening="">
-                {mockPaperCoverName(canonicalConsumption?.paperSourceType, asset.paper.title, canonicalConsumption?.paperHeaderTitle) && (
-                  <p className="canonical-paper-mock-name" data-canonical-mock-name="">
-                    {mockPaperCoverName(canonicalConsumption?.paperSourceType, asset.paper.title, canonicalConsumption?.paperHeaderTitle)}
-                  </p>
-                )}
-                <h1 className="canonical-paper-cover-title" data-canonical-cover-title="">{listeningOpening.title}</h1>
+                <PaperCoverTitle
+                  cover={paperCoverName({ sourceType: canonicalConsumption?.paperSourceType, paperId: canonicalConsumption?.paperId, paperName: asset.paper.title })}
+                  subjectTitle={listeningOpening.title}
+                />
                 <div className="canonical-paper-cover-notices" data-canonical-cover-notices="">
                   <strong>注意事项：</strong>
                   <ol>{listeningOpening.notices.map((notice) => <li key={notice}>{notice}</li>)}</ol>

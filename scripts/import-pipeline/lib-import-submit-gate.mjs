@@ -1,4 +1,5 @@
 import { chineseContextNumbering } from '../../shared/chineseContextNumbering.mjs'
+import { paperCoverName } from '../../shared/paper-canonical/paperCoverName.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -90,10 +91,32 @@ export function assertImportSubmissionReady(paperDir, materialization = null, { 
   for (const issue of issues.filter(issue => issue.code === 'IMPORT_SUBMIT_CHINESE_HALF_WIDTH_NUMBERING')) {
     console.warn(`送审提示（不阻塞）：${issue.code}: ${issue.field}: ${issue.matches.join(', ')}`)
   }
+  const coverIssue = coverNameIssue(paperDir)
+  if (coverIssue) console.warn(`送审提示（不阻塞）：${coverIssue.code}: ${coverIssue.message}`)
   if (blockers.length) throw Object.assign(new Error(`送审门禁拒绝：\n${blockers.map(issue =>
     `${issue.code}: ${issue.groups?.join(', ') || `${issue.field}: ${issue.matches.join(', ')}`}`).join('\n')}`),
   { code: blockers[0].code, issues: blockers })
   const pendingOwnerListening = !analyzedPackage
     ? pendingOwnerListeningGroups({ materialization, listeningReview, paperDir }) : []
   return { status: 'PASS', ...(pendingOwnerListening.length ? { pendingOwnerListening } : {}) }
+}
+
+// 卷头卷名（BUB-524）：非真题卷名 15pt 一行放不下（轻删后也不行），又不在
+// shared/paper-canonical/paper-cover-names-v1.json 里时提示。卷照常送审（卷头按 15pt 折行印），
+// 由 Agent 拟短名或方阵、给 Owner 过目后加进对照表。
+export function coverNameIssue(paperDir) {
+  const configFile = path.join(paperDir, 'config.json')
+  if (!existsSync(configFile)) return null
+  const config = JSON.parse(readFileSync(configFile, 'utf8'))
+  const paperId = config.paperId
+  const sourceType = config.provenance?.sourceType
+    || (typeof paperId === 'string' && paperId.startsWith('paper-mock-') ? '模拟题' : '真题')
+  try {
+    const cover = paperCoverName({ sourceType, paperId, paperName: config.provenance?.paperName })
+    return cover && !cover.fits ? { code: 'IMPORT_SUBMIT_COVER_NAME_TOO_LONG',
+      message: `卷名 15pt 一行放不下（轻删后：「${cover.text}」），请拟短卷头名给 Owner 过目后加进 paper-cover-names-v1.json` } : null
+  } catch (error) {
+    if (error.code !== 'PAPER_COVER_NAME_STALE') throw error
+    return { code: error.code, message: error.message }
+  }
 }
