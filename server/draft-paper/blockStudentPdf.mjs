@@ -64,7 +64,7 @@ const LEADING_SELECTORS = `.section-header,.canonical-reading-body,.canonical-re
 const BLOCK_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
 
 function planError(message, details = {}) {
-  return Object.assign(new Error(message), { code: 'PAPER_BLOCK_PLAN_IMPOSSIBLE', ...details })
+  return Object.assign(new Error(message), { code: 'PAPER_BLOCK_PLAN_IMPOSSIBLE', status: 422, ...details })
 }
 
 export function blockEditionFont(edition) {

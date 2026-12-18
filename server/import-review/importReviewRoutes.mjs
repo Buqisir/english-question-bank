@@ -1611,8 +1611,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(async ({ request, response, context, match }) => {
     const actor = upgradePackActor(request, context)
     if (!actor) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
+    if (actor === 'owner' && !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
     const input = await context.readJsonBody(request, { maxBytes: 1_024 })
     const paperId = decodeURIComponent(match[1])
+    // A status change during a build would be overwritten when the build records.
+    if (upgradePackBusy) throw reviewError('PDF_UPGRADE_PACK_BUSY', 'Another upgrade pack is being built', 409)
     if (input?.status !== undefined) {
       const pack = withBankDatabase(false, db => {
         const source = upgradePackSource(db, paperId)
@@ -1620,7 +1623,6 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       })
       context.sendJson(response, 200, { pack }); return
     }
-    if (upgradePackBusy) throw reviewError('PDF_UPGRADE_PACK_BUSY', 'Another upgrade pack is being built', 409)
     upgradePackBusy = true
     try {
       const source = withBankDatabase(true, db => upgradePackSource(db, paperId))

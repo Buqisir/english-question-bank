@@ -117,3 +117,32 @@ test('a byte-changed stored PDF is refused', async () => {
   const row = recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity })
   await assert.rejects(loadUpgradePackProduct({ row: { ...row, store: 'r2:other/bucket' }, edition: 'noListening8', blobStore, env: ON }), /存储/)
 })
+
+test('routes: build/rollback needs an agent or a same-origin Owner; exports refuse print and 404 an absent pack', async () => {
+  const { createImportReviewRoutes } = await import('../import-review/importReviewRoutes.mjs')
+  const { createExportRoutes } = await import('../exports/exportRoutes.mjs')
+  const { runRoutes } = await import('../router/index.mjs')
+  const reviewRoutes = createImportReviewRoutes({ getStore: () => ({}), openDatabase: () => database(), agentToken: 'agent', shipToken: 'ship' })
+  const call = async (routes, method, url, context, headers = {}) => {
+    const out = {}
+    await runRoutes(routes, { request: { method, headers }, url: new URL(`http://localhost${url}`),
+      response: { setHeader() {}, getHeader() {}, writeHead(status) { out.status = status }, end() {} },
+      context: { readJsonBody: async () => ({ status: 'disabled' }), sendJson(_r, status, body) { Object.assign(out, { status, body }) }, ...context } })
+    return out
+  }
+  const packUrl = `/api/import-agent-reviews/papers/${PAPER}/pdf-upgrade-pack`
+  assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: null })).status, 401)
+  assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: { role: 'member', accountKind: 'human' } })).status, 401)
+  assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: { role: 'owner', accountKind: 'human' } })).status, 403)
+  // Agent rollback on a paper without a pack: 404, not a silent success.
+  assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: { accountKind: 'import_agent', username: 'agent-cloud' } })).status, 404)
+
+  const absent = Object.assign(new Error('none'), { code: 'PDF_UPGRADE_PACK_NOT_FOUND' })
+  const exportRoutes = createExportRoutes({})
+  const draftPaperStore = { async getPublishedPaperProduct() { throw absent } }
+  const pdf = await call(exportRoutes, 'GET', `/api/exports/papers/${PAPER}/pdf?edition=noListening8&publicationDigest=${DIGEST}`, { draftPaperStore })
+  assert.equal(pdf.status, 404)
+  const print = await call(exportRoutes, 'GET', `/api/exports/papers/${PAPER}/print?edition=listening8&publicationDigest=${DIGEST}`, { draftPaperStore })
+  assert.equal(print.status, 400)
+  assert.match(print.body.error, /只有 PDF/)
+})

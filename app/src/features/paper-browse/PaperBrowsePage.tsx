@@ -1620,7 +1620,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const paperUsedBy = communityLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
   // 手机顶栏放不下整句，只出「值得做 83% · 略难」（没有评价时「6 人用过」），整句放在 title 里。
   const paperUsedByShort = communityShortLine(paperCommunity.paper(usagePaperId), paperCommunity.paperRating(usagePaperId))
-  const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition,
+  const { editions: pdfEditions, edition: pdfEdition, setEdition: setPdfEdition, label: pdfEditionLabel,
     pending: pdfProductsPending, error: pdfProductsError, retry: retryPdfProducts } = usePaperPdfProducts({
     paperId,
     publicationDigest: !reviewRevision && canonicalConsumption?.paperId === paperId && (!onOpenData || boundOpenProducts)
@@ -5297,7 +5297,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const phonePdfMenuItems: MenuEntry[] = [
     ...(pdfPublicationDigest ? pdfEditions.map((edition): MenuEntry => ({
       key: edition,
-      label: `下载${FROZEN_PAPER_PDF_PRODUCTS[edition]}`,
+      label: `下载${pdfEditionLabel(edition)}`,
       checked: !phoneAnswerSheet && edition === pdfEdition,
       disabled: analysisPdfBusy,
       onSelect: () => {
@@ -5323,7 +5323,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     { key: 'pdf-screen-separator', separator: true },
     {
       key: 'pdf-screen',
-      label: `在新标签页打开${phoneAnswerSheet || !pdfEdition ? '答题卡' : FROZEN_PAPER_PDF_PRODUCTS[pdfEdition]}`,
+      label: `在新标签页打开${phoneAnswerSheet || !pdfEdition ? '答题卡' : pdfEditionLabel(pdfEdition)}`,
       icon: <ExternalLink size={16} aria-hidden="true" />,
       href: currentPdfScreenHref,
       onSelect: (event) => {
@@ -5386,7 +5386,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           if (!choice) setPdfEdition(event.target.value as FrozenPaperPdfEdition)
           setAnalysisPdfError('')
         }}
-        options={[...pdfEditions.map((edition) => ({ value: edition, label: FROZEN_PAPER_PDF_PRODUCTS[edition] })),
+        options={[...pdfEditions.map((edition) => ({ value: edition, label: pdfEditionLabel(edition) })),
           ...answerSheetOptions]}
       />}
       {/* 构件厂第 4 步第九页（2026-11-14，提案 · 单一来源）：「PDF Screen」换成 ButtonLink（淡墨小号，和旁边「下载 PDF」一样）。

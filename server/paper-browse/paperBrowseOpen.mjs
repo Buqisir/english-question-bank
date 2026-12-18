@@ -8,6 +8,7 @@ import { immutablePublicationSourceForConsumption } from '../paper-canonical/pub
 import { loadPublicationBoundSourceAssetRepresentation } from '../paper-canonical/sourceAssetRepresentation.mjs'
 import { committedAssetPaths, publicationNotFound, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
 import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport } from '../paper-import/frozenProducts.mjs'
+import { readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
@@ -121,7 +122,8 @@ function inventoryFailure(error) {
 
 function prepareInventory(db, consumption) {
   try {
-    return publishedProductReport({ db, consumption })
+    // BUB-524: the publication's upgrade pack, read in the same snapshot.
+    return { ...publishedProductReport({ db, consumption }), pack: readUpgradePackRow(db, consumption.paperId, consumption.publicationDigest) }
   } catch (error) {
     if (error.code !== 'FROZEN_PRODUCTS_INVALID') throw error
     return { failure: retryable(error.code, error.message) }
@@ -149,8 +151,9 @@ async function readInventory({ request, response }, prepared, consumption) {
     if (request.aborted || response.destroyed) disconnect()
     signal.throwIfAborted()
     const { manifest } = await loadStoredProductsFromReport({ report: prepared.report, consumption, signal })
+    const blockEditions = upgradePackEditions(prepared.pack)
     return { status: 'ok', inventory: { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
-      ...frozenProductInventory(manifest.files) } }
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}) } }
   } catch (error) {
     if (signal.aborted) return retryable('PAPER_BROWSE_PDF_INVENTORY_TIMEOUT', '读取试卷 PDF 库存超时')
     return inventoryFailure(error)
