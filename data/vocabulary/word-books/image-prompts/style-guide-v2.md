@@ -72,3 +72,10 @@ Owner 看了 002、003 批后指出：原图库（原装图和 Koboyo）有不�
 - 不加解释装置：牌子、卡片、图表、屏幕符号、想法泡、箭头、声音线、动作线、前后对比格。
 - 构图轮换：远景、物件特写、只有手、背影、空场所。验收时每批无人或只有手的图要占三成以上。
 - 无人构图参考（原装）：little、through、off、absorb、everything。
+
+## 颜色词例外（Owner 12-18 PT）
+
+颜色义项（red、yellow、blue、green、purple、pink、brown、grey 等；black/white 不算）的图，黑白线稿教不了颜色。Owner 12-18 02:45 PT 定：破例，只给例句里的主物体（裙子、叶子、墙、头发这类）填这一种颜色，其余照旧黑白线稿。
+- 不重画：在画好的 v3 线稿上后期处理。按 `color-word-fills-v1.json` 的种子点（逐张人工核对过）在渲染图上漫水填充闭合区域，用 potrace 描成一条填色路径放在黑线下层；实心黑块（头发）是改色后放在黑线上层。工具 `scripts/word-books/color-words/run.mjs`。
+- 颜色用中等饱和、印出来也看得清的色值，一张图只有这一种颜色。
+- 检查：`scripts/verify-sense-assets.mjs` 核对所有能显示的 eqb-original-svg-v2 词图只有黑白，只有颜色词表里的图可以多一种，而且必须是表里给的那一种。

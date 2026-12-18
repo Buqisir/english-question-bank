@@ -72,3 +72,17 @@ for (const row of real.rows) {
     `${row.senseId} 借图要在 ${image.conceptId} 里逐张写 borrowable（带理由）`)
 }
 console.log('sense assets ok')
+
+// 词图只能黑白；颜色词例外（Owner 12-18 PT）：color-word-fills-v1.json 里的图可以多一种填色，就是表里给它的那一种。
+const BW = new Set(['#000', '#000000', '#fff', '#ffffff', 'none', 'black', 'white'])
+const colorOf = new Map(JSON.parse(readFileSync(`${root}/data/vocabulary/word-books/image-prompts/color-word-fills-v1.json`, 'utf8')).items.map((i) => [i.file, i.color.toLowerCase()]))
+const assetRows = JSON.parse(readFileSync(`${root}/server/paper-dictionary/otter-data/sense-assets-v1.json`, 'utf8')).rows
+const svgFiles = new Set(assetRows.filter((r) => r.image?.display && r.image.set === 'eqb-original-svg-v2').map((r) => r.image.file))
+for (const file of colorOf.keys()) assert.ok(svgFiles.has(file), `颜色词表里的 ${file} 不是能显示的词图`)
+for (const file of svgFiles) {
+  const svg = readFileSync(`${root}/app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/${file}`, 'utf8')
+  const colors = new Set([...svg.matchAll(/(?:fill|stroke)\s*[=:]\s*"?\s*([^";\s>]+)/gu)].map((m) => m[1].toLowerCase()).filter((c) => !BW.has(c)))
+  const allowed = colorOf.get(file)
+  assert.ok(colors.size === 0 || (colors.size === 1 && colors.has(allowed)), `${file} 有黑白以外的颜色 ${[...colors]}（只有颜色词表里的图能多一种）`)
+}
+console.log(`word images: ${svgFiles.size} displayed eqb-original-svg-v2 files black-and-white, ${colorOf.size} color-word exceptions`)
