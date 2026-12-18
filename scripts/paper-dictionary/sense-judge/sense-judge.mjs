@@ -166,8 +166,19 @@ export function dropFoldedSingleSense(queue) {
     const senses = queue.entries?.[entryId]?.senses ?? []
     return senses.length > 1 && senses.some(sense => sense.folded)
   }
-  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && (item.candidates ?? []).some(folded)
+  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && ((item.candidates ?? []).some(folded) || capitalizedMidSentence(item))
     ? { ...item, singleSense: null } : item) }
+}
+
+// 句中大写开头、又不在句首的词（多半是专名：Mr Green、Blue Plate）不走单义项直判（规划 12-18，BUB-518 抽样 poppy 等）。
+// 句首按句子里第一个字母的位置算，前面的引号、括号、空白不算。选项里的孤词由 thinContext 挡。
+export function capitalizedMidSentence(item) {
+  const chars = [...String(item.sentenceText ?? '')]
+  if (!Number.isInteger(item.start) || !chars.length) return false
+  const first = chars[item.start] ?? ''
+  if (!/\p{Lu}/u.test(first)) return false
+  const lead = chars.findIndex(ch => /\p{L}/u.test(ch))
+  return item.start !== lead
 }
 
 // phrase-skip 里的短语处（短语题包判成误配 NONE 或拿不准 UNSURE）在 run/daily 里也拿掉（12-14 发现近邻照样判了 8 处）：

@@ -612,6 +612,16 @@ try {
   assert.deepEqual([pr.rows.map(item => item.sentenceText), pr.bare], [['How about you?', 'He will take up the post.'], 1],
     'phrase packet skips only option phrases with nothing else in the sentence; short transcript lines stay in')
   console.log('ok phrase packet: bare option phrases sit out (skippedBare); short dialogue lines stay in')
+  // 规划 12-18：句中大写开头（不在句首）的词不走单义项直判；句首大写照常；折叠义规则不变。
+  const { dropFoldedSingleSense: dropSingle, thinContext: thin } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const sq = { entries: { 'w:green': { senses: [{ id: 'w:green#s1' }] }, 'w:viewer': { senses: [{ id: 'w:viewer#s1' }] } }, items: [
+    { sentenceText: 'Welcome the space hero, Mr Green to my studio.', start: 27, end: 32, candidates: ['w:green'], singleSense: 'w:green#s1' },
+    { sentenceText: '“Viewers loved the show,” she said.', start: 1, end: 8, candidates: ['w:viewer'], singleSense: 'w:viewer#s1' },
+    { sentenceText: 'Many viewers loved the show.', start: 5, end: 12, candidates: ['w:viewer'], singleSense: 'w:viewer#s1' }] }
+  assert.deepEqual(dropSingle(sq).items.map(item => item.singleSense), [null, 'w:viewer#s1', 'w:viewer#s1'],
+    'capitalized word mid-sentence loses its single-sense shortcut; sentence-initial and lower-case keep it')
+  assert(thin({ sentenceText: 'viewer', start: 0, end: 6 }), 'a one-word option is thin context: no single-sense shortcut')
+  console.log('ok single sense: no shortcut for capitalized words mid-sentence or bare option words')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
