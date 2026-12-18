@@ -206,6 +206,11 @@ function answerWhere(locate, group) {
   const sentences = passageSentences(paragraphTexts(group).get(locate.paragraphId))
   const targetIndices = sentenceIndices(sentences, locate.sentence)
   const answerIndices = sentenceIndices(sentences, locate.answer)
+  // A 定位句 inside quoted speech (BUB-534) shares the quote's sentence with
+  // an answer elsewhere in the same quote.
+  if (answerIndices.includes(targetIndices[0]) && answerIndices.length === 1 && targetIndices.length === 1) {
+    return `同一段引语的${locate.answer.start < locate.sentence.start ? '前' : '后'}文`
+  }
   const before = answerIndices[0] < targetIndices[0]
   const step = before ? targetIndices[0] - answerIndices[0] : answerIndices.at(-1) - targetIndices.at(-1)
   if (!before && step === 1) return '下一句'

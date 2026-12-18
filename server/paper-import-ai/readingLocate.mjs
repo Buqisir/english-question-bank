@@ -78,6 +78,26 @@ function joinedLocateSentence(paragraph, sentences, targetCore) {
   return null
 }
 
+// The passage splitter keeps quoted speech whole: “A. B,” said X. is one
+// sentence (a560d5c1d and the quotation commits of 2026-11-28). Analyses
+// written before that, or by a writer that reads the quote as several
+// sentences, take one sentence inside the quote as the 定位句. Accept it when
+// it is exactly one sentence of the same split without the quotation grouping
+// (abbreviations, initials and speech tags still hold together), keep the
+// quote's sentence index so counting stays the same, and use the copied
+// sentence as the span. (BUB-534: the 2021 Ⅰ, 2022 Ⅰ, 2022 Ⅱ and 2026 Ⅰ
+// reviewed revisions failed to print, 2026-12-18.)
+function innerQuotedSentence(paragraph, sentences, targetCore) {
+  for (const inner of passageSentences(paragraph, { quotedSpeech: false })) {
+    if (core(inner.text) !== targetCore) continue
+    const index = sentences.findIndex(sentence => sentence.start <= inner.start && inner.end <= sentence.end)
+    if (index < 0 || !/[“”"]/u.test(sentences[index].text)) continue
+    const offset = inner.text.indexOf(targetCore)
+    return { index, start: inner.start + offset, end: inner.start + offset + targetCore.length }
+  }
+  return null
+}
+
 // A bridge is short: each Chinese character and each English word counts once.
 export function bridgeUnits(value) {
   const source = String(value ?? '')
@@ -218,7 +238,7 @@ export function resolveReadingLocate({ entry, stem, paragraphs, correctEvidence,
   const sentenceIndex = sentences.findIndex(sentence => core(sentence.text) === targetCore)
   const sentence = sentenceIndex >= 0
     ? { ...sentences[sentenceIndex], index: sentenceIndex }
-    : joinedLocateSentence(paragraph, sentences, targetCore)
+    : joinedLocateSentence(paragraph, sentences, targetCore) ?? innerQuotedSentence(paragraph, sentences, targetCore)
   if (!sentence) return fail('定位句 targetText 必须是原文中完整的一句。')
 
   const targetCue = text(item.targetCue)

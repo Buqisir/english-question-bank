@@ -242,6 +242,48 @@ ok('a locate quote across initial fragments preserves double spaces and permits 
   assert.equal(paragraph.slice(locate.cue.start, locate.cue.end), 'Ortiz')
 })
 
+// BUB-534: the splitter keeps quoted speech whole, but reviewed analyses
+// (2021 Ⅰ 25, 2022 Ⅰ 30, 2022 Ⅱ 32, 2026 Ⅰ 29/35) take one sentence inside the
+// quote as the 定位句; their print HTML failed with 完整的一句 (2026-12-18).
+ok('a complete sentence inside quoted speech is a 定位句 and keeps the quote’s index', () => {
+  const lead = 'It was late.'
+  const speech = '“We’re all for planting more trees. They bring so many good things,” said Róisín Commane.'
+  const paragraph = `${lead} ${speech} Everyone agreed.`
+  assert.deepEqual(passageSentences(paragraph).map(sentence => sentence.text.trim()), [lead, speech, 'Everyone agreed.'])
+  for (const [quote, cue, answer] of [
+    ['We’re all for planting more trees.', 'planting', 'more trees'],
+    ['“We’re all for planting more trees.', 'planting', 'more trees'],
+    ['They bring so many good things,” said Róisín Commane.', 'Commane', 'good things'],
+  ]) {
+    const { errors, locate: resolved } = resolveSentenceQuote(paragraph, quote, cue, answer)
+    assert.deepEqual(errors, [], quote)
+    assert.equal(resolved.sentence.index, 1, quote)
+    assert.equal(paragraph.slice(resolved.sentence.start, resolved.sentence.end), quote.replace(/^“/u, ''))
+    assert.equal(paragraph.slice(resolved.cue.start, resolved.cue.end), cue)
+    assert.equal(resolved.same, true)
+  }
+  // Still not a sentence: it stops before its end mark, or starts mid-sentence.
+  for (const quote of ['We’re all for planting more trees', 'all for planting more trees.', 'They bring so many good things,”']) {
+    assert.match(resolveSentenceQuote(paragraph, quote, 'trees', 'trees').errors[0] ?? '', /完整的一句/u, quote)
+  }
+  // The answer elsewhere in the same quote: not the same 定位句, so a bridge is required.
+  const other = resolveSentenceQuote(paragraph, 'We’re all for planting more trees.', 'planting', 'good things')
+  assert.match(other.errors[0], /bridgeZh/u)
+  // Outside quoted speech nothing changes: a clause before an inner full stop is not a 定位句.
+  assert.match(resolveSentenceQuote('He took vitamin C. Then he slept.', 'He took vitamin C.', 'vitamin', 'vitamin').errors[0], /完整的一句/u)
+  // Abbreviations, initials and two sentences at once are still not one sentence (review of BUB-534).
+  for (const [text, quote, cue] of [
+    ['“I went to see Dr. Smith. He was kind,” she said.', 'I went to see Dr.', 'see'],
+    ['“I went to see Dr. Smith. He was kind,” she said.', 'Smith.', 'Smith'],
+    ['“We moved to the U.S. last year. It was hard,” he said.', 'We moved to the U.S.', 'moved'],
+    ['“A cat sat. A dog ran. It rained,” she said.', 'A cat sat. A dog ran.', 'cat'],
+    ['Dr. Smith said, “Go home now.” We left.', 'Smith said, “Go home now.”', 'Smith'],
+    ['Mr. Li told us, “Read more.” We did.', 'Li told us, “Read more.”', 'Li'],
+  ]) {
+    assert.match(resolveSentenceQuote(text, quote, cue, cue).errors[0] ?? '', /完整的一句/u, quote)
+  }
+})
+
 ok('single locate quotes remain valid after multi-character labels', () => {
   for (const [first, firstCue, second, secondCue] of [
     ['She served in World War II.', 'World War II', 'Her letters survived.', 'letters'],

@@ -722,6 +722,22 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   const nextSentence = renderInitialLocate(initialQuote, 'went home', 'Everyone went home.', '他们随后回了家。')
   assert.match(nextSentence, /<span class="locate-where">答案不在定位句，在下一句<\/span>/u)
 
+  // BUB-534: a 定位句 inside quoted speech and the answer elsewhere in the same quote.
+  const quotedSpeech = '“We met Félix at noon. He brought the maps,” said Ana.'
+  const renderQuoted = (targetText, answerText) => renderReadingGroup({
+    group: { ...group, passage: { paragraphs: [{ paragraphId: 'p1', text: `It rained. ${quotedSpeech} Everyone went home.` }] } },
+    paperAsset: { ...paper, content: { questions: { q1: { ...paper.content.questions.q1, stem: 'What does the passage say about Félix?' } } } },
+    answers: [], openingHeadings: '',
+    analysis: { questions: { q1: {
+      locateBy: 'stem',
+      locationParaphrases: [{ sourceText: 'Félix', sourceRole: 'stem', targetText, targetParagraphId: 'p1',
+        relationType: 'locationCue', answerText, bridgeZh: '同一段话里接着说他带了地图' }],
+      optionAnalysis: [{ label: 'B', status: 'correct', evidence: [{ paragraphId: 'p1', quote: quotedSpeech }] }],
+    } } },
+  })
+  assert.match(renderQuoted('We met Félix at noon.', 'brought the maps'),
+    /<span class="locate-where">答案不在定位句，在同一段引语的后文<\/span>/u)
+
   // 2026-11-24 (Owner): the correct option prints as the paper prints it under
   // 「正确选项」; a 定位词 and the passage's other words for it each carry a
   // gloss; words the stem already has (cut short) print once; the prose
