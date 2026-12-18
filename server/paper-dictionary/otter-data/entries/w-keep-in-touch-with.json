@@ -17,6 +17,24 @@
         "in",
         "touch",
         "with"
+      ],
+      [
+        "keeps",
+        "in",
+        "touch",
+        "with"
+      ],
+      [
+        "kept",
+        "in",
+        "touch",
+        "with"
+      ],
+      [
+        "keeping",
+        "in",
+        "touch",
+        "with"
       ]
     ]
   },
@@ -29,9 +47,22 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "keeps in touch with",
+      "tags": []
+    },
+    {
+      "form": "kept in touch with",
+      "tags": []
+    },
+    {
+      "form": "keeping in touch with",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "keep in touch with",
   "senses": [
     {

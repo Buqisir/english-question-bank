@@ -1,0 +1,88 @@
+{
+  "entryId": "w:stay-in-touch",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "stay",
+      "in",
+      "touch"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "stay",
+        "in",
+        "touch"
+      ],
+      [
+        "stays",
+        "in",
+        "touch"
+      ],
+      [
+        "stayed",
+        "in",
+        "touch"
+      ],
+      [
+        "staying",
+        "in",
+        "touch"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "stays in touch",
+      "tags": []
+    },
+    {
+      "form": "stayed in touch",
+      "tags": []
+    },
+    {
+      "form": "staying in touch",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "stay in touch",
+  "senses": [
+    {
+      "senseId": "w:stay-in-touch#s1",
+      "pos": "短语",
+      "glossZh": "保持联系",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

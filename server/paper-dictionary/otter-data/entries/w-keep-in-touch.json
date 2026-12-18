@@ -1,0 +1,88 @@
+{
+  "entryId": "w:keep-in-touch",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "keep",
+      "in",
+      "touch"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "keep",
+        "in",
+        "touch"
+      ],
+      [
+        "keeps",
+        "in",
+        "touch"
+      ],
+      [
+        "kept",
+        "in",
+        "touch"
+      ],
+      [
+        "keeping",
+        "in",
+        "touch"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "keeps in touch",
+      "tags": []
+    },
+    {
+      "form": "kept in touch",
+      "tags": []
+    },
+    {
+      "form": "keeping in touch",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "keep in touch",
+  "senses": [
+    {
+      "senseId": "w:keep-in-touch#s1",
+      "pos": "短语",
+      "glossZh": "保持联系",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

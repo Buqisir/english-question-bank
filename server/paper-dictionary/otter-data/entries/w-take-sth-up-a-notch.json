@@ -1,0 +1,135 @@
+{
+  "entryId": "w:take-sth-up-a-notch",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      {
+        "slot": "sth"
+      },
+      "up",
+      "a",
+      "notch"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "take",
+        {
+          "slot": "sth"
+        },
+        "up",
+        "a",
+        "notch"
+      ],
+      [
+        "takes",
+        {
+          "slot": "sth"
+        },
+        "up",
+        "a",
+        "notch"
+      ],
+      [
+        "took",
+        {
+          "slot": "sth"
+        },
+        "up",
+        "a",
+        "notch"
+      ],
+      [
+        "taking",
+        {
+          "slot": "sth"
+        },
+        "up",
+        "a",
+        "notch"
+      ],
+      [
+        "taken",
+        {
+          "slot": "sth"
+        },
+        "up",
+        "a",
+        "notch"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "take up a notch",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "takes up a notch",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "took up a notch",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "taking up a notch",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "taken up a notch",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "take sth up a notch",
+  "senses": [
+    {
+      "senseId": "w:take-sth-up-a-notch#s1",
+      "pos": "短语",
+      "glossZh": "把……提升一个档次；加把劲",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

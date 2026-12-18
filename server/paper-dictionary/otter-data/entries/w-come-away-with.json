@@ -1,0 +1,92 @@
+{
+  "entryId": "w:come-away-with",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "come",
+      "away",
+      "with"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "come",
+        "away",
+        "with"
+      ],
+      [
+        "comes",
+        "away",
+        "with"
+      ],
+      [
+        "came",
+        "away",
+        "with"
+      ],
+      [
+        "coming",
+        "away",
+        "with"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "come away with",
+      "tags": []
+    },
+    {
+      "form": "comes away with",
+      "tags": []
+    },
+    {
+      "form": "came away with",
+      "tags": []
+    },
+    {
+      "form": "coming away with",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "come away with sth",
+  "senses": [
+    {
+      "senseId": "w:come-away-with#s1",
+      "pos": "短语",
+      "glossZh": "带着（某种感受、印象等）离开；获得",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
