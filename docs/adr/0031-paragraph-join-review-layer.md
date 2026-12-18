@@ -1,0 +1,73 @@
+# ADR-0031: 合段覆盖层（和材料版本无关的段落合并）
+
+- Status: Proposed（2026-12-18，BUB-536；方向由「讨论大改 PDF 的字号与实用性」Fable 线程定，待其验收）
+- 修订：跨页合段关系 `cross-page-paragraph-join-v1/v2`（`shared/paper-canonical/crossPageParagraphJoin.mjs`）的适用范围
+- 上游：BUB-530 全量重出 PDF 的硬换行检测；返修命令 repair-from-walk 的 S1.paragraph-split
+
+## 背景
+
+导题时 OCR 把一个自然段拆成了几段，有两种情况：
+1. **跨页**：段落在页尾断开，下一页顶格续写。数据把续写当成新段落，渲染时又加了段首缩进（2021、2022 浙江 6 月等）。
+2. **同页逐行**：整篇每一行都被当成一个条目（巴蜀 2026-10 第二次、常州 2026-01 期末）。
+
+全量重出线程在 323 份卷里扫出 61 份有断行（PDF 检测）。本机 97 份封存卷的检测结果：跨页 26 处，同页 195 处。
+
+现有的修法是在材料里写 `paragraphJoins`，但这条路修不了这批卷：
+- 只有 v8–v16 材料信封能带这个字段。本机 97 份里，v4 有 62 份、v7 有 3 份、v10 有 21 份，都带不了。
+- adapter 只在 confirmation v3 或材料 v12/v16 时才核验并执行合段。v14 加 confirmation v2 的卷（两份浙江真题都是），在 canonical 这边不合段，讲评投影（`joinedAnalysisGroup` 直接读材料里的 `paragraphJoins`）那边却合了段。两边对不上，冻结 PDF 时报 `Analysis paragraphs cannot resolve the Canonical join`。
+- 每个关系固定两个片段，而同页那种一段被拆成了 2 到 7 行。
+
+## 决策
+
+### 1. 合段写进单独的覆盖层文件，不改材料
+新的边车文件 `paragraph-join-review-v1.json`，和 `spelling-review-v1.json` 一样是「对封存原文的审核结论」，挂在任何版本的材料上：
+
+```json
+{
+  "schemaVersion": "paragraph-join-review-v1",
+  "materializationSha256": "sha256:…",
+  "evidenceDigest": "sha256:…", "confirmationSha256": "sha256:…",
+  "reviewedBy": "import_agent",
+  "joins": [{
+    "joinId": "join:…", "groupId": "group:…", "kind": "cross_page" | "same_page",
+    "fragments": [{ "blockId": "…", "itemId": "…" }, …],   // 2 到 N 个，按原卷顺序
+    "reason": "中文：原卷证据"
+  }]
+}
+```
+
+材料字节一个都不改，原块、报告指针、OCR 证据全部保留，所以能回放，删掉这个文件就等于撤销。
+
+### 2. 核验以原卷版面为准，adapter 对任何材料版本都同样执行
+adapter 读到覆盖层就逐条核验，有一条不过整份拒收，不会只合一部分：
+- 所有片段都是同一题组里依次相邻的 `paragraph/body` 块，单段文字（遇到空格号，要求断点前后三个词内没有空格号，合并后空格号的个数、顺序、编号都和原来一致）。
+- 每个块的 `source` 都和 confirmation 里唯一一个条目的定位逐字相同；条目文字和块文字一致（已有更正的按更正后的文字比）。
+- `cross_page`：上一个片段是上一页最后一个有内容的条目，下一个片段是下一页第一个有内容的条目，下段首行不缩进。规则就是现在的 `verifyParagraphJoin`，包括放宽的那条：上段停在逗号或虚词上、或者下段以数字开头，都放行。
+- `same_page`：两个条目在同一页的 `orderedItems` 里紧挨着，下段首行不比上段左边界靠右，上段末行写到 80% 以上；排除规则同检测脚本（标题、冒号结尾、列表、选项字母、书信、通知类分行）。
+
+覆盖层和材料自带的 `paragraphJoins` 碰到同一个块时拒收，不做叠加。
+
+### 3. canonical 和讲评投影只认一个来源
+adapter 把「材料自带的合段（按原有条件）」和「覆盖层的合段」合成一份合段关系清单，放进推导结果。canonical 合并段落、讲评投影 `joinedAnalysisGroup`、PDF 冻结都只读这一份清单，不再各自去读材料。这样从根上不会再出现一边合了、一边没合。
+canonical 的合并改成支持 N 个片段：依次把后面的片段接到第一个片段上，中间加一个空格，每个片段都留下自己的 source span 引用。
+
+### 4. 讲评跟着合段走
+返修时，讲评里指向后面片段的引用（paragraphId、targetParagraphId、sourceParagraphIds、带偏移的范围）都改到第一个片段。偏移加上前面那些片段的有效长度和空格，改完后每处 quote 都要和合并后的原文逐字对上；按段落记的条目（篇章结构摘要等）合成一条。有一处对不上就不合这一段，交 Owner。代码在 `lib-structure-repair.mjs` 的 `remapLecturesForJoin`。
+
+### 5. 标准版本和回放
+- 新增一个 authority，名为 `paragraph-join-review-v1`，标准 manifest 升一版。只有带这份覆盖层的卷才用到它。
+- 没有覆盖层的卷，推导结果和冻结产物要逐字节不变。回归时用现有的冻结 fixture 和本机缓存的封存卷重放，逐份比较 canonical digest 和四个学生版 PDF 的哈希。
+
+### 6. 工具
+- `detect-line-wrap-splits.mjs`：只检测，出清单。
+- repair-from-walk：S1（跨页）不管材料是哪个版本，都改写覆盖层；新增 S2.line-wrap-split（同页），也写覆盖层。
+- 上线后先试 2 份（一份浙江真题、一份 v4 模拟卷），软发布并核对 PDF 没问题，再批量做。真题的硬发布由 Owner 点。
+
+## 不采用的做法
+- **给每个旧信封分别升级**：v4、v7、v10、v14 各要一条升级路径和一套核验，面太大，以后还会出新版本。
+- **重新导题，产出新材料**：约 61 份卷都要重新核对，等于小规模重导，而且旧讲评要整体迁移。
+- **渲染层按规则推断合段**：数据和讲评引用对不上，以后也查不清，不采用。
+
+## 影响
+- 改动面：`server/paper-canonical/nck1MaterializationAdapter.mjs`（输入、digest、推导、合段执行）、`server/import-review/nck1AnalysisProjection.mjs`、`server/import-review/revisionProjection.mjs`（读取边车文件）、`finalizeComputation.mjs`、导入审核的文件白名单、`scripts/import-pipeline/review.mjs`、`freeze-products.mjs`、schema 文件、authority 生成脚本和标准 manifest。
+- 风险：属于标准层改动，按高风险处理。要过 eqb-reviewer，并做第 5 条的逐字节回放。
