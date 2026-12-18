@@ -24,7 +24,7 @@ test('a pack replaces the old three student products; answers and analysis stay'
 test('有听力小字 over 8 pages goes after 有听力大字 and says it uses the same paper', () => {
   const { editions, pageCounts } = orderPaperPdfEditions({ editions: OLD, blockEditions: pack(9) })
   assert.deepEqual(editions.slice(0, 3), ['noListening8', 'listeningComfort', 'listening8'])
-  assert.equal(pdfEditionLabel('listening8', pageCounts), '有听力小字 · 9 页（和有听力大字用纸一样）')
+  assert.equal(pdfEditionLabel('listening8', pageCounts), '有听力小字 · 9 页（用纸同上）')
   assert.equal(pdfEditionLabel('noListening8', pageCounts), '无听力大字 · 8 页')
   assert.equal(pdfEditionLabel('listeningComfort', pageCounts), '有听力大字 · 10 页')
 })

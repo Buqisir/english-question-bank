@@ -45,5 +45,5 @@ export function pdfEditionLabel(edition, pageCounts = {}) {
   const count = pageCounts[edition]
   if (!BLOCK_PDF_EDITIONS.includes(edition) || !count) return FROZEN_PAPER_PDF_PRODUCTS[edition]
   const label = `${BLOCK_PDF_PRODUCTS[edition]} · ${count} 页`
-  return edition === 'listening8' && count > 8 && pageCounts.listeningComfort ? `${label}（和有听力大字用纸一样）` : label
+  return edition === 'listening8' && count > 8 && pageCounts.listeningComfort ? `${label}（用纸同上）` : label
 }
