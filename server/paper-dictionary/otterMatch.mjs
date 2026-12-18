@@ -22,9 +22,15 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 // 其余单词词条（ECDICT 超纲词等）只供查词，不进出现索引。
 // otter.sqlite entry.lists_json 里代表 curriculumRoot 的标记（见 otterIndex storedListsOf、frequency.levelOf）。
 export const CURRICULUM_ROOT_LIST = 'curriculum-root'
+// 由课标词派生、合成的常用词升的词条（BUB-518，Owner 12-17 批「先补常见的 1,445 个」）：indexTier 有值就进索引。
+// derived 派生（careful → carefully）、compound 合成（wildlife）、opaque 拆了看不出意思（participant）。
+// 三档都算已知（规划线程 12-17 定）；otter.sqlite entry.lists_json 里存 CURRICULUM_DERIVED_LIST（看板分档用）。
+export const INDEX_TIERS = ['derived', 'compound', 'opaque']
+export const CURRICULUM_DERIVED_LIST = 'curriculum-derived'
 export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
   || Boolean(entry.textbookLists?.length)
   || entry.curriculumRoot === true
+  || INDEX_TIERS.includes(entry.indexTier)
 
 // 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
 // 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。

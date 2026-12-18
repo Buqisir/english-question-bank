@@ -169,3 +169,32 @@ test('正式词条和拆词表、侧表不重叠（真表；升了词条的词�
   ]
   assert.deepEqual(clash, [])
 })
+
+test('升了词条的派生词、合成词：indexTier 只取三档，构词行链到的词条都在，词形不和别的单词词条抢（真词条）', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const dir = path.join(import.meta.dirname, 'otter-data', 'entries')
+  const entries = new Map(readdirSync(dir).map(file => JSON.parse(readFileSync(path.join(dir, file), 'utf8'))).map(entry => [entry.entryId, entry]))
+  const problems = []
+  // 同形词（deepen 的 deepening 又是 w:deepening）在 shared-forms.json 里登记了就行，由那边的检查管全。
+  const shared = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data', 'shared-forms.json'), 'utf8'))
+  const registered = form => Object.hasOwn(shared.forms, form) || Object.hasOwn(shared.exclusive, form)
+  const owners = new Map()
+  for (const entry of entries.values()) {
+    if (entry.kind === 'phrase') continue
+    for (const form of [entry.headword, ...entry.variants ?? [], ...(entry.forms ?? []).map(item => item.form)]) {
+      const key = String(form).toLowerCase()
+      owners.set(key, [...owners.get(key) ?? [], entry.entryId])
+    }
+  }
+  for (const entry of entries.values()) {
+    if (!('indexTier' in entry)) continue
+    if (!['derived', 'compound', 'opaque'].includes(entry.indexTier)) problems.push(`${entry.entryId} indexTier ${entry.indexTier}`)
+    const links = [...entry.morphology?.parts ?? [], entry.morphology?.phrase, entry.morphology?.related, entry.derivedFrom && { entryId: entry.derivedFrom }]
+    for (const link of links) if (link?.entryId && !entries.has(link.entryId)) problems.push(`${entry.entryId} 链到不存在的 ${link.entryId}`)
+    for (const form of [entry.headword, ...(entry.forms ?? []).map(item => item.form)]) {
+      const others = registered(form.toLowerCase()) ? [] : (owners.get(form.toLowerCase()) ?? []).filter(id => id !== entry.entryId)
+      if (others.length) problems.push(`${entry.entryId} 的 ${form} 也属于 ${others.join('、')}`)
+    }
+  }
+  assert.deepEqual(problems, [])
+})

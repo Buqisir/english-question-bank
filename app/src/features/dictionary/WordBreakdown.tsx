@@ -8,10 +8,35 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Chip } from '../../shared-ui/Chip'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchWordBreakdown, type WordBreakdown as Breakdown } from '../../services/paperDictionary'
+import { fetchWordBreakdown, type OtterEntryLink, type WordBreakdown as Breakdown } from '../../services/paperDictionary'
 
 const wordHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
 const partLabel = ({ text, kind }: { text: string; kind: string }) => kind === 'prefix' ? `${text}-` : kind === 'suffix' ? `-${text}` : text
+
+/**
+ * 构词公式行（「派生词 re- + think」「合成词 wild + life」「相关词 equipment」）：拆词卡和词条页（升了词条的派生词、
+ * 合成词，BUB-518 12-17）共用。词根、部件能点到它的词条。
+ */
+export function BreakdownFormula({ parts, compound, related }: {
+  parts?: Breakdown['parts']
+  compound?: boolean
+  related?: OtterEntryLink | null
+}) {
+  return <>
+    {parts && <p className="otter-breakdown-formula" lang="en">
+      <Chip>{compound ? '合成词' : '派生词'}</Chip>{' '}
+      {parts.map((part, index) => <Fragment key={index}>
+        {index > 0 && <span className="otter-breakdown-plus" aria-hidden="true">+</span>}
+        {(part.kind === 'base' || part.kind === 'part') && part.entryId
+          ? <a className="otter-breakdown-base" href={wordHref(part.entryId)}>{part.text}</a>
+          : <span className={`otter-breakdown-affix otter-breakdown-affix--${part.kind}`}>{partLabel(part)}</span>}
+      </Fragment>)}
+    </p>}
+    {related && <p className="otter-breakdown-formula">
+      <Chip>相关词</Chip> <a className="otter-breakdown-base" lang="en" href={wordHref(related.entryId)}>{related.headword}</a>
+    </p>}
+  </>
+}
 
 export function WordBreakdown({ word, density, notFound, context = '' }: {
   word: string
@@ -41,18 +66,11 @@ export function WordBreakdown({ word, density, notFound, context = '' }: {
   return (
     <section className={`otter-breakdown otter-breakdown--${density}`} aria-label="构词">
       {result.parts && <>
-        <p className="otter-breakdown-formula" lang="en">
-          <Chip>{compound ? '合成词' : '派生词'}</Chip>{' '}
-          {result.parts.map((part, index) => <Fragment key={index}>
-            {index > 0 && <span className="otter-breakdown-plus" aria-hidden="true">+</span>}
-            {(part.kind === 'base' || part.kind === 'part') && part.entryId
-              ? <a className="otter-breakdown-base" href={wordHref(part.entryId)}>{part.text}</a>
-              : <span className={`otter-breakdown-affix otter-breakdown-affix--${part.kind}`}>{partLabel(part)}</span>}
-          </Fragment>)}
-        </p>
-        {/* 现场拆的词（guessed）没有整词释义，词根和每个部件也各列一条常用义。 */}
+        <BreakdownFormula parts={result.parts} compound={compound} />
+        {/* 现场拆的派生词（guessed）没有整词释义，词根也列一条常用义；现场拆的合成词（ground-level）部件不列义：
+            常用义第一条常常不是这里的意思（level 取成「程度」，Owner 12-17），只留部件链接。 */}
         <dl className="otter-breakdown-notes">
-          {result.parts.filter(part => part.zh && (result.guessed || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
+          {result.parts.filter(part => part.zh && ((result.guessed && part.kind !== 'part') || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
             <dt lang="en">{partLabel(part)}</dt>
             <dd>{part.zh}{!quick && part.examples?.length ? <span className="otter-breakdown-examples" lang="en">
               {part.examples.join(', ')}</span> : null}</dd>
@@ -62,9 +80,7 @@ export function WordBreakdown({ word, density, notFound, context = '' }: {
           短语 <a lang="en" href={wordHref(result.phrase.entryId)}>{result.phrase.headword}</a>
         </p>}
       </>}
-      {result.related && <p className="otter-breakdown-formula">
-        <Chip>相关词</Chip> <a className="otter-breakdown-base" lang="en" href={wordHref(result.related.entryId)}>{result.related.headword}</a>
-      </p>}
+      {result.related && <BreakdownFormula related={result.related} />}
       {senses.length > 0 && <ul className="otter-breakdown-senses">
         {senses.map((sense, index) => <li key={index} className="otter-gloss">
           {sense.inContext && <Chip>本文</Chip>} <i lang="en">{sense.pos}</i> {sense.zh}</li>)}

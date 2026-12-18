@@ -134,6 +134,15 @@ export type OtterEntry = {
   lists: string[]
   /** 课标只收了派生词的词根（contribute ← contribution）：算已知，不标超纲。 */
   curriculumRoot?: boolean
+  /** 由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant）：算已知，不挂标签。 */
+  indexTier?: 'derived' | 'compound' | 'opaque'
+  /** 构词行（BUB-518）：派生/合成的拆法，或课标词根的相关词。 */
+  morphology?: {
+    kind: 'derivation' | 'compound' | 'rootOf'
+    parts?: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string }[]
+    phrase?: OtterEntryLink
+    related?: OtterEntryLink
+  }
   variants: string[]
   forms: { form: string; tags?: string[] }[]
   pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string }[]
@@ -359,7 +368,7 @@ export async function fetchPaperVocabulary(paperId: string, version: string | nu
 // —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
 
 export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'
-export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root'
+export type OtterLevel = 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'root' | 'derived'
 export type OtterLevelFilter = 'senior' | 'required' | 'elective' | 'initial' | 'beyond' | 'phrase' | 'all'
 export type OtterFrequencySort = 'recent' | 'real' | 'mock' | 'papers' | 'alpha'
 

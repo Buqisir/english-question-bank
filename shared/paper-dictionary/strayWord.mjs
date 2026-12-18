@@ -70,6 +70,9 @@ export function createStrayClassifier({ known, lemmas = {} }) {
   const verbRoots = new Set(Object.entries(lemmas).filter(([form]) => /(?:ed|ing)$/u.test(form)).map(([, lemma]) => lemma))
   const lemmaOf = word => Object.hasOwn(lemmas, word) ? lemmas[word] : word
   const listedBase = word => known.get(word) ?? null
+  // 升了词条的派生/合成词（indexTier，BUB-518 12-17）不当「课标只列了派生词」的那个派生词：conception 升了词条，
+  // conceive 不因此变成课标词根。
+  const curriculumListed = word => { const id = listedBase(word); return id && !known.promotedEntries?.has(id) ? id : null }
   const knownBase = word => listedBase(word) ?? listedBase(lemmaOf(word)) ?? null
   // knownWordForms 附带的短语写法：words 是写成一个词的词形，spaced 是带空格的词头/变体（给连字符写法对照）。
   const phraseWords = known.phraseForms?.words ?? new Map()
@@ -199,14 +202,14 @@ export function createStrayClassifier({ known, lemmas = {} }) {
     if (/[aeiou][b-df-hj-np-tv-z]$/u.test(root) && !/[wxy]$/u.test(root)) bodies.add(root + root.at(-1))
     for (const body of bodies) {
       for (const suffix of ROOT_SUFFIXES) {
-        const hit = listedBase(body + suffix)
+        const hit = curriculumListed(body + suffix)
         if (hit) return hit
       }
     }
     // 变尾的：decide → decision、extend → extension、permit → permission、describe → description、receive → reception。
     for (const [tail, swap] of [[/de$/u, 'sion'], [/d$/u, 'sion'], [/t$/u, 'ssion'], [/be$/u, 'ption'], [/ceive$/u, 'ception']]) {
       if (tail.test(root)) {
-        const hit = listedBase(root.replace(tail, swap))
+        const hit = curriculumListed(root.replace(tail, swap))
         if (hit) return hit
       }
     }
@@ -280,9 +283,11 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // 只有教材词表标记（textbookLists）的词条不算已知：beg、due 仍是超纲词，只是有了 w: 词条。
 // 课标只收了派生词的词根（curriculumRoot：contribute ← contribution）升了词条后仍算已知（stray-6，规划线程 12-16 定，
 // 和升词条前按 rootOfListed 算认识同一口径）。
+// 由课标词派生、合成的常用词升的词条（indexTier：derived/compound/opaque，carefully、wildlife、participant）也算已知
+// （stray-7，BUB-518，规划线程 12-17 定：分类器原本就判它们派生或合成，不是 offList）。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-6'
+export const STRAY_CLASSIFIER_VERSION = 'stray-7'
 
 // 短语词条里写成一个词的形式（laughing stock 的 laughingstock、cutting edge 的 cutting-edge）：有自己的词条，
 // 不再算游离词，也不出 x: 词条（2026-12-11 规划线程定）。省略号词头（… speaking）和缩写（there's）不算。
@@ -302,9 +307,11 @@ export function phraseWordForms(entries, isStandardForm = () => true) {
 export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
   const listed = [...entries.values()].filter(entry => entry.kind !== 'phrase'
-    && ([...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)) || entry.curriculumRoot === true))
+    && ([...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)) || entry.curriculumRoot === true
+      || Boolean(entry.indexTier)))
   for (const entry of listed) known.set(entry.headword.toLowerCase(), entry.entryId)
   const tagged = (entry, tags) => (entry.forms ?? []).some(form => (form.tags ?? []).some(tag => tags.includes(tag)))
+  known.promotedEntries = new Set(listed.filter(entry => entry.indexTier).map(entry => entry.entryId))
   known.nounOnlyEntries = new Set(listed.filter(entry => tagged(entry, ['plural', 'comparative', 'superlative'])
     && !tagged(entry, ['participle', 'past', 'third-person'])).map(entry => entry.entryId))
   for (const entry of listed) {

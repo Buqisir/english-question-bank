@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { curriculumLevelsOf, sectionLabel } from './otter.mjs'
-import { CURRICULUM_ROOT_LIST } from './otterMatch.mjs'
+import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS } from './otterMatch.mjs'
 
 /**
  * 真题词频看板和按词找篇章（獭獭词典第一档）。
@@ -27,7 +27,8 @@ const SORTS = new Set(['recent', 'real', 'papers', 'alpha'])
 // initial 义务教育（初中）、required 必修、elective 选择性必修；表外的词是 beyond（超纲），短语单列 phrase。
 // 看板默认只看高中词（必修 + 选择性必修），初中的 the、make、help 这类词次数高但不是备课要盯的词。
 // root：课标只收了派生词的词根（contribute ← contribution，curriculumRoot），只进「全部」，不归超纲（规划线程 12-16 定）。
-export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root']
+// derived：由课标词派生、合成的常用词（carefully、wildlife，indexTier，BUB-518 12-17 升词条），同样只进「全部」、不归超纲。
+export const LEVELS = ['required', 'elective', 'initial', 'beyond', 'phrase', 'root', 'derived']
 const LEVEL_FILTERS = {
   senior: new Set(['required', 'elective']),
   required: new Set(['required']),
@@ -48,11 +49,12 @@ export function readCurriculumLevels(rootDir) {
   }
 }
 
-export function levelOf({ headword, kind, lists = [], curriculumRoot = false }, levels) {
+export function levelOf({ headword, kind, lists = [], curriculumRoot = false, indexTier = null }, levels) {
   if (kind === 'phrase') return 'phrase'
   const tagged = levels.get(String(headword).toLowerCase())
   if (tagged) return tagged
   if (curriculumRoot || lists.includes(CURRICULUM_ROOT_LIST)) return 'root'
+  if (INDEX_TIERS.includes(indexTier) || lists.includes(CURRICULUM_DERIVED_LIST)) return 'derived'
   return lists.length ? 'required' : 'beyond'
 }
 export const FREQUENCY_PAGE_MAX = 100
@@ -244,10 +246,10 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
     const all = otter.listEntries().filter(entry => !otter.isRedirected?.(entry.entryId))
     for (let i = 0; i < all.length; i += 1) {
       if (i % 500 === 499) await yieldToLoop()
-      const { entryId, headword, kind, lists = [], curriculumRoot, counts } = all[i]
+      const { entryId, headword, kind, lists = [], curriculumRoot, indexTier, counts } = all[i]
       rows.push({
         entryId, headword, kind: kind === 'phrase' ? 'phrase' : 'word',
-        level: levelOf({ headword, kind, lists, curriculumRoot }, levels),
+        level: levelOf({ headword, kind, lists, curriculumRoot, indexTier }, levels),
         counts: countsFor(current, entryId, { isHidden, mockTotal: counts?.mock }),
       })
     }

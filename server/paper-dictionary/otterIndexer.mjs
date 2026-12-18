@@ -5,7 +5,7 @@ import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
-import { blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
+import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
@@ -85,9 +85,10 @@ function addMatchEntry(entries, text, onEntry = null) {
   const parsed = JSON.parse(text)
   onEntry?.(parsed)
   const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
-    version = 0, curriculumRoot = false } = parsed
+    version = 0, curriculumRoot = false, indexTier = null } = parsed
   entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
     ...curriculumRoot === true ? { curriculumRoot: true } : {},
+    ...INDEX_TIERS.includes(indexTier) ? { indexTier } : {},
     forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
 }
 
@@ -127,7 +128,8 @@ export function matcherVersionFor(entries) {
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
       entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
-      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : []]))
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : [],
+      ...entry.indexTier ? [{ indexTier: entry.indexTier }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`

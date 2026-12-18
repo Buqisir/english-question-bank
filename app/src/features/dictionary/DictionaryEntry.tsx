@@ -15,7 +15,7 @@ import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
-import { WordBreakdown } from './WordBreakdown'
+import { BreakdownFormula, WordBreakdown } from './WordBreakdown'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -142,7 +142,8 @@ export function DictionaryEntry(props: EntryProps) {
   const badge = entry && !isPhrase ? (frequency
     ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
       realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
-    : entry.counts && entry.frequencySource !== 'index' ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
+    // 没走底座时读词条自带计数；全 0（新升的派生词条要等判义才有数）整行不显示（规划线程 12-18）。
+    : entry.counts && entry.frequencySource !== 'index' && entry.counts.gaokao + entry.counts.mock > 0 ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
   const quickSense = context ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
@@ -156,6 +157,11 @@ export function DictionaryEntry(props: EntryProps) {
     { title: '模拟题里还出现', senses: order(entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock)) },
     { title: '其他意思', senses: order(entry.senses.filter(s => s.folded)), folded: true },
   ] : []
+  // 刚升的词条（BUB-518 的派生词、合成词、课标词根）还没判义，义项全在「其他意思」：不折叠，标题叫「意思」，
+  // 免得词条页只剩一个折叠按钮（拆词卡原来直接列释义）。
+  if (sections.length && sections.every(section => section.folded || !section.senses.length)) {
+    sections[2] = { title: '意思', senses: sections[2].senses }
+  }
 
   return (
     <div className={`otter-entry otter-entry--${props.density}${full ? '' : ' paper-selection-card paper-dictionary-card'}`}
@@ -172,12 +178,19 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
-        {entry && !isPhrase && !entry.curriculumRoot && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
+        {entry && !isPhrase && !entry.curriculumRoot && !entry.indexTier && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
         {badge}
       </header>}
+      {/* 升了词条的派生词、合成词（BUB-518）：标题下留构词行；拆了看不出意思的（opaque）没有。 */}
+      {full && entry?.morphology && <div className="otter-breakdown otter-breakdown--full">
+        <BreakdownFormula parts={entry.morphology.parts} compound={entry.morphology.kind === 'compound'} related={entry.morphology.related} />
+        {entry.morphology.phrase && <p className="otter-breakdown-phrase">
+          短语 <a lang="en" href={`?${new URLSearchParams({ view: 'word', w: entry.morphology.phrase.entryId })}`}>{entry.morphology.phrase.headword}</a>
+        </p>}
+      </div>}
       {full && Boolean(entry?.mergedHeadwords?.length) && (
         <p className="otter-alternatives">也写作：<span lang="en">{entry?.mergedHeadwords?.join('、')}</span></p>
       )}

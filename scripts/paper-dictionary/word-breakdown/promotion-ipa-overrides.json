@@ -1,0 +1,205 @@
+{
+ "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。",
+ "words": {
+  "additionally": {
+   "uk": "/əˈdɪʃənəli/",
+   "us": "/əˈdɪʃənəli/"
+  },
+  "personalized": {
+   "uk": "/ˈpɜːsənəlaɪzd/",
+   "us": "/ˈpɜːrsənəlaɪzd/"
+  },
+  "specialized": {
+   "uk": "/ˈspeʃəlaɪzd/",
+   "us": "/ˈspeʃəlaɪzd/"
+  },
+  "environmentally": {
+   "uk": "/ɪnˌvaɪrənˈmentəli/",
+   "us": "/ɪnˌvaɪrənˈmentəli/"
+  },
+  "culturally": {
+   "uk": "/ˈkʌltʃərəli/",
+   "us": "/ˈkʌltʃərəli/"
+  },
+  "functionality": {
+   "uk": "/ˌfʌŋkʃəˈnæləti/",
+   "us": "/ˌfʌŋkʃəˈnæləti/"
+  },
+  "unrelated": {
+   "uk": "/ˌʌnrɪˈleɪtɪd/",
+   "us": "/ˌʌnrɪˈleɪtɪd/"
+  },
+  "crossroads": {
+   "uk": "/ˈkrɒsrəʊdz/",
+   "us": "/ˈkrɔːsroʊdz/"
+  },
+  "eye-catching": {
+   "uk": "/ˈaɪ kætʃɪŋ/",
+   "us": "/ˈaɪ kætʃɪŋ/"
+  },
+  "weakening": {
+   "uk": "/ˈwiːkənɪŋ/",
+   "us": "/ˈwiːkənɪŋ/"
+  },
+  "inappropriately": {
+   "uk": "/ˌɪnəˈprəʊpriətli/",
+   "us": "/ˌɪnəˈproʊpriətli/"
+  },
+  "far-reaching": {
+   "uk": "/ˌfɑː ˈriːtʃɪŋ/",
+   "us": "/ˌfɑːr ˈriːtʃɪŋ/"
+  },
+  "unsurprisingly": {
+   "uk": "/ˌʌnsəˈpraɪzɪŋli/",
+   "us": "/ˌʌnsərˈpraɪzɪŋli/"
+  },
+  "foundational": {
+   "uk": "/faʊnˈdeɪʃənl/",
+   "us": "/faʊnˈdeɪʃənl/"
+  },
+  "overworked": {
+   "uk": "/ˌəʊvəˈwɜːkt/",
+   "us": "/ˌoʊvərˈwɜːrkt/"
+  },
+  "interconnected": {
+   "uk": "/ˌɪntəkəˈnektɪd/",
+   "us": "/ˌɪntərkəˈnektɪd/"
+  },
+  "unfulfilled": {
+   "uk": "/ˌʌnfʊlˈfɪld/",
+   "us": "/ˌʌnfʊlˈfɪld/"
+  },
+  "worldwide": {
+   "uk": "/ˌwɜːldˈwaɪd/",
+   "us": "/ˌwɜːrldˈwaɪd/"
+  },
+  "underwater": {
+   "uk": "/ˌʌndəˈwɔːtə/",
+   "us": "/ˌʌndərˈwɔːtər/"
+  },
+  "backyard": {
+   "uk": "/ˌbækˈjɑːd/",
+   "us": "/ˌbækˈjɑːrd/"
+  },
+  "addiction": {
+   "uk": "/əˈdɪkʃən/",
+   "us": "/əˈdɪkʃən/"
+  },
+  "imaginary": {
+   "uk": "/ɪˈmædʒɪnəri/",
+   "us": "/ɪˈmædʒɪneri/"
+  },
+  "interface": {
+   "uk": "/ˈɪntəfeɪs/",
+   "us": "/ˈɪntərfeɪs/"
+  },
+  "journalism": {
+   "uk": "/ˈdʒɜːnəlɪzəm/",
+   "us": "/ˈdʒɜːrnəlɪzəm/"
+  },
+  "longtime": {
+   "uk": "/ˈlɒŋtaɪm/",
+   "us": "/ˈlɔːŋtaɪm/"
+  },
+  "spokeswoman": {
+   "uk": "/ˈspəʊkswʊmən/",
+   "us": "/ˈspoʊkswʊmən/"
+  },
+  "spokesperson": {
+   "uk": "/ˈspəʊkspɜːsən/",
+   "us": "/ˈspoʊkspɜːrsən/"
+  },
+  "prehistoric": {
+   "uk": "/ˌpriːhɪˈstɒrɪk/",
+   "us": "/ˌpriːhɪˈstɔːrɪk/"
+  },
+  "uninterrupted": {
+   "uk": "/ˌʌnˌɪntəˈrʌptɪd/",
+   "us": "/ˌʌnˌɪntəˈrʌptɪd/"
+  },
+  "uninvited": {
+   "uk": "/ˌʌnɪnˈvaɪtɪd/",
+   "us": "/ˌʌnɪnˈvaɪtɪd/"
+  },
+  "unprotected": {
+   "uk": "/ˌʌnprəˈtektɪd/",
+   "us": "/ˌʌnprəˈtektɪd/"
+  },
+  "unplanned": {
+   "uk": "/ˌʌnˈplænd/",
+   "us": "/ˌʌnˈplænd/"
+  },
+  "upload": {
+   "uk": "/ˌʌpˈləʊd/",
+   "us": "/ˈʌploʊd/"
+  },
+  "restart": {
+   "uk": "/ˌriːˈstɑːt/",
+   "us": "/ˌriːˈstɑːrt/"
+  },
+  "stimulation": {
+   "uk": "/ˌstɪmjuˈleɪʃən/",
+   "us": "/ˌstɪmjəˈleɪʃən/"
+  },
+  "processor": {
+   "uk": "/ˈprəʊsesə/",
+   "us": "/ˈprɑːsesər/"
+  },
+  "seawater": {
+   "uk": "/ˈsiːwɔːtə/",
+   "us": "/ˈsiːwɔːtər/"
+  },
+  "freshwater": {
+   "uk": "/ˈfreʃwɔːtə/",
+   "us": "/ˈfreʃwɔːtər/"
+  },
+  "birthplace": {
+   "uk": "/ˈbɜːθpleɪs/",
+   "us": "/ˈbɜːrθpleɪs/"
+  },
+  "fingerprint": {
+   "uk": "/ˈfɪŋɡəprɪnt/",
+   "us": "/ˈfɪŋɡərprɪnt/"
+  },
+  "woodwork": {
+   "uk": "/ˈwʊdwɜːk/",
+   "us": "/ˈwʊdwɜːrk/"
+  },
+  "workplace": {
+   "uk": "/ˈwɜːkpleɪs/",
+   "us": "/ˈwɜːrkpleɪs/"
+  },
+  "contractor": {
+   "uk": "/kənˈtræktə/",
+   "us": "/ˈkɑːntræktər/"
+  },
+  "superhero": {
+   "uk": "/ˈsuːpəhɪərəʊ/",
+   "us": "/ˈsuːpərhɪroʊ/"
+  },
+  "overnight": {
+   "uk": "/ˌəʊvəˈnaɪt/",
+   "us": "/ˌoʊvərˈnaɪt/"
+  },
+  "laborer": {
+   "uk": "/ˈleɪbərə/",
+   "us": "/ˈleɪbərər/"
+  },
+  "calculator": {
+   "uk": "/ˈkælkjuleɪtə/",
+   "us": "/ˈkælkjuleɪtər/"
+  },
+  "improperly": {
+   "uk": "/ɪmˈprɒpəli/",
+   "us": "/ɪmˈprɑːpərli/"
+  },
+  "intersection": {
+   "uk": "/ˌɪntəˈsekʃən/",
+   "us": "/ˌɪntərˈsekʃən/"
+  },
+  "adaptability": {
+   "uk": "/əˌdæptəˈbɪləti/",
+   "us": "/əˌdæptəˈbɪləti/"
+  }
+ }
+}

@@ -16,7 +16,8 @@
   - `yiwuLists`：义务教育课标（2022 年版）附录 3，三级 1,600 词 `["yw2022-3"]`，其中二级 505 词 `["yw2022-3", "yw2022-2"]`。紧跟在 `lists` 后；由 `scripts/paper-dictionary/yiwu-lists.mjs` 按 `data/vocabulary/yiwu-2022-lists-v1.json` 写入，`--check` 核对。x / y 形式（actor / actress）两个词条都打。
   - `textbookLists`：不在课标表、但人教版 2019 教材黑体的词，`["pep-2019"]`（beg、due、disappointment、nutritional、framework）。
   - `curriculumRoot: true`：课标只收了派生词、没收词根的词（contribute ← contribution 等 18 个，BUB-518 Owner 12-16 批升词条）。进匹配索引；已知词口径算已知（strayWord stray-6，同升词条前的 rootOfListed）；看板层级 `root`（只进「全部」，不归超纲）。otter.sqlite 的 `entry.lists_json` 用标记 `curriculum-root` 带出这一档。
-  - 匹配器单词索引收「`lists` 含 3000/3100、`textbookLists` 非空或 `curriculumRoot`」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（判义分支 claude/project-thread-l0safy，待合入；`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
+  - `indexTier: 'derived' | 'compound' | 'opaque'`：由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant），338 卷里真题≥1 卷或总≥5 卷的约 1,430 个（BUB-518 Owner 12-17 批，存储线程定字段）。进匹配索引；三档都算已知（stray-7，规划线程 12-17 定）；看板层级 `derived`（只进「全部」）；词条卡不挂标签。`entry.lists_json` 用标记 `curriculum-derived`。`derivedFrom`（词根 entryId）和 `morphology`（构词行：parts / phrase / related）只供显示，匹配器不读。拆词表 rootOf 那 17 个照旧标 `curriculumRoot`。生成脚本 `scripts/paper-dictionary/word-breakdown/promote-entries.mjs`。
+  - 匹配器单词索引收「`lists` 含 3000/3100、`textbookLists` 非空、`curriculumRoot` 或 `indexTier`」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（判义分支 claude/project-thread-l0safy，待合入；`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
 
 ## 2. viewer（可见范围）
 

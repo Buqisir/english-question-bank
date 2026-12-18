@@ -500,7 +500,8 @@ export function buildPaperVocabulary({
     const inCurriculumList = kind === 'word' && (Boolean(curriculumItem) || (entry.lists ?? []).length > 0)
     // 课标只收了派生词的词根（curriculumRoot，contribute ← contribution）：升词条前按 rootOfListed 算认识、不进词表，
     // 升了词条也一样，不算超纲、不算低频（BUB-518，规划线程 12-16 定）。
-    const curriculumRoot = kind === 'word' && entry.curriculumRoot === true
+    // 由课标词派生、合成的常用词升的词条（indexTier，BUB-518 12-17）同一口径：算已知。
+    const curriculumRoot = kind === 'word' && (entry.curriculumRoot === true || Boolean(entry.indexTier))
     const categories = new Set()
     if (kind === 'phrase' && !isBasicPhrase(entry, curriculum, thresholds)) categories.add('phrase')
     if (curriculumRoot) { /* 已知词，只看下面的考点 */ }

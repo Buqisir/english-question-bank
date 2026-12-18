@@ -61,7 +61,7 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
   const base = structuredClone(papers.values().next().value)
   const group = base.groups.find(item => item.passage?.paragraphs?.length)
   group.passage.paragraphs = [{ paragraphId: `${group.passage.paragraphs[0].paragraphId}-lemma`,
-    text: 'The old hotel accommodated forty guests, and every family was accommodated by noon.' }]
+    text: 'The children adored the old dog, and every guest adored the garden by noon.' }]
   papers.set('paper-mock-incremental-lemma', { ...base, groups: [group], paperId: 'paper-mock-incremental-lemma', tier: 'mock', title: 'lemma',
     listeningAnalysis: null })
 }
@@ -379,9 +379,9 @@ try {
   assert(overlapRebuilt.length < total)
 
   // 5. An entry leaves the syllabus lists: its own forms' papers are rebuilt, and the lemmas of strays elsewhere
-  // (accommodated → accommodation while it was listed) follow in every paper.
+  // (adored → adorable while it was listed) follow in every paper.
   {
-    const listed = 'w:accommodation'
+    const listed = 'w:adorable'
     assert(entries.get(listed)?.lists?.some(list => list === '3000' || list === '3100'), listed)
     const unlisted = edited(map => {
       const entry = map.get(listed)
@@ -391,10 +391,10 @@ try {
     })
     const file = copyOf(base)
     const reference = await fullBuild(unlisted, annotations)
-    const lemmaOf = target => read(target, "SELECT DISTINCT lemma FROM stray_word WHERE paper_id = 'paper-mock-incremental-lemma' AND fold = 'accommodated'")
-    assert.deepEqual(lemmaOf(file), [{ lemma: 'accommodation' }], 'while listed, the stray takes the listed entry as its lemma')
+    const lemmaOf = target => read(target, "SELECT DISTINCT lemma FROM stray_word WHERE paper_id = 'paper-mock-incremental-lemma' AND fold = 'adored'")
+    assert.deepEqual(lemmaOf(file), [{ lemma: 'adorable' }], 'while listed, the stray takes the listed entry as its lemma')
     const run = await reconcile(file, unlisted)
-    assert(!indexedAt(file).has('paper-mock-incremental-lemma') || lemmaOf(reference)[0].lemma !== 'accommodation', 'the reference lemma moved')
+    assert(!indexedAt(file).has('paper-mock-incremental-lemma') || lemmaOf(reference)[0].lemma !== 'adorable', 'the reference lemma moved')
     assertSameIndex(file, reference, `${listed} leaves the lists`)
     console.log(`ok incremental lists change (${listed}): every table, stray lemmas included, equals a full rebuild`)
   }

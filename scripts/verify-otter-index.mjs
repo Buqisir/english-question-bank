@@ -1203,10 +1203,11 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.alternatives': () => changes('w:look-forward-to', entry => ({ ...entry,
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
-    // 下面三个只决定单词进不进索引：进不进就是有没有 key。
+    // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.textbookLists': () => changes('w:look', entry => ({ ...entry, lists: [], textbookLists: ['x'] })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.curriculumRoot': () => changes('w:look', entry => ({ ...entry, lists: [], curriculumRoot: true })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
+    'entry.indexTier': () => changes('w:look', entry => ({ ...entry, lists: [], indexTier: 'derived' })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.redirectTo': () => changes('w:look', entry => ({ ...entry, redirectTo: 'w:see' })),
   }
   const NOT_MATCHING = new Set(['entry.entryId', 'entry.version', 'entry.yiwuLists', 'entry.yiwuLists[]'])

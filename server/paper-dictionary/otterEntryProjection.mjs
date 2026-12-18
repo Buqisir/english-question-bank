@@ -17,7 +17,7 @@ const senseEnglish = glossZh => [...String(glossZh ?? '').matchAll(/[（(]([A-Za
 /**
  * 词条投影（规划线程定 C，BUB-491 之后）：主线程已经异步载好词典，从那一份里取 worker 要的字段，编成 JSON 字节交给 worker
  * （transfer），worker 不再自己读词条目录（生产 169 MB、冷盘十几秒）。
- * 每条：[entryId, kind, headword, variants, lists, yiwuLists, forms[[form, tags]], 首义项词性, 义项里的英文短语, curriculumRoot]。
+ * 每条：[entryId, kind, headword, variants, lists, yiwuLists, forms[[form, tags]], 首义项词性, 义项里的英文短语, curriculumRoot, indexTier]。
  * 分片做（每 sliceMs 让出一次），主线程不卡。真实词典 6218 条：35 ms、最长一片 9 ms、749 KB。
  */
 export async function entryProjectionOf(otter, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)), stats = {} } = {}) {
@@ -30,7 +30,8 @@ export async function entryProjectionOf(otter, { sliceMs = 5, pause = () => new 
   for (const entry of list) {
     const senseList = senses.get(entry.entryId)?.senses ?? []
     parts.push(JSON.stringify([entry.entryId, entry.kind ?? 'word', entry.headword, entry.variants ?? [], entry.lists ?? [], entry.yiwuLists ?? [],
-      (entry.forms ?? []).map(({ form, tags }) => [form, tags ?? []]), senseList[0]?.pos ?? null, senseList.flatMap(sense => senseEnglish(sense.glossZh)), entry.curriculumRoot === true]))
+      (entry.forms ?? []).map(({ form, tags }) => [form, tags ?? []]), senseList[0]?.pos ?? null, senseList.flatMap(sense => senseEnglish(sense.glossZh)), entry.curriculumRoot === true,
+      entry.indexTier ?? null]))
     if (performance.now() - sliceStart >= sliceMs) {
       worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
       await pause()
