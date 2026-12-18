@@ -183,11 +183,12 @@
 @media (max-width: 640px) {
   .handout-page[data-narrow] header.topbar { flex-wrap: nowrap; gap: 6px; padding-inline: 8px; }
   .handout-page[data-narrow] header.topbar .topbar-brand { flex: 1 1 auto; min-width: 0; }
-  .handout-page[data-narrow] header.topbar .topbar-brand-wordmark { display: none; }
+  .handout-page[data-narrow] header.topbar :is(.topbar-brand-title, .topbar-page-sep) { display: none; }
+  .handout-page[data-narrow] header.topbar .topbar-identity { flex: 1 1 auto; min-width: 0; overflow: hidden; }
   .handout-page[data-narrow] header.topbar .topbar-actions,
   .handout-page[data-narrow] header.topbar .topbar-actions:has(> .topbar-actions-page) { flex: none; flex-basis: auto; flex-wrap: nowrap; }
   .handout-page[data-narrow] header.topbar .topbar-actions > .topbar-actions-page { order: 0; flex-basis: auto; }
-  .handout-page[data-narrow] header.topbar .topbar-page-title-editable { min-width: 0; }
+  .handout-page[data-narrow] header.topbar .topbar-page-title-editable { min-width: 0; max-width: 100%; }
   .handout-page[data-narrow] header.topbar .topbar-page-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .handout-page[data-narrow] .handout-save-state:is([data-state='saved'], [data-state='idle']) { display: none; }
 }
