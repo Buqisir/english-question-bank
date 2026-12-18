@@ -20,7 +20,7 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin } from './materialization-paragraph-joins.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, effectiveText, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
@@ -363,6 +363,22 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   return { fixed, skipped, owner, changes, joins, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
+// One single-run body paragraph as the reader sees it (spelling-review corrections applied).
+function effectiveBlockText(bundle, materialization, blockId) {
+  for (const [g, group] of materialization.groups.entries()) {
+    const b = group.blocks.findIndex(block => block.blockId === blockId)
+    if (b < 0) continue
+    const content = group.blocks[b].content ?? []
+    if (content.length !== 1 || content[0].kind !== 'text') return null
+    const pointer = `/groups/${g}/blocks/${b}/content/0/text`
+    const reviewFile = path.join(bundle, REVIEW_FILE)
+    const target = existsSync(reviewFile) ? readJson(reviewFile).targets?.find(entry => entry.jsonPointer === pointer) : null
+    if (target && target.before !== content[0].text) return null
+    return effectiveText(content[0].text, target?.corrections ?? [])
+  }
+  return null
+}
+
 // S1 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
 function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner }) {
   if (!plan.structure.length) return []
@@ -388,8 +404,17 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       continue
     }
     if (lectures.includes(JSON.stringify(join.blockIds[1]))) {
-      owner.push({ key: finding.key, reason: '讲评引用了下半段，合段后要重写讲评，交 Owner' })
-      continue
+      // BUB-536: carry the lecture references to the kept id; a reference that cannot be carried
+      // exactly (a range whose quote no longer matches, a multi-part paragraph) still goes to the Owner.
+      const texts = join.blockIds.map(id => effectiveBlockText(bundle, sources.materialization, id))
+      const remapped = texts.every(text => text !== null)
+        ? remapLecturesForJoin(documents, { keptId: join.blockIds[0], droppedId: join.blockIds[1], keptText: texts[0], droppedText: texts[1] })
+        : { reason: '段落含空格号或多段文字，讲评偏移这一版不自动改' }
+      if (remapped.reason) {
+        owner.push({ key: finding.key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })
+        continue
+      }
+      for (const name of Object.keys(documents)) documents[name] = remapped.documents[name]
     }
     joins.push({ ...join, key: finding.key })
     fixed.push(finding.key)

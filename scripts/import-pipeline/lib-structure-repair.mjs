@@ -185,3 +185,69 @@ export function mergeParagraphSummaries(document, keptId, droppedId) {
   }
   return next
 }
+
+// Text a reader sees for one source run: the corrections of the spelling review applied in order.
+export function effectiveText(text, corrections = []) {
+  let out = ''
+  let cursor = 0
+  for (const edit of [...corrections].sort((a, b) => a.start - b.start)) {
+    if (text.slice(edit.start, edit.start + edit.before.length) !== edit.before) return null
+    out += text.slice(cursor, edit.start) + edit.after
+    cursor = edit.start + edit.before.length
+  }
+  return out + text.slice(cursor)
+}
+
+/**
+ * BUB-536: after a join the analysis sees one paragraph under the kept (upper) id, so every
+ * lecture reference to the dropped (lower) half moves to the kept id. Ranges in the dropped half
+ * shift by the kept paragraph's effective length plus the one-space separator; each moved range
+ * must still quote the joined text exactly. Per-paragraph entries (discourse summaries, completed
+ * texts) merge into one. Returns { documents } or { reason } when a reference cannot be carried.
+ */
+export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, droppedText }) {
+  const next = structuredClone(documents)
+  const joined = `${keptText} ${droppedText}`
+  const shift = keptText.length + 1
+  let reason = null
+  const visit = (value, file, where) => {
+    if (reason || !value || typeof value !== 'object') return
+    if (Array.isArray(value)) {
+      // Lists of paragraph ids: the two halves become one entry.
+      if (value.includes(droppedId)) {
+        const at = value.indexOf(droppedId)
+        if (value.includes(keptId)) value.splice(at, 1); else value[at] = keptId
+      }
+      // Lists of per-paragraph entries: the dropped entry folds into the kept one.
+      const kept = value.find(entry => entry?.paragraphId === keptId)
+      const dropped = value.find(entry => entry?.paragraphId === droppedId)
+      if (kept && dropped && !('start' in dropped) && !('quote' in dropped)) {
+        for (const [key, text] of Object.entries(dropped)) {
+          if (key === 'paragraphId' || typeof text !== 'string') continue
+          if (typeof kept[key] !== 'string') { reason = `${file} ${where} 的 ${key} 合不起来`; return }
+          kept[key] = key === 'text' ? `${kept[key]} ${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
+        }
+        value.splice(value.indexOf(dropped), 1)
+      }
+      value.forEach((entry, index) => visit(entry, file, `${where}/${index}`))
+      return
+    }
+    for (const key of ['paragraphId', 'targetParagraphId']) {
+      if (value[key] !== droppedId) continue
+      value[key] = keptId
+      if (Number.isInteger(value.start) && Number.isInteger(value.end)) {
+        value.start += shift
+        value.end += shift
+        if (typeof value.quote === 'string' && joined.slice(value.start, value.end) !== value.quote) {
+          reason = `${file} ${where} 的引用移到合并段后对不上原文`
+          return
+        }
+      }
+    }
+    for (const [key, child] of Object.entries(value)) visit(child, file, `${where}/${key}`)
+  }
+  for (const [file, document] of Object.entries(next)) visit(document, file, '')
+  if (reason) return { reason }
+  if (JSON.stringify(next).includes(JSON.stringify(droppedId))) return { reason: '讲评里还有引用下半段的地方没法改' }
+  return { documents: next }
+}
