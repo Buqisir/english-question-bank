@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// BUB-536 detection only: lists body paragraphs that the OCR split at a hard line wrap on the same
+// page (「grounded in what ⏎ actually works.」). Reads local sealed Candidates, writes nothing back.
+//   node scripts/import-pipeline/detect-line-wrap-splits.mjs --out FILE.json DIR...
+// Each DIR is a work dir with sealed/ (or a sealed Candidate dir itself). Rules agreed with the
+// PDF-size Fable thread (2026-12-18): body roles only, same page and adjacent confirmed items, the
+// continuation not indented, the upper line nearly full, and no title / label / list / letter /
+// blank boundaries.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { parseArgs } from 'node:util'
+import { blockItem, blockText, lineStarts } from './lib-structure-repair.mjs'
+
+const INDENT = 0.012
+const FULL = 0.8
+const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+
+const LABEL_LINE = /^(?:Date|Time|Place|Venue|Address|Tel|Phone|Email|E-mail|Price|Cost|Tickets?|Website|Location|Open(?:ing)? hours?|Hours|Contact|Note|Age|When|Where)\s*[:：]/iu
+const LETTER = /^(?:Dear\b|Yours\b|Best (?:wishes|regards)\b|Sincerely\b|Regards\b|Love,|Li Hua\b)/u
+const LIST_START = /^(?:[•·●▪■◆\-–—*]\s|[（(]?\d{1,2}[.)．、）]\s?|[（(]?[A-G][.)．）]\s|[“"‘'])/u
+const BLANK = /_{2,}|\b\d{1,2}\s*_{1,}/u
+
+export function exclusion(upper, lower) {
+  const a = blockText(upper).trim()
+  const b = blockText(lower).trim()
+  if ([upper, lower].some(block => block.content?.some(part => part.kind === 'blank_ref')) || BLANK.test(a) || BLANK.test(b)) return '含空格号或题号'
+  if (SENTENCE_END.test(a)) return '上段以句末标点结束'
+  if (/[:：]$/u.test(a)) return '上段以冒号结尾'
+  if (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
+  if (LABEL_LINE.test(a) || LABEL_LINE.test(b)) return '通知类分行（Date:/Time: 等）'
+  if (LETTER.test(a) || LETTER.test(b)) return '书信格式'
+  if (a.length < 12) return '上段太短，像标题或署名'
+  if ([a, b].some(text => (text.match(/\p{Script=Han}/gu) ?? []).length > text.length / 4)) return '中文为主（题目要求等）'
+  // A one-line title set in body role: every word of four letters or more capitalised.
+  const long = a.split(/\s+/u).filter(word => /^\p{L}{4,}/u.test(word))
+  if (long.length >= 2 && long.every(word => /^\p{Lu}/u.test(word)) && a.length < 80) return '上段像标题（实词都大写）'
+  return null
+}
+
+function papersDirs(dirs) {
+  return dirs.map(dir => existsSync(path.join(dir, 'sealed', 'materialization')) ? path.join(dir, 'sealed') : dir)
+    .filter(dir => existsSync(path.join(dir, 'materialization', 'nck1-source-materialization-v1.json')))
+}
+
+export function detect(sources) {
+  const found = []
+  const rejected = []
+  for (const group of sources.materialization.groups ?? []) {
+    const blocks = group.blocks ?? []
+    for (let index = 1; index < blocks.length; index++) {
+      const upper = blocks[index - 1]
+      const lower = blocks[index]
+      if (upper.kind !== 'paragraph' || lower.kind !== 'paragraph' || upper.role !== 'body' || lower.role !== 'body') continue
+      const [sa, sb] = [upper.source, lower.source]
+      if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId || sa.page !== sb.page) continue
+      const record = { groupId: group.groupId, family: group.family, page: sa.page, blockIds: [upper.blockId, lower.blockId],
+        upperTail: blockText(upper).trim().slice(-60), lowerHead: blockText(lower).trim().slice(0, 60) }
+      const why = exclusion(upper, lower)
+      if (why) { if (!SENTENCE_END.test(blockText(upper).trim())) rejected.push({ ...record, reason: why }); continue }
+      const [itemA, itemB] = [blockItem(sources, upper), blockItem(sources, lower)]
+      if (!itemA || !itemB) { rejected.push({ ...record, reason: '找不到 OCR 条目' }); continue }
+      const page = sources.confirmation.documents.find(document => document.documentId === sa.documentId)
+        ?.pages.find(entry => entry.page === sa.page)
+      const items = page?.orderedItems ?? []
+      if (items.indexOf(itemB.item) !== items.indexOf(itemA.item) + 1) { rejected.push({ ...record, reason: 'OCR 条目不相邻' }); continue }
+      const linesA = lineStarts(itemA.observations)
+      const linesB = lineStarts(itemB.observations)
+      if (!linesA.length || !linesB.length) { rejected.push({ ...record, reason: '没有行框' }); continue }
+      // Paragraph left margin: the upper paragraph's continuation lines, else its only line.
+      const margin = linesA.length > 1 ? Math.min(...linesA.slice(1).map(line => line.x)) : linesA[0].x
+      const right = Math.max(...linesA.map(line => line.right), ...linesB.slice(0, -1).map(line => line.right), linesB[0].right)
+      if (linesB.length > 1 && linesB[0].x - Math.min(...linesB.slice(1).map(line => line.x)) > INDENT) {
+        rejected.push({ ...record, reason: '下段首行缩进' }); continue
+      }
+      if (linesB[0].x - margin > INDENT) { rejected.push({ ...record, reason: '下段首行比上段左边界靠右' }); continue }
+      const last = linesA.at(-1)
+      const fill = (last.right - margin) / Math.max(1e-6, right - margin)
+      const capital = /^\p{Lu}/u.test(blockText(lower).trim())
+      if (fill < FULL || (capital && fill < 0.95)) {
+        rejected.push({ ...record, reason: `上段末行只写到 ${Math.round(fill * 100)}%${capital ? '（下段大写开头要 95%）' : ''}` }); continue
+      }
+      found.push({ ...record, fill: Math.round(fill * 100), lowerCapital: capital,
+        merged: `${blockText(upper).trim()} ${blockText(lower).trim()}` })
+    }
+  }
+  // A capital continuation is only trusted on a page that shows the hard-wrap pattern elsewhere
+  // (three lowercase continuations): a list, a poem or a price table capitalises every line.
+  const lowerOnPage = new Map()
+  for (const entry of found) if (!entry.lowerCapital) lowerOnPage.set(entry.page, (lowerOnPage.get(entry.page) ?? 0) + 1)
+  const kept = found.filter(entry => {
+    if (!entry.lowerCapital || (lowerOnPage.get(entry.page) ?? 0) >= 3) return true
+    rejected.push({ ...entry, reason: '下段大写开头，且这一页没有其他硬换行' })
+    return false
+  })
+  return { found: kept, rejected }
+}
+
+// Consecutive candidates sharing a block form one paragraph split over several lines.
+export function chains(found) {
+  const out = []
+  for (const entry of found) {
+    const open = out.find(chain => chain.at(-1) === entry.blockIds[0])
+    if (open) open.push(entry.blockIds[1]); else out.push([...entry.blockIds])
+  }
+  return out.map(chain => chain.length)
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' } } })
+  const report = []
+  for (const dir of papersDirs(positionals)) {
+    const m = path.join(dir, 'materialization')
+    const materialization = readJson(path.join(m, 'nck1-source-materialization-v1.json'))
+    const evidence = readJson(path.join(m, 'nck1-ocr-source-evidence-v1.json'))
+    const confirmation = readJson(path.join(m, 'nck1-ocr-source-confirmation-v1.json'))
+    const { found, rejected } = detect({ materialization, evidence, confirmation })
+    if (report.some(entry => entry.paperId === materialization.paperId)) continue
+    report.push({ paperId: materialization.paperId, found, rejected, chains: chains(found) })
+  }
+  const summary = { papers: report.length, withCandidates: report.filter(entry => entry.found.length).length,
+    candidates: report.reduce((sum, entry) => sum + entry.found.length, 0),
+    paragraphs: report.reduce((sum, entry) => sum + entry.chains.length, 0), longestChain: Math.max(0, ...report.flatMap(entry => entry.chains)) }
+  if (values.out) writeFileSync(values.out, `${JSON.stringify({ summary, report }, null, 2)}\n`)
+  console.log(JSON.stringify(summary))
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main()
