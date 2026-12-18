@@ -8,7 +8,7 @@ import { immutablePublicationSourceForConsumption } from '../paper-canonical/pub
 import { loadPublicationBoundSourceAssetRepresentation } from '../paper-canonical/sourceAssetRepresentation.mjs'
 import { committedAssetPaths, publicationNotFound, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
 import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport } from '../paper-import/frozenProducts.mjs'
-import { readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
+import { blockPdfProductsEnabled, readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
 import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
@@ -123,7 +123,7 @@ function inventoryFailure(error) {
 function prepareInventory(db, consumption) {
   try {
     // BUB-524: the publication's upgrade pack, read in the same snapshot.
-    return { ...publishedProductReport({ db, consumption }), pack: readUpgradePackRow(db, consumption.paperId, consumption.publicationDigest) }
+    return { ...publishedProductReport({ db, consumption }), pack: blockPdfProductsEnabled() ? readUpgradePackRow(db, consumption.paperId, consumption.publicationDigest) : null }
   } catch (error) {
     if (error.code !== 'FROZEN_PRODUCTS_INVALID') throw error
     return { failure: retryable(error.code, error.message) }

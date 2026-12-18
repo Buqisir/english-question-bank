@@ -60,6 +60,12 @@ async function storedPack(blobStore) {
   return { manifest, manifestFile }
 }
 
+// Routes close the database after each request; the test reuses one in memory.
+function keepOpen(db) {
+  return new Proxy(db, { get: (target, key) => key === 'close' ? () => {}
+    : typeof target[key] === 'function' ? target[key].bind(target) : target[key] })
+}
+
 function blobs() {
   const rootDir = mkdtempSync(path.join(tmpdir(), 'eqb-pack-'))
   return createBlobStore({ backend: 'local', rootDir, storageEnv: {} })
@@ -91,6 +97,9 @@ test('a recorded pack is served only with the switch on and while active; disabl
   // Rebuilding re-activates the same publication's row.
   assert.equal(recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }).status, 'active')
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM paper_pdf_upgrade_packs').get().n, 1)
+  // A damaged page table never breaks paper open: the row just offers no new editions.
+  db.prepare("UPDATE paper_pdf_upgrade_packs SET page_counts_json = '{oops'").run()
+  assert.deepEqual(upgradePackEditions(readUpgradePackRow(db, PAPER, DIGEST), ON), [])
 })
 
 test('a pack built for an older publication is refused', async () => {
@@ -126,7 +135,7 @@ test('routes: build/rollback needs an agent or a same-origin Owner; exports refu
   const call = async (routes, method, url, context, headers = {}) => {
     const out = {}
     await runRoutes(routes, { request: { method, headers }, url: new URL(`http://localhost${url}`),
-      response: { setHeader() {}, getHeader() {}, writeHead(status) { out.status = status }, end() {} },
+      response: { setHeader() {}, getHeader() {}, writeHead(status, headers) { Object.assign(out, { status, headers }) }, end(body) { out.bytes = body } },
       context: { readJsonBody: async () => ({ status: 'disabled' }), sendJson(_r, status, body) { Object.assign(out, { status, body }) }, ...context } })
     return out
   }
@@ -136,6 +145,26 @@ test('routes: build/rollback needs an agent or a same-origin Owner; exports refu
   assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: { role: 'owner', accountKind: 'human' } })).status, 403)
   // Agent rollback on a paper without a pack: 404, not a silent success.
   assert.equal((await call(reviewRoutes, 'POST', packUrl, { session: { accountKind: 'import_agent', username: 'agent-cloud' } })).status, 404)
+
+  // Review download: switch off and pack disabled, still served (byte-checked) to the Agent.
+  const agent = { session: { accountKind: 'import_agent', username: 'agent-cloud' } }
+  const shared = database()
+  const store = blobs()
+  const stored = await storedPack(store)
+  recordUpgradePack(shared, { ...stored, store: store.identity })
+  setUpgradePackStatus(shared, PAPER, DIGEST, 'disabled')
+  const checkRoutes = createImportReviewRoutes({ getStore: () => ({}), openDatabase: () => keepOpen(shared), getBlobStore: () => store,
+    agentToken: 'agent', shipToken: 'ship' })
+  const download = await call(checkRoutes, 'GET', `${packUrl}?edition=listening8`, agent)
+  assert.equal(download.status, 200)
+  assert.equal(download.headers['x-eqb-pagination-pages'], '9')
+  assert.equal(download.bytes.subarray(0, 5).toString(), '%PDF-')
+  const status = await call(checkRoutes, 'GET', packUrl, agent)
+  assert.equal(status.body.pack.status, 'disabled')
+  assert.equal(status.body.plans.listening8.pageCount, 9)
+  assert.equal((await call(checkRoutes, 'GET', `${packUrl}?edition=economy8`, agent)).status, 400)
+  assert.equal((await call(checkRoutes, 'GET', `${packUrl}?edition=listening8`, { session: null })).status, 401)
+  assert.equal((await call(reviewRoutes, 'GET', `${packUrl}?edition=listening8`, agent)).status, 404)
 
   const absent = Object.assign(new Error('none'), { code: 'PDF_UPGRADE_PACK_NOT_FOUND' })
   const exportRoutes = createExportRoutes({})

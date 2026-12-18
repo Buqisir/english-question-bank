@@ -1,7 +1,7 @@
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { useEffect, useState } from 'react'
 import {
-  BLOCK_PDF_EDITIONS, BLOCK_PDF_PRODUCTS, FROZEN_PAPER_PDF_PRODUCTS, PAPER_PDF_EDITIONS,
+  BLOCK_PDF_EDITIONS, PAPER_PDF_EDITIONS, orderPaperPdfEditions, pdfEditionLabel,
   type BlockPdfEdition, type FrozenPaperPdfEdition, type PaperPdfEdition,
 } from '../../../../shared/paperPdfProducts.mjs'
 
@@ -15,17 +15,7 @@ type ProductInventory = {
   blockEditions?: { edition: BlockPdfEdition; pageCount: number }[]
 }
 
-// BUB-524: when a paper has the new three, they replace the old three student
-// products (答案版 and 解析 PDF stay). Order: 无听力大字, 有听力小字, 有听力大字;
-// a 有听力小字 over 8 pages uses the same paper as 有听力大字, so it goes last.
-const REPLACED_BY_BLOCK: PaperPdfEdition[] = ['largeNoListening', 'economy8', 'largeComplete']
-
-export function pdfEditionLabel(edition: FrozenPaperPdfEdition, pageCounts: Partial<Record<FrozenPaperPdfEdition, number>>) {
-  const count = pageCounts[edition]
-  if (!(BLOCK_PDF_EDITIONS as readonly string[]).includes(edition) || !count) return FROZEN_PAPER_PDF_PRODUCTS[edition]
-  const label = `${BLOCK_PDF_PRODUCTS[edition as BlockPdfEdition]} · ${count} 页`
-  return edition === 'listening8' && count > 8 && pageCounts.listeningComfort ? `${label}（和有听力大字用纸一样）` : label
-}
+export { pdfEditionLabel }
 
 const loadError = 'PDF 版本加载失败，请刷新重试。'
 
@@ -42,15 +32,7 @@ function readEditions(inventory: ProductInventory, paperId: string, revisionId?:
     || new Set(block.map(entry => entry.edition)).size !== block.length) {
     throw new Error('PDF 与查看版本不一致，请刷新重试。')
   }
-  const pageCounts: Partial<Record<FrozenPaperPdfEdition, number>> = Object.fromEntries(block.map(entry => [entry.edition, entry.pageCount]))
-  const order: BlockPdfEdition[] = (pageCounts.listening8 ?? 0) > 8
-    ? ['noListening8', 'listeningComfort', 'listening8'] : ['noListening8', 'listening8', 'listeningComfort']
-  const editions: FrozenPaperPdfEdition[] = [
-    ...order.filter(edition => pageCounts[edition]),
-    ...inventory.editions.filter(edition => !block.length || !REPLACED_BY_BLOCK.includes(edition)),
-  ]
-  if (inventory.analysisAvailable === true) editions.push('analysis')
-  return { editions, pageCounts }
+  return orderPaperPdfEditions({ editions: inventory.editions, blockEditions: block, analysisAvailable: inventory.analysisAvailable })
 }
 
 function readInitialInventory(initial: unknown, paperId: string, revisionId?: string, publicationDigest?: string) {

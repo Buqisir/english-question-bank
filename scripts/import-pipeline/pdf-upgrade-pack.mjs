@@ -7,15 +7,21 @@
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --status   # read only
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --disable  # serve the old products again
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --enable
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --download <edition> <out.pdf>
+//     # read only; works with the switch off and for a disabled pack (for checking)
 //
 // Env: EQB_ORIGIN (default https://eqbank.cc), EQB_WALK_USERNAME (default
 // agent-cloud, an import_agent account), EQBANK_AGENT_CLOUD_PASSWORD.
 // Building works with EQB_BLOCK_PDF_PRODUCTS off; serving needs it on.
-const [paperId, flag] = process.argv.slice(2)
+import { writeFileSync } from 'node:fs'
+
+const [paperId, flag, edition, outFile] = process.argv.slice(2)
 const origin = process.env.EQB_ORIGIN || 'https://eqbank.cc'
 const fail = message => { console.error(message); process.exit(1) }
-if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || ![undefined, '--status', '--disable', '--enable'].includes(flag)) {
-  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable]')
+const download = flag === '--download'
+if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || ![undefined, '--status', '--disable', '--enable', '--download'].includes(flag)
+  || (download && (!['noListening8', 'listening8', 'listeningComfort'].includes(edition) || !outFile))) {
+  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable|--download <noListening8|listening8|listeningComfort> <out.pdf>]')
 }
 if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) fail('没有 EQBANK_AGENT_CLOUD_PASSWORD')
 
@@ -29,6 +35,14 @@ if (!cookie) fail('登录没有返回会话')
 
 const url = `${origin}/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/pdf-upgrade-pack`
 const headers = { cookie: `eqb_session=${cookie}`, origin, 'content-type': 'application/json' }
+if (download) {
+  const response = await fetch(`${url}?edition=${edition}`, { headers })
+  if (!response.ok) fail(`下载失败：${response.status} ${await response.text()}`)
+  writeFileSync(outFile, Buffer.from(await response.arrayBuffer()))
+  console.log(JSON.stringify({ status: response.status, edition, pages: Number(response.headers.get('x-eqb-pagination-pages')),
+    publicationDigest: response.headers.get('x-eqb-publication-digest'), outFile }))
+  process.exit(0)
+}
 const response = flag === '--status'
   ? await fetch(url, { headers })
   : await fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),

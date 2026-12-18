@@ -7,3 +7,10 @@ export const BLOCK_PDF_EDITIONS: readonly BlockPdfEdition[]
 export type FrozenPaperPdfEdition = PaperPdfEdition | 'analysis' | BlockPdfEdition
 export const FROZEN_PAPER_PDF_PRODUCTS: Readonly<Record<FrozenPaperPdfEdition, string>>
 export function requirePaperPdfEdition(edition: unknown): PaperPdfEdition
+export type PdfPageCounts = Partial<Record<FrozenPaperPdfEdition, number>>
+export function orderPaperPdfEditions(input: {
+  editions: readonly PaperPdfEdition[]
+  blockEditions?: readonly { edition: BlockPdfEdition; pageCount: number }[]
+  analysisAvailable?: boolean
+}): { editions: FrozenPaperPdfEdition[]; pageCounts: PdfPageCounts }
+export function pdfEditionLabel(edition: FrozenPaperPdfEdition, pageCounts?: PdfPageCounts): string

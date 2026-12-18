@@ -123,6 +123,16 @@ export function setUpgradePackStatus(db, paperId, publicationDigest, status) {
   return readUpgradePackRow(db, paperId, publicationDigest)
 }
 
+// A damaged page table must not break paper open: it just serves no block editions.
+function parsePageCounts(text) {
+  try {
+    const value = JSON.parse(text)
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  } catch {
+    return {}
+  }
+}
+
 export function readUpgradePackRow(db, paperId, publicationDigest) {
   if (!hasTable(db)) return null
   const row = db.prepare(`SELECT paper_id, publication_digest, status, manifest_sha256, manifest_byte_length, store,
@@ -131,7 +141,7 @@ export function readUpgradePackRow(db, paperId, publicationDigest) {
   if (!row) return null
   return { paperId: row.paper_id, publicationDigest: row.publication_digest, status: row.status,
     manifestFile: { sha256: row.manifest_sha256, byteLength: row.manifest_byte_length }, store: row.store,
-    pageCounts: JSON.parse(row.page_counts_json), createdAt: row.created_at, updatedAt: row.updated_at }
+    pageCounts: parsePageCounts(row.page_counts_json), createdAt: row.created_at, updatedAt: row.updated_at }
 }
 
 // Inventory entries for a served pack: [{ edition, label, pageCount }].
@@ -145,10 +155,36 @@ export function upgradePackEditions(row, env = process.env) {
 export async function loadUpgradePackProduct({ row, edition, blobStore, signal, env = process.env }) {
   if (!blockPdfProductsEnabled(env)) throw packError('新三款 PDF 尚未开放', 404, 'PDF_UPGRADE_PACK_NOT_FOUND')
   if (row?.status !== 'active') throw packError('这份卷没有可用的新三款 PDF', 404, 'PDF_UPGRADE_PACK_NOT_FOUND')
+  return readPackProduct({ row, edition, blobStore, signal })
+}
+
+// Agent/Owner check before the switch opens: any recorded pack, active or
+// disabled, switch on or off, with the same byte checks as serving.
+export async function loadUpgradePackProductForReview({ row, edition, blobStore, signal }) {
+  if (!row) throw packError('这份卷的当前版本没有升级包', 404, 'PDF_UPGRADE_PACK_NOT_FOUND')
+  if (!BLOCK_PDF_EDITIONS.includes(edition)) throw packError('edition 必须是新三款之一', 400)
+  return readPackProduct({ row, edition, blobStore, signal })
+}
+
+export async function readUpgradePackManifest({ row, blobStore, signal }) {
   if (row.store !== blobStore.identity) throw packError('文件存储与登记不一致')
   const manifestBytes = await blobStore.get({ ...row.manifestFile, mediaType: 'application/json' }, { signal })
   const manifest = validateUpgradePackManifest(JSON.parse(manifestBytes.toString('utf8')))
   if (manifest.paperId !== row.paperId || manifest.publicationDigest !== row.publicationDigest) throw packError('清单身份不同')
+  return manifest
+}
+
+// Per-edition summary of a manifest for the status read.
+export function upgradePackPlanSummary(manifest) {
+  return Object.fromEntries(manifest.files.map(({ edition, pageCount, plan }) => {
+    const leading = plan.blocks.map(block => block.lineHeightPt)
+    return [edition, { pageCount, tier: plan.tier, fontSizePt: plan.fontSizePt, blocks: plan.blocks.length,
+      lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm }]
+  }))
+}
+
+async function readPackProduct({ row, edition, blobStore, signal }) {
+  const manifest = await readUpgradePackManifest({ row, blobStore, signal })
   const file = manifest.files.find(entry => entry.edition === edition)
   if (!file) throw packError('这份卷没有这一款', 404, 'PDF_UPGRADE_PACK_NOT_FOUND')
   const pdfBytes = await blobStore.get({ sha256: file.sha256, byteLength: file.byteLength, mediaType: 'application/pdf' }, { signal })

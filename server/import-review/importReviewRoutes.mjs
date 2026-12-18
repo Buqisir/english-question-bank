@@ -12,7 +12,10 @@ import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverT
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { renderPaginatedPaper } from '../draft-paper/paginationRenderer.mjs'
-import { buildUpgradePack, readUpgradePackRow, recordUpgradePack, setUpgradePackStatus, upgradePackSource } from '../paper-import/pdfUpgradePack.mjs'
+import {
+  buildUpgradePack, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
+  setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
+} from '../paper-import/pdfUpgradePack.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -1600,13 +1603,28 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const db = openDatabase({ readOnly })
     try { return action(db) } finally { db.close() }
   }
-  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(({ request, response, context, match }) => {
+  // Status, or with ?edition= the PDF itself: Agent/Owner check every pack
+  // before the switch opens, so this read ignores the switch and active/disabled.
+  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(async ({ request, response, context, match, url }) => {
     if (!upgradePackActor(request, context)) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
     const result = withBankDatabase(true, db => {
       const source = upgradePackSource(db, decodeURIComponent(match[1]))
       return { source, pack: readUpgradePackRow(db, source.paperId, source.publicationDigest) }
     })
-    context.sendJson(response, 200, result)
+    const edition = url.searchParams.get('edition')
+    const blobStore = result.pack && getBlobStore?.()
+    if (result.pack && !blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
+    if (edition !== null) {
+      const product = await loadUpgradePackProductForReview({ row: result.pack, edition, blobStore })
+      sendBinary(response, product.pdfBytes, 'application/pdf', `${result.source.paperId}-${edition}.pdf`, 'inline', {
+        'x-eqb-pagination-edition': edition,
+        'x-eqb-pagination-pages': String(product.pageCount),
+        'x-eqb-publication-digest': result.source.publicationDigest,
+      })
+      return
+    }
+    const plans = result.pack ? upgradePackPlanSummary(await readUpgradePackManifest({ row: result.pack, blobStore })) : null
+    context.sendJson(response, 200, { ...result, plans })
   })))
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(async ({ request, response, context, match }) => {
     const actor = upgradePackActor(request, context)

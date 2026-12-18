@@ -22,3 +22,28 @@ export function requirePaperPdfEdition(edition) {
   if (!PAPER_PDF_EDITIONS.includes(edition)) throw Object.assign(new Error('edition 必须是四款 PDF 产品之一'), { status: 400 })
   return edition
 }
+
+// BUB-524 menu order and labels, shared by the paper page and its tests.
+// When a paper has the new three, they replace the old three student products
+// (答案版 and 解析 PDF stay). Order: 无听力大字, 有听力小字, 有听力大字; a 有听力小字
+// over 8 pages uses the same paper as 有听力大字, so it goes last.
+const REPLACED_BY_BLOCK = Object.freeze(['largeNoListening', 'economy8', 'largeComplete'])
+
+export function orderPaperPdfEditions({ editions, blockEditions = [], analysisAvailable = false }) {
+  const pageCounts = Object.fromEntries(blockEditions.map(entry => [entry.edition, entry.pageCount]))
+  const order = (pageCounts.listening8 ?? 0) > 8
+    ? ['noListening8', 'listeningComfort', 'listening8'] : ['noListening8', 'listening8', 'listeningComfort']
+  const ordered = [
+    ...order.filter(edition => pageCounts[edition]),
+    ...editions.filter(edition => !blockEditions.length || !REPLACED_BY_BLOCK.includes(edition)),
+  ]
+  if (analysisAvailable === true) ordered.push('analysis')
+  return { editions: ordered, pageCounts }
+}
+
+export function pdfEditionLabel(edition, pageCounts = {}) {
+  const count = pageCounts[edition]
+  if (!BLOCK_PDF_EDITIONS.includes(edition) || !count) return FROZEN_PAPER_PDF_PRODUCTS[edition]
+  const label = `${BLOCK_PDF_PRODUCTS[edition]} · ${count} 页`
+  return edition === 'listening8' && count > 8 && pageCounts.listeningComfort ? `${label}（和有听力大字用纸一样）` : label
+}
