@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, solveBlockPlan, splitUnits, validateBlockPlan,
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts,
 } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
@@ -53,8 +53,19 @@ test('starts: a listed unit always opens its own block (writing on its own page)
   const tier = { tier: 'over', budget: 3, min: 14, good: 14, maxGroups: 12, maxSpan: 3, spread: 3, fewestPages: false }
   const free = solveBlockPlan(m, units(5), options(tier))
   assert.ok(free.plan.some(block => block.from < 3 && block.to >= 3))
-  const kept = solveBlockPlan(m, units(5), { ...options(tier), starts: new Set([3]) })
-  assert.ok(kept.plan.some(block => block.from === 3))
+  const kept = solveBlockPlan(m, units(5), { ...options(tier), starts: new Set([3]), single: new Set([3]) })
+  assert.ok(kept.plan.some(block => block.from === 3 && block.span === 1))
+})
+
+test('writing layouts: grammar + application one page, continuation its own, then application alone, then free', () => {
+  const u = units(5).map((unit, index) => ({ ...unit, grammar: index === 2, application: index === 3, continuation: index === 4 }))
+  const layouts = writingLayouts(u)
+  assert.deepEqual(layouts.map(layout => layout.writing), ['grammar+application', 'application', 'free'])
+  assert.deepEqual([...layouts[0].starts], [2, 4])
+  assert.deepEqual([...layouts[1].single], [3, 4])
+  const solution = solveBlockPlan(model(5, { fixed: 20, slope: 10 }), u,
+    { ...options({ tier: 'over', budget: 3, min: 14, good: 14, maxGroups: 12, maxSpan: 3, spread: 3, fewestPages: false }), ...layouts[0] })
+  assert.deepEqual(solution.plan.slice(-2).map(block => [block.from, block.to, block.span]), [[2, 3, 1], [4, 4, 1]])
 })
 
 test('writing box yields before leading, never below the floor', () => {

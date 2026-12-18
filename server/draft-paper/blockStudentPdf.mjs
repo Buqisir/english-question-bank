@@ -103,6 +103,7 @@ export function splitUnits(html) {
     units.push({
       id: match[1],
       listening: /data-canonical-group-type="listening"/.test(match[0]),
+      grammar: /data-canonical-group-type="grammarFill"/.test(match[0]),
       application: /canonical-application-response/.test(chunk),
       continuation: /canonical-continuation-response/.test(chunk),
       start: cursor, end,
@@ -111,6 +112,26 @@ export function splitUnits(html) {
   }
   if (!units.length) throw planError('学生卷没有题组')
   return { head: html.slice(0, start), headerStart: html.indexOf('<header class="canonical-paper-opening"'), body, units, tail: body.slice(cursor), closing: html.slice(bodyEnd) }
+}
+
+// Writing layouts shared by every edition (Owner's flexible rule, Fable
+// 12-18): grammar fill + application share one page and the continuation has
+// its own; when grammar + application overflow a page, the application takes
+// a page alone. The last entry is the unconstrained fallback.
+export function writingLayouts(units) {
+  const application = units.findIndex(unit => unit.application)
+  const continuation = units.findIndex(unit => unit.continuation)
+  const pages = indexes => {
+    const set = new Set(indexes.filter(index => index >= 0))
+    return { starts: set, single: set }
+  }
+  const layouts = []
+  if (application > 0 && units[application - 1].grammar && continuation === application + 1) {
+    layouts.push({ writing: 'grammar+application', ...pages([application - 1, continuation]) })
+  }
+  if (application >= 0 || continuation >= 0) layouts.push({ writing: 'application', ...pages([application, continuation]) })
+  layouts.push({ writing: 'free', starts: new Set(), single: new Set() })
+  return layouts
 }
 
 function leadingCss(blocks) {
@@ -241,7 +262,8 @@ function solveOnce(model, units, options, target, good) {
     let best = null
     for (let to = from; to < Math.min(units.length, from + maxGroups); to += 1) {
       if (to > from && options.starts?.has(to)) break
-      for (let span = 1; span <= maxSpan && used + span <= budget; span += 1) {
+      const spans = options.single?.has(from) ? 1 : maxSpan
+      for (let span = 1; span <= spans && used + span <= budget; span += 1) {
         const block = evaluateBlock(model, units, from, to, span, target, options)
         if (block.lh === null) continue
         const rest = solve(to + 1, used + span)
@@ -386,7 +408,7 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
       result = await renderPlan(html, edition, solution.plan, render)
     } catch (error) {
       if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
-      log.push({ tier: tier.tier, round, overflow: error.answerBoxFamily || error.splitGroupId || 'layout' })
+      log.push({ tier: tier.tier, writing: tier.writing, round, overflow: error.answerBoxFamily || error.splitGroupId || 'layout' })
       if (['application', 'continuation'].includes(error.answerBoxFamily)) {
         const used = combinedBox(solution.plan)[error.answerBoxFamily]
         if (used >= STANDARD_BOX[error.answerBoxFamily]) return null
@@ -402,7 +424,7 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
     const spill = findSpill(solution.plan, units, result)
     const blank = blankPages(result)
     const intact = writingIntact(result, units)
-    log.push({ tier: tier.tier, round, pages: result.pageCount, spill: spill ? units[solution.plan[spill.index].from].id : null, blank })
+    log.push({ tier: tier.tier, writing: tier.writing, round, pages: result.pageCount, spill: spill ? units[solution.plan[spill.index].from].id : null, blank })
     if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
       return { solution, result, rounds: round + 1 }
     }
@@ -438,10 +460,17 @@ async function planNoListening8(html, render) {
   assertListening(parts, false)
   const model = await measureBlockModel(parts, { render })
   const log = []
-  for (const tier of NO_LISTENING_TIERS) {
-    const fit = await planTier(html, 'noListening8', parts, model, tier, render, log)
+  // 8 pages first (Owner): the writing rule in every 8-page tier, then the
+  // 8-page tiers unconstrained, and only then three A3 sheets.
+  const layouts = writingLayouts(parts.units)
+  const eight = NO_LISTENING_TIERS.filter(tier => tier.budget === 8)
+  const comfort = NO_LISTENING_TIERS.filter(tier => tier.budget > 8)
+  const attempts = [...eight.flatMap(tier => layouts.slice(0, -1).map(layout => [tier, layout])),
+    ...eight.map(tier => [tier, layouts.at(-1)]), ...comfort.flatMap(tier => layouts.map(layout => [tier, layout]))]
+  for (const [tier, layout] of attempts) {
+    const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
-      plan: planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds), log }
+      writing: layout.writing, plan: planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds), log }
   }
   throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
 }
@@ -537,19 +566,15 @@ async function planListening8(html, render) {
   }
   // Owner 2026-12-17: always produced. When 8 pages failed even at 14pt with
   // the smallest boxes, plan for the real page count instead (BUB-524 Fable
-  // 12-17 19:13 PT): flexible blocks so the writing tasks each keep a page,
-  // leading up to 18pt, standard boxes, top-aligned, no near-empty last page.
-  // Each writing task opens its own page; when that cannot reach the page
-  // count, only the continuation does (the application may follow grammar).
-  const opens = rule => new Set(units.flatMap((unit, index) => rule(unit) ? [index] : []))
-  const layouts = [opens(unit => unit.application || unit.continuation), opens(unit => unit.continuation)]
-  for (let budget = SMALL.budget + 1; budget <= 12; budget += 1) {
-    for (const starts of layouts) {
-      const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false, floor: { ...STANDARD_BOX }, starts }
-      const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
-      if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
-        plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }
-    }
+  // 12-17/18): flexible blocks with the shared writing rule, leading up to
+  // 18pt, standard boxes, top-aligned. Fewer pages win over the writing rule.
+  const layouts = writingLayouts(units)
+  const attempts = [9, 10, 11, 12].flatMap(budget => layouts.map(layout => [budget, layout]))
+  for (const [budget, layout] of attempts) {
+    const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false, floor: { ...STANDARD_BOX }, ...layout }
+    const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
+    if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
+      writing: layout.writing, plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }
   }
   throw planError('有听力小字：12 页内也排不下', { log })
 }
