@@ -758,42 +758,57 @@ async function planListening8(html, render) {
   // continuation moved onto page 8 by itself (when natural flow at a larger
   // leading would split its material from its box). If 18pt still ends early,
   // the real page count stands.
-  if (pick && pick.pages < SMALL.budget) {
-    const fits = result => result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)
-    const tryPlan = async (plan, entry) => {
-      try {
-        const result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false })
-        log.push({ ...entry, pages: result.pageCount })
-        return fits(result) ? result : null
-      } catch (error) {
-        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
-        log.push({ ...entry, overflow: error.answerBoxFamily || 'layout' })
-        return null
-      }
+  // Fable 12-18: 8 pages are two A3 sheets, 9 need a third; so a paper that
+  // natural flow cannot fit in 8 pages also tries the continuation alone on
+  // page 8 (14–18pt) before the over tier.
+  const fits = result => result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)
+  const tryPlan = async (plan, entry) => {
+    try {
+      const result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false })
+      log.push({ ...entry, pages: result.pageCount })
+      return fits(result) ? result : null
+    } catch (error) {
+      if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+      log.push({ ...entry, overflow: error.answerBoxFamily || 'layout' })
+      return null
     }
+  }
+  const at = units.findIndex(unit => unit.continuation)
+  const splitPlan = (lh, box) => [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh, box }, { from: at, to: at, span: 1, lh, box }]
+  // The largest leading above `above` that fits 8 pages with the continuation
+  // alone on page 8; then the boxes grow back toward standard at that leading.
+  async function continuationPage(box, above) {
+    if (!(at > 0 && at === units.length - 1)) return null
+    let split = null
+    if (above < SMALL.min) {
+      const lowest = await tryPlan(splitPlan(SMALL.min, box), { box, lh: SMALL.min, fill: 'continuationPage' })
+      if (!lowest || lowest.pageCount !== SMALL.budget) return null
+    }
+    for (let lh = SMALL_OVER.max; lh > above + 1e-9; lh -= STEP) {
+      if (above < SMALL.min && lh === SMALL.min) { split = { box, lh, pages: SMALL.budget, split: at }; break }
+      const result = await tryPlan(splitPlan(lh, box), { box, lh, fill: 'continuationPage' })
+      if (result && result.pageCount === SMALL.budget) { split = { box, lh, pages: result.pageCount, split: at }; break }
+    }
+    for (const bigger of split ? boxes.filter(entry => entry.application > split.box.application || entry.continuation > split.box.continuation) : []) {
+      const result = await tryPlan(splitPlan(split.lh, bigger), { box: bigger, lh: split.lh, fill: 'restoreBox' })
+      if (result && result.pageCount === SMALL.budget) { split = { ...split, box: bigger }; break }
+    }
+    return split
+  }
+  if (pick && pick.pages < SMALL.budget) {
     let flow = pick
     for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
       const result = await tryPlan([{ from: 0, to: units.length - 1, span: SMALL.budget, lh, box: pick.box }], { box: pick.box, lh, fill: 'flow' })
       if (!result) break
       flow = { ...pick, lh, pages: result.pageCount }
     }
-    const at = units.findIndex(unit => unit.continuation)
-    let split = null
-    if (flow.pages < SMALL.budget && at > 0 && at === units.length - 1) {
-      for (let lh = SMALL_OVER.max; lh > flow.lh + 1e-9; lh -= STEP) {
-        const plan = [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh, box: pick.box }, { from: at, to: at, span: 1, lh, box: pick.box }]
-        const result = await tryPlan(plan, { box: pick.box, lh, fill: 'continuationPage' })
-        if (result && result.pageCount === SMALL.budget) { split = { ...pick, lh, pages: result.pageCount, split: at }; break }
-      }
-    }
-    // Page 8 holds the continuation alone, so the boxes grow back toward
-    // standard at the same leading where the pages still allow it.
-    for (const box of split ? boxes.filter(box => box.application > split.box.application || box.continuation > split.box.continuation) : []) {
-      const plan = [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh: split.lh, box }, { from: at, to: at, span: 1, lh: split.lh, box }]
-      const result = await tryPlan(plan, { box, lh: split.lh, fill: 'restoreBox' })
-      if (result && result.pageCount === SMALL.budget) { split = { ...split, box }; break }
-    }
+    const split = flow.pages < SMALL.budget ? await continuationPage(pick.box, flow.lh) : null
     pick = split ?? flow
+  }
+  if (!pick) {
+    // Boxes yield before leading: the smallest box the floors allow first.
+    const smallest = boxes.filter(box => box.application >= raisedFloor.application && box.continuation >= raisedFloor.continuation).at(-1)
+    if (smallest) pick = await continuationPage(smallest, SMALL.min - STEP)
   }
   if (pick) {
     const plan = pick.split === undefined
