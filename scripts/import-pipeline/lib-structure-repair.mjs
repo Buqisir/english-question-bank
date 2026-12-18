@@ -206,6 +206,12 @@ export function joinSeparator(left, right) {
   return /\s$/u.test(left) || /^\s/u.test(right) ? '' : ' '
 }
 
+// A located sentence completed by the join may now hold the answer that its bridge pointed to
+// across the old break: the bridge no longer applies (the lecture rule forbids one then).
+function answerJoinsLocate(value) {
+  if (typeof value.answerText === 'string' && value.answerText && value.targetText.includes(value.answerText)) delete value.bridgeZh
+}
+
 // Same fields, all text apart from paragraphId: an entry that only describes its paragraph.
 function perParagraphEntry(kept, dropped) {
   const keys = Object.keys(dropped).sort()
@@ -263,10 +269,12 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         const end = /[.!?…](?:["”’)\]]*)(?=\s|$)/u.exec(droppedText)
         if (!end) { reason = `${file} ${where} 的定位句在合并段里找不到句尾`; return }
         value.targetText = `${target} ${droppedText.slice(0, end.index + end[0].length).trim()}`
+        answerJoinsLocate(value)
       } else if (value.targetParagraphId === droppedId && droppedText.trimStart().startsWith(target) && !/^[\p{Lu}"“‘(]/u.test(target)) {
         const starts = [...keptText.matchAll(/[.!?…](?:["”’)\]]*)\s+/gu)]
         const from = starts.length ? starts.at(-1).index + starts.at(-1)[0].length : 0
         value.targetText = `${keptText.slice(from).trim()} ${target}`
+        answerJoinsLocate(value)
       }
     }
     for (const key of ['paragraphId', 'targetParagraphId']) {

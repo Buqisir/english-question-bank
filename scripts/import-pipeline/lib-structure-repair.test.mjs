@@ -167,3 +167,15 @@ test('pairs chain in reading order and lecture references follow the paragraph k
   equal(`${text.a} ${text.b} ${text.c}`.slice(range.start, range.end), 'every')
   equal(documents['analysis-reading-a.json'].range.paragraphId, 'c')
 })
+
+test('a located sentence completed by a join drops a bridge that pointed across the break', () => {
+  const documents = { 'analysis-reading-b.json': { questions: { q25: { locationParaphrases: [{
+    targetText: 'Klein creates the character of Ned, a fictional witness to the progress brought about by',
+    targetParagraphId: 'p:6', answerText: 'during one man’s lifetime', bridgeZh: '都在他一个人的一生之内' }] } } } }
+  const { documents: next } = remapLecturesForJoin(documents, { keptId: 'p:6', droppedId: 'p:7',
+    keptText: 'To frame his story, Klein creates the character of Ned, a fictional witness to the progress brought about by',
+    droppedText: 'two revolutions during one man’s lifetime. Ned grew up on a farm.' })
+  const entry = next['analysis-reading-b.json'].questions.q25.locationParaphrases[0]
+  equal(entry.targetText, 'Klein creates the character of Ned, a fictional witness to the progress brought about by two revolutions during one man’s lifetime.')
+  equal('bridgeZh' in entry, false)
+})
