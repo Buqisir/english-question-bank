@@ -282,6 +282,7 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
     const unquote = value => value.replace(/^["']|["']$/g, '')
     // FontFace reports descriptors as written: weight may be "bold", style "normal".
     const weightOf = value => ({ normal: '400', bold: '700' })[value] ?? value
+    const rangeOf = value => String(value).replace(/\s+/g, '').toUpperCase()
     const describe = face => `${unquote(face.family)} ${face.style} ${face.weight}`
     if (load) {
       const results = await Promise.allSettled([...document.fonts].map(face => face.load()))
@@ -297,15 +298,19 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
       getComputedStyle(element).fontFamily.split(',').some(name => families.has(unquote(name.trim()))))
     if (!usesPaperFamily) return null
     for (const face of faces) {
+      // unicode-range tells a BUB-372 supplement face from the full face of
+      // the same family, style and weight (a full face reports U+0-10FFFF).
       const matches = declared.filter(candidate => unquote(candidate.family) === face.family
-        && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight))
-      if (!matches.length) return { retryable: false, message: `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}` }
+        && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight)
+        && rangeOf(candidate.unicodeRange) === rangeOf(face.unicodeRange ?? 'U+0-10FFFF'))
+      const name = `${face.family} ${face.style} ${face.weight}${face.unicodeRange ? ` ${face.unicodeRange}` : ''}`
+      if (!matches.length) return { retryable: false, message: `Paper font face is not declared: ${name}` }
       if (!matches.some(candidate => candidate.status === 'loaded')) {
-        return { retryable: true, message: `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})` }
+        return { retryable: true, message: `Paper font face is not loaded: ${name} (${matches.map(match => match.status).join(', ')})` }
       }
     }
     return null
-  }, { faces: paperFontFaces.map(({ family, style, weight }) => ({ family, style, weight })), load })
+  }, { faces: paperFontFaces.map(({ family, style, weight, unicodeRange }) => ({ family, style, weight, unicodeRange })), load })
   let timer
   const timeout = new Promise((resolve, reject) => {
     timer = setTimeout(() => reject(Object.assign(

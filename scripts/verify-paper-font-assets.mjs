@@ -10,7 +10,7 @@ import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
 import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withEmbeddedPaperFonts, withRendererPaperFonts } from '../server/paper-fonts.mjs'
-import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFonts.mjs'
+import { paperFontFaces, paperFontStack, paperSubSupUnicodeRange } from '../shared/papersurface/paperFonts.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = new URL('../app/public/fonts/paper/', import.meta.url)
@@ -25,6 +25,22 @@ for (const line of readFileSync(new URL('SHA256SUMS', root), 'utf8').trim().spli
   files.set(`/${name}`, bytes)
 }
 assert.equal([...files.keys()].filter(name => name.endsWith('.otf')).length, paperFontFaces.length)
+// BUB-372: the supplement faces' ranges, hashes and paths agree across the
+// generated manifest, paperFontFaces and fonts.css.
+{
+  const subSupManifest = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperTermesSubSupFonts.json', import.meta.url)))
+  const range = ranges => ranges.map(([from, to]) => `U+${from.toString(16).toUpperCase()}${to === from ? '' : `-${to.toString(16).toUpperCase()}`}`).join(',')
+  const subSupFaces = paperFontFaces.filter(face => face.unicodeRange)
+  assert.equal(subSupFaces.length, subSupManifest.length)
+  for (const face of subSupManifest) {
+    assert.equal(range(face.ranges), paperSubSupUnicodeRange, `${face.otfPath} range`)
+    const declared = subSupFaces.find(candidate => candidate.path === face.otfPath)
+    assert.ok(declared && declared.sha256 === face.otfSha256 && declared.style === face.style && declared.weight === face.weight, face.otfPath)
+    assert.ok(files.has(`/${face.otfPath}`), `${face.otfPath} in SHA256SUMS`)
+  }
+  assert.equal(files.get('/fonts.css').toString().split(`unicode-range: ${paperSubSupUnicodeRange.replaceAll(',', ', ')};`).length - 1,
+    subSupManifest.length, 'fonts.css declares each supplement face with the same unicode-range')
+}
 assert.doesNotMatch(files.get('/fonts.css').toString().replace(/\/\*[\s\S]*?\*\//g, ''), /local\s*\(/)
 console.log('PASS: the paper font files (six original, four BUB-372 superscript/subscript) and license/CSS checksums match')
 
@@ -168,6 +184,10 @@ try {
   await failsClosed(`<!doctype html><html><head><meta charset="utf-8"></head>${paperBody}</html>`, /not declared/, false)
   await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 5).join('\n')),
     /not declared: EQB Source Han Serif normal 700/, false)
+  // BUB-372: CSS that declares only the six full faces lacks the supplement
+  // faces; matching on family/style/weight alone would let ₂ fall back silently.
+  await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 6).join('\n')),
+    /not declared: EQB Termes normal 400 U\+2070/, false)
   console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
 
   // Paper faces that disappear after pagination must not reach page.pdf().
