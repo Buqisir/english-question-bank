@@ -27,7 +27,7 @@ export function PaperCoverTitle({ cover, subjectTitle }: { cover: PaperCoverName
           <span className="canonical-cover-name-matrix">
             {cover.matrix.map((row, index) => (
               <span key={index} className="canonical-cover-name-matrix-row">
-                {row.map(item => <span key={item}>{item}</span>)}
+                {row.map((item, index) => <span key={index}>{item}</span>)}
               </span>
             ))}
           </span>

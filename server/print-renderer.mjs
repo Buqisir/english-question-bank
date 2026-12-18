@@ -1261,7 +1261,7 @@ export function cssStringText(value) {
 // 卷头（BUB-524）：真题印「英 语」；非真题只印一行卷名（字号由 paperCoverName 按真实字宽算），
 // 放不下时用 Owner 过目的对照表，方阵版是「联盟名｜两行小字名单｜年份+卷名」。
 // 屏幕整卷页（PaperBrowsePage）用同一个 paperCoverName 和同一套 class。
-function coverTitleHtml(consumption, paperName, subjectTitle) {
+export function coverTitleHtml(consumption, paperName, subjectTitle) {
   const cover = paperCoverName({ sourceType: consumption?.paperSourceType, paperId: consumption?.paperId, paperName })
   if (!cover) return `<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(subjectTitle)}</h1>`
   const open = `<h1 class="canonical-paper-cover-title canonical-paper-cover-name" data-canonical-cover-title data-canonical-mock-name data-cover-name-kind="${cover.kind}" style="--canonical-cover-name-size:${cover.fontSizePt}pt">`

@@ -12,7 +12,7 @@ import {
 } from '../shared/paper-canonical/paperCoverName.mjs'
 import coverNames from '../shared/paper-canonical/paper-cover-names-v1.json' with { type: 'json' }
 import boldAdvances from '../shared/paper-canonical/termes-source-han-bold-advances-v1.json' with { type: 'json' }
-import { buildPrintHtml } from '../server/print-renderer.mjs'
+import { buildPrintHtml, coverTitleHtml } from '../server/print-renderer.mjs'
 import { coverNameIssue } from './import-pipeline/lib-import-submit-gate.mjs'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -87,8 +87,19 @@ for (const [paperId, entry] of Object.entries(coverNames.papers)) {
     assert.ok(boldTextWidthPt(entry.lead + entry.rest, cover.fontSizePt) + 2 * 0.6 * cover.fontSizePt
       + matrixWidthPt(entry.matrix) <= lineWidthPt)
   }
-  assert.throws(() => paperCoverName({ sourceType: '模拟题', paperId, paperName: `${entry.sourceTitle} ` }),
+  assert.throws(() => paperCoverName({ sourceType: '模拟题', paperId, paperName: `${entry.sourceTitle} `, strict: true }),
     { code: 'PAPER_COVER_NAME_STALE' })
+}
+// 渲染端：对照表过期不抛错（整卷页、打印、导出不能因此白屏或 500），按现在的卷名照常计算。
+{
+  const [paperId, entry] = Object.entries(coverNames.papers)[0]
+  const warn = console.warn; let warned = ''
+  console.warn = message => { warned += message }
+  try {
+    const cover = paperCoverName({ sourceType: '模拟题', paperId, paperName: `${entry.sourceTitle}（改）` })
+    assert.equal(cover.kind, 'line')
+    assert.match(warned, /PAPER_COVER_NAME_STALE/)
+  } finally { console.warn = warn }
 }
 assert.equal(paperCoverNameText(paperCoverName({ sourceType: '模拟题', paperId: 'paper-mock-import-20261026-n085',
   paperName: coverNames.papers['paper-mock-import-20261026-n085'].sourceTitle })),
@@ -103,7 +114,17 @@ assert.deepEqual(coverNameChunks('2025—2026学年高三第二次质量检测�
 assert.deepEqual(coverNameChunks('广东省“六校联盟”2026届高三年级第二次联考英语'), ['广东省“六校联盟”', '2026届', '高三年级', '第二次联考', '英语'])
 assert.deepEqual(coverNameChunks('2025-2026学年度高三期末考试'), ['2025-2026学年度', '高三', '期末考试'])
 
-// 6. 打印 HTML：模拟卷没有单独的「英 语」行；真题没有卷名。
+// 6. 打印 HTML 的卷头（coverTitleHtml 真实输出）：转义、段尾空格、真题「英 语」。
+{
+  const mock = { paperId: 'paper-mock-x', paperSourceType: '模拟题' }
+  const html = coverTitleHtml(mock, '2026届<b>&"高三</b> 英语', '英 语')
+  assert.doesNotMatch(html, /<b>/)
+  assert.match(html, /&lt;b&gt;&amp;/)
+  assert.doesNotMatch(html, />英 语</)
+  assert.match(coverTitleHtml(mock, '2026届高三5月份调研测试 英语', '英 语'), /调研测试<\/span> <span class="canonical-cover-name-chunk">英语</)
+  assert.match(coverTitleHtml({ paperId: 'paper-gaokao-x', paperSourceType: '真题' }, '2025年全国卷', '英 语'), /data-canonical-cover-title>英 语</)
+}
+// 打印 HTML：模拟卷没有单独的「英 语」行；真题没有卷名。
 const consumption = sourceType => ({ paperId: 'paper-mock-import-20261026-n085', paperSourceType: sourceType })
 const opening = html => html.match(/<header class="canonical-paper-opening"[^]*?<\/h1>/)?.[0]
 const coverHtml = (sourceType, title) => {
