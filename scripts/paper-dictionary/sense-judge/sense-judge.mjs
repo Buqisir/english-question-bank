@@ -160,14 +160,20 @@ export function thinContext(item) {
 
 // 单义项直判不碰有折叠义的词条（BUB-509，规划线程 12-13 定）：服务端 singleSenseOf 修好之前，旧服务会把
 // 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
-export function dropFoldedSingleSense(queue) {
+export function dropFoldedSingleSense(queue, nameLike = singleSenseSkipEntries()) {
   // 只有一个义项（哪怕是折叠义）的词条照常直判；有两个以上义项且其中有折叠义的才去掉。
   const folded = entryId => {
     const senses = queue.entries?.[entryId]?.senses ?? []
     return senses.length > 1 && senses.some(sense => sense.folded)
   }
-  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && ((item.candidates ?? []).some(folded) || capitalizedMidSentence(item))
+  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && ((item.candidates ?? []).some(entryId => folded(entryId) || nameLike.has(entryId)) || capitalizedMidSentence(item))
     ? { ...item, singleSense: null } : item) }
+}
+
+// 同时是常见人名/地名的单义项词条（poppy、turner 等，名单 single-sense-skip-entries.json）不走单义项直判：
+// 句首的专名（Poppy said…）大写规则抓不到（规划 12-18）。
+export function singleSenseSkipEntries(file = path.join(here, 'single-sense-skip-entries.json')) {
+  return new Set(readJson(file).entryIds)
 }
 
 // 句中大写开头、又不在句首的词（多半是专名：Mr Green、Blue Plate）不走单义项直判（规划 12-18，BUB-518 抽样 poppy 等）。
