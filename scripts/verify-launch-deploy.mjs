@@ -159,6 +159,76 @@ for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M',
   assert(new RegExp(`^${line}$`, 'm').test(releaseUnit), `eqb-release.service sets ${line}`)
 }
 
+// BUB-532: memory-pressure watchdog started by the unit (see the script header).
+assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-watchdog\.sh start \$MAINPID$/m.test(releaseUnit),
+  'eqb-release.service starts the memory-pressure watchdog without failing eqb')
+{
+  const watchdog = resolve(ROOT, 'deploy/eqb-pressure-watchdog.sh')
+  assert(spawnSync('bash', ['-n', watchdog]).status === 0, 'eqb-pressure-watchdog.sh parses')
+  const dir = mkdtempSync(join(tmpdir(), 'eqb-pressure-watchdog-'))
+  const pressure = join(dir, 'memory.pressure')
+  const stat = join(dir, 'stat')
+  const setPressure = fullAvg60 => writeFileSync(pressure,
+    `some avg10=0.00 avg60=99.00 avg300=0.00 total=1\nfull avg10=99.00 avg60=${fullAvg60} avg300=0.00 total=1\n`)
+  const setMain = state => writeFileSync(stat, `4242 (MainThread) ${state} 1 4242 4242 0 -1\n`)
+  const zombieOrGone = pid => {
+    // spawnSync blocks reaping, so a killed victim is a zombie until later.
+    try { return /^\S+ \(.*\) Z /.test(readFileSync(`/proc/${pid}/stat`, 'utf8')) } catch { return true }
+  }
+  const env = extra => ({ ...process.env, EQB_PRESSURE_WATCHDOG_FILE: pressure, EQB_PRESSURE_WATCHDOG_STAT: stat,
+    EQB_PRESSURE_WATCHDOG_INTERVAL: '0.1', ...extra })
+  const watch = (fullAvg60, mainState, extra = {}, timeout = 6000) => {
+    setPressure(fullAvg60); setMain(mainState)
+    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const run = spawnSync('bash', [watchdog, 'run', String(victim.pid)], { encoding: 'utf8', timeout, env: env(extra) })
+    const alive = !zombieOrGone(victim.pid)
+    if (alive) victim.kill('SIGKILL')
+    return { run, alive }
+  }
+  const high = watch('65.10', 'D')
+  assert(!high.alive && high.run.status === 0, 'watchdog kills the main process after 3 checks at >= 50 % full avg60 with the main thread stuck')
+  assert(/"action":"watching"/.test(high.run.stderr), 'watchdog logs when it starts watching')
+  assert(/"ev":"memory-pressure-watchdog","action":"kill-main".*"fullAvg60":65,/.test(high.run.stderr), 'watchdog logs one JSON line before the kill')
+  assert(!watch('50.00', 'D').alive, 'watchdog threshold is inclusive (50.00)')
+  const low = watch('49.99', 'D', { EQB_PRESSURE_WATCHDOG_STREAK: '2' }, 3000)
+  assert(low.alive && low.run.signal === 'SIGTERM' && !low.run.stderr.includes('kill-main'), 'watchdog leaves eqb alone below the threshold')
+  const idle = watch('99.00', 'S', {}, 4000)
+  assert(idle.alive && !idle.run.stderr.includes('kill-main'), 'watchdog leaves eqb alone when only other tasks are stalled (main thread not in D)')
+  const off = watch('99.00', 'D', { EQB_PRESSURE_WATCHDOG: 'off' })
+  assert(off.alive && off.run.status === 0, 'EQB_PRESSURE_WATCHDOG=off disables the watchdog')
+  const unreadable = watch('99.00', 'D', { EQB_PRESSURE_WATCHDOG_FILE: join(dir, 'missing') })
+  assert(unreadable.alive && unreadable.run.status === 0 && /no readable memory.pressure/.test(unreadable.run.stderr),
+    'watchdog exits quietly when memory.pressure is unreadable')
+  {
+    // A low reading resets the streak. Interval 2 s, streak 2: pressure is read at
+    // ~2.0, 4.8, 7.6, 10.4 s (each check also samples the main thread for 0.8 s).
+    // Low across the 4.8 s read: with a reset the kill comes after the 10.4 s
+    // read, without one after the 7.6 s read. Look at 9.0 s.
+    setMain('D'); setPressure('90.00')
+    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const child = spawn('bash', [watchdog, 'run', String(victim.pid)], {
+      env: env({ EQB_PRESSURE_WATCHDOG_INTERVAL: '2', EQB_PRESSURE_WATCHDOG_STREAK: '2' }), stdio: 'ignore' })
+    spawnSync('sleep', ['3']); setPressure('10.00')
+    spawnSync('sleep', ['3']); setPressure('90.00')
+    spawnSync('sleep', ['3'])
+    assert(!zombieOrGone(victim.pid), 'a low reading resets the streak')
+    spawnSync('sleep', ['3'])
+    assert(zombieOrGone(victim.pid), 'the streak rebuilds after the reset and the watchdog then kills')
+    child.kill('SIGKILL'); victim.kill('SIGKILL')
+  }
+  {
+    setMain('D'); setPressure('90.00')
+    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const started = spawnSync('bash', [watchdog, 'start', String(victim.pid)], { encoding: 'utf8', timeout: 3000, env: env({}) })
+    assert(started.status === 0, 'watchdog start returns at once with status 0')
+    spawnSync('sleep', ['3'])
+    assert(zombieOrGone(victim.pid), 'the detached watcher started by "start" does the kill')
+  }
+  const badPid = spawnSync('bash', [watchdog, 'start', ''], { encoding: 'utf8' })
+  assert(badPid.status === 0, 'watchdog never fails eqb start on a bad MAINPID')
+  rmSync(dir, { recursive: true, force: true })
+}
+
 const nvmrc = readText(ROOT, '.nvmrc').trim()
 assert(nvmrc === '24', `.nvmrc pins Node 24 (found "${nvmrc}")`)
 

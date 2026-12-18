@@ -35,6 +35,14 @@ MemoryHigh=2611M
 MemoryMax=2700M
 MemorySwapMax=256M
 OOMPolicy=stop
+# BUB-532 (2026-12-17 22:21 PT; Owner 授权 22:55 PT): a soft publish held the cgroup at MemoryHigh;
+# the kernel throttled every task for minutes without reaching MemoryMax, so
+# nothing was OOM-killed and the API hung until a manual restart. This watcher
+# (same cgroup, eqb user, shell builtins only) SIGKILLs the main process when
+# memory.pressure "full" avg60 stays >= 50 % and the Node main thread is stuck
+# in D state for 3 checks 60 s apart, and
+# Restart=always brings eqb back. "-": a watcher that cannot start never fails eqb.
+ExecStartPost=-/bin/bash /opt/eqb/current/deploy/eqb-pressure-watchdog.sh start $MAINPID
 Environment=NODE_ENV=production
 Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/eqb/current/.playwright-browsers
 
