@@ -112,7 +112,7 @@ import {
   projectListeningGroupPresentation,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
-import { paperCoverName } from '../shared/paper-canonical/paperCoverName.mjs'
+import { coverNameChunks, paperCoverName } from '../shared/paper-canonical/paperCoverName.mjs'
 import { CONTENT_BLOCK_PRINT_CSS, renderContentBlockAnswerPage, renderContentBlockQuestions } from './draft-paper/contentBlockPrint.mjs'
 
 const readingLayoutCss = readFileSync(
@@ -1265,9 +1265,12 @@ function coverTitleHtml(consumption, paperName, subjectTitle) {
   const cover = paperCoverName({ sourceType: consumption?.paperSourceType, paperId: consumption?.paperId, paperName })
   if (!cover) return `<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(subjectTitle)}</h1>`
   const open = `<h1 class="canonical-paper-cover-title canonical-paper-cover-name" data-canonical-cover-title data-canonical-mock-name data-cover-name-kind="${cover.kind}" style="--canonical-cover-name-size:${cover.fontSizePt}pt">`
-  if (cover.kind === 'line') return `${open}${escapeHtml(cover.text)}</h1>`
+  // 每段一个不可拆的行内块，块与块之间才能折行；段尾空格放到块外，打印一行时照常留空。
+  const wrappable = text => coverNameChunks(text)
+    .map(chunk => `<span class="canonical-cover-name-chunk">${escapeHtml(chunk.trimEnd())}</span>${chunk.endsWith(' ') ? ' ' : ''}`).join('')
+  if (cover.kind === 'line') return `${open}${wrappable(cover.text)}</h1>`
   const rows = cover.matrix.map(row => `<span class="canonical-cover-name-matrix-row">${row.map(item => `<span>${escapeHtml(item)}</span>`).join('')}</span>`).join('')
-  return `${open}<span class="canonical-cover-name-lead">${escapeHtml(cover.lead)}</span><span class="canonical-cover-name-matrix">${rows}</span><span class="canonical-cover-name-rest">${escapeHtml(cover.rest)}</span></h1>`
+  return `${open}<span class="canonical-cover-name-lead">${wrappable(cover.lead)}</span><span class="canonical-cover-name-matrix">${rows}</span><span class="canonical-cover-name-rest">${wrappable(cover.rest)}</span></h1>`
 }
 
 export function buildPrintHtml({

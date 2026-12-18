@@ -21,3 +21,4 @@ export declare function paperCoverName(input: {
   paperName?: string | null
 }): PaperCoverName | null
 export declare function paperCoverNameText(cover: PaperCoverName | null): string | null
+export declare function coverNameChunks(text: string): string[]
