@@ -52,6 +52,28 @@ export async function saveHandoutDocument(id: string, recipe: HandoutRecipe, bas
   return ((await response.json()) as { document: HandoutDocument }).document
 }
 
+/** 「存为我的模板」：配方原样存一份（tool = handout-template），名字由老师起。 */
+export async function saveHandoutTemplate(name: string, recipe: HandoutRecipe): Promise<{ id: string }> {
+  const response = await apiFetch(apiPath('/api/workshop/documents'), {
+    ...json({ tool: 'handout-template', title: name, recipe: { ...recipe, title: name } }),
+    method: 'POST',
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return ((await response.json()) as { document: { id: string } }).document
+}
+
+export async function listHandoutTemplates(): Promise<{ id: string; title: string; updatedAt: string }[]> {
+  const response = await apiFetch(apiPath('/api/workshop/documents?tool=handout-template'))
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return ((await response.json()) as { documents: { id: string; title: string; updatedAt: string }[] }).documents
+}
+
+export async function fetchHandoutTemplate(id: string): Promise<HandoutRecipe> {
+  const response = await apiFetch(apiPath(`/api/workshop/documents/${encodeURIComponent(id)}`))
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return ((await response.json()) as { document: { recipe: HandoutRecipe } }).document.recipe
+}
+
 export async function listHandoutDocuments(): Promise<{ id: string; title: string; updatedAt: string }[]> {
   const response = await apiFetch(apiPath('/api/workshop/documents?tool=handout'))
   if (!response.ok) throw await apiErrorFromResponse(response)

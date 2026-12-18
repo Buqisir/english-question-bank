@@ -1635,6 +1635,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           shellNav={shellNav}
           onBack={openMySpace}
           onDocumentCreated={documentId => navigate('handout', { documentId }, { replace: true })}
+          onOpenDocument={documentId => navigate('handout', { documentId })}
         />
       </Suspense>
     )

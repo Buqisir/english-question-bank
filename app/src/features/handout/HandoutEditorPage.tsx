@@ -16,6 +16,9 @@ import { ArrowDown, ArrowUp, Bold, ChevronDown, Document, List, Plus, RotateCcw,
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
+import { Dialog } from '../../shared-ui/Dialog.tsx'
+import { TextField } from '../../shared-ui/Field.tsx'
+import { Toast } from '../../shared-ui/Toast.tsx'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { ObjectToolbar } from '../../shared-ui/ObjectToolbar.tsx'
 import { SelectionBar } from '../../shared-ui/SelectionBar.tsx'
@@ -26,10 +29,10 @@ import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX, handoutThemeVars } from '../../../../shared/handout/handoutStyles.mjs'
 import {
   HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
-  HANDOUT_WRITING_LINES, defaultHandoutRecipe, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe,
+  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
-  HandoutConflictError, createHandoutDocument, fetchHandoutDocument, saveHandoutDocument,
+  HandoutConflictError, createHandoutDocument, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
 } from '../../services/handout.ts'
 import { INSERT_ITEMS, KIND_NAMES, KIND_SHORT, TEXT_KINDS, filterInsertItems, type HandoutKind, type InsertKey } from './handoutCatalog.ts'
 import {
@@ -110,11 +113,13 @@ function LevelMenu({ name, value, levels, onPick, dots }: { name: string; value:
   )
 }
 
-export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCreated }: {
+export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCreated, onOpenDocument }: {
   documentId: string | null
   shellNav: AppTopbarNav
   onBack: () => void
   onDocumentCreated: (id: string) => void
+  /** 打开另一份讲义（从模板新建后跳过去）。 */
+  onOpenDocument: (id: string) => void
 }) {
   const narrow = useNarrow()
   const pagesRef = useRef<HTMLDivElement | null>(null)
@@ -141,6 +146,12 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [textSel, setTextSel] = useState<HandoutTextSel | null>(null)
   const [noteOpen, setNoteOpen] = useState<HandoutTextSel | null>(null)
   const [noteDraft, setNoteDraft] = useState('')
+  const [templates, setTemplates] = useState<{ id: string; title: string }[]>([])
+  const [tplDialog, setTplDialog] = useState(false)
+  const [tplName, setTplName] = useState('')
+  const [tplBusy, setTplBusy] = useState(false)
+  const [toast, setToast] = useState<{ message: string; token: number; kind: 'success' | 'error' } | null>(null)
+  const toastSeq = useRef(0)
   const [slash, setSlash] = useState<HandoutSlash | null>(null)
   const [slashActive, setSlashActive] = useState(0)
   const slashItems = useMemo(() => (slash ? filterInsertItems(slash.query) : []), [slash])
@@ -339,6 +350,59 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     return () => window.removeEventListener('keydown', onKey)
   }, [engine, narrow, selectedIds])
 
+  // ---------- 模板 ----------
+  useEffect(() => {
+    if (loadState !== 'ready') return
+    listHandoutTemplates().then(list => setTemplates(list)).catch(() => {})
+  }, [loadState])
+  const saveTemplate = async () => {
+    const engine = engineRef.current
+    const name = tplName.trim()
+    if (!engine || !name) return
+    setTplBusy(true)
+    try {
+      await saveHandoutTemplate(name.slice(0, HANDOUT_LIMITS.title), engine.recipe())
+      setTemplates(await listHandoutTemplates().catch(() => templates))
+      setTplDialog(false)
+      setToast({ message: `已存为模板「${name}」`, token: ++toastSeq.current, kind: 'success' })
+    } catch {
+      setToast({ message: '模板没存上，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+    } finally {
+      setTplBusy(false)
+    }
+  }
+  const newFromTemplate = async (id: string) => {
+    try {
+      const recipe = await fetchHandoutTemplate(id)
+      const checked = validateHandoutRecipe(recipe)
+      if (!checked.recipe) throw new Error('bad template')
+      // 新讲义：块和文本框都换新 id，标题用模板名。
+      const fresh = {
+        ...checked.recipe,
+        blocks: checked.recipe.blocks.map(block => ({ ...block, id: newHandoutBlockId() })),
+        floats: checked.recipe.floats.map(item => ({ ...item, id: newHandoutBlockId() })),
+      }
+      const created = await createHandoutDocument(fresh)
+      onOpenDocument(created.id)
+    } catch {
+      setToast({ message: '没能从模板新建，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+    }
+  }
+  const templateMenu = (
+    <Menu
+      label="模板"
+      triggerText="模板"
+      triggerIcon={<ChevronDown size={14} aria-hidden="true" />}
+      triggerClassName="handout-level"
+      align="start"
+      items={[
+        { key: 'save', label: '存为我的模板…', restoreFocus: false, onSelect: () => { setTplName(`${title || '讲义'} 模板`); setTplDialog(true) } },
+        ...(templates.length ? [{ key: 'sep', separator: true as const }] : []),
+        ...templates.map(item => ({ key: `tpl-${item.id}`, label: `从「${item.title}」新建`, onSelect: () => { void newFromTemplate(item.id) } })),
+      ]}
+    />
+  )
+
   // ---------- 外壳 ----------
   const selected = engineState.selected
   const multi = selectedIds.length > 1
@@ -496,6 +560,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         <>
           <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>
           {engine && insertMenu(null)}
+          {templateMenu}
         </>
       )}
     </ObjectToolbar>
@@ -509,6 +574,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         <ChipToggle pressed={false} disabled>黑白复印 · 稍后</ChipToggle>
         <ChipToggle pressed={false} disabled>大字版 · 稍后</ChipToggle>
       </div>
+      <p className="handout-settings-label">模板</p>
+      {templateMenu}
     </div>
   )
 
@@ -683,6 +750,19 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           />
         </>
       )}
+      <Dialog
+        open={tplDialog}
+        onClose={() => setTplDialog(false)}
+        title="存为我的模板"
+        description="排版、构件和文字都存下来，以后从模板新建一份接着改。"
+        size="sm"
+        cancel={{ label: '取消' }}
+        confirm={{ label: '存', type: 'submit', busy: tplBusy, disabled: !tplName.trim() }}
+        onSubmit={(event) => { event.preventDefault(); void saveTemplate() }}
+      >
+        <TextField label="模板名" value={tplName} maxLength={HANDOUT_LIMITS.title} onChange={event => setTplName(event.target.value)} />
+      </Dialog>
+      {toast && <Toast message={toast.message} token={toast.token} kind={toast.kind} duration={4000} onClose={() => setToast(null)} />}
       {focusEdit && engine && (engine.blockOf(focusEdit)?.doc ? (
         <FocusEditor
           key={focusEdit}

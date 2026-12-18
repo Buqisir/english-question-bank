@@ -13,8 +13,8 @@ import { randomUUID } from 'node:crypto'
 // Every read and write is scoped by user_id; another user's id reads as
 // missing (404), never as forbidden.
 
-// 讲义台（BUB-535）存 tool = 'handout'，和字帖同表同接口。
-export const WORKSHOP_TOOLS = Object.freeze(['copybook', 'handout'])
+// 讲义台（BUB-535）存 tool = 'handout'，和字帖同表同接口；「存为我的模板」存 tool = 'handout-template'（配方同一格式）。
+export const WORKSHOP_TOOLS = Object.freeze(['copybook', 'handout', 'handout-template'])
 export const WORKSHOP_RECIPE_MAX_BYTES = 128 * 1024
 export const WORKSHOP_DOCUMENTS_PER_USER = 300
 export const WORKSHOP_TITLE_MAX_CHARS = 80
@@ -89,7 +89,9 @@ export function serializeWorkshopRecipe(tool, recipe, validateRecipe) {
       details: Array.isArray(result?.errors) ? result.errors.slice(0, 20) : [],
     })
   }
-  if (result.recipe?.tool !== tool) {
+  // 讲义模板就是一份讲义配方（tool 写的是 handout）。
+  const expected = tool === 'handout-template' ? 'handout' : tool
+  if (result.recipe?.tool !== expected) {
     throw new WorkshopDocumentError('文档内容和类型不一致。', 400, 'workshop_recipe_invalid')
   }
   const json = JSON.stringify(result.recipe)

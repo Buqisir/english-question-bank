@@ -272,10 +272,10 @@
 .handout-page .ProseMirror-focused .hd-ph--focus::before { display: inline; }
 .handout-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .handout-float-edge { position: absolute; cursor: move; touch-action: none; }
-.handout-float-edge[data-side='top'] { top: -9px; left: -9px; right: -9px; height: 10px; }
-.handout-float-edge[data-side='bottom'] { bottom: -9px; left: -9px; right: -9px; height: 10px; }
-.handout-float-edge[data-side='left'] { top: -9px; bottom: -9px; left: -9px; width: 10px; }
-.handout-float-edge[data-side='right'] { top: -9px; bottom: -9px; right: -9px; width: 10px; }
+.handout-float-edge[data-side='top'] { top: -6px; left: -6px; right: -6px; height: 12px; }
+.handout-float-edge[data-side='bottom'] { bottom: -6px; left: -6px; right: -6px; height: 12px; }
+.handout-float-edge[data-side='left'] { top: -6px; bottom: -6px; left: -6px; width: 12px; }
+.handout-float-edge[data-side='right'] { top: -6px; bottom: -6px; right: -6px; width: 12px; }
 .handout-float-frame .eqb-resize-handle { z-index: 1; }
 .handout-focus-format {
   display: flex;

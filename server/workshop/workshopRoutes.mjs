@@ -35,7 +35,7 @@ import {
 //   DELETE /api/workshop/documents/:id
 //   POST   /api/workshop/pdf                  { documentId | recipe, studentIds? }
 
-const VALIDATORS = Object.freeze({ copybook: validateCopybookRecipe, handout: validateHandoutRecipe })
+const VALIDATORS = Object.freeze({ copybook: validateCopybookRecipe, handout: validateHandoutRecipe, 'handout-template': validateHandoutRecipe })
 const BODY_LIMIT = WORKSHOP_RECIPE_MAX_BYTES + 32 * 1024
 // Longer than the worst render: 60 s queue wait + three 45 s steps.
 const PDF_LEASE_MS = 240_000

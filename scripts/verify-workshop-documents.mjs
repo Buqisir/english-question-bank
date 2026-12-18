@@ -25,6 +25,7 @@ import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookP
 import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
+import { defaultHandoutRecipe, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 
 let failed = 0
@@ -76,6 +77,16 @@ check('lists are per user', listWorkshopDocuments(db, 'user-a').length === 1 && 
 check('unknown tool and empty title are refused',
   throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'quiz', title: 't', recipe: recipe() }, { validateRecipe }), 'workshop_tool_invalid')
   && throwsCode(() => createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: '  ', recipe: recipe() }, { validateRecipe }), 'workshop_title_required'))
+{
+  // 讲义模板（tool = handout-template）存的是讲义配方，配方里 tool 写 handout。
+  const handout = defaultHandoutRecipe('模板')
+  const tpl = createWorkshopDocument(db, 'user-t', { tool: 'handout-template', title: '我的模板', recipe: handout }, { validateRecipe: validateHandoutRecipe })
+  check('a handout template stores a handout recipe and lists apart from handouts',
+    tpl.tool === 'handout-template' && listWorkshopDocuments(db, 'user-t', { tool: 'handout-template' }).length === 1
+    && listWorkshopDocuments(db, 'user-t', { tool: 'handout' }).length === 0)
+  check('a handout template still refuses a copybook recipe',
+    throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout-template', title: 't', recipe: recipe() }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
+}
 check('an invalid recipe is refused with details',
   (() => { try { createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 't', recipe: { tool: 'copybook' } }, { validateRecipe }); return false } catch (error) { return error.code === 'workshop_recipe_invalid' && Array.isArray(error.details) } })())
 const longText = 'a'.repeat(3900)
