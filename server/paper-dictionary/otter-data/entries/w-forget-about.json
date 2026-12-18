@@ -43,9 +43,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "forgotten about",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "forget about",
   "senses": [
     {

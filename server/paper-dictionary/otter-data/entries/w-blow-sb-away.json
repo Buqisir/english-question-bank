@@ -57,10 +57,14 @@
     {
       "form": "blew away",
       "tags": []
+    },
+    {
+      "form": "blown away",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "blow sb away",
   "senses": [
     {

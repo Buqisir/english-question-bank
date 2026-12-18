@@ -58,10 +58,14 @@
     {
       "form": "starts off",
       "tags": []
+    },
+    {
+      "form": "starting off",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "start sth off",
   "senses": [
     {

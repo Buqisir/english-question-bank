@@ -43,9 +43,22 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "goes wrong",
+      "tags": []
+    },
+    {
+      "form": "gone wrong",
+      "tags": []
+    },
+    {
+      "form": "going wrong",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "go wrong",
   "senses": [
     {

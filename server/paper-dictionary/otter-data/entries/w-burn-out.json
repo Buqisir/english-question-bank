@@ -41,9 +41,18 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "burnt out",
+      "tags": []
+    },
+    {
+      "form": "burned out",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "burn out",
   "senses": [
     {
