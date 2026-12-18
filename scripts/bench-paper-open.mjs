@@ -1582,7 +1582,11 @@ function crossFontCandidates() {
     const read = file => JSON.parse(readFileSync(path.join(ROOT, file)))
     const directory = 'app/src/shared-ui/papersurface'
     const han = read(`${directory}/paperWebFonts.json`)
-    const termes = read(`${directory}/paperTermesFonts.json`)
+    // BUB-372: the Termes superscript/subscript faces draw those characters
+    // (⁴ is also in a Han fallback shard), so they never witness a Han shard.
+    const subSup = read(`${directory}/paperTermesSubSupFonts.json`)
+    const termes = read(`${directory}/paperTermesFonts.json`).map(face => ({ ...face, ranges: [...face.ranges,
+      ...subSup.filter(extra => extra.weight === face.weight && extra.style === face.style).flatMap(extra => extra.ranges)] }))
     const partition = read('scripts/paper-font-fallback-partition.json')
     const assets = han.flatMap(face => {
       const pinned = new Map(partition[face.weight].shards.map(shard => [shard.path, shard.sha256]))
