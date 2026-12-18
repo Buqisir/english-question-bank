@@ -133,3 +133,12 @@ test('validateBlockPlan: whole-image figure scales stay within 70–99%; 有听�
   assert.throws(() => validateBlockPlan({ ...comfort, pageCount: 17 }, 'listeningComfort'), /分块分页计划无效/)
   assert.throws(() => validateBlockPlan({ ...plan, pageCount: 13 }, 'noListening8'), /分块分页计划无效/)
 })
+
+test('validateBlockPlan: comfort12flex tier and the cloze-page note are accepted; the note is only ever true', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'comfort12flex', fontSizePt: 12, pageCount: 12, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 65, continuation: 37 },
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 12, lineHeightPt: 15 }], clozeStartInfeasible: true }
+  assert.deepEqual(validateBlockPlan(plan, 'noListening8'), plan)
+  assert.throws(() => validateBlockPlan({ ...plan, clozeStartInfeasible: false }, 'noListening8'), /分块分页计划无效/)
+  assert.ok(NO_LISTENING_TIERS.every(tier => tier.min >= 14))
+})

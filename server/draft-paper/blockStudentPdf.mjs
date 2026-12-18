@@ -40,6 +40,10 @@ const BLANK_PAGE_PX = 60
 const FIGURE_MIN_SCALE = 0.7
 const FIGURE_GAP_FRACTION = 1 / 3
 const FIGURE_SCALE_ROUNDS = 8
+// Least share of the page a unit starting inside a block must fill on its
+// first page (Fable 12-18): 20% in strict-style tiers, 12% (chrome plus a
+// couple of lines) elsewhere.
+const MIN_START_FRACTION = Object.freeze({ strict: 0.2, flex: 0.12 })
 
 // Owner 2026-12-17 (BUB-524): the no-listening ladder. Font size never drops.
 // strict: one passage per page, every block 16–20pt, blocks of ≤4 groups / ≤3 pages.
@@ -48,10 +52,13 @@ const FIGURE_SCALE_ROUNDS = 8
 //   continuation keep a roomy page each; leading spread capped at 3pt.
 // comfort12: three A3 sheets, ≤12 pages, strict rules, fewest pages.
 export const NO_LISTENING_TIERS = Object.freeze([
-  Object.freeze({ tier: 'strict', budget: 8, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: false }),
-  Object.freeze({ tier: 'flex15', budget: 8, min: 15, good: 15, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false }),
-  Object.freeze({ tier: 'flex14', budget: 8, min: 14, good: 14, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false }),
-  Object.freeze({ tier: 'comfort12', budget: 12, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: true }),
+  Object.freeze({ tier: 'strict', budget: 8, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: false, minStartFraction: 0.2 }),
+  Object.freeze({ tier: 'flex15', budget: 8, min: 15, good: 15, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
+  Object.freeze({ tier: 'flex14', budget: 8, min: 14, good: 14, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
+  Object.freeze({ tier: 'comfort12', budget: 12, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: true, minStartFraction: 0.2 }),
+  // Fable 12-18 (D): when the continuation cannot keep one page in comfort12,
+  // the three sheets go flexible, never below 15pt (Owner 12-17).
+  Object.freeze({ tier: 'comfort12flex', budget: 12, min: 15, good: 15, maxGroups: 12, maxSpan: 12, spread: 3, fewestPages: false, minStartFraction: 0.12, clozeFirst: true }),
 ])
 const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
 const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, measure: [14, 18], budget: 8 })
@@ -110,6 +117,7 @@ export function splitUnits(html) {
       id: match[1],
       listening: /data-canonical-group-type="listening"/.test(match[0]),
       grammar: /data-canonical-group-type="grammarFill"/.test(match[0]),
+      cloze: /data-canonical-group-type="cloze"/.test(match[0]),
       application: /canonical-application-response/.test(chunk),
       continuation: /canonical-continuation-response/.test(chunk),
       start: cursor, end,
@@ -161,7 +169,7 @@ function buildBlockHtml(parts, blocks, { isolated = false, extraCss = '' } = {})
   const { head, headerStart, body, units, tail, closing } = parts
   const opening = blocks[0].from === 0 && !isolated ? head : head.slice(0, headerStart)
   const inner = blocks.map((block, index) => units.slice(block.from, block.to + 1).map((unit, n) =>
-    `<div class="pdf-block-unit" data-pdf-block="${index}"${n === 0 && (index > 0 || opening !== head) ? ' data-pdf-planned-break' : ''}>${body.slice(unit.start, unit.end)}</div>`).join('')).join('')
+    `<div class="pdf-block-unit" data-pdf-block="${index}" data-pdf-unit="${block.from + n}"${n === 0 && (index > 0 || opening !== head) ? ' data-pdf-planned-break' : ''}>${body.slice(unit.start, unit.end)}</div>`).join('')).join('')
   const lead = opening !== head ? '<div class="pdf-block-lead">&nbsp;</div>' : ''
   const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${BLOCK_FIX_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
   return applyPlannedGroupBreaks((opening + lead + inner + tail + closing).replace('</head>', css), [])
@@ -362,8 +370,10 @@ function writingIntact(result, units) {
   return !result.inspection.some(group => (group.optionBankPages?.length ?? 0) > 1)
     && application.every(group => group.applicationPromptPages?.length === 1 && group.applicationAnswerPages?.length === 1
       && group.applicationPromptPage === group.applicationAnswerPage)
+    // Fable 12-18 (D): the continuation's material and box share one page.
     && continuation.every(group => group.continuationAnswerPages.length === 1
-      && group.continuationMaterialPages?.at(-1) === group.continuationAnswerPages[0])
+      && group.continuationMaterialPages?.length === 1
+      && group.continuationMaterialPages[0] === group.continuationAnswerPages[0])
 }
 
 // Hard check (BUB-524 acceptance): every given text in a writing box
@@ -426,7 +436,19 @@ export async function inspectBlockProduct(page) {
     }
     return gaps
   }, FIGURE_GAP_FRACTION)
-  return { groups, clipped, figureGaps }
+  // Per unit (group plus its section chrome): the height it has on each page.
+  const unitPages = await page.evaluate(() => {
+    const pages = [...document.querySelectorAll('.pagedjs_page')]
+    const out = {}
+    for (const element of document.querySelectorAll('.pagedjs_page [data-pdf-unit]')) {
+      const unit = element.getAttribute('data-pdf-unit')
+      const pageNumber = pages.indexOf(element.closest('.pagedjs_page')) + 1
+      const rect = element.getBoundingClientRect()
+      ;(out[unit] ||= {})[pageNumber] = ((out[unit] ||= {})[pageNumber] || 0) + rect.height
+    }
+    return out
+  })
+  return { groups, clipped, figureGaps, unitPages }
 }
 
 // Renders a plan; without fixed figure scales, shrinks whole-image figures
@@ -463,7 +485,24 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
     }
     if (!changed) break
   }
-  return { ...result, inspection: result.inspection.groups, figureScales: scales }
+  return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages, figureScales: scales }
+}
+
+// Fable 12-18 (BUB-530 review, A/B): a unit that starts inside a block must
+// bring enough of itself onto its first page: section chrome alone (or with a
+// line or two) at a page foot is a defect everywhere; strict-style tiers also
+// refuse a new group starting below 80% of the page. Returns unit indexes that
+// must open their own block instead.
+function lowStarts(plan, result, areaPt, fraction) {
+  const low = []
+  for (const block of plan) {
+    for (let unit = block.from + 1; unit <= block.to; unit += 1) {
+      const pages = Object.entries(result.unitPages?.[unit] ?? {}).map(([page, px]) => [Number(page), px]).sort((a, b) => a[0] - b[0])
+      if (pages.length < 2) continue
+      if (pages[0][1] < fraction * areaPt * PX_PER_PT) low.push(unit)
+    }
+  }
+  return low
 }
 
 function floorFor(html, fontSizePt) {
@@ -503,7 +542,14 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
     const spill = findSpill(solution.plan, units, result)
     const blank = blankPages(result)
     const intact = writingIntact(result, units)
-    log.push({ tier: tier.tier, writing: tier.writing, round, pages: result.pageCount, spill: spill ? units[solution.plan[spill.index].from].id : null, blank })
+    const low = spill ? [] : lowStarts(solution.plan, result, model.areaPt, tier.minStartFraction ?? MIN_START_FRACTION.flex)
+    log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, round, pages: result.pageCount,
+      spill: spill ? units[solution.plan[spill.index].from].id : null, blank, lowStart: low.map(index => units[index].id) })
+    if (low.length) {
+      options.starts = new Set([...(options.starts ?? []), ...low])
+      solution = solveBlockPlan(calibrated, units, options)
+      continue
+    }
     if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
       return { solution, result, rounds: round + 1 }
     }
@@ -543,11 +589,12 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
   // Leading tier first (Fable 12-18): inside each tier the writing rule, then
   // the application alone, then unconstrained; only then the next tier.
   const layouts = writingLayouts(parts.units)
-  const attempts = tiers.flatMap(tier => layouts.map(layout => [tier, layout]))
+  const attempts = tiers.flatMap(tier => clozeLayouts(tier, layouts, parts.units).map(layout => [tier, layout]))
   for (const [tier, layout] of attempts) {
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
-      writing: layout.writing, plan: planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds), log }
+      writing: layout.writing, plan: { ...planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds),
+        ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}) }, log }
   }
   throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
 }
@@ -555,6 +602,18 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
 // Listening first, filled to whole pages (19.5 → 16pt), then the
 // noListening8 blocks exactly as planned. Paged.js page counts are not
 // monotone in leading, so every listening candidate is rendered.
+// Fable 12-18 (BUB-530 review, C): flex tiers first try the cloze on a page
+// of its own (with each writing layout), then the same tier without it; the
+// plan then records that the cloze page was not possible in that tier.
+function clozeLayouts(tier, layouts, units) {
+  const cloze = units.findIndex(unit => unit.cloze && !unit.listening)
+  if (!tier.clozeFirst || cloze <= 0) return layouts
+  return [
+    ...layouts.map(layout => ({ ...layout, clozeStart: true, starts: new Set([...layout.starts, cloze]) })),
+    ...layouts.map(layout => ({ ...layout, clozeStart: false })),
+  ]
+}
+
 // Fable 12-18 (巴蜀第二次): 有听力大字 stays within 12 pages. When listening
 // plus the no-listening plan would pass 12, the body is planned again within
 // 12 − listening pages: 16–20pt strict, then flex 15, flex 14 (a page ceiling,
@@ -671,10 +730,16 @@ async function planListening8(html, render) {
   // the smallest boxes, plan for the real page count instead (BUB-524 Fable
   // 12-17/18): flexible blocks with the shared writing rule, leading up to
   // 18pt, standard boxes, top-aligned. Fewer pages win over the writing rule.
-  const layouts = writingLayouts(units)
-  const attempts = [9, 10, 11, 12].flatMap(budget => layouts.map(layout => [budget, layout]))
-  for (const [budget, layout] of attempts) {
-    const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false, floor: { ...STANDARD_BOX }, ...layout }
+  // Fable 12-18 (D): the last page is a whole continuation page, so only
+  // layouts that start it on its own page. A prompt too tall for the standard
+  // box on one page (湖北新八校: a crossword in the application) then lets the
+  // boxes yield to their floor.
+  const layouts = writingLayouts(units).filter(layout => units.findIndex(unit => unit.continuation) < 0
+    || layout.starts.has(units.findIndex(unit => unit.continuation)))
+  const attempts = [STANDARD_BOX, floor].flatMap(boxFloor => [9, 10, 11, 12].flatMap(budget => layouts.map(layout => [budget, layout, boxFloor])))
+  for (const [budget, layout, boxFloor] of attempts) {
+    const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false,
+      floor: { ...boxFloor }, minStartFraction: MIN_START_FRACTION.flex, ...layout }
     const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
       writing: layout.writing, plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }
@@ -698,7 +763,8 @@ export function validateBlockPlan(plan, edition) {
   const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
   const scales = plan?.figureScales
-  if (!plan || Object.keys(plan).filter(key => key !== 'figureScales').sort().join() !== [...keys].sort().join()
+  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible'].includes(key)).sort().join() !== [...keys].sort().join()
+    || (plan.clozeStartInfeasible !== undefined && plan.clozeStartInfeasible !== true)
     || (scales !== undefined && (!scales || typeof scales !== 'object' || Array.isArray(scales) || !Object.keys(scales).length
       || Object.values(scales).some(scale => typeof scale !== 'number' || scale < FIGURE_MIN_SCALE || scale >= 1)))
     || plan.planner !== BLOCK_PLANNER_VERSION || plan.edition !== edition || !tiers.includes(plan.tier)
