@@ -3026,7 +3026,7 @@ try {
   const publishedHtml = buildPrintHtml({ ...publishedPayload,
     items: publishedPayload.items.map(({ questionGroupId }) => ({ detail: publishedPayload.details.get(questionGroupId) })),
     canonicalConsumption: publishedPrint, versionType: 'student' })
-  assert.match(publishedHtml, /data-canonical-mock-name[^>]*>2026 Contract Mock</,
+  assert.match(publishedHtml.replace(/<span class="canonical-cover-name-chunk">([^<]*)<\/span>/g, '$1'), /data-canonical-mock-name[^>]*>2026 Contract Mock</,
     'public print consumes the persisted source classification, not test-injected metadata')
   for (const derivative of [null, Buffer.from('{bad json'), Buffer.from(JSON.stringify({ ...uiValue,
     segments: [{ segmentId: 'tampered' }], digest: uiDigest }))]) {

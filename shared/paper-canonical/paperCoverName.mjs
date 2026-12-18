@@ -121,6 +121,32 @@ export function paperCoverName({ sourceType, paperId, paperName }) {
   return { kind: 'line', text: candidates.at(-1), fontSizePt: PAPER_COVER_NAME_RULES.minFontSizePt, fits: false }
 }
 
+/**
+ * 卷名在屏幕窄时允许折行的位置（验收 12-17）：只在自然段落之间断。
+ * 后面可断：年份/届次/学年、顿号、右括号、「·」「&」、空格、联盟/协作体/共同体/联合体、
+ *   示范高中这类「高中」、地名的省/市/区/县（后面接普通、高X、第、教学、期中末、联考时）。
+ * 前面可断：年级、年份、「普通高中 / 普通高等 / 普通高考」、第X次、考试名（期中、期末、模拟、调研、
+ *   诊断、适应性、教学质量…）、四字以上的括注、「英语…」。
+ * 短括注（「（一）」）前、数字和「月」前不断。CSS 用 keep-all 禁止其余位置断开，渲染端在相邻两段之间放 <wbr>。
+ * 打印一行放得下，不受影响。
+ */
+const BREAK_AFTER = String.raw`20\d\d届|20\d\d年(?:\d{1,2}月)?|20\d\d学年(?:度)?|20\d\d\s*[-—~～－]\s*20\d\d学年(?:度)?`
+  + String.raw`|[、）)·&]|\s|联盟(?!学校)|协作体|共同体|联合体|示范高中|重点中学|部分学校|[省市区县](?=普通|高[一二三中考]|第|教学|期[中末]|联考)`
+const BREAK_BEFORE = String.raw`高[一二三](?:年级)?|普通高[中等考]|第[一二三四五六七八九十\d]+次|英\s*语`
+  + String.raw`|20\d\d|\d{1,2}月(?!份)|(?<!教学|学业)质量|[（(](?=[^）)]{4,}[）)])|期中|期末|模拟|调研|诊断|适应性|教学质量|学业质量|学业水平|阶段性|学情|综合测试|统一考试|联合测评|返校|摸底|零诊`
+const BREAKS = new RegExp(String.raw`(?<=${BREAK_AFTER})(?=[^\s\d月（(度”）)」、，])|(?<=[^\s（(第\d年\-—~～－])(?=${BREAK_BEFORE})`, 'gu')
+
+export function coverNameChunks(text) {
+  const chunks = []
+  let start = 0
+  for (const match of text.matchAll(BREAKS)) {
+    if (match.index > start) chunks.push(text.slice(start, match.index))
+    start = match.index
+  }
+  chunks.push(text.slice(start))
+  return chunks.filter(Boolean)
+}
+
 /** 纯文本形式（列表、无障碍名等用）：方阵按「联盟名（名单）年份+卷名」连起来。 */
 export function paperCoverNameText(cover) {
   if (!cover) return null

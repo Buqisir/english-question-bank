@@ -286,11 +286,17 @@
    * 卷名这一行往两边页边各借最多 12pt，和 PDF 一样一行放下，不在末尾孤一两个字。 */
   margin-inline: max(-12pt, calc((100% - 482pt) / 2));
 }
-/* 屏幕窄时折行：各行长短均衡，不在末尾孤一两个字。打印一行放得下，不受影响。 */
+/* 屏幕窄时折行：卷名按自然段落（年份后、顿号后、年级前、「英语」前等）切成行内块，
+ * 只在块与块之间折行，块里不断；一块本身比一行还长时才在块里断。各行长短均衡。
+ * 打印一行放得下，不受影响。 */
 .canonical-paper-cover-name,
 .canonical-cover-name-lead,
 .canonical-cover-name-rest {
   text-wrap: balance;
+}
+.canonical-cover-name-chunk {
+  display: inline-block;
+  max-width: 100%;
 }
 .canonical-paper-cover-name[data-cover-name-kind="matrix"] {
   display: flex;

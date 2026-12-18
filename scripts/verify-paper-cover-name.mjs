@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import {
-  PAPER_COVER_NAME_RULES, boldTextWidthPt, lightTrimPaperName, matrixWidthPt, paperCoverName, paperCoverNameText,
+  PAPER_COVER_NAME_RULES, boldTextWidthPt, coverNameChunks, lightTrimPaperName, matrixWidthPt, paperCoverName, paperCoverNameText,
 } from '../shared/paper-canonical/paperCoverName.mjs'
 import coverNames from '../shared/paper-canonical/paper-cover-names-v1.json' with { type: 'json' }
 import boldAdvances from '../shared/paper-canonical/termes-source-han-bold-advances-v1.json' with { type: 'json' }
@@ -80,6 +80,9 @@ for (const [paperId, entry] of Object.entries(coverNames.papers)) {
     `${paperId} 不加对照表也放得下，就不该进对照表`)
   if (entry.matrix) {
     assert.equal(entry.matrix.length, 2, `${paperId} 方阵两行`)
+    assert.ok(entry.matrix[0].length <= entry.matrix[1].length, `${paperId} 两行个数不同时上面一行放少的`)
+    assert.deepEqual(entry.matrix.flat(), [...entry.matrix.flat()].sort((a, b) => entry.sourceTitle.indexOf(a) - entry.sourceTitle.indexOf(b)),
+      `${paperId} 名单顺序照原卷名`)
     for (const item of entry.matrix.flat()) assert.ok(entry.sourceTitle.includes(item), `${paperId} 方阵里的「${item}」来自原卷名`)
     assert.ok(boldTextWidthPt(entry.lead + entry.rest, cover.fontSizePt) + 2 * 0.6 * cover.fontSizePt
       + matrixWidthPt(entry.matrix) <= lineWidthPt)
@@ -90,6 +93,15 @@ for (const [paperId, entry] of Object.entries(coverNames.papers)) {
 assert.equal(paperCoverNameText(paperCoverName({ sourceType: '模拟题', paperId: 'paper-mock-import-20261026-n085',
   paperName: coverNames.papers['paper-mock-import-20261026-n085'].sourceTitle })),
 '苏北七市（南通、泰州、扬州、淮安、徐州、宿迁、连云港）2026届高三第二次调研测试 英语试题')
+
+// 5b. 屏幕折行点只落在自然段落之间。
+assert.deepEqual(coverNameChunks('2025年11月湖州、丽水、衢州三地市高三教学质量检测（一模）英语试题'),
+  ['2025年11月', '湖州、', '丽水、', '衢州三地市', '高三', '教学质量检测（一模）', '英语试题'])
+assert.deepEqual(coverNameChunks('2026届高三5月份调研测试 英语'), ['2026届', '高三5月份', '调研测试 ', '英语'])
+assert.deepEqual(coverNameChunks('2025—2026学年高三第二次质量检测英语试题'), ['2025—2026学年', '高三', '第二次', '质量检测', '英语试题'])
+// 引号、括号跟着前面的词，不单独成块；「学年度」不拆。
+assert.deepEqual(coverNameChunks('广东省“六校联盟”2026届高三年级第二次联考英语'), ['广东省“六校联盟”', '2026届', '高三年级', '第二次联考', '英语'])
+assert.deepEqual(coverNameChunks('2025-2026学年度高三期末考试'), ['2025-2026学年度', '高三', '期末考试'])
 
 // 6. 打印 HTML：模拟卷没有单独的「英 语」行；真题没有卷名。
 const consumption = sourceType => ({ paperId: 'paper-mock-import-20261026-n085', paperSourceType: sourceType })
@@ -121,9 +133,10 @@ const samples = [
   ['paper-mock-sample-5', '2025-2026学年德州市“优高联盟”高三上学期期中诊断性测试 英语学科 试题卷'],
 ].map(([paperId, paperName]) => ({ paperId, cover: paperCoverName({ sourceType: '模拟题', paperId, paperName }) }))
 const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-const inner = cover => cover.kind === 'line' ? esc(cover.text)
-  : `<span class="canonical-cover-name-lead">${esc(cover.lead)}</span><span class="canonical-cover-name-matrix">${cover.matrix.map(row =>
-    `<span class="canonical-cover-name-matrix-row">${row.map(item => `<span>${esc(item)}</span>`).join('')}</span>`).join('')}</span><span class="canonical-cover-name-rest">${esc(cover.rest)}</span>`
+const wrap = text => coverNameChunks(text).map(c => `<span class="canonical-cover-name-chunk">${esc(c.trimEnd())}</span>${c.endsWith(' ') ? ' ' : ''}`).join('')
+const inner = cover => cover.kind === 'line' ? wrap(cover.text)
+  : `<span class="canonical-cover-name-lead">${wrap(cover.lead)}</span><span class="canonical-cover-name-matrix">${cover.matrix.map(row =>
+    `<span class="canonical-cover-name-matrix-row">${row.map(item => `<span>${esc(item)}</span>`).join('')}</span>`).join('')}</span><span class="canonical-cover-name-rest">${wrap(cover.rest)}</span>`
 const page = `<!doctype html><meta charset="utf-8"><style>${faces}${css}body{margin:0;font-family:"EQB Termes","EQB Source Han Serif",serif}.box{width:${lineWidthPt}pt}</style>
 <body class="paper-print">${samples.map(({ cover }, index) => `<div class="box"><h1 id="c${index}" class="canonical-paper-cover-title canonical-paper-cover-name" data-cover-name-kind="${cover.kind}" style="--canonical-cover-name-size:${cover.fontSizePt}pt;margin:0">${inner(cover)}</h1></div>`).join('')}</body>`
 const browser = await chromium.launch(process.env.EQB_CHROMIUM ? { executablePath: process.env.EQB_CHROMIUM } : {})
@@ -134,9 +147,8 @@ try {
   const measured = await tab.evaluate(count => Array.from({ length: count }, (_, index) => {
     const h1 = document.getElementById(`c${index}`)
     if (h1.dataset.coverNameKind === 'line') {
-      const range = document.createRange(); range.selectNodeContents(h1)
-      const rects = [...range.getClientRects()]
-      return { lines: new Set(rects.map(rect => Math.round(rect.bottom))).size,
+      const rects = [...h1.querySelectorAll('.canonical-cover-name-chunk')].map(chunk => chunk.getBoundingClientRect())
+      return { lines: new Set(rects.map(rect => Math.round(rect.top + rect.height / 2))).size,
         widthPt: (Math.max(...rects.map(r => r.right)) - Math.min(...rects.map(r => r.left))) * 0.75 }
     }
     const parts = [...h1.children].map(child => child.getBoundingClientRect())
