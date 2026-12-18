@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { blockItem, blockText, lineStarts } from './lib-structure-repair.mjs'
+import { blockItem, blockText, lineStarts, verifyParagraphJoin } from './lib-structure-repair.mjs'
 
 const INDENT = 0.012
 const FULL = 0.8
@@ -21,10 +21,36 @@ const LETTER = /^(?:Dear\b|Yours\b|Best (?:wishes|regards)\b|Sincerely\b|Regards
 const LIST_START = /^(?:[•·●▪■◆\-–—*]\s|[（(]?\d{1,2}[.)．、）]\s?|[（(]?[A-G][.)．）]\s|[“"‘'])/u
 const BLANK = /_{2,}|\b\d{1,2}\s*_{1,}/u
 
+// lineStarts can open a second "line" for a mark set a little lower than its words (a gloss, a
+// blank number); a line starting less than half a line below the previous one is the same line.
+export function visualLines(observations) {
+  const lines = []
+  for (const line of lineStarts(observations)) {
+    const previous = lines.at(-1)
+    if (previous && line.y - previous.y < 0.008) {
+      previous.x = Math.min(previous.x, line.x)
+      previous.right = Math.max(previous.right, line.right)
+    } else lines.push({ ...line })
+  }
+  return lines
+}
+
 export function exclusion(upper, lower) {
   const a = blockText(upper).trim()
   const b = blockText(lower).trim()
-  if ([upper, lower].some(block => block.content?.some(part => part.kind === 'blank_ref')) || BLANK.test(a) || BLANK.test(b)) return '含空格号或题号'
+  // A blank may sit inside either half, but not within three words of the break (Fable 2026-12-18).
+  const near = (block, side) => {
+    const parts = block.content ?? []
+    const words = []
+    for (const part of side === 'end' ? [...parts].reverse() : parts) {
+      if (part.kind === 'blank_ref') { words.push('\u0000'); continue }
+      const split = String(part.text ?? '').trim().split(/\s+/u).filter(Boolean)
+      words.push(...(side === 'end' ? split.reverse() : split))
+      if (words.length >= 3) break
+    }
+    return words.slice(0, 3).some(word => word === '\u0000' || BLANK.test(word))
+  }
+  if (near(upper, 'end') || near(lower, 'start')) return '断点三个词内有空格号或题号'
   if (SENTENCE_END.test(a)) return '上段以句末标点结束'
   if (/[:：]$/u.test(a)) return '上段以冒号结尾'
   if (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
@@ -53,19 +79,30 @@ export function detect(sources) {
       const lower = blocks[index]
       if (upper.kind !== 'paragraph' || lower.kind !== 'paragraph' || upper.role !== 'body' || lower.role !== 'body') continue
       const [sa, sb] = [upper.source, lower.source]
-      if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId || sa.page !== sb.page) continue
+      if (sa?.kind !== 'page_region' || sb?.kind !== 'page_region' || sa.documentId !== sb.documentId
+        || (sa.page !== sb.page && sb.page !== sa.page + 1)) continue
       const record = { groupId: group.groupId, family: group.family, page: sa.page, blockIds: [upper.blockId, lower.blockId],
         upperTail: blockText(upper).trim().slice(-60), lowerHead: blockText(lower).trim().slice(0, 60) }
       const why = exclusion(upper, lower)
       if (why) { if (!SENTENCE_END.test(blockText(upper).trim())) rejected.push({ ...record, reason: why }); continue }
+      if (sb.page !== sa.page) {
+        // Across a page break the existing S1 relation applies; its own verifier decides.
+        const tail = blockText(upper).trim().split(/\s+/u).slice(-3).join(' ')
+        const head = blockText(lower).trim().split(/\s+/u).slice(0, 3).join(' ')
+        const verdict = verifyParagraphJoin(sources, { excerpt: `${tail}⏎${head}` })
+        if (!verdict.groupId) rejected.push({ ...record, kind: 'cross-page', reason: `跨页：${verdict.reason}` })
+        else found.push({ ...record, kind: 'cross-page', proof: verdict.reason, lowerCapital: /^\p{Lu}/u.test(blockText(lower).trim()),
+          merged: `${blockText(upper).trim()} ${blockText(lower).trim()}` })
+        continue
+      }
       const [itemA, itemB] = [blockItem(sources, upper), blockItem(sources, lower)]
       if (!itemA || !itemB) { rejected.push({ ...record, reason: '找不到 OCR 条目' }); continue }
       const page = sources.confirmation.documents.find(document => document.documentId === sa.documentId)
         ?.pages.find(entry => entry.page === sa.page)
       const items = page?.orderedItems ?? []
       if (items.indexOf(itemB.item) !== items.indexOf(itemA.item) + 1) { rejected.push({ ...record, reason: 'OCR 条目不相邻' }); continue }
-      const linesA = lineStarts(itemA.observations)
-      const linesB = lineStarts(itemB.observations)
+      const linesA = visualLines(itemA.observations)
+      const linesB = visualLines(itemB.observations)
       if (!linesA.length || !linesB.length) { rejected.push({ ...record, reason: '没有行框' }); continue }
       // Paragraph left margin: the upper paragraph's continuation lines, else its only line.
       const margin = linesA.length > 1 ? Math.min(...linesA.slice(1).map(line => line.x)) : linesA[0].x
@@ -80,16 +117,16 @@ export function detect(sources) {
       if (fill < FULL || (capital && fill < 0.95)) {
         rejected.push({ ...record, reason: `上段末行只写到 ${Math.round(fill * 100)}%${capital ? '（下段大写开头要 95%）' : ''}` }); continue
       }
-      found.push({ ...record, fill: Math.round(fill * 100), lowerCapital: capital,
+      found.push({ ...record, kind: 'same-page', fill: Math.round(fill * 100), lowerCapital: capital,
         merged: `${blockText(upper).trim()} ${blockText(lower).trim()}` })
     }
   }
   // A capital continuation is only trusted on a page that shows the hard-wrap pattern elsewhere
   // (three lowercase continuations): a list, a poem or a price table capitalises every line.
   const lowerOnPage = new Map()
-  for (const entry of found) if (!entry.lowerCapital) lowerOnPage.set(entry.page, (lowerOnPage.get(entry.page) ?? 0) + 1)
+  for (const entry of found) if (entry.kind === 'same-page' && !entry.lowerCapital) lowerOnPage.set(entry.page, (lowerOnPage.get(entry.page) ?? 0) + 1)
   const kept = found.filter(entry => {
-    if (!entry.lowerCapital || (lowerOnPage.get(entry.page) ?? 0) >= 3) return true
+    if (entry.kind === 'cross-page' || !entry.lowerCapital || (lowerOnPage.get(entry.page) ?? 0) >= 3) return true
     rejected.push({ ...entry, reason: '下段大写开头，且这一页没有其他硬换行' })
     return false
   })
