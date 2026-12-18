@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { applyReviewedParagraphJoins, effectiveParagraphJoins, verifyParagraphJoinReview } from './paragraphJoinReview.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+
+const encode = value => new TextEncoder().encode(JSON.stringify(value))
+// Binary-exact numbers: the locator recomputes width and height from the boxes.
+const box = (y, height = 0.0625) => ({ x: 0.25, y, width: 0.5, height })
+const paperId = 'paper-test'
+const groupId = `group:${paperId}:reading-a`
+
+// Page 1: heading (h), two body items (i1, i2) and a running foot (f1); page 2: i3, then a cloze line (c1).
+function fixture() {
+  const observation = (id, region) => ({ observationId: id, region })
+  const evidence = { paperId, evidenceDigest: `sha256:${'e'.repeat(64)}`, documents: [{ documentId: 'q', pages: [
+    { page: 1, observations: [observation('o-h', box(0.03125)), observation('o1', box(0.125)), observation('o2', box(0.25)), observation('o-f', box(0.875))] },
+    { page: 2, observations: [observation('o3', box(0.125)), observation('o4', box(0.375))] },
+  ] }] }
+  const item = (itemId, observationId, text) => ({ itemId, observationIds: [observationId], text })
+  const confirmation = { paperId, confirmed: true, evidenceDigest: evidence.evidenceDigest, documents: [{ documentId: 'q', pages: [
+    { page: 1, visualClassifications: [], orderedItems: [item('h', 'o-h', 'A'), item('i1', 'o1', 'The forest grew behind'), item('i2', 'o2', 'the school and along'), item('f1', 'o-f', '1')] },
+    { page: 2, visualClassifications: [], orderedItems: [item('i3', 'o3', 'every road in town.'), item('c1', 'o4', 'She __1__ home.')] },
+  ] }] }
+  const source = (page, y, height) => ({ kind: 'page_region', documentId: 'q', page, region: box(y, height) })
+  const paragraph = (n, text, src) => ({ kind: 'paragraph', blockId: `block:${paperId}:reading-a:${n}`, role: 'body',
+    content: [{ kind: 'text', text }], source: src })
+  const materialization = { paperId, schemaVersion: 'nck1-source-materialization-v4', groups: [
+    { groupId, slotId: 'reading.a', blocks: [
+      { kind: 'paragraph', blockId: `block:${paperId}:reading-a:0`, role: 'title', content: [{ kind: 'text', text: 'A' }], source: source(1, 0.03125) },
+      paragraph(1, 'The forest grew behind', source(1, 0.125)),
+      paragraph(2, 'the school and along', source(1, 0.25)),
+      paragraph(3, 'every road in town.', source(2, 0.125)),
+      { kind: 'paragraph', blockId: `block:${paperId}:reading-a:4`, role: 'body', source: source(2, 0.375),
+        content: [{ kind: 'text', text: 'She ' }, { kind: 'blank_ref', blankId: 'blank:1' }, { kind: 'text', text: ' home.' }] },
+    ] },
+  ] }
+  const materializationBytes = encode(materialization)
+  const ocrSourceBytes = { evidenceBytes: encode(evidence), confirmationBytes: encode(confirmation) }
+  const review = joins => ({ schemaVersion: 'paragraph-join-review-v1', paperId, materializationSha256: sha256(materializationBytes),
+    evidenceDigest: evidence.evidenceDigest, confirmationSha256: sha256(ocrSourceBytes.confirmationBytes), reviewedBy: 'import_agent', joins })
+  const verify = (joins, change = value => value) => verifyParagraphJoinReview({ reviewBytes: encode(change(review(joins))),
+    materializationBytes, materialization, ocrSourceBytes })
+  return { materialization, verify }
+}
+
+const fragment = (n, itemId) => ({ blockId: `block:${paperId}:reading-a:${n}`, itemId })
+const join = (fragments, kind = 'cross_page', joinId = 'join:reading-a:1') => ({ joinId, groupId, kind, fragments, reason: 'OCR split one paragraph' })
+const rejects = (run, rule) => assert.throws(run, error => error.code === 'PARAGRAPH_JOIN_REVIEW_INVALID' && error.rule === rule, rule)
+
+test('a three-fragment chain across a page, with only furniture between, is accepted', () => {
+  const { verify } = fixture()
+  const [verified] = verify([join([fragment(1, 'i1'), fragment(2, 'i2'), fragment(3, 'i3')])])
+  assert.equal(verified.origin, 'review')
+  assert.deepEqual(verified.fragments.map(entry => entry.itemId), ['i1', 'i2', 'i3'])
+  assert.equal(verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page')]).length, 1)
+})
+
+test('each rejection names the join, the fragment and the rule', () => {
+  const { verify } = fixture()
+  rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')])], review => ({ ...review, materializationSha256: `sha256:${'0'.repeat(64)}` })), 'R3.materialization')
+  rejects(() => verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]), 'F5.plain')
+  rejects(() => verify([join([fragment(1, 'i2'), fragment(2, 'i1')], 'same_page')]), 'F8.region')
+  rejects(() => verify([join([fragment(1, 'i1'), fragment(3, 'i3')])]), 'A1.adjacent')
+  rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), join([fragment(2, 'i2'), fragment(3, 'i3')], 'cross_page', 'join:reading-a:2')]), 'F2.owned')
+  rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'cross_page')]), 'A4.kind')
+  rejects(() => verify([join([fragment(2, 'i2'), fragment(3, 'i3')], 'same_page')]), 'A4.kind')
+  try { verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]) } catch (error) {
+    assert.match(error.message, /join join:reading-a:1 fragment 2 \(block:paper-test:reading-a:4\): rule F5\.plain/u)
+  }
+})
+
+test('content between the halves is never skipped', () => {
+  const { materialization, verify } = fixture()
+  // The running foot becomes a paragraph someone reads: the halves are no longer adjacent in the source.
+  materialization.groups.push({ groupId: `group:${paperId}:note`, blocks: [{ kind: 'paragraph', blockId: 'note', role: 'body',
+    content: [{ kind: 'text', text: '1' }], source: { kind: 'page_region', documentId: 'q', page: 1, region: box(0.875) } }] })
+  rejects(() => verify([join([fragment(2, 'i2'), fragment(3, 'i3')])]), 'A5.between')
+})
+
+test('a materialization join and a review join never share a block', () => {
+  const { materialization, verify } = fixture()
+  materialization.paragraphJoins = [{ joinId: 'material', groupId, fragments: [{ blockId: fragment(2).blockId }, { blockId: fragment(3).blockId }] }]
+  rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page')]), 'F2.owned')
+  assert.deepEqual(effectiveParagraphJoins(materialization, []).map(entry => entry.origin), ['materialization'])
+})
+
+test('joining keeps every inline, adds one separator and carries source refs', () => {
+  const block = (n, text) => ({ kind: 'paragraph', nodeId: `b${n}`, inlines: [{ kind: 'text', nodeId: `t${n}`, text }] })
+  const source = { groups: [{ groupId, content: { blocks: [block(1, 'The forest grew behind'), block(2, 'the school and along'), block(3, ' every road.')] },
+    sourceSpanRefsByTarget: { 'content_node:b1': ['s1'], 'content_node:b2': ['s2'], 'content_node:b3': ['s3'] } }] }
+  applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }, { blockId: 'b3' }] }])
+  const [group] = source.groups
+  assert.equal(group.content.blocks.length, 1)
+  assert.equal(group.content.blocks[0].inlines.map(inline => inline.text).join(''), 'The forest grew behind the school and along every road.')
+  assert.deepEqual(group.sourceSpanRefsByTarget, { 'content_node:b1': ['s1', 's2', 's3'] })
+  assert.deepEqual(group.content.blocks[0].inlines.map(inline => inline.nodeId), ['t1', 'text:paragraph-join:j:separator:1', 't2', 't3'])
+})

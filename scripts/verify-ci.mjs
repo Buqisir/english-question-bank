@@ -126,6 +126,7 @@ const registry = {
   'scripts/verify-nck1-ocr-source-evidence.mjs',
   'server/paper-import/nck1ListeningBroadcast.test.mjs',
   'server/paper-import/nck1FigureOptions.test.mjs',
+  'server/paper-import/paragraphJoinReview.test.mjs',
   'server/paper-import/publisherGroupType.test.mjs',
   'scripts/import-pipeline/derive-option-figures.test.mjs',
   'scripts/import-pipeline/ocr-semantic-tables.test.mjs',

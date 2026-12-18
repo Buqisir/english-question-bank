@@ -25,6 +25,7 @@ const ROUTES = [
   ['T', 1, 'repair'], // golden text: quotes, dashes, spacing, glosses
   ['G', 1, 'repair'],
   ['S1.', 2, 'repair'],
+  ['S2.', 2, 'repair'], // same-page hard line wrap split into paragraphs (BUB-536)
   ['S', 1, 'repair'],
   ['A1.', 1, 'answer'],
   ['P6.', 2, 'repair'], // date split across a table cell: source structure

@@ -316,6 +316,7 @@
   "server/paper-canonical/validatedConsumptionCache.test.mjs": 10.9,
   "server/paper-dictionary/otterAsyncLoad.test.mjs": 7.4,
   "server/paper-import/nck1FigureOptions.test.mjs": 0.4,
+  "server/paper-import/paragraphJoinReview.test.mjs": 0.1,
   "server/paper-import/nck1ListeningBroadcast.test.mjs": 0.4,
   "server/paper-import/publisherGroupType.test.mjs": 1.1,
   "server/paper-import/sourceReferenceFigureFiles.test.mjs": 3.2,

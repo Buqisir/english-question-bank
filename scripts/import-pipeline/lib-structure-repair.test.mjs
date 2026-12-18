@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, indentedLines, lineStarts, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, indentedLines, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
@@ -89,4 +89,21 @@ test('blank numbers print in paragraph text and summaries merge once', () => {
   const merged = mergeParagraphSummaries(document, 'a', 'b')
   equal(merged.groups[0].paragraphs[0].summary, '上半段；下半段。')
   deepStrictEqual(mergeParagraphSummaries(merged, 'a', 'b'), merged)
+})
+
+test('lecture references follow a join: mentions, ranges and a located sentence cut by the break', () => {
+  const documents = { 'analysis-reading-c.json': {
+    notes: ['见[[p:3|new made-up]]与[[p:30]]', { relationNote: '出自[[p:3]]' }],
+    locate: { targetParagraphId: 'p:2', targetText: 'researchers asked people to translate sentences into a' },
+    tail: { targetParagraphId: 'p:3', targetText: 'made-up language.' },
+    range: { paragraphId: 'p:3', start: 0, end: 3, quote: 'new' },
+  } }
+  const { documents: next } = remapLecturesForJoin(documents, { keptId: 'p:2', droppedId: 'p:3',
+    keptText: 'In a study, researchers asked people to translate sentences into a', droppedText: 'new made-up language. Subjects erred less.' })
+  const doc = next['analysis-reading-c.json']
+  deepStrictEqual(doc.notes, ['见[[p:2|new made-up]]与[[p:30]]', { relationNote: '出自[[p:2]]' }])
+  equal(doc.locate.targetText, 'researchers asked people to translate sentences into a new made-up language.')
+  equal(doc.range.start, 'In a study, researchers asked people to translate sentences into a '.length)
+  equal(doc.range.paragraphId, 'p:2')
+  equal(doc.tail.targetParagraphId, 'p:2')
 })

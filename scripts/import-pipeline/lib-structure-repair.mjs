@@ -1,8 +1,10 @@
 // Structure repairs for walk findings (spec docs/cuts/remote-repair, phase 3). Pure functions over the
 // sealed materialization and its retained OCR evidence and confirmation:
-// 1. S1.paragraph-split: a paragraph the page shows broken across two pages is joined with the
-//    existing cross-page paragraph join relation, but only when the OCR line boxes prove it
-//    (the continuation's first line starts at the left margin) and the text agrees;
+// 1. S1.paragraph-split: a paragraph the page shows broken across two pages is joined, but only
+//    when the OCR line boxes prove it (the continuation's first line starts at the left margin) and
+//    the text agrees; S2.line-wrap-split does the same for OCR hard line wraps on one page (proved by
+//    detect-line-wrap-splits.mjs). Both write the paragraph-join review overlay (ADR-0031), never the
+//    materialization bytes;
 // 2. W8.paragraph-not-split: a long paragraph is checked against its OCR line boxes; when only the
 //    first line is indented the source itself is one paragraph and the finding is a false alarm.
 // Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
