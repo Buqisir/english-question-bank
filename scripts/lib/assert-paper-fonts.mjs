@@ -4,19 +4,22 @@ import { collectPaperText } from './collect-paper-text.mjs'
 const manifest = file => JSON.parse(readFileSync(new URL(`../../app/src/shared-ui/papersurface/${file}`, import.meta.url)))
 const termes = manifest('paperTermesFonts.json')
 const han = manifest('paperWebFonts.json')
+// BUB-372: Termes superscript/subscript supplement faces (family 'termes').
+const subSup = manifest('paperTermesSubSupFonts.json')
 const covers = (ranges, code) => ranges.some(([start, end]) => code >= start && code <= end)
-const providerFamily = name => name.startsWith('TeXGyreTermes-') ? 'termes' : 'han'
+const providerFamily = name => /^(TeXGyreTermes|EQBTermesSubSup)-/.test(name) ? 'termes' : 'han'
 const characterFamilies = new Map()
 
 export function expectedPaperFamilies(text, weight, italic) {
   const face = termes.find(item => item.weight === String(weight) && item.style === (italic ? 'italic' : 'normal'))
   const fallback = han.find(item => item.weight === String(weight))
+  const supplement = subSup.find(item => item.weight === String(weight) && item.style === (italic ? 'italic' : 'normal'))
   const expected = new Set()
   for (const char of new Set(text.replace(/[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, ''))) {
     const code = char.codePointAt(0)
     const key = `${weight}:${italic}:${code}`
     if (!characterFamilies.has(key)) {
-      characterFamilies.set(key, covers(face.ranges, code) ? 'termes'
+      characterFamilies.set(key, covers(face.ranges, code) || covers(supplement.ranges, code) ? 'termes'
         : fallback.shards.some(item => covers(item.ranges, code)) ? 'han' : null)
     }
     const family = characterFamilies.get(key)
@@ -30,7 +33,7 @@ export function matchesPaperFace(name, weight, italic) {
     && (providerFamily(name) !== 'termes' || /italic/i.test(name) === italic)
 }
 
-const paperFont = /^(TeXGyreTermes-|SourceHanSerifCN-|EQBWebHanSerif-(?:Regular|Bold)-(?:\d+|core|supplement|fallback-\d+)$)/
+const paperFont = /^(TeXGyreTermes-|EQBTermesSubSup-(?:Regular|Bold|Italic|BoldItalic)$|SourceHanSerifCN-|EQBWebHanSerif-(?:Regular|Bold)-(?:\d+|core|supplement|fallback-\d+)$)/
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 function textRuns(text, weight, italic) {

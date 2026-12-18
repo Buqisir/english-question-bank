@@ -78,7 +78,7 @@ import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
@@ -244,7 +244,7 @@ import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
-import { composePaperSheet, missingGlyphText, numberPaperSheet, paperPageHref, projectPaperSliceAsset, type PaperSheetItem,
+import { composePaperSheet, numberPaperSheet, projectPaperSliceAsset, type PaperSheetItem,
   type PaperSheetSource } from './paperSheetComposite'
 
 export type GroupModel =
@@ -1992,22 +1992,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           })
           const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable,
             numberById: numbering.numberById })
-          // Fonts are checked group by group: a group whose text the paper
-          // fonts cannot draw becomes a placeholder; the rest of the draft
-          // still shows.
-          for (const [groupId, entry] of Object.entries(composed.models)) {
-            if (entry.kind === 'error') continue
-            const groupAsset = { ...composed.asset, content: { ...composed.asset.content, blocks: [{ type: 'group' as const, groupId }] } }
-            try {
-              requiredPaperFontRuns(paperBrowseFontRuns(groupAsset, composed.consumption, { [groupId]: entry }, sevenChoicesBankHeading))
-            } catch (error) {
-              if (!(error instanceof PaperFontError)) throw error
-              const item = sheet.items.find(candidate => candidate.groupId === groupId)!
-              const reason = missingGlyphText(error)
-              composed.missing.push({ ...item, reason })
-              composed.models[groupId] = { kind: 'error', message: reason, openHref: paperPageHref(item.sourcePaperId, groupId) }
-            }
-          }
           if (numbering.numbersUncertainAfter) {
             const entry = composed.models[numbering.numbersUncertainAfter]
             if (entry?.kind === 'error') composed.models[numbering.numbersUncertainAfter] = { ...entry,

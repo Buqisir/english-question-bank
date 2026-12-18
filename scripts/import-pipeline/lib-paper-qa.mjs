@@ -18,6 +18,7 @@ import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../..
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
+import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -58,7 +59,8 @@ function issueKey(finding, text) {
 }
 
 function textFindings(text) {
-  const findings = [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text)]
+  // F1 (BUB-372): a character the paper fonts cannot draw.
+  const findings = [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text), ...checkPaperGlyphs(text)]
   let offset = 0
   for (const paragraph of text.split(/(\n\s*\n)/u)) {
     if (/\S/u.test(paragraph)) {
@@ -103,7 +105,7 @@ export function runPaperQa({ paperDir, products }) {
     const key = issueKey(finding)
     issues.set(key, { key, ...finding, products: same.map((product) => ({ product })) })
   }
-  return { schemaVersion: PAPER_QA_VERSION, rules: [GOLDEN_TEXT_RULES_VERSION, PDF_LAYOUT_RULES_VERSION],
+  return { schemaVersion: PAPER_QA_VERSION, rules: [GOLDEN_TEXT_RULES_VERSION, PDF_LAYOUT_RULES_VERSION, PAPER_GLYPH_RULES_VERSION],
     products: checked.filter((product) => !skipped.includes(product)), skipped, issues: [...issues.values()].sort((a, b) => (a.level === b.level ? a.ruleId.localeCompare(b.ruleId) : a.level === 'fail' ? -1 : 1)) }
 }
 

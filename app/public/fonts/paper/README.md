@@ -6,7 +6,7 @@ server PDF use these pinned fonts, not locally installed Times New Roman,
 SimSun or Songti. Browser-only derivatives below preserve their glyphs and
 metrics; Print HTML/PDF retain the original OTF bytes.
 
-These are unmodified upstream fonts. The adjacent upstream licenses and
+Apart from the EQB Termes SubSup faces below, these are unmodified upstream fonts. The adjacent upstream licenses and
 copyright notices are the redistribution evidence, not a purchased commercial
 authorization certificate. Retain them when distributing the fonts.
 
@@ -28,6 +28,21 @@ authorization certificate. Retain them when distributing the fonts.
   https://www.latex-project.org/lppl/lppl-1-3c.txt
 - README/manifest sources: files of the same names under the official
   Termes page URL above.
+
+## EQB Termes SubSup (derived from TeX Gyre Termes, BUB-372, 2026-12-17)
+
+- `termes-subsup/eqb-termes-subsup-{regular,bold,italic,bolditalic}.otf`:
+  42 superscript/subscript glyphs (U+2070-2071, U+2074-208E, U+2090-209C)
+  that neither Termes nor Source Han Serif has, e.g. the ₂ of CO₂.
+- Built only from TeX Gyre Termes outlines by
+  `scripts/generate-paper-subsup-font.py` (₁₂₃ are Termes' designed
+  superiors moved down; the rest are bold Termes glyphs scaled to 0.6).
+  Vertical metrics are copied from the matching Termes face.
+- Modified work under the GUST Font License (`termes/GUST-FONT-LICENSE.txt`):
+  renamed (family "EQB Termes SubSup", PostScript `EQBTermesSubSup-*`) and
+  marked as derived in its name table.
+- Declared as extra 'EQB Termes' faces limited by unicode-range, so they draw
+  only those characters and no font stack changes.
 
 ## Source Han Serif CN 2.003
 

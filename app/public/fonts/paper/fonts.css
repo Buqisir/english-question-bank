@@ -41,3 +41,35 @@
   font-style: normal;
   font-display: block;
 }
+@font-face {
+  font-family: 'EQB Termes';
+  src: url('./termes-subsup/eqb-termes-subsup-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+}
+@font-face {
+  font-family: 'EQB Termes';
+  src: url('./termes-subsup/eqb-termes-subsup-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+}
+@font-face {
+  font-family: 'EQB Termes';
+  src: url('./termes-subsup/eqb-termes-subsup-italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+}
+@font-face {
+  font-family: 'EQB Termes';
+  src: url('./termes-subsup/eqb-termes-subsup-bolditalic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+}
