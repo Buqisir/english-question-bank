@@ -1,6 +1,6 @@
 {
  "schemaVersion": "word-books-teaching-examples-v1",
- "note": "书里所有卡都没有教学例句的 211 个词（规划 12-17/18 定）：attach 按卡 key 给现有卡挂这个词自己的已审例句（同义不同词性也算挂得上）；teachingCards 是教学义的例句一句都挂不上现有卡时补出的卡（新 key，增量），在这个词的卡里排在主卡后面、按教学义顺序；examples 覆盖某义项卡上的教学例句（only 只留这几句，add 新写句）。status new-pending-owner 是新写句，Owner 批之前不上卡。",
+ "note": "书里所有卡都没有教学例句的 211 个词（规划 12-17/18 定）：attach 按卡 key 给现有卡挂这个词自己的已审例句（同义不同词性也算挂得上）；teachingCards 是教学义的例句一句都挂不上现有卡时补出的卡（新 key，增量），在这个词的卡里排在主卡后面、按教学义顺序；examples 覆盖某义项卡上的教学例句（only 只留这几句，add 新写句）。status new-pending-owner 是新写句，Owner 批之前不上卡。 teachingCards 带 held 的行先不出卡。 Owner 12-18 卡片批了 5 句新写句（murder/commit/abuse/strike 4 句整批 + bless \"Bless you!\"），已改 new-owner-approved，bless 卡放出。",
  "attach": [
   {
    "cardKey": "sense:w:solar#w:solar#s1",
@@ -1979,7 +1979,7 @@
     "english": "The detective solved the murder case.",
     "chinese": "侦探破了这起谋杀案。",
     "highlight": "murder",
-    "status": "new-pending-owner"
+    "status": "new-owner-approved"
    }
   },
   {
@@ -1989,7 +1989,7 @@
     "english": "We must stop the abuse of animals.",
     "chinese": "我们必须制止虐待动物的行为。",
     "highlight": "abuse",
-    "status": "new-pending-owner"
+    "status": "new-owner-approved"
    }
   }
  ],
@@ -2705,8 +2705,15 @@
  ],
  "examples": {
   "w:bless#s1": {
-   "only": [
-    "gaokao-frequency-2446-bless:b"
+   "only": [],
+   "add": [
+    {
+     "id": "gaokao-frequency-2446-bless:n1",
+     "english": "\"Bless you!\" said Tom when his friend sneezed.",
+     "chinese": "朋友打喷嚏时，汤姆说：“祝福你！”",
+     "highlight": "Bless",
+     "status": "new-owner-approved"
+    }
    ]
   },
   "w:pray#s1": {
@@ -2722,7 +2729,7 @@
      "english": "The police caught the man who committed the robbery.",
      "chinese": "警察抓住了那个实施抢劫的人。",
      "highlight": "committed",
-     "status": "new-pending-owner"
+     "status": "new-owner-approved"
     }
    ]
   },
@@ -2739,7 +2746,7 @@
      "english": "He struck the ball hard.",
      "chinese": "他用力击球。",
      "highlight": "struck",
-     "status": "new-pending-owner"
+     "status": "new-owner-approved"
     }
    ]
   }

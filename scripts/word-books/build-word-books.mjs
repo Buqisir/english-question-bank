@@ -54,7 +54,7 @@ const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${ro
 const teachingPlan = readJson('data/vocabulary/word-books/teaching-examples-v1.json')
 const SHOWN_STATUS = new Set(['approved', 'new-owner-approved'])
 const teachingCardsOf = new Map()
-for (const row of teachingPlan.teachingCards) teachingCardsOf.set(row.gaokaoEntryId, [...(teachingCardsOf.get(row.gaokaoEntryId) || []), row.senseId])
+for (const row of teachingPlan.teachingCards.filter((r) => !r.held)) teachingCardsOf.set(row.gaokaoEntryId, [...(teachingCardsOf.get(row.gaokaoEntryId) || []), row.senseId])
 // 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
 // 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
 const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v1.json')
