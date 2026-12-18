@@ -62,7 +62,7 @@
 | 54 | pole | n. 极点 | The North Pole is covered with ice all year round. | none | An endless field of ice and snow under a pale sky, a polar bear walking across the frozen ground. |
 | 55 | faith | n. 信任 | The team has great faith in their coach. | people | A sports team in a tight circle around their coach on the field, everyone listening closely with hands on each other's shoulders. |
 | 56 | bet | v. 打赌 | I bet you can't finish the race in under ten minutes. | people | On a school running track, two boys shake hands at the starting line, one grinning confidently, a stopwatch hanging from the other's neck. |
-| 57 | bet | n. 赌注 | He placed a bet on the outcome of the game. | people | Two friends on a sofa watching a football match on TV, shaking hands over a bag of snacks they have bet on the result. |
+| 57 | bet | n. 赌注 | He placed a bet on the outcome of the game. | people | Two friends on a sofa watching a football match on TV turn to each other and shake hands on a bet about who will win, nothing placed between them. |
 | 58 | external | adj. 外部的 | The external walls of the house need painting. | none | The outside wall of a house half repainted, a ladder leaning against it and paint buckets and brushes on the ground. |
 | 59 | output | n. 输出 | The factory increased its output of cars this year. | none | A long car factory hall where rows of new cars roll off the end of the assembly line. |
 | 60 | internal | adj. 内部的 | Please use the internal staircase to reach the top floor. | none | A wide indoor staircase rising through the middle of an office building, with landings on each floor. |
@@ -96,7 +96,7 @@
 | 88 | fine | v. 罚 | The driver was fined for speeding. | people | On a highway shoulder, a police officer writes on a pad beside a car while the driver waits in the seat. |
 | 89 | general | n. 将军 | The general led his troops into battle. | people | A historical scene: a general on horseback rides at the head of marching troops along a dusty road. |
 | 90 | lie | v. 说谎 | Don't lie to your parents. | people | In a living room, a boy hides a broken vase behind his back while talking to his mother in the doorway. |
-| 91 | lie | n. 谎言 | He told a lie about his age. | people | At a cinema ticket window, a tall teenage boy holds out coins for a child ticket while the cashier peers at him doubtfully. |
+| 91 | lie | n. 谎言 | He told a lie about his age. | people | At a cinema ticket window, a tall teenage boy holds out coins for a child ticket while the cashier smiles knowingly and points to the plain height line on the wall beside him, which he is clearly far above. |
 | 92 | smooth | v. 使平滑 | She smoothed the wrinkles on her dress. | hands | Close-up of hands smoothing out the wrinkles of a dress laid on an ironing board. |
 | 93 | circle | v. 围绕 | The children circled the teacher. | people | A school playground: children holding hands walk in a ring around their teacher, who stands in the middle smiling. |
 | 94 | lock | n. 锁 | The lock on the suitcase is broken. | none | Close-up of a suitcase with its metal lock snapped open and hanging loose from the clasp. |
