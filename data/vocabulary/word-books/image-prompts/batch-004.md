@@ -1,6 +1,6 @@
 # 词图第 004 批（505 张，画风 v3）
 
-Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图。第 004 批 = 过生词里还没好图的 494 个初中查漏词（后补批次不合格 375 + Koboyo 坏图 119；高中 5 个 Owner 定不配图的词不画）+ 队尾 11 张带 <text> 的旧原装图（tail 字段，按 v3 重画后替换）。例句一律用该词条自己的已审例句（type approved，exampleId 指明 a/b/c），图按这句话画；登记后过生词覆盖表把这句当图注。画风 v3：像图库里现实的一刻，people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。cardSenseId（63 条）：词书卡原来挂的义项和这句例句的意思对不上（如 follow 挂在「下列事物」、例句是 follow me），图挂到例句真正的义项 otterSenseId，词典那边也显示在对的义项下；其中 19 条这个义项在初中书里没有卡，登记时 build-vocabulary-visuals 要加一步：按词条自己的例句（exampleId）直接从义项资产表取图。
+Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图。第 004 批 = 过生词里还没好图的 494 个初中查漏词（后补批次不合格 375 + Koboyo 坏图 119；高中 5 个 Owner 定不配图的词不画）+ 队尾 11 张带 <text> 的旧原装图（tail 字段，按 v3 重画后替换）。例句一律用该词条自己的已审例句（type approved，exampleId 指明 a/b/c），图按这句话画；登记后过生词覆盖表把这句当图注。画风 v3：像图库里现实的一刻，people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。cardSenseId（63 条）：这个词在初中书里排第一的卡（多是真题义项，没有教学例句）和例句的义项不同，图挂到例句的义项（otterSenseId，基本就是教学义对齐表 sense-alignment-v1 的结果；journey、dark 两条对齐表挂错了，按例句改；kill、oil 按例句挂得更细）。其中 20 条这个义项在初中书里没有卡（初中书 60 个词、高中书 151 个词的卡都没有教学例句，另案），登记时 build-vocabulary-visuals 要加一步：按词条自己的例句（exampleId）直接从义项资产表取图。
 
 统计：初中查漏 494 + 队尾带字旧图 11；有人 347 / 只有手 49 / 无人 109（无人或只有手 31.3%）。
 
@@ -269,7 +269,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 261 | reply | 回复 | Please reply to my email soon. | hands | Close-up: hands typing on a laptop keyboard with a cup of tea, an envelope icon-free screen glowing. |
 | 262 | direct | 直接的 | Can you give me a direct answer? | people | Two people at a café table, one leaning forward and looking straight at the other while asking something. |
 | 263 | third | 第三 | She finished third in the race. | people | A running race finish: three girls on a winners' podium, the girl on the lowest step smiling. |
-| 264 | quick | 反应敏捷的 | She is a quick learner. | people | A girl at a piano lesson playing a new piece smoothly while her teacher nods in surprise. |
+| 264 | quick | 速度快的 | She is a quick learner. | people | A girl at a piano lesson playing a new piece smoothly while her teacher nods in surprise. |
 | 265 | poem | 诗 | She wrote a poem about spring. | people | A girl sitting under a blossoming tree in spring writing in a small notebook. |
 | 266 | lift | 举起 | He lifted the heavy box with ease. | people | A young man lifting a heavy box onto a high shelf in a storeroom with ease. |
 | 267 | pleasure | 愉快；乐趣 | It gives me great pleasure to welcome you all. | people | A headteacher at a school gate shaking hands with visiting parents, smiling warmly. |
@@ -286,7 +286,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 278 | double | 翻番 | The company's profits doubled last year. | hands | Close-up: a hand placing a second jar of coins beside a first one, both full, on a shop counter. |
 | 279 | hungry | 饥饿的 | After the long hike, we were all hungry. | people | A group of hikers sitting on rocks eagerly opening lunch boxes after a long hike. |
 | 280 | dirty | 脏的 | The dirty clothes are in the laundry basket. | none | A laundry basket overflowing with muddy football clothes and socks on a bathroom floor. |
-| 281 | introduction | 简介 | The introduction of the new teacher was brief. | people | A headteacher at the front of a classroom with a hand on the new teacher's shoulder introducing her to the students. |
+| 281 | introduction | 引见；介绍相识 | The introduction of the new teacher was brief. | people | A headteacher at the front of a classroom with a hand on the new teacher's shoulder introducing her to the students. |
 | 282 | period | 一段时间 | The project will be completed within a period of two months. | none | A construction site with a half-built building and a tall crane, the same site shown at morning light. |
 | 283 | search | 搜查 | The search for the missing hiker continued. | people | Rescue team members with dogs walking across a mountain slope in a line searching for someone. |
 | 284 | itself | 它自己 | The cat cleaned itself. | none | A cat sitting on a windowsill licking its paw to clean itself. |
@@ -314,7 +314,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 306 | impossible | 不可能 | It is impossible to finish the project in one day. | people | A student staring at a huge pile of books and papers covering an entire desk. |
 | 307 | careful | 小心的 | You should be careful with the fragile glassware. | hands | Close-up: two hands carefully carrying a tray of thin wine glasses. |
 | 308 | April | 四月 | My birthday is in April. | none | A picnic blanket under blossoming spring trees with a small cake and a wrapped gift on it. |
-| 309 | south | 向南 | Birds fly south for the winter. | none | A V-shaped flock of wild geese flying over autumn fields and distant hills. |
+| 309 | south | 南方 | Birds fly south for the winter. | none | A V-shaped flock of wild geese flying over autumn fields and distant hills. |
 | 310 | certainly | 当然（用于肯定或否定的答复） | Certainly, you can borrow my book. | people | A girl handing her book to a friend in a school library, smiling. |
 | 311 | wonderful | 极好的 | We had a wonderful time at the beach yesterday. | people | A family playing on a sunny beach, building a sandcastle together. |
 | 312 | hometown | 家乡 | I visit my hometown every summer. | people | A young man with a suitcase walking down a small village road toward his old family home. |

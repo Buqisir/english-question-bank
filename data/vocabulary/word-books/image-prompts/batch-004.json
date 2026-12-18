@@ -3,7 +3,7 @@
   "batch": 4,
   "createdAt": "2026-12-17",
   "styleGuide": "style-guide-v2.md",
-  "note": "Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图。第 004 批 = 过生词里还没好图的 494 个初中查漏词（后补批次不合格 375 + Koboyo 坏图 119；高中 5 个 Owner 定不配图的词不画）+ 队尾 11 张带 <text> 的旧原装图（tail 字段，按 v3 重画后替换）。例句一律用该词条自己的已审例句（type approved，exampleId 指明 a/b/c），图按这句话画；登记后过生词覆盖表把这句当图注。画风 v3：像图库里现实的一刻，people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。cardSenseId（63 条）：词书卡原来挂的义项和这句例句的意思对不上（如 follow 挂在「下列事物」、例句是 follow me），图挂到例句真正的义项 otterSenseId，词典那边也显示在对的义项下；其中 19 条这个义项在初中书里没有卡，登记时 build-vocabulary-visuals 要加一步：按词条自己的例句（exampleId）直接从义项资产表取图。",
+  "note": "Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图。第 004 批 = 过生词里还没好图的 494 个初中查漏词（后补批次不合格 375 + Koboyo 坏图 119；高中 5 个 Owner 定不配图的词不画）+ 队尾 11 张带 <text> 的旧原装图（tail 字段，按 v3 重画后替换）。例句一律用该词条自己的已审例句（type approved，exampleId 指明 a/b/c），图按这句话画；登记后过生词覆盖表把这句当图注。画风 v3：像图库里现实的一刻，people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。cardSenseId（63 条）：这个词在初中书里排第一的卡（多是真题义项，没有教学例句）和例句的义项不同，图挂到例句的义项（otterSenseId，基本就是教学义对齐表 sense-alignment-v1 的结果；journey、dark 两条对齐表挂错了，按例句改；kill、oil 按例句挂得更细）。其中 20 条这个义项在初中书里没有卡（初中书 60 个词、高中书 151 个词的卡都没有教学例句，另案），登记时 build-vocabulary-visuals 要加一步：按词条自己的例句（exampleId）直接从义项资产表取图。",
   "promptPrefix": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. ",
   "stats": {
     "items": 505,
@@ -6626,11 +6626,11 @@
     {
       "seq": 264,
       "gaokaoEntryId": "gaokao-frequency-1222-quick",
-      "otterSenseId": "w:quick#s3",
+      "otterSenseId": "w:quick#s1",
       "cardSenseId": "w:quick#s2",
       "headword": "quick",
       "pos": "adj.",
-      "sense": "反应敏捷的",
+      "sense": "速度快的",
       "sentence": {
         "english": "She is a quick learner.",
         "chinese": "她学东西很快。",
@@ -7054,11 +7054,11 @@
     {
       "seq": 281,
       "gaokaoEntryId": "gaokao-frequency-1533-introduction",
-      "otterSenseId": "w:introduction#s3",
+      "otterSenseId": "w:introduction#s5",
       "cardSenseId": "w:introduction#s2",
       "headword": "introduction",
       "pos": "n.",
-      "sense": "简介",
+      "sense": "引见；介绍相识",
       "sentence": {
         "english": "The introduction of the new teacher was brief.",
         "chinese": "对新老师的介绍很简短。",
@@ -7759,11 +7759,11 @@
     {
       "seq": 309,
       "gaokaoEntryId": "gaokao-frequency-1100-south",
-      "otterSenseId": "w:south#s1",
+      "otterSenseId": "w:south#s3",
       "cardSenseId": "w:south#s2",
       "headword": "south",
-      "pos": "adv.",
-      "sense": "向南",
+      "pos": "n.",
+      "sense": "南方",
       "sentence": {
         "english": "Birds fly south for the winter.",
         "chinese": "鸟儿冬天飞向南方。",
