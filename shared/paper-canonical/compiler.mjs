@@ -4223,6 +4223,8 @@ function isConfirmedNck1MaterializationRequest(request) {
   if (spellingDocument) sourceInput.spellingReviewBytes = spellingDocument.bytes
   const listeningInstructionDocument = byInputKey.get('listening_instruction_correction')
   if (listeningInstructionDocument) sourceInput.listeningInstructionCorrectionBytes = listeningInstructionDocument.bytes
+  const paragraphJoinReviewDocument = byInputKey.get('paragraph_join_review')
+  if (paragraphJoinReviewDocument) sourceInput.paragraphJoinReviewBytes = paragraphJoinReviewDocument.bytes
   if (byInputKey.has('ocr_source_evidence') || byInputKey.has('ocr_source_confirmation')) {
     sourceInput.ocrSourceBytes = {
       evidenceBytes: byInputKey.get('ocr_source_evidence')?.bytes,

@@ -9,7 +9,7 @@
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 
-export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'W8.paragraph-not-split'])
+export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
 // A line start this far right of the paragraph's left edge (page-width fraction) is an indent.
 const INDENT = 0.012
 const normalize = text => String(text ?? '').replace(/\s+/gu, '')
@@ -209,6 +209,10 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const next = structuredClone(documents)
   const joined = `${keptText} ${droppedText}`
   const shift = keptText.length + 1
+  // [[id]] or [[id|quoted words]]: both name the paragraph; the words stay inside the joined one.
+  const mention = `[[${droppedId}`
+  const mentionPattern = new RegExp(`\\[\\[${droppedId.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=[\\]|])`, 'gu')
+  const carry = text => text.replace(mentionPattern, `[[${keptId}`)
   let reason = null
   const visit = (value, file, where) => {
     if (reason || !value || typeof value !== 'object') return
@@ -229,8 +233,24 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         }
         value.splice(value.indexOf(dropped), 1)
       }
-      value.forEach((entry, index) => visit(entry, file, `${where}/${index}`))
+      value.forEach((entry, index) => {
+        if (typeof entry === 'string' && entry.includes(mention)) value[index] = carry(entry)
+        else visit(entry, file, `${where}/${index}`)
+      })
       return
+    }
+    // A located sentence cut by the old break becomes the whole sentence of the joined paragraph.
+    if ([keptId, droppedId].includes(value.targetParagraphId) && typeof value.targetText === 'string') {
+      const target = value.targetText.trim()
+      if (value.targetParagraphId === keptId && keptText.trimEnd().endsWith(target) && !SENTENCE_END.test(target)) {
+        const end = /[.!?…](?:["”’)\]]*)(?=\s|$)/u.exec(droppedText)
+        if (!end) { reason = `${file} ${where} 的定位句在合并段里找不到句尾`; return }
+        value.targetText = `${target} ${droppedText.slice(0, end.index + end[0].length).trim()}`
+      } else if (value.targetParagraphId === droppedId && droppedText.trimStart().startsWith(target) && !/^[\p{Lu}"“‘(]/u.test(target)) {
+        const starts = [...keptText.matchAll(/[.!?…](?:["”’)\]]*)\s+/gu)]
+        const from = starts.length ? starts.at(-1).index + starts.at(-1)[0].length : 0
+        value.targetText = `${keptText.slice(from).trim()} ${target}`
+      }
     }
     for (const key of ['paragraphId', 'targetParagraphId']) {
       if (value[key] !== droppedId) continue
@@ -244,10 +264,14 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         }
       }
     }
-    for (const [key, child] of Object.entries(value)) visit(child, file, `${where}/${key}`)
+    for (const [key, child] of Object.entries(value)) {
+      // Prose cross-references ([[blockId]]) name the paragraph, not a range in it.
+      if (typeof child === 'string' && child.includes(mention)) value[key] = carry(child)
+      else visit(child, file, `${where}/${key}`)
+    }
   }
   for (const [file, document] of Object.entries(next)) visit(document, file, '')
   if (reason) return { reason }
-  if (JSON.stringify(next).includes(JSON.stringify(droppedId))) return { reason: '讲评里还有引用下半段的地方没法改' }
+  if (JSON.stringify(next).includes(JSON.stringify(droppedId)) || new RegExp(mentionPattern.source, 'u').test(JSON.stringify(next))) return { reason: '讲评里还有引用下半段的地方没法改' }
   return { documents: next }
 }

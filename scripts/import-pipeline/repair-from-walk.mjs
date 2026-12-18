@@ -18,9 +18,10 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { applyMaterializationParagraphJoinPlan, planMaterializationParagraphJoin } from './materialization-paragraph-joins.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, effectiveText, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, effectiveText, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
@@ -379,15 +380,74 @@ function effectiveBlockText(bundle, materialization, blockId) {
   return null
 }
 
-// S1 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
+function joinKind(sources, blockIds) {
+  const blocks = sources.materialization.groups.flatMap(group => group.blocks)
+  const pages = blockIds.map(id => blocks.find(block => block.blockId === id)?.source?.page)
+  return pages.every(page => page === pages[0]) ? 'same_page' : 'cross_page'
+}
+
+// The bundle's paragraph-join review overlay with these joins added (created on first use).
+function paragraphJoinReview(bundle, sourceInput, sources, joins) {
+  const file = path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)
+  const existing = existsSync(file) ? readJson(file) : null
+  const binding = { materializationSha256: sha256(sourceInput.materializationBytes),
+    evidenceDigest: sources.evidence.evidenceDigest, confirmationSha256: sha256(sourceInput.ocrSourceBytes.confirmationBytes) }
+  if (existing && Object.entries(binding).some(([key, value]) => existing[key] !== value)) fail('已有合段复核绑的不是这版材料或 OCR')
+  const taken = new Set(existing?.joins.map(join => join.joinId) ?? [])
+  const next = id => { let n = 1; while (taken.has(`${id}:${n}`)) n += 1; taken.add(`${id}:${n}`); return `${id}:${n}` }
+  const review = {
+    schemaVersion: 'paragraph-join-review-v1', paperId: sources.materialization.paperId, ...binding, reviewedBy: 'import_agent',
+    joins: [...(existing?.joins ?? []), ...joins.map(join => ({
+      joinId: next(`join:${join.groupId.split(':').at(-1)}`), groupId: join.groupId, kind: join.kind ?? joinKind(sources, join.blockIds),
+      fragments: join.blockIds.map((blockId, index) => ({ blockId, itemId: join.itemIds[index] })), reason: join.reason,
+    }))],
+  }
+  // The adapter checks the same bytes again; fail here with the same located reason first.
+  verifyParagraphJoinReview({ reviewBytes: new TextEncoder().encode(jsonText(review)), materializationBytes: sourceInput.materializationBytes,
+    materialization: sources.materialization, ocrSourceBytes: sourceInput.ocrSourceBytes })
+  return review
+}
+
+function writeParagraphJoinReview(bundle, sourceInput, sources, joins) {
+  const review = paragraphJoinReview(bundle, sourceInput, sources, joins)
+  writeFileSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE), jsonText(review))
+}
+
+// Blocks an earlier review overlay already joined.
+function reviewedBlockIds(bundle) {
+  const file = path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)
+  return new Set(existsSync(file) ? readJson(file).joins.flatMap(join => join.fragments.map(fragment => fragment.blockId)) : [])
+}
+
+// S2: a same-page (or cross-page) hard line wrap the detector proves from the OCR line boxes.
+function verifyLineWrapSplit(detected, finding) {
+  const [left, right, ...rest] = String(finding.excerpt ?? '').split('⏎').map(text => text.replace(/\s+/gu, ''))
+  if (!left || !right || rest.length) return { reason: '走查没给出断开处的前后文' }
+  const hits = detected.found.filter(entry => entry.upperTail.replace(/\s+/gu, '').endsWith(left)
+    && entry.lowerHead.replace(/\s+/gu, '').startsWith(right))
+  if (hits.length === 1) return { groupId: hits[0].groupId, blockIds: hits[0].blockIds, reason: `${hits[0].kind === 'same-page' ? '同页硬换行' : '跨页续段'}：「${hits[0].merged.slice(0, 48)}」` }
+  if (hits.length) return { reason: '断开处在源稿里出现不止一次' }
+  const refused = detected.rejected.find(entry => entry.upperTail.replace(/\s+/gu, '').endsWith(left)
+    && entry.lowerHead.replace(/\s+/gu, '').startsWith(right))
+  return { reason: refused ? `检测不认这是硬换行：${refused.reason}` : '源稿里没找到这两段相邻的段落' }
+}
+
+// S1/S2 joins proved by the OCR line boxes; W8 checked against them. Returns the joins made.
+// Pairs that share a paragraph chain into one join (a paragraph OCR split into many lines).
 function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner }) {
   if (!plan.structure.length) return []
-  let { sourceInput } = loadNck1ReviewSource(bundle, { preparingSpelling: true })
+  const { sourceInput } = loadNck1ReviewSource(bundle, { preparingSpelling: true })
   const parse = bytes => JSON.parse(Buffer.from(bytes).toString('utf8'))
   const sources = { materialization: parse(sourceInput.materializationBytes),
     evidence: parse(sourceInput.ocrSourceBytes.evidenceBytes), confirmation: parse(sourceInput.ocrSourceBytes.confirmationBytes) }
-  const lectures = JSON.stringify(documents)
-  const joins = []
+  const detected = plan.structure.some(finding => finding.ruleId === 'S2.line-wrap-split') ? detect(sources) : null
+  const alreadyReviewed = reviewedBlockIds(bundle)
+  const position = new Map(sources.materialization.groups.flatMap(group => group.blocks.map((block, index) => [block.blockId, index])))
+  const itemOf = blockId => {
+    const block = sources.materialization.groups.flatMap(group => group.blocks).find(entry => entry.blockId === blockId)
+    return blockItem(sources, block)?.item.itemId
+  }
+  const pairs = []
   for (const finding of plan.structure) {
     if (finding.ruleId === 'W8.paragraph-not-split') {
       const verdict = verifyParagraphNotSplit(sources, finding)
@@ -395,54 +455,70 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       else skipped.push({ key: finding.key, reason: verdict.reason })
       continue
     }
-    const join = verifyParagraphJoin(sources, finding)
-    if (!join.groupId) { skipped.push({ key: finding.key, reason: join.reason }); continue }
+    const pair = finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding)
+    if (!pair.groupId) { skipped.push({ key: finding.key, reason: pair.reason }); continue }
+    pair.itemIds = pair.blockIds.map(itemOf)
+    if (pair.blockIds.some(id => alreadyReviewed.has(id))) { skipped.push({ key: finding.key, reason: '这两段已经在合段复核里' }); continue }
     // The page and the phone report the same break: one join answers both.
-    if (joins.some(entry => entry.blockIds[1] === join.blockIds[1])) { fixed.push(finding.key); continue }
-    if (joins.some(entry => entry.blockIds.some(id => join.blockIds.includes(id)))) {
-      skipped.push({ key: finding.key, reason: '三页连续的段落这一版不合' })
+    const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
+    if (twin) { twin.keys.push(finding.key); continue }
+    try { paragraphJoinReview(bundle, sourceInput, sources, [pair]) } catch (error) {
+      skipped.push({ key: finding.key, reason: error.rule === 'F5.plain'
+        ? '段落里有空格号或多段文字（完形、语法填空），这一版不合，留给 BUB-537' : `合段复核不收：${error.message}` })
       continue
     }
-    if (lectures.includes(JSON.stringify(join.blockIds[1]))) {
+    pairs.push({ ...pair, keys: [finding.key] })
+  }
+  // Join in reading order, so each lower half lands right after the text already kept.
+  pairs.sort((a, b) => a.groupId.localeCompare(b.groupId) || position.get(a.blockIds[0]) - position.get(b.blockIds[0]))
+  const keeper = new Map()
+  const keptText = new Map()
+  const chains = new Map()
+  for (const pair of pairs) {
+    const [upper, lower] = pair.blockIds
+    const kept = keeper.get(upper) ?? upper
+    const lecturesNow = JSON.stringify(documents)
+    if (lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
       // BUB-536: carry the lecture references to the kept id; a reference that cannot be carried
       // exactly (a range whose quote no longer matches, a multi-part paragraph) still goes to the Owner.
-      const texts = join.blockIds.map(id => effectiveBlockText(bundle, sources.materialization, id))
+      const texts = [keptText.get(kept) ?? effectiveBlockText(bundle, sources.materialization, kept),
+        effectiveBlockText(bundle, sources.materialization, lower)]
       const remapped = texts.every(text => text !== null)
-        ? remapLecturesForJoin(documents, { keptId: join.blockIds[0], droppedId: join.blockIds[1], keptText: texts[0], droppedText: texts[1] })
+        ? remapLecturesForJoin(documents, { keptId: kept, droppedId: lower, keptText: texts[0], droppedText: texts[1] })
         : { reason: '段落含空格号或多段文字，讲评偏移这一版不自动改' }
       if (remapped.reason) {
-        owner.push({ key: finding.key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })
+        owner.push(...pair.keys.map(key => ({ key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })))
         continue
       }
       for (const name of Object.keys(documents)) documents[name] = remapped.documents[name]
     }
-    joins.push({ ...join, key: finding.key })
-    fixed.push(finding.key)
+    const lowerText = effectiveBlockText(bundle, sources.materialization, lower)
+    const upperText = keptText.get(kept) ?? effectiveBlockText(bundle, sources.materialization, kept)
+    if (upperText !== null && lowerText !== null) keptText.set(kept, `${upperText} ${lowerText}`)
+    keeper.set(lower, kept)
+    const chain = chains.get(kept) ?? { groupId: pair.groupId, blockIds: [kept], itemIds: [pair.itemIds[0]], keys: [], reasons: [] }
+    chain.blockIds.push(lower)
+    chain.itemIds.push(pair.itemIds[1])
+    chain.keys.push(...pair.keys)
+    chain.reasons.push(pair.reason)
+    chains.set(kept, chain)
+    fixed.push(...pair.keys)
   }
+  const joins = [...chains.values()].map(chain => {
+    return { key: chain.keys.join(','), groupId: chain.groupId, blockIds: chain.blockIds, itemIds: chain.itemIds,
+      kind: joinKind(sources, chain.blockIds), reason: chain.reasons.join('；') }
+  })
   if (!joins.length) return []
-  const receipt = new Uint8Array(readFileSync(path.join(bundle, 'signals', 'agent-proofreading-receipt.json')))
-  for (const join of joins) {
-    const request = { groupId: join.groupId, itemIds: join.itemIds, reason: join.reason }
-    const applied = applyMaterializationParagraphJoinPlan(sourceInput, receipt,
-      planMaterializationParagraphJoin(sourceInput, receipt, request), { confirmed: true })
-    sourceInput = { ...sourceInput, materializationBytes: applied.materializationBytes }
-  }
-  const before = sha256(readFileSync(path.join(bundle, MATERIALIZATION_FILE)))
-  writeFileSync(path.join(bundle, MATERIALIZATION_FILE), sourceInput.materializationBytes)
-  // Earlier answer corrections are bound to the materialization bytes; a join leaves answers alone.
-  const answersFile = path.join(bundle, ANSWER_CORRECTIONS_FILE)
-  if (existsSync(answersFile)) {
-    const declaration = readJson(answersFile)
-    if (declaration.sourceDigest !== before) fail('已有答案更正绑的不是这版材料')
-    writeFileSync(answersFile, jsonText({ ...declaration, sourceDigest: sha256(sourceInput.materializationBytes) }))
-  }
+  // ADR-0031: joins go into the review overlay, never into the materialization bytes,
+  // so every materialization version (v4…v16, confirmation v2 or v3) can carry them.
+  writeParagraphJoinReview(bundle, sourceInput, sources, joins)
   const summariesFile = path.join(bundle, SUMMARIES_FILE)
   if (existsSync(summariesFile)) {
     let summaries = readJson(summariesFile)
-    for (const join of joins) summaries = mergeParagraphSummaries(summaries, ...join.blockIds)
+    for (const join of joins) for (const dropped of join.blockIds.slice(1)) summaries = mergeParagraphSummaries(summaries, join.blockIds[0], dropped)
     writeFileSync(summariesFile, jsonText(summaries))
   }
-  return joins.map(({ key, groupId, itemIds, blockIds, reason }) => ({ key, groupId, itemIds, blockIds, reason }))
+  return joins.map(({ key, groupId, itemIds, blockIds, kind, reason }) => ({ key, groupId, itemIds, blockIds, kind, reason }))
 }
 
 function freezeAndCheck({ bundle, sealed, base, applied }) {
@@ -467,7 +543,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
-    || (applied.joins.length && [MATERIALIZATION_FILE, SUMMARIES_FILE, ANSWER_CORRECTIONS_FILE].includes(file))
+    || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]

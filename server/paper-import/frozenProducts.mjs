@@ -29,7 +29,7 @@ function reject(message) {
 }
 
 const printInputRoles = new Set([
-  'config', 'materialization', 'spelling_review', 'listening_instruction_correction', 'answer_corrections', 'ocr_source_evidence',
+  'config', 'materialization', 'spelling_review', 'listening_instruction_correction', 'paragraph_join_review', 'answer_corrections', 'ocr_source_evidence',
   'content_media', 'content_media_candidate', 'content_media_display_variant',
   'source_references', 'source_reference_figure', 'pagination_plan',
   'practice_question_corrections',

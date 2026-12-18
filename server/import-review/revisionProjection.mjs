@@ -47,6 +47,7 @@ import { validateParagraphSummaries } from '../paper-import-ai/paragraphSummarie
 import { validatePublicSearchMetadata } from '../paper-import-ai/publicSearchMetadata.mjs'
 import { applySpellingReview, loadSpellingReview, summarizeSpellingReview, verifyListeningInsertionOccurrences, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
+import { effectiveParagraphJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE } from '../paper-import/paragraphJoinReview.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionsByQuestion, effectiveAnswer, officialAnswerEntries, projectEffectiveAnswers, validateAnswerCorrections } from '../paper-import/answerCorrections.mjs'
 import { PRACTICE_QUESTION_CORRECTIONS_FILE, projectPracticeMaterialization, projectPracticeQuestionNodes, validatePracticeQuestionCorrections } from '../paper-import/practiceQuestionCorrections.mjs'
 import {
@@ -460,9 +461,19 @@ export function loadNck1ReviewSource(rootDir, { preparingSpelling = false, prepa
     }
     reviewedMaterialization = corrected.materialization
   }
+  // ADR-0031: the reviewed join overlay, verified here so a bad file fails at
+  // load; the adapter verifies the same bytes again before joining.
+  const joinReviewPath = resolveReviewFile(rootDir, PARAGRAPH_JOIN_REVIEW_FILE)
+  let reviewedJoins = []
+  if (existsSync(joinReviewPath)) {
+    sourceInput.paragraphJoinReviewBytes = readReviewBytes(joinReviewPath)
+    reviewedJoins = verifyParagraphJoinReview({ reviewBytes: sourceInput.paragraphJoinReviewBytes,
+      materializationBytes, materialization, ocrSourceBytes: sourceInput.ocrSourceBytes })
+  }
   return {
     config,
     manifest,
+    paragraphJoins: effectiveParagraphJoins(materialization, reviewedJoins),
     // Spelling reports bind the original bytes and UTF-16 coordinates. Keep
     // the validated count overlay in sourceInput for later Candidate replay,
     // but do not mix its corrected projection into a raw spelling request.
@@ -694,7 +705,7 @@ export function revisionFigureReader(rootDir) {
 export function reviewBundleFilePaths(rootDir, candidate = null, evidenceBase = null) {
   return withRetainedReviewEvidence(rootDir, evidenceBase, retainedBytes => {
     const loaded = loadNck1ReviewSource(rootDir)
-    const hasJoins = Boolean(loaded.materialization.paragraphJoins?.length)
+    const hasJoins = Boolean(loaded.paragraphJoins?.length)
     if (!candidate && (hasJoins || existsSync(resolveReviewFile(rootDir, PRACTICE_QUESTION_CORRECTIONS_FILE)))) {
       const imported = importNck1ReviewCandidate(rootDir, loaded, null,
         retainedCandidateBinding(retainedBytes, evidenceBase?.revision))
@@ -746,6 +757,7 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
     buildNck1AnalysisProjection({
       rootDir,
       materialization: projectEffectiveAnswers(materialization, loaded.answerCorrections),
+      paragraphJoins: loaded.paragraphJoins,
       paperAsset,
       candidate,
       required: !importProfile || loaded.config.withTeachingAnalyses === true,
@@ -838,6 +850,9 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
     }] : []),
     ...(loaded.sourceInput.listeningInstructionCorrectionBytes ? [{
       path: LISTENING_INSTRUCTION_CORRECTION_FILE, mediaType: 'application/json', role: 'listening_instruction_correction',
+    }] : []),
+    ...(loaded.sourceInput.paragraphJoinReviewBytes ? [{
+      path: PARAGRAPH_JOIN_REVIEW_FILE, mediaType: 'application/json', role: 'paragraph_join_review',
     }] : []),
     ...(loaded.answerCorrections ? [{
       path: ANSWER_CORRECTIONS_FILE, mediaType: 'application/json', role: 'answer_corrections',
@@ -2046,6 +2061,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
   const analysisProjection = buildNck1AnalysisProjection({
     rootDir,
     materialization: projectEffectiveAnswers(effectiveMaterialization, loaded.answerCorrections),
+    paragraphJoins: loaded.paragraphJoins,
     paperAsset,
     candidate: preview.candidate,
     sourceAssetVersion: preview.candidate.interpretation.sourceAssetVersion,
@@ -2186,6 +2202,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     candidateDigest: preview.candidate.candidateDigest,
     visibleStructureDigest: consumption.visibleStructureDigest,
     candidate: preview.candidate,
+    ...(loaded.sourceInput.paragraphJoinReviewBytes ? { paragraphJoins: loaded.paragraphJoins } : {}),
     compilation: preview.compilation,
     consumption: { ...consumption, paperSourceType: configuredSourceType(loaded.config, loaded.materialization.paperId),
       ...(loaded.config.headerTitle !== undefined

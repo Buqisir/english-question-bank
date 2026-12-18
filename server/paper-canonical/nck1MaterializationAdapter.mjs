@@ -56,6 +56,7 @@ import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclass
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
+import { applyReviewedParagraphJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
   nck1ImageExtension,
@@ -88,6 +89,10 @@ function cloneByteEntries(entries, idKey) {
 }
 
 export function isNck1MaterializationInput(value) {
+  if (value && Object.hasOwn(value, 'paragraphJoinReviewBytes')) {
+    const { paragraphJoinReviewBytes, ...original } = value
+    return paragraphJoinReviewBytes instanceof Uint8Array && isNck1MaterializationInput(original)
+  }
   if (value && Object.hasOwn(value, 'listeningInstructionCorrectionBytes')) {
     const { listeningInstructionCorrectionBytes, ...original } = value
     return listeningInstructionCorrectionBytes instanceof Uint8Array && isNck1MaterializationInput(original)
@@ -146,6 +151,7 @@ export function cloneNck1MaterializationInput(value) {
     ...(value.listeningAudio ? { listeningAudio: structuredClone(value.listeningAudio) } : {}),
     ...(value.spellingReviewBytes ? { spellingReviewBytes: new Uint8Array(value.spellingReviewBytes) } : {}),
     ...(value.listeningInstructionCorrectionBytes ? { listeningInstructionCorrectionBytes: new Uint8Array(value.listeningInstructionCorrectionBytes) } : {}),
+    ...(value.paragraphJoinReviewBytes ? { paragraphJoinReviewBytes: new Uint8Array(value.paragraphJoinReviewBytes) } : {}),
     ...(value.ocrSourceBytes ? { ocrSourceBytes: {
       evidenceBytes: new Uint8Array(value.ocrSourceBytes.evidenceBytes),
       confirmationBytes: new Uint8Array(value.ocrSourceBytes.confirmationBytes),
@@ -201,12 +207,13 @@ function parseMaterialization(bytes) {
   }
 }
 
-function bundleDigest(materializationBytes, documents, media, listeningAudio, spellingReviewBytes, ocrSourceBytes, listeningInstructionCorrectionBytes) {
+function bundleDigest(materializationBytes, documents, media, listeningAudio, spellingReviewBytes, ocrSourceBytes, listeningInstructionCorrectionBytes, paragraphJoinReviewBytes) {
   return digestJson({
     materialization: sha256(materializationBytes),
     ...(listeningAudio ? { listeningAudio } : {}),
     ...(spellingReviewBytes ? { spellingReview: sha256(spellingReviewBytes) } : {}),
     ...(listeningInstructionCorrectionBytes ? { listeningInstructionCorrection: sha256(listeningInstructionCorrectionBytes) } : {}),
+    ...(paragraphJoinReviewBytes ? { paragraphJoinReview: sha256(paragraphJoinReviewBytes) } : {}),
     ...(ocrSourceBytes ? { ocrSource: {
       evidence: sha256(ocrSourceBytes.evidenceBytes),
       confirmation: sha256(ocrSourceBytes.confirmationBytes),
@@ -1918,6 +1925,11 @@ function compilerDocuments(input, materialization, source, instructionDocument, 
       bytes: input.listeningInstructionCorrectionBytes,
       declared: { mediaType: 'application/json', originalName: LISTENING_INSTRUCTION_CORRECTION_FILE },
     }] : []),
+    ...(input.paragraphJoinReviewBytes ? [{
+      inputKey: PARAGRAPH_JOIN_REVIEW_INPUT_KEY, roles: ['source_provenance'],
+      bytes: input.paragraphJoinReviewBytes,
+      declared: { mediaType: 'application/json', originalName: PARAGRAPH_JOIN_REVIEW_FILE },
+    }] : []),
     ...(input.ocrSourceBytes ? ['evidence', 'confirmation'].map((kind) => ({
       inputKey: `ocr_source_${kind}`,
       roles: ['source_provenance'],
@@ -3021,7 +3033,7 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
   const sourceDigest = bundleDigest(
     rawInput.materializationBytes, rawInput.documents, rawInput.media,
     rawInput.listeningAudio, rawInput.spellingReviewBytes, rawInput.ocrSourceBytes,
-    rawInput.listeningInstructionCorrectionBytes,
+    rawInput.listeningInstructionCorrectionBytes, rawInput.paragraphJoinReviewBytes,
   )
   const authority = resolveCanonicalAuthority(authorityRef)
   if (!authority.ok) {
@@ -3036,7 +3048,7 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
   if (prepared && bundleDigest(
     prepared.input.materializationBytes, prepared.input.documents, prepared.input.media,
     prepared.input.listeningAudio, prepared.input.spellingReviewBytes, prepared.input.ocrSourceBytes,
-    prepared.input.listeningInstructionCorrectionBytes,
+    prepared.input.listeningInstructionCorrectionBytes, prepared.input.paragraphJoinReviewBytes,
   ) !== sourceDigest) prepared = null
   if (!prepared) {
     const input = cloneNck1MaterializationInput(rawInput)
@@ -3179,6 +3191,18 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
         issues: [adapterIssue('LISTENING_INSTRUCTION_CORRECTION_INVALID', error.message)] }
     }
   }
+  // ADR-0031: verified against the original bytes and regions, executed after
+  // every per-paragraph pass below, for any materialization version.
+  let reviewedParagraphJoins = []
+  if (input.paragraphJoinReviewBytes) {
+    try {
+      reviewedParagraphJoins = verifyParagraphJoinReview({ reviewBytes: input.paragraphJoinReviewBytes,
+        materializationBytes: input.materializationBytes, materialization: rawMaterialization, ocrSourceBytes: input.ocrSourceBytes })
+    } catch (error) {
+      return { input, sourceDigest, materialization, source: null, request: null,
+        issues: [adapterIssue(error.code || 'PARAGRAPH_JOIN_REVIEW_INVALID', error.message, '$.paragraphJoinReview')] }
+    }
+  }
   const derivationIssues = []
   const derivationWarnings = []
   const source = deriveNck1SemanticSource(
@@ -3214,6 +3238,13 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
         dropsUnmatchedOcrSourceEmphasis(authorityRef) ? derivationWarnings : null)
     }
   }
+  if (reviewedParagraphJoins.length && !derivationIssues.length) {
+    try {
+      applyReviewedParagraphJoins(source, reviewedParagraphJoins)
+    } catch (error) {
+      derivationIssues.push(adapterIssue(error.code || 'PARAGRAPH_JOIN_REVIEW_INVALID', error.message, '$.paragraphJoinReview'))
+    }
+  }
   if (pendingMeasurements.size) {
     derivationIssues.push(adapterIssue('MATERIALIZATION_IMAGE_MEASUREMENT_UNPROVEN', 'Sealed OCR replay and full image-bank proof did not consume every measurement obligation'))
   }
@@ -3233,6 +3264,7 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
     sourceDigest,
     materialization,
     materializationDigest: digestNck1SourceMaterialization(materialization, options),
+    ...(reviewedParagraphJoins.length ? { reviewedParagraphJoins } : {}),
     source,
     warnings: derivationWarnings,
     request: {
@@ -3259,6 +3291,7 @@ export function nck1MaterializationSourceSummary(derivation) {
       derivation.input.materializationBytes.byteLength
       + (derivation.input.spellingReviewBytes?.byteLength ?? 0)
       + (derivation.input.listeningInstructionCorrectionBytes?.byteLength ?? 0)
+      + (derivation.input.paragraphJoinReviewBytes?.byteLength ?? 0)
       + (derivation.input.ocrSourceBytes?.evidenceBytes.byteLength ?? 0)
       + (derivation.input.ocrSourceBytes?.confirmationBytes.byteLength ?? 0)
       + derivation.input.documents.reduce((total, entry) => total + entry.bytes.byteLength, 0)
@@ -3270,6 +3303,10 @@ export function nck1MaterializationSourceSummary(derivation) {
     ...(derivation.input.listeningInstructionCorrectionBytes ? {
       listeningInstructionCorrection: { sha256: sha256(derivation.input.listeningInstructionCorrectionBytes),
         byteLength: derivation.input.listeningInstructionCorrectionBytes.byteLength },
+    } : {}),
+    ...(derivation.input.paragraphJoinReviewBytes ? {
+      paragraphJoinReview: { sha256: sha256(derivation.input.paragraphJoinReviewBytes),
+        byteLength: derivation.input.paragraphJoinReviewBytes.byteLength },
     } : {}),
     materialization: {
       sha256: sha256(derivation.input.materializationBytes),

@@ -121,7 +121,7 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   const paper = { paperId: projection.paperId, sourceAssetVersion: consumption.sourceAssetVersion,
     sourceFilename: 'nck1-source-materialization-v1.json', sourceHash: projection.sourceDigest }
   const group = buildNck1AnalysisGroup(paperAsset, source, order, materialization.media,
-    { candidate, materialization })
+    { candidate, materialization, paragraphJoins: projection.paragraphJoins })
   const material = { paper, group }
   let authoritativeAnswers
   let outputContract

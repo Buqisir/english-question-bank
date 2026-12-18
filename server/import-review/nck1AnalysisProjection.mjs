@@ -25,6 +25,7 @@ import {
   continuationAnalysisV3ShapeProblems,
 } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { effectiveParagraphJoins } from '../paper-import/paragraphJoinReview.mjs'
 import {
   LEGACY_NCK1_ANALYSIS_PROFILE,
   LISTENING_ANALYSIS_FILE_NAME,
@@ -124,35 +125,41 @@ export function nck1AnalysisParagraphText(inlines, questionNoByBlankId, family) 
   return text
 }
 
-function joinedAnalysisGroup(group, source, materialization, candidate) {
-  const joins = materialization.paragraphJoins?.filter(join => join.groupId === group.groupId)
+// One join list for Canonical and analysis (ADR-0031): the materialization's own
+// joins plus the reviewed overlay, as loadNck1ReviewSource resolves them.
+function joinedAnalysisGroup(group, source, paragraphJoins, candidate) {
+  const joins = paragraphJoins?.filter(join => join.groupId === group.groupId)
   if (!joins?.length) return group
   const canonical = candidate.interpretation.groups.find(item => item.groupId === group.groupId)
   if (!canonical) fail(`Canonical analysis source is missing group ${group.groupId}`)
   const blocks = new Map(canonical.content.blocks.map(block => [block.nodeId, block]))
   const numbers = new Map(source.questions.map(question => [question.blankId, question.canonicalNumber]))
   const paragraphs = new Map(group.paragraphs.map(paragraph => [paragraph.id, paragraph]))
-  for (const { fragments: [left, right] } of joins) {
+  for (const { fragments, origin } of joins) {
+    const [left, ...rest] = fragments
     const paragraph = paragraphs.get(left.blockId)
     const joined = blocks.get(left.blockId)
     const refs = canonical.sourceSpanRefsByTarget[`content_node:${left.blockId}`]
-    if (!paragraph || !paragraphs.has(right.blockId) || joined?.kind !== 'paragraph'
-      || blocks.has(right.blockId) || refs?.length !== 2) {
+    // Material joins carry one observation per half; reviewed joins keep
+    // whatever source refs the halves had and need none.
+    if (!paragraph || rest.some(({ blockId }) => !paragraphs.has(blockId) || blocks.has(blockId))
+      || joined?.kind !== 'paragraph' || (origin !== 'review' && refs?.length !== fragments.length)) {
       fail(`Analysis paragraphs cannot resolve the Canonical join for ${left.blockId}`)
     }
     paragraphs.set(left.blockId, {
       ...paragraph,
       text: nck1AnalysisParagraphText(joined.inlines, numbers, source.family),
-      sourceFragments: [left, right].map(({ blockId, source }, index) => ({
-        blockId, source, sourceSpanRef: refs[index],
+      sourceFragments: fragments.map(({ blockId, source }, index) => ({
+        blockId, source, ...(origin === 'review' ? {} : { sourceSpanRef: refs[index] }),
       })),
     })
-    paragraphs.delete(right.blockId)
+    for (const { blockId } of rest) paragraphs.delete(blockId)
   }
   return { ...group, paragraphs: [...paragraphs.values()] }
 }
 
 export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = [], canonical = null) {
+  // canonical: { candidate, paragraphJoins } (or a legacy { materialization } whose own joins are the list).
   const group = paperAsset.content.groups[materializationGroup.groupId]
   if (!group) fail(`Paper projection is missing group ${materializationGroup.groupId}`)
   const sourceOptions = new Map(materializationGroup.questions.map(({ questionId, options }) => [questionId, options]))
@@ -203,7 +210,8 @@ export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, 
     applicationGiven: materializationGroup.writingTask?.givenSkeleton || null,
   }
   return canonical
-    ? joinedAnalysisGroup(analysisGroup, materializationGroup, canonical.materialization, canonical.candidate)
+    ? joinedAnalysisGroup(analysisGroup, materializationGroup,
+      canonical.paragraphJoins ?? effectiveParagraphJoins(canonical.materialization), canonical.candidate)
     : analysisGroup
 }
 
@@ -460,6 +468,7 @@ export function validateNck1StagedAnalysis(request, raw) {
 export function buildNck1AnalysisProjection({
   rootDir,
   materialization,
+  paragraphJoins = effectiveParagraphJoins(materialization),
   paperAsset,
   candidate,
   sourceAssetVersion = 1,
@@ -550,7 +559,7 @@ export function buildNck1AnalysisProjection({
     const options = { paper, requireFullTranslation: true, requireSelectedLongSentences: true,
       requireTeachingContent: requireTeachingContent || hasTeachingContent }
     const source = groupsBySlot.get(legacyGroup.title)
-    const group = candidate ? joinedAnalysisGroup(legacyGroup, source, materialization, candidate) : legacyGroup
+    const group = candidate ? joinedAnalysisGroup(legacyGroup, source, paragraphJoins, candidate) : legacyGroup
     if (group === legacyGroup) return validate(analysis, { ...options, group })
 
     // Sidecars without an annex predate joined requests. When both paragraph
