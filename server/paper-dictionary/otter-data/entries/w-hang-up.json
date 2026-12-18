@@ -45,10 +45,14 @@
     {
       "form": "hung up",
       "tags": []
+    },
+    {
+      "form": "hang up",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "hang (sth) up",
   "senses": [
     {

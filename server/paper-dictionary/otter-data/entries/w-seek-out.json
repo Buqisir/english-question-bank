@@ -47,10 +47,14 @@
     {
       "form": "sought out",
       "tags": []
+    },
+    {
+      "form": "seeks out",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "seek out sb/sth",
   "senses": [
     {

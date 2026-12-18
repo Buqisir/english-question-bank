@@ -45,10 +45,14 @@
     {
       "form": "joining in",
       "tags": []
+    },
+    {
+      "form": "joins in",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "join in",
   "senses": [
     {

@@ -39,9 +39,18 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "planning on",
+      "tags": []
+    },
+    {
+      "form": "plan on",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "plan on sth/doing sth",
   "senses": [
     {
