@@ -65,7 +65,7 @@ const publicFile = (set, file) => existsSync(new URL(`${set}/${file}`, PUBLIC_VI
 const alignment = readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows
 const alignedSense = new Map(alignment.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row.senseId]))
 const imageReview = new Map(readJson('data/vocabulary/word-books/image-review-v1.json').rows.map((row) => [row.gaokaoEntryId, row]))
-const reviewed = new Map(readJson('data/vocabulary/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
+const reviewed = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
 
 const rows = new Map()
 function rowFor(senseId) {
