@@ -75,13 +75,16 @@ for (const family of ['application', 'continuation']) {
 
 // Frozen before the mapping change from each published paper's exact notice
 // block, compiled into the same structured fixture used by the real consumers.
+// Print hashes updated 2026-12-17 (BUB-372): the embedded paper font block gained
+// the four superscript/subscript faces. With the old six-face block in its place
+// the new Print HTML hashes to the previous values (8b08ed69…, 2139f354…).
 const historicalBytes = {
   application: [
-    'sha256:8b08ed6918082497ea43cebba04053f4f38e7390d331c47412a8d35264e53949',
+    'sha256:6b481715e2e0f2810fd4325008af6594547ff504f09c0d4627385d00e450c004',
     'sha256:c827915df351bb080345067928ff441c15026820bcd6fce45fe6731936adbaf2',
   ],
   continuation: [
-    'sha256:2139f3545cca29518d0c848fb45df9d5caac0619df386df9226073322ded92b8',
+    'sha256:20e1e201b10763172e966ebb3eaa2908532c4d28d60edfcb3e1f88658d4de4f6',
     'sha256:c43d753fc6ea66db129ff714b35cc33c27fc6c63d3ac9381c09ef3df68c2f79a',
   ],
 }
