@@ -4,6 +4,7 @@
 //
 //   node daily.mjs pack <daily.json | run 工作目录…> [--max 300] [--work 目录]  从判义 daily 的 queue.json（strays 字段）出包
 //   node daily.mjs pack --export <导出.json> --papers id,id [--max 300]     没有 strays 字段时用只读导出顶（样本、演练）
+//   node daily.mjs pack --export <导出.json> --only <词单> [--max 100]       优先批：只出词单里的词（真题卷多的在前）
 //   node daily.mjs review <work>                                           抽 10%（至少 20 词）出盲审包
 //   node daily.mjs review-settle <work>                                    算盲审结果：错 >5% 整批不进，增量停用
 //   node daily.mjs apply <work> [--dry-run]                                写进侧表（只收盲审过了的批）
@@ -88,12 +89,12 @@ export function* queueSentences(queue) {
   }
 }
 
-async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WORDS, work = null } = {}) {
+async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WORDS, work = null, only = null } = {}) {
   if (state().disabled) throw new Error(`侧表增量已停用：${state().reason ?? ''}（规划线程看过后 enable）`)
   if (!Number.isInteger(max) || max < 1 || max > DAILY_MAX_WORDS) throw new Error(`--max 要是 1 到 ${DAILY_MAX_WORDS} 的整数`)
   let sentences
   if (exportFile) {
-    if (!papers?.size) throw new Error('--export 要配 --papers')
+    if (!papers?.size && !only) throw new Error('--export 要配 --papers（或 --only 指定词）')
     sentences = [...exportSentences(readJson(exportFile), { papers })]
   } else {
     // 也可以直接给 sense-judge daily 的输出（daily.json）：取其中每份卷 run 的工作目录。
@@ -109,10 +110,18 @@ async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WO
   const ledger = readLines(ledgerFile())
   const exclude = excludedWords(ledger, readLines(manualFile()))
   const { ranked, tally } = await createCandidateFilter().rank(collectWords(sentences), { exclude })
-  const batchId = `sg-${today().replaceAll('-', '')}${exportFile ? '-x' : ''}`
+  // 同一天第二批起加 -2、-3（批次号在侧表 batches 和账本里都要唯一，不然写表会顶掉前一批的记录）。
+  const baseId = `sg-${today().replaceAll('-', '')}${exportFile ? '-x' : ''}`
+  const usedIds = new Set([...ledger.map(row => row.batchId), ...readJson(strayPath()).batches.map(batch => batch.batchId)])
+  let batchId = baseId
+  for (let n = 2; usedIds.has(batchId); n++) batchId = `${baseId}-${n}`
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `${batchId}-`))
   mkdirSync(dir, { recursive: true })
-  const words = ranked.slice(0, max).map((row, idx) => ({ idx, lemma: row.lemma, forms: row.forms, realPapers: row.realPapers,
+  // --only：优先批（规划线程定的词单），只出单子里的词，真题卷数多的在前。
+  const chosen = only ? ranked.filter(row => only.has(row.lemma) || row.forms.some(form => only.has(form)))
+    .sort((a, b) => b.realPapers - a.realPapers || b.papers - a.papers || b.count - a.count) : ranked
+  if (only) say(`--only ${only.size} 词，候选里找到 ${chosen.length} 个`)
+  const words = chosen.slice(0, max).map((row, idx) => ({ idx, lemma: row.lemma, forms: row.forms, realPapers: row.realPapers,
     papers: row.papers, parts: row.parts, examples: row.examples }))
   writeFileSync(path.join(dir, 'packet.json'), `${JSON.stringify({ batchId, createdAt: today(),
     source: exportFile ? path.basename(exportFile) : 'sense-judge daily', papers: [...new Set(sentences.map(row => row.paperId))], words }, null, 1)}\n`)
@@ -316,7 +325,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const positional = rest.filter((arg, i) => !arg.startsWith('--') && !rest[i - 1]?.startsWith('--'))
   if (command === 'pack') {
     await pack(positional, { exportFile: option('--export'), papers: option('--papers') ? new Set(option('--papers').split(',')) : null,
-      max: Number(option('--max') ?? DAILY_MAX_WORDS), work: option('--work') })
+      max: Number(option('--max') ?? DAILY_MAX_WORDS), work: option('--work'),
+      only: option('--only') ? new Set(readFileSync(option('--only'), 'utf8').split(/[\s,]+/u).filter(Boolean)) : null })
   } else if (command === 'review') review(positional[0])
   else if (command === 'review-settle') reviewSettle(positional[0])
   else if (command === 'apply') apply(positional[0], { dryRun: rest.includes('--dry-run') })

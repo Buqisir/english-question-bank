@@ -300,8 +300,24 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     }
     return null
   }
+  // 连字符词落到动词短语上（hands-on → hand sth on、follow-up → follow (sth) up、worn-out → wear out）：
+  // 那个短语只算相关词条，不拿它的释义当这个词的意思（BUB-401 stray-5 老规矩，规划线程 12-17 重申）。
+  // 查词给空，前端改走拆词卡（侧表有整体意思先给整体意思，没有就给拆解），短语进「相关短语」链接。
+  // 同一串词的固定短语（long-term → long term、face-to-face → face to face）照常给。
+  const PLACEHOLDER = /\(?\b(?:sth|sb|sb\/sth|sth\/sb|one's|oneself|somebody|something)\b\)?/gu
+  function hyphenOnVerbPhrase(surface, result) {
+    const word = normalizeSearch(surface)
+    if (!result || !word.includes('-')) return false
+    const entry = searchById.get(result.entryId)
+    if (entry?.kind !== 'phrase') return false
+    const headword = normalizeSearch(entry.headword)
+    if (PLACEHOLDER.test(headword)) { PLACEHOLDER.lastIndex = 0; return true }
+    PLACEHOLDER.lastIndex = 0
+    return headword.replace(/-/gu, ' ') !== word.replace(/-/gu, ' ')
+  }
   function search(surface, db, find) {
-    const result = rawSearch(surface, db, find) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
+    const raw = rawSearch(surface, db, find)
+    const result = (hyphenOnVerbPhrase(surface, raw) ? null : raw) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])
