@@ -212,6 +212,7 @@
   "scripts/verify-paper-font-request-race.mjs": 0.1,
   "scripts/verify-paper-font-subset.mjs": 54,
   "scripts/verify-paper-group-ownership.mjs": 0.4,
+  "scripts/verify-paper-cover-name.mjs": 3,
   "scripts/verify-paper-header-title.mjs": 1.4,
   "scripts/verify-paper-normalization-cloze-analysis.mjs": 4.3,
   "scripts/verify-paper-normalization-cloze-surface.mjs": 4.7,

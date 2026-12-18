@@ -108,11 +108,11 @@ import { blankPresentationParagraphs } from '../shared/paper-canonical/blankPres
 import { resolveConsumerPresentation } from '../shared/paper-canonical/consumers.mjs'
 import {
   paperOpeningForConsumption,
-  mockPaperCoverName,
   ownsCompletePaperOpening,
   projectListeningGroupPresentation,
 } from '../shared/paper-canonical/listeningPresentation.mjs'
 import { resolveGroupFigures } from './figures/paperFigures.mjs'
+import { paperCoverName } from '../shared/paper-canonical/paperCoverName.mjs'
 import { CONTENT_BLOCK_PRINT_CSS, renderContentBlockAnswerPage, renderContentBlockQuestions } from './draft-paper/contentBlockPrint.mjs'
 
 const readingLayoutCss = readFileSync(
@@ -1256,6 +1256,18 @@ export function cssStringText(value) {
   return Array.from(String(value ?? '').replace(/[\n\r]/g, ' ')).slice(0, 60)
     .map(ch => /[\p{L}\p{N} ·.,:;!?()（）\-—_]/u.test(ch) ? ch : `\\${ch.codePointAt(0).toString(16).toUpperCase()} `)
     .join('')
+}
+
+// 卷头（BUB-524）：真题印「英 语」；非真题只印一行卷名（字号由 paperCoverName 按真实字宽算），
+// 放不下时用 Owner 过目的对照表，方阵版是「联盟名｜两行小字名单｜年份+卷名」。
+// 屏幕整卷页（PaperBrowsePage）用同一个 paperCoverName 和同一套 class。
+function coverTitleHtml(consumption, paperName, subjectTitle) {
+  const cover = paperCoverName({ sourceType: consumption?.paperSourceType, paperId: consumption?.paperId, paperName })
+  if (!cover) return `<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(subjectTitle)}</h1>`
+  const open = `<h1 class="canonical-paper-cover-title canonical-paper-cover-name" data-canonical-cover-title data-canonical-mock-name data-cover-name-kind="${cover.kind}" style="--canonical-cover-name-size:${cover.fontSizePt}pt">`
+  if (cover.kind === 'line') return `${open}${escapeHtml(cover.text)}</h1>`
+  const rows = cover.matrix.map(row => `<span class="canonical-cover-name-matrix-row">${row.map(item => `<span>${escapeHtml(item)}</span>`).join('')}</span>`).join('')
+  return `${open}<span class="canonical-cover-name-lead">${escapeHtml(cover.lead)}</span><span class="canonical-cover-name-matrix">${rows}</span><span class="canonical-cover-name-rest">${escapeHtml(cover.rest)}</span></h1>`
 }
 
 export function buildPrintHtml({
@@ -3364,7 +3376,7 @@ ${isTeacher ? `
 ${hasContentBlocks ? CONTENT_BLOCK_PRINT_CSS : ''}${nameLine && !isTeacher ? PRINT_NAME_LINE_CSS : ''}</style>
 </head>
 <body class="${densityClass} paper-print">
-${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${mockPaperCoverName(canonicalConsumption?.paperSourceType, title, canonicalConsumption?.paperHeaderTitle) ? `<p class="canonical-paper-mock-name" data-canonical-mock-name>${escapeHtml(mockPaperCoverName(canonicalConsumption.paperSourceType, title, canonicalConsumption.paperHeaderTitle))}</p>` : ''}<h1 class="canonical-paper-cover-title" data-canonical-cover-title>${escapeHtml(listeningOpening.title)}</h1><div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `
+${canonicalListeningOwnsOpening ? `<header class="canonical-paper-opening" data-canonical-paper-opening>${coverTitleHtml(canonicalConsumption, title, listeningOpening.title)}<div class="canonical-paper-cover-notices" data-canonical-cover-notices><strong>注意事项：</strong>${coverNoticesHtml}</div></header>` : canonicalWritingChromeOwnsDocument ? '' : `
 <div class="paper-header">
   <h1>${escapeHtml(title || '英语试题')}</h1>
   ${versionLabel ? `<p class="version-label">${escapeHtml(versionLabel)}</p>` : ''}${nameLine && !isTeacher ? `\n  ${printNameLineHtml()}` : ''}

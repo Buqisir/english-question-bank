@@ -1,0 +1,170 @@
+{
+  "artifactId": "paper-cover-names-v1",
+  "note": "卷头短名对照表（BUB-524）：只收 Owner 过目过的条目。键是 paperId；sourceTitle 是当时的原卷名，对不上就报错。",
+  "papers": {
+    "paper-mock-fujian-2026-01-first-quality-test": {
+      "sourceTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+      "lead": "福建六市部分学校",
+      "matrix": [
+        [
+          "厦门",
+          "龙岩",
+          "三明"
+        ],
+        [
+          "南平",
+          "宁德",
+          "福州"
+        ]
+      ],
+      "rest": "2026届高中毕业班第一次质量检测英语"
+    },
+    "paper-mock-henan-four-cities-2026-01": {
+      "sourceTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+      "lead": "河南省四市",
+      "matrix": [
+        [
+          "洛阳",
+          "许昌"
+        ],
+        [
+          "平顶山",
+          "济源"
+        ]
+      ],
+      "rest": "2025—2026学年高三第二次质量检测英语试题"
+    },
+    "paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam": {
+      "sourceTitle": "2025年11月鄂东南省级示范高中教育教学改革联盟学校期中联考 英语学科 试题卷",
+      "title": "2025年11月鄂东南省级示范高中教育教学改革联盟学校期中联考英语试题"
+    },
+    "paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring": {
+      "sourceTitle": "湖北省十堰、荆门、恩施、咸宁、黄石五地市州2026届高三第一次质量监测 英语试题",
+      "lead": "湖北省五地市州",
+      "matrix": [
+        [
+          "十堰",
+          "荆门",
+          "恩施"
+        ],
+        [
+          "咸宁",
+          "黄石"
+        ]
+      ],
+      "rest": "2026届高三第一次质量监测 英语试题"
+    },
+    "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring": {
+      "sourceTitle": "湖北省十堰、荆门、恩施、咸宁、黄石五地市州2026届高三第一次质量监测英语",
+      "lead": "湖北省五地市州",
+      "matrix": [
+        [
+          "十堰",
+          "荆门",
+          "恩施"
+        ],
+        [
+          "咸宁",
+          "黄石"
+        ]
+      ],
+      "rest": "2026届高三第一次质量监测英语"
+    },
+    "paper-mock-import-20261026-n085": {
+      "sourceTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+      "lead": "苏北七市",
+      "matrix": [
+        [
+          "南通",
+          "泰州",
+          "扬州",
+          "淮安"
+        ],
+        [
+          "徐州",
+          "宿迁",
+          "连云港"
+        ]
+      ],
+      "rest": "2026届高三第二次调研测试 英语试题"
+    },
+    "paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test": {
+      "sourceTitle": "江苏省南通、泰州、扬州、徐州、淮安、连云港、宿迁、盐城八市2026届高三5月份调研测试 英语",
+      "lead": "江苏省八市",
+      "matrix": [
+        [
+          "南通",
+          "泰州",
+          "扬州",
+          "徐州"
+        ],
+        [
+          "淮安",
+          "连云港",
+          "宿迁",
+          "盐城"
+        ]
+      ],
+      "rest": "2026届高三5月份调研测试 英语"
+    },
+    "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test": {
+      "sourceTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
+      "lead": "江苏省四地市",
+      "matrix": [
+        [
+          "徐州",
+          "淮安"
+        ],
+        [
+          "宿迁",
+          "连云港"
+        ]
+      ],
+      "rest": "2026届高三第一次调研测试英语试卷"
+    },
+    "paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao": {
+      "sourceTitle": "2025-2026学年第二学期浙南名校、七彩阳光、精诚联盟、金兰教育高三返校联考英语学科试题卷",
+      "lead": "四联盟",
+      "matrix": [
+        [
+          "浙南名校",
+          "七彩阳光"
+        ],
+        [
+          "精诚联盟",
+          "金兰教育"
+        ]
+      ],
+      "rest": "2025-2026学年高三返校联考英语试题"
+    },
+    "paper-mock-zhejiang-six-school-alliance-2025-04-g2-midterm": {
+      "sourceTitle": "2024学年第二学期浙江杭州二中、温州中学、金华一中、绍兴一中、舟山中学、衢州二中六校联盟高二期中考试英语试题卷",
+      "lead": "浙江六校联盟",
+      "matrix": [
+        [
+          "杭州二中",
+          "温州中学",
+          "金华一中"
+        ],
+        [
+          "绍兴一中",
+          "舟山中学",
+          "衢州二中"
+        ]
+      ],
+      "rest": "2024学年高二期中考试英语试题"
+    },
+    "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam": {
+      "sourceTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+      "title": "Z20⁺名校联盟2026届高三第一次联考英语试题"
+    },
+    "paper-mock-zhejiang-z20-alliance-2025-12-senior-three-second-joint-exam": {
+      "sourceTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第二次联考英语试题",
+      "title": "Z20⁺名校联盟2026届高三第二次联考英语试题"
+    },
+    "paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic": {
+      "sourceTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第三次学情诊断英语试题卷",
+      "title": "Z20⁺名校联盟2026届高三第三次学情诊断英语试题"
+    }
+  }
+}

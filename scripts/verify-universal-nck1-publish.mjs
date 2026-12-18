@@ -3026,7 +3026,7 @@ try {
   const publishedHtml = buildPrintHtml({ ...publishedPayload,
     items: publishedPayload.items.map(({ questionGroupId }) => ({ detail: publishedPayload.details.get(questionGroupId) })),
     canonicalConsumption: publishedPrint, versionType: 'student' })
-  assert.match(publishedHtml, /data-canonical-mock-name>2026 Contract Mock/,
+  assert.match(publishedHtml, /data-canonical-mock-name[^>]*>2026 Contract Mock</,
     'public print consumes the persisted source classification, not test-injected metadata')
   for (const derivative of [null, Buffer.from('{bad json'), Buffer.from(JSON.stringify({ ...uiValue,
     segments: [{ segmentId: 'tampered' }], digest: uiDigest }))]) {
@@ -3041,10 +3041,12 @@ try {
   const mockPrint = await requestReviewPrint(listeningProjection, 'student')
   assert.equal(mockPrint.status, 200)
   assert.match(mockPrint.body, /data-canonical-mock-name/)
-  assert.match(mockPrint.body, /data-canonical-cover-title>英 语/)
+  // BUB-524：非真题卷头只印卷名一行，没有单独的「英 语」。
+  assert.doesNotMatch(mockPrint.body, /data-canonical-cover-title>英 语/)
   const truePrint = await requestReviewPrint({ ...listeningProjection,
     consumption: { ...listeningProjection.consumption, paperSourceType: '真题' } }, 'student')
   assert.doesNotMatch(truePrint.body, /data-canonical-mock-name/)
+  assert.match(truePrint.body, /data-canonical-cover-title>英 语/)
   const previousAssetRoot = process.env.QUESTION_BANK_PAPER_ASSET_ROOT
   try {
     process.env.QUESTION_BANK_PAPER_ASSET_ROOT = listeningPublication.paperAssetsDir

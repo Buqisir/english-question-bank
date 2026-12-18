@@ -274,6 +274,44 @@
   font-size: 20pt;
   line-height: 1;
 }
+/* 卷头卷名（BUB-524）：非真题只印这一行，没有单独的「英 语」。字号由
+ * shared/paper-canonical/paperCoverName.mjs 按真实字宽算好（18→15pt），
+ * 打印版心 482pt 内一行放下；屏幕窄时允许折行，方阵挪到卷名上方。 */
+.canonical-paper-cover-title.canonical-paper-cover-name {
+  font-size: var(--canonical-cover-name-size, 18pt);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  /* 字号按学生卷 PDF 的 482pt 版心算（页边 20mm）。整卷页和原打印页的版心是 459pt（页边 24mm），
+   * 卷名这一行往两边页边各借最多 12pt，和 PDF 一样一行放下，不在末尾孤一两个字。 */
+  margin-inline: max(-12pt, calc((100% - 482pt) / 2));
+}
+/* 屏幕窄时折行：各行长短均衡，不在末尾孤一两个字。打印一行放得下，不受影响。 */
+.canonical-paper-cover-name,
+.canonical-cover-name-lead,
+.canonical-cover-name-rest {
+  text-wrap: balance;
+}
+.canonical-paper-cover-name[data-cover-name-kind="matrix"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.6em;
+}
+.canonical-cover-name-matrix {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 10.5pt;
+  font-weight: 400;
+  line-height: 13.5pt;
+}
+.canonical-cover-name-matrix-row {
+  display: flex;
+  justify-content: center;
+  column-gap: 0.8em;
+  white-space: nowrap;
+}
 .canonical-paper-cover-notices { line-height: 18pt; }
 .canonical-paper-cover-notices ol { margin: 0; padding: 0; list-style: none; counter-reset: cover-notice; }
 .canonical-paper-cover-notices li { margin: 0; text-indent: 2em; counter-increment: cover-notice; }
