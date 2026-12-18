@@ -1049,6 +1049,18 @@ assert(
 // ─── 22-25. flow-panel 刀 1: 一页两姿态布局 + 讲评栏骨架 ───
 
 const pageCssSrc = read('app/src/features/paper-browse/paperBrowsePage.css')
+
+// BUB-522 跟进（Owner 2026-12-17「讲评栏 UI 很糙」）：讲评栏整栏 zoom 15/14、投屏 zoom 1.6，
+// 共享悬停滑块要先把 getBoundingClientRect 的屏幕像素除回容器自己的像素，否则滑块偏右偏大、撑出横向滚动条。
+assert('useFluidHover divides measured rects and pointer coords by the container CSS zoom',
+  (() => {
+    const hookSrc = read('app/src/components/useFluidHover.ts')
+    return /currentCSSZoom/.test(hookSrc)
+      && /left: \(box\.left - origin\.left\) \/ zoom/.test(hookSrc)
+      && /width: box\.width \/ zoom/.test(hookSrc)
+      && /\(clientX - origin\.left\) \/ zoom/.test(hookSrc)
+  })(),
+  'FluidHoverList highlight is measured in zoomed screen pixels')
 const sevenChoicesAnalysisSrc = read('app/src/features/paper-intelligence/SevenChoicesAnalysisPanel.tsx')
 const lectureAnalysisCssSrc = read('app/src/features/paper-intelligence/lectureAnalysisPanels.css')
 const paperIntelligenceCssSrc = read('app/src/features/paper-intelligence/paperIntelligence.css')

@@ -26,6 +26,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type MouseEventHandler, type RefObject } from 'react'
 
+/**
+ * 容器（或它的祖先）带 CSS zoom 时（整卷页 ≥1440 讲评栏整栏 zoom 15/14、投屏 1.6），getBoundingClientRect
+ * 给的是放大后的屏幕像素，而滑块的 --fh-* 和 scrollLeft/Top 是容器自己的像素：先除掉 zoom 再用，
+ * 不然滑块偏右、偏大，还会撑出横向滚动条（Owner 2026-12-17 报）。不支持 currentCSSZoom 的浏览器当 1。
+ */
+function cssZoom(element: HTMLElement): number {
+  const zoom = (element as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom
+  return typeof zoom === 'number' && zoom > 0 ? zoom : 1
+}
+
 export type FluidHoverAxis = 'x' | 'y' | 'xy'
 
 export type FluidHoverOptions = {
@@ -112,15 +122,16 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     const container = containerRef.current
     if (!container) return
     const origin = container.getBoundingClientRect()
+    const zoom = cssZoom(container)
     const items = Array.from(container.querySelectorAll<HTMLElement>(itemSelector))
       .filter((element) => !(isItemDisabled?.(element) ?? false))
     const toRect = (element: HTMLElement): Rect => {
       const box = element.getBoundingClientRect()
       return {
-        left: box.left - origin.left + container.scrollLeft,
-        top: box.top - origin.top + container.scrollTop,
-        width: box.width,
-        height: box.height,
+        left: (box.left - origin.left) / zoom + container.scrollLeft,
+        top: (box.top - origin.top) / zoom + container.scrollTop,
+        width: box.width / zoom,
+        height: box.height / zoom,
       }
     }
     itemsRef.current = items
@@ -159,7 +170,8 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     const container = containerRef.current
     if (!container) return null
     const origin = container.getBoundingClientRect()
-    return [clientX - origin.left + container.scrollLeft, clientY - origin.top + container.scrollTop]
+    const zoom = cssZoom(container)
+    return [(clientX - origin.left) / zoom + container.scrollLeft, (clientY - origin.top) / zoom + container.scrollTop]
   }, [])
 
   /** Pointer is in the item's hit area but off the box the highlight paints. */
