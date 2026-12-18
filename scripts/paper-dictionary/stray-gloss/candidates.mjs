@@ -117,6 +117,13 @@ export function createCandidateFilter() {
       const lemma = lemmas[last] ?? last
       if ((last.endsWith('s') && [last.slice(0, -1), last.slice(0, -2), `${last.slice(0, -3)}y`].includes(lemma))
         || (/men$/u.test(last) && lemma === `${last.slice(0, -3)}man`) || /children$/u.test(last)) return head + lemma
+      // 连字符词末段的规则复数（hand-holds → hand-hold）：ECDICT 原形表不收规则变化，末段单数查得到就并。
+      if (head && /[^s]s$/u.test(last) && found(last.slice(0, -1))) return head + last.slice(0, -1)
+      // 前缀 + 动词变形（co-founded → co-found、re-elected → re-elect）；well-dressed 这类形容词不动。
+      if (/^(?:co|re|pre|un|mis|over|under|out|self)-$/u.test(head)) {
+        const stem = stems(last).find(found)
+        if (stem) return head + stem
+      }
       return word.endsWith('s') && spellings.has(word.slice(0, -1)) ? word.slice(0, -1) : word
     }
     const groups = new Map()

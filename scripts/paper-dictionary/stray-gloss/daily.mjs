@@ -2,7 +2,7 @@
 // 游离词原文义侧表的每日增量（BUB-518，规划线程 12-16 定）：判义 daily 当天读过的卷顺带出游离词，代理按原句写意思，
 // 独立代理盲审，过了才写进 otter-data/stray-glosses.json（git），每周合成一笔推。
 //
-//   node daily.mjs pack <daily 工作目录…> [--max 300] [--work 目录]         从判义 daily 的 queue.json（strays 字段）出包
+//   node daily.mjs pack <daily.json | run 工作目录…> [--max 300] [--work 目录]  从判义 daily 的 queue.json（strays 字段）出包
 //   node daily.mjs pack --export <导出.json> --papers id,id [--max 300]     没有 strays 字段时用只读导出顶（样本、演练）
 //   node daily.mjs review <work>                                           抽 10%（至少 20 词）出盲审包
 //   node daily.mjs review-settle <work>                                    算盲审结果：错 >5% 整批不进，增量停用
@@ -76,13 +76,15 @@ export function* queueSentences(queue) {
   const real = queue.paper?.tier === 'gaokao'
   const text = new Map((queue.sentences ?? []).map(row => [`${row.blockKey}#${row.sentence}`, row.sentenceText]))
   const groupOf = new Map((queue.items ?? []).map(item => [item.blockKey, item.groupId]))
+  // 选项、没有待判项的块：blockKey 是 JSON 数组，第一段就是题组号。
+  const groupFromKey = blockKey => { try { const parts = JSON.parse(blockKey); return typeof parts?.[0] === 'string' ? parts[0] : null } catch { return null } }
   const seen = new Set()
   for (const stray of queue.strays ?? []) {
     const key = `${stray.blockKey}#${stray.sentence}`
     const sentence = text.get(key)
     if (!sentence || seen.has(key)) continue
     seen.add(key)
-    yield { paperId, groupId: groupOf.get(stray.blockKey) ?? null, real, sentence }
+    yield { paperId, groupId: groupOf.get(stray.blockKey) ?? groupFromKey(stray.blockKey), real, sentence }
   }
 }
 
@@ -94,7 +96,9 @@ async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WO
     if (!papers?.size) throw new Error('--export 要配 --papers')
     sentences = [...exportSentences(readJson(exportFile), { papers })]
   } else {
-    sentences = dirs.flatMap(dir => {
+    // 也可以直接给 sense-judge daily 的输出（daily.json）：取其中每份卷 run 的工作目录。
+    const workDirs = dirs.flatMap(arg => arg.endsWith('.json') ? (readJson(arg).results ?? []).map(row => row.work).filter(Boolean) : [arg])
+    sentences = workDirs.flatMap(dir => {
       const file = path.join(dir, 'queue.json')
       if (!existsSync(file)) { say(`${dir} 没有 queue.json，跳过`); return [] }
       const queue = readJson(file)

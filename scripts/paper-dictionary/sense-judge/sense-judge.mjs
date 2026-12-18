@@ -196,7 +196,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   mkdirSync(dir, { recursive: true })
   if (!takeQueueRead(paperId)) throw queueReadsExhausted()
   const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
-  const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}`)
+  const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`)
   const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)

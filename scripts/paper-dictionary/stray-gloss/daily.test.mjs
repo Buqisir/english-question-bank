@@ -39,6 +39,10 @@ test('判义队列：strays 按 (blockKey, sentence) 取原句，题组号从 it
     { paperId: 'paper-gaokao-2026-ii', groupId: null, real: true, sentence: 'Option text.' },
   ])
   assert.deepEqual([...queueSentences({ paper: { paperId: 'p' } })], [])
+  // 选项这类没有待判项的块：题组号从 blockKey（JSON 数组）第一段取。
+  const option = JSON.stringify(['group:p:listening', 'option', 'q1'])
+  assert.equal([...queueSentences({ paper: { paperId: 'p' }, items: [], sentences: [{ blockKey: option, sentence: 1, sentenceText: 'Get some relaxation.' }],
+    strays: [{ blockKey: option, sentence: 1 }] })][0].groupId, 'group:p:listening')
 })
 
 const packet = { batchId: 'sg-test', createdAt: '2026-12-16', source: 'test', words: [
@@ -107,11 +111,15 @@ test('写表：跳过的不写；已有的不覆盖；撤过的可以重写；�
 
 test('候选过滤：破折号粘连、原形是词条的复数/比较级/-ly 不出；查不到原形的并到原形', async () => {
   const words = collectWords([{ paperId: 'p', groupId: 'g', real: false,
-    sentence: 'her most loved thing-a gift; be careful-but quick; pangolins hide; it got trickier; he smiled shyly; an eleven-night trip' }])
+    sentence: 'her most loved thing-a gift; be careful-but quick; pangolins hide; it got trickier; he smiled shyly; an eleven-night trip; small hand-holds; she co-founded it' }])
   const { ranked, tally } = await createCandidateFilter().rank(words)
   const lemmas = ranked.map(row => row.lemma)
   assert.deepEqual(tally.skipped.dash?.sort(), ['careful-but', 'thing-a'])
   for (const word of ['thing-a', 'careful-but', 'pangolins', 'pangolin', 'shyly', 'eleven-night']) assert.ok(!lemmas.includes(word), word)
   const tricky = ranked.find(row => row.forms.includes('trickier'))
   if (tricky) assert.equal(tricky.lemma, 'tricky')
+  const holds = ranked.find(row => row.forms.includes('hand-holds'))
+  if (holds) assert.equal(holds.lemma, 'hand-hold')
+  const founded = ranked.find(row => row.forms.includes('co-founded'))
+  if (founded) assert.equal(founded.lemma, 'co-found')
 })
