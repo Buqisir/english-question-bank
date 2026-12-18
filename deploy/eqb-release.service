@@ -43,6 +43,11 @@ OOMPolicy=stop
 # in D state for 3 checks 60 s apart, and
 # Restart=always brings eqb back. "-": a watcher that cannot start never fails eqb.
 ExecStartPost=-/bin/bash /opt/eqb/current/deploy/eqb-pressure-watchdog.sh start $MAINPID
+# BUB-532 (2026-12-17; Owner 授权 23:31 PT): idle main process RSS 1.07 GB, of which only ~0.3 GB was
+# live JS data; ~460 MB was glibc malloc arenas (64 MB per thread) left behind by
+# short-lived workers (finalize, canonical validation, review detail). Two arenas
+# keep that native memory from piling up per thread.
+Environment=MALLOC_ARENA_MAX=2
 Environment=NODE_ENV=production
 Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/eqb/current/.playwright-browsers
 
