@@ -4,7 +4,7 @@
 // 手机底部 BottomTabs 三栏（结构、纸面、设置），选中块后「改文字」进全屏专注编辑。
 // 纸面本身由 HandoutEngine 直接画（见 handoutEngine.ts），React 不管纸里的 DOM。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { EditorState } from 'prosemirror-state'
+import { EditorState, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { keymap } from 'prosemirror-keymap'
 import { baseKeymap, toggleMark } from 'prosemirror-commands'
@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp, Document, List, PageBreak, RotateCcw, Settings, Tra
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
+import { Menu } from '../../shared-ui/Menu.tsx'
 import { ObjectToolbar } from '../../shared-ui/ObjectToolbar.tsx'
 import { SidePanel } from '../../shared-ui/SidePanel.tsx'
 import { ViewDock } from '../../shared-ui/ViewDock.tsx'
@@ -240,7 +241,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const selected = engineState.outline.find(item => item.id === engineState.selectedId) ?? null
   const selectedIndex = selected ? engineState.outline.indexOf(selected) : -1
   const statusText = {
-    idle: '', dirty: '未保存', saving: '正在保存…', saved: '已保存', error: '没存上，稍后自动再试', conflict: '在别处改过了，请刷新',
+    idle: '已保存', dirty: '未保存', saving: '正在保存…', saved: '已保存', error: '没存上，稍后自动再试', conflict: '在别处改过了，请刷新',
   }[saveState]
 
   const onTitle = (next: string) => {
@@ -286,10 +287,26 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         ))}
       </div>
       <span className="handout-band-gap" />
-      {narrow && <Button tone="strong" size="sm" onClick={() => setFocusEdit(selected.id)}>改文字</Button>}
-      <Button tone="subtle" size="sm" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移" disabled={selectedIndex <= 0} onClick={() => engine.moveBlock(selected.id, -1)} />
-      <Button tone="subtle" size="sm" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移" disabled={selectedIndex >= engineState.outline.length - 1} onClick={() => engine.moveBlock(selected.id, 1)} />
-      <Button tone="subtle" size="sm" icon={<PageBreak size={16} aria-hidden="true" />} label={selected.pageBreak ? '不再从新一页开始' : '从新一页开始'} aria-pressed={selected.pageBreak} onClick={() => engine.togglePageBreak(selected.id)} />
+      {narrow ? (
+        <>
+          <Button tone="strong" size="sm" onClick={() => setFocusEdit(selected.id)}>改文字</Button>
+          <span className="handout-band-spacer" />
+          <Menu
+            label="更多"
+            items={[
+              { key: 'up', label: '上移', disabled: selectedIndex <= 0, onSelect: () => engine.moveBlock(selected.id, -1) },
+              { key: 'down', label: '下移', disabled: selectedIndex >= engineState.outline.length - 1, onSelect: () => engine.moveBlock(selected.id, 1) },
+              { key: 'break', label: '从新一页开始', checked: selected.pageBreak, onSelect: () => engine.togglePageBreak(selected.id) },
+            ]}
+          />
+        </>
+      ) : (
+        <>
+          <Button tone="subtle" size="sm" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移" disabled={selectedIndex <= 0} onClick={() => engine.moveBlock(selected.id, -1)} />
+          <Button tone="subtle" size="sm" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移" disabled={selectedIndex >= engineState.outline.length - 1} onClick={() => engine.moveBlock(selected.id, 1)} />
+          <Button tone="subtle" size="sm" icon={<PageBreak size={16} aria-hidden="true" />} label={selected.pageBreak ? '不再从新一页开始' : '从新一页开始'} aria-pressed={selected.pageBreak} onClick={() => engine.togglePageBreak(selected.id)} />
+        </>
+      )}
       <Button tone="subtle" size="sm" icon={<Trash size={16} aria-hidden="true" />} label="删除这一块" onClick={() => engine.removeBlock(selected.id)} />
     </>
   ) : null
@@ -302,7 +319,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           {blockActions}
         </>
       ) : (
-        <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页 · 点纸上的字直接改，回车分块`}</span>
+        <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>
       )}
     </ObjectToolbar>
   )
@@ -351,7 +368,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             actions={<span className="handout-outline-count">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>}
             onClose={() => setOutlineOpen(false)}
             closeLabel="收起结构"
-            stickyTop={64}
+            stickyTop={12}
             className="handout-outline-panel"
           >
             {outline}
@@ -477,6 +494,7 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
         },
       },
     })
+    view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)))
     view.focus()
     return () => {
       if (view) engine.replaceBlockDoc(blockId, view.state.doc)
@@ -491,7 +509,6 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
       </div>
       <div className="handout-focus-body hd-doc" ref={hostRef} />
-      <p className="handout-focus-hint">回车会把这一段分成两块，接着改下一块。</p>
     </div>
   )
 }

@@ -4,7 +4,7 @@
 // 1. 量（measureHandoutBlock）：块在一个不缩放、和版心一样宽的隐藏容器里画好，量出总高度；
 //    文字块再量出每一行字的上下沿（相对块顶）。量高度永远在不缩放的容器里量（补测 B1：zoom 会改折行）。
 // 2. 摆（paginateHandout）：纯算术，不碰 DOM。文字块按行拆到下一页；构件整块不跨页，放不下挪到下一页；
-//    标题跟着下一块走；pageBreak 的块从新一页开始。
+//    标题跟着下一块走；pageBreak 的块从新一页开始；拆开的段落每边至少两行。
 //
 // 每个摆出来的片段是 { id, page, y, fromY, toY }：块从 fromY 到 toY 那一截，放在第 page 页版心里 y 处。
 // 画的时候整块画出来，用一个高 toY - fromY、overflow:hidden 的框截出这一截（屏幕和 PDF 都这样），
@@ -12,6 +12,7 @@
 // 切口放在上一行字底和下一行字顶的正中，不会切到字。
 
 const EPS = 0.5
+const MIN_LINES = 2
 
 /** 把一串矩形按竖直方向并成行：返回 [{ top, bottom }]，按从上到下排。 */
 export function groupLineRects(rects, originTop) {
@@ -96,10 +97,12 @@ export function paginateHandout(items, bodyHeight) {
         y = Math.min(bodyHeight, y + remaining)
         return
       }
-      if (fit < 0) {
+      // 拆开时每边至少两行（规划验收 2026-12-18）：下一页只会剩一行就少放一行；这一页放不下两行就整段挪。
+      if (fit >= 0 && rest.length - (fit + 1) < MIN_LINES) fit = Math.min(fit, rest.length - 1 - MIN_LINES)
+      if (fit < MIN_LINES - 1) {
         if (y > 0) { newPage(); continue }
-        // 一行都放不下一整页（不会真发生）：硬放第一行。
-        fit = 0
+        // 一整页都放不下（不会真发生）：页顶硬拆，能放几行放几行。
+        fit = Math.max(0, rest.findIndex(line => line.bottom - fromY > avail + EPS) - 1)
       }
       const cut = (rest[fit].bottom + rest[fit + 1].top) / 2
       frags.push({ id: item.id, page, y, fromY, toY: cut })

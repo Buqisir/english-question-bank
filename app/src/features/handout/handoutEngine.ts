@@ -284,8 +284,38 @@ export class HandoutEngine {
       }
       this.fragViews.set(block.id, views)
     }
+    if (this.orderFrags(activeView)) refocus = refocus ?? this.focus
     if (refocus) this.focusAt(refocus.id, refocus.pos)
     else if (activeView) this.keepCaretVisible()
+  }
+
+  /** 每页里片段的 DOM 顺序跟着摆放顺序走（读屏、Tab 和块选都按 DOM 顺序）。挪过就返回 true，焦点可能丢了。 */
+  private orderFrags(activeView: EditorView | null) {
+    let moved = false
+    let lostFocus = false
+    const byPage = new Map<number, HTMLElement[]>()
+    const seen = new Map<string, number>()
+    for (const frag of this.frags) {
+      const index = seen.get(frag.id) ?? 0
+      seen.set(frag.id, index + 1)
+      const item = this.fragViews.get(frag.id)?.[index]
+      if (!item) continue
+      const list = byPage.get(frag.page) ?? []
+      list.push(item.frag)
+      byPage.set(frag.page, list)
+    }
+    for (const [page, list] of byPage) {
+      const body = this.sheet(page).firstElementChild as HTMLElement
+      const current = Array.from(body.children)
+      if (list.every((el, i) => current[i] === el)) continue
+      moved = true
+      list.forEach((el, i) => {
+        if (body.children[i] === el) return
+        if (activeView && el.contains(activeView.dom)) lostFocus = true
+        body.insertBefore(el, body.children[i] ?? null)
+      })
+    }
+    return moved && lostFocus
   }
 
   private clampSelection(state: EditorState, doc: PMNode) {
@@ -563,8 +593,10 @@ export class HandoutEngine {
   private scrollIntoView(item: FragView, pos: number) {
     if (!item.view) return
     const coords = item.view.coordsAtPos(pos)
-    const margin = 48
-    if (coords.top < margin || coords.bottom > window.innerHeight - margin) {
+    // 上面让开操作带的带位（吸顶 56），下面让开缩放条。
+    const top = 88
+    const margin = 64
+    if (coords.top < top || coords.bottom > window.innerHeight - margin) {
       window.scrollBy({ top: coords.top - window.innerHeight / 2 })
     }
   }
