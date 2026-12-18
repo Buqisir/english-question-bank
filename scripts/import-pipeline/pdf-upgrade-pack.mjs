@@ -11,7 +11,7 @@
 //     # read only; works with the switch off and for a disabled pack (for checking)
 //
 // Env: EQB_ORIGIN (default https://eqbank.cc), EQB_WALK_USERNAME (default
-// agent-cloud, an import_agent account), EQBANK_AGENT_CLOUD_PASSWORD.
+// agent-cloud; an import_agent or Owner account), EQBANK_AGENT_CLOUD_PASSWORD.
 // Building works with EQB_BLOCK_PDF_PRODUCTS off; serving needs it on.
 import { writeFileSync } from 'node:fs'
 
@@ -29,7 +29,7 @@ const login = await fetch(`${origin}/api/auth/login`, { method: 'POST', redirect
   headers: { 'content-type': 'application/json', origin },
   body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
 const user = await login.json().catch(() => null)
-if (!login.ok || user?.user?.accountKind !== 'import_agent') fail(`登录失败：${login.status}`)
+if (!login.ok || (user?.user?.accountKind !== 'import_agent' && user?.user?.role !== 'owner')) fail(`登录失败：${login.status}`)
 const cookie = login.headers.getSetCookie().map(value => /^eqb_session=([^;]+)/.exec(value)?.[1]).find(Boolean)
 if (!cookie) fail('登录没有返回会话')
 
