@@ -1,0 +1,92 @@
+{
+  "entryId": "w:devotion",
+  "headword": "devotion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:devote",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "devote",
+        "kind": "base",
+        "entryId": "w:devote"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈvəʊʃən/",
+    "us": "/dɪˈvoʊʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:devotion#p-main",
+      "ipa": {
+        "uk": "/dɪˈvəʊʃən/",
+        "us": "/dɪˈvoʊʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "devotions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:devotion#s1",
+      "pos": "n.",
+      "glossZh": "投入；奉献",
+      "pronunciationId": "w:devotion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:devotion#s2",
+      "pos": "n.",
+      "glossZh": "热爱；忠诚",
+      "pronunciationId": "w:devotion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

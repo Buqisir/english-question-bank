@@ -1,0 +1,79 @@
+{
+  "entryId": "w:printer",
+  "headword": "printer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:print",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "print",
+        "kind": "base",
+        "entryId": "w:print"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprɪntə/",
+    "us": "/ˈprɪntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:printer#p-main",
+      "ipa": {
+        "uk": "/ˈprɪntə/",
+        "us": "/ˈprɪntər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "printers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:printer#s1",
+      "pos": "n.",
+      "glossZh": "打印机",
+      "pronunciationId": "w:printer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:downward",
+  "headword": "downward",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:down",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "down",
+        "kind": "base",
+        "entryId": "w:down"
+      },
+      {
+        "text": "ward",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaʊnwəd/",
+    "us": "/ˈdaʊnwərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:downward#p-main",
+      "ipa": {
+        "uk": "/ˈdaʊnwəd/",
+        "us": "/ˈdaʊnwərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:downward#s1",
+      "pos": "adv.",
+      "glossZh": "向下；下降",
+      "pronunciationId": "w:downward#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:downward#s2",
+      "pos": "adj.",
+      "glossZh": "向下的",
+      "pronunciationId": "w:downward#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

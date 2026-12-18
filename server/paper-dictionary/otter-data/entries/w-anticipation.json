@@ -1,0 +1,92 @@
+{
+  "entryId": "w:anticipation",
+  "headword": "anticipation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:anticipate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "anticipate",
+        "kind": "base",
+        "entryId": "w:anticipate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ænˌtɪsɪˈpeɪʃən/",
+    "us": "/ænˌtɪsəˈpeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:anticipation#p-main",
+      "ipa": {
+        "uk": "/ænˌtɪsɪˈpeɪʃən/",
+        "us": "/ænˌtɪsəˈpeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "anticipations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:anticipation#s1",
+      "pos": "n.",
+      "glossZh": "预先想到；预感",
+      "pronunciationId": "w:anticipation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:anticipation#s2",
+      "pos": "n.",
+      "glossZh": "期待；期盼",
+      "pronunciationId": "w:anticipation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,88 @@
+{
+  "entryId": "w:symbolic",
+  "headword": "symbolic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:symbol",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "symbol",
+        "kind": "base",
+        "entryId": "w:symbol"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪmˈbɒlɪk/",
+    "us": "/sɪmˈbɑːlɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:symbolic#p-main",
+      "ipa": {
+        "uk": "/sɪmˈbɒlɪk/",
+        "us": "/sɪmˈbɑːlɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:symbolic#s1",
+      "pos": "adj.",
+      "glossZh": "符号的",
+      "pronunciationId": "w:symbolic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:symbolic#s2",
+      "pos": "adj.",
+      "glossZh": "象征性的",
+      "pronunciationId": "w:symbolic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

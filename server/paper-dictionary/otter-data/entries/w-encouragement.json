@@ -1,0 +1,92 @@
+{
+  "entryId": "w:encouragement",
+  "headword": "encouragement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:encourage",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "encourage",
+        "kind": "base",
+        "entryId": "w:encourage"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈkʌrɪdʒmənt/",
+    "us": "/ɪnˈkɜːrɪdʒmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:encouragement#p-main",
+      "ipa": {
+        "uk": "/ɪnˈkʌrɪdʒmənt/",
+        "us": "/ɪnˈkɜːrɪdʒmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "encouragements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:encouragement#s1",
+      "pos": "n.",
+      "glossZh": "鼓励",
+      "pronunciationId": "w:encouragement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:encouragement#s2",
+      "pos": "n.",
+      "glossZh": "鼓舞",
+      "pronunciationId": "w:encouragement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:securely",
+  "headword": "securely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:secure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "secure",
+        "kind": "base",
+        "entryId": "w:secure"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪˈkjʊəli/",
+    "us": "/sɪˈkjʊrli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:securely#p-main",
+      "ipa": {
+        "uk": "/sɪˈkjʊəli/",
+        "us": "/sɪˈkjʊrli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:securely#s1",
+      "pos": "adv.",
+      "glossZh": "安全地；稳妥地",
+      "pronunciationId": "w:securely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

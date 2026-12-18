@@ -1,0 +1,64 @@
+{
+  "entryId": "w:cheater",
+  "headword": "cheater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃiːtə/",
+    "us": "/ˈtʃiːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cheater#p-main",
+      "ipa": {
+        "uk": "/ˈtʃiːtə/",
+        "us": "/ˈtʃiːtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cheaters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cheater#s1",
+      "pos": "n.",
+      "glossZh": "作弊者；欺骗者",
+      "pronunciationId": "w:cheater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

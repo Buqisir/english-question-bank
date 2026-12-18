@@ -1,0 +1,67 @@
+{
+  "entryId": "w:workload",
+  "headword": "workload",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːkləʊd/",
+    "us": "/ˈwɜːkloʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:workload#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːkləʊd/",
+        "us": "/ˈwɜːkloʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "workloads",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:workload#s1",
+      "pos": "n.",
+      "glossZh": "工作量",
+      "pronunciationId": "w:workload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

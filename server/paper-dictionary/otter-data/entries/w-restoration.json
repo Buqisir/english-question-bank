@@ -1,0 +1,79 @@
+{
+  "entryId": "w:restoration",
+  "headword": "restoration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:restore",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "restore",
+        "kind": "base",
+        "entryId": "w:restore"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrestəˈreɪʃən/",
+    "us": "/ˌrestəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restoration#p-main",
+      "ipa": {
+        "uk": "/ˌrestəˈreɪʃən/",
+        "us": "/ˌrestəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "restorations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restoration#s1",
+      "pos": "n.",
+      "glossZh": "恢复；修复过程",
+      "pronunciationId": "w:restoration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

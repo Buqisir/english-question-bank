@@ -1,0 +1,79 @@
+{
+  "entryId": "w:seafood",
+  "headword": "seafood",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sea",
+        "kind": "part",
+        "entryId": "w:sea"
+      },
+      {
+        "text": "food",
+        "kind": "part",
+        "entryId": "w:food"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiːfuːd/",
+    "us": "/ˈsiːfuːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seafood#p-main",
+      "ipa": {
+        "uk": "/ˈsiːfuːd/",
+        "us": "/ˈsiːfuːd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "seafoods",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seafood#s1",
+      "pos": "n.",
+      "glossZh": "海鲜；海产食物",
+      "pronunciationId": "w:seafood#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

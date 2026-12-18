@@ -1,0 +1,92 @@
+{
+  "entryId": "w:energize",
+  "headword": "energize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈenədʒaɪz/",
+    "us": "/ˈenərdʒaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:energize#p-main",
+      "ipa": {
+        "uk": "/ˈenədʒaɪz/",
+        "us": "/ˈenərdʒaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "energizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "energizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "energized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:energize#s1",
+      "pos": "v.",
+      "glossZh": "使精力充沛",
+      "pronunciationId": "w:energize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:energize#s2",
+      "pos": "v.",
+      "glossZh": "给设备或电路通电",
+      "pronunciationId": "w:energize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

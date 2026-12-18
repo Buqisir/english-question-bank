@@ -1,0 +1,82 @@
+{
+  "entryId": "w:distaste",
+  "headword": "distaste",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:taste",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "taste",
+        "kind": "base",
+        "entryId": "w:taste"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsˈteɪst/",
+    "us": "/ˌdɪsˈteɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:distaste#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsˈteɪst/",
+        "us": "/ˌdɪsˈteɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "distastes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:distaste#s1",
+      "pos": "n.",
+      "glossZh": "反感；不喜欢",
+      "pronunciationId": "w:distaste#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

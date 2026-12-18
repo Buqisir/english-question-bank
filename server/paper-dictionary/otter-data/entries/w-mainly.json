@@ -1,0 +1,72 @@
+{
+  "entryId": "w:mainly",
+  "headword": "mainly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:main",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "main",
+        "kind": "base",
+        "entryId": "w:main"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪnli/",
+    "us": "/ˈmeɪnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mainly#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪnli/",
+        "us": "/ˈmeɪnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mainly#s1",
+      "pos": "adv.",
+      "glossZh": "主要地；大部分地",
+      "pronunciationId": "w:mainly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

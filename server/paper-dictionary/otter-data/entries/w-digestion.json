@@ -1,0 +1,79 @@
+{
+  "entryId": "w:digestion",
+  "headword": "digestion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:digest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "digest",
+        "kind": "base",
+        "entryId": "w:digest"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/daɪˈdʒestʃən/",
+    "us": "/daɪˈdʒestʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:digestion#p-main",
+      "ipa": {
+        "uk": "/daɪˈdʒestʃən/",
+        "us": "/daɪˈdʒestʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "digestions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:digestion#s1",
+      "pos": "n.",
+      "glossZh": "消化过程",
+      "pronunciationId": "w:digestion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

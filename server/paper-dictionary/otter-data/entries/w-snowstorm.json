@@ -1,0 +1,79 @@
+{
+  "entryId": "w:snowstorm",
+  "headword": "snowstorm",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "snow",
+        "kind": "part",
+        "entryId": "w:snow"
+      },
+      {
+        "text": "storm",
+        "kind": "part",
+        "entryId": "w:storm"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsnəʊstɔːm/",
+    "us": "/ˈsnoʊstɔːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:snowstorm#p-main",
+      "ipa": {
+        "uk": "/ˈsnəʊstɔːm/",
+        "us": "/ˈsnoʊstɔːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "snowstorms",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:snowstorm#s1",
+      "pos": "n.",
+      "glossZh": "暴风雪",
+      "pronunciationId": "w:snowstorm#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,105 @@
+{
+  "entryId": "w:statement",
+  "headword": "statement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:state",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "state",
+        "kind": "base",
+        "entryId": "w:state"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsteɪtmənt/",
+    "us": "/ˈsteɪtmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:statement#p-main",
+      "ipa": {
+        "uk": "/ˈsteɪtmənt/",
+        "us": "/ˈsteɪtmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "statements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:statement#s1",
+      "pos": "n.",
+      "glossZh": "声明；说法",
+      "pronunciationId": "w:statement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:statement#s2",
+      "pos": "n.",
+      "glossZh": "立场；观点陈述",
+      "pronunciationId": "w:statement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:statement#s3",
+      "pos": "n.",
+      "glossZh": "账单；财务明细",
+      "pronunciationId": "w:statement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:recreate",
+  "headword": "recreate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrekrɪeɪt/",
+    "us": "/ˈrekrɪeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recreate#p-main",
+      "ipa": {
+        "uk": "/ˈrekrɪeɪt/",
+        "us": "/ˈrekrɪeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "recreates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "recreating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "recreated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recreate#s1",
+      "pos": "v.",
+      "glossZh": "重现；再造",
+      "pronunciationId": "w:recreate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

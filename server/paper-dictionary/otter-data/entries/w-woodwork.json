@@ -1,0 +1,92 @@
+{
+  "entryId": "w:woodwork",
+  "headword": "woodwork",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wood",
+        "kind": "part",
+        "entryId": "w:wood"
+      },
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʊdwɜːk/",
+    "us": "/ˈwʊdwɜːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:woodwork#p-main",
+      "ipa": {
+        "uk": "/ˈwʊdwɜːk/",
+        "us": "/ˈwʊdwɜːrk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "woodworks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:woodwork#s1",
+      "pos": "n.",
+      "glossZh": "木制构件；木制品",
+      "pronunciationId": "w:woodwork#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:woodwork#s2",
+      "pos": "n.",
+      "glossZh": "木工活；木工",
+      "pronunciationId": "w:woodwork#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

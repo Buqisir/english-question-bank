@@ -1,0 +1,72 @@
+{
+  "entryId": "w:gently",
+  "headword": "gently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:gentle",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "gentle",
+        "kind": "base",
+        "entryId": "w:gentle"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒentli/",
+    "us": "/ˈdʒentli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gently#p-main",
+      "ipa": {
+        "uk": "/ˈdʒentli/",
+        "us": "/ˈdʒentli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gently#s1",
+      "pos": "adv.",
+      "glossZh": "轻柔地；温和地",
+      "pronunciationId": "w:gently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

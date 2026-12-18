@@ -1,0 +1,79 @@
+{
+  "entryId": "w:discourage",
+  "headword": "discourage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈkʌrɪdʒ/",
+    "us": "/dɪsˈkɜːrɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:discourage#p-main",
+      "ipa": {
+        "uk": "/dɪsˈkʌrɪdʒ/",
+        "us": "/dɪsˈkɜːrɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "discourages",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "discouraging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "discouraged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:discourage#s1",
+      "pos": "v.",
+      "glossZh": "使泄气；打击信心",
+      "pronunciationId": "w:discourage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

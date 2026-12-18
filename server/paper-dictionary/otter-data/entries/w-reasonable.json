@@ -1,0 +1,85 @@
+{
+  "entryId": "w:reasonable",
+  "headword": "reasonable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reason",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reason",
+        "kind": "base",
+        "entryId": "w:reason"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːzənəbəl/",
+    "us": "/ˈriːzənəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reasonable#p-main",
+      "ipa": {
+        "uk": "/ˈriːzənəbəl/",
+        "us": "/ˈriːzənəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reasonable#s1",
+      "pos": "adj.",
+      "glossZh": "合理的；公平的",
+      "pronunciationId": "w:reasonable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reasonable#s2",
+      "pos": "adj.",
+      "glossZh": "适度的；不过分的",
+      "pronunciationId": "w:reasonable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

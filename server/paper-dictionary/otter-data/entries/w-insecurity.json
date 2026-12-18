@@ -1,0 +1,67 @@
+{
+  "entryId": "w:insecurity",
+  "headword": "insecurity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnsɪˈkjʊərəti/",
+    "us": "/ˌɪnsɪˈkjʊərəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insecurity#p-main",
+      "ipa": {
+        "uk": "/ˌɪnsɪˈkjʊərəti/",
+        "us": "/ˌɪnsɪˈkjʊərəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "insecurities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insecurity#s1",
+      "pos": "n.",
+      "glossZh": "不安全感",
+      "pronunciationId": "w:insecurity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

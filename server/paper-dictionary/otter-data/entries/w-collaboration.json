@@ -1,0 +1,79 @@
+{
+  "entryId": "w:collaboration",
+  "headword": "collaboration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:collaborate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "collaborate",
+        "kind": "base",
+        "entryId": "w:collaborate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˌlæbəˈreɪʃən/",
+    "us": "/kəˌlæbəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:collaboration#p-main",
+      "ipa": {
+        "uk": "/kəˌlæbəˈreɪʃən/",
+        "us": "/kəˌlæbəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "collaborations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:collaboration#s1",
+      "pos": "n.",
+      "glossZh": "合作；协作",
+      "pronunciationId": "w:collaboration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

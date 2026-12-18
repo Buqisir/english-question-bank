@@ -1,0 +1,92 @@
+{
+  "entryId": "w:wavelength",
+  "headword": "wavelength",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wave",
+        "kind": "part",
+        "entryId": "w:wave"
+      },
+      {
+        "text": "length",
+        "kind": "part",
+        "entryId": "w:length"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweɪvleŋθ/",
+    "us": "/ˈweɪvˌleŋθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wavelength#p-main",
+      "ipa": {
+        "uk": "/ˈweɪvleŋθ/",
+        "us": "/ˈweɪvˌleŋθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wavelengths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wavelength#s1",
+      "pos": "n.",
+      "glossZh": "波长",
+      "pronunciationId": "w:wavelength#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:wavelength#s2",
+      "pos": "n.",
+      "glossZh": "思路合拍",
+      "pronunciationId": "w:wavelength#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

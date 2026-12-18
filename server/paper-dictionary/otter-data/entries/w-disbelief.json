@@ -1,0 +1,92 @@
+{
+  "entryId": "w:disbelief",
+  "headword": "disbelief",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:belief",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "belief",
+        "kind": "base",
+        "entryId": "w:belief"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsbɪˈliːf/",
+    "us": "/ˌdɪsbɪˈliːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disbelief#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsbɪˈliːf/",
+        "us": "/ˌdɪsbɪˈliːf/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disbeliefs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disbelief#s1",
+      "pos": "n.",
+      "glossZh": "难以相信；不相信",
+      "pronunciationId": "w:disbelief#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disbelief#s2",
+      "pos": "n.",
+      "glossZh": "惊讶",
+      "pronunciationId": "w:disbelief#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

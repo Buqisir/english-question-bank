@@ -1,0 +1,121 @@
+{
+  "entryId": "w:sideline",
+  "headword": "sideline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      },
+      {
+        "text": "line",
+        "kind": "part",
+        "entryId": "w:line"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsaɪdlaɪn/",
+    "us": "/ˈsaɪdlaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sideline#p-main",
+      "ipa": {
+        "uk": "/ˈsaɪdlaɪn/",
+        "us": "/ˈsaɪdlaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sidelines",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sidelining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sidelined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sideline#s1",
+      "pos": "n.",
+      "glossZh": "副业；附带事项",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sideline#s2",
+      "pos": "n.",
+      "glossZh": "比赛场地边线",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sideline#s3",
+      "pos": "v.",
+      "glossZh": "使不能上场",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

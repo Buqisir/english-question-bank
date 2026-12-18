@@ -1,0 +1,80 @@
+{
+  "entryId": "w:connectivity",
+  "headword": "connectivity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/kənekˈtɪvɪti/",
+    "us": "/kənekˈtɪvɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:connectivity#p-main",
+      "ipa": {
+        "uk": "/kənekˈtɪvɪti/",
+        "us": "/kənekˈtɪvɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "connectivities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:connectivity#s1",
+      "pos": "n.",
+      "glossZh": "连接；连通性",
+      "pronunciationId": "w:connectivity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:connectivity#s2",
+      "pos": "n.",
+      "glossZh": "网络连接能力",
+      "pronunciationId": "w:connectivity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

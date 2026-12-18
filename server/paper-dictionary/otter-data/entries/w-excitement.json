@@ -1,0 +1,80 @@
+{
+  "entryId": "w:excitement",
+  "headword": "excitement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈsaɪtmənt/",
+    "us": "/ɪkˈsaɪtmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:excitement#p-main",
+      "ipa": {
+        "uk": "/ɪkˈsaɪtmənt/",
+        "us": "/ɪkˈsaɪtmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "excitements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:excitement#s1",
+      "pos": "n.",
+      "glossZh": "兴奋；激动",
+      "pronunciationId": "w:excitement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:excitement#s2",
+      "pos": "n.",
+      "glossZh": "令人兴奋的事；刺激",
+      "pronunciationId": "w:excitement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

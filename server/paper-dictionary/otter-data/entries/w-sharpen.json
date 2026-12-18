@@ -1,0 +1,107 @@
+{
+  "entryId": "w:sharpen",
+  "headword": "sharpen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sharp",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sharp",
+        "kind": "base",
+        "entryId": "w:sharp"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɑːpən/",
+    "us": "/ˈʃɑːrpən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sharpen#p-main",
+      "ipa": {
+        "uk": "/ˈʃɑːpən/",
+        "us": "/ˈʃɑːrpən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sharpens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sharpening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sharpened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sharpen#s1",
+      "pos": "v.",
+      "glossZh": "使变锋利；使更尖锐",
+      "pronunciationId": "w:sharpen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sharpen#s2",
+      "pos": "v.",
+      "glossZh": "变得锋利；变得更尖锐",
+      "pronunciationId": "w:sharpen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

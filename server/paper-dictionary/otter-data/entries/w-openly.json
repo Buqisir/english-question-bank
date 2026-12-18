@@ -1,0 +1,72 @@
+{
+  "entryId": "w:openly",
+  "headword": "openly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:open",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "open",
+        "kind": "base",
+        "entryId": "w:open"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈəʊpənli/",
+    "us": "/ˈoʊpənli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:openly#p-main",
+      "ipa": {
+        "uk": "/ˈəʊpənli/",
+        "us": "/ˈoʊpənli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:openly#s1",
+      "pos": "adv.",
+      "glossZh": "公开地；显而易见地",
+      "pronunciationId": "w:openly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

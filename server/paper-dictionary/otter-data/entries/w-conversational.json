@@ -1,0 +1,85 @@
+{
+  "entryId": "w:conversational",
+  "headword": "conversational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conversation",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "conversation",
+        "kind": "base",
+        "entryId": "w:conversation"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒnvəˈseɪʃənəl/",
+    "us": "/ˌkɑːnvəˈseɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conversational#p-main",
+      "ipa": {
+        "uk": "/ˌkɒnvəˈseɪʃənəl/",
+        "us": "/ˌkɑːnvəˈseɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conversational#s1",
+      "pos": "adj.",
+      "glossZh": "健谈的；爱聊天的",
+      "pronunciationId": "w:conversational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:conversational#s2",
+      "pos": "adj.",
+      "glossZh": "交谈式的；像聊天一样的",
+      "pronunciationId": "w:conversational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

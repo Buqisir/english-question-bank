@@ -1,0 +1,72 @@
+{
+  "entryId": "w:primarily",
+  "headword": "primarily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:primary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "primary",
+        "kind": "base",
+        "entryId": "w:primary"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/praɪˈmerəli/",
+    "us": "/praɪˈmerəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:primarily#p-main",
+      "ipa": {
+        "uk": "/praɪˈmerəli/",
+        "us": "/praɪˈmerəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:primarily#s1",
+      "pos": "adv.",
+      "glossZh": "主要地；首先",
+      "pronunciationId": "w:primarily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

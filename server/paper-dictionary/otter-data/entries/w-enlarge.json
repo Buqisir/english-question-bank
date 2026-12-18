@@ -1,0 +1,120 @@
+{
+  "entryId": "w:enlarge",
+  "headword": "enlarge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:large",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "large",
+        "kind": "base",
+        "entryId": "w:large"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈlɑːdʒ/",
+    "us": "/ɪnˈlɑːrdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enlarge#p-main",
+      "ipa": {
+        "uk": "/ɪnˈlɑːdʒ/",
+        "us": "/ɪnˈlɑːrdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enlarges",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enlarging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "enlarged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enlarge#s1",
+      "pos": "v.",
+      "glossZh": "使……变大",
+      "pronunciationId": "w:enlarge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:enlarge#s2",
+      "pos": "v.",
+      "glossZh": "变大",
+      "pronunciationId": "w:enlarge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:enlarge#s3",
+      "pos": "v.",
+      "glossZh": "扩展；拓宽",
+      "pronunciationId": "w:enlarge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

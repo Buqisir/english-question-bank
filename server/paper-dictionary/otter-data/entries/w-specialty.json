@@ -1,0 +1,92 @@
+{
+  "entryId": "w:specialty",
+  "headword": "specialty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:special",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "special",
+        "kind": "base",
+        "entryId": "w:special"
+      },
+      {
+        "text": "ty",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspeʃəlti/",
+    "us": "/ˈspeʃəlti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:specialty#p-main",
+      "ipa": {
+        "uk": "/ˈspeʃəlti/",
+        "us": "/ˈspeʃəlti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "specialties",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:specialty#s1",
+      "pos": "n.",
+      "glossZh": "专长；专门本领",
+      "pronunciationId": "w:specialty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:specialty#s2",
+      "pos": "n.",
+      "glossZh": "地方特色产品",
+      "pronunciationId": "w:specialty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

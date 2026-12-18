@@ -1,0 +1,119 @@
+{
+  "entryId": "w:counter",
+  "headword": "counter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkaʊntə/",
+    "us": "/ˈkaʊntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:counter#p-main",
+      "ipa": {
+        "uk": "/ˈkaʊntə/",
+        "us": "/ˈkaʊntər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "counters",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "countering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "countered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:counter#s1",
+      "pos": "n.",
+      "glossZh": "筹码",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s2",
+      "pos": "n.",
+      "glossZh": "柜台",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s3",
+      "pos": "v.",
+      "glossZh": "反驳；对抗",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s4",
+      "pos": "adj.",
+      "glossZh": "相反的；对立的",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

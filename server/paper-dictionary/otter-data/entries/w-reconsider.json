@@ -1,0 +1,97 @@
+{
+  "entryId": "w:reconsider",
+  "headword": "reconsider",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:consider",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "consider",
+        "kind": "base",
+        "entryId": "w:consider"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːkənˈsɪdə/",
+    "us": "/ˌriːkənˈsɪdə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reconsider#p-main",
+      "ipa": {
+        "uk": "/ˌriːkənˈsɪdə/",
+        "us": "/ˌriːkənˈsɪdə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "reconsiders",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reconsidering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reconsidered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reconsider#s1",
+      "pos": "v.",
+      "glossZh": "重新考虑",
+      "pronunciationId": "w:reconsider#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

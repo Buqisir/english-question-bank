@@ -1,0 +1,95 @@
+{
+  "entryId": "w:storybook",
+  "headword": "storybook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "story",
+        "kind": "part",
+        "entryId": "w:story"
+      },
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɒːrɪbʊk/",
+    "us": "/ˈstɑːːrɪbʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:storybook#p-main",
+      "ipa": {
+        "uk": "/ˈstɒːrɪbʊk/",
+        "us": "/ˈstɑːːrɪbʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "storybooks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:storybook#s1",
+      "pos": "n.",
+      "glossZh": "故事书",
+      "pronunciationId": "w:storybook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:storybook#s2",
+      "pos": "adj.",
+      "glossZh": "童话般的；理想化的",
+      "pronunciationId": "w:storybook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

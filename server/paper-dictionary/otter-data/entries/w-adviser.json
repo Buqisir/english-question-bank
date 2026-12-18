@@ -1,0 +1,79 @@
+{
+  "entryId": "w:adviser",
+  "headword": "adviser",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:advise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "advise",
+        "kind": "base",
+        "entryId": "w:advise"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ədˈvaɪzə/",
+    "us": "/ədˈvaɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adviser#p-main",
+      "ipa": {
+        "uk": "/ədˈvaɪzə/",
+        "us": "/ədˈvaɪzər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "advisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adviser#s1",
+      "pos": "n.",
+      "glossZh": "顾问；咨询者",
+      "pronunciationId": "w:adviser#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

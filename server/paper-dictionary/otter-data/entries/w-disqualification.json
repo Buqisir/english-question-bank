@@ -1,0 +1,79 @@
+{
+  "entryId": "w:disqualification",
+  "headword": "disqualification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:qualification",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "qualification",
+        "kind": "base",
+        "entryId": "w:qualification"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˌkwɒlɪfɪˈkeɪʃən/",
+    "us": "/dɪsˌkwɑːləfɪˈkeɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disqualification#p-main",
+      "ipa": {
+        "uk": "/dɪsˌkwɒlɪfɪˈkeɪʃən/",
+        "us": "/dɪsˌkwɑːləfɪˈkeɪʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disqualifications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disqualification#s1",
+      "pos": "n.",
+      "glossZh": "取消资格；失去资格",
+      "pronunciationId": "w:disqualification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:politely",
+  "headword": "politely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:polite",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "polite",
+        "kind": "base",
+        "entryId": "w:polite"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈlaɪtli/",
+    "us": "/pəˈlaɪtli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:politely#p-main",
+      "ipa": {
+        "uk": "/pəˈlaɪtli/",
+        "us": "/pəˈlaɪtli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:politely#s1",
+      "pos": "adv.",
+      "glossZh": "礼貌地；客气地",
+      "pronunciationId": "w:politely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

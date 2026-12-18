@@ -1,0 +1,85 @@
+{
+  "entryId": "w:skinny",
+  "headword": "skinny",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:skin",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "skin",
+        "kind": "base",
+        "entryId": "w:skin"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskɪni/",
+    "us": "/ˈskɪni/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skinny#p-main",
+      "ipa": {
+        "uk": "/ˈskɪni/",
+        "us": "/ˈskɪni/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "skinnier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "skinniest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skinny#s1",
+      "pos": "adj.",
+      "glossZh": "极瘦的；皮包骨的",
+      "pronunciationId": "w:skinny#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

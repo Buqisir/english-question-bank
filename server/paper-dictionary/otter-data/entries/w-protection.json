@@ -1,0 +1,92 @@
+{
+  "entryId": "w:protection",
+  "headword": "protection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:protect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "protect",
+        "kind": "base",
+        "entryId": "w:protect"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈtekʃən/",
+    "us": "/prəˈtekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:protection#p-main",
+      "ipa": {
+        "uk": "/prəˈtekʃən/",
+        "us": "/prəˈtekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "protections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:protection#s1",
+      "pos": "n.",
+      "glossZh": "保护",
+      "pronunciationId": "w:protection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:protection#s2",
+      "pos": "n.",
+      "glossZh": "保护措施；防护物",
+      "pronunciationId": "w:protection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

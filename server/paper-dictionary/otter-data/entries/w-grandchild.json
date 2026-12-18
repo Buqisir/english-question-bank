@@ -1,0 +1,82 @@
+{
+  "entryId": "w:grandchild",
+  "headword": "grandchild",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "grand",
+        "kind": "part",
+        "entryId": "w:grand"
+      },
+      {
+        "text": "child",
+        "kind": "part",
+        "entryId": "w:child"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈ^rændtʃaɪld/",
+    "us": "/ˈ^rændtʃaɪld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grandchild#p-main",
+      "ipa": {
+        "uk": "/ˈ^rændtʃaɪld/",
+        "us": "/ˈ^rændtʃaɪld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "grandchildren",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grandchild#s1",
+      "pos": "n.",
+      "glossZh": "孙辈；孙子或孙女",
+      "pronunciationId": "w:grandchild#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

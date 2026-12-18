@@ -1,0 +1,92 @@
+{
+  "entryId": "w:creation",
+  "headword": "creation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:create",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "create",
+        "kind": "base",
+        "entryId": "w:create"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kriˈeɪʃən/",
+    "us": "/kriˈeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:creation#p-main",
+      "ipa": {
+        "uk": "/kriˈeɪʃən/",
+        "us": "/kriˈeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "creations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:creation#s1",
+      "pos": "n.",
+      "glossZh": "作品；创造物",
+      "pronunciationId": "w:creation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:creation#s2",
+      "pos": "n.",
+      "glossZh": "创造；创立",
+      "pronunciationId": "w:creation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

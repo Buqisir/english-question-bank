@@ -1,0 +1,85 @@
+{
+  "entryId": "w:uphill",
+  "headword": "uphill",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hill",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "up",
+        "kind": "prefix"
+      },
+      {
+        "text": "hill",
+        "kind": "base",
+        "entryId": "w:hill"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʌphɪl/",
+    "us": "/ˈʌphɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uphill#p-main",
+      "ipa": {
+        "uk": "/ˈʌphɪl/",
+        "us": "/ˈʌphɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uphill#s1",
+      "pos": "adv.",
+      "glossZh": "向上坡；向高处",
+      "pronunciationId": "w:uphill#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uphill#s2",
+      "pos": "adj.",
+      "glossZh": "上坡的；坡上的",
+      "pronunciationId": "w:uphill#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:painter",
+  "headword": "painter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:paint",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "paint",
+        "kind": "base",
+        "entryId": "w:paint"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪntə/",
+    "us": "/ˈpeɪntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:painter#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪntə/",
+        "us": "/ˈpeɪntər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "painters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:painter#s1",
+      "pos": "n.",
+      "glossZh": "画家",
+      "pronunciationId": "w:painter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:painter#s2",
+      "pos": "n.",
+      "glossZh": "油漆工",
+      "pronunciationId": "w:painter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

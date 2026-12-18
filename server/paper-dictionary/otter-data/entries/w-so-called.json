@@ -1,0 +1,85 @@
+{
+  "entryId": "w:so-called",
+  "headword": "so-called",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "so",
+        "kind": "part",
+        "entryId": "w:so"
+      },
+      {
+        "text": "called",
+        "kind": "part",
+        "entryId": "w:call"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsəʊˌkɔːld/",
+    "us": "/ˈsoʊˌkɔːld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:so-called#p-main",
+      "ipa": {
+        "uk": "/ˈsəʊˌkɔːld/",
+        "us": "/ˈsoʊˌkɔːld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:so-called#s1",
+      "pos": "adj.",
+      "glossZh": "被称为……的",
+      "pronunciationId": "w:so-called#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:so-called#s2",
+      "pos": "adj.",
+      "glossZh": "所谓的；名不副实的",
+      "pronunciationId": "w:so-called#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

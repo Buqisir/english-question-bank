@@ -1,0 +1,79 @@
+{
+  "entryId": "w:wonderland",
+  "headword": "wonderland",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wonder",
+        "kind": "part",
+        "entryId": "w:wonder"
+      },
+      {
+        "text": "land",
+        "kind": "part",
+        "entryId": "w:land"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʌndəˌlænd/",
+    "us": "/ˈwʌndərˌlænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wonderland#p-main",
+      "ipa": {
+        "uk": "/ˈwʌndəˌlænd/",
+        "us": "/ˈwʌndərˌlænd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wonderlands",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wonderland#s1",
+      "pos": "n.",
+      "glossZh": "奇迹之地；神奇的地方",
+      "pronunciationId": "w:wonderland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

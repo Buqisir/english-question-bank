@@ -1,0 +1,92 @@
+{
+  "entryId": "w:mobility",
+  "headword": "mobility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mobile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mobile",
+        "kind": "base",
+        "entryId": "w:mobile"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/məˈbɪlɪti/",
+    "us": "/moʊˈbɪlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mobility#p-main",
+      "ipa": {
+        "uk": "/məˈbɪlɪti/",
+        "us": "/moʊˈbɪlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mobilities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mobility#s1",
+      "pos": "n.",
+      "glossZh": "行动能力；移动性",
+      "pronunciationId": "w:mobility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mobility#s2",
+      "pos": "n.",
+      "glossZh": "社会流动性",
+      "pronunciationId": "w:mobility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

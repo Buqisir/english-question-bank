@@ -1,0 +1,139 @@
+{
+  "entryId": "w:consult",
+  "headword": "consult",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:consultation",
+      "headword": "consultation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒnsʌlt/",
+    "us": "/ˈkɑːnsʌlt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:consult#p-main",
+      "ipa": {
+        "uk": "/ˈkɒnsʌlt/",
+        "us": "/ˈkɑːnsʌlt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "consults",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "consulting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "consulted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:consult#s1",
+      "pos": "v.",
+      "glossZh": "共同商量；征求意见",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:consult#s2",
+      "pos": "v.",
+      "glossZh": "向某人征求意见",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:consult#s3",
+      "pos": "v.",
+      "glossZh": "查阅资料",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:consult#s4",
+      "pos": "v.",
+      "glossZh": "考虑；顾及",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:consult#s5",
+      "pos": "n.",
+      "glossZh": "专业咨询或就诊",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

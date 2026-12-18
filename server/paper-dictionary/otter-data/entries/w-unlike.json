@@ -1,0 +1,98 @@
+{
+  "entryId": "w:unlike",
+  "headword": "unlike",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:like",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "like",
+        "kind": "base",
+        "entryId": "w:like"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈlaɪk/",
+    "us": "/ˌʌnˈlaɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unlike#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈlaɪk/",
+        "us": "/ˌʌnˈlaɪk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unlike#s1",
+      "pos": "prep.",
+      "glossZh": "不同于；不像",
+      "pronunciationId": "w:unlike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unlike#s2",
+      "pos": "prep.",
+      "glossZh": "与……相反；相比之下",
+      "pronunciationId": "w:unlike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unlike#s3",
+      "pos": "adj.",
+      "glossZh": "不像的；不同的",
+      "pronunciationId": "w:unlike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

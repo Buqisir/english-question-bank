@@ -1,0 +1,92 @@
+{
+  "entryId": "w:adjustment",
+  "headword": "adjustment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adjust",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adjust",
+        "kind": "base",
+        "entryId": "w:adjust"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈdʒʌstmənt/",
+    "us": "/əˈdʒʌstmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adjustment#p-main",
+      "ipa": {
+        "uk": "/əˈdʒʌstmənt/",
+        "us": "/əˈdʒʌstmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "adjustments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adjustment#s1",
+      "pos": "n.",
+      "glossZh": "调整；调节",
+      "pronunciationId": "w:adjustment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:adjustment#s2",
+      "pos": "n.",
+      "glossZh": "改动；调整之处",
+      "pronunciationId": "w:adjustment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

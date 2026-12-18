@@ -1,0 +1,85 @@
+{
+  "entryId": "w:starry",
+  "headword": "starry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:star",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "star",
+        "kind": "base",
+        "entryId": "w:star"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɑːri/",
+    "us": "/ˈstɑːri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:starry#p-main",
+      "ipa": {
+        "uk": "/ˈstɑːri/",
+        "us": "/ˈstɑːri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "starrier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "starriest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:starry#s1",
+      "pos": "adj.",
+      "glossZh": "繁星可见的",
+      "pronunciationId": "w:starry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

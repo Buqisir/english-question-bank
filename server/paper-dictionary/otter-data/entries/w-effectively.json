@@ -1,0 +1,89 @@
+{
+  "entryId": "w:effectively",
+  "headword": "effectively",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:effect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "effect",
+        "kind": "base",
+        "entryId": "w:effect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfektɪvli/",
+    "us": "/ɪˈfektɪvli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:effectively#p-main",
+      "ipa": {
+        "uk": "/ɪˈfektɪvli/",
+        "us": "/ɪˈfektɪvli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:effectively#s1",
+      "pos": "adv.",
+      "glossZh": "有效地；有力地",
+      "pronunciationId": "w:effectively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:effectively#s2",
+      "pos": "adv.",
+      "glossZh": "实际上；实质上",
+      "pronunciationId": "w:effectively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

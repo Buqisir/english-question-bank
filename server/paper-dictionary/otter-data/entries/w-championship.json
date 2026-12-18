@@ -1,0 +1,92 @@
+{
+  "entryId": "w:championship",
+  "headword": "championship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:champion",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "champion",
+        "kind": "base",
+        "entryId": "w:champion"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃæmpiənʃɪp/",
+    "us": "/ˈtʃæmpiənʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:championship#p-main",
+      "ipa": {
+        "uk": "/ˈtʃæmpiənʃɪp/",
+        "us": "/ˈtʃæmpiənʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "championships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:championship#s1",
+      "pos": "n.",
+      "glossZh": "冠军赛；冠军争夺赛",
+      "pronunciationId": "w:championship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:championship#s2",
+      "pos": "n.",
+      "glossZh": "冠军地位；冠军头衔",
+      "pronunciationId": "w:championship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

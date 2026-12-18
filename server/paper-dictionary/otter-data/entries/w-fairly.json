@@ -1,0 +1,85 @@
+{
+  "entryId": "w:fairly",
+  "headword": "fairly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fair",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fair",
+        "kind": "base",
+        "entryId": "w:fair"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfeəli/",
+    "us": "/ˈferli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fairly#p-main",
+      "ipa": {
+        "uk": "/ˈfeəli/",
+        "us": "/ˈferli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fairly#s1",
+      "pos": "adv.",
+      "glossZh": "公平地",
+      "pronunciationId": "w:fairly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fairly#s2",
+      "pos": "adv.",
+      "glossZh": "相当；颇为",
+      "pronunciationId": "w:fairly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

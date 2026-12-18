@@ -1,0 +1,99 @@
+{
+  "entryId": "w:getaway",
+  "headword": "getaway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "get",
+        "kind": "part",
+        "entryId": "w:get"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:get-sth-away",
+      "headword": "get (sth) away"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈ^etə/",
+    "us": "/ˈ^etə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:getaway#p-main",
+      "ipa": {
+        "uk": "/ˈ^etə/",
+        "us": "/ˈ^etə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "getaways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:getaway#s1",
+      "pos": "n.",
+      "glossZh": "逃跑；逃脱",
+      "pronunciationId": "w:getaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:getaway#s2",
+      "pos": "n.",
+      "glossZh": "短途度假；度假地",
+      "pronunciationId": "w:getaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

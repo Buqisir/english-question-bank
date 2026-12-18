@@ -1,0 +1,77 @@
+{
+  "entryId": "w:nonsense",
+  "headword": "nonsense",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnɒnsəns/",
+    "us": "/ˈnɑːnsens/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nonsense#p-main",
+      "ipa": {
+        "uk": "/ˈnɒnsəns/",
+        "us": "/ˈnɑːnsens/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nonsenses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nonsense#s1",
+      "pos": "n.",
+      "glossZh": "胡说；废话",
+      "pronunciationId": "w:nonsense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nonsense#s2",
+      "pos": "int.",
+      "glossZh": "胡说！不可能！",
+      "pronunciationId": "w:nonsense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

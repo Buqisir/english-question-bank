@@ -1,0 +1,72 @@
+{
+  "entryId": "w:systemic",
+  "headword": "systemic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:system",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "system",
+        "kind": "base",
+        "entryId": "w:system"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪˈstemɪk/",
+    "us": "/sɪˈstemɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:systemic#p-main",
+      "ipa": {
+        "uk": "/sɪˈstemɪk/",
+        "us": "/sɪˈstemɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:systemic#s1",
+      "pos": "adj.",
+      "glossZh": "系统性的；遍及整体的",
+      "pronunciationId": "w:systemic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

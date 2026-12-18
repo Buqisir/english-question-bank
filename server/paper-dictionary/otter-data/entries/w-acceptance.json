@@ -1,0 +1,105 @@
+{
+  "entryId": "w:acceptance",
+  "headword": "acceptance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:accept",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "accept",
+        "kind": "base",
+        "entryId": "w:accept"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əkˈseptəns/",
+    "us": "/əkˈseptəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:acceptance#p-main",
+      "ipa": {
+        "uk": "/əkˈseptəns/",
+        "us": "/əkˈseptəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "acceptances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:acceptance#s1",
+      "pos": "n.",
+      "glossZh": "接受；认可",
+      "pronunciationId": "w:acceptance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:acceptance#s2",
+      "pos": "n.",
+      "glossZh": "认同；相信",
+      "pronunciationId": "w:acceptance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:acceptance#s3",
+      "pos": "n.",
+      "glossZh": "被接受；被认可",
+      "pronunciationId": "w:acceptance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

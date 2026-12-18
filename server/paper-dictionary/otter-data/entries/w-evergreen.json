@@ -1,0 +1,105 @@
+{
+  "entryId": "w:evergreen",
+  "headword": "evergreen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "ever",
+        "kind": "part",
+        "entryId": "w:ever"
+      },
+      {
+        "text": "green",
+        "kind": "part",
+        "entryId": "w:green"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈevəɡriːn/",
+    "us": "/ˈevərɡriːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:evergreen#p-main",
+      "ipa": {
+        "uk": "/ˈevəɡriːn/",
+        "us": "/ˈevərɡriːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "evergreens",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:evergreen#s1",
+      "pos": "n.",
+      "glossZh": "常绿植物",
+      "pronunciationId": "w:evergreen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:evergreen#s2",
+      "pos": "adj.",
+      "glossZh": "常绿的",
+      "pronunciationId": "w:evergreen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:evergreen#s3",
+      "pos": "adj.",
+      "glossZh": "经久不衰的",
+      "pronunciationId": "w:evergreen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

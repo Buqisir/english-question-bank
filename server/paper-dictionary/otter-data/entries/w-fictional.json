@@ -1,0 +1,85 @@
+{
+  "entryId": "w:fictional",
+  "headword": "fictional",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fiction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fiction",
+        "kind": "base",
+        "entryId": "w:fiction"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪkʃənəl/",
+    "us": "/ˈfɪkʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fictional#p-main",
+      "ipa": {
+        "uk": "/ˈfɪkʃənəl/",
+        "us": "/ˈfɪkʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fictional#s1",
+      "pos": "adj.",
+      "glossZh": "虚构的；并非真实的",
+      "pronunciationId": "w:fictional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fictional#s2",
+      "pos": "adj.",
+      "glossZh": "含有虚构内容的",
+      "pronunciationId": "w:fictional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

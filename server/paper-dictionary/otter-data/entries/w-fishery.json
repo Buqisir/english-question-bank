@@ -1,0 +1,92 @@
+{
+  "entryId": "w:fishery",
+  "headword": "fishery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fish",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fish",
+        "kind": "base",
+        "entryId": "w:fish"
+      },
+      {
+        "text": "ery",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪʃəri/",
+    "us": "/ˈfɪʃəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fishery#p-main",
+      "ipa": {
+        "uk": "/ˈfɪʃəri/",
+        "us": "/ˈfɪʃəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fisheries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fishery#s1",
+      "pos": "n.",
+      "glossZh": "捕鱼业；渔业",
+      "pronunciationId": "w:fishery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fishery#s2",
+      "pos": "n.",
+      "glossZh": "渔场；渔业资源区",
+      "pronunciationId": "w:fishery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

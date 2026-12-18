@@ -1,0 +1,85 @@
+{
+  "entryId": "w:sweetness",
+  "headword": "sweetness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sweet",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sweet",
+        "kind": "base",
+        "entryId": "w:sweet"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈswiːtnəs/",
+    "us": "/ˈswiːtnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sweetness#p-main",
+      "ipa": {
+        "uk": "/ˈswiːtnəs/",
+        "us": "/ˈswiːtnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sweetness#s1",
+      "pos": "n.",
+      "glossZh": "甜味；甜度",
+      "pronunciationId": "w:sweetness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sweetness#s2",
+      "pos": "n.",
+      "glossZh": "温柔善意；和善",
+      "pronunciationId": "w:sweetness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

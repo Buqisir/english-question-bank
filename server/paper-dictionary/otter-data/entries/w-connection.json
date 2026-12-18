@@ -1,0 +1,105 @@
+{
+  "entryId": "w:connection",
+  "headword": "connection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:connect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "connect",
+        "kind": "base",
+        "entryId": "w:connect"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈnekʃən/",
+    "us": "/kəˈnekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:connection#p-main",
+      "ipa": {
+        "uk": "/kəˈnekʃən/",
+        "us": "/kəˈnekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "connections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:connection#s1",
+      "pos": "n.",
+      "glossZh": "连接；联结",
+      "pronunciationId": "w:connection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:connection#s2",
+      "pos": "n.",
+      "glossZh": "联系；关联",
+      "pronunciationId": "w:connection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:connection#s3",
+      "pos": "n.",
+      "glossZh": "（人与人的）关系；亲近感",
+      "pronunciationId": "w:connection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

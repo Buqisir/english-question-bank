@@ -1,0 +1,79 @@
+{
+  "entryId": "w:campsite",
+  "headword": "campsite",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "camp",
+        "kind": "part",
+        "entryId": "w:camp"
+      },
+      {
+        "text": "site",
+        "kind": "part",
+        "entryId": "w:site"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæmpˌsaɪt/",
+    "us": "/ˈkæmpˌsaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:campsite#p-main",
+      "ipa": {
+        "uk": "/ˈkæmpˌsaɪt/",
+        "us": "/ˈkæmpˌsaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "campsites",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:campsite#s1",
+      "pos": "n.",
+      "glossZh": "露营地",
+      "pronunciationId": "w:campsite#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

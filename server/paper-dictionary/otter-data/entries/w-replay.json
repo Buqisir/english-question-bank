@@ -1,0 +1,121 @@
+{
+  "entryId": "w:replay",
+  "headword": "replay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:play",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "play",
+        "kind": "base",
+        "entryId": "w:play"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈpleɪ/",
+    "us": "/riːˈpleɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:replay#p-main",
+      "ipa": {
+        "uk": "/riːˈpleɪ/",
+        "us": "/riːˈpleɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "replays",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "replaying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "replayed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:replay#s1",
+      "pos": "v.",
+      "glossZh": "重新播放；重新进行",
+      "pronunciationId": "w:replay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:replay#s2",
+      "pos": "n.",
+      "glossZh": "重新进行或播放",
+      "pronunciationId": "w:replay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:replay#s3",
+      "pos": "n.",
+      "glossZh": "节目或比赛的回放",
+      "pronunciationId": "w:replay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

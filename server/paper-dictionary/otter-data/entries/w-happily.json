@@ -1,0 +1,85 @@
+{
+  "entryId": "w:happily",
+  "headword": "happily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:happy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "happy",
+        "kind": "base",
+        "entryId": "w:happy"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhæpɪli/",
+    "us": "/ˈhæpɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:happily#p-main",
+      "ipa": {
+        "uk": "/ˈhæpɪli/",
+        "us": "/ˈhæpɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:happily#s1",
+      "pos": "adv.",
+      "glossZh": "愉快地；高兴地",
+      "pronunciationId": "w:happily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:happily#s2",
+      "pos": "adv.",
+      "glossZh": "乐意地；愿意地",
+      "pronunciationId": "w:happily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

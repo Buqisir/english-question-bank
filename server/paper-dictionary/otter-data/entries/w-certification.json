@@ -1,0 +1,92 @@
+{
+  "entryId": "w:certification",
+  "headword": "certification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:certificate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "certificate",
+        "kind": "base",
+        "entryId": "w:certificate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsɜːtɪfɪˈkeɪʃən/",
+    "us": "/ˌsɜːrtɪfɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:certification#p-main",
+      "ipa": {
+        "uk": "/ˌsɜːtɪfɪˈkeɪʃən/",
+        "us": "/ˌsɜːrtɪfɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "certifications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:certification#s1",
+      "pos": "n.",
+      "glossZh": "认证",
+      "pronunciationId": "w:certification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:certification#s2",
+      "pos": "n.",
+      "glossZh": "职业资格认证",
+      "pronunciationId": "w:certification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

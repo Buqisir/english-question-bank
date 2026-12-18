@@ -1,0 +1,85 @@
+{
+  "entryId": "w:secondhand",
+  "headword": "secondhand",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "second",
+        "kind": "part",
+        "entryId": "w:second"
+      },
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌseknˈhænd/",
+    "us": "/ˌseknˈhænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:secondhand#p-main",
+      "ipa": {
+        "uk": "/ˌseknˈhænd/",
+        "us": "/ˌseknˈhænd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:secondhand#s1",
+      "pos": "adj.",
+      "glossZh": "二手的；旧的",
+      "pronunciationId": "w:secondhand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:secondhand#s2",
+      "pos": "adj.",
+      "glossZh": "间接的；非亲身获得的",
+      "pronunciationId": "w:secondhand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

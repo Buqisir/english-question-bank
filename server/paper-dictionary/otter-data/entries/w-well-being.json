@@ -1,0 +1,72 @@
+{
+  "entryId": "w:well-being",
+  "headword": "well-being",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "being",
+        "kind": "part",
+        "entryId": "w:being"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/welˈbiːɪŋ/",
+    "us": "/welˈbiːɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-being#p-main",
+      "ipa": {
+        "uk": "/welˈbiːɪŋ/",
+        "us": "/welˈbiːɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-being#s1",
+      "pos": "n.",
+      "glossZh": "幸福；健康",
+      "pronunciationId": "w:well-being#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

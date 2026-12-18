@@ -1,0 +1,72 @@
+{
+  "entryId": "w:developmental",
+  "headword": "developmental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:development",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "development",
+        "kind": "base",
+        "entryId": "w:development"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˌveləpˈmentəl/",
+    "us": "/dɪˌveləpˈmentəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:developmental#p-main",
+      "ipa": {
+        "uk": "/dɪˌveləpˈmentəl/",
+        "us": "/dɪˌveləpˈmentəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:developmental#s1",
+      "pos": "adj.",
+      "glossZh": "与发展有关的",
+      "pronunciationId": "w:developmental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

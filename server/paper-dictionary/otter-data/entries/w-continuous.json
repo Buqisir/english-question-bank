@@ -1,0 +1,88 @@
+{
+  "entryId": "w:continuous",
+  "headword": "continuous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:continue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "continue",
+        "kind": "base",
+        "entryId": "w:continue"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtɪnjʊəs/",
+    "us": "/kənˈtɪnjʊəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:continuous#p-main",
+      "ipa": {
+        "uk": "/kənˈtɪnjʊəs/",
+        "us": "/kənˈtɪnjʊəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:continuous#s1",
+      "pos": "adj.",
+      "glossZh": "连续不断的",
+      "pronunciationId": "w:continuous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:continuous#s2",
+      "pos": "adj.",
+      "glossZh": "没有空隙的",
+      "pronunciationId": "w:continuous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,95 @@
+{
+  "entryId": "w:sympathize",
+  "headword": "sympathize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪmpəθaɪz/",
+    "us": "/ˈsɪmpəθaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sympathize#p-main",
+      "ipa": {
+        "uk": "/ˈsɪmpəθaɪz/",
+        "us": "/ˈsɪmpəθaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "sympathizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sympathizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sympathized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sympathize#s1",
+      "pos": "v.",
+      "glossZh": "感同身受；表示同情",
+      "pronunciationId": "w:sympathize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sympathize#s2",
+      "pos": "v.",
+      "glossZh": "支持；站在一边",
+      "pronunciationId": "w:sympathize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

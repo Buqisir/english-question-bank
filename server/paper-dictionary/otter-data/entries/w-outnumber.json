@@ -1,0 +1,94 @@
+{
+  "entryId": "w:outnumber",
+  "headword": "outnumber",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:number",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "number",
+        "kind": "base",
+        "entryId": "w:number"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/aʊtˈnʌmbə/",
+    "us": "/aʊtˈnʌmbə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outnumber#p-main",
+      "ipa": {
+        "uk": "/aʊtˈnʌmbə/",
+        "us": "/aʊtˈnʌmbə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outnumbers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outnumbering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outnumbered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outnumber#s1",
+      "pos": "v.",
+      "glossZh": "数量超过",
+      "pronunciationId": "w:outnumber#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

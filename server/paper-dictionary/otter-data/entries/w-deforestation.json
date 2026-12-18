@@ -1,0 +1,76 @@
+{
+  "entryId": "w:deforestation",
+  "headword": "deforestation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:forest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "de",
+        "kind": "prefix"
+      },
+      {
+        "text": "forest",
+        "kind": "base",
+        "entryId": "w:forest"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˌfɒrɪsˈteɪʃən/",
+    "us": "/dɪˌfɑːrɪsˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deforestation#p-main",
+      "ipa": {
+        "uk": "/dɪˌfɒrɪsˈteɪʃən/",
+        "us": "/dɪˌfɑːrɪsˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deforestation#s1",
+      "pos": "n.",
+      "glossZh": "砍伐森林",
+      "pronunciationId": "w:deforestation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

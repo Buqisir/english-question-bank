@@ -1,0 +1,64 @@
+{
+  "entryId": "w:gatekeeper",
+  "headword": "gatekeeper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡeɪtkiːpə/",
+    "us": "/ˈɡeɪtkiːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gatekeeper#p-main",
+      "ipa": {
+        "uk": "/ˈɡeɪtkiːpə/",
+        "us": "/ˈɡeɪtkiːpər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "gatekeepers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gatekeeper#s1",
+      "pos": "n.",
+      "glossZh": "把关者；入口控制者",
+      "pronunciationId": "w:gatekeeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

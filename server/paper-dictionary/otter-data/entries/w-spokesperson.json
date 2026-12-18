@@ -1,0 +1,70 @@
+{
+  "entryId": "w:spokesperson",
+  "headword": "spokesperson",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspəʊkspɜːsən/",
+    "us": "/ˈspoʊkspɜːrsən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spokesperson#p-main",
+      "ipa": {
+        "uk": "/ˈspəʊkspɜːsən/",
+        "us": "/ˈspoʊkspɜːrsən/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spokespersons",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "spokespeople",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spokesperson#s1",
+      "pos": "n.",
+      "glossZh": "发言人；代言人",
+      "pronunciationId": "w:spokesperson#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

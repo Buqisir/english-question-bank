@@ -1,0 +1,79 @@
+{
+  "entryId": "w:prevention",
+  "headword": "prevention",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:prevent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "prevent",
+        "kind": "base",
+        "entryId": "w:prevent"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prɪˈvenʃən/",
+    "us": "/prɪˈvenʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prevention#p-main",
+      "ipa": {
+        "uk": "/prɪˈvenʃən/",
+        "us": "/prɪˈvenʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "preventions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prevention#s1",
+      "pos": "n.",
+      "glossZh": "阻止；防止",
+      "pronunciationId": "w:prevention#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:settler",
+  "headword": "settler",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:settle",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "settle",
+        "kind": "base",
+        "entryId": "w:settle"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsetlə/",
+    "us": "/ˈsetlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:settler#p-main",
+      "ipa": {
+        "uk": "/ˈsetlə/",
+        "us": "/ˈsetlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "settlers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:settler#s1",
+      "pos": "n.",
+      "glossZh": "定居者；殖民者",
+      "pronunciationId": "w:settler#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

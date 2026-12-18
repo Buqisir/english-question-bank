@@ -1,0 +1,92 @@
+{
+  "entryId": "w:cardboard",
+  "headword": "cardboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "card",
+        "kind": "part",
+        "entryId": "w:card"
+      },
+      {
+        "text": "board",
+        "kind": "part",
+        "entryId": "w:board"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɑːdbɔːd/",
+    "us": "/ˈkɑːrdbɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cardboard#p-main",
+      "ipa": {
+        "uk": "/ˈkɑːdbɔːd/",
+        "us": "/ˈkɑːrdbɔːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cardboards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cardboard#s1",
+      "pos": "n.",
+      "glossZh": "硬纸板",
+      "pronunciationId": "w:cardboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cardboard#s2",
+      "pos": "adj.",
+      "glossZh": "硬纸板的；单薄乏味的",
+      "pronunciationId": "w:cardboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

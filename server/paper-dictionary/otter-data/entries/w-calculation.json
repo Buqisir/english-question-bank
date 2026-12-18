@@ -1,0 +1,79 @@
+{
+  "entryId": "w:calculation",
+  "headword": "calculation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:calculate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "calculate",
+        "kind": "base",
+        "entryId": "w:calculate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkælkjuːˈleɪʃən/",
+    "us": "/ˌkælkjəˈleɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:calculation#p-main",
+      "ipa": {
+        "uk": "/ˌkælkjuːˈleɪʃən/",
+        "us": "/ˌkælkjəˈleɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "calculations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:calculation#s1",
+      "pos": "n.",
+      "glossZh": "计算",
+      "pronunciationId": "w:calculation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

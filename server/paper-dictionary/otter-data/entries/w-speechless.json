@@ -1,0 +1,72 @@
+{
+  "entryId": "w:speechless",
+  "headword": "speechless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:speech",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "speech",
+        "kind": "base",
+        "entryId": "w:speech"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspiːtʃləs/",
+    "us": "/ˈspiːtʃləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:speechless#p-main",
+      "ipa": {
+        "uk": "/ˈspiːtʃləs/",
+        "us": "/ˈspiːtʃləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:speechless#s1",
+      "pos": "adj.",
+      "glossZh": "说不出话的",
+      "pronunciationId": "w:speechless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

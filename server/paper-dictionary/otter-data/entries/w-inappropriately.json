@@ -1,0 +1,57 @@
+{
+  "entryId": "w:inappropriately",
+  "headword": "inappropriately",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnəˈprəʊpriətli/",
+    "us": "/ˌɪnəˈproʊpriətli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inappropriately#p-main",
+      "ipa": {
+        "uk": "/ˌɪnəˈprəʊpriətli/",
+        "us": "/ˌɪnəˈproʊpriətli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inappropriately#s1",
+      "pos": "adv.",
+      "glossZh": "不恰当地；不得体地",
+      "pronunciationId": "w:inappropriately#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

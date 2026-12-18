@@ -1,0 +1,85 @@
+{
+  "entryId": "w:sickness",
+  "headword": "sickness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sick",
+        "kind": "base",
+        "entryId": "w:sick"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪknəs/",
+    "us": "/ˈsɪknəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sickness#p-main",
+      "ipa": {
+        "uk": "/ˈsɪknəs/",
+        "us": "/ˈsɪknəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sickness#s1",
+      "pos": "n.",
+      "glossZh": "疾病；生病",
+      "pronunciationId": "w:sickness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sickness#s2",
+      "pos": "n.",
+      "glossZh": "恶心；胃部不适",
+      "pronunciationId": "w:sickness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

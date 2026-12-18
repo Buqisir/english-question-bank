@@ -1,0 +1,79 @@
+{
+  "entryId": "w:stronghold",
+  "headword": "stronghold",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "strong",
+        "kind": "part",
+        "entryId": "w:strong"
+      },
+      {
+        "text": "hold",
+        "kind": "part",
+        "entryId": "w:hold"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstrɒŋhəʊld/",
+    "us": "/ˈstrɔːŋˌhoʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stronghold#p-main",
+      "ipa": {
+        "uk": "/ˈstrɒŋhəʊld/",
+        "us": "/ˈstrɔːŋˌhoʊld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "strongholds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stronghold#s1",
+      "pos": "n.",
+      "glossZh": "堡垒；坚固据点",
+      "pronunciationId": "w:stronghold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

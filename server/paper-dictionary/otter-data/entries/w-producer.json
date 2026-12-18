@@ -1,0 +1,92 @@
+{
+  "entryId": "w:producer",
+  "headword": "producer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:produce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "produce",
+        "kind": "base",
+        "entryId": "w:produce"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈdjuːsə/",
+    "us": "/prəˈduːsər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:producer#p-main",
+      "ipa": {
+        "uk": "/prəˈdjuːsə/",
+        "us": "/prəˈduːsər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "producers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:producer#s1",
+      "pos": "n.",
+      "glossZh": "生产者；生产企业",
+      "pronunciationId": "w:producer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:producer#s2",
+      "pos": "n.",
+      "glossZh": "制作人",
+      "pronunciationId": "w:producer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

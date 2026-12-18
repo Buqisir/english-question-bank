@@ -1,0 +1,85 @@
+{
+  "entryId": "w:intensely",
+  "headword": "intensely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:intense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "intense",
+        "kind": "base",
+        "entryId": "w:intense"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtensli/",
+    "us": "/ɪnˈtensli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intensely#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtensli/",
+        "us": "/ɪnˈtensli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intensely#s1",
+      "pos": "adv.",
+      "glossZh": "强烈地",
+      "pronunciationId": "w:intensely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intensely#s2",
+      "pos": "adv.",
+      "glossZh": "极其",
+      "pronunciationId": "w:intensely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

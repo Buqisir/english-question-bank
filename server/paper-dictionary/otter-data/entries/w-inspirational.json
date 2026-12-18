@@ -1,0 +1,76 @@
+{
+  "entryId": "w:inspirational",
+  "headword": "inspirational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:inspire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inspire",
+        "kind": "base",
+        "entryId": "w:inspire"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnspəˈreɪʃənəl/",
+    "us": "/ˌɪnspəˈreɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inspirational#p-main",
+      "ipa": {
+        "uk": "/ˌɪnspəˈreɪʃənəl/",
+        "us": "/ˌɪnspəˈreɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inspirational#s1",
+      "pos": "adj.",
+      "glossZh": "鼓舞人心的",
+      "pronunciationId": "w:inspirational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

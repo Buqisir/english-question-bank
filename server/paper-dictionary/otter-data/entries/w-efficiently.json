@@ -1,0 +1,72 @@
+{
+  "entryId": "w:efficiently",
+  "headword": "efficiently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:efficient",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "efficient",
+        "kind": "base",
+        "entryId": "w:efficient"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfɪʃntli/",
+    "us": "/ɪˈfɪʃntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:efficiently#p-main",
+      "ipa": {
+        "uk": "/ɪˈfɪʃntli/",
+        "us": "/ɪˈfɪʃntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:efficiently#s1",
+      "pos": "adv.",
+      "glossZh": "高效地；有效率地",
+      "pronunciationId": "w:efficiently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

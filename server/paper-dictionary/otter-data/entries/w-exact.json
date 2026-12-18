@@ -1,0 +1,83 @@
+{
+  "entryId": "w:exact",
+  "headword": "exact",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪɡˈzækt/",
+    "us": "/ɪɡˈzækt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:exact#p-main",
+      "ipa": {
+        "uk": "/ɪɡˈzækt/",
+        "us": "/ɪɡˈzækt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "exacter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "exactest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:exact#s1",
+      "pos": "adj.",
+      "glossZh": "精确的；完全一致的",
+      "pronunciationId": "w:exact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:exact#s2",
+      "pos": "adv.",
+      "glossZh": "恰好；正是",
+      "pronunciationId": "w:exact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

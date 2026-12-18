@@ -1,0 +1,88 @@
+{
+  "entryId": "w:clinical",
+  "headword": "clinical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clinic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "clinic",
+        "kind": "base",
+        "entryId": "w:clinic"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklɪnɪkəl/",
+    "us": "/ˈklɪnɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:clinical#p-main",
+      "ipa": {
+        "uk": "/ˈklɪnɪkəl/",
+        "us": "/ˈklɪnɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:clinical#s1",
+      "pos": "adj.",
+      "glossZh": "临床的；实际诊疗中的",
+      "pronunciationId": "w:clinical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:clinical#s2",
+      "pos": "adj.",
+      "glossZh": "诊所的；与诊所相关的",
+      "pronunciationId": "w:clinical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

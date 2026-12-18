@@ -1,0 +1,107 @@
+{
+  "entryId": "w:mislead",
+  "headword": "mislead",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lead",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "lead",
+        "kind": "base",
+        "entryId": "w:lead"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mɪsˈliːd/",
+    "us": "/mɪsˈliːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mislead#p-main",
+      "ipa": {
+        "uk": "/mɪsˈliːd/",
+        "us": "/mɪsˈliːd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misleads",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misleading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "misled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mislead#s1",
+      "pos": "v.",
+      "glossZh": "把……带错路",
+      "pronunciationId": "w:mislead#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mislead#s2",
+      "pos": "v.",
+      "glossZh": "误导；欺骗",
+      "pronunciationId": "w:mislead#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

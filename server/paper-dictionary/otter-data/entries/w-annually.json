@@ -1,0 +1,72 @@
+{
+  "entryId": "w:annually",
+  "headword": "annually",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:annual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "annual",
+        "kind": "base",
+        "entryId": "w:annual"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈænjuəli/",
+    "us": "/ˈænjuəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:annually#p-main",
+      "ipa": {
+        "uk": "/ˈænjuəli/",
+        "us": "/ˈænjuəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:annually#s1",
+      "pos": "adv.",
+      "glossZh": "每年；一年一次",
+      "pronunciationId": "w:annually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

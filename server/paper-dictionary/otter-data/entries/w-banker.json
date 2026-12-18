@@ -1,0 +1,79 @@
+{
+  "entryId": "w:banker",
+  "headword": "banker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bank",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bank",
+        "kind": "base",
+        "entryId": "w:bank"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbæŋkə/",
+    "us": "/ˈbæŋkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:banker#p-main",
+      "ipa": {
+        "uk": "/ˈbæŋkə/",
+        "us": "/ˈbæŋkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bankers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:banker#s1",
+      "pos": "n.",
+      "glossZh": "银行家",
+      "pronunciationId": "w:banker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,107 @@
+{
+  "entryId": "w:tighten",
+  "headword": "tighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tight",
+        "kind": "base",
+        "entryId": "w:tight"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪtən/",
+    "us": "/ˈtaɪtən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tighten#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪtən/",
+        "us": "/ˈtaɪtən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "tightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "tightened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tighten#s1",
+      "pos": "v.",
+      "glossZh": "使变紧；拧紧",
+      "pronunciationId": "w:tighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tighten#s2",
+      "pos": "v.",
+      "glossZh": "变紧；越来越紧",
+      "pronunciationId": "w:tighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,80 @@
+{
+  "entryId": "w:revitalization",
+  "headword": "revitalization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vital",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "vital",
+        "kind": "base",
+        "entryId": "w:vital"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˌvaɪtəlaɪˈzeɪʃən/",
+    "us": "/riːˌvaɪtələˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:revitalization#p-main",
+      "ipa": {
+        "uk": "/riːˌvaɪtəlaɪˈzeɪʃən/",
+        "us": "/riːˌvaɪtələˈzeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:revitalization#s1",
+      "pos": "n.",
+      "glossZh": "复兴；恢复活力",
+      "pronunciationId": "w:revitalization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

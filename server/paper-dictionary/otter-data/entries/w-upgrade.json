@@ -1,0 +1,108 @@
+{
+  "entryId": "w:upgrade",
+  "headword": "upgrade",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:grade",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "up",
+        "kind": "prefix"
+      },
+      {
+        "text": "grade",
+        "kind": "base",
+        "entryId": "w:grade"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʌpɡreɪd/",
+    "us": "/ˈʌpɡreɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:upgrade#p-main",
+      "ipa": {
+        "uk": "/ˈʌpɡreɪd/",
+        "us": "/ˈʌpɡreɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "upgrades",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "upgrading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "upgraded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:upgrade#s1",
+      "pos": "n.",
+      "glossZh": "升级；改进",
+      "pronunciationId": "w:upgrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:upgrade#s2",
+      "pos": "v.",
+      "glossZh": "升级；改进",
+      "pronunciationId": "w:upgrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

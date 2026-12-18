@@ -1,0 +1,72 @@
+{
+  "entryId": "w:cultural",
+  "headword": "cultural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:culture",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "culture",
+        "kind": "base",
+        "entryId": "w:culture"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌltʃərəl/",
+    "us": "/ˈkʌltʃrəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cultural#p-main",
+      "ipa": {
+        "uk": "/ˈkʌltʃərəl/",
+        "us": "/ˈkʌltʃrəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cultural#s1",
+      "pos": "adj.",
+      "glossZh": "文化的；与文化有关的",
+      "pronunciationId": "w:cultural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

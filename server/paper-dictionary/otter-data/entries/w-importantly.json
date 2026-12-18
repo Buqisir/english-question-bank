@@ -1,0 +1,72 @@
+{
+  "entryId": "w:importantly",
+  "headword": "importantly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:important",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "important",
+        "kind": "base",
+        "entryId": "w:important"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpɔːtntli/",
+    "us": "/ɪmˈpɔːrtntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:importantly#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpɔːtntli/",
+        "us": "/ɪmˈpɔːrtntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:importantly#s1",
+      "pos": "adv.",
+      "glossZh": "重要的是；值得注意的是",
+      "pronunciationId": "w:importantly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

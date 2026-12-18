@@ -1,0 +1,86 @@
+{
+  "entryId": "w:innovate",
+  "headword": "innovate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:innovation",
+      "headword": "innovation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnəveɪt/",
+    "us": "/ˈɪnəveɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:innovate#p-main",
+      "ipa": {
+        "uk": "/ˈɪnəveɪt/",
+        "us": "/ˈɪnəveɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "innovates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "innovating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "innovated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:innovate#s1",
+      "pos": "v.",
+      "glossZh": "创新；采用新做法",
+      "pronunciationId": "w:innovate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

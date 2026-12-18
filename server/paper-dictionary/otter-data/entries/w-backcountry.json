@@ -1,0 +1,64 @@
+{
+  "entryId": "w:backcountry",
+  "headword": "backcountry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbækˌkʌntri/",
+    "us": "/ˈbækˌkʌntri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backcountry#p-main",
+      "ipa": {
+        "uk": "/ˈbækˌkʌntri/",
+        "us": "/ˈbækˌkʌntri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backcountries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backcountry#s1",
+      "pos": "n.",
+      "glossZh": "偏远乡野；荒僻内陆",
+      "pronunciationId": "w:backcountry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

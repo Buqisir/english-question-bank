@@ -1,0 +1,72 @@
+{
+  "entryId": "w:classical",
+  "headword": "classical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:classic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "classic",
+        "kind": "base",
+        "entryId": "w:classic"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklæsɪkl/",
+    "us": "/ˈklæsɪkl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:classical#p-main",
+      "ipa": {
+        "uk": "/ˈklæsɪkl/",
+        "us": "/ˈklæsɪkl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:classical#s1",
+      "pos": "adj.",
+      "glossZh": "经典的；一流典范的",
+      "pronunciationId": "w:classical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

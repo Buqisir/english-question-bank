@@ -1,0 +1,93 @@
+{
+  "entryId": "w:upload",
+  "headword": "upload",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌpˈləʊd/",
+    "us": "/ˈʌploʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:upload#p-main",
+      "ipa": {
+        "uk": "/ˌʌpˈləʊd/",
+        "us": "/ˈʌploʊd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uploads",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "uploading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "uploaded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:upload#s1",
+      "pos": "v.",
+      "glossZh": "上传数据",
+      "pronunciationId": "w:upload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:upload#s2",
+      "pos": "n.",
+      "glossZh": "上传；上传的文件",
+      "pronunciationId": "w:upload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

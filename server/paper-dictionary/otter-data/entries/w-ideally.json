@@ -1,0 +1,72 @@
+{
+  "entryId": "w:ideally",
+  "headword": "ideally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ideal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ideal",
+        "kind": "base",
+        "entryId": "w:ideal"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/aɪˈdiːəli/",
+    "us": "/aɪˈdiːəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ideally#p-main",
+      "ipa": {
+        "uk": "/aɪˈdiːəli/",
+        "us": "/aɪˈdiːəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ideally#s1",
+      "pos": "adv.",
+      "glossZh": "理想情况下；最好",
+      "pronunciationId": "w:ideally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

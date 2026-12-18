@@ -1,0 +1,121 @@
+{
+  "entryId": "w:disconnect",
+  "headword": "disconnect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:connect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "connect",
+        "kind": "base",
+        "entryId": "w:connect"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪskəˈnekt/",
+    "us": "/ˌdɪskəˈnekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disconnect#p-main",
+      "ipa": {
+        "uk": "/ˌdɪskəˈnekt/",
+        "us": "/ˌdɪskəˈnekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disconnects",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "disconnecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disconnected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disconnect#s1",
+      "pos": "v.",
+      "glossZh": "断开连接",
+      "pronunciationId": "w:disconnect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disconnect#s2",
+      "pos": "n.",
+      "glossZh": "连接中断",
+      "pronunciationId": "w:disconnect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disconnect#s3",
+      "pos": "n.",
+      "glossZh": "脱节；不一致",
+      "pronunciationId": "w:disconnect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

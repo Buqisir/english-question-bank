@@ -1,0 +1,72 @@
+{
+  "entryId": "w:seasonal",
+  "headword": "seasonal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:season",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "season",
+        "kind": "base",
+        "entryId": "w:season"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiːzənəl/",
+    "us": "/ˈsiːzənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seasonal#p-main",
+      "ipa": {
+        "uk": "/ˈsiːzənəl/",
+        "us": "/ˈsiːzənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seasonal#s1",
+      "pos": "adj.",
+      "glossZh": "季节性的",
+      "pronunciationId": "w:seasonal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

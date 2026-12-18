@@ -1,0 +1,85 @@
+{
+  "entryId": "w:reflective",
+  "headword": "reflective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reflect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reflect",
+        "kind": "base",
+        "entryId": "w:reflect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈflektɪv/",
+    "us": "/rɪˈflektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reflective#p-main",
+      "ipa": {
+        "uk": "/rɪˈflektɪv/",
+        "us": "/rɪˈflektɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reflective#s1",
+      "pos": "adj.",
+      "glossZh": "反射的；反光的",
+      "pronunciationId": "w:reflective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reflective#s2",
+      "pos": "adj.",
+      "glossZh": "沉思的；反思的",
+      "pronunciationId": "w:reflective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:breathless",
+  "headword": "breathless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:breath",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "breath",
+        "kind": "base",
+        "entryId": "w:breath"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreθləs/",
+    "us": "/ˈbreθləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breathless#p-main",
+      "ipa": {
+        "uk": "/ˈbreθləs/",
+        "us": "/ˈbreθləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breathless#s1",
+      "pos": "adj.",
+      "glossZh": "喘不过气的",
+      "pronunciationId": "w:breathless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breathless#s2",
+      "pos": "adj.",
+      "glossZh": "令人屏息的",
+      "pronunciationId": "w:breathless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

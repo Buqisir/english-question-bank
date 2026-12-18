@@ -1,0 +1,107 @@
+{
+  "entryId": "w:reproduce",
+  "headword": "reproduce",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:produce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "produce",
+        "kind": "base",
+        "entryId": "w:produce"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːprəˈdjuːs/",
+    "us": "/ˌriːprəˈduːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reproduce#p-main",
+      "ipa": {
+        "uk": "/ˌriːprəˈdjuːs/",
+        "us": "/ˌriːprəˈduːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reproduces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reproducing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reproduced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reproduce#s1",
+      "pos": "v.",
+      "glossZh": "复制图像或内容",
+      "pronunciationId": "w:reproduce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reproduce#s2",
+      "pos": "v.",
+      "glossZh": "繁殖后代",
+      "pronunciationId": "w:reproduce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:invitation",
+  "headword": "invitation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:invite",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "invite",
+        "kind": "base",
+        "entryId": "w:invite"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnvɪˈteɪʃən/",
+    "us": "/ˌɪnvɪˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:invitation#p-main",
+      "ipa": {
+        "uk": "/ˌɪnvɪˈteɪʃən/",
+        "us": "/ˌɪnvɪˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "invitations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:invitation#s1",
+      "pos": "n.",
+      "glossZh": "邀请",
+      "pronunciationId": "w:invitation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:invitation#s2",
+      "pos": "n.",
+      "glossZh": "请柬；邀请函",
+      "pronunciationId": "w:invitation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

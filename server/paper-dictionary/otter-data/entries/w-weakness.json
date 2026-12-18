@@ -1,0 +1,105 @@
+{
+  "entryId": "w:weakness",
+  "headword": "weakness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weak",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "weak",
+        "kind": "base",
+        "entryId": "w:weak"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwiːknəs/",
+    "us": "/ˈwiːknəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weakness#p-main",
+      "ipa": {
+        "uk": "/ˈwiːknəs/",
+        "us": "/ˈwiːknəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "weaknesses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weakness#s1",
+      "pos": "n.",
+      "glossZh": "软弱；虚弱",
+      "pronunciationId": "w:weakness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:weakness#s2",
+      "pos": "n.",
+      "glossZh": "弱点；缺陷",
+      "pronunciationId": "w:weakness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:weakness#s3",
+      "pos": "n.",
+      "glossZh": "偏爱；嗜好",
+      "pronunciationId": "w:weakness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

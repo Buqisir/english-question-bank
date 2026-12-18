@@ -1,0 +1,89 @@
+{
+  "entryId": "w:classified",
+  "headword": "classified",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:class",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "class",
+        "kind": "base",
+        "entryId": "w:class"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklæsəfaɪd/",
+    "us": "/ˈklæsəfaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:classified#p-main",
+      "ipa": {
+        "uk": "/ˈklæsəfaɪd/",
+        "us": "/ˈklæsəfaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:classified#s1",
+      "pos": "adj.",
+      "glossZh": "分门别类的",
+      "pronunciationId": "w:classified#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:classified#s2",
+      "pos": "adj.",
+      "glossZh": "官方列为机密的",
+      "pronunciationId": "w:classified#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

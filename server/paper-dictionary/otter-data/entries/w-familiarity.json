@@ -1,0 +1,105 @@
+{
+  "entryId": "w:familiarity",
+  "headword": "familiarity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:familiar",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "familiar",
+        "kind": "base",
+        "entryId": "w:familiar"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fəmɪliˈærɪti/",
+    "us": "/fəmɪliˈærɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:familiarity#p-main",
+      "ipa": {
+        "uk": "/fəmɪliˈærɪti/",
+        "us": "/fəmɪliˈærɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "familiarities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:familiarity#s1",
+      "pos": "n.",
+      "glossZh": "亲密；熟稔",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:familiarity#s2",
+      "pos": "n.",
+      "glossZh": "过分亲昵",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:familiarity#s3",
+      "pos": "n.",
+      "glossZh": "熟悉；了解",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

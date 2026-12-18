@@ -1,0 +1,86 @@
+{
+  "entryId": "w:erase",
+  "headword": "erase",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:eraser",
+      "headword": "eraser"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈreɪz/",
+    "us": "/ɪˈreɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:erase#p-main",
+      "ipa": {
+        "uk": "/ɪˈreɪz/",
+        "us": "/ɪˈreɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "erases",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "erasing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "erased",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:erase#s1",
+      "pos": "v.",
+      "glossZh": "擦掉文字或痕迹",
+      "pronunciationId": "w:erase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cookery",
+  "headword": "cookery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cook",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cook",
+        "kind": "base",
+        "entryId": "w:cook"
+      },
+      {
+        "text": "ery",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʊkri/",
+    "us": "/ˈkʊkri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cookery#p-main",
+      "ipa": {
+        "uk": "/ˈkʊkri/",
+        "us": "/ˈkʊkri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cookeries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cookery#s1",
+      "pos": "n.",
+      "glossZh": "烹饪；烹调技艺",
+      "pronunciationId": "w:cookery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

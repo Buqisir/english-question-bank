@@ -1,0 +1,57 @@
+{
+  "entryId": "w:painstaking",
+  "headword": "painstaking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪnzˌteɪkɪŋ/",
+    "us": "/ˈpeɪnˌsteɪkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:painstaking#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪnzˌteɪkɪŋ/",
+        "us": "/ˈpeɪnˌsteɪkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:painstaking#s1",
+      "pos": "adj.",
+      "glossZh": "细致认真的",
+      "pronunciationId": "w:painstaking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

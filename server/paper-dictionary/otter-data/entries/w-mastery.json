@@ -1,0 +1,79 @@
+{
+  "entryId": "w:mastery",
+  "headword": "mastery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:master",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "master",
+        "kind": "base",
+        "entryId": "w:master"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːstri/",
+    "us": "/ˈmæstəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mastery#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːstri/",
+        "us": "/ˈmæstəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "masteries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mastery#s1",
+      "pos": "n.",
+      "glossZh": "精通；熟练掌握",
+      "pronunciationId": "w:mastery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

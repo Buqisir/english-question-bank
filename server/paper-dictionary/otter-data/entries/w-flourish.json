@@ -1,0 +1,106 @@
+{
+  "entryId": "w:flourish",
+  "headword": "flourish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflʌrɪʃ/",
+    "us": "/ˈflʌrɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flourish#p-main",
+      "ipa": {
+        "uk": "/ˈflʌrɪʃ/",
+        "us": "/ˈflʌrɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flourishes",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "flourishing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "flourished",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flourish#s1",
+      "pos": "v.",
+      "glossZh": "蓬勃生长",
+      "pronunciationId": "w:flourish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flourish#s2",
+      "pos": "v.",
+      "glossZh": "兴盛繁荣",
+      "pronunciationId": "w:flourish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flourish#s3",
+      "pos": "n.",
+      "glossZh": "装饰性笔触",
+      "pronunciationId": "w:flourish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

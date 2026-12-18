@@ -1,0 +1,105 @@
+{
+  "entryId": "w:inspiration",
+  "headword": "inspiration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:inspire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inspire",
+        "kind": "base",
+        "entryId": "w:inspire"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnspɪˈreɪʃən/",
+    "us": "/ˌɪnspərˈeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inspiration#p-main",
+      "ipa": {
+        "uk": "/ˌɪnspɪˈreɪʃən/",
+        "us": "/ˌɪnspərˈeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inspirations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inspiration#s1",
+      "pos": "n.",
+      "glossZh": "启发；激励",
+      "pronunciationId": "w:inspiration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inspiration#s2",
+      "pos": "n.",
+      "glossZh": "灵感来源",
+      "pronunciationId": "w:inspiration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inspiration#s3",
+      "pos": "n.",
+      "glossZh": "好主意；灵感",
+      "pronunciationId": "w:inspiration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:completion",
+  "headword": "completion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:complete",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "complete",
+        "kind": "base",
+        "entryId": "w:complete"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpliːʃən/",
+    "us": "/kəmˈpliːʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:completion#p-main",
+      "ipa": {
+        "uk": "/kəmˈpliːʃən/",
+        "us": "/kəmˈpliːʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "completions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:completion#s1",
+      "pos": "n.",
+      "glossZh": "完成；完成状态",
+      "pronunciationId": "w:completion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

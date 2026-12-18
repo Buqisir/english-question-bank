@@ -1,0 +1,88 @@
+{
+  "entryId": "w:nationwide",
+  "headword": "nationwide",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "nation",
+        "kind": "part",
+        "entryId": "w:nation"
+      },
+      {
+        "text": "wide",
+        "kind": "part",
+        "entryId": "w:wide"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈneɪʃənwaɪd/",
+    "us": "/ˈneɪʃənwaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nationwide#p-main",
+      "ipa": {
+        "uk": "/ˈneɪʃənwaɪd/",
+        "us": "/ˈneɪʃənwaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nationwide#s1",
+      "pos": "adv.",
+      "glossZh": "遍及全国地",
+      "pronunciationId": "w:nationwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nationwide#s2",
+      "pos": "adj.",
+      "glossZh": "全国范围的",
+      "pronunciationId": "w:nationwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

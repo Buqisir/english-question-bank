@@ -1,0 +1,72 @@
+{
+  "entryId": "w:greatness",
+  "headword": "greatness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:great",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "great",
+        "kind": "base",
+        "entryId": "w:great"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡreɪtnəs/",
+    "us": "/ˈɡreɪtnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:greatness#p-main",
+      "ipa": {
+        "uk": "/ˈɡreɪtnəs/",
+        "us": "/ˈɡreɪtnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:greatness#s1",
+      "pos": "n.",
+      "glossZh": "伟大；卓越；宏大",
+      "pronunciationId": "w:greatness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:interruption",
+  "headword": "interruption",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:interrupt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "interrupt",
+        "kind": "base",
+        "entryId": "w:interrupt"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈrʌpʃən/",
+    "us": "/ˌɪntəˈrʌpʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interruption#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈrʌpʃən/",
+        "us": "/ˌɪntəˈrʌpʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "interruptions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interruption#s1",
+      "pos": "n.",
+      "glossZh": "打断；中断",
+      "pronunciationId": "w:interruption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

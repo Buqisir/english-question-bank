@@ -1,0 +1,77 @@
+{
+  "entryId": "w:fundraising",
+  "headword": "fundraising",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʌndˌreɪzɪŋ/",
+    "us": "/ˈfʌndˌreɪzɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fundraising#p-main",
+      "ipa": {
+        "uk": "/ˈfʌndˌreɪzɪŋ/",
+        "us": "/ˈfʌndˌreɪzɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fundraisings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fundraising#s1",
+      "pos": "n.",
+      "glossZh": "筹款；募捐",
+      "pronunciationId": "w:fundraising#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fundraising#s2",
+      "pos": "adj.",
+      "glossZh": "筹款的；募捐的",
+      "pronunciationId": "w:fundraising#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

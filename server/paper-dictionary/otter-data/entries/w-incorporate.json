@@ -1,0 +1,79 @@
+{
+  "entryId": "w:incorporate",
+  "headword": "incorporate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪŋˈkɔːpəreɪt/",
+    "us": "/ɪŋˈkɔːrpəreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:incorporate#p-main",
+      "ipa": {
+        "uk": "/ɪŋˈkɔːpəreɪt/",
+        "us": "/ɪŋˈkɔːrpəreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "incorporates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "incorporating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "incorporated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:incorporate#s1",
+      "pos": "v.",
+      "glossZh": "纳入；包含",
+      "pronunciationId": "w:incorporate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

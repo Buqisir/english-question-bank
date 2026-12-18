@@ -1,0 +1,92 @@
+{
+  "entryId": "w:skater",
+  "headword": "skater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:skate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "skate",
+        "kind": "base",
+        "entryId": "w:skate"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskeɪtə/",
+    "us": "/ˈskeɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skater#p-main",
+      "ipa": {
+        "uk": "/ˈskeɪtə/",
+        "us": "/ˈskeɪtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "skaters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skater#s1",
+      "pos": "n.",
+      "glossZh": "滑冰者；滑行运动者",
+      "pronunciationId": "w:skater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:skater#s2",
+      "pos": "n.",
+      "glossZh": "滑板者",
+      "pronunciationId": "w:skater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

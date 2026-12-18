@@ -1,0 +1,94 @@
+{
+  "entryId": "w:rename",
+  "headword": "rename",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:name",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "name",
+        "kind": "base",
+        "entryId": "w:name"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈneɪm/",
+    "us": "/riːˈneɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rename#p-main",
+      "ipa": {
+        "uk": "/riːˈneɪm/",
+        "us": "/riːˈneɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "renames",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "renaming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "renamed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rename#s1",
+      "pos": "v.",
+      "glossZh": "重新命名",
+      "pronunciationId": "w:rename#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

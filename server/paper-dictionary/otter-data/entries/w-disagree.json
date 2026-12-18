@@ -1,0 +1,94 @@
+{
+  "entryId": "w:disagree",
+  "headword": "disagree",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:agree",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "agree",
+        "kind": "base",
+        "entryId": "w:agree"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈɡriː/",
+    "us": "/ˌdɪsəˈɡri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disagree#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈɡriː/",
+        "us": "/ˌdɪsəˈɡri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disagrees",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disagreeing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disagreed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disagree#s1",
+      "pos": "v.",
+      "glossZh": "不同意；持不同看法",
+      "pronunciationId": "w:disagree#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

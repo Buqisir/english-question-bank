@@ -1,0 +1,72 @@
+{
+  "entryId": "w:easily",
+  "headword": "easily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:easy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "easy",
+        "kind": "base",
+        "entryId": "w:easy"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːzɪli/",
+    "us": "/ˈiːzɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:easily#p-main",
+      "ipa": {
+        "uk": "/ˈiːzɪli/",
+        "us": "/ˈiːzɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:easily#s1",
+      "pos": "adv.",
+      "glossZh": "容易地；毫不费力地",
+      "pronunciationId": "w:easily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

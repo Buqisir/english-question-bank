@@ -1,0 +1,93 @@
+{
+  "entryId": "w:leftover",
+  "headword": "leftover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleftəʊvə/",
+    "us": "/ˈleftoʊvə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:leftover#p-main",
+      "ipa": {
+        "uk": "/ˈleftəʊvə/",
+        "us": "/ˈleftoʊvə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "leftovers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:leftover#s1",
+      "pos": "n.",
+      "glossZh": "剩余物；遗留物",
+      "pronunciationId": "w:leftover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:leftover#s2",
+      "pos": "n.",
+      "glossZh": "吃剩的食物",
+      "pronunciationId": "w:leftover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:leftover#s3",
+      "pos": "adj.",
+      "glossZh": "剩下的；多余的",
+      "pronunciationId": "w:leftover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

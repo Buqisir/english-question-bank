@@ -1,0 +1,79 @@
+{
+  "entryId": "w:management",
+  "headword": "management",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:manage",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "manage",
+        "kind": "base",
+        "entryId": "w:manage"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmænɪdʒmənt/",
+    "us": "/ˈmænɪdʒmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:management#p-main",
+      "ipa": {
+        "uk": "/ˈmænɪdʒmənt/",
+        "us": "/ˈmænɪdʒmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "managements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:management#s1",
+      "pos": "n.",
+      "glossZh": "管理；经营",
+      "pronunciationId": "w:management#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

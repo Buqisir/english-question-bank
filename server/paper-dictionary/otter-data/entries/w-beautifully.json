@@ -1,0 +1,72 @@
+{
+  "entryId": "w:beautifully",
+  "headword": "beautifully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:beautiful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "beautiful",
+        "kind": "base",
+        "entryId": "w:beautiful"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbjuːtɪfəli/",
+    "us": "/ˈbjuːtɪfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:beautifully#p-main",
+      "ipa": {
+        "uk": "/ˈbjuːtɪfəli/",
+        "us": "/ˈbjuːtɪfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:beautifully#s1",
+      "pos": "adv.",
+      "glossZh": "美好地；漂亮地；顺利地",
+      "pronunciationId": "w:beautifully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

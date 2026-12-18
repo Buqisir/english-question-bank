@@ -1,0 +1,70 @@
+{
+  "entryId": "w:crossroads",
+  "headword": "crossroads",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkrɒsrəʊdz/",
+    "us": "/ˈkrɔːsroʊdz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crossroads#p-main",
+      "ipa": {
+        "uk": "/ˈkrɒsrəʊdz/",
+        "us": "/ˈkrɔːsroʊdz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crossroads#s1",
+      "pos": "n.",
+      "glossZh": "十字路口；道路交叉处",
+      "pronunciationId": "w:crossroads#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crossroads#s2",
+      "pos": "n.",
+      "glossZh": "关键转折点；选择关头",
+      "pronunciationId": "w:crossroads#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

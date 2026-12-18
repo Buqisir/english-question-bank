@@ -1,0 +1,79 @@
+{
+  "entryId": "w:checkpoint",
+  "headword": "checkpoint",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "check",
+        "kind": "part",
+        "entryId": "w:check"
+      },
+      {
+        "text": "point",
+        "kind": "part",
+        "entryId": "w:point"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃekˌpɔɪnt/",
+    "us": "/ˈtʃekˌpɔɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:checkpoint#p-main",
+      "ipa": {
+        "uk": "/ˈtʃekˌpɔɪnt/",
+        "us": "/ˈtʃekˌpɔɪnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "checkpoints",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:checkpoint#s1",
+      "pos": "n.",
+      "glossZh": "检查站；检查点",
+      "pronunciationId": "w:checkpoint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:popularity",
+  "headword": "popularity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:popular",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "popular",
+        "kind": "base",
+        "entryId": "w:popular"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɒpjəˈlærɪti/",
+    "us": "/ˌpɑːpjəˈlærəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:popularity#p-main",
+      "ipa": {
+        "uk": "/ˌpɒpjəˈlærɪti/",
+        "us": "/ˌpɑːpjəˈlærəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:popularity#s1",
+      "pos": "n.",
+      "glossZh": "受欢迎程度",
+      "pronunciationId": "w:popularity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

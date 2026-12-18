@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unsure",
+  "headword": "unsure",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "sure",
+        "kind": "base",
+        "entryId": "w:sure"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈʃʊə/",
+    "us": "/ˌʌnˈʃʊr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unsure#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈʃʊə/",
+        "us": "/ˌʌnˈʃʊr/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unsurer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unsurest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unsure#s1",
+      "pos": "adj.",
+      "glossZh": "不确定的；拿不准的",
+      "pronunciationId": "w:unsure#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

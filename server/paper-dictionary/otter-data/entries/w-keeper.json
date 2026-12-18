@@ -1,0 +1,105 @@
+{
+  "entryId": "w:keeper",
+  "headword": "keeper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:keep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "keep",
+        "kind": "base",
+        "entryId": "w:keep"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkiːpə/",
+    "us": "/ˈkiːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:keeper#p-main",
+      "ipa": {
+        "uk": "/ˈkiːpə/",
+        "us": "/ˈkiːpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "keepers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:keeper#s1",
+      "pos": "n.",
+      "glossZh": "值得留下的人或物",
+      "pronunciationId": "w:keeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:keeper#s2",
+      "pos": "n.",
+      "glossZh": "看守人；饲养员",
+      "pronunciationId": "w:keeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:keeper#s3",
+      "pos": "n.",
+      "glossZh": "守门员",
+      "pronunciationId": "w:keeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

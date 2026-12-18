@@ -1,0 +1,77 @@
+{
+  "entryId": "w:intersection",
+  "headword": "intersection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈsekʃən/",
+    "us": "/ˌɪntərˈsekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intersection#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈsekʃən/",
+        "us": "/ˌɪntərˈsekʃən/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "intersections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intersection#s1",
+      "pos": "n.",
+      "glossZh": "路口；交叉口",
+      "pronunciationId": "w:intersection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intersection#s2",
+      "pos": "n.",
+      "glossZh": "交叉；交集；重叠处",
+      "pronunciationId": "w:intersection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

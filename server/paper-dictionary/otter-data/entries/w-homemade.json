@@ -1,0 +1,60 @@
+{
+  "entryId": "w:homemade",
+  "headword": "homemade",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhəʊmˌmeɪd/",
+    "us": "/ˈhoʊmˌmeɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:homemade#p-main",
+      "ipa": {
+        "uk": "/ˈhəʊmˌmeɪd/",
+        "us": "/ˈhoʊmˌmeɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:homemade#s1",
+      "pos": "adj.",
+      "glossZh": "自制的；家里做的",
+      "pronunciationId": "w:homemade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

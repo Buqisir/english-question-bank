@@ -1,0 +1,108 @@
+{
+  "entryId": "w:copyright",
+  "headword": "copyright",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "copy",
+        "kind": "part",
+        "entryId": "w:copy"
+      },
+      {
+        "text": "right",
+        "kind": "part",
+        "entryId": "w:right"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒpiːˌraɪt/",
+    "us": "/ˈkɑːpiːˌraɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:copyright#p-main",
+      "ipa": {
+        "uk": "/ˈkɒpiːˌraɪt/",
+        "us": "/ˈkɑːpiːˌraɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "copyrights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "copyrighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "copyrighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:copyright#s1",
+      "pos": "n.",
+      "glossZh": "版权；著作权",
+      "pronunciationId": "w:copyright#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:copyright#s2",
+      "pos": "v.",
+      "glossZh": "取得版权；为作品登记版权",
+      "pronunciationId": "w:copyright#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

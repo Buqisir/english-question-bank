@@ -1,0 +1,72 @@
+{
+  "entryId": "w:pleasantly",
+  "headword": "pleasantly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pleasant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pleasant",
+        "kind": "base",
+        "entryId": "w:pleasant"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈplezntli/",
+    "us": "/ˈplezntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pleasantly#p-main",
+      "ipa": {
+        "uk": "/ˈplezntli/",
+        "us": "/ˈplezntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pleasantly#s1",
+      "pos": "adv.",
+      "glossZh": "愉快地；和气地",
+      "pronunciationId": "w:pleasantly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

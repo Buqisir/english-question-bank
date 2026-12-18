@@ -1,0 +1,106 @@
+{
+  "entryId": "w:archive",
+  "headword": "archive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːkaɪv/",
+    "us": "/ˈɑːrkaɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:archive#p-main",
+      "ipa": {
+        "uk": "/ˈɑːkaɪv/",
+        "us": "/ˈɑːrkaɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "archives",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "archiving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "archived",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:archive#s1",
+      "pos": "n.",
+      "glossZh": "档案库；档案馆",
+      "pronunciationId": "w:archive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:archive#s2",
+      "pos": "n.",
+      "glossZh": "档案资料；资料库",
+      "pronunciationId": "w:archive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:archive#s3",
+      "pos": "v.",
+      "glossZh": "归档；存档",
+      "pronunciationId": "w:archive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

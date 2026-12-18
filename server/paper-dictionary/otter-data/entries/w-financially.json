@@ -1,0 +1,72 @@
+{
+  "entryId": "w:financially",
+  "headword": "financially",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:financial",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "financial",
+        "kind": "base",
+        "entryId": "w:financial"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/faɪˈnænʃəli/",
+    "us": "/faɪˈnænʃəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:financially#p-main",
+      "ipa": {
+        "uk": "/faɪˈnænʃəli/",
+        "us": "/faɪˈnænʃəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:financially#s1",
+      "pos": "adv.",
+      "glossZh": "在财务上；从金钱方面",
+      "pronunciationId": "w:financially#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

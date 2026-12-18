@@ -1,0 +1,113 @@
+{
+  "entryId": "w:converse",
+  "headword": "converse",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:conversation",
+      "headword": "conversation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈvɜːs/",
+    "us": "/kənˈvɜːrs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:converse#p-main",
+      "ipa": {
+        "uk": "/kənˈvɜːs/",
+        "us": "/kənˈvɜːrs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "converses",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "conversing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "conversed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:converse#s1",
+      "pos": "v.",
+      "glossZh": "交谈",
+      "pronunciationId": "w:converse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:converse#s2",
+      "pos": "n.",
+      "glossZh": "相反面；反面",
+      "pronunciationId": "w:converse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:converse#s3",
+      "pos": "adj.",
+      "glossZh": "相反的；反向的",
+      "pronunciationId": "w:converse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

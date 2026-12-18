@@ -1,0 +1,76 @@
+{
+  "entryId": "w:repeatedly",
+  "headword": "repeatedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:repeat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "repeat",
+        "kind": "base",
+        "entryId": "w:repeat"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈpiːtɪdli/",
+    "us": "/rɪˈpiːtɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:repeatedly#p-main",
+      "ipa": {
+        "uk": "/rɪˈpiːtɪdli/",
+        "us": "/rɪˈpiːtɪdli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:repeatedly#s1",
+      "pos": "adv.",
+      "glossZh": "反复地；一再地",
+      "pronunciationId": "w:repeatedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:cooperative",
+  "headword": "cooperative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cooperate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cooperate",
+        "kind": "base",
+        "entryId": "w:cooperate"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəʊˈɒpərətɪv/",
+    "us": "/koʊˈɑːpərətɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cooperative#p-main",
+      "ipa": {
+        "uk": "/kəʊˈɒpərətɪv/",
+        "us": "/koʊˈɑːpərətɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "cooperatives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cooperative#s1",
+      "pos": "n.",
+      "glossZh": "合作社；合作企业",
+      "pronunciationId": "w:cooperative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cooperative#s2",
+      "pos": "adj.",
+      "glossZh": "愿意配合的",
+      "pronunciationId": "w:cooperative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cooperative#s3",
+      "pos": "adj.",
+      "glossZh": "合作进行的",
+      "pronunciationId": "w:cooperative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

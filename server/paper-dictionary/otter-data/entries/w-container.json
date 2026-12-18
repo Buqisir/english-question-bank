@@ -1,0 +1,92 @@
+{
+  "entryId": "w:container",
+  "headword": "container",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:contain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "contain",
+        "kind": "base",
+        "entryId": "w:contain"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈteɪnə/",
+    "us": "/kənˈteɪnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:container#p-main",
+      "ipa": {
+        "uk": "/kənˈteɪnə/",
+        "us": "/kənˈteɪnər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "containers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:container#s1",
+      "pos": "n.",
+      "glossZh": "容器",
+      "pronunciationId": "w:container#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:container#s2",
+      "pos": "n.",
+      "glossZh": "集装箱",
+      "pronunciationId": "w:container#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

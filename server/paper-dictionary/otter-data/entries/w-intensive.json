@@ -1,0 +1,85 @@
+{
+  "entryId": "w:intensive",
+  "headword": "intensive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:intense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "intense",
+        "kind": "base",
+        "entryId": "w:intense"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtensɪv/",
+    "us": "/ɪnˈtensɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intensive#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtensɪv/",
+        "us": "/ɪnˈtensɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intensive#s1",
+      "pos": "adj.",
+      "glossZh": "深入细致的",
+      "pronunciationId": "w:intensive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intensive#s2",
+      "pos": "adj.",
+      "glossZh": "密集的；强化的",
+      "pronunciationId": "w:intensive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:risky",
+  "headword": "risky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:risk",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "risk",
+        "kind": "base",
+        "entryId": "w:risk"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɪski/",
+    "us": "/ˈrɪski/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:risky#p-main",
+      "ipa": {
+        "uk": "/ˈrɪski/",
+        "us": "/ˈrɪski/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "riskier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "riskiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:risky#s1",
+      "pos": "adj.",
+      "glossZh": "有风险的；不稳妥的",
+      "pronunciationId": "w:risky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

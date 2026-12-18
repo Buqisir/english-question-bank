@@ -1,0 +1,72 @@
+{
+  "entryId": "w:chemically",
+  "headword": "chemically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:chemical",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "chemical",
+        "kind": "base",
+        "entryId": "w:chemical"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkemɪkəli/",
+    "us": "/ˈkemɪkəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chemically#p-main",
+      "ipa": {
+        "uk": "/ˈkemɪkəli/",
+        "us": "/ˈkemɪkəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chemically#s1",
+      "pos": "adv.",
+      "glossZh": "化学上；用化学方法",
+      "pronunciationId": "w:chemically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

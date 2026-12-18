@@ -1,0 +1,92 @@
+{
+  "entryId": "w:formation",
+  "headword": "formation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:form",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "form",
+        "kind": "base",
+        "entryId": "w:form"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fɔːˈmeɪʃən/",
+    "us": "/fɔːrˈmeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:formation#p-main",
+      "ipa": {
+        "uk": "/fɔːˈmeɪʃən/",
+        "us": "/fɔːrˈmeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "formations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:formation#s1",
+      "pos": "n.",
+      "glossZh": "形成",
+      "pronunciationId": "w:formation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:formation#s2",
+      "pos": "n.",
+      "glossZh": "结构；队形",
+      "pronunciationId": "w:formation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

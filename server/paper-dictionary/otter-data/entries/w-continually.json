@@ -1,0 +1,89 @@
+{
+  "entryId": "w:continually",
+  "headword": "continually",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:continue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "continue",
+        "kind": "base",
+        "entryId": "w:continue"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtɪnjuəli/",
+    "us": "/kənˈtɪnjuəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:continually#p-main",
+      "ipa": {
+        "uk": "/kənˈtɪnjuəli/",
+        "us": "/kənˈtɪnjuəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:continually#s1",
+      "pos": "adv.",
+      "glossZh": "反复地；频繁地",
+      "pronunciationId": "w:continually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:continually#s2",
+      "pos": "adv.",
+      "glossZh": "连续不断地",
+      "pronunciationId": "w:continually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

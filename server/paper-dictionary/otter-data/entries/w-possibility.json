@@ -1,0 +1,92 @@
+{
+  "entryId": "w:possibility",
+  "headword": "possibility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:possible",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "possible",
+        "kind": "base",
+        "entryId": "w:possible"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɒsɪˈbɪlɪti/",
+    "us": "/ˌpɑːsəˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:possibility#p-main",
+      "ipa": {
+        "uk": "/ˌpɒsɪˈbɪlɪti/",
+        "us": "/ˌpɑːsəˈbɪləti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "possibilities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:possibility#s1",
+      "pos": "n.",
+      "glossZh": "可能性",
+      "pronunciationId": "w:possibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:possibility#s2",
+      "pos": "n.",
+      "glossZh": "可能的事；选择",
+      "pronunciationId": "w:possibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

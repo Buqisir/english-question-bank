@@ -1,0 +1,67 @@
+{
+  "entryId": "w:caregiver",
+  "headword": "caregiver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkeəɡɪvə(r)/",
+    "us": "/ˈkeəɡɪvə(r)/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:caregiver#p-main",
+      "ipa": {
+        "uk": "/ˈkeəɡɪvə(r)/",
+        "us": "/ˈkeəɡɪvə(r)/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "caregivers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:caregiver#s1",
+      "pos": "n.",
+      "glossZh": "照护者；护理者",
+      "pronunciationId": "w:caregiver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

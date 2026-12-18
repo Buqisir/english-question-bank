@@ -1,0 +1,92 @@
+{
+  "entryId": "w:editorial",
+  "headword": "editorial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:editor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "editor",
+        "kind": "base",
+        "entryId": "w:editor"
+      },
+      {
+        "text": "ial",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌedɪˈtɔːrɪəl/",
+    "us": "/ˌedɪˈtɔːriəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:editorial#p-main",
+      "ipa": {
+        "uk": "/ˌedɪˈtɔːrɪəl/",
+        "us": "/ˌedɪˈtɔːriəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "editorials",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:editorial#s1",
+      "pos": "adj.",
+      "glossZh": "编辑的；社论的",
+      "pronunciationId": "w:editorial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:editorial#s2",
+      "pos": "n.",
+      "glossZh": "社论",
+      "pronunciationId": "w:editorial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

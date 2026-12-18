@@ -1,0 +1,105 @@
+{
+  "entryId": "w:refine",
+  "headword": "refine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈfaɪn/",
+    "us": "/rɪˈfaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refine#p-main",
+      "ipa": {
+        "uk": "/rɪˈfaɪn/",
+        "us": "/rɪˈfaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "refines",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "refining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "refined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refine#s1",
+      "pos": "v.",
+      "glossZh": "提纯；除去杂质",
+      "pronunciationId": "w:refine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:refine#s2",
+      "pos": "v.",
+      "glossZh": "使文雅",
+      "pronunciationId": "w:refine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:refine#s3",
+      "pos": "v.",
+      "glossZh": "改进；使更准确完善",
+      "pronunciationId": "w:refine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

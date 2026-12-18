@@ -1,0 +1,79 @@
+{
+  "entryId": "w:sidewalk",
+  "headword": "sidewalk",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      },
+      {
+        "text": "walk",
+        "kind": "part",
+        "entryId": "w:walk"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsaɪdwɔːk/",
+    "us": "/ˈsaɪdwɔːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sidewalk#p-main",
+      "ipa": {
+        "uk": "/ˈsaɪdwɔːk/",
+        "us": "/ˈsaɪdwɔːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sidewalks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sidewalk#s1",
+      "pos": "n.",
+      "glossZh": "人行道",
+      "pronunciationId": "w:sidewalk#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

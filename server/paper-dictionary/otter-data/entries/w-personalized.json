@@ -1,0 +1,76 @@
+{
+  "entryId": "w:personalized",
+  "headword": "personalized",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:personal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "personal",
+        "kind": "base",
+        "entryId": "w:personal"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɜːsənəlaɪzd/",
+    "us": "/ˈpɜːrsənəlaɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:personalized#p-main",
+      "ipa": {
+        "uk": "/ˈpɜːsənəlaɪzd/",
+        "us": "/ˈpɜːrsənəlaɪzd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:personalized#s1",
+      "pos": "adj.",
+      "glossZh": "个性化的；量身定制的",
+      "pronunciationId": "w:personalized#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

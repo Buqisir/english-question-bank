@@ -1,0 +1,107 @@
+{
+  "entryId": "w:widen",
+  "headword": "widen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wide",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wide",
+        "kind": "base",
+        "entryId": "w:wide"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwaɪdn/",
+    "us": "/ˈwaɪdn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:widen#p-main",
+      "ipa": {
+        "uk": "/ˈwaɪdn/",
+        "us": "/ˈwaɪdn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "widens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "widening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "widened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:widen#s1",
+      "pos": "v.",
+      "glossZh": "变宽；变得更宽",
+      "pronunciationId": "w:widen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:widen#s2",
+      "pos": "v.",
+      "glossZh": "使变宽",
+      "pronunciationId": "w:widen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

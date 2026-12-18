@@ -1,0 +1,82 @@
+{
+  "entryId": "w:rainfall",
+  "headword": "rainfall",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "rain",
+        "kind": "part",
+        "entryId": "w:rain"
+      },
+      {
+        "text": "fall",
+        "kind": "part",
+        "entryId": "w:fall"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreɪnfɒːl/",
+    "us": "/ˈreɪnfɑːːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rainfall#p-main",
+      "ipa": {
+        "uk": "/ˈreɪnfɒːl/",
+        "us": "/ˈreɪnfɑːːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "rainfalls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rainfall#s1",
+      "pos": "n.",
+      "glossZh": "降雨量",
+      "pronunciationId": "w:rainfall#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

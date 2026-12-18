@@ -1,0 +1,99 @@
+{
+  "entryId": "w:equip",
+  "headword": "equip",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:equipment",
+      "headword": "equipment"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈkwɪp/",
+    "us": "/ɪˈkwɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:equip#p-main",
+      "ipa": {
+        "uk": "/ɪˈkwɪp/",
+        "us": "/ɪˈkwɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "equips",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "equipping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "equipped",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:equip#s1",
+      "pos": "v.",
+      "glossZh": "配备必需品",
+      "pronunciationId": "w:equip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:equip#s2",
+      "pos": "v.",
+      "glossZh": "使具备技能",
+      "pronunciationId": "w:equip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

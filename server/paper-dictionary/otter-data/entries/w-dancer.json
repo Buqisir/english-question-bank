@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dancer",
+  "headword": "dancer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dance",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dance",
+        "kind": "base",
+        "entryId": "w:dance"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɑːnsə/",
+    "us": "/ˈdænsər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dancer#p-main",
+      "ipa": {
+        "uk": "/ˈdɑːnsə/",
+        "us": "/ˈdænsər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dancers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dancer#s1",
+      "pos": "n.",
+      "glossZh": "跳舞的人；舞者",
+      "pronunciationId": "w:dancer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

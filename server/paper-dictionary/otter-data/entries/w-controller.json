@@ -1,0 +1,79 @@
+{
+  "entryId": "w:controller",
+  "headword": "controller",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:control",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "control",
+        "kind": "base",
+        "entryId": "w:control"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtrəʊlə/",
+    "us": "/kənˈtroʊlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:controller#p-main",
+      "ipa": {
+        "uk": "/kənˈtrəʊlə/",
+        "us": "/kənˈtroʊlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "controllers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:controller#s1",
+      "pos": "n.",
+      "glossZh": "控制者",
+      "pronunciationId": "w:controller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

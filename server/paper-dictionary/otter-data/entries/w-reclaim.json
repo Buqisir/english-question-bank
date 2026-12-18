@@ -1,0 +1,92 @@
+{
+  "entryId": "w:reclaim",
+  "headword": "reclaim",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈkleɪm/",
+    "us": "/rɪˈkleɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reclaim#p-main",
+      "ipa": {
+        "uk": "/rɪˈkleɪm/",
+        "us": "/rɪˈkleɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reclaims",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reclaiming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reclaimed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reclaim#s1",
+      "pos": "v.",
+      "glossZh": "开垦；改造（土地）",
+      "pronunciationId": "w:reclaim#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reclaim#s2",
+      "pos": "v.",
+      "glossZh": "取回；重新占有",
+      "pronunciationId": "w:reclaim#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:pathway",
+  "headword": "pathway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "path",
+        "kind": "part",
+        "entryId": "w:path"
+      },
+      {
+        "text": "way",
+        "kind": "part",
+        "entryId": "w:way"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɑːθˌweɪ/",
+    "us": "/ˈpæθˌweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pathway#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːθˌweɪ/",
+        "us": "/ˈpæθˌweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pathways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pathway#s1",
+      "pos": "n.",
+      "glossZh": "小路；通道",
+      "pronunciationId": "w:pathway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pathway#s2",
+      "pos": "n.",
+      "glossZh": "途径",
+      "pronunciationId": "w:pathway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,135 @@
+{
+  "entryId": "w:transplant",
+  "headword": "transplant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:plant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trans",
+        "kind": "prefix"
+      },
+      {
+        "text": "plant",
+        "kind": "base",
+        "entryId": "w:plant"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrɑːnzplɑːnt/",
+    "us": "/ˈtrænzplænt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transplant#p-main",
+      "ipa": {
+        "uk": "/ˈtrɑːnzplɑːnt/",
+        "us": "/ˈtrænzplænt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:transplant#p-verb",
+      "ipa": {
+        "uk": "/trɑːnzˈplɑːnt/",
+        "us": "/trænzˈplænt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "transplants",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "transplanting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "transplanted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transplant#s1",
+      "pos": "n.",
+      "glossZh": "移植",
+      "pronunciationId": "w:transplant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transplant#s2",
+      "pos": "v.",
+      "glossZh": "移栽植物",
+      "pronunciationId": "w:transplant#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transplant#s3",
+      "pos": "v.",
+      "glossZh": "迁移；移居",
+      "pronunciationId": "w:transplant#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

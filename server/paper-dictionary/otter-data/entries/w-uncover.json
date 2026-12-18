@@ -1,0 +1,120 @@
+{
+  "entryId": "w:uncover",
+  "headword": "uncover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cover",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "cover",
+        "kind": "base",
+        "entryId": "w:cover"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkʌvə/",
+    "us": "/ˌʌnˈkʌvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncover#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkʌvə/",
+        "us": "/ˌʌnˈkʌvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uncovers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "uncovering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "uncovered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncover#s1",
+      "pos": "v.",
+      "glossZh": "揭开覆盖物",
+      "pronunciationId": "w:uncover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uncover#s2",
+      "pos": "v.",
+      "glossZh": "揭露身份",
+      "pronunciationId": "w:uncover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uncover#s3",
+      "pos": "v.",
+      "glossZh": "揭露事实或秘密",
+      "pronunciationId": "w:uncover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

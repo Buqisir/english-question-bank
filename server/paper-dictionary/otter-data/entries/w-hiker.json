@@ -1,0 +1,79 @@
+{
+  "entryId": "w:hiker",
+  "headword": "hiker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hike",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hike",
+        "kind": "base",
+        "entryId": "w:hike"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhaɪkə/",
+    "us": "/ˈhaɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hiker#p-main",
+      "ipa": {
+        "uk": "/ˈhaɪkə/",
+        "us": "/ˈhaɪkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hikers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hiker#s1",
+      "pos": "n.",
+      "glossZh": "徒步者；远足者",
+      "pronunciationId": "w:hiker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

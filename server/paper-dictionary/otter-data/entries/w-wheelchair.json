@@ -1,0 +1,79 @@
+{
+  "entryId": "w:wheelchair",
+  "headword": "wheelchair",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wheel",
+        "kind": "part",
+        "entryId": "w:wheel"
+      },
+      {
+        "text": "chair",
+        "kind": "part",
+        "entryId": "w:chair"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwiːltʃeə/",
+    "us": "/ˈwiːltʃer/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wheelchair#p-main",
+      "ipa": {
+        "uk": "/ˈwiːltʃeə/",
+        "us": "/ˈwiːltʃer/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wheelchairs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wheelchair#s1",
+      "pos": "n.",
+      "glossZh": "轮椅",
+      "pronunciationId": "w:wheelchair#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

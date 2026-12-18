@@ -1,0 +1,85 @@
+{
+  "entryId": "w:orderly",
+  "headword": "orderly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:order",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "order",
+        "kind": "base",
+        "entryId": "w:order"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːdəli/",
+    "us": "/ˈɔːrdərli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:orderly#p-main",
+      "ipa": {
+        "uk": "/ˈɔːdəli/",
+        "us": "/ˈɔːrdərli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:orderly#s1",
+      "pos": "adj.",
+      "glossZh": "整齐的；井然有序的",
+      "pronunciationId": "w:orderly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:orderly#s2",
+      "pos": "adj.",
+      "glossZh": "有条理的；系统的",
+      "pronunciationId": "w:orderly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:nonstop",
+  "headword": "nonstop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:stop",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "stop",
+        "kind": "base",
+        "entryId": "w:stop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnɒnˈstɒp/",
+    "us": "/ˌnɑːnˈstɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nonstop#p-main",
+      "ipa": {
+        "uk": "/ˌnɒnˈstɒp/",
+        "us": "/ˌnɑːnˈstɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nonstop#s1",
+      "pos": "adv.",
+      "glossZh": "不停地；连续不断地",
+      "pronunciationId": "w:nonstop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nonstop#s2",
+      "pos": "adj.",
+      "glossZh": "不停的；连续的",
+      "pronunciationId": "w:nonstop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

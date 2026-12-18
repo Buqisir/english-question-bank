@@ -1,0 +1,57 @@
+{
+  "entryId": "w:partially",
+  "headword": "partially",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɑːʃəli/",
+    "us": "/ˈpɑːrʃəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:partially#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːʃəli/",
+        "us": "/ˈpɑːrʃəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:partially#s1",
+      "pos": "adv.",
+      "glossZh": "部分地；不完全地",
+      "pronunciationId": "w:partially#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

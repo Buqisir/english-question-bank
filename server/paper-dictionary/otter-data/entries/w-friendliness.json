@@ -1,0 +1,72 @@
+{
+  "entryId": "w:friendliness",
+  "headword": "friendliness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:friendly",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "friendly",
+        "kind": "base",
+        "entryId": "w:friendly"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfrendlɪnəs/",
+    "us": "/ˈfrendlɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:friendliness#p-main",
+      "ipa": {
+        "uk": "/ˈfrendlɪnəs/",
+        "us": "/ˈfrendlɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:friendliness#s1",
+      "pos": "n.",
+      "glossZh": "友好；亲切",
+      "pronunciationId": "w:friendliness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:statistician",
+  "headword": "statistician",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:statistic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "statistic",
+        "kind": "base",
+        "entryId": "w:statistic"
+      },
+      {
+        "text": "ian",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌstætɪsˈtɪʃn/",
+    "us": "/ˌstætɪsˈtɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:statistician#p-main",
+      "ipa": {
+        "uk": "/ˌstætɪsˈtɪʃn/",
+        "us": "/ˌstætɪsˈtɪʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "statisticians",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:statistician#s1",
+      "pos": "n.",
+      "glossZh": "统计分析人员",
+      "pronunciationId": "w:statistician#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

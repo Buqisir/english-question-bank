@@ -1,0 +1,98 @@
+{
+  "entryId": "w:deeply",
+  "headword": "deeply",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "base",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːpli/",
+    "us": "/ˈdiːpli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deeply#p-main",
+      "ipa": {
+        "uk": "/ˈdiːpli/",
+        "us": "/ˈdiːpli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deeply#s1",
+      "pos": "adv.",
+      "glossZh": "非常；深深地",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deeply#s2",
+      "pos": "adv.",
+      "glossZh": "深深地；深入到很里面",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deeply#s3",
+      "pos": "adv.",
+      "glossZh": "深入地；深刻地",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

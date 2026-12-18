@@ -1,0 +1,85 @@
+{
+  "entryId": "w:revolutionary",
+  "headword": "revolutionary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:revolution",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "revolution",
+        "kind": "base",
+        "entryId": "w:revolution"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrevəˈluːʃənri/",
+    "us": "/ˌrevəˈluːʃəneri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:revolutionary#p-main",
+      "ipa": {
+        "uk": "/ˌrevəˈluːʃənri/",
+        "us": "/ˌrevəˈluːʃəneri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:revolutionary#s1",
+      "pos": "adj.",
+      "glossZh": "革命的；推动革命的",
+      "pronunciationId": "w:revolutionary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:revolutionary#s2",
+      "pos": "adj.",
+      "glossZh": "突破性的；颠覆性的",
+      "pronunciationId": "w:revolutionary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

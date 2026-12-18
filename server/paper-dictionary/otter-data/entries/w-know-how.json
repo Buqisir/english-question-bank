@@ -1,0 +1,72 @@
+{
+  "entryId": "w:know-how",
+  "headword": "know-how",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "know",
+        "kind": "part",
+        "entryId": "w:know"
+      },
+      {
+        "text": "how",
+        "kind": "part",
+        "entryId": "w:how"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnəʊhaʊ/",
+    "us": "/ˈnoʊhaʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:know-how#p-main",
+      "ipa": {
+        "uk": "/ˈnəʊhaʊ/",
+        "us": "/ˈnoʊhaʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:know-how#s1",
+      "pos": "n.",
+      "glossZh": "技能；诀窍",
+      "pronunciationId": "w:know-how#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

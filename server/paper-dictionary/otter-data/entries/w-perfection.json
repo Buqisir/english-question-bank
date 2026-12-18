@@ -1,0 +1,79 @@
+{
+  "entryId": "w:perfection",
+  "headword": "perfection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:perfect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "perfect",
+        "kind": "base",
+        "entryId": "w:perfect"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈfekʃən/",
+    "us": "/pərˈfekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:perfection#p-main",
+      "ipa": {
+        "uk": "/pəˈfekʃən/",
+        "us": "/pərˈfekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "perfections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:perfection#s1",
+      "pos": "n.",
+      "glossZh": "完美；圆满",
+      "pronunciationId": "w:perfection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

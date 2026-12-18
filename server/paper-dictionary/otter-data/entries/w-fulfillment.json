@@ -1,0 +1,60 @@
+{
+  "entryId": "w:fulfillment",
+  "headword": "fulfillment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/fʊlˈfɪlmənt/",
+    "us": "/fʊlˈfɪlmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fulfillment#p-main",
+      "ipa": {
+        "uk": "/fʊlˈfɪlmənt/",
+        "us": "/fʊlˈfɪlmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fulfillment#s1",
+      "pos": "n.",
+      "glossZh": "完成；履行；满足",
+      "pronunciationId": "w:fulfillment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:newly",
+  "headword": "newly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:new",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "new",
+        "kind": "base",
+        "entryId": "w:new"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnjuːli/",
+    "us": "/ˈnuːli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:newly#p-main",
+      "ipa": {
+        "uk": "/ˈnjuːli/",
+        "us": "/ˈnuːli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:newly#s1",
+      "pos": "adv.",
+      "glossZh": "最近；刚刚",
+      "pronunciationId": "w:newly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

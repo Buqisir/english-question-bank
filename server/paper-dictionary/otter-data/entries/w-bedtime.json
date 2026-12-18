@@ -1,0 +1,82 @@
+{
+  "entryId": "w:bedtime",
+  "headword": "bedtime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "bed",
+        "kind": "part",
+        "entryId": "w:bed"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbedtaɪm/",
+    "us": "/ˈbedtaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bedtime#p-main",
+      "ipa": {
+        "uk": "/ˈbedtaɪm/",
+        "us": "/ˈbedtaɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bedtimes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bedtime#s1",
+      "pos": "n.",
+      "glossZh": "就寝时间",
+      "pronunciationId": "w:bedtime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

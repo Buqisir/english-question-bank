@@ -1,0 +1,108 @@
+{
+  "entryId": "w:mismatch",
+  "headword": "mismatch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:match",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "match",
+        "kind": "base",
+        "entryId": "w:match"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈmætʃ/",
+    "us": "/ˌmɪsˈmætʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mismatch#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈmætʃ/",
+        "us": "/ˌmɪsˈmætʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mismatches",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "mismatching",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "mismatched",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mismatch#s1",
+      "pos": "n.",
+      "glossZh": "不匹配；不合适的组合",
+      "pronunciationId": "w:mismatch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mismatch#s2",
+      "pos": "v.",
+      "glossZh": "使不匹配；配错",
+      "pronunciationId": "w:mismatch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

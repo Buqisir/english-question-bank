@@ -1,0 +1,57 @@
+{
+  "entryId": "w:insufficient",
+  "headword": "insufficient",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnsəˈfɪʃənt/",
+    "us": "/ˌɪnsəˈfɪʃənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insufficient#p-main",
+      "ipa": {
+        "uk": "/ˌɪnsəˈfɪʃənt/",
+        "us": "/ˌɪnsəˈfɪʃənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insufficient#s1",
+      "pos": "adj.",
+      "glossZh": "不足的；不够的",
+      "pronunciationId": "w:insufficient#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

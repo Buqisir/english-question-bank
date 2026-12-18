@@ -1,0 +1,76 @@
+{
+  "entryId": "w:environmentally",
+  "headword": "environmentally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:environment",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "environment",
+        "kind": "base",
+        "entryId": "w:environment"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˌvaɪrənˈmentəli/",
+    "us": "/ɪnˌvaɪrənˈmentəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:environmentally#p-main",
+      "ipa": {
+        "uk": "/ɪnˌvaɪrənˈmentəli/",
+        "us": "/ɪnˌvaɪrənˈmentəli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:environmentally#s1",
+      "pos": "adv.",
+      "glossZh": "在环境方面；对环境而言",
+      "pronunciationId": "w:environmentally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

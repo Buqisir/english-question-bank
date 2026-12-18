@@ -1,0 +1,70 @@
+{
+  "entryId": "w:honorable",
+  "headword": "honorable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒnərəbl/",
+    "us": "/ˈɑːnərəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:honorable#p-main",
+      "ipa": {
+        "uk": "/ˈɒnərəbl/",
+        "us": "/ˈɑːnərəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:honorable#s1",
+      "pos": "adj.",
+      "glossZh": "正直的",
+      "pronunciationId": "w:honorable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:honorable#s2",
+      "pos": "adj.",
+      "glossZh": "值得尊敬的；体面的",
+      "pronunciationId": "w:honorable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

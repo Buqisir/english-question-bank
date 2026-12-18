@@ -1,0 +1,72 @@
+{
+  "entryId": "w:brightly",
+  "headword": "brightly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bright",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bright",
+        "kind": "base",
+        "entryId": "w:bright"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbraɪtli/",
+    "us": "/ˈbraɪtli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brightly#p-main",
+      "ipa": {
+        "uk": "/ˈbraɪtli/",
+        "us": "/ˈbraɪtli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brightly#s1",
+      "pos": "adv.",
+      "glossZh": "明亮地",
+      "pronunciationId": "w:brightly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

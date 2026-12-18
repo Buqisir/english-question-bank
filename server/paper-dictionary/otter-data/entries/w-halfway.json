@@ -1,0 +1,70 @@
+{
+  "entryId": "w:halfway",
+  "headword": "halfway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/hɑːfˈweɪ/",
+    "us": "/ˌhæfˈweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:halfway#p-main",
+      "ipa": {
+        "uk": "/hɑːfˈweɪ/",
+        "us": "/ˌhæfˈweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:halfway#s1",
+      "pos": "adv.",
+      "glossZh": "到一半；途中",
+      "pronunciationId": "w:halfway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:halfway#s2",
+      "pos": "adj.",
+      "glossZh": "中途的；中间的",
+      "pronunciationId": "w:halfway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

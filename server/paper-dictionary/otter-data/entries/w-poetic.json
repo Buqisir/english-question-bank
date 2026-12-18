@@ -1,0 +1,85 @@
+{
+  "entryId": "w:poetic",
+  "headword": "poetic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:poet",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "poet",
+        "kind": "base",
+        "entryId": "w:poet"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəʊˈetɪk/",
+    "us": "/poʊˈetɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:poetic#p-main",
+      "ipa": {
+        "uk": "/pəʊˈetɪk/",
+        "us": "/poʊˈetɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:poetic#s1",
+      "pos": "adj.",
+      "glossZh": "诗歌的；与诗歌有关的",
+      "pronunciationId": "w:poetic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:poetic#s2",
+      "pos": "adj.",
+      "glossZh": "富有诗意的",
+      "pronunciationId": "w:poetic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

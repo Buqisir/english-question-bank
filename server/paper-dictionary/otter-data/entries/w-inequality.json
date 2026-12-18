@@ -1,0 +1,77 @@
+{
+  "entryId": "w:inequality",
+  "headword": "inequality",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnɪˈkwɒlɪti/",
+    "us": "/ˌɪnɪˈkwɑːlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inequality#p-main",
+      "ipa": {
+        "uk": "/ˌɪnɪˈkwɒlɪti/",
+        "us": "/ˌɪnɪˈkwɑːlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inequalities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inequality#s1",
+      "pos": "n.",
+      "glossZh": "不平等",
+      "pronunciationId": "w:inequality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inequality#s2",
+      "pos": "n.",
+      "glossZh": "不等式",
+      "pronunciationId": "w:inequality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

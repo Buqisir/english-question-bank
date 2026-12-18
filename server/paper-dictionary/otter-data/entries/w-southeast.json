@@ -1,0 +1,108 @@
+{
+  "entryId": "w:southeast",
+  "headword": "southeast",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "south",
+        "kind": "part",
+        "entryId": "w:south"
+      },
+      {
+        "text": "east",
+        "kind": "part",
+        "entryId": "w:east"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/saʊθˈiːst/",
+    "us": "/saʊθˈiːst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:southeast#p-main",
+      "ipa": {
+        "uk": "/saʊθˈiːst/",
+        "us": "/saʊθˈiːst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "southeasts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:southeast#s1",
+      "pos": "n.",
+      "glossZh": "东南方",
+      "pronunciationId": "w:southeast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:southeast#s2",
+      "pos": "adj.",
+      "glossZh": "东南的；与东南有关的",
+      "pronunciationId": "w:southeast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:southeast#s3",
+      "pos": "adv.",
+      "glossZh": "向东南；朝东南方向",
+      "pronunciationId": "w:southeast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

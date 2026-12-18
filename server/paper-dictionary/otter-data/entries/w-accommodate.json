@@ -1,0 +1,99 @@
+{
+  "entryId": "w:accommodate",
+  "headword": "accommodate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:accommodation",
+      "headword": "accommodation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈkɒməˌdeɪt/",
+    "us": "/əˈkɑːməˌdeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accommodate#p-main",
+      "ipa": {
+        "uk": "/əˈkɒməˌdeɪt/",
+        "us": "/əˈkɑːməˌdeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "accommodates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "accommodating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "accommodated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accommodate#s1",
+      "pos": "v.",
+      "glossZh": "使适应；使相合",
+      "pronunciationId": "w:accommodate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:accommodate#s2",
+      "pos": "v.",
+      "glossZh": "容纳；装得下",
+      "pronunciationId": "w:accommodate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

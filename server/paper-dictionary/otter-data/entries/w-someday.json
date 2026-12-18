@@ -1,0 +1,79 @@
+{
+  "entryId": "w:someday",
+  "headword": "someday",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "some",
+        "kind": "part",
+        "entryId": "w:some"
+      },
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:some-day",
+      "headword": "some day"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌmdei/",
+    "us": "/ˈsʌmdei/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:someday#p-main",
+      "ipa": {
+        "uk": "/ˈsʌmdei/",
+        "us": "/ˈsʌmdei/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:someday#s1",
+      "pos": "adv.",
+      "glossZh": "总有一天；以后某天",
+      "pronunciationId": "w:someday#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

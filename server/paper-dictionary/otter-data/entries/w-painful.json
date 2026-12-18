@@ -1,0 +1,98 @@
+{
+  "entryId": "w:painful",
+  "headword": "painful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pain",
+        "kind": "base",
+        "entryId": "w:pain"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪnfl/",
+    "us": "/ˈpeɪnfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:painful#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪnfl/",
+        "us": "/ˈpeɪnfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "painfuller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "painfullest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:painful#s1",
+      "pos": "adj.",
+      "glossZh": "疼痛的；令人痛苦的",
+      "pronunciationId": "w:painful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:painful#s2",
+      "pos": "adj.",
+      "glossZh": "艰难费力的",
+      "pronunciationId": "w:painful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,107 @@
+{
+  "entryId": "w:socialize",
+  "headword": "socialize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:social",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "social",
+        "kind": "base",
+        "entryId": "w:social"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsəʊʃəlaɪz/",
+    "us": "/ˈsoʊʃəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:socialize#p-main",
+      "ipa": {
+        "uk": "/ˈsəʊʃəlaɪz/",
+        "us": "/ˈsoʊʃəlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "socializes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "socializing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "socialized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:socialize#s1",
+      "pos": "v.",
+      "glossZh": "与人交往；社交",
+      "pronunciationId": "w:socialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:socialize#s2",
+      "pos": "v.",
+      "glossZh": "使适应社会",
+      "pronunciationId": "w:socialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

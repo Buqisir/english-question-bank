@@ -1,0 +1,85 @@
+{
+  "entryId": "w:generally",
+  "headword": "generally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:general",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "general",
+        "kind": "base",
+        "entryId": "w:general"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒenrəli/",
+    "us": "/ˈdʒenrəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:generally#p-main",
+      "ipa": {
+        "uk": "/ˈdʒenrəli/",
+        "us": "/ˈdʒenrəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:generally#s1",
+      "pos": "adv.",
+      "glossZh": "通常；一般情况下",
+      "pronunciationId": "w:generally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:generally#s2",
+      "pos": "adv.",
+      "glossZh": "大体上；笼统地说",
+      "pronunciationId": "w:generally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

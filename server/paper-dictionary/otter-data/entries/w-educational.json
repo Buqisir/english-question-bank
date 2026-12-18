@@ -1,0 +1,72 @@
+{
+  "entryId": "w:educational",
+  "headword": "educational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:education",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "education",
+        "kind": "base",
+        "entryId": "w:education"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌedʒʊˈkeɪʃənəl/",
+    "us": "/ˌedʒəˈkeɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:educational#p-main",
+      "ipa": {
+        "uk": "/ˌedʒʊˈkeɪʃənəl/",
+        "us": "/ˌedʒəˈkeɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:educational#s1",
+      "pos": "adj.",
+      "glossZh": "教育的；与教育有关的",
+      "pronunciationId": "w:educational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

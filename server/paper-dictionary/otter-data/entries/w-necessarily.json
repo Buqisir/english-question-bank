@@ -1,0 +1,72 @@
+{
+  "entryId": "w:necessarily",
+  "headword": "necessarily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:necessary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "necessary",
+        "kind": "base",
+        "entryId": "w:necessary"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnesəsərɪli/",
+    "us": "/ˌnesəˈserəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:necessarily#p-main",
+      "ipa": {
+        "uk": "/ˈnesəsərɪli/",
+        "us": "/ˌnesəˈserəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:necessarily#s1",
+      "pos": "adv.",
+      "glossZh": "必然地；必定",
+      "pronunciationId": "w:necessarily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

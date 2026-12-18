@@ -1,0 +1,64 @@
+{
+  "entryId": "w:motivator",
+  "headword": "motivator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊtəˌveɪtə/",
+    "us": "/ˈmoʊtəˌveɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motivator#p-main",
+      "ipa": {
+        "uk": "/ˈməʊtəˌveɪtə/",
+        "us": "/ˈmoʊtəˌveɪtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "motivators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motivator#s1",
+      "pos": "n.",
+      "glossZh": "激励因素；激励者",
+      "pronunciationId": "w:motivator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

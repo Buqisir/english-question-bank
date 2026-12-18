@@ -1,0 +1,79 @@
+{
+  "entryId": "w:setback",
+  "headword": "setback",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "set",
+        "kind": "part",
+        "entryId": "w:set"
+      },
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsetbæk/",
+    "us": "/ˈsetbæk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:setback#p-main",
+      "ipa": {
+        "uk": "/ˈsetbæk/",
+        "us": "/ˈsetbæk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "setbacks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:setback#s1",
+      "pos": "n.",
+      "glossZh": "挫折；倒退",
+      "pronunciationId": "w:setback#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

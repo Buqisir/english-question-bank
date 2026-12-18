@@ -1,0 +1,79 @@
+{
+  "entryId": "w:birthplace",
+  "headword": "birthplace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "birth",
+        "kind": "part",
+        "entryId": "w:birth"
+      },
+      {
+        "text": "place",
+        "kind": "part",
+        "entryId": "w:place"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɜːθpleɪs/",
+    "us": "/ˈbɜːrθpleɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:birthplace#p-main",
+      "ipa": {
+        "uk": "/ˈbɜːθpleɪs/",
+        "us": "/ˈbɜːrθpleɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "birthplaces",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:birthplace#s1",
+      "pos": "n.",
+      "glossZh": "出生地；发源地",
+      "pronunciationId": "w:birthplace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

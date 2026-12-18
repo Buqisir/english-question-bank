@@ -1,0 +1,82 @@
+{
+  "entryId": "w:imbalance",
+  "headword": "imbalance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:balance",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "im",
+        "kind": "prefix"
+      },
+      {
+        "text": "balance",
+        "kind": "base",
+        "entryId": "w:balance"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbæləns/",
+    "us": "/ɪmˈbæləns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imbalance#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbæləns/",
+        "us": "/ɪmˈbæləns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "imbalances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imbalance#s1",
+      "pos": "n.",
+      "glossZh": "失衡；不平衡",
+      "pronunciationId": "w:imbalance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

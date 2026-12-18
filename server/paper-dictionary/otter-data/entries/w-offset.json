@@ -1,0 +1,100 @@
+{
+  "entryId": "w:offset",
+  "headword": "offset",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒfset/",
+    "us": "/ˈɔːfset/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:offset#p-main",
+      "ipa": {
+        "uk": "/ˈɒfset/",
+        "us": "/ˈɔːfset/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:offset#p-verb",
+      "ipa": {
+        "uk": "/ɒfˈset/",
+        "us": "/ɔːfˈset/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "offsets",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "offsetting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:offset#s1",
+      "pos": "n.",
+      "glossZh": "抵消物；补偿",
+      "pronunciationId": "w:offset#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:offset#s2",
+      "pos": "v.",
+      "glossZh": "抵消；补偿",
+      "pronunciationId": "w:offset#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

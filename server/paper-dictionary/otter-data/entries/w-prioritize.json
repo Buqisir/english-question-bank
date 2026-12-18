@@ -1,0 +1,92 @@
+{
+  "entryId": "w:prioritize",
+  "headword": "prioritize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/praɪˈɒrətaɪz/",
+    "us": "/praɪˈorətaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prioritize#p-main",
+      "ipa": {
+        "uk": "/praɪˈɒrətaɪz/",
+        "us": "/praɪˈorətaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "prioritizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "prioritizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "prioritized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prioritize#s1",
+      "pos": "v.",
+      "glossZh": "优先考虑；优先处理",
+      "pronunciationId": "w:prioritize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:prioritize#s2",
+      "pos": "v.",
+      "glossZh": "按优先级排序",
+      "pronunciationId": "w:prioritize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

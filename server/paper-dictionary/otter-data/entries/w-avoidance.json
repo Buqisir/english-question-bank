@@ -1,0 +1,79 @@
+{
+  "entryId": "w:avoidance",
+  "headword": "avoidance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:avoid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "avoid",
+        "kind": "base",
+        "entryId": "w:avoid"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈvɔɪdəns/",
+    "us": "/əˈvɔɪdəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:avoidance#p-main",
+      "ipa": {
+        "uk": "/əˈvɔɪdəns/",
+        "us": "/əˈvɔɪdəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "avoidances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:avoidance#s1",
+      "pos": "n.",
+      "glossZh": "回避；避开",
+      "pronunciationId": "w:avoidance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

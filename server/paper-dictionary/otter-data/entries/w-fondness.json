@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fondness",
+  "headword": "fondness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fond",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fond",
+        "kind": "base",
+        "entryId": "w:fond"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɒndnəs/",
+    "us": "/ˈfɑːndnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fondness#p-main",
+      "ipa": {
+        "uk": "/ˈfɒndnəs/",
+        "us": "/ˈfɑːndnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fondness#s1",
+      "pos": "n.",
+      "glossZh": "喜爱；偏爱；亲切感",
+      "pronunciationId": "w:fondness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

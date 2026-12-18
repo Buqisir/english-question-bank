@@ -1,0 +1,79 @@
+{
+  "entryId": "w:outsider",
+  "headword": "outsider",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:outside",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "outside",
+        "kind": "base",
+        "entryId": "w:outside"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈsaɪdə/",
+    "us": "/ˌaʊtˈsaɪdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outsider#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈsaɪdə/",
+        "us": "/ˌaʊtˈsaɪdər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outsiders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outsider#s1",
+      "pos": "n.",
+      "glossZh": "圈外人",
+      "pronunciationId": "w:outsider#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

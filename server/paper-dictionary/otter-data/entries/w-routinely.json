@@ -1,0 +1,85 @@
+{
+  "entryId": "w:routinely",
+  "headword": "routinely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:routine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "routine",
+        "kind": "base",
+        "entryId": "w:routine"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ruːˈtiːnli/",
+    "us": "/ruːˈtiːnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:routinely#p-main",
+      "ipa": {
+        "uk": "/ruːˈtiːnli/",
+        "us": "/ruːˈtiːnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:routinely#s1",
+      "pos": "adv.",
+      "glossZh": "例行地；经常",
+      "pronunciationId": "w:routinely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:routinely#s2",
+      "pos": "adv.",
+      "glossZh": "按惯例或习惯性地",
+      "pronunciationId": "w:routinely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

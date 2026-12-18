@@ -1,0 +1,79 @@
+{
+  "entryId": "w:investigator",
+  "headword": "investigator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:investigate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "investigate",
+        "kind": "base",
+        "entryId": "w:investigate"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈvestɪˌɡeɪtə/",
+    "us": "/ɪnˈvestɪˌɡeɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:investigator#p-main",
+      "ipa": {
+        "uk": "/ɪnˈvestɪˌɡeɪtə/",
+        "us": "/ɪnˈvestɪˌɡeɪtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "investigators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:investigator#s1",
+      "pos": "n.",
+      "glossZh": "调查员；调查人员",
+      "pronunciationId": "w:investigator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

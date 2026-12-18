@@ -1,0 +1,85 @@
+{
+  "entryId": "w:reactive",
+  "headword": "reactive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:react",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "react",
+        "kind": "base",
+        "entryId": "w:react"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈæktɪv/",
+    "us": "/riːˈæktɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reactive#p-main",
+      "ipa": {
+        "uk": "/riːˈæktɪv/",
+        "us": "/riːˈæktɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reactive#s1",
+      "pos": "adj.",
+      "glossZh": "反应的",
+      "pronunciationId": "w:reactive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reactive#s2",
+      "pos": "adj.",
+      "glossZh": "被动的",
+      "pronunciationId": "w:reactive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

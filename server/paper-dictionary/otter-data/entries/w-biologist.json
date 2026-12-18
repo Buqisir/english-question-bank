@@ -1,0 +1,64 @@
+{
+  "entryId": "w:biologist",
+  "headword": "biologist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/baɪˈɒlədʒɪst/",
+    "us": "/baɪˈɑːlədʒɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:biologist#p-main",
+      "ipa": {
+        "uk": "/baɪˈɒlədʒɪst/",
+        "us": "/baɪˈɑːlədʒɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "biologists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:biologist#s1",
+      "pos": "n.",
+      "glossZh": "生物学家；生物学研究者",
+      "pronunciationId": "w:biologist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

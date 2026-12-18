@@ -1,0 +1,72 @@
+{
+  "entryId": "w:previously",
+  "headword": "previously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:previous",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "previous",
+        "kind": "base",
+        "entryId": "w:previous"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpriːviəsli/",
+    "us": "/ˈpriːviəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:previously#p-main",
+      "ipa": {
+        "uk": "/ˈpriːviəsli/",
+        "us": "/ˈpriːviəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:previously#s1",
+      "pos": "adv.",
+      "glossZh": "此前；已经",
+      "pronunciationId": "w:previously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

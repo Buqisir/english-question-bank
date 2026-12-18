@@ -1,0 +1,85 @@
+{
+  "entryId": "w:sporty",
+  "headword": "sporty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sport",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sport",
+        "kind": "base",
+        "entryId": "w:sport"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɔːti/",
+    "us": "/ˈspɔːrti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sporty#p-main",
+      "ipa": {
+        "uk": "/ˈspɔːti/",
+        "us": "/ˈspɔːrti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sportier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "sportiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sporty#s1",
+      "pos": "adj.",
+      "glossZh": "爱运动的",
+      "pronunciationId": "w:sporty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

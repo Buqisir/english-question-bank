@@ -1,0 +1,98 @@
+{
+  "entryId": "w:mechanical",
+  "headword": "mechanical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mechanic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mechanic",
+        "kind": "base",
+        "entryId": "w:mechanic"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/məˈkænɪkəl/",
+    "us": "/məˈkænəkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mechanical#p-main",
+      "ipa": {
+        "uk": "/məˈkænɪkəl/",
+        "us": "/məˈkænəkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mechanical#s1",
+      "pos": "adj.",
+      "glossZh": "机械的",
+      "pronunciationId": "w:mechanical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mechanical#s2",
+      "pos": "adj.",
+      "glossZh": "机器操作的",
+      "pronunciationId": "w:mechanical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mechanical#s3",
+      "pos": "adj.",
+      "glossZh": "呆板的；机械性的",
+      "pronunciationId": "w:mechanical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

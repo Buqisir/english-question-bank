@@ -1,0 +1,121 @@
+{
+  "entryId": "w:disorder",
+  "headword": "disorder",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:order",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "order",
+        "kind": "base",
+        "entryId": "w:order"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈɔːdə/",
+    "us": "/dɪsˈɔːrdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disorder#p-main",
+      "ipa": {
+        "uk": "/dɪsˈɔːdə/",
+        "us": "/dɪsˈɔːrdər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disorders",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disordering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disordered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disorder#s1",
+      "pos": "n.",
+      "glossZh": "杂乱；无秩序",
+      "pronunciationId": "w:disorder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disorder#s2",
+      "pos": "n.",
+      "glossZh": "功能障碍；疾病",
+      "pronunciationId": "w:disorder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disorder#s3",
+      "pos": "v.",
+      "glossZh": "使陷入混乱",
+      "pronunciationId": "w:disorder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

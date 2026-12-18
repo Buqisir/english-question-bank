@@ -1,0 +1,92 @@
+{
+  "entryId": "w:transformation",
+  "headword": "transformation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:transform",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "transform",
+        "kind": "base",
+        "entryId": "w:transform"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtrænsfəˈmeɪʃən/",
+    "us": "/ˌtrænsfɔːrˈmeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transformation#p-main",
+      "ipa": {
+        "uk": "/ˌtrænsfəˈmeɪʃən/",
+        "us": "/ˌtrænsfɔːrˈmeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "transformations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transformation#s1",
+      "pos": "n.",
+      "glossZh": "转变；改变",
+      "pronunciationId": "w:transformation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transformation#s2",
+      "pos": "n.",
+      "glossZh": "焕然一新的变化",
+      "pronunciationId": "w:transformation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dedication",
+  "headword": "dedication",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dedicate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dedicate",
+        "kind": "base",
+        "entryId": "w:dedicate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdedɪˈkeɪʃən/",
+    "us": "/ˌdedɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dedication#p-main",
+      "ipa": {
+        "uk": "/ˌdedɪˈkeɪʃən/",
+        "us": "/ˌdedɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dedications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dedication#s1",
+      "pos": "n.",
+      "glossZh": "投入；奉献",
+      "pronunciationId": "w:dedication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

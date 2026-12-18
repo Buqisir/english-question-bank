@@ -1,0 +1,85 @@
+{
+  "entryId": "w:worldwide",
+  "headword": "worldwide",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      },
+      {
+        "text": "wide",
+        "kind": "part",
+        "entryId": "w:wide"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːldˈwaɪd/",
+    "us": "/ˌwɜːrldˈwaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worldwide#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːldˈwaɪd/",
+        "us": "/ˌwɜːrldˈwaɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worldwide#s1",
+      "pos": "adv.",
+      "glossZh": "在全世界；遍及全球",
+      "pronunciationId": "w:worldwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:worldwide#s2",
+      "pos": "adj.",
+      "glossZh": "全球的；世界范围的",
+      "pronunciationId": "w:worldwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

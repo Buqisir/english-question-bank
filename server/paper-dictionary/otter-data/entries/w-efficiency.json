@@ -1,0 +1,64 @@
+{
+  "entryId": "w:efficiency",
+  "headword": "efficiency",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfɪʃənsi/",
+    "us": "/ɪˈfɪʃənsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:efficiency#p-main",
+      "ipa": {
+        "uk": "/ɪˈfɪʃənsi/",
+        "us": "/ɪˈfɪʃənsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "efficiencies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:efficiency#s1",
+      "pos": "n.",
+      "glossZh": "效率；资源利用率",
+      "pronunciationId": "w:efficiency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

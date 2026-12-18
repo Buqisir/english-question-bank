@@ -1,0 +1,70 @@
+{
+  "entryId": "w:unseen",
+  "headword": "unseen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈsiːn/",
+    "us": "/ʌnˈsiːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unseen#p-main",
+      "ipa": {
+        "uk": "/ʌnˈsiːn/",
+        "us": "/ʌnˈsiːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unseen#s1",
+      "pos": "adj.",
+      "glossZh": "看不见的；未被发现的",
+      "pronunciationId": "w:unseen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unseen#s2",
+      "pos": "adj.",
+      "glossZh": "未被注意到的",
+      "pronunciationId": "w:unseen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

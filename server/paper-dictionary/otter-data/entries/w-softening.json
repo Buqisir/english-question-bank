@@ -1,0 +1,86 @@
+{
+  "entryId": "w:softening",
+  "headword": "softening",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:soft",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "soft",
+        "kind": "base",
+        "entryId": "w:soft"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒfnɪŋ/",
+    "us": "/ˈsɑːfnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:softening#p-main",
+      "ipa": {
+        "uk": "/ˈsɒfnɪŋ/",
+        "us": "/ˈsɑːfnɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "softenings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:softening#s1",
+      "pos": "n.",
+      "glossZh": "软化；变软",
+      "pronunciationId": "w:softening#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

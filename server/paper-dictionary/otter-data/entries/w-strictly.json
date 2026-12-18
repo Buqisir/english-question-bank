@@ -1,0 +1,72 @@
+{
+  "entryId": "w:strictly",
+  "headword": "strictly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:strict",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "strict",
+        "kind": "base",
+        "entryId": "w:strict"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstrɪktli/",
+    "us": "/ˈstrɪktli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:strictly#p-main",
+      "ipa": {
+        "uk": "/ˈstrɪktli/",
+        "us": "/ˈstrɪktli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:strictly#s1",
+      "pos": "adv.",
+      "glossZh": "严格地；严格按照规定地",
+      "pronunciationId": "w:strictly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

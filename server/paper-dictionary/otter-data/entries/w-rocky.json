@@ -1,0 +1,98 @@
+{
+  "entryId": "w:rocky",
+  "headword": "rocky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rock",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rock",
+        "kind": "base",
+        "entryId": "w:rock"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɒki/",
+    "us": "/ˈrɑːki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rocky#p-main",
+      "ipa": {
+        "uk": "/ˈrɒki/",
+        "us": "/ˈrɑːki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rockier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "rockiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rocky#s1",
+      "pos": "adj.",
+      "glossZh": "多岩石的",
+      "pronunciationId": "w:rocky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rocky#s2",
+      "pos": "adj.",
+      "glossZh": "摇晃不稳的",
+      "pronunciationId": "w:rocky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

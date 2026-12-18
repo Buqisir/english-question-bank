@@ -1,0 +1,79 @@
+{
+  "entryId": "w:businessman",
+  "headword": "businessman",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "business",
+        "kind": "part",
+        "entryId": "w:business"
+      },
+      {
+        "text": "man",
+        "kind": "part",
+        "entryId": "w:man"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɪznəsmən/",
+    "us": "/ˈbɪznəsmæn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:businessman#p-main",
+      "ipa": {
+        "uk": "/ˈbɪznəsmən/",
+        "us": "/ˈbɪznəsmæn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "businessmen",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:businessman#s1",
+      "pos": "n.",
+      "glossZh": "商人；商界人士（男性）",
+      "pronunciationId": "w:businessman#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:casually",
+  "headword": "casually",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:casual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "casual",
+        "kind": "base",
+        "entryId": "w:casual"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæʒuəli/",
+    "us": "/ˈkæʒuəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:casually#p-main",
+      "ipa": {
+        "uk": "/ˈkæʒuəli/",
+        "us": "/ˈkæʒuəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:casually#s1",
+      "pos": "adv.",
+      "glossZh": "随意地；轻松地",
+      "pronunciationId": "w:casually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

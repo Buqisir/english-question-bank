@@ -1,0 +1,79 @@
+{
+  "entryId": "w:potter",
+  "headword": "potter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pot",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pot",
+        "kind": "base",
+        "entryId": "w:pot"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒtə/",
+    "us": "/ˈpɑːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:potter#p-main",
+      "ipa": {
+        "uk": "/ˈpɒtə/",
+        "us": "/ˈpɑːtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "potters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:potter#s1",
+      "pos": "n.",
+      "glossZh": "制陶工匠",
+      "pronunciationId": "w:potter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

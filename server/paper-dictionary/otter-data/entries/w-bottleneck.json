@@ -1,0 +1,95 @@
+{
+  "entryId": "w:bottleneck",
+  "headword": "bottleneck",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "bottle",
+        "kind": "part",
+        "entryId": "w:bottle"
+      },
+      {
+        "text": "neck",
+        "kind": "part",
+        "entryId": "w:neck"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɒtlnek/",
+    "us": "/ˈbɑːtlnek/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bottleneck#p-main",
+      "ipa": {
+        "uk": "/ˈbɒtlnek/",
+        "us": "/ˈbɑːtlnek/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bottlenecks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bottleneck#s1",
+      "pos": "n.",
+      "glossZh": "瓶颈；瓶口的细颈",
+      "pronunciationId": "w:bottleneck#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bottleneck#s2",
+      "pos": "n.",
+      "glossZh": "瓶颈；制约环节",
+      "pronunciationId": "w:bottleneck#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

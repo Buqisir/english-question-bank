@@ -1,0 +1,94 @@
+{
+  "entryId": "w:envision",
+  "headword": "envision",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vision",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "vision",
+        "kind": "base",
+        "entryId": "w:vision"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈvɪʒən/",
+    "us": "/ɪnˈvɪʒən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:envision#p-main",
+      "ipa": {
+        "uk": "/ɪnˈvɪʒən/",
+        "us": "/ɪnˈvɪʒən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "envisions",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "envisioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "envisioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:envision#s1",
+      "pos": "v.",
+      "glossZh": "想象；设想",
+      "pronunciationId": "w:envision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

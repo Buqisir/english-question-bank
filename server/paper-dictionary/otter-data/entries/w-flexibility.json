@@ -1,0 +1,95 @@
+{
+  "entryId": "w:flexibility",
+  "headword": "flexibility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flexible",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "flexible",
+        "kind": "base",
+        "entryId": "w:flexible"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfleksɪˈbɪlɪti/",
+    "us": "/ˌfleksɪˈbɪlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flexibility#p-main",
+      "ipa": {
+        "uk": "/ˌfleksɪˈbɪlɪti/",
+        "us": "/ˌfleksɪˈbɪlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "flexibilities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flexibility#s1",
+      "pos": "n.",
+      "glossZh": "柔韧性；灵活变通",
+      "pronunciationId": "w:flexibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flexibility#s2",
+      "pos": "n.",
+      "glossZh": "选择余地；调整空间",
+      "pronunciationId": "w:flexibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

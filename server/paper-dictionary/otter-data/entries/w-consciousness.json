@@ -1,0 +1,72 @@
+{
+  "entryId": "w:consciousness",
+  "headword": "consciousness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conscious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "conscious",
+        "kind": "base",
+        "entryId": "w:conscious"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒnʃəsnəs/",
+    "us": "/ˈkɑːnʃəsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:consciousness#p-main",
+      "ipa": {
+        "uk": "/ˈkɒnʃəsnəs/",
+        "us": "/ˈkɑːnʃəsnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:consciousness#s1",
+      "pos": "n.",
+      "glossZh": "意识；清醒状态",
+      "pronunciationId": "w:consciousness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

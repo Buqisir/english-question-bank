@@ -1,0 +1,92 @@
+{
+  "entryId": "w:summarize",
+  "headword": "summarize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌməˌraɪz/",
+    "us": "/ˈsʌməˌraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:summarize#p-main",
+      "ipa": {
+        "uk": "/ˈsʌməˌraɪz/",
+        "us": "/ˈsʌməˌraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "summarizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "summarizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "summarized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:summarize#s1",
+      "pos": "v.",
+      "glossZh": "总结；概括成摘要",
+      "pronunciationId": "w:summarize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:summarize#s2",
+      "pos": "v.",
+      "glossZh": "概述；回顾要点",
+      "pronunciationId": "w:summarize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

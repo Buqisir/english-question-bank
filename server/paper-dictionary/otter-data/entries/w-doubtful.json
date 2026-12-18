@@ -1,0 +1,98 @@
+{
+  "entryId": "w:doubtful",
+  "headword": "doubtful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:doubt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "doubt",
+        "kind": "base",
+        "entryId": "w:doubt"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaʊtfl/",
+    "us": "/ˈdaʊtfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doubtful#p-main",
+      "ipa": {
+        "uk": "/ˈdaʊtfl/",
+        "us": "/ˈdaʊtfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doubtful#s1",
+      "pos": "adj.",
+      "glossZh": "有疑问的；令人怀疑的",
+      "pronunciationId": "w:doubtful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:doubtful#s2",
+      "pos": "adj.",
+      "glossZh": "持怀疑态度的",
+      "pronunciationId": "w:doubtful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:doubtful#s3",
+      "pos": "adj.",
+      "glossZh": "结果未定的；没有把握的",
+      "pronunciationId": "w:doubtful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

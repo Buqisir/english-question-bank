@@ -1,0 +1,92 @@
+{
+  "entryId": "w:appearance",
+  "headword": "appearance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:appear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "appear",
+        "kind": "base",
+        "entryId": "w:appear"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈpɪərəns/",
+    "us": "/əˈpiːrəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appearance#p-main",
+      "ipa": {
+        "uk": "/əˈpɪərəns/",
+        "us": "/əˈpiːrəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "appearances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appearance#s1",
+      "pos": "n.",
+      "glossZh": "出现；现身",
+      "pronunciationId": "w:appearance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:appearance#s2",
+      "pos": "n.",
+      "glossZh": "外表；外在样子",
+      "pronunciationId": "w:appearance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

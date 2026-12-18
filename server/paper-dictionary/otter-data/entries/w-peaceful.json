@@ -1,0 +1,110 @@
+{
+  "entryId": "w:peaceful",
+  "headword": "peaceful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:peace",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "peace",
+        "kind": "base",
+        "entryId": "w:peace"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpiːsfl/",
+    "us": "/ˈpiːsfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:peaceful#p-main",
+      "ipa": {
+        "uk": "/ˈpiːsfl/",
+        "us": "/ˈpiːsfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "peacefuller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "peacefuler",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "peacefullest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "peacefulest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:peaceful#s1",
+      "pos": "adj.",
+      "glossZh": "和平的；没有纷争的",
+      "pronunciationId": "w:peaceful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:peaceful#s2",
+      "pos": "adj.",
+      "glossZh": "平静安宁的",
+      "pronunciationId": "w:peaceful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

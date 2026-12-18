@@ -1,0 +1,79 @@
+{
+  "entryId": "w:helper",
+  "headword": "helper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:help",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "help",
+        "kind": "base",
+        "entryId": "w:help"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhelpə/",
+    "us": "/ˈhelpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:helper#p-main",
+      "ipa": {
+        "uk": "/ˈhelpə/",
+        "us": "/ˈhelpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "helpers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:helper#s1",
+      "pos": "n.",
+      "glossZh": "助手；帮手",
+      "pronunciationId": "w:helper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

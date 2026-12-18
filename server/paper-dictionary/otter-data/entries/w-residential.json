@@ -1,0 +1,72 @@
+{
+  "entryId": "w:residential",
+  "headword": "residential",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:resident",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "resident",
+        "kind": "base",
+        "entryId": "w:resident"
+      },
+      {
+        "text": "ial",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrezɪˈdenʃəl/",
+    "us": "/ˌrezɪˈdenʃəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:residential#p-main",
+      "ipa": {
+        "uk": "/ˌrezɪˈdenʃəl/",
+        "us": "/ˌrezɪˈdenʃəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:residential#s1",
+      "pos": "adj.",
+      "glossZh": "住宅的；居住区的",
+      "pronunciationId": "w:residential#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

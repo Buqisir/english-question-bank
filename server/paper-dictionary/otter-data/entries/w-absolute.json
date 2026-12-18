@@ -1,0 +1,115 @@
+{
+  "entryId": "w:absolute",
+  "headword": "absolute",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈæbsəluːt/",
+    "us": "/ˈæbsəˌluːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:absolute#p-main",
+      "ipa": {
+        "uk": "/ˈæbsəluːt/",
+        "us": "/ˈæbsəˌluːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "absoluter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "absolutest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "absolutes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:absolute#s1",
+      "pos": "adj.",
+      "glossZh": "无条件的；不受限制的",
+      "pronunciationId": "w:absolute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:absolute#s2",
+      "pos": "adj.",
+      "glossZh": "纯粹的；十足的",
+      "pronunciationId": "w:absolute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:absolute#s3",
+      "pos": "adj.",
+      "glossZh": "彻底的；完全的",
+      "pronunciationId": "w:absolute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:absolute#s4",
+      "pos": "n.",
+      "glossZh": "绝对事物；绝对原则",
+      "pronunciationId": "w:absolute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

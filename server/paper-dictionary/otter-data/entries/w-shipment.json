@@ -1,0 +1,79 @@
+{
+  "entryId": "w:shipment",
+  "headword": "shipment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ship",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ship",
+        "kind": "base",
+        "entryId": "w:ship"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɪpmənt/",
+    "us": "/ˈʃɪpmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shipment#p-main",
+      "ipa": {
+        "uk": "/ˈʃɪpmənt/",
+        "us": "/ˈʃɪpmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shipments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shipment#s1",
+      "pos": "n.",
+      "glossZh": "一批货物；运输",
+      "pronunciationId": "w:shipment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:replacement",
+  "headword": "replacement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:replace",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "replace",
+        "kind": "base",
+        "entryId": "w:replace"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈpleɪsmənt/",
+    "us": "/rɪˈpleɪsmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:replacement#p-main",
+      "ipa": {
+        "uk": "/rɪˈpleɪsmənt/",
+        "us": "/rɪˈpleɪsmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "replacements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:replacement#s1",
+      "pos": "n.",
+      "glossZh": "替代者；替代物",
+      "pronunciationId": "w:replacement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:replacement#s2",
+      "pos": "n.",
+      "glossZh": "替换；更换",
+      "pronunciationId": "w:replacement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

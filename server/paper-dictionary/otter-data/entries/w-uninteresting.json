@@ -1,0 +1,72 @@
+{
+  "entryId": "w:uninteresting",
+  "headword": "uninteresting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:interesting",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "interesting",
+        "kind": "base",
+        "entryId": "w:interesting"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈɪntrəstɪŋ/",
+    "us": "/ˌʌnˈɪntrəstɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uninteresting#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈɪntrəstɪŋ/",
+        "us": "/ˌʌnˈɪntrəstɪŋ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uninteresting#s1",
+      "pos": "adj.",
+      "glossZh": "无聊的；乏味的",
+      "pronunciationId": "w:uninteresting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

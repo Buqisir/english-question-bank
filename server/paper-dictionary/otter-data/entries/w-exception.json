@@ -1,0 +1,92 @@
+{
+  "entryId": "w:exception",
+  "headword": "exception",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:except",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "except",
+        "kind": "base",
+        "entryId": "w:except"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əkˈsepʃən/",
+    "us": "/əkˈsepʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:exception#p-main",
+      "ipa": {
+        "uk": "/əkˈsepʃən/",
+        "us": "/əkˈsepʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "exceptions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:exception#s1",
+      "pos": "n.",
+      "glossZh": "排除",
+      "pronunciationId": "w:exception#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:exception#s2",
+      "pos": "n.",
+      "glossZh": "例外；特殊情况",
+      "pronunciationId": "w:exception#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

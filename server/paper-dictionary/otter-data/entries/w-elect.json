@@ -1,0 +1,112 @@
+{
+  "entryId": "w:elect",
+  "headword": "elect",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:election",
+      "headword": "election"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈlekt/",
+    "us": "/ɪˈlekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:elect#p-main",
+      "ipa": {
+        "uk": "/ɪˈlekt/",
+        "us": "/ɪˈlekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "elects",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "electing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "elected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:elect#s1",
+      "pos": "v.",
+      "glossZh": "选择；决定",
+      "pronunciationId": "w:elect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:elect#s2",
+      "pos": "v.",
+      "glossZh": "选举选出",
+      "pronunciationId": "w:elect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:elect#s3",
+      "pos": "adj.",
+      "glossZh": "当选待任职",
+      "pronunciationId": "w:elect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,106 @@
+{
+  "entryId": "w:hunger",
+  "headword": "hunger",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhʌŋɡə/",
+    "us": "/ˈhʌŋɡər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hunger#p-main",
+      "ipa": {
+        "uk": "/ˈhʌŋɡə/",
+        "us": "/ˈhʌŋɡər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hungers",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "hungering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "hungered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hunger#s1",
+      "pos": "n.",
+      "glossZh": "饥饿；饥饿感",
+      "pronunciationId": "w:hunger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hunger#s2",
+      "pos": "n.",
+      "glossZh": "强烈渴望；迫切需要",
+      "pronunciationId": "w:hunger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hunger#s3",
+      "pos": "v.",
+      "glossZh": "感到饿",
+      "pronunciationId": "w:hunger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

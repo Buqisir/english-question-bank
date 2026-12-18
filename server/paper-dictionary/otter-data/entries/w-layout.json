@@ -1,0 +1,112 @@
+{
+  "entryId": "w:layout",
+  "headword": "layout",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "lay",
+        "kind": "part",
+        "entryId": "w:lay"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:lay-sth-out",
+      "headword": "lay sth out"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleɪaʊt/",
+    "us": "/ˈleɪaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:layout#p-main",
+      "ipa": {
+        "uk": "/ˈleɪaʊt/",
+        "us": "/ˈleɪaʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "layouts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:layout#s1",
+      "pos": "n.",
+      "glossZh": "布局；布置",
+      "pronunciationId": "w:layout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:layout#s2",
+      "pos": "n.",
+      "glossZh": "平面图",
+      "pronunciationId": "w:layout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:layout#s3",
+      "pos": "n.",
+      "glossZh": "版面；排版",
+      "pronunciationId": "w:layout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:delivery",
+  "headword": "delivery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deliver",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deliver",
+        "kind": "base",
+        "entryId": "w:deliver"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈlɪvri/",
+    "us": "/dɪˈlɪvri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:delivery#p-main",
+      "ipa": {
+        "uk": "/dɪˈlɪvri/",
+        "us": "/dɪˈlɪvri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "deliveries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:delivery#s1",
+      "pos": "n.",
+      "glossZh": "送达；配送",
+      "pronunciationId": "w:delivery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:delivery#s2",
+      "pos": "n.",
+      "glossZh": "送来的货物；包裹",
+      "pronunciationId": "w:delivery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:improvement",
+  "headword": "improvement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:improve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "improve",
+        "kind": "base",
+        "entryId": "w:improve"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpruːvmənt/",
+    "us": "/ɪmˈpruːvmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:improvement#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpruːvmənt/",
+        "us": "/ɪmˈpruːvmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "improvements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:improvement#s1",
+      "pos": "n.",
+      "glossZh": "改善；改进",
+      "pronunciationId": "w:improvement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:improvement#s2",
+      "pos": "n.",
+      "glossZh": "改善后的状态；进步",
+      "pronunciationId": "w:improvement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:checkout",
+  "headword": "checkout",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "check",
+        "kind": "part",
+        "entryId": "w:check"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:check-out",
+      "headword": "check (sb/sth) out"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃekˌaʊt/",
+    "us": "/ˈtʃekˌaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:checkout#p-main",
+      "ipa": {
+        "uk": "/ˈtʃekˌaʊt/",
+        "us": "/ˈtʃekˌaʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "checkouts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:checkout#s1",
+      "pos": "n.",
+      "glossZh": "酒店退房；退房时间",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:checkout#s2",
+      "pos": "n.",
+      "glossZh": "商店或图书馆结账",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:checkout#s3",
+      "pos": "n.",
+      "glossZh": "网购结算",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:noticeable",
+  "headword": "noticeable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:notice",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "notice",
+        "kind": "base",
+        "entryId": "w:notice"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnəʊtɪsəbl/",
+    "us": "/ˈnoʊtɪsəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:noticeable#p-main",
+      "ipa": {
+        "uk": "/ˈnəʊtɪsəbl/",
+        "us": "/ˈnoʊtɪsəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:noticeable#s1",
+      "pos": "adj.",
+      "glossZh": "显眼的；容易察觉的",
+      "pronunciationId": "w:noticeable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:noticeable#s2",
+      "pos": "adj.",
+      "glossZh": "显著的；值得注意的",
+      "pronunciationId": "w:noticeable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

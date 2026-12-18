@@ -1,0 +1,79 @@
+{
+  "entryId": "w:coexistence",
+  "headword": "coexistence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:exist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "exist",
+        "kind": "base",
+        "entryId": "w:exist"
+      },
+      {
+        "text": "ence",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkəʊɪɡˈzɪstəns/",
+    "us": "/ˌkoʊɪɡˈzɪstəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:coexistence#p-main",
+      "ipa": {
+        "uk": "/ˌkəʊɪɡˈzɪstəns/",
+        "us": "/ˌkoʊɪɡˈzɪstəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:coexistence#s1",
+      "pos": "n.",
+      "glossZh": "共同存在；共存",
+      "pronunciationId": "w:coexistence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

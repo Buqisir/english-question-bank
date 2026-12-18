@@ -1,0 +1,92 @@
+{
+  "entryId": "w:severity",
+  "headword": "severity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:severe",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "severe",
+        "kind": "base",
+        "entryId": "w:severe"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪˈverɪti/",
+    "us": "/səˈverəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:severity#p-main",
+      "ipa": {
+        "uk": "/sɪˈverɪti/",
+        "us": "/səˈverəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "severities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:severity#s1",
+      "pos": "n.",
+      "glossZh": "严厉程度",
+      "pronunciationId": "w:severity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:severity#s2",
+      "pos": "n.",
+      "glossZh": "严重程度",
+      "pronunciationId": "w:severity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

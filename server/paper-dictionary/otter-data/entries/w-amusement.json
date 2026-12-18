@@ -1,0 +1,79 @@
+{
+  "entryId": "w:amusement",
+  "headword": "amusement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:amuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "amuse",
+        "kind": "base",
+        "entryId": "w:amuse"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈmjuːzmənt/",
+    "us": "/əˈmjuːzmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:amusement#p-main",
+      "ipa": {
+        "uk": "/əˈmjuːzmənt/",
+        "us": "/əˈmjuːzmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "amusements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:amusement#s1",
+      "pos": "n.",
+      "glossZh": "乐趣；娱乐",
+      "pronunciationId": "w:amusement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

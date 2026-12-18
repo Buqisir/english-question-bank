@@ -1,0 +1,85 @@
+{
+  "entryId": "w:overnight",
+  "headword": "overnight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:night",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "night",
+        "kind": "base",
+        "entryId": "w:night"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈnaɪt/",
+    "us": "/ˌoʊvərˈnaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overnight#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈnaɪt/",
+        "us": "/ˌoʊvərˈnaɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overnight#s1",
+      "pos": "adv.",
+      "glossZh": "过夜；整夜",
+      "pronunciationId": "w:overnight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overnight#s2",
+      "pos": "adj.",
+      "glossZh": "夜间的；过夜的",
+      "pronunciationId": "w:overnight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

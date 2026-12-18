@@ -1,0 +1,72 @@
+{
+  "entryId": "w:academically",
+  "headword": "academically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:academic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "academic",
+        "kind": "base",
+        "entryId": "w:academic"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌækəˈdemɪkli/",
+    "us": "/ˌækəˈdemɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:academically#p-main",
+      "ipa": {
+        "uk": "/ˌækəˈdemɪkli/",
+        "us": "/ˌækəˈdemɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:academically#s1",
+      "pos": "adv.",
+      "glossZh": "从学术角度；在学业方面",
+      "pronunciationId": "w:academically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,95 @@
+{
+  "entryId": "w:nonprofit",
+  "headword": "nonprofit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:profit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "profit",
+        "kind": "base",
+        "entryId": "w:profit"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/nɒnˈprɒfɪt/",
+    "us": "/nɑːnˈprɑːfɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nonprofit#p-main",
+      "ipa": {
+        "uk": "/nɒnˈprɒfɪt/",
+        "us": "/nɑːnˈprɑːfɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "nonprofits",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nonprofit#s1",
+      "pos": "adj.",
+      "glossZh": "非营利的",
+      "pronunciationId": "w:nonprofit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nonprofit#s2",
+      "pos": "n.",
+      "glossZh": "非营利组织",
+      "pronunciationId": "w:nonprofit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

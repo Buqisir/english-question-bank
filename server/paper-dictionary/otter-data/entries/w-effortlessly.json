@@ -1,0 +1,76 @@
+{
+  "entryId": "w:effortlessly",
+  "headword": "effortlessly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:effort",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "effort",
+        "kind": "base",
+        "entryId": "w:effort"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈefətləsli/",
+    "us": "/ˈefərtləsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:effortlessly#p-main",
+      "ipa": {
+        "uk": "/ˈefətləsli/",
+        "us": "/ˈefərtləsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:effortlessly#s1",
+      "pos": "adv.",
+      "glossZh": "轻松地；毫不费力地",
+      "pronunciationId": "w:effortlessly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

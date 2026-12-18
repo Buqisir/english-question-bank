@@ -1,0 +1,105 @@
+{
+  "entryId": "w:settlement",
+  "headword": "settlement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:settle",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "settle",
+        "kind": "base",
+        "entryId": "w:settle"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsetlmənt/",
+    "us": "/ˈsetlmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:settlement#p-main",
+      "ipa": {
+        "uk": "/ˈsetlmənt/",
+        "us": "/ˈsetlmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "settlements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:settlement#s1",
+      "pos": "n.",
+      "glossZh": "解决；安顿",
+      "pronunciationId": "w:settlement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:settlement#s2",
+      "pos": "n.",
+      "glossZh": "新建立的居住地",
+      "pronunciationId": "w:settlement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:settlement#s3",
+      "pos": "n.",
+      "glossZh": "庭外和解",
+      "pronunciationId": "w:settlement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

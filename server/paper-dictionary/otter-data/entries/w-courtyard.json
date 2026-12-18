@@ -1,0 +1,79 @@
+{
+  "entryId": "w:courtyard",
+  "headword": "courtyard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "court",
+        "kind": "part",
+        "entryId": "w:court"
+      },
+      {
+        "text": "yard",
+        "kind": "part",
+        "entryId": "w:yard"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɔːtjɑːd/",
+    "us": "/ˈkɔːrtjɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:courtyard#p-main",
+      "ipa": {
+        "uk": "/ˈkɔːtjɑːd/",
+        "us": "/ˈkɔːrtjɑːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "courtyards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:courtyard#s1",
+      "pos": "n.",
+      "glossZh": "庭院；院子",
+      "pronunciationId": "w:courtyard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

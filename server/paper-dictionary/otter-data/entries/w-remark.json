@@ -1,0 +1,106 @@
+{
+  "entryId": "w:remark",
+  "headword": "remark",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈmɑːk/",
+    "us": "/rɪˈmɑːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:remark#p-main",
+      "ipa": {
+        "uk": "/rɪˈmɑːk/",
+        "us": "/rɪˈmɑːrk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "remarks",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "remarking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "remarked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:remark#s1",
+      "pos": "v.",
+      "glossZh": "说；指出",
+      "pronunciationId": "w:remark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:remark#s2",
+      "pos": "v.",
+      "glossZh": "发表评论；评论",
+      "pronunciationId": "w:remark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:remark#s3",
+      "pos": "n.",
+      "glossZh": "说出的评论；提及",
+      "pronunciationId": "w:remark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

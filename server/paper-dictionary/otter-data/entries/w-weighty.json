@@ -1,0 +1,83 @@
+{
+  "entryId": "w:weighty",
+  "headword": "weighty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweɪti/",
+    "us": "/ˈweɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weighty#p-main",
+      "ipa": {
+        "uk": "/ˈweɪti/",
+        "us": "/ˈweɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "weightier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "weightiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weighty#s1",
+      "pos": "adj.",
+      "glossZh": "沉重的",
+      "pronunciationId": "w:weighty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:weighty#s2",
+      "pos": "adj.",
+      "glossZh": "重要的；有分量的",
+      "pronunciationId": "w:weighty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

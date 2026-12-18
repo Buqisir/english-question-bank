@@ -1,0 +1,64 @@
+{
+  "entryId": "w:realization",
+  "headword": "realization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrɪəlaɪˈzeɪʃən/",
+    "us": "/ˌriəlɪˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:realization#p-main",
+      "ipa": {
+        "uk": "/ˌrɪəlaɪˈzeɪʃən/",
+        "us": "/ˌriəlɪˈzeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "realizations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:realization#s1",
+      "pos": "n.",
+      "glossZh": "意识；领悟",
+      "pronunciationId": "w:realization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

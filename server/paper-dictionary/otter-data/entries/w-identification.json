@@ -1,0 +1,105 @@
+{
+  "entryId": "w:identification",
+  "headword": "identification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:identify",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "identify",
+        "kind": "base",
+        "entryId": "w:identify"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/aɪˌdenɪfɪˈkeɪʃən/",
+    "us": "/aɪˌdenɪfɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:identification#p-main",
+      "ipa": {
+        "uk": "/aɪˌdenɪfɪˈkeɪʃən/",
+        "us": "/aɪˌdenɪfɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "identifications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:identification#s1",
+      "pos": "n.",
+      "glossZh": "识别；鉴定",
+      "pronunciationId": "w:identification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:identification#s2",
+      "pos": "n.",
+      "glossZh": "身份识别",
+      "pronunciationId": "w:identification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:identification#s3",
+      "pos": "n.",
+      "glossZh": "身份证明",
+      "pronunciationId": "w:identification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:documentary",
+  "headword": "documentary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:document",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "document",
+        "kind": "base",
+        "entryId": "w:document"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɒkjʊˈmentri/",
+    "us": "/ˌdɑːkjəˈmentəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:documentary#p-main",
+      "ipa": {
+        "uk": "/ˌdɒkjʊˈmentri/",
+        "us": "/ˌdɑːkjəˈmentəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "documentaries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:documentary#s1",
+      "pos": "n.",
+      "glossZh": "纪录片；纪录节目",
+      "pronunciationId": "w:documentary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:documentary#s2",
+      "pos": "adj.",
+      "glossZh": "纪实的；文献的",
+      "pronunciationId": "w:documentary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

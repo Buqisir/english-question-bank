@@ -1,0 +1,70 @@
+{
+  "entryId": "w:biological",
+  "headword": "biological",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌbaɪəˈlɒdʒɪkəl/",
+    "us": "/ˌbaɪəˈlɑːdʒɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:biological#p-main",
+      "ipa": {
+        "uk": "/ˌbaɪəˈlɒdʒɪkəl/",
+        "us": "/ˌbaɪəˈlɑːdʒɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:biological#s1",
+      "pos": "adj.",
+      "glossZh": "生物学的；与生物学有关的",
+      "pronunciationId": "w:biological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:biological#s2",
+      "pos": "adj.",
+      "glossZh": "身体的；解剖学的",
+      "pronunciationId": "w:biological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:moonlight",
+  "headword": "moonlight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "moon",
+        "kind": "part",
+        "entryId": "w:moon"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmuːnˌlaɪt/",
+    "us": "/ˈmuːnˌlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:moonlight#p-main",
+      "ipa": {
+        "uk": "/ˈmuːnˌlaɪt/",
+        "us": "/ˈmuːnˌlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "moonlights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "moonlighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "moonlighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:moonlight#s1",
+      "pos": "n.",
+      "glossZh": "月光",
+      "pronunciationId": "w:moonlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:moonlight#s2",
+      "pos": "v.",
+      "glossZh": "做兼职",
+      "pronunciationId": "w:moonlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

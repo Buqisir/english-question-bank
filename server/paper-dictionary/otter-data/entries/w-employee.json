@@ -1,0 +1,79 @@
+{
+  "entryId": "w:employee",
+  "headword": "employee",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:employ",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "employ",
+        "kind": "base",
+        "entryId": "w:employ"
+      },
+      {
+        "text": "ee",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌemplɔɪˈiː/",
+    "us": "/ˌemplɔɪˈiː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:employee#p-main",
+      "ipa": {
+        "uk": "/ˌemplɔɪˈiː/",
+        "us": "/ˌemplɔɪˈiː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "employees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:employee#s1",
+      "pos": "n.",
+      "glossZh": "员工；雇员",
+      "pronunciationId": "w:employee#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

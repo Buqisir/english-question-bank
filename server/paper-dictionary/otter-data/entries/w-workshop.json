@@ -1,0 +1,92 @@
+{
+  "entryId": "w:workshop",
+  "headword": "workshop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      },
+      {
+        "text": "shop",
+        "kind": "part",
+        "entryId": "w:shop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːkʃɒp/",
+    "us": "/ˈwɜːrkʃɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:workshop#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːkʃɒp/",
+        "us": "/ˈwɜːrkʃɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "workshops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:workshop#s1",
+      "pos": "n.",
+      "glossZh": "工作间；作坊",
+      "pronunciationId": "w:workshop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:workshop#s2",
+      "pos": "n.",
+      "glossZh": "实践型研讨课；工作坊",
+      "pronunciationId": "w:workshop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

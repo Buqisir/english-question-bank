@@ -1,0 +1,76 @@
+{
+  "entryId": "w:seemingly",
+  "headword": "seemingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:seem",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "seem",
+        "kind": "base",
+        "entryId": "w:seem"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiːmɪŋli/",
+    "us": "/ˈsiːmɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seemingly#p-main",
+      "ipa": {
+        "uk": "/ˈsiːmɪŋli/",
+        "us": "/ˈsiːmɪŋli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seemingly#s1",
+      "pos": "adv.",
+      "glossZh": "表面上看；似乎",
+      "pronunciationId": "w:seemingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

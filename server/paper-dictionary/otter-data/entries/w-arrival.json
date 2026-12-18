@@ -1,0 +1,95 @@
+{
+  "entryId": "w:arrival",
+  "headword": "arrival",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:arrive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "arrive",
+        "kind": "base",
+        "entryId": "w:arrive"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈraɪvl/",
+    "us": "/əˈraɪvl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arrival#p-main",
+      "ipa": {
+        "uk": "/əˈraɪvl/",
+        "us": "/əˈraɪvl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "arrivals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arrival#s1",
+      "pos": "n.",
+      "glossZh": "到达；抵达",
+      "pronunciationId": "w:arrival#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:arrival#s2",
+      "pos": "n.",
+      "glossZh": "到来；来临",
+      "pronunciationId": "w:arrival#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

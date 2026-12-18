@@ -1,0 +1,72 @@
+{
+  "entryId": "w:crucially",
+  "headword": "crucially",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:crucial",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "crucial",
+        "kind": "base",
+        "entryId": "w:crucial"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkruːʃəli/",
+    "us": "/ˈkruːʃəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crucially#p-main",
+      "ipa": {
+        "uk": "/ˈkruːʃəli/",
+        "us": "/ˈkruːʃəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crucially#s1",
+      "pos": "adv.",
+      "glossZh": "关键地；至关重要的是",
+      "pronunciationId": "w:crucially#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

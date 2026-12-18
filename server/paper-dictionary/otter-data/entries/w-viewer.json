@@ -1,0 +1,79 @@
+{
+  "entryId": "w:viewer",
+  "headword": "viewer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:view",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "view",
+        "kind": "base",
+        "entryId": "w:view"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvjuːə/",
+    "us": "/ˈvjuːər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:viewer#p-main",
+      "ipa": {
+        "uk": "/ˈvjuːə/",
+        "us": "/ˈvjuːər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "viewers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:viewer#s1",
+      "pos": "n.",
+      "glossZh": "观看者；观众",
+      "pronunciationId": "w:viewer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

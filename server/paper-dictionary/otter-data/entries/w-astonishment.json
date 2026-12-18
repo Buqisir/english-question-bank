@@ -1,0 +1,79 @@
+{
+  "entryId": "w:astonishment",
+  "headword": "astonishment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:astonish",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "astonish",
+        "kind": "base",
+        "entryId": "w:astonish"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈstɒnɪʃmənt/",
+    "us": "/əˈstɑːnɪʃmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:astonishment#p-main",
+      "ipa": {
+        "uk": "/əˈstɒnɪʃmənt/",
+        "us": "/əˈstɑːnɪʃmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "astonishments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:astonishment#s1",
+      "pos": "n.",
+      "glossZh": "强烈的惊讶",
+      "pronunciationId": "w:astonishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

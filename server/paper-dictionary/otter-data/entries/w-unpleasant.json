@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unpleasant",
+  "headword": "unpleasant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pleasant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "pleasant",
+        "kind": "base",
+        "entryId": "w:pleasant"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈpleznt/",
+    "us": "/ˌʌnˈpleznt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unpleasant#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈpleznt/",
+        "us": "/ˌʌnˈpleznt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unpleasanter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unpleasantest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unpleasant#s1",
+      "pos": "adj.",
+      "glossZh": "令人不愉快的；不舒服的",
+      "pronunciationId": "w:unpleasant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

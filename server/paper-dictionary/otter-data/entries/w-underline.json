@@ -1,0 +1,121 @@
+{
+  "entryId": "w:underline",
+  "headword": "underline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:line",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "line",
+        "kind": "base",
+        "entryId": "w:line"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʌndəˌlaɪn/",
+    "us": "/ˈʌndərˌlaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:underline#p-main",
+      "ipa": {
+        "uk": "/ˈʌndəˌlaɪn/",
+        "us": "/ˈʌndərˌlaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "underlines",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "underlining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "underlined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:underline#s1",
+      "pos": "n.",
+      "glossZh": "下划线",
+      "pronunciationId": "w:underline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:underline#s2",
+      "pos": "v.",
+      "glossZh": "在……下画线",
+      "pronunciationId": "w:underline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:underline#s3",
+      "pos": "v.",
+      "glossZh": "强调；突出",
+      "pronunciationId": "w:underline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:tricky",
+  "headword": "tricky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:trick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trick",
+        "kind": "base",
+        "entryId": "w:trick"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrɪki/",
+    "us": "/ˈtrɪki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tricky#p-main",
+      "ipa": {
+        "uk": "/ˈtrɪki/",
+        "us": "/ˈtrɪki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trickier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "trickiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tricky#s1",
+      "pos": "adj.",
+      "glossZh": "棘手的；复杂的",
+      "pronunciationId": "w:tricky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

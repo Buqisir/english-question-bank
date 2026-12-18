@@ -1,0 +1,94 @@
+{
+  "entryId": "w:visualize",
+  "headword": "visualize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:visual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "visual",
+        "kind": "base",
+        "entryId": "w:visual"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvɪʒʊəlaɪz/",
+    "us": "/ˈvɪʒuəˌlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:visualize#p-main",
+      "ipa": {
+        "uk": "/ˈvɪʒʊəlaɪz/",
+        "us": "/ˈvɪʒuəˌlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "visualizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "visualizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "visualized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:visualize#s1",
+      "pos": "v.",
+      "glossZh": "设想；想象",
+      "pronunciationId": "w:visualize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

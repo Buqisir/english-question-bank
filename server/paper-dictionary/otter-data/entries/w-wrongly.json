@@ -1,0 +1,85 @@
+{
+  "entryId": "w:wrongly",
+  "headword": "wrongly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wrong",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wrong",
+        "kind": "base",
+        "entryId": "w:wrong"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɒŋli/",
+    "us": "/ˈrɔːŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wrongly#p-main",
+      "ipa": {
+        "uk": "/ˈrɒŋli/",
+        "us": "/ˈrɔːŋli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wrongly#s1",
+      "pos": "adv.",
+      "glossZh": "不公正地；不正当地",
+      "pronunciationId": "w:wrongly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:wrongly#s2",
+      "pos": "adv.",
+      "glossZh": "错误地；误以为",
+      "pronunciationId": "w:wrongly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

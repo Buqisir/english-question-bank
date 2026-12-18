@@ -1,0 +1,107 @@
+{
+  "entryId": "w:normalize",
+  "headword": "normalize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:normal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "normal",
+        "kind": "base",
+        "entryId": "w:normal"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnɔːməlaɪz/",
+    "us": "/ˈnɔːrməlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:normalize#p-main",
+      "ipa": {
+        "uk": "/ˈnɔːməlaɪz/",
+        "us": "/ˈnɔːrməlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "normalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "normalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "normalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:normalize#s1",
+      "pos": "v.",
+      "glossZh": "使恢复正常；使关系正常化",
+      "pronunciationId": "w:normalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:normalize#s2",
+      "pos": "v.",
+      "glossZh": "标准化",
+      "pronunciationId": "w:normalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

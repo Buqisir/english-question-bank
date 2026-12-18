@@ -1,0 +1,79 @@
+{
+  "entryId": "w:expertise",
+  "headword": "expertise",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:expert",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "expert",
+        "kind": "base",
+        "entryId": "w:expert"
+      },
+      {
+        "text": "ise",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌekspɜːˈtiːz/",
+    "us": "/ˌekspərˈtiːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:expertise#p-main",
+      "ipa": {
+        "uk": "/ˌekspɜːˈtiːz/",
+        "us": "/ˌekspərˈtiːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "expertises",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:expertise#s1",
+      "pos": "n.",
+      "glossZh": "专业知识和能力",
+      "pronunciationId": "w:expertise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

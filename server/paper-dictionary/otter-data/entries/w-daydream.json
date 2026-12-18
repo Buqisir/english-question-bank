@@ -1,0 +1,115 @@
+{
+  "entryId": "w:daydream",
+  "headword": "daydream",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      },
+      {
+        "text": "dream",
+        "kind": "part",
+        "entryId": "w:dream"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪdriːm/",
+    "us": "/ˈdeɪdriːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:daydream#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪdriːm/",
+        "us": "/ˈdeɪdriːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "daydreams",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "daydreaming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "daydreamt",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "daydreamed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:daydream#s1",
+      "pos": "n.",
+      "glossZh": "白日幻想",
+      "pronunciationId": "w:daydream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:daydream#s2",
+      "pos": "v.",
+      "glossZh": "做白日梦；走神幻想",
+      "pronunciationId": "w:daydream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

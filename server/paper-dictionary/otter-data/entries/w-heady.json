@@ -1,0 +1,83 @@
+{
+  "entryId": "w:heady",
+  "headword": "heady",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedi/",
+    "us": "/ˈhedi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heady#p-main",
+      "ipa": {
+        "uk": "/ˈhedi/",
+        "us": "/ˈhedi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "headier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "headiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heady#s1",
+      "pos": "adj.",
+      "glossZh": "令人陶醉的；使人昏沉的",
+      "pronunciationId": "w:heady#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:heady#s2",
+      "pos": "adj.",
+      "glossZh": "令人振奋的；令人飘飘然的",
+      "pronunciationId": "w:heady#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

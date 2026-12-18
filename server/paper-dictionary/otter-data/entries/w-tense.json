@@ -1,0 +1,112 @@
+{
+  "entryId": "w:tense",
+  "headword": "tense",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:tension",
+      "headword": "tension"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/tens/",
+    "us": "/tens/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tense#p-main",
+      "ipa": {
+        "uk": "/tens/",
+        "us": "/tens/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "tenser",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "tensest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "tenses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tense#s1",
+      "pos": "adj.",
+      "glossZh": "身体或精神紧张的",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tense#s2",
+      "pos": "n.",
+      "glossZh": "时态这一语法概念",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tense#s3",
+      "pos": "n.",
+      "glossZh": "表示时态的动词形式",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

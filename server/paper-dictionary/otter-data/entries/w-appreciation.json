@@ -1,0 +1,92 @@
+{
+  "entryId": "w:appreciation",
+  "headword": "appreciation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:appreciate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "appreciate",
+        "kind": "base",
+        "entryId": "w:appreciate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌpriːʃiˈeɪʃən/",
+    "us": "/əˌpriːʃiˈeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appreciation#p-main",
+      "ipa": {
+        "uk": "/əˌpriːʃiˈeɪʃən/",
+        "us": "/əˌpriːʃiˈeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "appreciations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appreciation#s1",
+      "pos": "n.",
+      "glossZh": "感激；赞赏",
+      "pronunciationId": "w:appreciation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:appreciation#s2",
+      "pos": "n.",
+      "glossZh": "理解；体会",
+      "pronunciationId": "w:appreciation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

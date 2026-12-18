@@ -1,0 +1,89 @@
+{
+  "entryId": "w:enclosed",
+  "headword": "enclosed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:close",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "close",
+        "kind": "base",
+        "entryId": "w:close"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ənˈkləʊzd/",
+    "us": "/ənˈkloʊzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enclosed#p-main",
+      "ipa": {
+        "uk": "/ənˈkləʊzd/",
+        "us": "/ənˈkloʊzd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enclosed#s1",
+      "pos": "adj.",
+      "glossZh": "装在里面的",
+      "pronunciationId": "w:enclosed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:enclosed#s2",
+      "pos": "adj.",
+      "glossZh": "被围起来的",
+      "pronunciationId": "w:enclosed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:continuity",
+  "headword": "continuity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:continue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "continue",
+        "kind": "base",
+        "entryId": "w:continue"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒntɪˈnjuːɪti/",
+    "us": "/ˌkɑːntɪˈnuəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:continuity#p-main",
+      "ipa": {
+        "uk": "/ˌkɒntɪˈnjuːɪti/",
+        "us": "/ˌkɑːntɪˈnuəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "continuities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:continuity#s1",
+      "pos": "n.",
+      "glossZh": "不中断；连续性",
+      "pronunciationId": "w:continuity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

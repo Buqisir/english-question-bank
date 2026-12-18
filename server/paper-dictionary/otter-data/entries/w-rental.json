@@ -1,0 +1,105 @@
+{
+  "entryId": "w:rental",
+  "headword": "rental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rent",
+        "kind": "base",
+        "entryId": "w:rent"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrentəl/",
+    "us": "/ˈrentəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rental#p-main",
+      "ipa": {
+        "uk": "/ˈrentəl/",
+        "us": "/ˈrentəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rentals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rental#s1",
+      "pos": "n.",
+      "glossZh": "租来的东西",
+      "pronunciationId": "w:rental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rental#s2",
+      "pos": "n.",
+      "glossZh": "租金；租赁费用",
+      "pronunciationId": "w:rental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rental#s3",
+      "pos": "adj.",
+      "glossZh": "与租金有关的",
+      "pronunciationId": "w:rental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

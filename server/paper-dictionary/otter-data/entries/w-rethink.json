@@ -1,0 +1,122 @@
+{
+  "entryId": "w:rethink",
+  "headword": "rethink",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:think",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "think",
+        "kind": "base",
+        "entryId": "w:think"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈθɪŋk/",
+    "us": "/riːˈθɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rethink#p-main",
+      "ipa": {
+        "uk": "/riːˈθɪŋk/",
+        "us": "/riːˈθɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:rethink#p-noun",
+      "ipa": {
+        "uk": "/ˈriːθɪŋk/",
+        "us": "/ˈriːθɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "rethinks",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "rethinking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rethought",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rethink#s1",
+      "pos": "v.",
+      "glossZh": "重新考虑；反思",
+      "pronunciationId": "w:rethink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rethink#s2",
+      "pos": "n.",
+      "glossZh": "重新考虑",
+      "pronunciationId": "w:rethink#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

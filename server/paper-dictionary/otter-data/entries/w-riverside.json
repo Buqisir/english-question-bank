@@ -1,0 +1,92 @@
+{
+  "entryId": "w:riverside",
+  "headword": "riverside",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "river",
+        "kind": "part",
+        "entryId": "w:river"
+      },
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɪvəˌsaɪd/",
+    "us": "/ˈrɪvərˌsaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:riverside#p-main",
+      "ipa": {
+        "uk": "/ˈrɪvəˌsaɪd/",
+        "us": "/ˈrɪvərˌsaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "riversides",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:riverside#s1",
+      "pos": "n.",
+      "glossZh": "河岸",
+      "pronunciationId": "w:riverside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:riverside#s2",
+      "pos": "adj.",
+      "glossZh": "河边的",
+      "pronunciationId": "w:riverside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

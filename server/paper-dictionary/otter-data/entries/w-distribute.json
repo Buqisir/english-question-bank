@@ -1,0 +1,102 @@
+{
+  "entryId": "w:distribute",
+  "headword": "distribute",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:distribution",
+      "headword": "distribution"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstrɪbjuːt/",
+    "us": "/dɪˈstrɪbjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:distribute#p-main",
+      "ipa": {
+        "uk": "/dɪˈstrɪbjuːt/",
+        "us": "/dɪˈstrɪbjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "distributes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "distributing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "distributed",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:distribute#s1",
+      "pos": "v.",
+      "glossZh": "分发；分配",
+      "pronunciationId": "w:distribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:distribute#s2",
+      "pos": "v.",
+      "glossZh": "发放；传递",
+      "pronunciationId": "w:distribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

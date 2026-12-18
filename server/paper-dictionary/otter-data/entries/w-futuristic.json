@@ -1,0 +1,76 @@
+{
+  "entryId": "w:futuristic",
+  "headword": "futuristic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:future",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "future",
+        "kind": "base",
+        "entryId": "w:future"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfjuːtʃərɪstɪk/",
+    "us": "/ˈfjuːtʃərɪstɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:futuristic#p-main",
+      "ipa": {
+        "uk": "/ˈfjuːtʃərɪstɪk/",
+        "us": "/ˈfjuːtʃərɪstɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:futuristic#s1",
+      "pos": "adj.",
+      "glossZh": "未来派的；极具未来感的",
+      "pronunciationId": "w:futuristic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

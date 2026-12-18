@@ -1,0 +1,92 @@
+{
+  "entryId": "w:trainer",
+  "headword": "trainer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:train",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "train",
+        "kind": "base",
+        "entryId": "w:train"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtreɪnə/",
+    "us": "/ˈtreɪnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trainer#p-main",
+      "ipa": {
+        "uk": "/ˈtreɪnə/",
+        "us": "/ˈtreɪnər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trainers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trainer#s1",
+      "pos": "n.",
+      "glossZh": "教练；训练者",
+      "pronunciationId": "w:trainer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:trainer#s2",
+      "pos": "n.",
+      "glossZh": "运动鞋（英、爱尔兰）",
+      "pronunciationId": "w:trainer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

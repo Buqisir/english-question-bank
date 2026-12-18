@@ -1,0 +1,107 @@
+{
+  "entryId": "w:symbolize",
+  "headword": "symbolize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:symbol",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "symbol",
+        "kind": "base",
+        "entryId": "w:symbol"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪmbəlaɪz/",
+    "us": "/ˈsɪmbəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:symbolize#p-main",
+      "ipa": {
+        "uk": "/ˈsɪmbəlaɪz/",
+        "us": "/ˈsɪmbəlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "symbolizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "symbolizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "symbolized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:symbolize#s1",
+      "pos": "v.",
+      "glossZh": "象征；代表",
+      "pronunciationId": "w:symbolize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:symbolize#s2",
+      "pos": "v.",
+      "glossZh": "用象征手法表达",
+      "pronunciationId": "w:symbolize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

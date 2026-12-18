@@ -1,0 +1,79 @@
+{
+  "entryId": "w:slipper",
+  "headword": "slipper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:slip",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "slip",
+        "kind": "base",
+        "entryId": "w:slip"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈslɪpə/",
+    "us": "/ˈslɪpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:slipper#p-main",
+      "ipa": {
+        "uk": "/ˈslɪpə/",
+        "us": "/ˈslɪpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "slippers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:slipper#s1",
+      "pos": "n.",
+      "glossZh": "室内拖鞋",
+      "pronunciationId": "w:slipper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

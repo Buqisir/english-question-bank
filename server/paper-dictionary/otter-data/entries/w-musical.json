@@ -1,0 +1,105 @@
+{
+  "entryId": "w:musical",
+  "headword": "musical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:music",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "music",
+        "kind": "base",
+        "entryId": "w:music"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmjuːzɪkəl/",
+    "us": "/ˈmjuːzɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:musical#p-main",
+      "ipa": {
+        "uk": "/ˈmjuːzɪkəl/",
+        "us": "/ˈmjuːzɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "musicals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:musical#s1",
+      "pos": "n.",
+      "glossZh": "音乐剧",
+      "pronunciationId": "w:musical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:musical#s2",
+      "pos": "adj.",
+      "glossZh": "音乐的；与音乐有关的",
+      "pronunciationId": "w:musical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:musical#s3",
+      "pos": "adj.",
+      "glossZh": "悦耳的；和谐动听的",
+      "pronunciationId": "w:musical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

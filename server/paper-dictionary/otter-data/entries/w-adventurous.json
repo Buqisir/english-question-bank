@@ -1,0 +1,72 @@
+{
+  "entryId": "w:adventurous",
+  "headword": "adventurous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adventure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adventure",
+        "kind": "base",
+        "entryId": "w:adventure"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ædˈventʃərəs/",
+    "us": "/ædˈventʃərəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adventurous#p-main",
+      "ipa": {
+        "uk": "/ædˈventʃərəs/",
+        "us": "/ædˈventʃərəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adventurous#s1",
+      "pos": "adj.",
+      "glossZh": "有冒险精神的；敢于尝试的",
+      "pronunciationId": "w:adventurous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

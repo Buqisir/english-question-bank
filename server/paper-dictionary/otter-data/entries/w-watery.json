@@ -1,0 +1,111 @@
+{
+  "entryId": "w:watery",
+  "headword": "watery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:water",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "water",
+        "kind": "base",
+        "entryId": "w:water"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɔːtəri/",
+    "us": "/ˈwɔːtəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:watery#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːtəri/",
+        "us": "/ˈwɔːtəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "waterier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "wateriest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:watery#s1",
+      "pos": "adj.",
+      "glossZh": "像水的；具有水的特征",
+      "pronunciationId": "w:watery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:watery#s2",
+      "pos": "adj.",
+      "glossZh": "湿的；浸满水的",
+      "pronunciationId": "w:watery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:watery#s3",
+      "pos": "adj.",
+      "glossZh": "水分过多而稀释的",
+      "pronunciationId": "w:watery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

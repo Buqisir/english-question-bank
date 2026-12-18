@@ -1,0 +1,82 @@
+{
+  "entryId": "w:cartoonist",
+  "headword": "cartoonist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cartoon",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cartoon",
+        "kind": "base",
+        "entryId": "w:cartoon"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kɑːˈtuːnɪst/",
+    "us": "/kɑːˈtuːnɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cartoonist#p-main",
+      "ipa": {
+        "uk": "/kɑːˈtuːnɪst/",
+        "us": "/kɑːˈtuːnɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "cartoonists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cartoonist#s1",
+      "pos": "n.",
+      "glossZh": "漫画家",
+      "pronunciationId": "w:cartoonist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:regain",
+  "headword": "regain",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈɡeɪn/",
+    "us": "/riːˈɡeɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regain#p-main",
+      "ipa": {
+        "uk": "/riːˈɡeɪn/",
+        "us": "/riːˈɡeɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "regains",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "regaining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "regained",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regain#s1",
+      "pos": "v.",
+      "glossZh": "重新获得；恢复",
+      "pronunciationId": "w:regain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

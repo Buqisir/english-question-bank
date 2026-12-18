@@ -1,0 +1,92 @@
+{
+  "entryId": "w:exploration",
+  "headword": "exploration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:explore",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "explore",
+        "kind": "base",
+        "entryId": "w:explore"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌekspləˈreɪʃən/",
+    "us": "/ˌekspləˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:exploration#p-main",
+      "ipa": {
+        "uk": "/ˌekspləˈreɪʃən/",
+        "us": "/ˌekspləˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "explorations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:exploration#s1",
+      "pos": "n.",
+      "glossZh": "探索；考察",
+      "pronunciationId": "w:exploration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:exploration#s2",
+      "pos": "n.",
+      "glossZh": "勘探；考察",
+      "pronunciationId": "w:exploration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

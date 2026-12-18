@@ -1,0 +1,85 @@
+{
+  "entryId": "w:seriously",
+  "headword": "seriously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:serious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "serious",
+        "kind": "base",
+        "entryId": "w:serious"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪəriəsli/",
+    "us": "/ˈsɪriəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seriously#p-main",
+      "ipa": {
+        "uk": "/ˈsɪəriəsli/",
+        "us": "/ˈsɪriəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seriously#s1",
+      "pos": "adv.",
+      "glossZh": "认真地；当真地",
+      "pronunciationId": "w:seriously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:seriously#s2",
+      "pos": "adv.",
+      "glossZh": "非常；严重地",
+      "pronunciationId": "w:seriously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

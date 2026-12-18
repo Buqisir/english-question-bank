@@ -1,0 +1,111 @@
+{
+  "entryId": "w:misty",
+  "headword": "misty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mist",
+        "kind": "base",
+        "entryId": "w:mist"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪsti/",
+    "us": "/ˈmɪsti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misty#p-main",
+      "ipa": {
+        "uk": "/ˈmɪsti/",
+        "us": "/ˈmɪsti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mistier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "mistiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misty#s1",
+      "pos": "adj.",
+      "glossZh": "雾蒙蒙的",
+      "pronunciationId": "w:misty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:misty#s2",
+      "pos": "adj.",
+      "glossZh": "模糊的；朦胧的",
+      "pronunciationId": "w:misty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:misty#s3",
+      "pos": "adj.",
+      "glossZh": "泪眼模糊的",
+      "pronunciationId": "w:misty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

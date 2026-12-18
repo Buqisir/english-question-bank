@@ -1,0 +1,72 @@
+{
+  "entryId": "w:freshwater",
+  "headword": "freshwater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fresh",
+        "kind": "part",
+        "entryId": "w:fresh"
+      },
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfreʃwɔːtə/",
+    "us": "/ˈfreʃwɔːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:freshwater#p-main",
+      "ipa": {
+        "uk": "/ˈfreʃwɔːtə/",
+        "us": "/ˈfreʃwɔːtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:freshwater#s1",
+      "pos": "adj.",
+      "glossZh": "淡水的",
+      "pronunciationId": "w:freshwater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

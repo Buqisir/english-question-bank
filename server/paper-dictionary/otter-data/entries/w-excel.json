@@ -1,0 +1,99 @@
+{
+  "entryId": "w:excel",
+  "headword": "excel",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:excellent",
+      "headword": "excellent"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈsel/",
+    "us": "/ɪkˈsel/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:excel#p-main",
+      "ipa": {
+        "uk": "/ɪkˈsel/",
+        "us": "/ɪkˈsel/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "excels",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "excelling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "excelled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:excel#s1",
+      "pos": "v.",
+      "glossZh": "胜过某人或某物",
+      "pronunciationId": "w:excel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:excel#s2",
+      "pos": "v.",
+      "glossZh": "在某方面表现出色",
+      "pronunciationId": "w:excel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

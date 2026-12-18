@@ -1,0 +1,85 @@
+{
+  "entryId": "w:underwater",
+  "headword": "underwater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:water",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "water",
+        "kind": "base",
+        "entryId": "w:water"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈwɔːtə/",
+    "us": "/ˌʌndərˈwɔːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:underwater#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈwɔːtə/",
+        "us": "/ˌʌndərˈwɔːtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:underwater#s1",
+      "pos": "adj.",
+      "glossZh": "水下的",
+      "pronunciationId": "w:underwater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:underwater#s2",
+      "pos": "adv.",
+      "glossZh": "在水下",
+      "pronunciationId": "w:underwater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

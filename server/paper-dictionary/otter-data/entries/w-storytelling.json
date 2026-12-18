@@ -1,0 +1,67 @@
+{
+  "entryId": "w:storytelling",
+  "headword": "storytelling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɒːrɪtelɪŋ/",
+    "us": "/ˈstɑːːrɪtelɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:storytelling#p-main",
+      "ipa": {
+        "uk": "/ˈstɒːrɪtelɪŋ/",
+        "us": "/ˈstɑːːrɪtelɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "storytellings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:storytelling#s1",
+      "pos": "n.",
+      "glossZh": "讲故事；叙事技巧",
+      "pronunciationId": "w:storytelling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

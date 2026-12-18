@@ -1,0 +1,85 @@
+{
+  "entryId": "w:admirable",
+  "headword": "admirable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:admire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "admire",
+        "kind": "base",
+        "entryId": "w:admire"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈædmərəbəl/",
+    "us": "/ˈædmərəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:admirable#p-main",
+      "ipa": {
+        "uk": "/ˈædmərəbəl/",
+        "us": "/ˈædmərəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:admirable#s1",
+      "pos": "adj.",
+      "glossZh": "值得钦佩的",
+      "pronunciationId": "w:admirable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:admirable#s2",
+      "pos": "adj.",
+      "glossZh": "英勇而值得赞赏的",
+      "pronunciationId": "w:admirable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

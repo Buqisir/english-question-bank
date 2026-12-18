@@ -1,0 +1,72 @@
+{
+  "entryId": "w:profitable",
+  "headword": "profitable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:profit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "profit",
+        "kind": "base",
+        "entryId": "w:profit"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprɒfɪtəbl/",
+    "us": "/ˈprɑːfɪtəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:profitable#p-main",
+      "ipa": {
+        "uk": "/ˈprɒfɪtəbl/",
+        "us": "/ˈprɑːfɪtəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:profitable#s1",
+      "pos": "adj.",
+      "glossZh": "有利可图的；赚钱的",
+      "pronunciationId": "w:profitable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

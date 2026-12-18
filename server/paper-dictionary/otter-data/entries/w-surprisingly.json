@@ -1,0 +1,76 @@
+{
+  "entryId": "w:surprisingly",
+  "headword": "surprisingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:surprise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "surprise",
+        "kind": "base",
+        "entryId": "w:surprise"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈpraɪzɪŋli/",
+    "us": "/səˈpraɪzɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:surprisingly#p-main",
+      "ipa": {
+        "uk": "/səˈpraɪzɪŋli/",
+        "us": "/səˈpraɪzɪŋli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:surprisingly#s1",
+      "pos": "adv.",
+      "glossZh": "出乎意料地；异常地",
+      "pronunciationId": "w:surprisingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

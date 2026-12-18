@@ -1,0 +1,85 @@
+{
+  "entryId": "w:industrial",
+  "headword": "industrial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:industry",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "industry",
+        "kind": "base",
+        "entryId": "w:industry"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈdʌstrɪəl/",
+    "us": "/ɪnˈdʌstrɪəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:industrial#p-main",
+      "ipa": {
+        "uk": "/ɪnˈdʌstrɪəl/",
+        "us": "/ɪnˈdʌstrɪəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:industrial#s1",
+      "pos": "adj.",
+      "glossZh": "工业的；制造业的",
+      "pronunciationId": "w:industrial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:industrial#s2",
+      "pos": "adj.",
+      "glossZh": "工业生产的",
+      "pronunciationId": "w:industrial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

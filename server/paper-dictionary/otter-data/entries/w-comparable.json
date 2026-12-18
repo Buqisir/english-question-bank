@@ -1,0 +1,85 @@
+{
+  "entryId": "w:comparable",
+  "headword": "comparable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:compare",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "compare",
+        "kind": "base",
+        "entryId": "w:compare"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmprəbl/",
+    "us": "/ˈkɑːmprəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:comparable#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmprəbl/",
+        "us": "/ˈkɑːmprəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:comparable#s1",
+      "pos": "adj.",
+      "glossZh": "可拿来比较的",
+      "pronunciationId": "w:comparable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:comparable#s2",
+      "pos": "adj.",
+      "glossZh": "相近的；相当的",
+      "pronunciationId": "w:comparable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

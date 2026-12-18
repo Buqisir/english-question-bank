@@ -1,0 +1,107 @@
+{
+  "entryId": "w:worsen",
+  "headword": "worsen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:worse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "worse",
+        "kind": "base",
+        "entryId": "w:worse"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːsn/",
+    "us": "/ˈwɜːrsn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worsen#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːsn/",
+        "us": "/ˈwɜːrsn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "worsens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "worsening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "worsened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worsen#s1",
+      "pos": "v.",
+      "glossZh": "使……恶化",
+      "pronunciationId": "w:worsen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:worsen#s2",
+      "pos": "v.",
+      "glossZh": "变得更糟",
+      "pronunciationId": "w:worsen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

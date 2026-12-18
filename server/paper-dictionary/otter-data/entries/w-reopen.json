@@ -1,0 +1,107 @@
+{
+  "entryId": "w:reopen",
+  "headword": "reopen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:open",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "open",
+        "kind": "base",
+        "entryId": "w:open"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈəʊpən/",
+    "us": "/riːˈoʊpən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reopen#p-main",
+      "ipa": {
+        "uk": "/riːˈəʊpən/",
+        "us": "/riːˈoʊpən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reopens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reopening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reopened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reopen#s1",
+      "pos": "v.",
+      "glossZh": "重新打开",
+      "pronunciationId": "w:reopen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reopen#s2",
+      "pos": "v.",
+      "glossZh": "重新开放",
+      "pronunciationId": "w:reopen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:listener",
+  "headword": "listener",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:listen",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "listen",
+        "kind": "base",
+        "entryId": "w:listen"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɪsnə/",
+    "us": "/ˈlɪsnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:listener#p-main",
+      "ipa": {
+        "uk": "/ˈlɪsnə/",
+        "us": "/ˈlɪsnər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "listeners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:listener#s1",
+      "pos": "n.",
+      "glossZh": "听者；听众",
+      "pronunciationId": "w:listener#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

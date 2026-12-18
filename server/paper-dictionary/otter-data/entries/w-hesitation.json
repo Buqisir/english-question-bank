@@ -1,0 +1,92 @@
+{
+  "entryId": "w:hesitation",
+  "headword": "hesitation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hesitate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hesitate",
+        "kind": "base",
+        "entryId": "w:hesitate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhezɪˈteɪʃən/",
+    "us": "/ˌhezɪˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hesitation#p-main",
+      "ipa": {
+        "uk": "/ˌhezɪˈteɪʃən/",
+        "us": "/ˌhezɪˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hesitations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hesitation#s1",
+      "pos": "n.",
+      "glossZh": "犹豫",
+      "pronunciationId": "w:hesitation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hesitation#s2",
+      "pos": "n.",
+      "glossZh": "疑虑；举棋不定",
+      "pronunciationId": "w:hesitation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

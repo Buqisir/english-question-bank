@@ -1,0 +1,109 @@
+{
+  "entryId": "w:lookout",
+  "headword": "lookout",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "look",
+        "kind": "part",
+        "entryId": "w:look"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:look-out",
+      "headword": "look out"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlʊkaʊt/",
+    "us": "/ˈlʊkaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lookout#p-main",
+      "ipa": {
+        "uk": "/ˈlʊkaʊt/",
+        "us": "/ˈlʊkaʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lookouts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lookout#s1",
+      "pos": "n.",
+      "glossZh": "瞭望处",
+      "pronunciationId": "w:lookout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lookout#s2",
+      "pos": "n.",
+      "glossZh": "警戒值班",
+      "pronunciationId": "w:lookout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lookout#s3",
+      "pos": "n.",
+      "glossZh": "瞭望员",
+      "pronunciationId": "w:lookout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,105 @@
+{
+  "entryId": "w:argument",
+  "headword": "argument",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:argue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "argue",
+        "kind": "base",
+        "entryId": "w:argue"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːɡjuːmənt/",
+    "us": "/ˈɑːrɡjuːmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:argument#p-main",
+      "ipa": {
+        "uk": "/ˈɑːɡjuːmənt/",
+        "us": "/ˈɑːrɡjuːmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "arguments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:argument#s1",
+      "pos": "n.",
+      "glossZh": "论据；论点",
+      "pronunciationId": "w:argument#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:argument#s2",
+      "pos": "n.",
+      "glossZh": "论证；推理",
+      "pronunciationId": "w:argument#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:argument#s3",
+      "pos": "n.",
+      "glossZh": "争吵；争论",
+      "pronunciationId": "w:argument#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

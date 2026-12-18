@@ -1,0 +1,105 @@
+{
+  "entryId": "w:attraction",
+  "headword": "attraction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attract",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attract",
+        "kind": "base",
+        "entryId": "w:attract"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtrækʃən/",
+    "us": "/əˈtrækʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attraction#p-main",
+      "ipa": {
+        "uk": "/əˈtrækʃən/",
+        "us": "/əˈtrækʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "attractions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attraction#s1",
+      "pos": "n.",
+      "glossZh": "吸引力；引力",
+      "pronunciationId": "w:attraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attraction#s2",
+      "pos": "n.",
+      "glossZh": "吸引；好感",
+      "pronunciationId": "w:attraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attraction#s3",
+      "pos": "n.",
+      "glossZh": "吸引游客的地方；景点",
+      "pronunciationId": "w:attraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

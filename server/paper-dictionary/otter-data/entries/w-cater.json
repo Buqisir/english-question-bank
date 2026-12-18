@@ -1,0 +1,105 @@
+{
+  "entryId": "w:cater",
+  "headword": "cater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkeɪtə/",
+    "us": "/ˈkeɪtə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cater#p-main",
+      "ipa": {
+        "uk": "/ˈkeɪtə/",
+        "us": "/ˈkeɪtə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "caters",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "catering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "catered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cater#s1",
+      "pos": "v.",
+      "glossZh": "承办餐饮",
+      "pronunciationId": "w:cater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cater#s2",
+      "pos": "v.",
+      "glossZh": "提供所需的食物或服务",
+      "pronunciationId": "w:cater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cater#s3",
+      "pos": "v.",
+      "glossZh": "迎合；满足愿望",
+      "pronunciationId": "w:cater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

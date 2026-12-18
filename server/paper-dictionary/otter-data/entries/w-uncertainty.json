@@ -1,0 +1,83 @@
+{
+  "entryId": "w:uncertainty",
+  "headword": "uncertainty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:certain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "certain",
+        "kind": "base",
+        "entryId": "w:certain"
+      },
+      {
+        "text": "ty",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈsɜːtənti/",
+    "us": "/ʌnˈsɜːrtənti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncertainty#p-main",
+      "ipa": {
+        "uk": "/ʌnˈsɜːtənti/",
+        "us": "/ʌnˈsɜːrtənti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uncertainties",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncertainty#s1",
+      "pos": "n.",
+      "glossZh": "不确定；疑惑",
+      "pronunciationId": "w:uncertainty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

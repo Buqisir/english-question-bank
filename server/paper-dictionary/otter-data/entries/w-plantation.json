@@ -1,0 +1,92 @@
+{
+  "entryId": "w:plantation",
+  "headword": "plantation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:plant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "plant",
+        "kind": "base",
+        "entryId": "w:plant"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/plænˈteɪʃən/",
+    "us": "/plænˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:plantation#p-main",
+      "ipa": {
+        "uk": "/plænˈteɪʃən/",
+        "us": "/plænˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "plantations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:plantation#s1",
+      "pos": "n.",
+      "glossZh": "大型种植农场",
+      "pronunciationId": "w:plantation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:plantation#s2",
+      "pos": "n.",
+      "glossZh": "人工林",
+      "pronunciationId": "w:plantation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:composer",
+  "headword": "composer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:compose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "compose",
+        "kind": "base",
+        "entryId": "w:compose"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpəʊzə/",
+    "us": "/kəmˈpoʊzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:composer#p-main",
+      "ipa": {
+        "uk": "/kəmˈpəʊzə/",
+        "us": "/kəmˈpoʊzər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "composers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:composer#s1",
+      "pos": "n.",
+      "glossZh": "作曲家；创作者",
+      "pronunciationId": "w:composer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

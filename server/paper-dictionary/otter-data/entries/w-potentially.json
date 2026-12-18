@@ -1,0 +1,72 @@
+{
+  "entryId": "w:potentially",
+  "headword": "potentially",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:potential",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "potential",
+        "kind": "base",
+        "entryId": "w:potential"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈtenʃəli/",
+    "us": "/pəˈtenʃəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:potentially#p-main",
+      "ipa": {
+        "uk": "/pəˈtenʃəli/",
+        "us": "/pəˈtenʃəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:potentially#s1",
+      "pos": "adv.",
+      "glossZh": "可能地；潜在地",
+      "pronunciationId": "w:potentially#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

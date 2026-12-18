@@ -1,0 +1,111 @@
+{
+  "entryId": "w:timetable",
+  "headword": "timetable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      },
+      {
+        "text": "table",
+        "kind": "part",
+        "entryId": "w:table"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪmteɪbl/",
+    "us": "/ˈtaɪmteɪbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:timetable#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪmteɪbl/",
+        "us": "/ˈtaɪmteɪbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "timetables",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "timetabling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "timetabled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:timetable#s1",
+      "pos": "n.",
+      "glossZh": "时刻表；日程表",
+      "pronunciationId": "w:timetable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:timetable#s2",
+      "pos": "v.",
+      "glossZh": "为……安排时间",
+      "pronunciationId": "w:timetable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

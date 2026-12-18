@@ -1,0 +1,77 @@
+{
+  "entryId": "w:significance",
+  "headword": "significance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪɡˈnɪfɪkəns/",
+    "us": "/sɪɡˈnɪfɪkəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:significance#p-main",
+      "ipa": {
+        "uk": "/sɪɡˈnɪfɪkəns/",
+        "us": "/sɪɡˈnɪfɪkəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "significances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:significance#s1",
+      "pos": "n.",
+      "glossZh": "重要性；影响力",
+      "pronunciationId": "w:significance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:significance#s2",
+      "pos": "n.",
+      "glossZh": "含义；意义",
+      "pronunciationId": "w:significance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

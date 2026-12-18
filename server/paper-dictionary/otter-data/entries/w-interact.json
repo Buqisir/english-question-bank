@@ -1,0 +1,94 @@
+{
+  "entryId": "w:interact",
+  "headword": "interact",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:act",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "act",
+        "kind": "base",
+        "entryId": "w:act"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈrækt/",
+    "us": "/ˌɪntərˈækt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interact#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈrækt/",
+        "us": "/ˌɪntərˈækt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "interacts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "interacting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "interacted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interact#s1",
+      "pos": "v.",
+      "glossZh": "互动；相互作用",
+      "pronunciationId": "w:interact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

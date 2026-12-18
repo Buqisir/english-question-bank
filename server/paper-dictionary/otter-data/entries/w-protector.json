@@ -1,0 +1,92 @@
+{
+  "entryId": "w:protector",
+  "headword": "protector",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:protect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "protect",
+        "kind": "base",
+        "entryId": "w:protect"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈtektə/",
+    "us": "/prəˈtektər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:protector#p-main",
+      "ipa": {
+        "uk": "/prəˈtektə/",
+        "us": "/prəˈtektər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "protectors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:protector#s1",
+      "pos": "n.",
+      "glossZh": "保护者",
+      "pronunciationId": "w:protector#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:protector#s2",
+      "pos": "n.",
+      "glossZh": "防护装置",
+      "pronunciationId": "w:protector#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

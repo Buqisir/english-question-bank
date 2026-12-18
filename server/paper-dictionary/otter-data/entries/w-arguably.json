@@ -1,0 +1,76 @@
+{
+  "entryId": "w:arguably",
+  "headword": "arguably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:argue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "argue",
+        "kind": "base",
+        "entryId": "w:argue"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːɡjuəbli/",
+    "us": "/ˈɑːrɡjuəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arguably#p-main",
+      "ipa": {
+        "uk": "/ˈɑːɡjuəbli/",
+        "us": "/ˈɑːrɡjuəbli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arguably#s1",
+      "pos": "adv.",
+      "glossZh": "可以说；按理说",
+      "pronunciationId": "w:arguably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

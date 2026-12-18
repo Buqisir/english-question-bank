@@ -1,0 +1,72 @@
+{
+  "entryId": "w:desirable",
+  "headword": "desirable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:desire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "desire",
+        "kind": "base",
+        "entryId": "w:desire"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈzaɪərəbəl/",
+    "us": "/dɪˈzaɪərəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:desirable#p-main",
+      "ipa": {
+        "uk": "/dɪˈzaɪərəbəl/",
+        "us": "/dɪˈzaɪərəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:desirable#s1",
+      "pos": "adj.",
+      "glossZh": "值得想要的；令人满意的",
+      "pronunciationId": "w:desirable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

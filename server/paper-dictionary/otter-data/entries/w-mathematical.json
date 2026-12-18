@@ -1,0 +1,70 @@
+{
+  "entryId": "w:mathematical",
+  "headword": "mathematical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmæθəˈmætɪkəl/",
+    "us": "/ˌmæθəˈmætɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mathematical#p-main",
+      "ipa": {
+        "uk": "/ˌmæθəˈmætɪkəl/",
+        "us": "/ˌmæθəˈmætɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mathematical#s1",
+      "pos": "adj.",
+      "glossZh": "数学的；与数学有关的",
+      "pronunciationId": "w:mathematical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mathematical#s2",
+      "pos": "adj.",
+      "glossZh": "精确的",
+      "pronunciationId": "w:mathematical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

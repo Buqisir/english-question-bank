@@ -1,0 +1,105 @@
+{
+  "entryId": "w:alcoholic",
+  "headword": "alcoholic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:alcohol",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "alcohol",
+        "kind": "base",
+        "entryId": "w:alcohol"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌælkəˈhɒlɪk/",
+    "us": "/ˌælkəˈhɔːlɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:alcoholic#p-main",
+      "ipa": {
+        "uk": "/ˌælkəˈhɒlɪk/",
+        "us": "/ˌælkəˈhɔːlɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "alcoholics",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:alcoholic#s1",
+      "pos": "adj.",
+      "glossZh": "含有酒精的",
+      "pronunciationId": "w:alcoholic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:alcoholic#s2",
+      "pos": "adj.",
+      "glossZh": "与酒精依赖有关的",
+      "pronunciationId": "w:alcoholic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:alcoholic#s3",
+      "pos": "n.",
+      "glossZh": "酒精依赖者",
+      "pronunciationId": "w:alcoholic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

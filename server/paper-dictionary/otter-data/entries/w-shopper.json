@@ -1,0 +1,79 @@
+{
+  "entryId": "w:shopper",
+  "headword": "shopper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shop",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "shop",
+        "kind": "base",
+        "entryId": "w:shop"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɒpə/",
+    "us": "/ˈʃɑːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shopper#p-main",
+      "ipa": {
+        "uk": "/ˈʃɒpə/",
+        "us": "/ˈʃɑːpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shoppers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shopper#s1",
+      "pos": "n.",
+      "glossZh": "购物者",
+      "pronunciationId": "w:shopper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

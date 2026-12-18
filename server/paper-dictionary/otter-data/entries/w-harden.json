@@ -1,0 +1,120 @@
+{
+  "entryId": "w:harden",
+  "headword": "harden",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hard",
+        "kind": "base",
+        "entryId": "w:hard"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːdn/",
+    "us": "/ˈhɑːrdn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:harden#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːdn/",
+        "us": "/ˈhɑːrdn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hardens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "hardening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "hardened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:harden#s1",
+      "pos": "v.",
+      "glossZh": "变硬",
+      "pronunciationId": "w:harden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:harden#s2",
+      "pos": "v.",
+      "glossZh": "使变硬",
+      "pronunciationId": "w:harden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:harden#s3",
+      "pos": "v.",
+      "glossZh": "加强；使更坚强",
+      "pronunciationId": "w:harden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

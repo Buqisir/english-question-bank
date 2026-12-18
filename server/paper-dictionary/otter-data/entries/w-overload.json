@@ -1,0 +1,108 @@
+{
+  "entryId": "w:overload",
+  "headword": "overload",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:load",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "load",
+        "kind": "base",
+        "entryId": "w:load"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈləʊd/",
+    "us": "/ˌoʊvərˈloʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overload#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈləʊd/",
+        "us": "/ˌoʊvərˈloʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overloads",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overloading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overloaded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overload#s1",
+      "pos": "n.",
+      "glossZh": "过载；过重负荷",
+      "pronunciationId": "w:overload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overload#s2",
+      "pos": "v.",
+      "glossZh": "使超负荷",
+      "pronunciationId": "w:overload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

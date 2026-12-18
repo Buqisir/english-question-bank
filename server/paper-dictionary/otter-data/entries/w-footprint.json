@@ -1,0 +1,92 @@
+{
+  "entryId": "w:footprint",
+  "headword": "footprint",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "foot",
+        "kind": "part",
+        "entryId": "w:foot"
+      },
+      {
+        "text": "print",
+        "kind": "part",
+        "entryId": "w:print"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʊtprɪnt/",
+    "us": "/ˈfʊtprɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:footprint#p-main",
+      "ipa": {
+        "uk": "/ˈfʊtprɪnt/",
+        "us": "/ˈfʊtprɪnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "footprints",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:footprint#s1",
+      "pos": "n.",
+      "glossZh": "脚印",
+      "pronunciationId": "w:footprint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:footprint#s2",
+      "pos": "n.",
+      "glossZh": "行动留下的痕迹",
+      "pronunciationId": "w:footprint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

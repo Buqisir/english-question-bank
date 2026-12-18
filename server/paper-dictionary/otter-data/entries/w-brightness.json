@@ -1,0 +1,85 @@
+{
+  "entryId": "w:brightness",
+  "headword": "brightness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bright",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bright",
+        "kind": "base",
+        "entryId": "w:bright"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbraɪtnəs/",
+    "us": "/ˈbraɪtnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brightness#p-main",
+      "ipa": {
+        "uk": "/ˈbraɪtnəs/",
+        "us": "/ˈbraɪtnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brightness#s1",
+      "pos": "n.",
+      "glossZh": "光亮；明亮",
+      "pronunciationId": "w:brightness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:brightness#s2",
+      "pos": "n.",
+      "glossZh": "亮度；明暗程度",
+      "pronunciationId": "w:brightness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

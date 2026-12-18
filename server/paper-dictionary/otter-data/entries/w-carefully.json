@@ -1,0 +1,85 @@
+{
+  "entryId": "w:carefully",
+  "headword": "carefully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:careful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "careful",
+        "kind": "base",
+        "entryId": "w:careful"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkeəfəli/",
+    "us": "/ˈkerfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:carefully#p-main",
+      "ipa": {
+        "uk": "/ˈkeəfəli/",
+        "us": "/ˈkerfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:carefully#s1",
+      "pos": "adv.",
+      "glossZh": "小心而专注地",
+      "pronunciationId": "w:carefully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:carefully#s2",
+      "pos": "adv.",
+      "glossZh": "一丝不苟地",
+      "pronunciationId": "w:carefully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

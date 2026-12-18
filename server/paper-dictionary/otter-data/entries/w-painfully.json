@@ -1,0 +1,89 @@
+{
+  "entryId": "w:painfully",
+  "headword": "painfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pain",
+        "kind": "base",
+        "entryId": "w:pain"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪnfəli/",
+    "us": "/ˈpeɪnfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:painfully#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪnfəli/",
+        "us": "/ˈpeɪnfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:painfully#s1",
+      "pos": "adv.",
+      "glossZh": "痛苦地；带着疼痛地",
+      "pronunciationId": "w:painfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:painfully#s2",
+      "pos": "adv.",
+      "glossZh": "极其；令人难受地",
+      "pronunciationId": "w:painfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

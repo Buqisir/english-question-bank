@@ -1,0 +1,72 @@
+{
+  "entryId": "w:appropriately",
+  "headword": "appropriately",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:appropriate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "appropriate",
+        "kind": "base",
+        "entryId": "w:appropriate"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈprəʊpriətli/",
+    "us": "/əˈproʊpriətli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appropriately#p-main",
+      "ipa": {
+        "uk": "/əˈprəʊpriətli/",
+        "us": "/əˈproʊpriətli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appropriately#s1",
+      "pos": "adv.",
+      "glossZh": "恰当地；适当地",
+      "pronunciationId": "w:appropriately#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

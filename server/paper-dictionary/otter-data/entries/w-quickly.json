@@ -1,0 +1,85 @@
+{
+  "entryId": "w:quickly",
+  "headword": "quickly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:quick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "quick",
+        "kind": "base",
+        "entryId": "w:quick"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwɪkli/",
+    "us": "/ˈkwɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quickly#p-main",
+      "ipa": {
+        "uk": "/ˈkwɪkli/",
+        "us": "/ˈkwɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quickly#s1",
+      "pos": "adv.",
+      "glossZh": "迅速地",
+      "pronunciationId": "w:quickly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:quickly#s2",
+      "pos": "adv.",
+      "glossZh": "很快；不久后",
+      "pronunciationId": "w:quickly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

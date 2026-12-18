@@ -1,0 +1,72 @@
+{
+  "entryId": "w:luckily",
+  "headword": "luckily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lucky",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "lucky",
+        "kind": "base",
+        "entryId": "w:lucky"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlʌkɪli/",
+    "us": "/ˈlʌkɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:luckily#p-main",
+      "ipa": {
+        "uk": "/ˈlʌkɪli/",
+        "us": "/ˈlʌkɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:luckily#s1",
+      "pos": "adv.",
+      "glossZh": "幸运地；幸好",
+      "pronunciationId": "w:luckily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

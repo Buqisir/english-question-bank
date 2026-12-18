@@ -1,0 +1,92 @@
+{
+  "entryId": "w:punishment",
+  "headword": "punishment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:punish",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "punish",
+        "kind": "base",
+        "entryId": "w:punish"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpʌnɪʃmənt/",
+    "us": "/ˈpʌnɪʃmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:punishment#p-main",
+      "ipa": {
+        "uk": "/ˈpʌnɪʃmənt/",
+        "us": "/ˈpʌnɪʃmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "punishments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:punishment#s1",
+      "pos": "n.",
+      "glossZh": "惩罚",
+      "pronunciationId": "w:punishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:punishment#s2",
+      "pos": "n.",
+      "glossZh": "处罚；刑罚",
+      "pronunciationId": "w:punishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:imagery",
+  "headword": "imagery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:image",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "image",
+        "kind": "base",
+        "entryId": "w:image"
+      },
+      {
+        "text": "ery",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪmɪdʒri/",
+    "us": "/ˈɪmɪdʒri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imagery#p-main",
+      "ipa": {
+        "uk": "/ˈɪmɪdʒri/",
+        "us": "/ˈɪmɪdʒri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "imageries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imagery#s1",
+      "pos": "n.",
+      "glossZh": "意象；形象化描写",
+      "pronunciationId": "w:imagery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

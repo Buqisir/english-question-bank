@@ -1,0 +1,85 @@
+{
+  "entryId": "w:timely",
+  "headword": "timely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:time",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "time",
+        "kind": "base",
+        "entryId": "w:time"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪmli/",
+    "us": "/ˈtaɪmli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:timely#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪmli/",
+        "us": "/ˈtaɪmli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:timely#s1",
+      "pos": "adj.",
+      "glossZh": "及时的",
+      "pronunciationId": "w:timely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:timely#s2",
+      "pos": "adj.",
+      "glossZh": "适时的；来得正是时候的",
+      "pronunciationId": "w:timely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

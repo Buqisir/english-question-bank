@@ -1,0 +1,134 @@
+{
+  "entryId": "w:slight",
+  "headword": "slight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/slaɪt/",
+    "us": "/slaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:slight#p-main",
+      "ipa": {
+        "uk": "/slaɪt/",
+        "us": "/slaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "slighter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "slightest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "slights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "slighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "slighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:slight#s1",
+      "pos": "adj.",
+      "glossZh": "轻微的；少量的",
+      "pronunciationId": "w:slight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:slight#s2",
+      "pos": "n.",
+      "glossZh": "冷落；怠慢",
+      "pronunciationId": "w:slight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:slight#s3",
+      "pos": "v.",
+      "glossZh": "轻视；不把……当回事",
+      "pronunciationId": "w:slight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:slight#s4",
+      "pos": "v.",
+      "glossZh": "怠慢；冷落",
+      "pronunciationId": "w:slight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

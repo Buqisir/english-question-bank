@@ -1,0 +1,79 @@
+{
+  "entryId": "w:motorcycle",
+  "headword": "motorcycle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "motor",
+        "kind": "part",
+        "entryId": "w:motor"
+      },
+      {
+        "text": "cycle",
+        "kind": "part",
+        "entryId": "w:cycle"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊtəˌsaɪkəl/",
+    "us": "/ˈmoʊtərˌsaɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motorcycle#p-main",
+      "ipa": {
+        "uk": "/ˈməʊtəˌsaɪkəl/",
+        "us": "/ˈmoʊtərˌsaɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "motorcycles",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motorcycle#s1",
+      "pos": "n.",
+      "glossZh": "摩托车",
+      "pronunciationId": "w:motorcycle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

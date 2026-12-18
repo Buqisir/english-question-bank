@@ -1,0 +1,111 @@
+{
+  "entryId": "w:whichever",
+  "headword": "whichever",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "which",
+        "kind": "part",
+        "entryId": "w:which"
+      },
+      {
+        "text": "ever",
+        "kind": "part",
+        "entryId": "w:ever"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/wɪtʃˈevə/",
+    "us": "/wɪtʃˈevər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:whichever#p-main",
+      "ipa": {
+        "uk": "/wɪtʃˈevə/",
+        "us": "/wɪtʃˈevər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:whichever#s1",
+      "pos": "det.",
+      "glossZh": "无论哪一个",
+      "pronunciationId": "w:whichever#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whichever#s2",
+      "pos": "det.",
+      "glossZh": "任意哪一个",
+      "pronunciationId": "w:whichever#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whichever#s3",
+      "pos": "pron.",
+      "glossZh": "无论哪一个",
+      "pronunciationId": "w:whichever#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whichever#s4",
+      "pos": "pron.",
+      "glossZh": "任意哪一个",
+      "pronunciationId": "w:whichever#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

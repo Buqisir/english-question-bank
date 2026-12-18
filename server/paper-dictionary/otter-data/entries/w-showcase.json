@@ -1,0 +1,121 @@
+{
+  "entryId": "w:showcase",
+  "headword": "showcase",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "show",
+        "kind": "part",
+        "entryId": "w:show"
+      },
+      {
+        "text": "case",
+        "kind": "part",
+        "entryId": "w:case"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃəʊˌkeɪs/",
+    "us": "/ˈʃoʊˌkeɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:showcase#p-main",
+      "ipa": {
+        "uk": "/ˈʃəʊˌkeɪs/",
+        "us": "/ˈʃoʊˌkeɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "showcases",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "showcasing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "showcased",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:showcase#s1",
+      "pos": "v.",
+      "glossZh": "突出展示",
+      "pronunciationId": "w:showcase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:showcase#s2",
+      "pos": "n.",
+      "glossZh": "展示柜",
+      "pronunciationId": "w:showcase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:showcase#s3",
+      "pos": "n.",
+      "glossZh": "展示平台；亮相机会",
+      "pronunciationId": "w:showcase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

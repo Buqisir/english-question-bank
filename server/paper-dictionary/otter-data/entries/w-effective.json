@@ -1,0 +1,85 @@
+{
+  "entryId": "w:effective",
+  "headword": "effective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:effect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "effect",
+        "kind": "base",
+        "entryId": "w:effect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfektɪv/",
+    "us": "/ɪˈfektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:effective#p-main",
+      "ipa": {
+        "uk": "/ɪˈfektɪv/",
+        "us": "/ɪˈfektɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:effective#s1",
+      "pos": "adj.",
+      "glossZh": "有效的；能产生预期效果的",
+      "pronunciationId": "w:effective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:effective#s2",
+      "pos": "adj.",
+      "glossZh": "效果显著的；有说服力的",
+      "pronunciationId": "w:effective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

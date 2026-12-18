@@ -1,0 +1,79 @@
+{
+  "entryId": "w:thunderstorm",
+  "headword": "thunderstorm",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "thunder",
+        "kind": "part",
+        "entryId": "w:thunder"
+      },
+      {
+        "text": "storm",
+        "kind": "part",
+        "entryId": "w:storm"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθʌndəˌstɔːm/",
+    "us": "/ˈθʌndərˌstɔːrm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thunderstorm#p-main",
+      "ipa": {
+        "uk": "/ˈθʌndəˌstɔːm/",
+        "us": "/ˈθʌndərˌstɔːrm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thunderstorms",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thunderstorm#s1",
+      "pos": "n.",
+      "glossZh": "雷暴；雷雨",
+      "pronunciationId": "w:thunderstorm#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

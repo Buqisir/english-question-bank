@@ -1,0 +1,79 @@
+{
+  "entryId": "w:campaigner",
+  "headword": "campaigner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:campaign",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "campaign",
+        "kind": "base",
+        "entryId": "w:campaign"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kæmˈpeɪnə/",
+    "us": "/kæmˈpeɪnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:campaigner#p-main",
+      "ipa": {
+        "uk": "/kæmˈpeɪnə/",
+        "us": "/kæmˈpeɪnər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "campaigners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:campaigner#s1",
+      "pos": "n.",
+      "glossZh": "活动人士；倡导者",
+      "pronunciationId": "w:campaigner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

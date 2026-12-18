@@ -1,0 +1,72 @@
+{
+  "entryId": "w:specially",
+  "headword": "specially",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:special",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "special",
+        "kind": "base",
+        "entryId": "w:special"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspeʃəli/",
+    "us": "/ˈspeʃəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:specially#p-main",
+      "ipa": {
+        "uk": "/ˈspeʃəli/",
+        "us": "/ˈspeʃəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:specially#s1",
+      "pos": "adv.",
+      "glossZh": "专门地；特地",
+      "pronunciationId": "w:specially#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:unsurprisingly",
+  "headword": "unsurprisingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnsəˈpraɪzɪŋli/",
+    "us": "/ˌʌnsərˈpraɪzɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unsurprisingly#p-main",
+      "ipa": {
+        "uk": "/ˌʌnsəˈpraɪzɪŋli/",
+        "us": "/ˌʌnsərˈpraɪzɪŋli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unsurprisingly#s1",
+      "pos": "adv.",
+      "glossZh": "不出所料地",
+      "pronunciationId": "w:unsurprisingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

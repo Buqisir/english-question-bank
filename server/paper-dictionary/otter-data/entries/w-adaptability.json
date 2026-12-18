@@ -1,0 +1,76 @@
+{
+  "entryId": "w:adaptability",
+  "headword": "adaptability",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adapt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adapt",
+        "kind": "base",
+        "entryId": "w:adapt"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌdæptəˈbɪləti/",
+    "us": "/əˌdæptəˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adaptability#p-main",
+      "ipa": {
+        "uk": "/əˌdæptəˈbɪləti/",
+        "us": "/əˌdæptəˈbɪləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adaptability#s1",
+      "pos": "n.",
+      "glossZh": "适应能力",
+      "pronunciationId": "w:adaptability#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

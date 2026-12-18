@@ -1,0 +1,83 @@
+{
+  "entryId": "w:comeback",
+  "headword": "comeback",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "come",
+        "kind": "part",
+        "entryId": "w:come"
+      },
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:come-back",
+      "headword": "come back"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌmbæk/",
+    "us": "/ˈkʌmbæk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:comeback#p-main",
+      "ipa": {
+        "uk": "/ˈkʌmbæk/",
+        "us": "/ˈkʌmbæk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "comebacks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:comeback#s1",
+      "pos": "n.",
+      "glossZh": "复出；重新走红",
+      "pronunciationId": "w:comeback#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

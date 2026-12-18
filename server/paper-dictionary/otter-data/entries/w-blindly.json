@@ -1,0 +1,85 @@
+{
+  "entryId": "w:blindly",
+  "headword": "blindly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:blind",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "blind",
+        "kind": "base",
+        "entryId": "w:blind"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblaɪndli/",
+    "us": "/ˈblaɪndli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blindly#p-main",
+      "ipa": {
+        "uk": "/ˈblaɪndli/",
+        "us": "/ˈblaɪndli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blindly#s1",
+      "pos": "adv.",
+      "glossZh": "看不见地；摸黑地",
+      "pronunciationId": "w:blindly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blindly#s2",
+      "pos": "adv.",
+      "glossZh": "盲目地；不加思考地",
+      "pronunciationId": "w:blindly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

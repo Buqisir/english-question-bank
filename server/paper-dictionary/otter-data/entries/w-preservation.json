@@ -1,0 +1,79 @@
+{
+  "entryId": "w:preservation",
+  "headword": "preservation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:preserve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "preserve",
+        "kind": "base",
+        "entryId": "w:preserve"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌprezəˈveɪʃən/",
+    "us": "/ˌprezərˈveɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preservation#p-main",
+      "ipa": {
+        "uk": "/ˌprezəˈveɪʃən/",
+        "us": "/ˌprezərˈveɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "preservations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preservation#s1",
+      "pos": "n.",
+      "glossZh": "保护；保存",
+      "pronunciationId": "w:preservation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

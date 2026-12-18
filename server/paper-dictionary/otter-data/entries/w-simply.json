@@ -1,0 +1,85 @@
+{
+  "entryId": "w:simply",
+  "headword": "simply",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:simple",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "simple",
+        "kind": "base",
+        "entryId": "w:simple"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪmpli/",
+    "us": "/ˈsɪmpli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:simply#p-main",
+      "ipa": {
+        "uk": "/ˈsɪmpli/",
+        "us": "/ˈsɪmpli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:simply#s1",
+      "pos": "adv.",
+      "glossZh": "简单地；单独地",
+      "pronunciationId": "w:simply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:simply#s2",
+      "pos": "adv.",
+      "glossZh": "仅仅；只是",
+      "pronunciationId": "w:simply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:strangely",
+  "headword": "strangely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:strange",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "strange",
+        "kind": "base",
+        "entryId": "w:strange"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstreɪndʒli/",
+    "us": "/ˈstreɪndʒli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:strangely#p-main",
+      "ipa": {
+        "uk": "/ˈstreɪndʒli/",
+        "us": "/ˈstreɪndʒli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:strangely#s1",
+      "pos": "adv.",
+      "glossZh": "奇怪地；出乎意料地",
+      "pronunciationId": "w:strangely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

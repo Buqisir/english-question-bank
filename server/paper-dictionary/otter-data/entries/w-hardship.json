@@ -1,0 +1,79 @@
+{
+  "entryId": "w:hardship",
+  "headword": "hardship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hard",
+        "kind": "base",
+        "entryId": "w:hard"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːdˌʃɪp/",
+    "us": "/ˈhɑːrdˌʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hardship#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːdˌʃɪp/",
+        "us": "/ˈhɑːrdˌʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hardships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hardship#s1",
+      "pos": "n.",
+      "glossZh": "艰难困苦；苦日子",
+      "pronunciationId": "w:hardship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

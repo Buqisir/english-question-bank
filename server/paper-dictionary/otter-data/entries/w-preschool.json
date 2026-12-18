@@ -1,0 +1,92 @@
+{
+  "entryId": "w:preschool",
+  "headword": "preschool",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:school",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pre",
+        "kind": "prefix"
+      },
+      {
+        "text": "school",
+        "kind": "base",
+        "entryId": "w:school"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpriːskuːl/",
+    "us": "/ˈpriːskuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preschool#p-main",
+      "ipa": {
+        "uk": "/ˈpriːskuːl/",
+        "us": "/ˈpriːskuːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "preschools",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preschool#s1",
+      "pos": "adj.",
+      "glossZh": "学前的；幼儿阶段的",
+      "pronunciationId": "w:preschool#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:preschool#s2",
+      "pos": "n.",
+      "glossZh": "幼儿园",
+      "pronunciationId": "w:preschool#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

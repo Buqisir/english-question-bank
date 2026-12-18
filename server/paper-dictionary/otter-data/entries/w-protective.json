@@ -1,0 +1,85 @@
+{
+  "entryId": "w:protective",
+  "headword": "protective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:protect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "protect",
+        "kind": "base",
+        "entryId": "w:protect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈtektɪv/",
+    "us": "/prəˈtektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:protective#p-main",
+      "ipa": {
+        "uk": "/prəˈtektɪv/",
+        "us": "/prəˈtektɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:protective#s1",
+      "pos": "adj.",
+      "glossZh": "保护性的；防护用的",
+      "pronunciationId": "w:protective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:protective#s2",
+      "pos": "adj.",
+      "glossZh": "呵护的；护着别人的",
+      "pronunciationId": "w:protective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

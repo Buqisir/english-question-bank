@@ -1,0 +1,98 @@
+{
+  "entryId": "w:useless",
+  "headword": "useless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:use",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "use",
+        "kind": "base",
+        "entryId": "w:use"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈjuːzləs/",
+    "us": "/ˈjuːzləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:useless#p-main",
+      "ipa": {
+        "uk": "/ˈjuːzləs/",
+        "us": "/ˈjuːzləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uselesser",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "uselessest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:useless#s1",
+      "pos": "adj.",
+      "glossZh": "没有用处的",
+      "pronunciationId": "w:useless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:useless#s2",
+      "pos": "adj.",
+      "glossZh": "无效的；白费力气的",
+      "pronunciationId": "w:useless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

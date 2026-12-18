@@ -18,9 +18,29 @@
       "w:crowded",
       "w:crowd"
     ],
+    "deepening": [
+      "w:deepening",
+      "w:deepen"
+    ],
+    "disabled": [
+      "w:disabled",
+      "w:disable"
+    ],
+    "disadvantaged": [
+      "w:disadvantaged",
+      "w:disadvantage"
+    ],
     "disappointed": [
       "w:disappointed",
       "w:disappoint"
+    ],
+    "discouraging": [
+      "w:discouraging",
+      "w:discourage"
+    ],
+    "endangered": [
+      "w:endangered",
+      "w:endanger"
     ],
     "feeling": [
       "w:feeling",
@@ -70,9 +90,17 @@
       "w:meeting",
       "w:meet"
     ],
+    "misleading": [
+      "w:misleading",
+      "w:mislead"
+    ],
     "missing": [
       "w:missing",
       "w:miss"
+    ],
+    "misunderstanding": [
+      "w:misunderstanding",
+      "w:misunderstand"
     ],
     "parking": [
       "w:parking",
@@ -85,6 +113,10 @@
     "recording": [
       "w:recording",
       "w:record"
+    ],
+    "refined": [
+      "w:refined",
+      "w:refine"
     ],
     "rose": [
       "w:rose",
@@ -101,6 +133,18 @@
     "setting": [
       "w:setting",
       "w:set"
+    ],
+    "softened": [
+      "w:softened",
+      "w:soften"
+    ],
+    "softening": [
+      "w:softening",
+      "w:soften"
+    ],
+    "specialized": [
+      "w:specialized",
+      "w:specialize"
     ],
     "surrounding": [
       "w:surrounding",
@@ -122,6 +166,14 @@
       "w:training",
       "w:train"
     ],
+    "unfolding": [
+      "w:unfolding",
+      "w:unfold"
+    ],
+    "upgrading": [
+      "w:upgrading",
+      "w:upgrade"
+    ],
     "used": [
       "w:used",
       "w:use"
@@ -129,6 +181,22 @@
     "warning": [
       "w:warning",
       "w:warn"
+    ],
+    "weakened": [
+      "w:weakened",
+      "w:weaken"
+    ],
+    "weakening": [
+      "w:weakening",
+      "w:weaken"
+    ],
+    "widening": [
+      "w:widening",
+      "w:widen"
+    ],
+    "worsening": [
+      "w:worsening",
+      "w:worsen"
     ],
     "wound": [
       "w:wound",

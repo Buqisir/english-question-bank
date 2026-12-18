@@ -1,0 +1,79 @@
+{
+  "entryId": "w:memorize",
+  "headword": "memorize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeməˌraɪz/",
+    "us": "/ˈmeməˌraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:memorize#p-main",
+      "ipa": {
+        "uk": "/ˈmeməˌraɪz/",
+        "us": "/ˈmeməˌraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "memorizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "memorizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "memorized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:memorize#s1",
+      "pos": "v.",
+      "glossZh": "背熟；记住",
+      "pronunciationId": "w:memorize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

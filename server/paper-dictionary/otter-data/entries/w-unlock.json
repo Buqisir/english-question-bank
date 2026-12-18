@@ -1,0 +1,120 @@
+{
+  "entryId": "w:unlock",
+  "headword": "unlock",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lock",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "lock",
+        "kind": "base",
+        "entryId": "w:lock"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈlɒk/",
+    "us": "/ˌʌnˈlɑːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unlock#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈlɒk/",
+        "us": "/ˌʌnˈlɑːk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unlocks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "unlocking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unlocked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unlock#s1",
+      "pos": "v.",
+      "glossZh": "打开锁住的东西",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unlock#s2",
+      "pos": "v.",
+      "glossZh": "发掘；揭开",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unlock#s3",
+      "pos": "v.",
+      "glossZh": "解锁；开放",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

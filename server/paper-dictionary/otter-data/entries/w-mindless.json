@@ -1,0 +1,85 @@
+{
+  "entryId": "w:mindless",
+  "headword": "mindless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mind",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mind",
+        "kind": "base",
+        "entryId": "w:mind"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪndləs/",
+    "us": "/ˈmaɪndləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mindless#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪndləs/",
+        "us": "/ˈmaɪndləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mindless#s1",
+      "pos": "adj.",
+      "glossZh": "不动脑的；愚蠢的",
+      "pronunciationId": "w:mindless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mindless#s2",
+      "pos": "adj.",
+      "glossZh": "无意义的",
+      "pronunciationId": "w:mindless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

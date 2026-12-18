@@ -1,0 +1,79 @@
+{
+  "entryId": "w:detection",
+  "headword": "detection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:detect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "detect",
+        "kind": "base",
+        "entryId": "w:detect"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈtekʃən/",
+    "us": "/dɪˈtekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:detection#p-main",
+      "ipa": {
+        "uk": "/dɪˈtekʃən/",
+        "us": "/dɪˈtekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "detections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:detection#s1",
+      "pos": "n.",
+      "glossZh": "发现；查出",
+      "pronunciationId": "w:detection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

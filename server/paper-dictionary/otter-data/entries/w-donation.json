@@ -1,0 +1,79 @@
+{
+  "entryId": "w:donation",
+  "headword": "donation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:donate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "donate",
+        "kind": "base",
+        "entryId": "w:donate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dəʊˈneɪʃən/",
+    "us": "/doʊˈneɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:donation#p-main",
+      "ipa": {
+        "uk": "/dəʊˈneɪʃən/",
+        "us": "/doʊˈneɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "donations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:donation#s1",
+      "pos": "n.",
+      "glossZh": "捐赠；捐款",
+      "pronunciationId": "w:donation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,124 @@
+{
+  "entryId": "w:golden",
+  "headword": "golden",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:gold",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "gold",
+        "kind": "base",
+        "entryId": "w:gold"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡəʊldən/",
+    "us": "/ˈɡoʊldən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:golden#p-main",
+      "ipa": {
+        "uk": "/ˈɡəʊldən/",
+        "us": "/ˈɡoʊldən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "goldener",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "goldenest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:golden#s1",
+      "pos": "adj.",
+      "glossZh": "金的；金制的",
+      "pronunciationId": "w:golden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:golden#s2",
+      "pos": "adj.",
+      "glossZh": "金色的；呈金黄色的",
+      "pronunciationId": "w:golden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:golden#s3",
+      "pos": "adj.",
+      "glossZh": "辉煌繁荣的",
+      "pronunciationId": "w:golden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:golden#s4",
+      "pos": "adj.",
+      "glossZh": "极有利的；难得的",
+      "pronunciationId": "w:golden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

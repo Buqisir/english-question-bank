@@ -1,0 +1,128 @@
+{
+  "entryId": "w:spotlight",
+  "headword": "spotlight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "spot",
+        "kind": "part",
+        "entryId": "w:spot"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɒtˌlaɪt/",
+    "us": "/ˈspɑːtˌlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spotlight#p-main",
+      "ipa": {
+        "uk": "/ˈspɒtˌlaɪt/",
+        "us": "/ˈspɑːtˌlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spotlights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "spotlighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spotlighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "spotlit",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spotlight#s1",
+      "pos": "n.",
+      "glossZh": "聚光灯",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spotlight#s2",
+      "pos": "n.",
+      "glossZh": "关注焦点",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spotlight#s3",
+      "pos": "v.",
+      "glossZh": "用聚光灯照亮",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

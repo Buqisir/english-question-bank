@@ -1,0 +1,60 @@
+{
+  "entryId": "w:unintentionally",
+  "headword": "unintentionally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnɪnˈtenʃənəli/",
+    "us": "/ˌʌnɪnˈtenʃənəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unintentionally#p-main",
+      "ipa": {
+        "uk": "/ˌʌnɪnˈtenʃənəli/",
+        "us": "/ˌʌnɪnˈtenʃənəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unintentionally#s1",
+      "pos": "adv.",
+      "glossZh": "无意地；不是故意地",
+      "pronunciationId": "w:unintentionally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

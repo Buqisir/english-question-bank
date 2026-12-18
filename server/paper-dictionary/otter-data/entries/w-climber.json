@@ -1,0 +1,92 @@
+{
+  "entryId": "w:climber",
+  "headword": "climber",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:climb",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "climb",
+        "kind": "base",
+        "entryId": "w:climb"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklaɪmə/",
+    "us": "/ˈklaɪmər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:climber#p-main",
+      "ipa": {
+        "uk": "/ˈklaɪmə/",
+        "us": "/ˈklaɪmər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "climbers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:climber#s1",
+      "pos": "n.",
+      "glossZh": "攀登者；攀爬者",
+      "pronunciationId": "w:climber#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:climber#s2",
+      "pos": "n.",
+      "glossZh": "野心勃勃的钻营者",
+      "pronunciationId": "w:climber#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:awareness",
+  "headword": "awareness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:aware",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "aware",
+        "kind": "base",
+        "entryId": "w:aware"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈweənəs/",
+    "us": "/əˈwernəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:awareness#p-main",
+      "ipa": {
+        "uk": "/əˈweənəs/",
+        "us": "/əˈwernəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:awareness#s1",
+      "pos": "n.",
+      "glossZh": "意识；觉察",
+      "pronunciationId": "w:awareness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:awareness#s2",
+      "pos": "n.",
+      "glossZh": "认识；关注",
+      "pronunciationId": "w:awareness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

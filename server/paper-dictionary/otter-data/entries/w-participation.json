@@ -1,0 +1,79 @@
+{
+  "entryId": "w:participation",
+  "headword": "participation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:participate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "participate",
+        "kind": "base",
+        "entryId": "w:participate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pɑːˌtɪsɪˈpeɪʃən/",
+    "us": "/pɑːrˌtɪsɪˈpeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:participation#p-main",
+      "ipa": {
+        "uk": "/pɑːˌtɪsɪˈpeɪʃən/",
+        "us": "/pɑːrˌtɪsɪˈpeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "participations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:participation#s1",
+      "pos": "n.",
+      "glossZh": "参加；参与",
+      "pronunciationId": "w:participation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

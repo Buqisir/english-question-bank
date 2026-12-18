@@ -1,0 +1,92 @@
+{
+  "entryId": "w:defender",
+  "headword": "defender",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:defend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "defend",
+        "kind": "base",
+        "entryId": "w:defend"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈfendə/",
+    "us": "/dɪˈfendər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:defender#p-main",
+      "ipa": {
+        "uk": "/dɪˈfendə/",
+        "us": "/dɪˈfendər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "defenders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:defender#s1",
+      "pos": "n.",
+      "glossZh": "保护者；捍卫者",
+      "pronunciationId": "w:defender#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:defender#s2",
+      "pos": "n.",
+      "glossZh": "防守球员",
+      "pronunciationId": "w:defender#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

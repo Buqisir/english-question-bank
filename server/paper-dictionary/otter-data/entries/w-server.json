@@ -1,0 +1,92 @@
+{
+  "entryId": "w:server",
+  "headword": "server",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:serve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "serve",
+        "kind": "base",
+        "entryId": "w:serve"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːvə/",
+    "us": "/ˈsɜːrvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:server#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːvə/",
+        "us": "/ˈsɜːrvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "servers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:server#s1",
+      "pos": "n.",
+      "glossZh": "服务员；侍者",
+      "pronunciationId": "w:server#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:server#s2",
+      "pos": "n.",
+      "glossZh": "服务器",
+      "pronunciationId": "w:server#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

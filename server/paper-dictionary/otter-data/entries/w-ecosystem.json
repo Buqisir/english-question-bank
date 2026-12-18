@@ -1,0 +1,77 @@
+{
+  "entryId": "w:ecosystem",
+  "headword": "ecosystem",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːkəʊˌsɪstəm/",
+    "us": "/ˈiːkoʊˌsɪstəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecosystem#p-main",
+      "ipa": {
+        "uk": "/ˈiːkəʊˌsɪstəm/",
+        "us": "/ˈiːkoʊˌsɪstəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "ecosystems",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecosystem#s1",
+      "pos": "n.",
+      "glossZh": "生态系统",
+      "pronunciationId": "w:ecosystem#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:ecosystem#s2",
+      "pos": "n.",
+      "glossZh": "生物与环境的相互联系",
+      "pronunciationId": "w:ecosystem#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

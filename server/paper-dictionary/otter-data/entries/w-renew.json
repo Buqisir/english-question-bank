@@ -1,0 +1,105 @@
+{
+  "entryId": "w:renew",
+  "headword": "renew",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈnjuː/",
+    "us": "/rɪˈnu/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:renew#p-main",
+      "ipa": {
+        "uk": "/rɪˈnjuː/",
+        "us": "/rɪˈnu/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "renews",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "renewing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "renewed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:renew#s1",
+      "pos": "v.",
+      "glossZh": "使恢复如新",
+      "pronunciationId": "w:renew#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:renew#s2",
+      "pos": "v.",
+      "glossZh": "补充；更换",
+      "pronunciationId": "w:renew#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:renew#s3",
+      "pos": "v.",
+      "glossZh": "重新开始",
+      "pronunciationId": "w:renew#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

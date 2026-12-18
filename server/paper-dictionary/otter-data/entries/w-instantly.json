@@ -1,0 +1,72 @@
+{
+  "entryId": "w:instantly",
+  "headword": "instantly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:instant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "instant",
+        "kind": "base",
+        "entryId": "w:instant"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnstəntli/",
+    "us": "/ˈɪnstəntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instantly#p-main",
+      "ipa": {
+        "uk": "/ˈɪnstəntli/",
+        "us": "/ˈɪnstəntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instantly#s1",
+      "pos": "adv.",
+      "glossZh": "立即；马上",
+      "pronunciationId": "w:instantly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

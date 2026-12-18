@@ -1,0 +1,107 @@
+{
+  "entryId": "w:weaken",
+  "headword": "weaken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weak",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "weak",
+        "kind": "base",
+        "entryId": "w:weak"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwiːkən/",
+    "us": "/ˈwiːkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weaken#p-main",
+      "ipa": {
+        "uk": "/ˈwiːkən/",
+        "us": "/ˈwiːkən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "weakens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "weakening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "weakened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weaken#s1",
+      "pos": "v.",
+      "glossZh": "使……变弱",
+      "pronunciationId": "w:weaken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:weaken#s2",
+      "pos": "v.",
+      "glossZh": "变弱",
+      "pronunciationId": "w:weaken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,105 @@
+{
+  "entryId": "w:scanner",
+  "headword": "scanner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:scan",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "scan",
+        "kind": "base",
+        "entryId": "w:scan"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskænə/",
+    "us": "/ˈskænər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scanner#p-main",
+      "ipa": {
+        "uk": "/ˈskænə/",
+        "us": "/ˈskænər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "scanners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scanner#s1",
+      "pos": "n.",
+      "glossZh": "文件扫描仪",
+      "pronunciationId": "w:scanner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:scanner#s2",
+      "pos": "n.",
+      "glossZh": "条码扫描器",
+      "pronunciationId": "w:scanner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:scanner#s3",
+      "pos": "n.",
+      "glossZh": "医学成像扫描仪",
+      "pronunciationId": "w:scanner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

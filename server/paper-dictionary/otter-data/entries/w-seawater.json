@@ -1,0 +1,79 @@
+{
+  "entryId": "w:seawater",
+  "headword": "seawater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sea",
+        "kind": "part",
+        "entryId": "w:sea"
+      },
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiːwɔːtə/",
+    "us": "/ˈsiːwɔːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seawater#p-main",
+      "ipa": {
+        "uk": "/ˈsiːwɔːtə/",
+        "us": "/ˈsiːwɔːtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "seawaters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seawater#s1",
+      "pos": "n.",
+      "glossZh": "海水",
+      "pronunciationId": "w:seawater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

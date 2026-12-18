@@ -1,0 +1,85 @@
+{
+  "entryId": "w:economical",
+  "headword": "economical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:economic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "economic",
+        "kind": "base",
+        "entryId": "w:economic"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌiːkəˈnɒmɪkəl/",
+    "us": "/ˌekəˈnɑːmɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:economical#p-main",
+      "ipa": {
+        "uk": "/ˌiːkəˈnɒmɪkəl/",
+        "us": "/ˌekəˈnɑːmɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:economical#s1",
+      "pos": "adj.",
+      "glossZh": "节俭的；花钱谨慎的",
+      "pronunciationId": "w:economical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:economical#s2",
+      "pos": "adj.",
+      "glossZh": "经济的；划算的",
+      "pronunciationId": "w:economical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

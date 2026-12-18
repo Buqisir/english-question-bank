@@ -1,0 +1,85 @@
+{
+  "entryId": "w:freely",
+  "headword": "freely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:free",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "free",
+        "kind": "base",
+        "entryId": "w:free"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfriːli/",
+    "us": "/ˈfriːli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:freely#p-main",
+      "ipa": {
+        "uk": "/ˈfriːli/",
+        "us": "/ˈfriːli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:freely#s1",
+      "pos": "adv.",
+      "glossZh": "自由地；畅通地",
+      "pronunciationId": "w:freely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:freely#s2",
+      "pos": "adv.",
+      "glossZh": "不受限制地；无拘束地",
+      "pronunciationId": "w:freely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

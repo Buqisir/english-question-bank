@@ -1,0 +1,79 @@
+{
+  "entryId": "w:underdeveloped",
+  "headword": "underdeveloped",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:develop",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "develop",
+        "kind": "base",
+        "entryId": "w:develop"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndədɪˈveləpt/",
+    "us": "/ˌʌndədɪˈveləpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:underdeveloped#p-main",
+      "ipa": {
+        "uk": "/ˌʌndədɪˈveləpt/",
+        "us": "/ˌʌndədɪˈveləpt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:underdeveloped#s1",
+      "pos": "adj.",
+      "glossZh": "不发达的；发育不全的",
+      "pronunciationId": "w:underdeveloped#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

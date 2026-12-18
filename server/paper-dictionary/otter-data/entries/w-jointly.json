@@ -1,0 +1,72 @@
+{
+  "entryId": "w:jointly",
+  "headword": "jointly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:joint",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "joint",
+        "kind": "base",
+        "entryId": "w:joint"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒɔɪntli/",
+    "us": "/ˈdʒɔɪntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:jointly#p-main",
+      "ipa": {
+        "uk": "/ˈdʒɔɪntli/",
+        "us": "/ˈdʒɔɪntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:jointly#s1",
+      "pos": "adv.",
+      "glossZh": "共同地；联合地",
+      "pronunciationId": "w:jointly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

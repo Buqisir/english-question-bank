@@ -1,0 +1,79 @@
+{
+  "entryId": "w:locker",
+  "headword": "locker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lock",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "lock",
+        "kind": "base",
+        "entryId": "w:lock"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɒkə/",
+    "us": "/ˈlɑːkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:locker#p-main",
+      "ipa": {
+        "uk": "/ˈlɒkə/",
+        "us": "/ˈlɑːkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lockers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:locker#s1",
+      "pos": "n.",
+      "glossZh": "储物柜",
+      "pronunciationId": "w:locker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

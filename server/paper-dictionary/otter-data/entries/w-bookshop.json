@@ -1,0 +1,82 @@
+{
+  "entryId": "w:bookshop",
+  "headword": "bookshop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      },
+      {
+        "text": "shop",
+        "kind": "part",
+        "entryId": "w:shop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʊkʃɒp/",
+    "us": "/ˈbʊkʃɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bookshop#p-main",
+      "ipa": {
+        "uk": "/ˈbʊkʃɒp/",
+        "us": "/ˈbʊkʃɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bookshops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bookshop#s1",
+      "pos": "n.",
+      "glossZh": "书店",
+      "pronunciationId": "w:bookshop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

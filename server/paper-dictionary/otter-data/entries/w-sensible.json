@@ -1,0 +1,85 @@
+{
+  "entryId": "w:sensible",
+  "headword": "sensible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sense",
+        "kind": "base",
+        "entryId": "w:sense"
+      },
+      {
+        "text": "ible",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsensɪbəl/",
+    "us": "/ˈsensəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sensible#p-main",
+      "ipa": {
+        "uk": "/ˈsensɪbəl/",
+        "us": "/ˈsensəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sensible#s1",
+      "pos": "adj.",
+      "glossZh": "明智的；讲道理的",
+      "pronunciationId": "w:sensible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sensible#s2",
+      "pos": "adj.",
+      "glossZh": "实用舒适的",
+      "pronunciationId": "w:sensible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

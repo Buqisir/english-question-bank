@@ -1,0 +1,79 @@
+{
+  "entryId": "w:maker",
+  "headword": "maker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:make",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "make",
+        "kind": "base",
+        "entryId": "w:make"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪkə/",
+    "us": "/ˈmeɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:maker#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪkə/",
+        "us": "/ˈmeɪkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "makers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:maker#s1",
+      "pos": "n.",
+      "glossZh": "制造者；创作者",
+      "pronunciationId": "w:maker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

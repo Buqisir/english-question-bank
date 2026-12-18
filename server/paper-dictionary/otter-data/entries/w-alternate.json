@@ -1,0 +1,143 @@
+{
+  "entryId": "w:alternate",
+  "headword": "alternate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:alternative",
+      "headword": "alternative"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒltəˌneɪt/",
+    "us": "/ˈɔːltərneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:alternate#p-main",
+      "ipa": {
+        "uk": "/ˈɒltəˌneɪt/",
+        "us": "/ˈɔːltərneɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:alternate#p-adj",
+      "ipa": {
+        "uk": "/ɒlˈtɜːnət/",
+        "us": "/ˈɔːltərnət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "形容词"
+    },
+    {
+      "pronunciationId": "w:alternate#p-noun",
+      "ipa": {
+        "uk": "/ˈɒːltənət/",
+        "us": "/ˈɑːːltənət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ],
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "alternates",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "alternating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "alternated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:alternate#s1",
+      "pos": "v.",
+      "glossZh": "轮流发生；交替",
+      "pronunciationId": "w:alternate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:alternate#s2",
+      "pos": "adj.",
+      "glossZh": "轮流的；交替的",
+      "pronunciationId": "w:alternate#p-adj",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:alternate#s3",
+      "pos": "n.",
+      "glossZh": "替代者；候补者",
+      "pronunciationId": "w:alternate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:freezer",
+  "headword": "freezer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:freeze",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "freeze",
+        "kind": "base",
+        "entryId": "w:freeze"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfriːzə/",
+    "us": "/ˈfriːzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:freezer#p-main",
+      "ipa": {
+        "uk": "/ˈfriːzə/",
+        "us": "/ˈfriːzər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "freezers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:freezer#s1",
+      "pos": "n.",
+      "glossZh": "冷冻柜；冰柜",
+      "pronunciationId": "w:freezer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:freezer#s2",
+      "pos": "n.",
+      "glossZh": "冷冻室；冷冻格",
+      "pronunciationId": "w:freezer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

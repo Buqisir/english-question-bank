@@ -1,0 +1,79 @@
+{
+  "entryId": "w:singer",
+  "headword": "singer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sing",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sing",
+        "kind": "base",
+        "entryId": "w:sing"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪŋə/",
+    "us": "/ˈsɪŋər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:singer#p-main",
+      "ipa": {
+        "uk": "/ˈsɪŋə/",
+        "us": "/ˈsɪŋər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "singers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:singer#s1",
+      "pos": "n.",
+      "glossZh": "歌手",
+      "pronunciationId": "w:singer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

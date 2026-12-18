@@ -1,0 +1,94 @@
+{
+  "entryId": "w:broaden",
+  "headword": "broaden",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:broad",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "broad",
+        "kind": "base",
+        "entryId": "w:broad"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbrɔːdn/",
+    "us": "/ˈbrɔːdn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:broaden#p-main",
+      "ipa": {
+        "uk": "/ˈbrɔːdn/",
+        "us": "/ˈbrɔːdn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "broadens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "broadening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "broadened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:broaden#s1",
+      "pos": "v.",
+      "glossZh": "使变宽；扩大范围",
+      "pronunciationId": "w:broaden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

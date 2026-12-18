@@ -1,0 +1,72 @@
+{
+  "entryId": "w:restrictive",
+  "headword": "restrictive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:restrict",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "restrict",
+        "kind": "base",
+        "entryId": "w:restrict"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈstrɪktɪv/",
+    "us": "/rɪˈstrɪktɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restrictive#p-main",
+      "ipa": {
+        "uk": "/rɪˈstrɪktɪv/",
+        "us": "/rɪˈstrɪktɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restrictive#s1",
+      "pos": "adj.",
+      "glossZh": "限制性的",
+      "pronunciationId": "w:restrictive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

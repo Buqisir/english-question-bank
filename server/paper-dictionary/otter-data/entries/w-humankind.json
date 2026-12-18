@@ -1,0 +1,79 @@
+{
+  "entryId": "w:humankind",
+  "headword": "humankind",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "human",
+        "kind": "part",
+        "entryId": "w:human"
+      },
+      {
+        "text": "kind",
+        "kind": "part",
+        "entryId": "w:kind"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhjuːmənˈkaɪnd/",
+    "us": "/ˌhjuːmənˈkaɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:humankind#p-main",
+      "ipa": {
+        "uk": "/ˌhjuːmənˈkaɪnd/",
+        "us": "/ˌhjuːmənˈkaɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "humankinds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:humankind#s1",
+      "pos": "n.",
+      "glossZh": "全人类",
+      "pronunciationId": "w:humankind#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

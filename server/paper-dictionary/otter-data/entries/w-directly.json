@@ -1,0 +1,98 @@
+{
+  "entryId": "w:directly",
+  "headword": "directly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:direct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "direct",
+        "kind": "base",
+        "entryId": "w:direct"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dəˈrektli/",
+    "us": "/dəˈrektli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:directly#p-main",
+      "ipa": {
+        "uk": "/dəˈrektli/",
+        "us": "/dəˈrektli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:directly#s1",
+      "pos": "adv.",
+      "glossZh": "直接地；沿直线地",
+      "pronunciationId": "w:directly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:directly#s2",
+      "pos": "adv.",
+      "glossZh": "直接地；不通过中间环节",
+      "pronunciationId": "w:directly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:directly#s3",
+      "pos": "adv.",
+      "glossZh": "直截了当地；明确地",
+      "pronunciationId": "w:directly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

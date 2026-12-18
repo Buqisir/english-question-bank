@@ -1,0 +1,97 @@
+{
+  "entryId": "w:rediscover",
+  "headword": "rediscover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:discover",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "discover",
+        "kind": "base",
+        "entryId": "w:discover"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪsˈkʌvə/",
+    "us": "/ˌriːdɪsˈkʌvə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rediscover#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪsˈkʌvə/",
+        "us": "/ˌriːdɪsˈkʌvə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "rediscovers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rediscovering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rediscovered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rediscover#s1",
+      "pos": "v.",
+      "glossZh": "重新发现；重新找回",
+      "pronunciationId": "w:rediscover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:significantly",
+  "headword": "significantly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:significant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "significant",
+        "kind": "base",
+        "entryId": "w:significant"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪɡˈnɪfɪkəntli/",
+    "us": "/sɪɡˈnɪfɪkəntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:significantly#p-main",
+      "ipa": {
+        "uk": "/sɪɡˈnɪfɪkəntli/",
+        "us": "/sɪɡˈnɪfɪkəntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:significantly#s1",
+      "pos": "adv.",
+      "glossZh": "显著地；明显地",
+      "pronunciationId": "w:significantly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

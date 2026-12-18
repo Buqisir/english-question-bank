@@ -1,0 +1,105 @@
+{
+  "entryId": "w:visionary",
+  "headword": "visionary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vision",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "vision",
+        "kind": "base",
+        "entryId": "w:vision"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvɪʒnri/",
+    "us": "/ˈvɪʒəˌneri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:visionary#p-main",
+      "ipa": {
+        "uk": "/ˈvɪʒnri/",
+        "us": "/ˈvɪʒəˌneri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "visionaries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:visionary#s1",
+      "pos": "n.",
+      "glossZh": "有远见的人",
+      "pronunciationId": "w:visionary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:visionary#s2",
+      "pos": "adj.",
+      "glossZh": "有远见的",
+      "pronunciationId": "w:visionary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:visionary#s3",
+      "pos": "adj.",
+      "glossZh": "理想主义的；乌托邦式的",
+      "pronunciationId": "w:visionary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

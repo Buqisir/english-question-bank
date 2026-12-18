@@ -1,0 +1,76 @@
+{
+  "entryId": "w:supposedly",
+  "headword": "supposedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:suppose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "suppose",
+        "kind": "base",
+        "entryId": "w:suppose"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈpəʊzɪdli/",
+    "us": "/səˈpoʊzɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:supposedly#p-main",
+      "ipa": {
+        "uk": "/səˈpəʊzɪdli/",
+        "us": "/səˈpoʊzɪdli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:supposedly#s1",
+      "pos": "adv.",
+      "glossZh": "据说；据称",
+      "pronunciationId": "w:supposedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

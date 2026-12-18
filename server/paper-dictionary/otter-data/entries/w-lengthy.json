@@ -1,0 +1,88 @@
+{
+  "entryId": "w:lengthy",
+  "headword": "lengthy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:length",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "length",
+        "kind": "base",
+        "entryId": "w:length"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleŋθi/",
+    "us": "/ˈleŋθi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lengthy#p-main",
+      "ipa": {
+        "uk": "/ˈleŋθi/",
+        "us": "/ˈleŋθi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "lengthier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "lengthiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lengthy#s1",
+      "pos": "adj.",
+      "glossZh": "冗长的；持续很久的",
+      "pronunciationId": "w:lengthy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

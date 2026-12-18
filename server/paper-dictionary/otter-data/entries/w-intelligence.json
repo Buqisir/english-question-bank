@@ -1,0 +1,90 @@
+{
+  "entryId": "w:intelligence",
+  "headword": "intelligence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtelɪdʒəns/",
+    "us": "/ɪnˈtelɪdʒəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intelligence#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtelɪdʒəns/",
+        "us": "/ɪnˈtelɪdʒəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "intelligences",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intelligence#s1",
+      "pos": "n.",
+      "glossZh": "智力",
+      "pronunciationId": "w:intelligence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intelligence#s2",
+      "pos": "n.",
+      "glossZh": "聪明",
+      "pronunciationId": "w:intelligence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intelligence#s3",
+      "pos": "n.",
+      "glossZh": "情报；秘密信息",
+      "pronunciationId": "w:intelligence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:breakdown",
+  "headword": "breakdown",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      },
+      {
+        "text": "down",
+        "kind": "part",
+        "entryId": "w:down"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:break-down",
+      "headword": "break (sth) down"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪkdaʊn/",
+    "us": "/ˈbreɪkˌdaʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breakdown#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪkdaʊn/",
+        "us": "/ˈbreɪkˌdaʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "breakdowns",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breakdown#s1",
+      "pos": "n.",
+      "glossZh": "机器或车辆故障",
+      "pronunciationId": "w:breakdown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breakdown#s2",
+      "pos": "n.",
+      "glossZh": "分解后的分类明细",
+      "pronunciationId": "w:breakdown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breakdown#s3",
+      "pos": "n.",
+      "glossZh": "关系或系统的崩溃",
+      "pronunciationId": "w:breakdown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

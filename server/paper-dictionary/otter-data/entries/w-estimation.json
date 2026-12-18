@@ -1,0 +1,79 @@
+{
+  "entryId": "w:estimation",
+  "headword": "estimation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:estimate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "estimate",
+        "kind": "base",
+        "entryId": "w:estimate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌestɪˈmeɪʃən/",
+    "us": "/ˌestəˈmeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:estimation#p-main",
+      "ipa": {
+        "uk": "/ˌestɪˈmeɪʃən/",
+        "us": "/ˌestəˈmeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "estimations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:estimation#s1",
+      "pos": "n.",
+      "glossZh": "估计；估算",
+      "pronunciationId": "w:estimation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

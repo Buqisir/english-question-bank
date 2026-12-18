@@ -1,0 +1,107 @@
+{
+  "entryId": "w:straighten",
+  "headword": "straighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:straight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "straight",
+        "kind": "base",
+        "entryId": "w:straight"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstreɪtn/",
+    "us": "/ˈstreɪtn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:straighten#p-main",
+      "ipa": {
+        "uk": "/ˈstreɪtn/",
+        "us": "/ˈstreɪtn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "straightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "straightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "straightened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:straighten#s1",
+      "pos": "v.",
+      "glossZh": "使变直",
+      "pronunciationId": "w:straighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:straighten#s2",
+      "pos": "v.",
+      "glossZh": "变直",
+      "pronunciationId": "w:straighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

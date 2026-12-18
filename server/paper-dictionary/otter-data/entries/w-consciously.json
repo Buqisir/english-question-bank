@@ -1,0 +1,72 @@
+{
+  "entryId": "w:consciously",
+  "headword": "consciously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conscious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "conscious",
+        "kind": "base",
+        "entryId": "w:conscious"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒnʃəsli/",
+    "us": "/ˈkɑːnʃəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:consciously#p-main",
+      "ipa": {
+        "uk": "/ˈkɒnʃəsli/",
+        "us": "/ˈkɑːnʃəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:consciously#s1",
+      "pos": "adv.",
+      "glossZh": "有意识地；明知地",
+      "pronunciationId": "w:consciously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

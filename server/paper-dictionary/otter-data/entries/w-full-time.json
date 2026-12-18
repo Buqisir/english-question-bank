@@ -1,0 +1,85 @@
+{
+  "entryId": "w:full-time",
+  "headword": "full-time",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "full",
+        "kind": "part",
+        "entryId": "w:full"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfʊl ˈtaɪm/",
+    "us": "/ˌfʊl ˈtaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:full-time#p-main",
+      "ipa": {
+        "uk": "/ˌfʊl ˈtaɪm/",
+        "us": "/ˌfʊl ˈtaɪm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:full-time#s1",
+      "pos": "adv.",
+      "glossZh": "全职地；全时间地",
+      "pronunciationId": "w:full-time#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:full-time#s2",
+      "pos": "adj.",
+      "glossZh": "全职的；全日制的",
+      "pronunciationId": "w:full-time#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

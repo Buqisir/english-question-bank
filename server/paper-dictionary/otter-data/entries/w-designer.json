@@ -1,0 +1,92 @@
+{
+  "entryId": "w:designer",
+  "headword": "designer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:design",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "design",
+        "kind": "base",
+        "entryId": "w:design"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈzaɪnə/",
+    "us": "/dɪˈzaɪnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:designer#p-main",
+      "ipa": {
+        "uk": "/dɪˈzaɪnə/",
+        "us": "/dɪˈzaɪnər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "designers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:designer#s1",
+      "pos": "n.",
+      "glossZh": "设计者；设计师",
+      "pronunciationId": "w:designer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:designer#s2",
+      "pos": "adj.",
+      "glossZh": "名牌的；设计师品牌的",
+      "pronunciationId": "w:designer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

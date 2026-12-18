@@ -1,0 +1,105 @@
+{
+  "entryId": "w:differentiate",
+  "headword": "differentiate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪfəˈrenʃieɪt/",
+    "us": "/ˌdɪfəˈrenʃieɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:differentiate#p-main",
+      "ipa": {
+        "uk": "/ˌdɪfəˈrenʃieɪt/",
+        "us": "/ˌdɪfəˈrenʃieɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "differentiates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "differentiating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "differentiated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:differentiate#s1",
+      "pos": "v.",
+      "glossZh": "使有差别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:differentiate#s2",
+      "pos": "v.",
+      "glossZh": "区分；区别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:differentiate#s3",
+      "pos": "v.",
+      "glossZh": "辨别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

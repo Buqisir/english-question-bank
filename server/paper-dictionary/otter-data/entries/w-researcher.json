@@ -1,0 +1,79 @@
+{
+  "entryId": "w:researcher",
+  "headword": "researcher",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:research",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "research",
+        "kind": "base",
+        "entryId": "w:research"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈsɜːtʃə/",
+    "us": "/ˈriːsɜːrtʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:researcher#p-main",
+      "ipa": {
+        "uk": "/rɪˈsɜːtʃə/",
+        "us": "/ˈriːsɜːrtʃər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "researchers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:researcher#s1",
+      "pos": "n.",
+      "glossZh": "研究人员；研究者",
+      "pronunciationId": "w:researcher#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

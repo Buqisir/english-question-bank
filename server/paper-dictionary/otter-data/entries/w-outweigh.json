@@ -1,0 +1,107 @@
+{
+  "entryId": "w:outweigh",
+  "headword": "outweigh",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weigh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "weigh",
+        "kind": "base",
+        "entryId": "w:weigh"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈweɪ/",
+    "us": "/ˌaʊtˈweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outweigh#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈweɪ/",
+        "us": "/ˌaʊtˈweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outweighs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outweighing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outweighed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outweigh#s1",
+      "pos": "v.",
+      "glossZh": "重量超过",
+      "pronunciationId": "w:outweigh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:outweigh#s2",
+      "pos": "v.",
+      "glossZh": "重要性或价值超过",
+      "pronunciationId": "w:outweigh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

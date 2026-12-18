@@ -1,0 +1,108 @@
+{
+  "entryId": "w:overhead",
+  "headword": "overhead",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:head",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "head",
+        "kind": "base",
+        "entryId": "w:head"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈəʊvəhed/",
+    "us": "/ˈoʊvəhed/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overhead#p-main",
+      "ipa": {
+        "uk": "/ˈəʊvəhed/",
+        "us": "/ˈoʊvəhed/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "overheads",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overhead#s1",
+      "pos": "adv.",
+      "glossZh": "在头顶上方",
+      "pronunciationId": "w:overhead#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overhead#s2",
+      "pos": "adj.",
+      "glossZh": "头顶上方的",
+      "pronunciationId": "w:overhead#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overhead#s3",
+      "pos": "n.",
+      "glossZh": "经常性开支",
+      "pronunciationId": "w:overhead#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

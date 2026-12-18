@@ -1,0 +1,79 @@
+{
+  "entryId": "w:categorize",
+  "headword": "categorize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkætɪɡəˌraɪz/",
+    "us": "/ˈkætəɡəˌraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:categorize#p-main",
+      "ipa": {
+        "uk": "/ˈkætɪɡəˌraɪz/",
+        "us": "/ˈkætəɡəˌraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "categorizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "categorizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "categorized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:categorize#s1",
+      "pos": "v.",
+      "glossZh": "分类；归类",
+      "pronunciationId": "w:categorize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:totally",
+  "headword": "totally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:total",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "total",
+        "kind": "base",
+        "entryId": "w:total"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtəʊtəli/",
+    "us": "/ˈtoʊtəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:totally#p-main",
+      "ipa": {
+        "uk": "/ˈtəʊtəli/",
+        "us": "/ˈtoʊtəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:totally#s1",
+      "pos": "adv.",
+      "glossZh": "完全地；彻底地",
+      "pronunciationId": "w:totally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

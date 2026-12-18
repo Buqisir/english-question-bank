@@ -1,0 +1,114 @@
+{
+  "entryId": "w:rewrite",
+  "headword": "rewrite",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:write",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "write",
+        "kind": "base",
+        "entryId": "w:write"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːraɪt/",
+    "us": "/ˈriːraɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rewrite#p-main",
+      "ipa": {
+        "uk": "/ˈriːraɪt/",
+        "us": "/ˈriːraɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rewrites",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "rewriting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rewrote",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "rewritten",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rewrite#s1",
+      "pos": "v.",
+      "glossZh": "改写；修订",
+      "pronunciationId": "w:rewrite#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rewrite#s2",
+      "pos": "n.",
+      "glossZh": "重写；改写",
+      "pronunciationId": "w:rewrite#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

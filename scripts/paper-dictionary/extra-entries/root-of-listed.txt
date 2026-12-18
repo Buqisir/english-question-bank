@@ -1,33 +1,18 @@
 # 分类器 rootOfListed 能命中的全部词根（词根 课标词条），人工逐个看过。verify-stray-word 比对这份清单：
 # 新命中先人工看：对的加进来，不对的加进 strayWord.mjs 的 FALSE_ROOTS。
-accommodate w:accommodation
 administrate w:administration
 adore w:adorable
-alternate w:alternative
 avail w:available
-comprehend w:comprehension
-compute w:computer
 confer w:conference
 confide w:confidence
 congratulate w:congratulation
 constitute w:constitution
-consult w:consultation
-converse w:conversation
 discriminate w:discrimination
-distribute w:distribution
-elect w:election
 elevate w:elevator
 emote w:emotion
-equip w:equipment
-erase w:eraser
-excel w:excellent
-govern w:government
 infect w:infection
-innovate w:innovation
-instruct w:instruction
 insure w:insurance
 irrigate w:irrigation
-liberate w:liberation
 migrate w:migration
 opine w:opinion
 populate w:population
@@ -37,5 +22,3 @@ refrigerate w:fridge
 repute w:reputation
 situate w:situation
 televise w:television
-tense w:tension
-transit w:transition

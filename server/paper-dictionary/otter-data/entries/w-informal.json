@@ -1,0 +1,70 @@
+{
+  "entryId": "w:informal",
+  "headword": "informal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈfɔːml/",
+    "us": "/ɪnˈfɔːrml/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:informal#p-main",
+      "ipa": {
+        "uk": "/ɪnˈfɔːml/",
+        "us": "/ɪnˈfɔːrml/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:informal#s1",
+      "pos": "adj.",
+      "glossZh": "非正式的；不拘礼的",
+      "pronunciationId": "w:informal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:informal#s2",
+      "pos": "adj.",
+      "glossZh": "日常的；随便的",
+      "pronunciationId": "w:informal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

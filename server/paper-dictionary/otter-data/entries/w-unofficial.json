@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unofficial",
+  "headword": "unofficial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:official",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "official",
+        "kind": "base",
+        "entryId": "w:official"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnəˈfɪʃl/",
+    "us": "/ˌʌnəˈfɪʃl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unofficial#p-main",
+      "ipa": {
+        "uk": "/ˌʌnəˈfɪʃl/",
+        "us": "/ˌʌnəˈfɪʃl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unofficial#s1",
+      "pos": "adj.",
+      "glossZh": "非正式的",
+      "pronunciationId": "w:unofficial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unofficial#s2",
+      "pos": "adj.",
+      "glossZh": "非官方的",
+      "pronunciationId": "w:unofficial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

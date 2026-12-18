@@ -1,0 +1,98 @@
+{
+  "entryId": "w:playful",
+  "headword": "playful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:play",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "play",
+        "kind": "base",
+        "entryId": "w:play"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpleɪfl/",
+    "us": "/ˈpleɪfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:playful#p-main",
+      "ipa": {
+        "uk": "/ˈpleɪfl/",
+        "us": "/ˈpleɪfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "playfuller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "playfullest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:playful#s1",
+      "pos": "adj.",
+      "glossZh": "爱玩的；顽皮的",
+      "pronunciationId": "w:playful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:playful#s2",
+      "pos": "adj.",
+      "glossZh": "开玩笑的；逗趣的",
+      "pronunciationId": "w:playful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

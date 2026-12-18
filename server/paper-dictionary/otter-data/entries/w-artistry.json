@@ -1,0 +1,79 @@
+{
+  "entryId": "w:artistry",
+  "headword": "artistry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:artist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "artist",
+        "kind": "base",
+        "entryId": "w:artist"
+      },
+      {
+        "text": "ry",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːtɪstri/",
+    "us": "/ˈɑːtɪstri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:artistry#p-main",
+      "ipa": {
+        "uk": "/ˈɑːtɪstri/",
+        "us": "/ˈɑːtɪstri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "artistries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:artistry#s1",
+      "pos": "n.",
+      "glossZh": "艺术技巧；艺术性",
+      "pronunciationId": "w:artistry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

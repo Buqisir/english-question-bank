@@ -1,0 +1,79 @@
+{
+  "entryId": "w:interviewer",
+  "headword": "interviewer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:interview",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "interview",
+        "kind": "base",
+        "entryId": "w:interview"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪntəvjuːə/",
+    "us": "/ˈɪntərvjuːər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interviewer#p-main",
+      "ipa": {
+        "uk": "/ˈɪntəvjuːə/",
+        "us": "/ˈɪntərvjuːər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "interviewers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interviewer#s1",
+      "pos": "n.",
+      "glossZh": "采访者；面试官",
+      "pronunciationId": "w:interviewer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

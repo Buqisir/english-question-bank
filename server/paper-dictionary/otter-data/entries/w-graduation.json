@@ -1,0 +1,92 @@
+{
+  "entryId": "w:graduation",
+  "headword": "graduation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:graduate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "graduate",
+        "kind": "base",
+        "entryId": "w:graduate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɡrædjuˈeɪʃən/",
+    "us": "/ˌɡrædʒuˈeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:graduation#p-main",
+      "ipa": {
+        "uk": "/ˌɡrædjuˈeɪʃən/",
+        "us": "/ˌɡrædʒuˈeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "graduations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:graduation#s1",
+      "pos": "n.",
+      "glossZh": "毕业",
+      "pronunciationId": "w:graduation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:graduation#s2",
+      "pos": "n.",
+      "glossZh": "毕业典礼",
+      "pronunciationId": "w:graduation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

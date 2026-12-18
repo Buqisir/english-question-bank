@@ -1,0 +1,85 @@
+{
+  "entryId": "w:visibility",
+  "headword": "visibility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:visible",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "visible",
+        "kind": "base",
+        "entryId": "w:visible"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌvɪzəˈbɪlɪti/",
+    "us": "/ˌvɪzəˈbɪlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:visibility#p-main",
+      "ipa": {
+        "uk": "/ˌvɪzəˈbɪlɪti/",
+        "us": "/ˌvɪzəˈbɪlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:visibility#s1",
+      "pos": "n.",
+      "glossZh": "可见性",
+      "pronunciationId": "w:visibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:visibility#s2",
+      "pos": "n.",
+      "glossZh": "能见度",
+      "pronunciationId": "w:visibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,105 @@
+{
+  "entryId": "w:withdrawal",
+  "headword": "withdrawal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:withdraw",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "withdraw",
+        "kind": "base",
+        "entryId": "w:withdraw"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/wɪðˈdrɔːl/",
+    "us": "/wɪðˈdrɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:withdrawal#p-main",
+      "ipa": {
+        "uk": "/wɪðˈdrɔːl/",
+        "us": "/wɪðˈdrɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "withdrawals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:withdrawal#s1",
+      "pos": "n.",
+      "glossZh": "退出；撤回",
+      "pronunciationId": "w:withdrawal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:withdrawal#s2",
+      "pos": "n.",
+      "glossZh": "戒断反应",
+      "pronunciationId": "w:withdrawal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:withdrawal#s3",
+      "pos": "n.",
+      "glossZh": "取款",
+      "pronunciationId": "w:withdrawal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

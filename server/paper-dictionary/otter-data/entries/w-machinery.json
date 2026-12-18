@@ -1,0 +1,82 @@
+{
+  "entryId": "w:machinery",
+  "headword": "machinery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:machine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "machine",
+        "kind": "base",
+        "entryId": "w:machine"
+      },
+      {
+        "text": "ery",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/məˈʃiːnəri/",
+    "us": "/məˈʃiːnəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:machinery#p-main",
+      "ipa": {
+        "uk": "/məˈʃiːnəri/",
+        "us": "/məˈʃiːnəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "machineries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:machinery#s1",
+      "pos": "n.",
+      "glossZh": "机器；机械",
+      "pronunciationId": "w:machinery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

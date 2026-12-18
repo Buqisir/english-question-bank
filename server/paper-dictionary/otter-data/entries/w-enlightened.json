@@ -1,0 +1,80 @@
+{
+  "entryId": "w:enlightened",
+  "headword": "enlightened",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:light",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "light",
+        "kind": "base",
+        "entryId": "w:light"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈlaɪtənd/",
+    "us": "/ɪnˈlaɪtənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enlightened#p-main",
+      "ipa": {
+        "uk": "/ɪnˈlaɪtənd/",
+        "us": "/ɪnˈlaɪtənd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enlightened#s1",
+      "pos": "adj.",
+      "glossZh": "受过教育的；有见识的",
+      "pronunciationId": "w:enlightened#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

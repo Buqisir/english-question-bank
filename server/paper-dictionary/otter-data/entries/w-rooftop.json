@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rooftop",
+  "headword": "rooftop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "roof",
+        "kind": "part",
+        "entryId": "w:roof"
+      },
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈruːfˌtɒp/",
+    "us": "/ˈruːfˌtɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rooftop#p-main",
+      "ipa": {
+        "uk": "/ˈruːfˌtɒp/",
+        "us": "/ˈruːfˌtɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rooftops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rooftop#s1",
+      "pos": "n.",
+      "glossZh": "屋顶上的区域",
+      "pronunciationId": "w:rooftop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

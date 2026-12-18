@@ -1,0 +1,94 @@
+{
+  "entryId": "w:enforce",
+  "headword": "enforce",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:force",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "force",
+        "kind": "base",
+        "entryId": "w:force"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈfɔːs/",
+    "us": "/ɪnˈfors/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enforce#p-main",
+      "ipa": {
+        "uk": "/ɪnˈfɔːs/",
+        "us": "/ɪnˈfors/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enforces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enforcing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "enforced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enforce#s1",
+      "pos": "v.",
+      "glossZh": "执行；实施（法律、规定）",
+      "pronunciationId": "w:enforce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

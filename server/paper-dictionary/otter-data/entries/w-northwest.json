@@ -1,0 +1,105 @@
+{
+  "entryId": "w:northwest",
+  "headword": "northwest",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "north",
+        "kind": "part",
+        "entryId": "w:north"
+      },
+      {
+        "text": "west",
+        "kind": "part",
+        "entryId": "w:west"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/nɔːθˈwest/",
+    "us": "/nɔːrθˈwest/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:northwest#p-main",
+      "ipa": {
+        "uk": "/nɔːθˈwest/",
+        "us": "/nɔːrθˈwest/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "northwests",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:northwest#s1",
+      "pos": "n.",
+      "glossZh": "西北方；西北方向",
+      "pronunciationId": "w:northwest#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:northwest#s2",
+      "pos": "adj.",
+      "glossZh": "西北的；西北部的",
+      "pronunciationId": "w:northwest#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:northwest#s3",
+      "pos": "adv.",
+      "glossZh": "向西北；朝西北方向",
+      "pronunciationId": "w:northwest#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

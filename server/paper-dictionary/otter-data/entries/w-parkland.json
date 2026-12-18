@@ -1,0 +1,82 @@
+{
+  "entryId": "w:parkland",
+  "headword": "parkland",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "park",
+        "kind": "part",
+        "entryId": "w:park"
+      },
+      {
+        "text": "land",
+        "kind": "part",
+        "entryId": "w:land"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɑːkˌlænd/",
+    "us": "/ˈpɑːkˌlænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:parkland#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːkˌlænd/",
+        "us": "/ˈpɑːkˌlænd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "parklands",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:parkland#s1",
+      "pos": "n.",
+      "glossZh": "公园绿地",
+      "pronunciationId": "w:parkland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

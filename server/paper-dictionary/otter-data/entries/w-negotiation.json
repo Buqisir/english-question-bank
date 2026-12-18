@@ -1,0 +1,79 @@
+{
+  "entryId": "w:negotiation",
+  "headword": "negotiation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:negotiate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "negotiate",
+        "kind": "base",
+        "entryId": "w:negotiate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/nɪˌɡəʊʃiˈeɪʃən/",
+    "us": "/nɪˌɡoʊʃiˈeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:negotiation#p-main",
+      "ipa": {
+        "uk": "/nɪˌɡəʊʃiˈeɪʃən/",
+        "us": "/nɪˌɡoʊʃiˈeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "negotiations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:negotiation#s1",
+      "pos": "n.",
+      "glossZh": "谈判；协商",
+      "pronunciationId": "w:negotiation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

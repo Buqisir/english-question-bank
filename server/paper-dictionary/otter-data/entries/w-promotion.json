@@ -1,0 +1,105 @@
+{
+  "entryId": "w:promotion",
+  "headword": "promotion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:promote",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "promote",
+        "kind": "base",
+        "entryId": "w:promote"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈməʊʃən/",
+    "us": "/prəˈmoʊʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:promotion#p-main",
+      "ipa": {
+        "uk": "/prəˈməʊʃən/",
+        "us": "/prəˈmoʊʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "promotions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:promotion#s1",
+      "pos": "n.",
+      "glossZh": "晋升；升职",
+      "pronunciationId": "w:promotion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:promotion#s2",
+      "pos": "n.",
+      "glossZh": "宣传；推广",
+      "pronunciationId": "w:promotion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:promotion#s3",
+      "pos": "n.",
+      "glossZh": "促销；推广活动",
+      "pronunciationId": "w:promotion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

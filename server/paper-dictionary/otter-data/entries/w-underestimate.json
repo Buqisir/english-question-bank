@@ -1,0 +1,122 @@
+{
+  "entryId": "w:underestimate",
+  "headword": "underestimate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:estimate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "estimate",
+        "kind": "base",
+        "entryId": "w:estimate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndərˈestɪmeɪt/",
+    "us": "/ˌʌndərˈestɪmeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:underestimate#p-main",
+      "ipa": {
+        "uk": "/ˌʌndərˈestɪmeɪt/",
+        "us": "/ˌʌndərˈestɪmeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:underestimate#p-noun",
+      "ipa": {
+        "uk": "/ˌʌndərˈestɪmɪt/",
+        "us": "/ˌʌndərˈestɪmɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "underestimates",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "underestimating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "underestimated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:underestimate#s1",
+      "pos": "v.",
+      "glossZh": "低估",
+      "pronunciationId": "w:underestimate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:underestimate#s2",
+      "pos": "n.",
+      "glossZh": "过低的估计",
+      "pronunciationId": "w:underestimate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

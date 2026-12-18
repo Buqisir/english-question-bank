@@ -1,0 +1,85 @@
+{
+  "entryId": "w:highly",
+  "headword": "highly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:high",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "base",
+        "entryId": "w:high"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhaɪli/",
+    "us": "/ˈhaɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:highly#p-main",
+      "ipa": {
+        "uk": "/ˈhaɪli/",
+        "us": "/ˈhaɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:highly#s1",
+      "pos": "adv.",
+      "glossZh": "高度地；很赞赏地",
+      "pronunciationId": "w:highly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:highly#s2",
+      "pos": "adv.",
+      "glossZh": "非常；极其",
+      "pronunciationId": "w:highly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

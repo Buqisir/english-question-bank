@@ -1,0 +1,85 @@
+{
+  "entryId": "w:uncertain",
+  "headword": "uncertain",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:certain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "certain",
+        "kind": "base",
+        "entryId": "w:certain"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈsɜːtn/",
+    "us": "/ˌʌnˈsɜːrtn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncertain#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈsɜːtn/",
+        "us": "/ˌʌnˈsɜːrtn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncertain#s1",
+      "pos": "adj.",
+      "glossZh": "没有把握的",
+      "pronunciationId": "w:uncertain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uncertain#s2",
+      "pos": "adj.",
+      "glossZh": "无法确定的",
+      "pronunciationId": "w:uncertain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

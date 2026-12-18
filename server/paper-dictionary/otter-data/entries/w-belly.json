@@ -1,0 +1,106 @@
+{
+  "entryId": "w:belly",
+  "headword": "belly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbeli/",
+    "us": "/ˈbeli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:belly#p-main",
+      "ipa": {
+        "uk": "/ˈbeli/",
+        "us": "/ˈbeli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bellies",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bellying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bellied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:belly#s1",
+      "pos": "n.",
+      "glossZh": "肚子；腹部",
+      "pronunciationId": "w:belly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:belly#s2",
+      "pos": "n.",
+      "glossZh": "（物体的）鼓起部分",
+      "pronunciationId": "w:belly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:belly#s3",
+      "pos": "v.",
+      "glossZh": "鼓起；膨胀",
+      "pronunciationId": "w:belly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

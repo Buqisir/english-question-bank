@@ -1,0 +1,95 @@
+{
+  "entryId": "w:undergraduate",
+  "headword": "undergraduate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:graduate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "graduate",
+        "kind": "base",
+        "entryId": "w:graduate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈɡrædjʊɪt/",
+    "us": "/ˌʌndəˈɡrædjʊɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undergraduate#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈɡrædjʊɪt/",
+        "us": "/ˌʌndəˈɡrædjʊɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "undergraduates",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undergraduate#s1",
+      "pos": "n.",
+      "glossZh": "本科生",
+      "pronunciationId": "w:undergraduate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:undergraduate#s2",
+      "pos": "adj.",
+      "glossZh": "本科阶段的",
+      "pronunciationId": "w:undergraduate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

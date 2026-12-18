@@ -1,0 +1,92 @@
+{
+  "entryId": "w:partnership",
+  "headword": "partnership",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:partner",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "partner",
+        "kind": "base",
+        "entryId": "w:partner"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɑːtnəʃɪp/",
+    "us": "/ˈpɑːrtnərʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:partnership#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːtnəʃɪp/",
+        "us": "/ˈpɑːrtnərʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "partnerships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:partnership#s1",
+      "pos": "n.",
+      "glossZh": "伙伴关系；合作关系",
+      "pronunciationId": "w:partnership#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:partnership#s2",
+      "pos": "n.",
+      "glossZh": "合伙企业；商业合伙关系",
+      "pronunciationId": "w:partnership#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

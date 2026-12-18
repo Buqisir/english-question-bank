@@ -1,0 +1,72 @@
+{
+  "entryId": "w:remotely",
+  "headword": "remotely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:remote",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "remote",
+        "kind": "base",
+        "entryId": "w:remote"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈməʊtli/",
+    "us": "/rɪˈmoʊtli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:remotely#p-main",
+      "ipa": {
+        "uk": "/rɪˈməʊtli/",
+        "us": "/rɪˈmoʊtli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:remotely#s1",
+      "pos": "adv.",
+      "glossZh": "在远处；远程地",
+      "pronunciationId": "w:remotely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

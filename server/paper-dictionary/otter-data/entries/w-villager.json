@@ -1,0 +1,79 @@
+{
+  "entryId": "w:villager",
+  "headword": "villager",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:village",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "village",
+        "kind": "base",
+        "entryId": "w:village"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvɪlɪdʒə/",
+    "us": "/ˈvɪlɪdʒər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:villager#p-main",
+      "ipa": {
+        "uk": "/ˈvɪlɪdʒə/",
+        "us": "/ˈvɪlɪdʒər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "villagers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:villager#s1",
+      "pos": "n.",
+      "glossZh": "村民",
+      "pronunciationId": "w:villager#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

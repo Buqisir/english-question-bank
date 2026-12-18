@@ -1,0 +1,72 @@
+{
+  "entryId": "w:suddenly",
+  "headword": "suddenly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sudden",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sudden",
+        "kind": "base",
+        "entryId": "w:sudden"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌdnli/",
+    "us": "/ˈsʌdnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:suddenly#p-main",
+      "ipa": {
+        "uk": "/ˈsʌdnli/",
+        "us": "/ˈsʌdnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:suddenly#s1",
+      "pos": "adv.",
+      "glossZh": "突然地；忽然",
+      "pronunciationId": "w:suddenly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

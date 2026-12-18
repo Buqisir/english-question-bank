@@ -1,0 +1,108 @@
+{
+  "entryId": "w:backpack",
+  "headword": "backpack",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      },
+      {
+        "text": "pack",
+        "kind": "part",
+        "entryId": "w:pack"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbækpæk/",
+    "us": "/ˈbækpæk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backpack#p-main",
+      "ipa": {
+        "uk": "/ˈbækpæk/",
+        "us": "/ˈbækpæk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backpacks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "backpacking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "backpacked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backpack#s1",
+      "pos": "n.",
+      "glossZh": "背包",
+      "pronunciationId": "w:backpack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:backpack#s2",
+      "pos": "v.",
+      "glossZh": "背包徒步旅行",
+      "pronunciationId": "w:backpack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

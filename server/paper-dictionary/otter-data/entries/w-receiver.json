@@ -1,0 +1,92 @@
+{
+  "entryId": "w:receiver",
+  "headword": "receiver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:receive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "receive",
+        "kind": "base",
+        "entryId": "w:receive"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈsiːvə/",
+    "us": "/rɪˈsiːvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:receiver#p-main",
+      "ipa": {
+        "uk": "/rɪˈsiːvə/",
+        "us": "/rɪˈsiːvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "receivers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:receiver#s1",
+      "pos": "n.",
+      "glossZh": "接收者；收件人",
+      "pronunciationId": "w:receiver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:receiver#s2",
+      "pos": "n.",
+      "glossZh": "接收器；接收设备",
+      "pronunciationId": "w:receiver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

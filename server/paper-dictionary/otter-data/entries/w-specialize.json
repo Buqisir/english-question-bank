@@ -1,0 +1,107 @@
+{
+  "entryId": "w:specialize",
+  "headword": "specialize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:special",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "special",
+        "kind": "base",
+        "entryId": "w:special"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspeʃəˌlaɪz/",
+    "us": "/ˈspeʃəˌlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:specialize#p-main",
+      "ipa": {
+        "uk": "/ˈspeʃəˌlaɪz/",
+        "us": "/ˈspeʃəˌlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "specializes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "specializing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "specialized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:specialize#s1",
+      "pos": "v.",
+      "glossZh": "使专门化",
+      "pronunciationId": "w:specialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:specialize#s2",
+      "pos": "v.",
+      "glossZh": "专攻某领域",
+      "pronunciationId": "w:specialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:magical",
+  "headword": "magical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:magic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "magic",
+        "kind": "base",
+        "entryId": "w:magic"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmædʒɪkəl/",
+    "us": "/ˈmædʒɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:magical#p-main",
+      "ipa": {
+        "uk": "/ˈmædʒɪkəl/",
+        "us": "/ˈmædʒɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:magical#s1",
+      "pos": "adj.",
+      "glossZh": "魔法的；与魔法有关的",
+      "pronunciationId": "w:magical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:magical#s2",
+      "pos": "adj.",
+      "glossZh": "梦幻迷人的；令人陶醉的",
+      "pronunciationId": "w:magical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

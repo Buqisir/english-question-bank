@@ -1,0 +1,79 @@
+{
+  "entryId": "w:availability",
+  "headword": "availability",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:available",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "available",
+        "kind": "base",
+        "entryId": "w:available"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌveɪləˈbɪlɪti/",
+    "us": "/əˌveɪləˈbɪlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:availability#p-main",
+      "ipa": {
+        "uk": "/əˌveɪləˈbɪlɪti/",
+        "us": "/əˌveɪləˈbɪlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "availabilities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:availability#s1",
+      "pos": "n.",
+      "glossZh": "可用性；有空",
+      "pronunciationId": "w:availability#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

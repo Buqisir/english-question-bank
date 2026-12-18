@@ -1,0 +1,104 @@
+{
+  "entryId": "w:frequent",
+  "headword": "frequent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfriːkwənt/",
+    "us": "/ˈfriːkwənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:frequent#p-main",
+      "ipa": {
+        "uk": "/ˈfriːkwənt/",
+        "us": "/ˈfriːkwənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "frequenter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "frequentest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "frequents",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "frequenting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "frequented",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:frequent#s1",
+      "pos": "adj.",
+      "glossZh": "经常的；频繁的",
+      "pronunciationId": "w:frequent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:frequent#s2",
+      "pos": "v.",
+      "glossZh": "常去；常光顾",
+      "pronunciationId": "w:frequent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

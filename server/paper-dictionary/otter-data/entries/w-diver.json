@@ -1,0 +1,92 @@
+{
+  "entryId": "w:diver",
+  "headword": "diver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dive",
+        "kind": "base",
+        "entryId": "w:dive"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaɪvə/",
+    "us": "/ˈdaɪvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:diver#p-main",
+      "ipa": {
+        "uk": "/ˈdaɪvə/",
+        "us": "/ˈdaɪvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "divers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:diver#s1",
+      "pos": "n.",
+      "glossZh": "潜水者",
+      "pronunciationId": "w:diver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:diver#s2",
+      "pos": "n.",
+      "glossZh": "水下作业人员；潜水员",
+      "pronunciationId": "w:diver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

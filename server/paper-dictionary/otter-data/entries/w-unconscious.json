@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unconscious",
+  "headword": "unconscious",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conscious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "conscious",
+        "kind": "base",
+        "entryId": "w:conscious"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkɒnʃəs/",
+    "us": "/ˌʌnˈkɑːnʃəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unconscious#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkɒnʃəs/",
+        "us": "/ˌʌnˈkɑːnʃəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unconscious#s1",
+      "pos": "adj.",
+      "glossZh": "失去意识；昏迷",
+      "pronunciationId": "w:unconscious#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unconscious#s2",
+      "pos": "adj.",
+      "glossZh": "无意识的；未经过思考的",
+      "pronunciationId": "w:unconscious#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

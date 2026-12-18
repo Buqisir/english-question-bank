@@ -1,0 +1,79 @@
+{
+  "entryId": "w:declaration",
+  "headword": "declaration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:declare",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "declare",
+        "kind": "base",
+        "entryId": "w:declare"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdekləˈreɪʃən/",
+    "us": "/ˌdekləˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:declaration#p-main",
+      "ipa": {
+        "uk": "/ˌdekləˈreɪʃən/",
+        "us": "/ˌdekləˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "declarations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:declaration#s1",
+      "pos": "n.",
+      "glossZh": "正式声明；郑重宣告",
+      "pronunciationId": "w:declaration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

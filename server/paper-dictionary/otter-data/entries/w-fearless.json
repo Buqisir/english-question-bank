@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fearless",
+  "headword": "fearless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fear",
+        "kind": "base",
+        "entryId": "w:fear"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪələs/",
+    "us": "/ˈfɪrləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fearless#p-main",
+      "ipa": {
+        "uk": "/ˈfɪələs/",
+        "us": "/ˈfɪrləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fearless#s1",
+      "pos": "adj.",
+      "glossZh": "无所畏惧的；勇敢的",
+      "pronunciationId": "w:fearless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

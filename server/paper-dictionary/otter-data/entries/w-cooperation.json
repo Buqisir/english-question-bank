@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cooperation",
+  "headword": "cooperation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cooperate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cooperate",
+        "kind": "base",
+        "entryId": "w:cooperate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəʊˌɒpəˈreɪʃən/",
+    "us": "/koʊˌɑːpəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cooperation#p-main",
+      "ipa": {
+        "uk": "/kəʊˌɒpəˈreɪʃən/",
+        "us": "/koʊˌɑːpəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cooperations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cooperation#s1",
+      "pos": "n.",
+      "glossZh": "合作；协作",
+      "pronunciationId": "w:cooperation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

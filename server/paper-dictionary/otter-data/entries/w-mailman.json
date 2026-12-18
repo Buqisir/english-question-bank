@@ -1,0 +1,79 @@
+{
+  "entryId": "w:mailman",
+  "headword": "mailman",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "mail",
+        "kind": "part",
+        "entryId": "w:mail"
+      },
+      {
+        "text": "man",
+        "kind": "part",
+        "entryId": "w:man"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪlmæn/",
+    "us": "/ˈmeɪlmæn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mailman#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪlmæn/",
+        "us": "/ˈmeɪlmæn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mailmen",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mailman#s1",
+      "pos": "n.",
+      "glossZh": "邮递员",
+      "pronunciationId": "w:mailman#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

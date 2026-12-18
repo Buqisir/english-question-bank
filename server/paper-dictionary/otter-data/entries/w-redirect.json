@@ -1,0 +1,137 @@
+{
+  "entryId": "w:redirect",
+  "headword": "redirect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:direct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "direct",
+        "kind": "base",
+        "entryId": "w:direct"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈrekt/",
+    "us": "/ˌriːdɪˈrekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:redirect#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈrekt/",
+        "us": "/ˌriːdɪˈrekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "redirects",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "redirecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "redirected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:redirect#s1",
+      "pos": "v.",
+      "glossZh": "重新改变方向",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:redirect#s2",
+      "pos": "v.",
+      "glossZh": "更换地址或指针",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:redirect#s3",
+      "pos": "n.",
+      "glossZh": "重新引导；改道",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:redirect#s4",
+      "pos": "n.",
+      "glossZh": "地址重定向",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

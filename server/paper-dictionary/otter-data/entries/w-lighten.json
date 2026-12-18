@@ -1,0 +1,123 @@
+{
+  "entryId": "w:lighten",
+  "headword": "lighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:light",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "light",
+        "kind": "base",
+        "entryId": "w:light"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪtn/",
+    "us": "/ˈlaɪtn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lighten#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪtn/",
+        "us": "/ˈlaɪtn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lightened",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lighten#s1",
+      "pos": "v.",
+      "glossZh": "使变亮；照亮",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lighten#s2",
+      "pos": "v.",
+      "glossZh": "变亮；变清楚",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lighten#s3",
+      "pos": "v.",
+      "glossZh": "减轻负担或痛苦",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

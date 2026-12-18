@@ -1,0 +1,79 @@
+{
+  "entryId": "w:certainty",
+  "headword": "certainty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:certain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "certain",
+        "kind": "base",
+        "entryId": "w:certain"
+      },
+      {
+        "text": "ty",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːtnti/",
+    "us": "/ˈsɜːrtnti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:certainty#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːtnti/",
+        "us": "/ˈsɜːrtnti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "certainties",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:certainty#s1",
+      "pos": "n.",
+      "glossZh": "确定性；确信",
+      "pronunciationId": "w:certainty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

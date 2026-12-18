@@ -1,0 +1,92 @@
+{
+  "entryId": "w:representation",
+  "headword": "representation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:represent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "represent",
+        "kind": "base",
+        "entryId": "w:represent"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌreprəzenˈteɪʃən/",
+    "us": "/ˌreprəzenˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:representation#p-main",
+      "ipa": {
+        "uk": "/ˌreprəzenˈteɪʃən/",
+        "us": "/ˌreprəzenˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "representations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:representation#s1",
+      "pos": "n.",
+      "glossZh": "代表物；呈现",
+      "pronunciationId": "w:representation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:representation#s2",
+      "pos": "n.",
+      "glossZh": "代表；表现",
+      "pronunciationId": "w:representation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

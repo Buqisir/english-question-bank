@@ -1,0 +1,98 @@
+{
+  "entryId": "w:accessible",
+  "headword": "accessible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:access",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "access",
+        "kind": "base",
+        "entryId": "w:access"
+      },
+      {
+        "text": "ible",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əkˈsesɪbəl/",
+    "us": "/əkˈsesɪbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accessible#p-main",
+      "ipa": {
+        "uk": "/əkˈsesɪbəl/",
+        "us": "/əkˈsesɪbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accessible#s1",
+      "pos": "adj.",
+      "glossZh": "容易到达的",
+      "pronunciationId": "w:accessible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:accessible#s2",
+      "pos": "adj.",
+      "glossZh": "无障碍的",
+      "pronunciationId": "w:accessible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:accessible#s3",
+      "pos": "adj.",
+      "glossZh": "容易理解或欣赏的",
+      "pronunciationId": "w:accessible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,96 @@
+{
+  "entryId": "w:breakthrough",
+  "headword": "breakthrough",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      },
+      {
+        "text": "through",
+        "kind": "part",
+        "entryId": "w:through"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:break-through",
+      "headword": "break through"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪkθruː/",
+    "us": "/ˈbreɪkθruː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breakthrough#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪkθruː/",
+        "us": "/ˈbreɪkθruː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "breakthroughs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breakthrough#s1",
+      "pos": "n.",
+      "glossZh": "重大突破；重大进展",
+      "pronunciationId": "w:breakthrough#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breakthrough#s2",
+      "pos": "adj.",
+      "glossZh": "突破性的；重大进展的",
+      "pronunciationId": "w:breakthrough#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

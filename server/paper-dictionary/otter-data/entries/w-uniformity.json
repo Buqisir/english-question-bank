@@ -1,0 +1,79 @@
+{
+  "entryId": "w:uniformity",
+  "headword": "uniformity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:uniform",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "uniform",
+        "kind": "base",
+        "entryId": "w:uniform"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌjuːnɪˈfɔːmɪti/",
+    "us": "/ˌjuːnɪˈfɔːrməti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uniformity#p-main",
+      "ipa": {
+        "uk": "/ˌjuːnɪˈfɔːmɪti/",
+        "us": "/ˌjuːnɪˈfɔːrməti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uniformities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uniformity#s1",
+      "pos": "n.",
+      "glossZh": "一致；统一",
+      "pronunciationId": "w:uniformity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

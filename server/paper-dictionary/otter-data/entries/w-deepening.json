@@ -1,0 +1,86 @@
+{
+  "entryId": "w:deepening",
+  "headword": "deepening",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "base",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːpənɪŋ/",
+    "us": "/ˈdiːpənɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deepening#p-main",
+      "ipa": {
+        "uk": "/ˈdiːpənɪŋ/",
+        "us": "/ˈdiːpənɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "deepenings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deepening#s1",
+      "pos": "n.",
+      "glossZh": "加深；变深的过程",
+      "pronunciationId": "w:deepening#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

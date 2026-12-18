@@ -1,0 +1,85 @@
+{
+  "entryId": "w:kindly",
+  "headword": "kindly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:kind",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "kind",
+        "kind": "base",
+        "entryId": "w:kind"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkaɪndli/",
+    "us": "/ˈkaɪndli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kindly#p-main",
+      "ipa": {
+        "uk": "/ˈkaɪndli/",
+        "us": "/ˈkaɪndli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kindly#s1",
+      "pos": "adv.",
+      "glossZh": "和善地；出于好意地",
+      "pronunciationId": "w:kindly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:kindly#s2",
+      "pos": "adj.",
+      "glossZh": "和善的；慈祥的",
+      "pronunciationId": "w:kindly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

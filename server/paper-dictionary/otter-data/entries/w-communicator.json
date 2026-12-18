@@ -1,0 +1,79 @@
+{
+  "entryId": "w:communicator",
+  "headword": "communicator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:communicate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "communicate",
+        "kind": "base",
+        "entryId": "w:communicate"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈmjuːnɪkeɪtə/",
+    "us": "/kəˈmjuːnɪkeɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:communicator#p-main",
+      "ipa": {
+        "uk": "/kəˈmjuːnɪkeɪtə/",
+        "us": "/kəˈmjuːnɪkeɪtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "communicators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:communicator#s1",
+      "pos": "n.",
+      "glossZh": "善于沟通的人；沟通者",
+      "pronunciationId": "w:communicator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

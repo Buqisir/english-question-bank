@@ -1,0 +1,95 @@
+{
+  "entryId": "w:blueprint",
+  "headword": "blueprint",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "blue",
+        "kind": "part",
+        "entryId": "w:blue"
+      },
+      {
+        "text": "print",
+        "kind": "part",
+        "entryId": "w:print"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbluːˌprɪnt/",
+    "us": "/ˈbluːˌprɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blueprint#p-main",
+      "ipa": {
+        "uk": "/ˈbluːˌprɪnt/",
+        "us": "/ˈbluːˌprɪnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "blueprints",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blueprint#s1",
+      "pos": "n.",
+      "glossZh": "技术设计图",
+      "pronunciationId": "w:blueprint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blueprint#s2",
+      "pos": "n.",
+      "glossZh": "详细计划",
+      "pronunciationId": "w:blueprint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

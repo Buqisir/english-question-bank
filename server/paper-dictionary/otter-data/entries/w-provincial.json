@@ -1,0 +1,85 @@
+{
+  "entryId": "w:provincial",
+  "headword": "provincial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:province",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "province",
+        "kind": "base",
+        "entryId": "w:province"
+      },
+      {
+        "text": "ial",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈvɪnʃəl/",
+    "us": "/prəˈvɪnʃəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:provincial#p-main",
+      "ipa": {
+        "uk": "/prəˈvɪnʃəl/",
+        "us": "/prəˈvɪnʃəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:provincial#s1",
+      "pos": "adj.",
+      "glossZh": "省的；地方政府的",
+      "pronunciationId": "w:provincial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:provincial#s2",
+      "pos": "adj.",
+      "glossZh": "土气的；缺少世面的",
+      "pronunciationId": "w:provincial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

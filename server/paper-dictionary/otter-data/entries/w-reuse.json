@@ -1,0 +1,135 @@
+{
+  "entryId": "w:reuse",
+  "headword": "reuse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:use",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "use",
+        "kind": "base",
+        "entryId": "w:use"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈjuːz/",
+    "us": "/riːˈjuːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reuse#p-main",
+      "ipa": {
+        "uk": "/riːˈjuːz/",
+        "us": "/riːˈjuːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:reuse#p-noun",
+      "ipa": {
+        "uk": "/riːˈjuːs/",
+        "us": "/riːˈjuːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "reuses",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "reusing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reused",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reuse#s1",
+      "pos": "v.",
+      "glossZh": "重新利用旧物",
+      "pronunciationId": "w:reuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reuse#s2",
+      "pos": "v.",
+      "glossZh": "再次或换处使用",
+      "pronunciationId": "w:reuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reuse#s3",
+      "pos": "n.",
+      "glossZh": "再次使用",
+      "pronunciationId": "w:reuse#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

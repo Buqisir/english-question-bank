@@ -1,0 +1,70 @@
+{
+  "entryId": "w:literal",
+  "headword": "literal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɪtrəl/",
+    "us": "/ˈlɪtrəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:literal#p-main",
+      "ipa": {
+        "uk": "/ˈlɪtrəl/",
+        "us": "/ˈlɪtrəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:literal#s1",
+      "pos": "adj.",
+      "glossZh": "字面上的；按原话的",
+      "pronunciationId": "w:literal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:literal#s2",
+      "pos": "adj.",
+      "glossZh": "真实的；实实在在的",
+      "pronunciationId": "w:literal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

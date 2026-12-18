@@ -1,0 +1,92 @@
+{
+  "entryId": "w:mainstream",
+  "headword": "mainstream",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "main",
+        "kind": "part",
+        "entryId": "w:main"
+      },
+      {
+        "text": "stream",
+        "kind": "part",
+        "entryId": "w:stream"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/meɪnstriːm/",
+    "us": "/meɪnstriːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mainstream#p-main",
+      "ipa": {
+        "uk": "/meɪnstriːm/",
+        "us": "/meɪnstriːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mainstreams",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mainstream#s1",
+      "pos": "n.",
+      "glossZh": "主流；普遍规范",
+      "pronunciationId": "w:mainstream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mainstream#s2",
+      "pos": "adj.",
+      "glossZh": "主流的；普遍接受的",
+      "pronunciationId": "w:mainstream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

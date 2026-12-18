@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fundamentally",
+  "headword": "fundamentally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fundamental",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fundamental",
+        "kind": "base",
+        "entryId": "w:fundamental"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfʌndəˈmentəli/",
+    "us": "/ˌfʌndəˈmentəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fundamentally#p-main",
+      "ipa": {
+        "uk": "/ˌfʌndəˈmentəli/",
+        "us": "/ˌfʌndəˈmentəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fundamentally#s1",
+      "pos": "adv.",
+      "glossZh": "从根本上；本质上",
+      "pronunciationId": "w:fundamentally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

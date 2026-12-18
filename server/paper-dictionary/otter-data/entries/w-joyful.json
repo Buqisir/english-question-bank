@@ -1,0 +1,85 @@
+{
+  "entryId": "w:joyful",
+  "headword": "joyful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:joy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "joy",
+        "kind": "base",
+        "entryId": "w:joy"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒɔɪfl/",
+    "us": "/ˈdʒɔɪfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:joyful#p-main",
+      "ipa": {
+        "uk": "/ˈdʒɔɪfl/",
+        "us": "/ˈdʒɔɪfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "joyfuller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "joyfullest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:joyful#s1",
+      "pos": "adj.",
+      "glossZh": "充满喜悦的",
+      "pronunciationId": "w:joyful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:removal",
+  "headword": "removal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:remove",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "remove",
+        "kind": "base",
+        "entryId": "w:remove"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈmuːvəl/",
+    "us": "/rɪˈmuːvəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:removal#p-main",
+      "ipa": {
+        "uk": "/rɪˈmuːvəl/",
+        "us": "/rɪˈmuːvəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "removals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:removal#s1",
+      "pos": "n.",
+      "glossZh": "移除；清除",
+      "pronunciationId": "w:removal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

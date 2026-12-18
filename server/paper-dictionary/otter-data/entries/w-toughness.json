@@ -1,0 +1,72 @@
+{
+  "entryId": "w:toughness",
+  "headword": "toughness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tough",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tough",
+        "kind": "base",
+        "entryId": "w:tough"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʌfnəs/",
+    "us": "/ˈtʌfnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:toughness#p-main",
+      "ipa": {
+        "uk": "/ˈtʌfnəs/",
+        "us": "/ˈtʌfnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:toughness#s1",
+      "pos": "n.",
+      "glossZh": "坚韧；韧性",
+      "pronunciationId": "w:toughness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:lightweight",
+  "headword": "lightweight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      },
+      {
+        "text": "weight",
+        "kind": "part",
+        "entryId": "w:weight"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪtweɪt/",
+    "us": "/ˈlaɪtweɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lightweight#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪtweɪt/",
+        "us": "/ˈlaɪtweɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lightweight#s1",
+      "pos": "adj.",
+      "glossZh": "没分量的；不够扎实的",
+      "pronunciationId": "w:lightweight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lightweight#s2",
+      "pos": "adj.",
+      "glossZh": "重量轻的",
+      "pronunciationId": "w:lightweight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

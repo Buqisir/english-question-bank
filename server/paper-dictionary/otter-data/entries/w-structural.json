@@ -1,0 +1,72 @@
+{
+  "entryId": "w:structural",
+  "headword": "structural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:structure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "structure",
+        "kind": "base",
+        "entryId": "w:structure"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstrʌkʃərəl/",
+    "us": "/ˈstrʌkʃərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:structural#p-main",
+      "ipa": {
+        "uk": "/ˈstrʌkʃərəl/",
+        "us": "/ˈstrʌkʃərəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:structural#s1",
+      "pos": "adj.",
+      "glossZh": "结构上的",
+      "pronunciationId": "w:structural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

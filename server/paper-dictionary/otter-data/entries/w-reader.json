@@ -1,0 +1,92 @@
+{
+  "entryId": "w:reader",
+  "headword": "reader",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:read",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "read",
+        "kind": "base",
+        "entryId": "w:read"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːdə/",
+    "us": "/ˈriːdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reader#p-main",
+      "ipa": {
+        "uk": "/ˈriːdə/",
+        "us": "/ˈriːdər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "readers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reader#s1",
+      "pos": "n.",
+      "glossZh": "读者；阅读的人",
+      "pronunciationId": "w:reader#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reader#s2",
+      "pos": "n.",
+      "glossZh": "阅读器",
+      "pronunciationId": "w:reader#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

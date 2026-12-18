@@ -1,0 +1,93 @@
+{
+  "entryId": "w:restart",
+  "headword": "restart",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈstɑːt/",
+    "us": "/ˌriːˈstɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restart#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈstɑːt/",
+        "us": "/ˌriːˈstɑːrt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "restarts",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "restarting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "restarted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restart#s1",
+      "pos": "v.",
+      "glossZh": "重新开始",
+      "pronunciationId": "w:restart#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:restart#s2",
+      "pos": "n.",
+      "glossZh": "重新开始；重启",
+      "pronunciationId": "w:restart#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

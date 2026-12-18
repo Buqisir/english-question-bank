@@ -1,0 +1,79 @@
+{
+  "entryId": "w:hallway",
+  "headword": "hallway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hall",
+        "kind": "part",
+        "entryId": "w:hall"
+      },
+      {
+        "text": "way",
+        "kind": "part",
+        "entryId": "w:way"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɔːlweɪ/",
+    "us": "/ˈhɔːlˌweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hallway#p-main",
+      "ipa": {
+        "uk": "/ˈhɔːlweɪ/",
+        "us": "/ˈhɔːlˌweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hallways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hallway#s1",
+      "pos": "n.",
+      "glossZh": "走廊；过道",
+      "pronunciationId": "w:hallway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

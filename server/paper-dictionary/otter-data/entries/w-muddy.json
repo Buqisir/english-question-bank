@@ -1,0 +1,158 @@
+{
+  "entryId": "w:muddy",
+  "headword": "muddy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mud",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mud",
+        "kind": "base",
+        "entryId": "w:mud"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌdi/",
+    "us": "/ˈmʌdi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:muddy#p-main",
+      "ipa": {
+        "uk": "/ˈmʌdi/",
+        "us": "/ˈmʌdi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "muddier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "muddiest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "muddies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "muddying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "muddied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:muddy#s1",
+      "pos": "adj.",
+      "glossZh": "沾满泥的；泥泞的",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s2",
+      "pos": "adj.",
+      "glossZh": "浑浊的",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s3",
+      "pos": "v.",
+      "glossZh": "弄脏",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s4",
+      "pos": "v.",
+      "glossZh": "使浑浊",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s5",
+      "pos": "v.",
+      "glossZh": "使困惑；搅乱思路",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

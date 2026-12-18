@@ -1,0 +1,128 @@
+{
+  "entryId": "w:daylight",
+  "headword": "daylight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪlaɪt/",
+    "us": "/ˈdeɪˌlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:daylight#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪlaɪt/",
+        "us": "/ˈdeɪˌlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "daylights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "daylighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "daylighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "daylit",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:daylight#s1",
+      "pos": "n.",
+      "glossZh": "太阳光；日光",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:daylight#s2",
+      "pos": "n.",
+      "glossZh": "白昼；日间",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:daylight#s3",
+      "pos": "v.",
+      "glossZh": "使暴露在日光下",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

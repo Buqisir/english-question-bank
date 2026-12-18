@@ -1,0 +1,98 @@
+{
+  "entryId": "w:unhappy",
+  "headword": "unhappy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:happy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "happy",
+        "kind": "base",
+        "entryId": "w:happy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈhæpi/",
+    "us": "/ˌʌnˈhæpi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unhappy#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈhæpi/",
+        "us": "/ˌʌnˈhæpi/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unhappier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unhappiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unhappy#s1",
+      "pos": "adj.",
+      "glossZh": "不快乐的；难过的",
+      "pronunciationId": "w:unhappy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unhappy#s2",
+      "pos": "adj.",
+      "glossZh": "不满意的",
+      "pronunciationId": "w:unhappy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

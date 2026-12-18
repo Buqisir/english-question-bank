@@ -1,0 +1,105 @@
+{
+  "entryId": "w:expression",
+  "headword": "expression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:express",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "express",
+        "kind": "base",
+        "entryId": "w:express"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈspreʃən/",
+    "us": "/ɪkˈspreʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:expression#p-main",
+      "ipa": {
+        "uk": "/ɪkˈspreʃən/",
+        "us": "/ɪkˈspreʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "expressions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:expression#s1",
+      "pos": "n.",
+      "glossZh": "表达；表现",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:expression#s2",
+      "pos": "n.",
+      "glossZh": "措辞；表达方式",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:expression#s3",
+      "pos": "n.",
+      "glossZh": "表情；神情",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

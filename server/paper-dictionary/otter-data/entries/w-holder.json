@@ -1,0 +1,92 @@
+{
+  "entryId": "w:holder",
+  "headword": "holder",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hold",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hold",
+        "kind": "base",
+        "entryId": "w:hold"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhəʊldə/",
+    "us": "/ˈhoʊldər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:holder#p-main",
+      "ipa": {
+        "uk": "/ˈhəʊldə/",
+        "us": "/ˈhoʊldər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "holders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:holder#s1",
+      "pos": "n.",
+      "glossZh": "托架；支架",
+      "pronunciationId": "w:holder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:holder#s2",
+      "pos": "n.",
+      "glossZh": "持有人",
+      "pronunciationId": "w:holder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

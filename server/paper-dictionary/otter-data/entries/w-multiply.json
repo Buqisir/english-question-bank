@@ -1,0 +1,108 @@
+{
+  "entryId": "w:multiply",
+  "headword": "multiply",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌltɪplai/",
+    "us": "/ˈmʌltɪplai/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multiply#p-main",
+      "ipa": {
+        "uk": "/ˈmʌltɪplai/",
+        "us": "/ˈmʌltɪplai/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "multiplies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "multiplying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "multiplied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multiply#s1",
+      "pos": "v.",
+      "glossZh": "使增加；使变多",
+      "pronunciationId": "w:multiply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:multiply#s2",
+      "pos": "v.",
+      "glossZh": "把数相乘",
+      "pronunciationId": "w:multiply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:multiply#s3",
+      "pos": "v.",
+      "glossZh": "数量增长；变多",
+      "pronunciationId": "w:multiply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

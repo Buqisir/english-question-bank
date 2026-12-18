@@ -1,0 +1,73 @@
+{
+  "entryId": "w:renewable",
+  "headword": "renewable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈnjʊ(ː)əbl/",
+    "us": "/rɪˈnjʊ(ː)əbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:renewable#p-main",
+      "ipa": {
+        "uk": "/rɪˈnjʊ(ː)əbl/",
+        "us": "/rɪˈnjʊ(ː)əbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:renewable#s1",
+      "pos": "adj.",
+      "glossZh": "可续期的；可恢复的",
+      "pronunciationId": "w:renewable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:renewable#s2",
+      "pos": "adj.",
+      "glossZh": "可再生的；可持续补充的",
+      "pronunciationId": "w:renewable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

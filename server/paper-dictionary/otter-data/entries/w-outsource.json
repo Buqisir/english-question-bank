@@ -1,0 +1,79 @@
+{
+  "entryId": "w:outsource",
+  "headword": "outsource",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaʊtˌsors/",
+    "us": "/ˈaʊtˌsors/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outsource#p-main",
+      "ipa": {
+        "uk": "/ˈaʊtˌsors/",
+        "us": "/ˈaʊtˌsors/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outsources",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outsourcing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outsourced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outsource#s1",
+      "pos": "v.",
+      "glossZh": "外包",
+      "pronunciationId": "w:outsource#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

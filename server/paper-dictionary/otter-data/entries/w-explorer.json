@@ -1,0 +1,92 @@
+{
+  "entryId": "w:explorer",
+  "headword": "explorer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:explore",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "explore",
+        "kind": "base",
+        "entryId": "w:explore"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈsplɔːrə/",
+    "us": "/ɪkˈsplɔːrər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:explorer#p-main",
+      "ipa": {
+        "uk": "/ɪkˈsplɔːrə/",
+        "us": "/ɪkˈsplɔːrər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "explorers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:explorer#s1",
+      "pos": "n.",
+      "glossZh": "探索者",
+      "pronunciationId": "w:explorer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:explorer#s2",
+      "pos": "n.",
+      "glossZh": "探险家；远行考察者",
+      "pronunciationId": "w:explorer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

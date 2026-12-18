@@ -1,0 +1,79 @@
+{
+  "entryId": "w:procession",
+  "headword": "procession",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:process",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "process",
+        "kind": "base",
+        "entryId": "w:process"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈseʃən/",
+    "us": "/prəˈseʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:procession#p-main",
+      "ipa": {
+        "uk": "/prəˈseʃən/",
+        "us": "/prəˈseʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "processions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:procession#s1",
+      "pos": "n.",
+      "glossZh": "队伍；游行",
+      "pronunciationId": "w:procession#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

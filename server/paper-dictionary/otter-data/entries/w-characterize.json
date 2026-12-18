@@ -1,0 +1,107 @@
+{
+  "entryId": "w:characterize",
+  "headword": "characterize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:character",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "character",
+        "kind": "base",
+        "entryId": "w:character"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkærəktəraɪz/",
+    "us": "/ˈkerəktəraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:characterize#p-main",
+      "ipa": {
+        "uk": "/ˈkærəktəraɪz/",
+        "us": "/ˈkerəktəraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "characterizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "characterizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "characterized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:characterize#s1",
+      "pos": "v.",
+      "glossZh": "把……描述为",
+      "pronunciationId": "w:characterize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:characterize#s2",
+      "pos": "v.",
+      "glossZh": "构成……的典型特征",
+      "pronunciationId": "w:characterize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

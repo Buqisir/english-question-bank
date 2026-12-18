@@ -1,0 +1,76 @@
+{
+  "entryId": "w:incoming",
+  "headword": "incoming",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:come",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "in",
+        "kind": "prefix"
+      },
+      {
+        "text": "come",
+        "kind": "base",
+        "entryId": "w:come"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnˌkʌmɪŋ/",
+    "us": "/ˈɪnˌkʌmɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:incoming#p-main",
+      "ipa": {
+        "uk": "/ˈɪnˌkʌmɪŋ/",
+        "us": "/ˈɪnˌkʌmɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:incoming#s1",
+      "pos": "adj.",
+      "glossZh": "进来的；即将到来的",
+      "pronunciationId": "w:incoming#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

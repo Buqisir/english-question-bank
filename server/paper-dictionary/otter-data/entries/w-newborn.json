@@ -1,0 +1,95 @@
+{
+  "entryId": "w:newborn",
+  "headword": "newborn",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "new",
+        "kind": "part",
+        "entryId": "w:new"
+      },
+      {
+        "text": "born",
+        "kind": "part",
+        "entryId": "w:born"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnjuːbɒːn/",
+    "us": "/ˈnjuːbɑːːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:newborn#p-main",
+      "ipa": {
+        "uk": "/ˈnjuːbɒːn/",
+        "us": "/ˈnjuːbɑːːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "newborns",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:newborn#s1",
+      "pos": "adj.",
+      "glossZh": "刚出生的",
+      "pronunciationId": "w:newborn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:newborn#s2",
+      "pos": "n.",
+      "glossZh": "新生儿",
+      "pronunciationId": "w:newborn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

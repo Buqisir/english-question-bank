@@ -1,0 +1,79 @@
+{
+  "entryId": "w:expressway",
+  "headword": "expressway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "express",
+        "kind": "part",
+        "entryId": "w:express"
+      },
+      {
+        "text": "way",
+        "kind": "part",
+        "entryId": "w:way"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/eksˈpresweɪ/",
+    "us": "/eksˈpresweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:expressway#p-main",
+      "ipa": {
+        "uk": "/eksˈpresweɪ/",
+        "us": "/eksˈpresweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "expressways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:expressway#s1",
+      "pos": "n.",
+      "glossZh": "高速公路",
+      "pronunciationId": "w:expressway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

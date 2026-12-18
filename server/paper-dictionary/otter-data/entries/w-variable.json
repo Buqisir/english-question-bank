@@ -1,0 +1,108 @@
+{
+  "entryId": "w:variable",
+  "headword": "variable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "vary",
+        "kind": "base",
+        "entryId": "w:vary"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈveərɪəbl/",
+    "us": "/ˈveərɪəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:variable#p-main",
+      "ipa": {
+        "uk": "/ˈveərɪəbl/",
+        "us": "/ˈveərɪəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "variables",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:variable#s1",
+      "pos": "n.",
+      "glossZh": "变量；可变因素",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:variable#s2",
+      "pos": "adj.",
+      "glossZh": "可变的；变化不定的",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:variable#s3",
+      "pos": "adj.",
+      "glossZh": "易变的；不稳定的",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

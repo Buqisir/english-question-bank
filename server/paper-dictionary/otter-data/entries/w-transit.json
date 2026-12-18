@@ -1,0 +1,113 @@
+{
+  "entryId": "w:transit",
+  "headword": "transit",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:transition",
+      "headword": "transition"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrænzɪt/",
+    "us": "/ˈtrænzɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transit#p-main",
+      "ipa": {
+        "uk": "/ˈtrænzɪt/",
+        "us": "/ˈtrænzɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "transits",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "transiting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "transited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transit#s1",
+      "pos": "n.",
+      "glossZh": "经过；穿过",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transit#s2",
+      "pos": "n.",
+      "glossZh": "转运；运输",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transit#s3",
+      "pos": "v.",
+      "glossZh": "穿过；经过",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

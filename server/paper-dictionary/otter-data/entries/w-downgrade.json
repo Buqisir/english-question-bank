@@ -1,0 +1,108 @@
+{
+  "entryId": "w:downgrade",
+  "headword": "downgrade",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:grade",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "down",
+        "kind": "prefix"
+      },
+      {
+        "text": "grade",
+        "kind": "base",
+        "entryId": "w:grade"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaʊnˌɡreɪd/",
+    "us": "/ˈdaʊnˌɡreɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:downgrade#p-main",
+      "ipa": {
+        "uk": "/ˈdaʊnˌɡreɪd/",
+        "us": "/ˈdaʊnˌɡreɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "downgrades",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "downgrading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "downgraded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:downgrade#s1",
+      "pos": "v.",
+      "glossZh": "降低等级",
+      "pronunciationId": "w:downgrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:downgrade#s2",
+      "pos": "n.",
+      "glossZh": "评级下调",
+      "pronunciationId": "w:downgrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

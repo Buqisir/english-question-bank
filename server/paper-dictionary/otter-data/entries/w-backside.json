@@ -1,0 +1,79 @@
+{
+  "entryId": "w:backside",
+  "headword": "backside",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      },
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbækˌsaɪd/",
+    "us": "/ˈbækˌsaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backside#p-main",
+      "ipa": {
+        "uk": "/ˈbækˌsaɪd/",
+        "us": "/ˈbækˌsaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backsides",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backside#s1",
+      "pos": "n.",
+      "glossZh": "背面；后侧",
+      "pronunciationId": "w:backside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

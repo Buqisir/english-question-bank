@@ -1,0 +1,92 @@
+{
+  "entryId": "w:equality",
+  "headword": "equality",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:equal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "equal",
+        "kind": "base",
+        "entryId": "w:equal"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈkwɒlɪti/",
+    "us": "/ɪˈkwɑːlɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:equality#p-main",
+      "ipa": {
+        "uk": "/ɪˈkwɒlɪti/",
+        "us": "/ɪˈkwɑːlɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "equalities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:equality#s1",
+      "pos": "n.",
+      "glossZh": "相等",
+      "pronunciationId": "w:equality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:equality#s2",
+      "pos": "n.",
+      "glossZh": "人人平等；平等待遇",
+      "pronunciationId": "w:equality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

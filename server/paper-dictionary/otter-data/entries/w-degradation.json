@@ -1,0 +1,77 @@
+{
+  "entryId": "w:degradation",
+  "headword": "degradation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdeɡrəˈdeɪʃən/",
+    "us": "/ˌdeɡrəˈdeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:degradation#p-main",
+      "ipa": {
+        "uk": "/ˌdeɡrəˈdeɪʃən/",
+        "us": "/ˌdeɡrəˈdeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "degradations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:degradation#s1",
+      "pos": "n.",
+      "glossZh": "降级；贬低",
+      "pronunciationId": "w:degradation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:degradation#s2",
+      "pos": "n.",
+      "glossZh": "退化；恶化",
+      "pronunciationId": "w:degradation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

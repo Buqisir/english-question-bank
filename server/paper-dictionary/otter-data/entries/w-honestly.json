@@ -1,0 +1,98 @@
+{
+  "entryId": "w:honestly",
+  "headword": "honestly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:honest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "honest",
+        "kind": "base",
+        "entryId": "w:honest"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒnɪstli/",
+    "us": "/ˈɑːnɪstli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:honestly#p-main",
+      "ipa": {
+        "uk": "/ˈɒnɪstli/",
+        "us": "/ˈɑːnɪstli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:honestly#s1",
+      "pos": "adv.",
+      "glossZh": "诚实地；如实地",
+      "pronunciationId": "w:honestly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:honestly#s2",
+      "pos": "adv.",
+      "glossZh": "说真的；坦白说",
+      "pronunciationId": "w:honestly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:honestly#s3",
+      "pos": "int.",
+      "glossZh": "真是的！",
+      "pronunciationId": "w:honestly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

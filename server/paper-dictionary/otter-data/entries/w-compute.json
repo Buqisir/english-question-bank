@@ -1,0 +1,86 @@
+{
+  "entryId": "w:compute",
+  "headword": "compute",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:computer",
+      "headword": "computer"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpjuːt/",
+    "us": "/kəmˈpjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:compute#p-main",
+      "ipa": {
+        "uk": "/kəmˈpjuːt/",
+        "us": "/kəmˈpjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "computes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "computing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "computed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:compute#s1",
+      "pos": "v.",
+      "glossZh": "计算；算出",
+      "pronunciationId": "w:compute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

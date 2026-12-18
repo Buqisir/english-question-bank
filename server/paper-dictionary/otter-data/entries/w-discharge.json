@@ -1,0 +1,106 @@
+{
+  "entryId": "w:discharge",
+  "headword": "discharge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈtʃɑːdʒ/",
+    "us": "/dɪsˈtʃɑːdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:discharge#p-main",
+      "ipa": {
+        "uk": "/dɪsˈtʃɑːdʒ/",
+        "us": "/dɪsˈtʃɑːdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "discharges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "discharging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "discharged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:discharge#s1",
+      "pos": "n.",
+      "glossZh": "释放；出院",
+      "pronunciationId": "w:discharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:discharge#s2",
+      "pos": "v.",
+      "glossZh": "履行义务",
+      "pronunciationId": "w:discharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:discharge#s3",
+      "pos": "v.",
+      "glossZh": "释放；排出",
+      "pronunciationId": "w:discharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

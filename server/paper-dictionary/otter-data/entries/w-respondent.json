@@ -1,0 +1,92 @@
+{
+  "entryId": "w:respondent",
+  "headword": "respondent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:respond",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "respond",
+        "kind": "base",
+        "entryId": "w:respond"
+      },
+      {
+        "text": "ent",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈspɒndənt/",
+    "us": "/rɪˈspɑːndənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:respondent#p-main",
+      "ipa": {
+        "uk": "/rɪˈspɒndənt/",
+        "us": "/rɪˈspɑːndənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "respondents",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:respondent#s1",
+      "pos": "n.",
+      "glossZh": "回应者；答复者",
+      "pronunciationId": "w:respondent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:respondent#s2",
+      "pos": "n.",
+      "glossZh": "问卷填写者",
+      "pronunciationId": "w:respondent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

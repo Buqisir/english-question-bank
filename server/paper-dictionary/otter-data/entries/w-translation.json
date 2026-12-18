@@ -1,0 +1,92 @@
+{
+  "entryId": "w:translation",
+  "headword": "translation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:translate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "translate",
+        "kind": "base",
+        "entryId": "w:translate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/trænzˈleɪʃən/",
+    "us": "/trænzˈleɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:translation#p-main",
+      "ipa": {
+        "uk": "/trænzˈleɪʃən/",
+        "us": "/trænzˈleɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "translations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:translation#s1",
+      "pos": "n.",
+      "glossZh": "翻译",
+      "pronunciationId": "w:translation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:translation#s2",
+      "pos": "n.",
+      "glossZh": "译文；翻译结果",
+      "pronunciationId": "w:translation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

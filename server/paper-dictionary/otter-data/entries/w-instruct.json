@@ -1,0 +1,86 @@
+{
+  "entryId": "w:instruct",
+  "headword": "instruct",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:instruction",
+      "headword": "instruction"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈstrʌkt/",
+    "us": "/ɪnˈstrʌkt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instruct#p-main",
+      "ipa": {
+        "uk": "/ɪnˈstrʌkt/",
+        "us": "/ɪnˈstrʌkt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "instructs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "instructing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "instructed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instruct#s1",
+      "pos": "v.",
+      "glossZh": "指导；教会",
+      "pronunciationId": "w:instruct#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

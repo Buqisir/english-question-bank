@@ -1,0 +1,120 @@
+{
+  "entryId": "w:quicken",
+  "headword": "quicken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:quick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "quick",
+        "kind": "base",
+        "entryId": "w:quick"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwɪkn/",
+    "us": "/ˈkwɪkn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quicken#p-main",
+      "ipa": {
+        "uk": "/ˈkwɪkn/",
+        "us": "/ˈkwɪkn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "quickens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "quickening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "quickened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quicken#s1",
+      "pos": "v.",
+      "glossZh": "激起；使有活力",
+      "pronunciationId": "w:quicken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:quicken#s2",
+      "pos": "v.",
+      "glossZh": "使加快",
+      "pronunciationId": "w:quicken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:quicken#s3",
+      "pos": "v.",
+      "glossZh": "加快；变得更快",
+      "pronunciationId": "w:quicken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

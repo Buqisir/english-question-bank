@@ -1,0 +1,92 @@
+{
+  "entryId": "w:planner",
+  "headword": "planner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:plan",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "plan",
+        "kind": "base",
+        "entryId": "w:plan"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈplænə/",
+    "us": "/ˈplænər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:planner#p-main",
+      "ipa": {
+        "uk": "/ˈplænə/",
+        "us": "/ˈplænər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "planners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:planner#s1",
+      "pos": "n.",
+      "glossZh": "计划者",
+      "pronunciationId": "w:planner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:planner#s2",
+      "pos": "n.",
+      "glossZh": "计划本；计划软件",
+      "pronunciationId": "w:planner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:interpretation",
+  "headword": "interpretation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:interpret",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "interpret",
+        "kind": "base",
+        "entryId": "w:interpret"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˌtɜːprəˈteɪʃən/",
+    "us": "/ɪnˌtɜːrprəˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interpretation#p-main",
+      "ipa": {
+        "uk": "/ɪnˌtɜːprəˈteɪʃən/",
+        "us": "/ɪnˌtɜːrprəˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "interpretations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interpretation#s1",
+      "pos": "n.",
+      "glossZh": "解释；口译",
+      "pronunciationId": "w:interpretation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:interpretation#s2",
+      "pos": "n.",
+      "glossZh": "理解",
+      "pronunciationId": "w:interpretation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

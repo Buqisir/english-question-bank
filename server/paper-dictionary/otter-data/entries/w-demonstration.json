@@ -1,0 +1,92 @@
+{
+  "entryId": "w:demonstration",
+  "headword": "demonstration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:demonstrate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "demonstrate",
+        "kind": "base",
+        "entryId": "w:demonstrate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdemənˈstreɪʃən/",
+    "us": "/ˌdemənˈstreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:demonstration#p-main",
+      "ipa": {
+        "uk": "/ˌdemənˈstreɪʃən/",
+        "us": "/ˌdemənˈstreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "demonstrations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:demonstration#s1",
+      "pos": "n.",
+      "glossZh": "演示；说明",
+      "pronunciationId": "w:demonstration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:demonstration#s2",
+      "pos": "n.",
+      "glossZh": "演示活动",
+      "pronunciationId": "w:demonstration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

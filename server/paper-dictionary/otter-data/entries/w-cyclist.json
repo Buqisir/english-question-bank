@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cyclist",
+  "headword": "cyclist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cycle",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cycle",
+        "kind": "base",
+        "entryId": "w:cycle"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsaɪklɪst/",
+    "us": "/ˈsaɪklɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cyclist#p-main",
+      "ipa": {
+        "uk": "/ˈsaɪklɪst/",
+        "us": "/ˈsaɪklɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cyclists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cyclist#s1",
+      "pos": "n.",
+      "glossZh": "自行车骑行者；骑车的人",
+      "pronunciationId": "w:cyclist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

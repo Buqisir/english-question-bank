@@ -1,0 +1,108 @@
+{
+  "entryId": "w:recharge",
+  "headword": "recharge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:charge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "charge",
+        "kind": "base",
+        "entryId": "w:charge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈtʃɑːdʒ/",
+    "us": "/riːˈtʃɑːdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recharge#p-main",
+      "ipa": {
+        "uk": "/riːˈtʃɑːdʒ/",
+        "us": "/riːˈtʃɑːdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "recharges",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "recharging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "recharged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recharge#s1",
+      "pos": "v.",
+      "glossZh": "给电池再次充电",
+      "pronunciationId": "w:recharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:recharge#s2",
+      "pos": "n.",
+      "glossZh": "恢复精力",
+      "pronunciationId": "w:recharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

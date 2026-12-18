@@ -1,0 +1,114 @@
+{
+  "entryId": "w:handy",
+  "headword": "handy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hand",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hand",
+        "kind": "base",
+        "entryId": "w:hand"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhændi/",
+    "us": "/ˈhændi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:handy#p-main",
+      "ipa": {
+        "uk": "/ˈhændi/",
+        "us": "/ˈhændi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "handier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "handiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:handy#s1",
+      "pos": "adj.",
+      "glossZh": "方便的；好用的",
+      "pronunciationId": "w:handy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:handy#s2",
+      "pos": "adj.",
+      "glossZh": "手边的",
+      "pronunciationId": "w:handy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:handy#s3",
+      "pos": "adj.",
+      "glossZh": "手巧的",
+      "pronunciationId": "w:handy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

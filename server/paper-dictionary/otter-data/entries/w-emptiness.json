@@ -1,0 +1,85 @@
+{
+  "entryId": "w:emptiness",
+  "headword": "emptiness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:empty",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "empty",
+        "kind": "base",
+        "entryId": "w:empty"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈemptɪnəs/",
+    "us": "/ˈemptɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:emptiness#p-main",
+      "ipa": {
+        "uk": "/ˈemptɪnəs/",
+        "us": "/ˈemptɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:emptiness#s1",
+      "pos": "n.",
+      "glossZh": "空虚；空无",
+      "pronunciationId": "w:emptiness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:emptiness#s2",
+      "pos": "n.",
+      "glossZh": "空洞；虚无",
+      "pronunciationId": "w:emptiness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

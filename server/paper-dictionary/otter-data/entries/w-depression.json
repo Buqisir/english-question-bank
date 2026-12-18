@@ -1,0 +1,105 @@
+{
+  "entryId": "w:depression",
+  "headword": "depression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:depress",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "depress",
+        "kind": "base",
+        "entryId": "w:depress"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈpreʃən/",
+    "us": "/dəˈpreʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:depression#p-main",
+      "ipa": {
+        "uk": "/dɪˈpreʃən/",
+        "us": "/dəˈpreʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "depressions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:depression#s1",
+      "pos": "n.",
+      "glossZh": "抑郁；抑郁症",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:depression#s2",
+      "pos": "n.",
+      "glossZh": "低洼地",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:depression#s3",
+      "pos": "n.",
+      "glossZh": "经济衰退",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

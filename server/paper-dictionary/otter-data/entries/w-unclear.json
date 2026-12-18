@@ -1,0 +1,111 @@
+{
+  "entryId": "w:unclear",
+  "headword": "unclear",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "clear",
+        "kind": "base",
+        "entryId": "w:clear"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈklɪə/",
+    "us": "/ˌʌnˈklɪr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unclear#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈklɪə/",
+        "us": "/ˌʌnˈklɪr/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unclearer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unclearest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unclear#s1",
+      "pos": "adj.",
+      "glossZh": "含糊的；不清楚的",
+      "pronunciationId": "w:unclear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unclear#s2",
+      "pos": "adj.",
+      "glossZh": "未明确的",
+      "pronunciationId": "w:unclear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unclear#s3",
+      "pos": "adj.",
+      "glossZh": "不确定的",
+      "pronunciationId": "w:unclear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

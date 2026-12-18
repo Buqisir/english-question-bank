@@ -1,0 +1,85 @@
+{
+  "entryId": "w:poisonous",
+  "headword": "poisonous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:poison",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "poison",
+        "kind": "base",
+        "entryId": "w:poison"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɔɪzənəs/",
+    "us": "/ˈpɔɪzənəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:poisonous#p-main",
+      "ipa": {
+        "uk": "/ˈpɔɪzənəs/",
+        "us": "/ˈpɔɪzənəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:poisonous#s1",
+      "pos": "adj.",
+      "glossZh": "含毒的；有毒的",
+      "pronunciationId": "w:poisonous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:poisonous#s2",
+      "pos": "adj.",
+      "glossZh": "有毒液的",
+      "pronunciationId": "w:poisonous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

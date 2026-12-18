@@ -1,0 +1,92 @@
+{
+  "entryId": "w:distinction",
+  "headword": "distinction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:distinct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "distinct",
+        "kind": "base",
+        "entryId": "w:distinct"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstɪŋkʃən/",
+    "us": "/dɪˈstɪŋkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:distinction#p-main",
+      "ipa": {
+        "uk": "/dɪˈstɪŋkʃən/",
+        "us": "/dɪˈstɪŋkʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "distinctions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:distinction#s1",
+      "pos": "n.",
+      "glossZh": "区别；差别",
+      "pronunciationId": "w:distinction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:distinction#s2",
+      "pos": "n.",
+      "glossZh": "区分",
+      "pronunciationId": "w:distinction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

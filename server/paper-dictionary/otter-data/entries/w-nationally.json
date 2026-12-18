@@ -1,0 +1,72 @@
+{
+  "entryId": "w:nationally",
+  "headword": "nationally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:national",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "national",
+        "kind": "base",
+        "entryId": "w:national"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnæʃnəli/",
+    "us": "/ˈnæʃnəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nationally#p-main",
+      "ipa": {
+        "uk": "/ˈnæʃnəli/",
+        "us": "/ˈnæʃnəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nationally#s1",
+      "pos": "adv.",
+      "glossZh": "在全国范围内",
+      "pronunciationId": "w:nationally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

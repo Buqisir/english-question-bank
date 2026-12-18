@@ -1,0 +1,120 @@
+{
+  "entryId": "w:overflow",
+  "headword": "overflow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "flow",
+        "kind": "base",
+        "entryId": "w:flow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈfləʊ/",
+    "us": "/ˌoʊvəˈfloʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overflow#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈfləʊ/",
+        "us": "/ˌoʊvəˈfloʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "overflows",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "overflowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overflowed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "overflown",
+      "tags": [
+        "participle",
+        "past",
+        "proscribed",
+        "sometimes"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overflow#s1",
+      "pos": "v.",
+      "glossZh": "溢出；漫出",
+      "pronunciationId": "w:overflow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overflow#s2",
+      "pos": "n.",
+      "glossZh": "溢出的东西",
+      "pronunciationId": "w:overflow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

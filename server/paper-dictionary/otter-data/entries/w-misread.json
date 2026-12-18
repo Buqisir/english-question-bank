@@ -1,0 +1,87 @@
+{
+  "entryId": "w:misread",
+  "headword": "misread",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:read",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "read",
+        "kind": "base",
+        "entryId": "w:read"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mɪsˈriːd/",
+    "us": "/mɪsˈriːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misread#p-main",
+      "ipa": {
+        "uk": "/mɪsˈriːd/",
+        "us": "/mɪsˈriːd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misreads",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misreading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misread#s1",
+      "pos": "v.",
+      "glossZh": "误读；误解",
+      "pronunciationId": "w:misread#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

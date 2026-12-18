@@ -1,0 +1,79 @@
+{
+  "entryId": "w:admiration",
+  "headword": "admiration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:admire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "admire",
+        "kind": "base",
+        "entryId": "w:admire"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌædməˈreɪʃən/",
+    "us": "/ˌædməˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:admiration#p-main",
+      "ipa": {
+        "uk": "/ˌædməˈreɪʃən/",
+        "us": "/ˌædməˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "admirations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:admiration#s1",
+      "pos": "n.",
+      "glossZh": "赞赏；敬佩",
+      "pronunciationId": "w:admiration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

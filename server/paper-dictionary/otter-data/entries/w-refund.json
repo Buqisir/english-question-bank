@@ -1,0 +1,96 @@
+{
+  "entryId": "w:refund",
+  "headword": "refund",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːfʌnd/",
+    "us": "/ˈriːfʌnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refund#p-main",
+      "ipa": {
+        "uk": "/ˈriːfʌnd/",
+        "us": "/ˈriːfʌnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "refunds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "refunding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "refunded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refund#s1",
+      "pos": "n.",
+      "glossZh": "退款；退还的钱",
+      "pronunciationId": "w:refund#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:refund#s2",
+      "pos": "v.",
+      "glossZh": "退还钱款",
+      "pronunciationId": "w:refund#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

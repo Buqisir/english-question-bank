@@ -1,0 +1,57 @@
+{
+  "entryId": "w:ineffective",
+  "headword": "ineffective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnɪˈfektɪv/",
+    "us": "/ˌɪnɪˈfektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ineffective#p-main",
+      "ipa": {
+        "uk": "/ˌɪnɪˈfektɪv/",
+        "us": "/ˌɪnɪˈfektɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ineffective#s1",
+      "pos": "adj.",
+      "glossZh": "无效的；不起作用的",
+      "pronunciationId": "w:ineffective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:preparation",
+  "headword": "preparation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:prepare",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "prepare",
+        "kind": "base",
+        "entryId": "w:prepare"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌprepəˈreɪʃən/",
+    "us": "/ˌprepəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preparation#p-main",
+      "ipa": {
+        "uk": "/ˌprepəˈreɪʃən/",
+        "us": "/ˌprepəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "preparations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preparation#s1",
+      "pos": "n.",
+      "glossZh": "准备；筹备",
+      "pronunciationId": "w:preparation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:preparation#s2",
+      "pos": "n.",
+      "glossZh": "准备就绪；有备状态",
+      "pronunciationId": "w:preparation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:uncomfortable",
+  "headword": "uncomfortable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:comfortable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "comfortable",
+        "kind": "base",
+        "entryId": "w:comfortable"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkʌmftəbl/",
+    "us": "/ˌʌnˈkʌmftəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncomfortable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkʌmftəbl/",
+        "us": "/ˌʌnˈkʌmftəbl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncomfortable#s1",
+      "pos": "adj.",
+      "glossZh": "不舒服的",
+      "pronunciationId": "w:uncomfortable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uncomfortable#s2",
+      "pos": "adj.",
+      "glossZh": "不自在的；焦虑的",
+      "pronunciationId": "w:uncomfortable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

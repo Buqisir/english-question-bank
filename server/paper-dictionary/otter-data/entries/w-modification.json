@@ -1,0 +1,92 @@
+{
+  "entryId": "w:modification",
+  "headword": "modification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:modify",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "modify",
+        "kind": "base",
+        "entryId": "w:modify"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɒdɪfɪˈkeɪʃən/",
+    "us": "/ˌmɑːdɪfɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:modification#p-main",
+      "ipa": {
+        "uk": "/ˌmɒdɪfɪˈkeɪʃən/",
+        "us": "/ˌmɑːdɪfɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "modifications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:modification#s1",
+      "pos": "n.",
+      "glossZh": "改动；改进",
+      "pronunciationId": "w:modification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:modification#s2",
+      "pos": "n.",
+      "glossZh": "修改；调整",
+      "pronunciationId": "w:modification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

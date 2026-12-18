@@ -1,0 +1,133 @@
+{
+  "entryId": "w:deepen",
+  "headword": "deepen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "base",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːpən/",
+    "us": "/ˈdiːpən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deepen#p-main",
+      "ipa": {
+        "uk": "/ˈdiːpən/",
+        "us": "/ˈdiːpən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "deepens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "deepening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "deepened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deepen#s1",
+      "pos": "v.",
+      "glossZh": "使变深",
+      "pronunciationId": "w:deepen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deepen#s2",
+      "pos": "v.",
+      "glossZh": "使感情更强烈",
+      "pronunciationId": "w:deepen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deepen#s3",
+      "pos": "v.",
+      "glossZh": "使理解更深入",
+      "pronunciationId": "w:deepen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deepen#s4",
+      "pos": "v.",
+      "glossZh": "变深",
+      "pronunciationId": "w:deepen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

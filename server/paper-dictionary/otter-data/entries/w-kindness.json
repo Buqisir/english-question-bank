@@ -1,0 +1,72 @@
+{
+  "entryId": "w:kindness",
+  "headword": "kindness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:kind",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "kind",
+        "kind": "base",
+        "entryId": "w:kind"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkaɪndnəs/",
+    "us": "/ˈkaɪndnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kindness#p-main",
+      "ipa": {
+        "uk": "/ˈkaɪndnəs/",
+        "us": "/ˈkaɪndnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kindness#s1",
+      "pos": "n.",
+      "glossZh": "善意；友善；仁慈",
+      "pronunciationId": "w:kindness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

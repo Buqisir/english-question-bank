@@ -1,0 +1,111 @@
+{
+  "entryId": "w:shaky",
+  "headword": "shaky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shake",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "shake",
+        "kind": "base",
+        "entryId": "w:shake"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃeɪki/",
+    "us": "/ˈʃeɪki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shaky#p-main",
+      "ipa": {
+        "uk": "/ˈʃeɪki/",
+        "us": "/ˈʃeɪki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shakier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "shakiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shaky#s1",
+      "pos": "adj.",
+      "glossZh": "摇晃的；颤抖的",
+      "pronunciationId": "w:shaky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shaky#s2",
+      "pos": "adj.",
+      "glossZh": "紧张的；不安的",
+      "pronunciationId": "w:shaky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shaky#s3",
+      "pos": "adj.",
+      "glossZh": "不稳固的；不可靠的",
+      "pronunciationId": "w:shaky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

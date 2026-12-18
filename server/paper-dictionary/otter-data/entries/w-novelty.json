@@ -1,0 +1,92 @@
+{
+  "entryId": "w:novelty",
+  "headword": "novelty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:novel",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "novel",
+        "kind": "base",
+        "entryId": "w:novel"
+      },
+      {
+        "text": "ty",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnɒvəlti/",
+    "us": "/ˈnɑːvəlti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:novelty#p-main",
+      "ipa": {
+        "uk": "/ˈnɒvəlti/",
+        "us": "/ˈnɑːvəlti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "novelties",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:novelty#s1",
+      "pos": "n.",
+      "glossZh": "新鲜感；新奇性",
+      "pronunciationId": "w:novelty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:novelty#s2",
+      "pos": "n.",
+      "glossZh": "新奇的东西",
+      "pronunciationId": "w:novelty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:revision",
+  "headword": "revision",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:revise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "revise",
+        "kind": "base",
+        "entryId": "w:revise"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈvɪʒən/",
+    "us": "/rəˈvɪʒən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:revision#p-main",
+      "ipa": {
+        "uk": "/rɪˈvɪʒən/",
+        "us": "/rəˈvɪʒən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "revisions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:revision#s1",
+      "pos": "n.",
+      "glossZh": "修改；修订过程",
+      "pronunciationId": "w:revision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:revision#s2",
+      "pos": "n.",
+      "glossZh": "考试复习",
+      "pronunciationId": "w:revision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

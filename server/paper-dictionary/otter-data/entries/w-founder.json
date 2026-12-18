@@ -1,0 +1,121 @@
+{
+  "entryId": "w:founder",
+  "headword": "founder",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:found",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "found",
+        "kind": "base",
+        "entryId": "w:found"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfaʊndə/",
+    "us": "/ˈfaʊndər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:founder#p-main",
+      "ipa": {
+        "uk": "/ˈfaʊndə/",
+        "us": "/ˈfaʊndər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "founders",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "foundering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "foundered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:founder#s1",
+      "pos": "n.",
+      "glossZh": "创始人",
+      "pronunciationId": "w:founder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:founder#s2",
+      "pos": "v.",
+      "glossZh": "沉没",
+      "pronunciationId": "w:founder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:founder#s3",
+      "pos": "v.",
+      "glossZh": "失败",
+      "pronunciationId": "w:founder#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

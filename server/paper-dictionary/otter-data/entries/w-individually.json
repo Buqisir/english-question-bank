@@ -1,0 +1,72 @@
+{
+  "entryId": "w:individually",
+  "headword": "individually",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:individual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "individual",
+        "kind": "base",
+        "entryId": "w:individual"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪndɪˈvɪdʒuəli/",
+    "us": "/ˌɪndɪˈvɪdʒuəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:individually#p-main",
+      "ipa": {
+        "uk": "/ˌɪndɪˈvɪdʒuəli/",
+        "us": "/ˌɪndɪˈvɪdʒuəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:individually#s1",
+      "pos": "adv.",
+      "glossZh": "分别地；各自地",
+      "pronunciationId": "w:individually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

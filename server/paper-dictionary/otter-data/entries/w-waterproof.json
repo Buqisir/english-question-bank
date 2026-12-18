@@ -1,0 +1,110 @@
+{
+  "entryId": "w:waterproof",
+  "headword": "waterproof",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      },
+      {
+        "text": "proof",
+        "kind": "part",
+        "entryId": "w:proof"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɒtəpruːf/",
+    "us": "/ˈwɑːtəpruːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:waterproof#p-main",
+      "ipa": {
+        "uk": "/ˈwɒtəpruːf/",
+        "us": "/ˈwɑːtəpruːf/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "waterproofs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "waterproofing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "waterproofed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:waterproof#s1",
+      "pos": "v.",
+      "glossZh": "使……防水",
+      "pronunciationId": "w:waterproof#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:waterproof#s2",
+      "pos": "adj.",
+      "glossZh": "防水的；耐水的",
+      "pronunciationId": "w:waterproof#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

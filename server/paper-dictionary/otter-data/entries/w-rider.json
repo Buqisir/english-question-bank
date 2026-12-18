@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rider",
+  "headword": "rider",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ride",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ride",
+        "kind": "base",
+        "entryId": "w:ride"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈraɪdə/",
+    "us": "/ˈraɪdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rider#p-main",
+      "ipa": {
+        "uk": "/ˈraɪdə/",
+        "us": "/ˈraɪdər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "riders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rider#s1",
+      "pos": "n.",
+      "glossZh": "骑乘的人",
+      "pronunciationId": "w:rider#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

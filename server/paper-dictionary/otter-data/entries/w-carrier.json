@@ -1,0 +1,79 @@
+{
+  "entryId": "w:carrier",
+  "headword": "carrier",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:carry",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "carry",
+        "kind": "base",
+        "entryId": "w:carry"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkærɪə/",
+    "us": "/ˈkærɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:carrier#p-main",
+      "ipa": {
+        "uk": "/ˈkærɪə/",
+        "us": "/ˈkærɪər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "carriers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:carrier#s1",
+      "pos": "n.",
+      "glossZh": "承载者；运输工具",
+      "pronunciationId": "w:carrier#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

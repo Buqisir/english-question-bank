@@ -1,0 +1,126 @@
+{
+  "entryId": "w:brighten",
+  "headword": "brighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bright",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bright",
+        "kind": "base",
+        "entryId": "w:bright"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbraɪtn/",
+    "us": "/ˈbraɪtn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brighten#p-main",
+      "ipa": {
+        "uk": "/ˈbraɪtn/",
+        "us": "/ˈbraɪtn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "brightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "brightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "brightened",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brighten#s1",
+      "pos": "v.",
+      "glossZh": "使变亮",
+      "pronunciationId": "w:brighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:brighten#s2",
+      "pos": "v.",
+      "glossZh": "使快活；使有希望",
+      "pronunciationId": "w:brighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:brighten#s3",
+      "pos": "v.",
+      "glossZh": "变亮；放晴",
+      "pronunciationId": "w:brighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

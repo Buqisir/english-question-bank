@@ -1,0 +1,95 @@
+{
+  "entryId": "w:sponsorship",
+  "headword": "sponsorship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sponsor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sponsor",
+        "kind": "base",
+        "entryId": "w:sponsor"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɒnsəʃɪp/",
+    "us": "/ˈspɑːnsəʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sponsorship#p-main",
+      "ipa": {
+        "uk": "/ˈspɒnsəʃɪp/",
+        "us": "/ˈspɑːnsəʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "sponsorships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sponsorship#s1",
+      "pos": "n.",
+      "glossZh": "赞助",
+      "pronunciationId": "w:sponsorship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sponsorship#s2",
+      "pos": "n.",
+      "glossZh": "赞助资金",
+      "pronunciationId": "w:sponsorship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,121 @@
+{
+  "entryId": "w:disadvantage",
+  "headword": "disadvantage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:advantage",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "advantage",
+        "kind": "base",
+        "entryId": "w:advantage"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsədˈvɑːntɪdʒ/",
+    "us": "/ˌdɪsədˈvæntɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disadvantage#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsədˈvɑːntɪdʒ/",
+        "us": "/ˌdɪsədˈvæntɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disadvantages",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disadvantaging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disadvantaged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disadvantage#s1",
+      "pos": "n.",
+      "glossZh": "缺点；不便之处",
+      "pronunciationId": "w:disadvantage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disadvantage#s2",
+      "pos": "n.",
+      "glossZh": "劣势；不利条件",
+      "pronunciationId": "w:disadvantage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disadvantage#s3",
+      "pos": "v.",
+      "glossZh": "使处于不利地位",
+      "pronunciationId": "w:disadvantage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

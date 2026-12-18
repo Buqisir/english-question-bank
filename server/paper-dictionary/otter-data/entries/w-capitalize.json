@@ -1,0 +1,107 @@
+{
+  "entryId": "w:capitalize",
+  "headword": "capitalize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:capital",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "capital",
+        "kind": "base",
+        "entryId": "w:capital"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæpətəˌlaɪz/",
+    "us": "/ˈkæpətəˌlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:capitalize#p-main",
+      "ipa": {
+        "uk": "/ˈkæpətəˌlaɪz/",
+        "us": "/ˈkæpətəˌlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "capitalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "capitalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "capitalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:capitalize#s1",
+      "pos": "v.",
+      "glossZh": "用大写字母书写",
+      "pronunciationId": "w:capitalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:capitalize#s2",
+      "pos": "v.",
+      "glossZh": "抓住并利用",
+      "pronunciationId": "w:capitalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

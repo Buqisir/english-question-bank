@@ -1,0 +1,105 @@
+{
+  "entryId": "w:attachment",
+  "headword": "attachment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attach",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attach",
+        "kind": "base",
+        "entryId": "w:attach"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtætʃmənt/",
+    "us": "/əˈtætʃmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attachment#p-main",
+      "ipa": {
+        "uk": "/əˈtætʃmənt/",
+        "us": "/əˈtætʃmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "attachments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attachment#s1",
+      "pos": "n.",
+      "glossZh": "连接；附着",
+      "pronunciationId": "w:attachment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attachment#s2",
+      "pos": "n.",
+      "glossZh": "依恋；感情联系",
+      "pronunciationId": "w:attachment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attachment#s3",
+      "pos": "n.",
+      "glossZh": "电子邮件附件",
+      "pronunciationId": "w:attachment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

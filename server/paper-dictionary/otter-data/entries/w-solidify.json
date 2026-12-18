@@ -1,0 +1,107 @@
+{
+  "entryId": "w:solidify",
+  "headword": "solidify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:solid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "solid",
+        "kind": "base",
+        "entryId": "w:solid"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈlɪdɪˌfaɪ/",
+    "us": "/səˈlɪdəˌfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:solidify#p-main",
+      "ipa": {
+        "uk": "/səˈlɪdɪˌfaɪ/",
+        "us": "/səˈlɪdəˌfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "solidifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "solidifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "solidified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:solidify#s1",
+      "pos": "v.",
+      "glossZh": "使凝固",
+      "pronunciationId": "w:solidify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:solidify#s2",
+      "pos": "v.",
+      "glossZh": "巩固；加强",
+      "pronunciationId": "w:solidify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

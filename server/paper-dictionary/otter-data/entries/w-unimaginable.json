@@ -1,0 +1,76 @@
+{
+  "entryId": "w:unimaginable",
+  "headword": "unimaginable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:imagine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "imagine",
+        "kind": "base",
+        "entryId": "w:imagine"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnɪˈmædʒɪnəbəl/",
+    "us": "/ˌʌnɪˈmædʒɪnəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unimaginable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnɪˈmædʒɪnəbəl/",
+        "us": "/ˌʌnɪˈmædʒɪnəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unimaginable#s1",
+      "pos": "adj.",
+      "glossZh": "难以想象的；不可思议的",
+      "pronunciationId": "w:unimaginable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:reviewer",
+  "headword": "reviewer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:review",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "review",
+        "kind": "base",
+        "entryId": "w:review"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈvjuːə/",
+    "us": "/rɪˈvjuːər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reviewer#p-main",
+      "ipa": {
+        "uk": "/rɪˈvjuːə/",
+        "us": "/rɪˈvjuːər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reviewers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reviewer#s1",
+      "pos": "n.",
+      "glossZh": "报刊评论者",
+      "pronunciationId": "w:reviewer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reviewer#s2",
+      "pos": "n.",
+      "glossZh": "艺术作品评论者",
+      "pronunciationId": "w:reviewer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

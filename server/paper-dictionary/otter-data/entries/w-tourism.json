@@ -1,0 +1,85 @@
+{
+  "entryId": "w:tourism",
+  "headword": "tourism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tour",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tour",
+        "kind": "base",
+        "entryId": "w:tour"
+      },
+      {
+        "text": "ism",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtɔːrɪzəm/",
+    "us": "/ˈtɔːrɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tourism#p-main",
+      "ipa": {
+        "uk": "/ˈtɔːrɪzəm/",
+        "us": "/ˈtɔːrɪzəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tourism#s1",
+      "pos": "n.",
+      "glossZh": "旅行观光活动",
+      "pronunciationId": "w:tourism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tourism#s2",
+      "pos": "n.",
+      "glossZh": "旅游业",
+      "pronunciationId": "w:tourism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

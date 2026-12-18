@@ -1,0 +1,72 @@
+{
+  "entryId": "w:severely",
+  "headword": "severely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:severe",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "severe",
+        "kind": "base",
+        "entryId": "w:severe"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪˈvɪəli/",
+    "us": "/sɪˈvɪrli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:severely#p-main",
+      "ipa": {
+        "uk": "/sɪˈvɪəli/",
+        "us": "/sɪˈvɪrli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:severely#s1",
+      "pos": "adv.",
+      "glossZh": "严厉地；严重地",
+      "pronunciationId": "w:severely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

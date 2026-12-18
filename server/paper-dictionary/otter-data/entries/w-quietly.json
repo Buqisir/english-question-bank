@@ -1,0 +1,72 @@
+{
+  "entryId": "w:quietly",
+  "headword": "quietly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:quiet",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "quiet",
+        "kind": "base",
+        "entryId": "w:quiet"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwaɪətli/",
+    "us": "/ˈkwaɪətli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quietly#p-main",
+      "ipa": {
+        "uk": "/ˈkwaɪətli/",
+        "us": "/ˈkwaɪətli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quietly#s1",
+      "pos": "adv.",
+      "glossZh": "安静地；悄悄地",
+      "pronunciationId": "w:quietly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

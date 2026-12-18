@@ -1,0 +1,79 @@
+{
+  "entryId": "w:wildfire",
+  "headword": "wildfire",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wild",
+        "kind": "part",
+        "entryId": "w:wild"
+      },
+      {
+        "text": "fire",
+        "kind": "part",
+        "entryId": "w:fire"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwaɪldˌfaɪə/",
+    "us": "/ˈwaɪldˌfaɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wildfire#p-main",
+      "ipa": {
+        "uk": "/ˈwaɪldˌfaɪə/",
+        "us": "/ˈwaɪldˌfaɪər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wildfires",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wildfire#s1",
+      "pos": "n.",
+      "glossZh": "野火；野外火灾",
+      "pronunciationId": "w:wildfire#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

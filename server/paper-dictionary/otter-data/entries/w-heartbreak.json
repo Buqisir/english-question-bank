@@ -1,0 +1,79 @@
+{
+  "entryId": "w:heartbreak",
+  "headword": "heartbreak",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "heart",
+        "kind": "part",
+        "entryId": "w:heart"
+      },
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːtbreɪk/",
+    "us": "/ˈhɑːrtbreɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heartbreak#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːtbreɪk/",
+        "us": "/ˈhɑːrtbreɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "heartbreaks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heartbreak#s1",
+      "pos": "n.",
+      "glossZh": "心碎；极度悲痛",
+      "pronunciationId": "w:heartbreak#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

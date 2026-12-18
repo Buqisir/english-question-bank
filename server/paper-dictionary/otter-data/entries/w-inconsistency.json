@@ -1,0 +1,77 @@
+{
+  "entryId": "w:inconsistency",
+  "headword": "inconsistency",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnkənˈsɪstnsi/",
+    "us": "/ˌɪnkənˈsɪstənsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inconsistency#p-main",
+      "ipa": {
+        "uk": "/ˌɪnkənˈsɪstnsi/",
+        "us": "/ˌɪnkənˈsɪstənsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inconsistencies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inconsistency#s1",
+      "pos": "n.",
+      "glossZh": "不一致；前后不符",
+      "pronunciationId": "w:inconsistency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inconsistency#s2",
+      "pos": "n.",
+      "glossZh": "逻辑矛盾",
+      "pronunciationId": "w:inconsistency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

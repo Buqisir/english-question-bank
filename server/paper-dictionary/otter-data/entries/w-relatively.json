@@ -1,0 +1,72 @@
+{
+  "entryId": "w:relatively",
+  "headword": "relatively",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:relative",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "relative",
+        "kind": "base",
+        "entryId": "w:relative"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrelətɪvli/",
+    "us": "/ˈrelətɪvli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:relatively#p-main",
+      "ipa": {
+        "uk": "/ˈrelətɪvli/",
+        "us": "/ˈrelətɪvli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:relatively#s1",
+      "pos": "adv.",
+      "glossZh": "相对地；相比之下",
+      "pronunciationId": "w:relatively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

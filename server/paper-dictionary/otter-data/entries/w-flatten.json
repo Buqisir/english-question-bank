@@ -1,0 +1,120 @@
+{
+  "entryId": "w:flatten",
+  "headword": "flatten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "flat",
+        "kind": "base",
+        "entryId": "w:flat"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflætən/",
+    "us": "/ˈflætən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flatten#p-main",
+      "ipa": {
+        "uk": "/ˈflætən/",
+        "us": "/ˈflætən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flattens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "flattening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "flattened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flatten#s1",
+      "pos": "v.",
+      "glossZh": "把……压平",
+      "pronunciationId": "w:flatten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flatten#s2",
+      "pos": "v.",
+      "glossZh": "击倒；打趴",
+      "pronunciationId": "w:flatten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flatten#s3",
+      "pos": "v.",
+      "glossZh": "趋于平稳",
+      "pronunciationId": "w:flatten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

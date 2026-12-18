@@ -1,0 +1,85 @@
+{
+  "entryId": "w:positively",
+  "headword": "positively",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:positive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "positive",
+        "kind": "base",
+        "entryId": "w:positive"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒzətɪvli/",
+    "us": "/ˈpɑːzətɪvli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:positively#p-main",
+      "ipa": {
+        "uk": "/ˈpɒzətɪvli/",
+        "us": "/ˈpɑːzətɪvli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:positively#s1",
+      "pos": "adv.",
+      "glossZh": "积极地",
+      "pronunciationId": "w:positively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:positively#s2",
+      "pos": "adv.",
+      "glossZh": "肯定地",
+      "pronunciationId": "w:positively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

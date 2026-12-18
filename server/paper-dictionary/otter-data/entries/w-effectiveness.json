@@ -1,0 +1,76 @@
+{
+  "entryId": "w:effectiveness",
+  "headword": "effectiveness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:effect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "effect",
+        "kind": "base",
+        "entryId": "w:effect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfektɪvnɪs/",
+    "us": "/ɪˈfektɪvnɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:effectiveness#p-main",
+      "ipa": {
+        "uk": "/ɪˈfektɪvnɪs/",
+        "us": "/ɪˈfektɪvnɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:effectiveness#s1",
+      "pos": "n.",
+      "glossZh": "有效性",
+      "pronunciationId": "w:effectiveness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

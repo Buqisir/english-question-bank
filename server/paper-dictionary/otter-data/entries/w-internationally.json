@@ -1,0 +1,72 @@
+{
+  "entryId": "w:internationally",
+  "headword": "internationally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:international",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "international",
+        "kind": "base",
+        "entryId": "w:international"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈnæʃnəli/",
+    "us": "/ˌɪntərˈnæʃnəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:internationally#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈnæʃnəli/",
+        "us": "/ˌɪntərˈnæʃnəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:internationally#s1",
+      "pos": "adv.",
+      "glossZh": "在国际范围内；在各国之间",
+      "pronunciationId": "w:internationally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

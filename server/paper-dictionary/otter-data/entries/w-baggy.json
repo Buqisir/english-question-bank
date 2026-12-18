@@ -1,0 +1,85 @@
+{
+  "entryId": "w:baggy",
+  "headword": "baggy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bag",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bag",
+        "kind": "base",
+        "entryId": "w:bag"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbæɡi/",
+    "us": "/ˈbæɡi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:baggy#p-main",
+      "ipa": {
+        "uk": "/ˈbæɡi/",
+        "us": "/ˈbæɡi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "baggier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "baggiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:baggy#s1",
+      "pos": "adj.",
+      "glossZh": "宽松的；肥大的",
+      "pronunciationId": "w:baggy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:performer",
+  "headword": "performer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:perform",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "perform",
+        "kind": "base",
+        "entryId": "w:perform"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈfɔːmə/",
+    "us": "/pərˈfɔːrmər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:performer#p-main",
+      "ipa": {
+        "uk": "/pəˈfɔːmə/",
+        "us": "/pərˈfɔːrmər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "performers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:performer#s1",
+      "pos": "n.",
+      "glossZh": "表演者；演出者",
+      "pronunciationId": "w:performer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

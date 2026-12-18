@@ -1,0 +1,79 @@
+{
+  "entryId": "w:employment",
+  "headword": "employment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:employ",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "employ",
+        "kind": "base",
+        "entryId": "w:employ"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈplɔɪmənt/",
+    "us": "/ɪmˈplɔɪmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:employment#p-main",
+      "ipa": {
+        "uk": "/ɪmˈplɔɪmənt/",
+        "us": "/ɪmˈplɔɪmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "employments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:employment#s1",
+      "pos": "n.",
+      "glossZh": "工作；职业；就业",
+      "pronunciationId": "w:employment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

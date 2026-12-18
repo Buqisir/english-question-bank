@@ -1,0 +1,92 @@
+{
+  "entryId": "w:illustration",
+  "headword": "illustration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:illustrate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "illustrate",
+        "kind": "base",
+        "entryId": "w:illustrate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪləˈstreɪʃən/",
+    "us": "/ˌɪləˈstreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:illustration#p-main",
+      "ipa": {
+        "uk": "/ˌɪləˈstreɪʃən/",
+        "us": "/ˌɪləˈstreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "illustrations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:illustration#s1",
+      "pos": "n.",
+      "glossZh": "例证；说明性的事例",
+      "pronunciationId": "w:illustration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:illustration#s2",
+      "pos": "n.",
+      "glossZh": "插图；说明图",
+      "pronunciationId": "w:illustration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

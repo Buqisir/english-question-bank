@@ -1,0 +1,72 @@
+{
+  "entryId": "w:parental",
+  "headword": "parental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:parent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "parent",
+        "kind": "base",
+        "entryId": "w:parent"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈrentəl/",
+    "us": "/pəˈrentəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:parental#p-main",
+      "ipa": {
+        "uk": "/pəˈrentəl/",
+        "us": "/pəˈrentəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:parental#s1",
+      "pos": "adj.",
+      "glossZh": "父母的；与父母有关的",
+      "pronunciationId": "w:parental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

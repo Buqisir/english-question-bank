@@ -1,0 +1,57 @@
+{
+  "entryId": "w:ecological",
+  "headword": "ecological",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌiːkəˈlɒdʒɪkl/",
+    "us": "/ˌiːkəˈlɑːdʒɪkl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecological#p-main",
+      "ipa": {
+        "uk": "/ˌiːkəˈlɒdʒɪkl/",
+        "us": "/ˌiːkəˈlɑːdʒɪkl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecological#s1",
+      "pos": "adj.",
+      "glossZh": "生态学的；生态的",
+      "pronunciationId": "w:ecological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

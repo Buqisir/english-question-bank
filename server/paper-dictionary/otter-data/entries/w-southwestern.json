@@ -1,0 +1,75 @@
+{
+  "entryId": "w:southwestern",
+  "headword": "southwestern",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "south",
+        "kind": "part",
+        "entryId": "w:south"
+      },
+      {
+        "text": "western",
+        "kind": "part",
+        "entryId": "w:western"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/saʊθˈwestən/",
+    "us": "/saʊθˈwestən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:southwestern#p-main",
+      "ipa": {
+        "uk": "/saʊθˈwestən/",
+        "us": "/saʊθˈwestən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:southwestern#s1",
+      "pos": "adj.",
+      "glossZh": "西南的；西南部的",
+      "pronunciationId": "w:southwestern#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

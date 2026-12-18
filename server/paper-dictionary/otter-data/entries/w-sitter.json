@@ -1,0 +1,92 @@
+{
+  "entryId": "w:sitter",
+  "headword": "sitter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sit",
+        "kind": "base",
+        "entryId": "w:sit"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪtə/",
+    "us": "/ˈsɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sitter#p-main",
+      "ipa": {
+        "uk": "/ˈsɪtə/",
+        "us": "/ˈsɪtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sitters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sitter#s1",
+      "pos": "n.",
+      "glossZh": "肖像模特",
+      "pronunciationId": "w:sitter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sitter#s2",
+      "pos": "n.",
+      "glossZh": "临时保姆；照看者",
+      "pronunciationId": "w:sitter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

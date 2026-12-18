@@ -1,0 +1,79 @@
+{
+  "entryId": "w:willpower",
+  "headword": "willpower",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "will",
+        "kind": "part",
+        "entryId": "w:will"
+      },
+      {
+        "text": "power",
+        "kind": "part",
+        "entryId": "w:power"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɪlˌpaʊə/",
+    "us": "/ˈwɪlˌpaʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:willpower#p-main",
+      "ipa": {
+        "uk": "/ˈwɪlˌpaʊə/",
+        "us": "/ˈwɪlˌpaʊər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "willpowers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:willpower#s1",
+      "pos": "n.",
+      "glossZh": "意志力；坚持力",
+      "pronunciationId": "w:willpower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

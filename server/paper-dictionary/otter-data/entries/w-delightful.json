@@ -1,0 +1,97 @@
+{
+  "entryId": "w:delightful",
+  "headword": "delightful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:delight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "delight",
+        "kind": "base",
+        "entryId": "w:delight"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈlaɪtfl/",
+    "us": "/dɪˈlaɪtfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:delightful#p-main",
+      "ipa": {
+        "uk": "/dɪˈlaɪtfl/",
+        "us": "/dɪˈlaɪtfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "delightfuler",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "delightfuller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "delightfulest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "delightfullest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:delightful#s1",
+      "pos": "adj.",
+      "glossZh": "令人愉快的",
+      "pronunciationId": "w:delightful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}
