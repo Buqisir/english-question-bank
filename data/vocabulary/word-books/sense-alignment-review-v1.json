@@ -6560,6 +6560,18 @@
    "teachingSense": "取",
    "pick": "s1",
    "note": "词典 12-17 给 take 补了折叠义「采取」后规则拿不准；例句 He took his wallet from his pocket. 是拿取（2026-12-18 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0665-journey",
+   "teachingSense": "旅行",
+   "pick": "s1",
+   "note": "规则挂到 v.旅行，例句 The journey to the mountains took five hours. 是名词旅程（2026-12-18 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0980-dark",
+   "teachingSense": "黑暗的",
+   "pick": "s1",
+   "note": "规则挂到 n.黑暗，教学义和例句是形容词（2026-12-18 复核）"
   }
  ]
 }

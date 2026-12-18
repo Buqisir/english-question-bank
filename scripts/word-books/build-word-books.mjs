@@ -50,6 +50,11 @@ const gaokao = loadGaokao()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
 const review = readJson('data/vocabulary/word-books/sense-alignment-review-v1.json')
 const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row]))
+// 卡上没有教学例句的词（规划 12-17/18 定）：给现有卡挂例句、补教学义卡、覆盖个别义项的例句。新写句 Owner 批前不上卡。
+const teachingPlan = readJson('data/vocabulary/word-books/teaching-examples-v1.json')
+const SHOWN_STATUS = new Set(['approved', 'new-owner-approved'])
+const teachingCardsOf = new Map()
+for (const row of teachingPlan.teachingCards) teachingCardsOf.set(row.gaokaoEntryId, [...(teachingCardsOf.get(row.gaokaoEntryId) || []), row.senseId])
 // 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
 // 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
 const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v1.json')
@@ -212,6 +217,19 @@ for (const word of words) {
     examplesBySense.set(row.senseId, list)
   }
 }
+const plainExample = ({ id, english, chinese, highlight }) => ({ id, english, chinese, highlight })
+for (const [senseId, rule] of Object.entries(teachingPlan.examples)) {
+  const list = (examplesBySense.get(senseId) || []).filter((x) => rule.only.includes(x.id))
+  for (const x of rule.add || []) if (SHOWN_STATUS.has(x.status)) list.push(plainExample(x))
+  examplesBySense.set(senseId, list)
+}
+for (const { cardKey: key, example } of teachingPlan.attach) {
+  if (!SHOWN_STATUS.has(example.status)) continue
+  const senseId = key.slice(key.indexOf('#') + 1)
+  const list = examplesBySense.get(senseId) || []
+  if (!list.some((x) => x.english === example.english)) list.push(plainExample(example))
+  examplesBySense.set(senseId, list)
+}
 
 function phoneticsFor(word, cardEntry) {
   const own = cardEntry.entryId === word.entry.entryId
@@ -297,6 +315,15 @@ for (const word of words) {
   })
   const primary = sorted[0]
   const chosen = sorted.filter((item, i) => i === 0 || gaokaoCount(item.sense) > 0)
+  // 教学义补的卡排在主卡后面，按教学义顺序，不按真题次数往后放。
+  const teachingExtra = (teachingCardsOf.get(word.g.entryId) || []).map((senseId) => {
+    const hit = list.find((item) => item.sense.senseId === senseId)
+    if (!hit) throw new Error(`teaching-examples-v1: ${word.g.entryId} 的 ${senseId} 不在候选义项里`)
+    return hit
+  }).filter((item) => !chosen.includes(item))
+  const teachingOrder = (item) => word.teaching.findIndex((row) => row.senseId === item.sense.senseId)
+  teachingExtra.sort((a, b) => teachingOrder(a) - teachingOrder(b))
+  chosen.splice(1, 0, ...teachingExtra)
   const image = imageFor(word)
   const keys = []
   chosen.forEach((item, i) => {

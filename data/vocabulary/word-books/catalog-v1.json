@@ -22,7 +22,7 @@
    "kind": "main",
    "file": "books/gaokao-core-v1.json",
    "words": 1499,
-   "cards": 2336,
+   "cards": 2469,
    "primaryCards": 1499
   },
   {
@@ -32,7 +32,7 @@
    "kind": "screen",
    "file": "books/junior-screen-v1.json",
    "words": 1501,
-   "cards": 3786,
+   "cards": 3830,
    "primaryCards": 1501
   }
  ],
