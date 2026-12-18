@@ -1,3 +1,56 @@
+# 给本地 Codex 的提示词：第 005 批（词书教学义新卡补图，95 张，v3 画风，12-18 PT）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。第 004 批还没画完的话，先把 004 画完再画这批。
+
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-005.json 里 items 的顺序（seq 1–95）一口气画完，不用停下来等 Owner。中断后从 batch-005-done.json 里还没记的第一个接着画。
+
+画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
+
+1. 文件名用 draw.outputFile，以 --b005--v3.svg 结尾，带义项号（同一个词有两张，如 strike、bound、trial、bet、lie、fine）。两张不要画成同一个画面。
+2. 这批无人或只画手 39 张（41.1%）。
+3. 只有一张例外：seq 90（lie n.）画面里售票员要笑着指一指墙上的身高线，表示少年的谎被识破了；这是有意的，照画。其余每张仍然没人指着东西讲解。
+4. 记录：batch-005-done.json 追加 {"seq", "outputFile", "note"}；画满 50 张和画完时各拼一张联系表 review/batch-005-NN.png（每格写 seq 和单词），提交信息「词图第 005 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+5. 画完回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
+
+---
+
+# 给本地 Codex 的提示词：第 004 批（过生词补图，505 张，v3 画风，12-17 PT）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
+
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-004.json 里 items 的顺序（seq 1–505）一口气画完，不用停下来等 Owner。中断后从 batch-004-done.json 里还没记的第一个接着画。前 494 张是初中查漏词，最后 11 张（tail 字段）是旧原装图里带了字的，按新画面重画。
+
+## Owner 的画风要求（最优先）
+
+图要像从现实里本来就有、从插画图库里挑来的一刻，碰巧就是这个意思；不要为了解释这个词专门摆拍，也不要套固定模式。
+1. 不默认画人。people 是 none 的整张不画人，hands 的只画手不画脸，people 的才画人。这批无人或只画手 156 张（31%）。
+2. 有人时，人在做自己的事：侧面、背影、3/4 侧，不看镜头，不摆姿势，不举东西给看画的人，没人指着关键东西讲解。
+3. 不加解释装置：牌子、卡片、图表、屏幕上的符号、想法泡、箭头、声音线、动作线、图标、前后对比格，都不要。
+4. 构图轮换：远景、物件特写、只有手、背影、空无一人的场所，交替来。
+5. 没有字、字母、数字、标志。数字词（fifteen、twelfth 这类）也不画数字，靠画面里的东西表达，数不准没关系。
+
+自查：这张图不配单词、单独放进插画图库，看起来像一张普通的生活插画吗？像示意图就重画。
+
+## 每张的做法
+
+1. 读这条的 sentence（例句，图注会显示它，图要和这句话对得上）、draw.scene、draw.avoid、draw.people。画面都已写好，照着画，不要自己改构思。
+2. prompt 字段已经拼好（promptPrefix + Example sentence + Scene + Avoid），直接用。图像模型出 PNG（横版，至少 1536×1024），风格参考图：
+   - 人物：eqb-original-svg-v1 里的 romantic、slice、key、however、later、local、dream、expect；
+   - 无人构图：gaokao-frequency-0097-little、0149-through、0180-off、1428-absorb、0546-everything。
+3. 不合格就重新生成；绝不手写 SVG，也不手改路径。
+4. potrace 转 SVG：viewBox 0 0 1024 768，四周约 48 边距，只用黑白两色，不带 width/height，没有文字、<text>、<image>、外部字体，≤40 KB（最多 60 KB）。
+5. 存到 app/public/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/，文件名用 draw.outputFile（以 --b004--v3.svg 结尾）。旧图不要删、不要改。
+
+## 记录和提交
+
+- 每画完一张，在 batch-004-done.json 追加：{"seq", "outputFile", "note"}。没把握的写 note。
+- 每画满 100 张：拼一张联系表 review/batch-004-NN.png（每格写 seq 和单词），提交一次，提交信息「词图第 004 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+- 全部画完后回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
+
+---
+
+（以下是上一轮的提示词，已画完，留作参考）
+
 # 给本地 Codex 的提示词：第 002、003 批按 v3 画风全部重画（12-16 PT）
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。

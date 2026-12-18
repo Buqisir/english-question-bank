@@ -55,6 +55,14 @@ for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
   }
 }
 const sentenceType = (image) => (image.batch ? batchSentenceType.get(image.file) ?? null : 'approved')
+// 义项资产表里图注是某个 3000 词条自己已审例句（exampleId = 词条:a/b/c）、词书可取、能显示的图，按词条记第一张。
+const assetsByExample = new Map()
+for (const row of readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows) {
+  const exampleId = row.caption?.exampleId
+  if (!exampleId || !row.image?.display || !row.image.wordBooks || !['teaching-example', 'owner-approved-new'].includes(row.caption.source)) continue
+  const id = exampleId.slice(0, exampleId.lastIndexOf(':'))
+  if (!assetsByExample.has(id)) assetsByExample.set(id, row)
+}
 // 绑定句是这个词条自己的 a/b/c 句就用那个字母，否则用 v（只在读时出现，不进库也不进快照）。
 function sceneExample(id, bound) {
   const own = learning.get(id)?.examples.find((x) => x.english === bound.english)
@@ -76,6 +84,16 @@ for (const item of items) {
     if (!bound?.english || !APPROVED.has(sentenceType(image)) || !highlightFound(bound)) { stats.sceneSkipped += 1; continue }
     chosen = { ...base, example: sceneExample(id, bound) }
     break
+  }
+  // 第 004 批：图挂在这个词自己例句的义项上，而这个义项在书里没有卡（初中书卡挂的是别的义项），
+  // 就按这个词自己的已审例句（exampleId）直接从义项资产表取图，图和那句一起出。
+  if (!chosen) {
+    const row = assetsByExample.get(id)
+    if (row && highlightFound(row.caption)) {
+      chosen = { path: `${VISUAL_BASE}/${row.image.set}/${row.image.file}`, alt: row.image.alt || current.alt, version: `word-books-${row.image.set}` }
+      if (row.image.mode === 'sentence-scene') chosen.example = sceneExample(id, row.caption)
+      else chosen.binding = DIRECT
+    }
   }
   if (!chosen && review.get(id)?.verdict === 'ok') {
     const binding = current.binding
