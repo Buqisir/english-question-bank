@@ -156,10 +156,11 @@
 .handout-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
 .handout-mobile-panel {
   position: fixed;
-  inset: 56px 0 64px;
+  inset: 56px 0 0;
   z-index: 15;
   overflow-y: auto;
-  padding: 12px 12px 24px;
+  /* 铺到屏底、垫在底部标签下面，纸不会从两者之间露出来 */
+  padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
   background: var(--eqb-color-paper);
 }
 .handout-mobile-panel-title { margin: 0 0 8px; padding: 0 10px; font-weight: 600; }
