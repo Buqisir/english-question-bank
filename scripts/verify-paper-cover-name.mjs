@@ -160,7 +160,7 @@ const inner = cover => cover.kind === 'line' ? wrap(cover.text)
     `<span class="canonical-cover-name-matrix-row">${row.map(item => `<span>${esc(item)}</span>`).join('')}</span>`).join('')}</span><span class="canonical-cover-name-rest">${wrap(cover.rest)}</span>`
 const page = `<!doctype html><meta charset="utf-8"><style>${faces}${css}body{margin:0;font-family:"EQB Termes","EQB Source Han Serif",serif}.box{width:${lineWidthPt}pt}</style>
 <body class="paper-print">${samples.map(({ cover }, index) => `<div class="box"><h1 id="c${index}" class="canonical-paper-cover-title canonical-paper-cover-name" data-cover-name-kind="${cover.kind}" style="--canonical-cover-name-size:${cover.fontSizePt}pt;margin:0">${inner(cover)}</h1></div>`).join('')}</body>`
-const browser = await chromium.launch(process.env.EQB_CHROMIUM ? { executablePath: process.env.EQB_CHROMIUM } : {})
+const browser = await chromium.launch({ channel: 'chromium' })
 try {
   const tab = await browser.newPage()
   await tab.setContent(page)

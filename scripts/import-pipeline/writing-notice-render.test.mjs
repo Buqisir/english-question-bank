@@ -75,13 +75,15 @@ for (const family of ['application', 'continuation']) {
 
 // Frozen before the mapping change from each published paper's exact notice
 // block, compiled into the same structured fixture used by the real consumers.
+// Print hashes re-frozen for BUB-524: the only byte change is the cover-name rules
+// appended to the inlined paperLayout.css; the notice markup is identical.
 const historicalBytes = {
   application: [
-    'sha256:8b08ed6918082497ea43cebba04053f4f38e7390d331c47412a8d35264e53949',
+    'sha256:cf149c1d65db66768f08fb8cde75a6f05de6eddaeed35a33869a95a480d7ecf0',
     'sha256:c827915df351bb080345067928ff441c15026820bcd6fce45fe6731936adbaf2',
   ],
   continuation: [
-    'sha256:2139f3545cca29518d0c848fb45df9d5caac0619df386df9226073322ded92b8',
+    'sha256:a24dd9b84cbe55166dc2250f74b7ccf681d626dcfb59da2940c738fe23d41ac5',
     'sha256:c43d753fc6ea66db129ff714b35cc33c27fc6c63d3ac9381c09ef3df68c2f79a',
   ],
 }
