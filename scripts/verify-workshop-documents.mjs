@@ -25,7 +25,7 @@ import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookP
 import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
-import { defaultHandoutRecipe, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
+import { defaultHandoutRecipe, handoutAnswerBlock, handoutSnapHash, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 
 let failed = 0
@@ -84,6 +84,18 @@ check('unknown tool and empty title are refused',
   check('a handout template stores a handout recipe and lists apart from handouts',
     tpl.tool === 'handout-template' && listWorkshopDocuments(db, 'user-t', { tool: 'handout-template' }).length === 1
     && listWorkshopDocuments(db, 'user-t', { tool: 'handout' }).length === 0)
+  // 站内资源块（BUB-535 第 3 步）：存原题引用 + 快照 + 快照指纹，答案自动汇到答案页。
+  const snap = { title: [{ t: 'Reading B' }], source: [{ t: '2026 深圳一模' }], body: [{ k: 'p', t: [{ t: 'When I wrote my first book.' }] }, { k: 'q', t: [{ t: '24. Why?' }] }], answers: [{ q: '24', a: 'C' }] }
+  const withRes = { ...defaultHandoutRecipe('资源'), blocks: [...defaultHandoutRecipe('资源').blocks, { id: 'r1', type: 'res', kind: 'group', ref: { ids: ['group-1'], paperId: 'paper-1', hash: handoutSnapHash(snap) }, snap }] }
+  const resDoc = createWorkshopDocument(db, 'user-t', { tool: 'handout', title: '资源', recipe: withRes }, { validateRecipe: validateHandoutRecipe })
+  const savedRes = resDoc.recipe.blocks.find(block => block.type === 'res')
+  check('a handout res block keeps its reference, snapshot and fingerprint',
+    savedRes?.ref.ids[0] === 'group-1' && savedRes.ref.hash === handoutSnapHash(snap) && savedRes.snap.answers[0].a === 'C')
+  check('a handout res block with a bad reference id is refused',
+    throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout', title: 'x', recipe: { ...withRes, blocks: [{ ...withRes.blocks.at(-1), ref: { ids: ['bad id/'], hash: 'a' } }] } }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
+  const answerPage = handoutAnswerBlock(resDoc.recipe)
+  check('the answer page gathers each res block answers',
+    answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => item.t.includes('24 C'))))
   check('a handout template still refuses a copybook recipe',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout-template', title: 't', recipe: recipe() }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
 }

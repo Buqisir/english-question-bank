@@ -194,6 +194,25 @@ export const HANDOUT_CSS = `
 .hd-tb .hd-p { text-align: start; }
 .hd-block--table.hd-st-grid .hd-tb td { border: 0.5pt solid var(--bx-line); }
 
+/* 站内资源块（第 3 步）：引用原题的快照，样子跟正文一路，按行跨页（不画外框，拆开不会断框）。 */
+.hd-block--res { padding-bottom: calc(3 * var(--g)); }
+.hd-res-head { display: flex; align-items: baseline; gap: 3mm; padding-bottom: var(--g); }
+.hd-res-title { color: var(--hd-deep); font: 700 10.5pt/16.5pt var(--zh); }
+.hd-res-source { color: var(--hd-muted); font: 400 9pt/16.5pt var(--zh); }
+.hd-rp { margin: 0; font: 400 10.5pt/16.5pt var(--zh); text-align: justify; white-space: pre-wrap; }
+.hd-rp:empty::before { content: '\\200b'; }
+.hd-res-p { text-indent: 1.5em; }
+.hd-res-q { margin-top: var(--g); text-indent: 0; }
+.hd-res-q:first-of-type { margin-top: 0; }
+.hd-res-p + .hd-res-q, .hd-res-o + .hd-res-q { margin-top: calc(2 * var(--g)); }
+.hd-res-o { padding-left: 5mm; text-indent: 0; text-align: start; }
+.hd-res-w { padding-left: 5mm; text-indent: -5mm; text-align: start; }
+.hd-res-h { margin-top: calc(2 * var(--g)); color: var(--hd-deep); font-weight: 700; text-indent: 0; text-align: start; }
+.hd-res-h:first-of-type { margin-top: 0; }
+.hd-res-a { text-indent: 0; text-align: start; }
+.hd-res--answers .hd-res-title { color: var(--hd-ink); font: 700 14pt/22pt var(--zh); }
+.hd-res--answers .hd-res-head { padding-bottom: calc(2 * var(--g)); }
+
 /* 书写区 */
 .hd-block { --hd-wr-line: 9mm; }
 .hd-wr-line { height: var(--hd-wr-line); border-bottom: 0.6pt solid var(--hd-mid); }

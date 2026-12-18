@@ -15,7 +15,12 @@ export const HANDOUT_SCHEMA_VERSION = 1
 
 // 块的种类。heading / text 是文字块（长了按行拆到下一页）；其余是构件，整块不跨页。
 export const HANDOUT_TEXT_BLOCKS = Object.freeze(['heading', 'text'])
-export const HANDOUT_BLOCK_TYPES = Object.freeze(['heading', 'text', 'box', 'example', 'table', 'writing'])
+export const HANDOUT_BLOCK_TYPES = Object.freeze(['heading', 'text', 'box', 'example', 'table', 'writing', 'res'])
+// 站内资源块（第 3 步）：存原题引用 + 文本快照。快照不在纸上改（原题更新后整块「换成新版」），按行跨页。
+// kind：group 题组（语篇加题）、blank 单句语法填空（一块几道）、words 本篇生词；answers 只给自动生成的答案页用，不进配方。
+export const HANDOUT_RES_KINDS = Object.freeze(['group', 'blank', 'words'])
+// 快照里每段的角色：p 语篇段落、q 题干、o 选项、w 生词一条、h 小标题（答案页的块名）、a 答案一行。
+export const HANDOUT_RES_ROLES = Object.freeze(['p', 'q', 'o', 'w', 'h', 'a'])
 // 盒子类构件的三种：知识框、易错提醒、色块面板。
 export const HANDOUT_BOX_VARIANTS = Object.freeze(['kbox', 'caution', 'panel'])
 
@@ -48,7 +53,11 @@ export const HANDOUT_LIMITS = Object.freeze({
   title: 80,
   blocks: 600,
   blockText: 4000,
-  totalText: 30000,
+  // 站内资源块装的是整篇语篇加题，单块和整份的字数上限放宽。
+  resText: 12000,
+  resParas: 240,
+  resAnswers: 80,
+  totalText: 80000,
   runs: 400,
   paragraphs: 60,
   tableRows: 20,
@@ -72,6 +81,7 @@ export function runsText(runs) {
 /** 一块里所有的字（数字数、补字体、结构栏的名字都用它）。 */
 export function handoutBlockText(block) {
   if (block.type === 'heading' || block.type === 'text') return runsText(block.text)
+  if (block.type === 'res') return [runsText(block.snap?.title), runsText(block.snap?.source), ...(block.snap?.body || []).map(para => runsText(para.t))].join('\n')
   return handoutBlockFields(block).map(([, paras]) => paras.map(runsText).join('\n')).join('\n')
 }
 
@@ -305,13 +315,75 @@ function validateBlock(raw, path, errors, ids) {
       ...validateLook(raw, 'table', path, errors, { color: true, half: true }),
       ...pageBreak,
     }
+  } else if (raw.type === 'res') {
+    block = validateRes(raw, path, errors, pageBreak)
   } else {
     const lines = HANDOUT_WRITING_LINES.includes(raw.lines) ? raw.lines : 5
     if (raw.lines !== undefined && raw.lines !== lines) fail(errors, `${path}.lines`, '行数档位无效')
     block = { id: raw.id, type: 'writing', lines, ...validateLook(raw, 'writing', path, errors), ...pageBreak }
   }
-  if ([...handoutBlockText(block)].length > HANDOUT_LIMITS.blockText) fail(errors, path, `一块最多 ${HANDOUT_LIMITS.blockText} 个字`)
+  const limit = block.type === 'res' ? HANDOUT_LIMITS.resText : HANDOUT_LIMITS.blockText
+  if ([...handoutBlockText(block)].length > limit) fail(errors, path, `一块最多 ${limit} 个字`)
   return block
+}
+
+const REF_ID = /^[A-Za-z0-9._:-]{1,160}$/
+
+function validateRes(raw, path, errors, pageBreak) {
+  const kind = HANDOUT_RES_KINDS.includes(raw.kind) ? raw.kind : 'group'
+  if (raw.kind !== kind) fail(errors, `${path}.kind`, '资源种类无效')
+  const ref = raw.ref && typeof raw.ref === 'object' ? raw.ref : {}
+  const ids = Array.isArray(ref.ids) ? ref.ids.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, HANDOUT_LIMITS.resAnswers) : []
+  if (!ids.length) fail(errors, `${path}.ref.ids`, '要有原题引用')
+  const cleanRef = { ids }
+  if (typeof ref.paperId === 'string' && REF_ID.test(ref.paperId)) cleanRef.paperId = ref.paperId
+  if (Array.isArray(ref.facets)) cleanRef.facets = ref.facets.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, 20)
+  if (typeof ref.hash === 'string' && /^[a-z0-9]{1,24}$/.test(ref.hash)) cleanRef.hash = ref.hash
+  else fail(errors, `${path}.ref.hash`, '快照指纹无效')
+  if (typeof ref.at === 'string' && ref.at.length <= 40) cleanRef.at = ref.at
+  const snap = raw.snap && typeof raw.snap === 'object' ? raw.snap : {}
+  const body = Array.isArray(snap.body) ? snap.body : []
+  if (body.length > HANDOUT_LIMITS.resParas) fail(errors, `${path}.snap.body`, `快照最多 ${HANDOUT_LIMITS.resParas} 段`)
+  const answers = Array.isArray(snap.answers) ? snap.answers : []
+  if (answers.length > HANDOUT_LIMITS.resAnswers) fail(errors, `${path}.snap.answers`, `答案最多 ${HANDOUT_LIMITS.resAnswers} 条`)
+  return {
+    id: raw.id, type: 'res', kind,
+    ref: cleanRef,
+    snap: {
+      title: validateRuns(snap.title ?? [], `${path}.snap.title`, errors),
+      source: validateRuns(snap.source ?? [], `${path}.snap.source`, errors),
+      body: body.slice(0, HANDOUT_LIMITS.resParas).map((para, index) => ({
+        k: HANDOUT_RES_ROLES.includes(para?.k) ? para.k : 'p',
+        t: validateRuns(para?.t ?? [], `${path}.snap.body[${index}].t`, errors),
+      })),
+      answers: answers.slice(0, HANDOUT_LIMITS.resAnswers).map(item => ({
+        q: String(item?.q ?? '').slice(0, 20),
+        a: String(item?.a ?? '').slice(0, 300),
+      })),
+    },
+    ...pageBreak,
+  }
+}
+
+/**
+ * 答案页：把讲义里站内资源块的答案按出现顺序汇成一块（不进配方，排在最后、从新一页开始）。
+ * 屏幕和服务端 PDF 都用它。没有答案时返回 null。
+ */
+export function handoutAnswerBlock(recipe) {
+  const body = []
+  for (const block of recipe.blocks || []) {
+    if (block.type !== 'res' || !block.snap?.answers?.length) continue
+    const name = runsText(block.snap.title) || '题目'
+    body.push({ k: 'h', t: [{ t: name }] })
+    const line = block.snap.answers.map(item => `${item.q}${item.q ? ' ' : ''}${item.a}`)
+    // 短答案（选择题字母、一两个词）一行放几个，长的各占一行。
+    const short = line.every(text => [...text].length <= 16)
+    if (short) {
+      for (let i = 0; i < line.length; i += 5) body.push({ k: 'a', t: [{ t: line.slice(i, i + 5).join('\u3000\u3000') }] })
+    } else line.forEach(text => body.push({ k: 'a', t: [{ t: text }] }))
+  }
+  if (!body.length) return null
+  return { id: 'answers', type: 'res', kind: 'answers', ref: { ids: ['answers'], hash: '0' }, snap: { title: [{ t: '答案' }], source: [], body, answers: [] }, pageBreak: true }
 }
 
 function validateFloat(raw, path, errors, ids) {
@@ -382,4 +454,17 @@ export function validateHandoutRecipe(raw) {
     floats,
   }
   return { ok: errors.length === 0, recipe, errors }
+}
+
+/** 快照指纹：快照 JSON 的 FNV-1a（两轮，各 32 位），36 进制。原题新拼出来的快照指纹不同，就提示「换成新版」。 */
+export function handoutSnapHash(snap) {
+  const text = JSON.stringify(snap)
+  let a = 0x811c9dc5
+  let b = 0x01000193 ^ text.length
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i)
+    a = Math.imul(a ^ c, 0x01000193) >>> 0
+    b = Math.imul(b ^ c ^ (i & 0xff), 0x01000193) >>> 0
+  }
+  return a.toString(36) + b.toString(36)
 }

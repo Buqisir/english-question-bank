@@ -13,7 +13,12 @@ export type HandoutBoxBlock = HandoutLook & { id: string; type: 'box'; variant: 
 export type HandoutExampleBlock = HandoutLook & { id: string; type: 'example'; label: HandoutRun[]; source: HandoutRun[]; stem: HandoutParas; analysis: HandoutParas }
 export type HandoutTableBlock = HandoutLook & { id: string; type: 'table'; rows: HandoutParas[][] }
 export type HandoutWritingBlock = HandoutLook & { id: string; type: 'writing'; lines: number }
-export type HandoutBlock = HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock
+export type HandoutResKind = 'group' | 'blank' | 'words'
+export type HandoutResRole = 'p' | 'q' | 'o' | 'w' | 'h' | 'a'
+export type HandoutResRef = { ids: string[]; paperId?: string; facets?: string[]; hash: string; at?: string }
+export type HandoutResSnap = { title: HandoutRun[]; source: HandoutRun[]; body: { k: HandoutResRole; t: HandoutRun[] }[]; answers: { q: string; a: string }[] }
+export type HandoutResBlock = { id: string; type: 'res'; kind: HandoutResKind | 'answers'; ref: HandoutResRef; snap: HandoutResSnap; pageBreak?: boolean }
+export type HandoutBlock = HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock | HandoutResBlock
 export type HandoutBlockType = HandoutBlock['type']
 export type HandoutFloat = { id: string; page: number; x: number; y: number; w: number; body: HandoutParas; style: 'note' | 'plain' }
 export type HandoutRecipe = {
@@ -41,7 +46,7 @@ export declare const HANDOUT_WRITING_LINES: readonly number[]
 export declare const HANDOUT_STYLE_LEVELS: Readonly<Record<HandoutBoxVariant | 'example' | 'table' | 'writing', readonly HandoutLevel[]>>
 export declare const HANDOUT_COLORABLE: readonly string[]
 export declare const HANDOUT_HALFABLE: readonly string[]
-export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; totalText: number; runs: number; paragraphs: number; tableRows: number; tableCols: number; floats: number; note: number; idChars: number }>
+export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; resText: number; resParas: number; resAnswers: number; totalText: number; runs: number; paragraphs: number; tableRows: number; tableCols: number; floats: number; note: number; idChars: number }>
 export declare function newHandoutBlockId(): string
 export declare function runsText(runs: HandoutRun[] | undefined): string
 export declare function handoutBlockText(block: HandoutBlock): string
@@ -52,3 +57,7 @@ export declare function createHandoutBlock(type: HandoutBlockType, fields?: Reco
 export declare function createHandoutFloat(page: number, fields?: Partial<HandoutFloat>): HandoutFloat
 export declare function defaultHandoutRecipe(title?: string): HandoutRecipe
 export declare function validateHandoutRecipe(raw: unknown): { ok: boolean; recipe: HandoutRecipe | null; errors: { path: string; message: string }[] }
+export declare const HANDOUT_RES_KINDS: readonly HandoutResKind[]
+export declare const HANDOUT_RES_ROLES: readonly HandoutResRole[]
+export declare function handoutAnswerBlock(recipe: Pick<HandoutRecipe, 'blocks'>): HandoutResBlock | null
+export declare function handoutSnapHash(snap: HandoutResSnap): string

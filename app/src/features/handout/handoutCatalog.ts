@@ -3,18 +3,18 @@ import type { HandoutBlockType } from '../../../../shared/handout/handoutRecipe.
 
 export type HandoutKind =
   | 'h1' | 'h2' | 'text' | 'bullet' | 'number'
-  | 'kbox' | 'caution' | 'panel' | 'example' | 'table' | 'writing'
+  | 'kbox' | 'caution' | 'panel' | 'example' | 'table' | 'writing' | 'res'
 
 export const KIND_NAMES: Record<HandoutKind | 'float', string> = {
   h1: '大标题', h2: '小标题', text: '正文', bullet: '圆点列表', number: '编号列表',
-  kbox: '知识框', caution: '易错提醒', panel: '色块面板', example: '例题卡', table: '表格', writing: '书写区',
+  kbox: '知识框', caution: '易错提醒', panel: '色块面板', example: '例题卡', table: '表格', writing: '书写区', res: '站内资源',
   float: '文本框',
 }
 
 /** 结构栏里的短名（4 字以内）。 */
 export const KIND_SHORT: Record<HandoutKind, string> = {
   h1: '大标题', h2: '小标题', text: '正文', bullet: '列表', number: '列表',
-  kbox: '知识框', caution: '易错', panel: '色块', example: '例题卡', table: '表格', writing: '书写区',
+  kbox: '知识框', caution: '易错', panel: '色块', example: '例题卡', table: '表格', writing: '书写区', res: '资源',
 }
 
 export const TEXT_KINDS: readonly HandoutKind[] = ['h1', 'h2', 'text', 'bullet', 'number']

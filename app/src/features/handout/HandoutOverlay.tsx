@@ -32,12 +32,15 @@ function DraggableHandle({ id, top, left, label, dragging }: { id: string; top: 
   )
 }
 
-export function HandoutOverlay({ engine, state, scale, gap, pagesRef }: {
+export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onRefresh }: {
   engine: HandoutEngine
   state: HandoutEngineState
   scale: number
   gap: number
   pagesRef: React.RefObject<HTMLDivElement | null>
+  /** 原题有新版的资源块：块右上角放「换成新版」。 */
+  stale?: ReadonlySet<string>
+  onRefresh?: (id: string) => void
 }) {
   const stride = PAGE_H + gap
   const [hover, setHover] = useState<HandoutFragGeom | null>(null)
@@ -174,8 +177,26 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef }: {
     if (item) engine.setFloatGeom(item.id, { page: item.page, x: item.x, y: item.y, w: item.w + dir * (big ? 10 : 2) }, true)
   }
 
+  const staleChips = stale && onRefresh ? [...stale].map((id) => {
+    const frag = state.frags.find(item => item.id === id)
+    if (!frag) return null
+    return (
+      <button
+        key={id}
+        type="button"
+        className="handout-res-stale"
+        style={{ top: frag.page * stride + BODY_TOP + frag.y, left: BODY_LEFT + HANDOUT_PAGE.bodyWidthMm * MM_TO_PX }}
+        onClick={() => onRefresh(id)}
+        title="原题改过了：换成原题现在的样子（可以撤销）"
+      >
+        换成新版
+      </button>
+    )
+  }) : null
+
   return (
     <div className="handout-overlay">
+      {staleChips}
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
         {handleFrag && !floatGeom && (
           <DraggableHandle

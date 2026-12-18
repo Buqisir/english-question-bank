@@ -18,8 +18,8 @@ import { handoutBlockClass, handoutBlockHtml, handoutBlockInnerHtml, handoutFloa
 import { measureHandoutBlock, paginateHandout, type HandoutFrag, type HandoutMeasured } from '../../../../shared/handout/handoutPaginate.mjs'
 import { HANDOUT_BODY_HEIGHT_PX, HANDOUT_COL2_X_PX, HANDOUT_HALF_WIDTH_PX, HANDOUT_PAGE } from '../../../../shared/handout/handoutStyles.mjs'
 import {
-  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutBlockFields, newHandoutBlockId,
-  type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutRecipe,
+  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutAnswerBlock, handoutBlockFields, newHandoutBlockId,
+  type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import { ensurePaperFonts, paperFontsReady, requiredPaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { TEXT_KINDS, TEXT_PLACEHOLDER, fieldPlaceholder, type HandoutKind, type InsertKey } from './handoutCatalog'
@@ -118,6 +118,15 @@ const offClipPlugin = () => new Plugin<DecorationSet>({
   props: { decorations: state => offClipKey.getState(state) },
 })
 const HISTORY_LIMIT = 200
+const ANSWER_BLOCK_ID = 'hd-answers'
+const snapSerials = new WeakMap<object, number>()
+let nextSnapSerial = 1
+function snapSerial(snap: unknown) {
+  if (!snap || typeof snap !== 'object') return 0
+  let n = snapSerials.get(snap)
+  if (!n) { n = nextSnapSerial++; snapSerials.set(snap, n) }
+  return n
+}
 const SINGLE_LINE_FIELDS = new Set(['title', 'label', 'source'])
 const FIELD_KEYS = new Set(['text', 'title', 'body', 'label', 'source', 'stem', 'analysis', 'rows', 'level', 'id', 'type'])
 
@@ -178,6 +187,10 @@ export function blockKind(block: EngineBlock): HandoutKind {
 
 function blockText(block: EngineBlock) {
   if (block.doc) return block.doc.textContent
+  if (block.type === 'res') {
+    const snap = block.attrs.snap as HandoutResBlock['snap'] | undefined
+    return [snap?.title, snap?.source, ...(snap?.body ?? []).map(para => para.t)].map(runs => (runs ?? []).map(run => run.t).join('')).join('\n')
+  }
   return Object.values(block.fields ?? {}).map(doc => doc.textContent).join('\n')
 }
 
@@ -186,6 +199,7 @@ function blockLabel(block: EngineBlock) {
   const f = block.fields ?? {}
   if (block.type === 'example') return `${f.label?.textContent ?? ''} ${f.stem?.textContent ?? ''}`.trim()
   if (block.type === 'writing') return `${block.attrs.lines ?? 5} 行`
+  if (block.type === 'res') return ((block.attrs.snap as HandoutResBlock['snap'] | undefined)?.title ?? []).map(run => run.t).join('')
   const first = f.title ?? f['c0-0']
   return (first?.textContent ?? '').trim() || blockText(block).trim()
 }
@@ -317,7 +331,8 @@ export class HandoutEngine {
     host.innerHTML = handoutBlockHtml(engineBlockToRecipe(block), { n })
     if (!cached) this.opts.measure.append(host)
     const el = host.firstElementChild as HTMLElement
-    const textEl = isText(block) ? el.querySelector('.hd-pm > *') : null
+    // 文字块和站内资源块按行拆页；资源块量整块里的每一行。
+    const textEl = isText(block) ? el.querySelector('.hd-pm > *') : block.type === 'res' ? el.querySelector('.hd-res') : null
     const m = measureHandoutBlock(el, textEl)
     this.measureCache.set(block.id, { block, n, el: host, m })
     return m
@@ -352,12 +367,13 @@ export class HandoutEngine {
   layout() {
     if (this.destroyed) return
     const t0 = performance.now()
-    const live = new Set(this.blocks.map(block => block.id))
+    const live = new Set([...this.blocks.map(block => block.id), ANSWER_BLOCK_ID])
     for (const [id, cached] of this.measureCache) {
       if (!live.has(id)) { cached.el.remove(); this.measureCache.delete(id) }
     }
     const numbers = this.listNumbers()
-    const items = this.blocks.map((block) => {
+    this.answerBlock = this.deriveAnswers()
+    const items = this.laidBlocks().map((block) => {
       const m = this.measureBlock(block, numbers.get(block.id) ?? 0)
       return { id: block.id, ...m, keepWithNext: block.type === 'heading', pageBreak: !!block.attrs.pageBreak, half: this.isHalf(block) }
     })
@@ -370,6 +386,22 @@ export class HandoutEngine {
   }
 
   lastLayoutMs = 0
+
+  /** 答案页：站内资源块的答案汇成一块排在最后（不进配方、不能选）。内容没变就沿用同一个对象（量高度有缓存）。 */
+  private answerBlock: EngineBlock | null = null
+  private answerKey = ''
+  private deriveAnswers(): EngineBlock | null {
+    const made = handoutAnswerBlock({ blocks: this.blocks.filter(block => block.type === 'res').map(engineBlockToRecipe) })
+    if (!made) { this.answerKey = ''; return null }
+    const key = JSON.stringify(made.snap.body)
+    if (this.answerBlock && key === this.answerKey) return this.answerBlock
+    this.answerKey = key
+    return blockFromRecipe({ ...made, id: ANSWER_BLOCK_ID })
+  }
+
+  private laidBlocks() {
+    return this.answerBlock ? [...this.blocks, this.answerBlock] : this.blocks
+  }
 
   private sheet(index: number) {
     while (this.sheets.length <= index) {
@@ -431,7 +463,7 @@ export class HandoutEngine {
       }
     }
     const selected = new Set(this.selectedIds)
-    for (const block of this.blocks) {
+    for (const block of this.laidBlocks()) {
       const frags = byBlock.get(block.id) ?? []
       const views = this.fragViews.get(block.id) ?? []
       const recipe = engineBlockToRecipe(block)
@@ -545,7 +577,9 @@ export class HandoutEngine {
   }
 
   private shapeOf(block: EngineBlock, blockClass: string) {
-    return `${blockClass}|${block.attrs.nrows ?? ''}x${block.attrs.ncols ?? ''}|${block.attrs.lines ?? ''}`
+    // 资源块的快照换了（换成新版、答案页变了）要重画：按快照对象认。
+    const snap = block.type === 'res' ? snapSerial(block.attrs.snap) : ''
+    return `${blockClass}|${block.attrs.nrows ?? ''}x${block.attrs.ncols ?? ''}|${block.attrs.lines ?? ''}|${snap}`
   }
 
   private ownsView(item: FragView, view: EditorView | null) {
@@ -596,8 +630,13 @@ export class HandoutEngine {
 
   private createFrag(block: EngineBlock): FragView {
     const frag = document.createElement('div')
-    frag.className = 'hd-frag eqb-selectable'
-    frag.dataset.bid = block.id
+    if (block.id === ANSWER_BLOCK_ID) {
+      // 答案页是自动生成的：不能选、不能拖。
+      frag.className = 'hd-frag hd-frag--derived'
+    } else {
+      frag.className = 'hd-frag eqb-selectable'
+      frag.dataset.bid = block.id
+    }
     // 片段外层画选中框（不能截），里层 .hd-clip 截出这一截。
     const clip = document.createElement('div')
     clip.className = 'hd-clip'
@@ -1594,6 +1633,42 @@ export class HandoutEngine {
     this.focusNew(made[0])
   }
 
+  // ---------- 站内资源 ----------
+
+  /** 插入站内资源块（一次可以几块，比如一键成稿）：放在 afterId 后面，没有就放最后。 */
+  insertRes(blocks: HandoutResBlock[], afterId: string | null) {
+    if (!blocks.length) return
+    const found = afterId ? this.indexOf(afterId) : -1
+    let index = found >= 0 ? found : this.blocks.length - 1
+    const next = this.blocks[index + 1]
+    if (next && this.frags.find(frag => frag.id === this.blocks[index].id)?.col === 0 && this.frags.find(frag => frag.id === next.id)?.col === 1) index += 1
+    const made = blocks.map(block => blockFromRecipe({ ...block, id: block.id || newHandoutBlockId() }))
+    this.record('insert', null)
+    this.blocks = [...this.blocks.slice(0, index + 1), ...made, ...this.blocks.slice(index + 1)]
+    this.selectedIds = [made[made.length - 1].id]
+    this.anchorId = made[0].id
+    this.primaryId = made[made.length - 1].id
+    this.bump()
+    this.layout()
+    this.fragViews.get(made[0].id)?.[0]?.frag.scrollIntoView({ block: 'nearest' })
+  }
+
+  /** 「换成新版」：整块快照换成原题现在的样子（能撤销）。 */
+  replaceRes(id: string, snap: HandoutResBlock['snap'], ref: HandoutResBlock['ref']) {
+    const index = this.indexOf(id)
+    const block = this.blocks[index]
+    if (!block || block.type !== 'res') return
+    this.record('res', null)
+    this.blocks = this.blocks.map((item, i) => (i === index ? { ...item, attrs: { ...item.attrs, snap, ref } } : item))
+    this.bump()
+    this.layout()
+  }
+
+  /** 讲义里的站内资源块（查原题有没有新版用）。 */
+  resBlocks(): HandoutResBlock[] {
+    return this.blocks.filter(block => block.type === 'res').map(block => engineBlockToRecipe(block) as HandoutResBlock)
+  }
+
   // ---------- 状态 ----------
 
   private emit() {
@@ -1613,7 +1688,7 @@ export class HandoutEngine {
       selectedIds: this.selectedIds,
       selected: primary ? { id: primary.id, kind: blockKind(primary), type: primary.type, attrs: primary.attrs } : null,
       selectedFloat: this.selectedFloat,
-      frags: this.frags.map(frag => ({ id: frag.id, page: frag.page, y: frag.y, h: frag.toY - frag.fromY, col: frag.col ?? null })),
+      frags: this.frags.filter(frag => frag.id !== ANSWER_BLOCK_ID).map(frag => ({ id: frag.id, page: frag.page, y: frag.y, h: frag.toY - frag.fromY, col: frag.col ?? null })),
       floats: this.floats.map((item) => {
         const el = this.floatViews.get(item.id)?.el
         const sheet = el?.closest('.hd-sheet') as HTMLElement | null

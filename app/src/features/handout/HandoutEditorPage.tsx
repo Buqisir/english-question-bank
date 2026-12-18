@@ -12,12 +12,12 @@ import { baseKeymap, toggleMark } from 'prosemirror-commands'
 import type { Node as PMNode } from 'prosemirror-model'
 import 'prosemirror-view/style/prosemirror.css'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Bold, ChevronDown, Document, List, Plus, RotateCcw, Settings, Trash, Underline } from '../../icons'
+import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, RotateCcw, Settings, Trash, Underline } from '../../icons'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
-import { TextField } from '../../shared-ui/Field.tsx'
+import { SelectField, TextField } from '../../shared-ui/Field.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { ObjectToolbar } from '../../shared-ui/ObjectToolbar.tsx'
@@ -29,7 +29,7 @@ import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX, handoutThemeVars } from '../../../../shared/handout/handoutStyles.mjs'
 import {
   HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
-  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe,
+  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
   HandoutConflictError, createHandoutDocument, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
@@ -39,6 +39,9 @@ import {
   HandoutEngine, type HandoutEngineState, type HandoutSlash, type HandoutSlashKey, type HandoutTextSel,
 } from './handoutEngine.ts'
 import { HandoutOverlay } from './HandoutOverlay.tsx'
+import { HandoutResourcePanel } from './HandoutResourcePanel.tsx'
+import { usePublishedPapers } from './handoutPapers.ts'
+import { freshSnap, lectureRecipe, paperShortName } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -140,7 +143,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [columnWidth, setColumnWidth] = useState(0)
   const [viewPage, setViewPage] = useState(1)
   const [outlineOpen, setOutlineOpen] = useState(true)
-  const [tab, setTab] = useState<'outline' | 'paper' | 'settings'>('paper')
+  const [tab, setTab] = useState<'outline' | 'paper' | 'res' | 'settings'>('paper')
   const [focusEdit, setFocusEdit] = useState<string | null>(null)
   const [theme, setTheme] = useState<HandoutRecipe['theme']>('mist')
   const [textSel, setTextSel] = useState<HandoutTextSel | null>(null)
@@ -152,6 +155,11 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [tplBusy, setTplBusy] = useState(false)
   const [toast, setToast] = useState<{ message: string; token: number; kind: 'success' | 'error' } | null>(null)
   const toastSeq = useRef(0)
+  const [resOpen, setResOpen] = useState(false)
+  const [fresh, setFresh] = useState<Map<string, HandoutResBlock>>(new Map())
+  const [draftOpen, setDraftOpen] = useState(false)
+  const [draftPaper, setDraftPaper] = useState('')
+  const [draftBusy, setDraftBusy] = useState<string | null>(null)
   const [slash, setSlash] = useState<HandoutSlash | null>(null)
   const [slashActive, setSlashActive] = useState(0)
   const slashItems = useMemo(() => (slash ? filterInsertItems(slash.query) : []), [slash])
@@ -388,6 +396,76 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       setToast({ message: '没能从模板新建，请稍后再试', token: ++toastSeq.current, kind: 'error' })
     }
   }
+  // ---------- 站内资源 ----------
+  // 打开讲义时把每个资源块的原题重新拼一遍快照，指纹不一样的就是原题改过了，块上出「换成新版」。
+  useEffect(() => {
+    if (loadState !== 'ready' || !engine) return
+    let live = true
+    void (async () => {
+      const next = new Map<string, HandoutResBlock>()
+      for (const block of engine.resBlocks()) {
+        const now = await freshSnap(block)
+        if (now) next.set(block.id, now)
+      }
+      if (live) setFresh(next)
+    })()
+    return () => { live = false }
+  }, [loadState, engine])
+  // 指纹和刚拼的不一样就算过期：换成新版后指纹对上、撤销回去又对不上，按钮跟着出没。
+  const stale = useMemo(() => {
+    const ids = new Set<string>()
+    if (!engine || engineState.revision < 0) return ids
+    for (const block of engine.resBlocks()) {
+      const now = fresh.get(block.id)
+      if (now && now.ref.hash !== block.ref.hash) ids.add(block.id)
+    }
+    return ids
+  }, [engine, fresh, engineState.revision])
+  const refreshRes = (id: string) => {
+    const now = fresh.get(id)
+    if (!engine || !now) return
+    engine.replaceRes(id, now.snap, { ...now.ref, at: new Date().toISOString() })
+    setToast({ message: '已换成原题现在的样子，按撤销可以换回来', token: ++toastSeq.current, kind: 'success' })
+  }
+  const insertRes = (blocks: HandoutResBlock[]) => {
+    if (!engine) return
+    engine.insertRes(blocks.map(block => ({ ...block, id: newHandoutBlockId() })), engineState.selectedId)
+    setToast({ message: '已插入，答案汇到最后的答案页', token: ++toastSeq.current, kind: 'success' })
+  }
+  const showError = (message: string) => setToast({ message, token: ++toastSeq.current, kind: 'error' })
+  const { papers } = usePublishedPapers()
+  const makeLecture = async () => {
+    const paper = papers.find(item => item.paperId === (draftPaper || papers[0]?.paperId))
+    if (!paper) return
+    setDraftBusy('正在拼讲评初稿…')
+    try {
+      const recipe = await lectureRecipe(paper, (done, total) => setDraftBusy(`正在拼讲评初稿（${done}/${total}）…`))
+      const created = await createHandoutDocument(recipe)
+      setDraftOpen(false)
+      onOpenDocument(created.id)
+    } catch {
+      showError('讲评初稿没做出来，请稍后再试')
+    } finally {
+      setDraftBusy(null)
+    }
+  }
+  const draftMenu = (
+    <Menu
+      label="一键成稿"
+      triggerText="一键成稿"
+      triggerIcon={<ChevronDown size={14} aria-hidden="true" />}
+      triggerClassName="handout-level"
+      align="start"
+      items={[
+        { key: 'lecture', label: '讲评', description: '选一份卷：题目、答案解析、本卷生词', restoreFocus: false, onSelect: () => setDraftOpen(true) },
+        { key: 'topic', label: '专题复习 · 稍后', description: '按考点从题库拼', disabled: true, onSelect: () => {} },
+        { key: 'unit', label: '单元练习 · 稍后', description: '按教材单元拼', disabled: true, onSelect: () => {} },
+        { key: 'weekly', label: '周测卷 · 稍后', description: '按一周学过的内容拼', disabled: true, onSelect: () => {} },
+      ]}
+    />
+  )
+  const resourcePanel = <HandoutResourcePanel onInsert={insertRes} onError={showError} />
+
   const templateMenu = (
     <Menu
       label="模板"
@@ -492,6 +570,11 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         </>
       )
     }
+    if (kind === 'res') {
+      return stale.has(id)
+        ? <Button tone="strong" size="sm" onClick={() => refreshRes(id)}>换成新版</Button>
+        : <span className="handout-band-summary">原题引用 · 和原题一致</span>
+    }
     const styleKey = kind === 'kbox' || kind === 'caution' || kind === 'panel' ? kind : kind as 'example' | 'table' | 'writing'
     return (
       <>
@@ -521,7 +604,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   })()
 
   const floatSel = engineState.selectedFloat ? engineState.floats.find(item => item.id === engineState.selectedFloat) ?? null : null
-  const canEditText = selected && !multi && selected.kind !== 'writing'
+  const canEditText = selected && !multi && selected.kind !== 'writing' && selected.kind !== 'res'
 
   const blockActions = engine && (selectedIds.length || floatSel) ? (
     floatSel ? (
@@ -560,6 +643,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         <>
           <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>
           {engine && insertMenu(null)}
+          {draftMenu}
           {templateMenu}
         </>
       )}
@@ -574,6 +658,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         <ChipToggle pressed={false} disabled>黑白复印 · 稍后</ChipToggle>
         <ChipToggle pressed={false} disabled>大字版 · 稍后</ChipToggle>
       </div>
+      <p className="handout-settings-label">一键成稿</p>
+      {draftMenu}
       <p className="handout-settings-label">模板</p>
       {templateMenu}
     </div>
@@ -682,6 +768,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             <div className="handout-band-row">
               {!outlineOpen && <Button tone="subtle" size="sm" icon={<List size={16} aria-hidden="true" />} label="打开结构" onClick={() => setOutlineOpen(true)} />}
               {band}
+              {!resOpen && <Button tone="subtle" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} onClick={() => setResOpen(true)}>站内资源</Button>}
             </div>
           )}
           <div className="handout-stage" style={{ height: stackHeight * scale + 48 }}>
@@ -693,7 +780,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             >
               <div className="handout-pages" ref={pagesRef} />
               {!narrow && engine && loadState === 'ready' && (
-                <HandoutOverlay engine={engine} state={engineState} scale={scale} gap={PAGE_GAP} pagesRef={pagesRef} />
+                <HandoutOverlay engine={engine} state={engineState} scale={scale} gap={PAGE_GAP} pagesRef={pagesRef} stale={stale} onRefresh={refreshRes} />
               )}
             </div>
           </div>
@@ -713,6 +800,19 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             </div>
           )}
         </div>
+        {!narrow && (
+          <SidePanel
+            side="right"
+            open={resOpen}
+            title="站内资源"
+            onClose={() => setResOpen(false)}
+            closeLabel="收起站内资源"
+            stickyTop={12}
+            className="handout-res-panel"
+          >
+            {resourcePanel}
+          </SidePanel>
+        )}
         {/* 量高度的容器：不缩放、版心宽、看不见。 */}
         <div className="handout-measure hd-doc" aria-hidden="true">
           <div ref={measureRef} />
@@ -732,6 +832,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           {tab === 'settings' && (
             <div className="handout-mobile-panel" role="region" aria-label="设置">{settings}</div>
           )}
+          {tab === 'res' && (
+            <div className="handout-mobile-panel" role="region" aria-label="站内资源">{resourcePanel}</div>
+          )}
           {tab === 'paper' && bandName && (
             <div className="handout-mobile-actions" role="toolbar" aria-label={`${bandName}的工具`}>
               {blockActions}
@@ -745,6 +848,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             items={[
               { value: 'outline', label: '结构', icon: List },
               { value: 'paper', label: '纸面', icon: Document },
+              { value: 'res', label: '资源', icon: BookOpen },
               { value: 'settings', label: '设置', icon: Settings },
             ]}
           />
@@ -761,6 +865,19 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         onSubmit={(event) => { event.preventDefault(); void saveTemplate() }}
       >
         <TextField label="模板名" value={tplName} maxLength={HANDOUT_LIMITS.title} onChange={event => setTplName(event.target.value)} />
+      </Dialog>
+      <Dialog
+        open={draftOpen}
+        onClose={() => { if (!draftBusy) setDraftOpen(false) }}
+        title="一键成稿 · 讲评"
+        description="选一份卷，拼出题目、答案解析和本卷生词的初稿，存成一份新讲义，接着在纸上改。"
+        size="sm"
+        cancel={{ label: '取消' }}
+        confirm={{ label: draftBusy ?? '做初稿', type: 'submit', busy: !!draftBusy, disabled: !papers.length }}
+        onSubmit={(event) => { event.preventDefault(); void makeLecture() }}
+      >
+        <SelectField label="卷子" value={draftPaper || papers[0]?.paperId || ''} onChange={event => setDraftPaper(event.target.value)}
+          options={papers.map(paper => ({ value: paper.paperId, label: `${paperShortName(paper.paperId, paper.title)}（${paper.groups.length} 组题）` }))} />
       </Dialog>
       {toast && <Toast message={toast.message} token={toast.token} kind={toast.kind} duration={4000} onClose={() => setToast(null)} />}
       {focusEdit && engine && (engine.blockOf(focusEdit)?.doc ? (

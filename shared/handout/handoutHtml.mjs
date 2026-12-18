@@ -71,6 +71,15 @@ function writingHtml(block) {
   return `<div class="hd-wr">${'<div class="hd-wr-line"></div>'.repeat(lines)}</div>`
 }
 
+/** 站内资源块：块名和出处一行，下面是快照的一段一段（不能在纸上改，整块换新版）。 */
+function resHtml(block) {
+  const snap = block.snap || {}
+  const source = snap.source?.length ? `<span class="hd-res-source">${handoutRunsHtml(snap.source)}</span>` : ''
+  const head = `<div class="hd-res-head"><span class="hd-res-title">${handoutRunsHtml(snap.title)}</span>${source}</div>`
+  const body = (snap.body || []).map(para => `<p class="hd-rp hd-res-${para.k}">${handoutRunsHtml(para.t)}</p>`).join('')
+  return `<div class="hd-res hd-res--${block.kind}" contenteditable="false">${head}${body}</div>`
+}
+
 /** 块里面（外层 .hd-block 以内）的 HTML。 */
 export function handoutBlockInnerHtml(block) {
   if (block.type === 'heading' || block.type === 'text') {
@@ -91,6 +100,7 @@ export function handoutBlockInnerHtml(block) {
     return `<table class="hd-tb" data-cols="${cols}"><tbody>${rows}</tbody></table>`
   }
   if (block.type === 'writing') return writingHtml(block)
+  if (block.type === 'res') return resHtml(block)
   return ''
 }
 
