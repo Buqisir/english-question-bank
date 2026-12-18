@@ -127,14 +127,20 @@ def cmd_judge(args):
         spans.append((text, a, b) if ok else ('', 0, 0))
     vectors = embed(spans) if library is not None and items else np.zeros((len(items), 768), np.int8)
     by_entry = collections.defaultdict(list)
+    held = set()
     if library is not None:
-        _, lib_vectors, lib_meta = library
+        manifest, lib_vectors, lib_meta = library
+        # 近邻停用名单（规划 12-18）：名单里的词条近邻一律不判、交 Agent，与样本数无关；移出名单由人定。
+        held = {h['e'] for h in manifest.get('heldEntries', [])}
         for r, m in enumerate(lib_meta):
             by_entry[m['e']].append(r)
     for i, item in enumerate(items):
         anchor = {k: item[k] for k in ('paperId', 'blockKey', 'sentence', 'start', 'end', 'blockHash', 'surface')}
         if item.get('singleSense'):
             picks.append({**anchor, 'entryId': item['candidates'][0], 'senseId': item['singleSense'], 'source': 'single-sense'})
+            continue
+        if held.intersection(item['candidates']):
+            rest.append(i)
             continue
         if library is not None and spans[i][0] and vectors[i].any():
             query = vectors[i].astype(np.float32) / 127
