@@ -124,15 +124,12 @@ export function createHandoutBlock(type, fields = {}) {
   if (type === 'heading') return { id, type, level: fields.level === 1 ? 1 : 2, text: normalizeRuns(fields.text || []), ...pageBreak }
   if (type === 'box') {
     const variant = HANDOUT_BOX_VARIANTS.includes(fields.variant) ? fields.variant : 'kbox'
-    const starter = {
-      kbox: ['知识框', ['写下这一讲要记住的规则。']],
-      caution: ['易错', ['写下学生最容易错的地方。']],
-      panel: ['一句话记住', ['把这一讲压成一句话。']],
-    }[variant]
+    // 示范字不进配方（规划验收 2026-12-18：忘了改会印出去）；编辑器里用灰色占位字提示。易错提醒的「易错」是真标题。
+    const title = variant === 'caution' ? textRuns('易错') : []
     return {
       id, type, variant,
-      title: fields.title ?? textRuns(starter[0]),
-      body: fields.body ?? paras(...starter[1]),
+      title: fields.title ?? title,
+      body: fields.body ?? [[]],
       ...look(type, fields, { style: HANDOUT_STYLE_LEVELS[variant][0].key, ...(HANDOUT_COLORABLE.includes(variant) ? { color: 'mint' } : {}), width: 'full', space: 'normal' }),
       ...pageBreak,
     }
@@ -141,16 +138,16 @@ export function createHandoutBlock(type, fields = {}) {
     return {
       id, type,
       label: fields.label ?? textRuns('例 1'),
-      source: fields.source ?? textRuns('自编'),
-      stem: fields.stem ?? paras('在这里写题面。'),
-      analysis: fields.analysis ?? paras('在这里写解析。'),
+      source: fields.source ?? [],
+      stem: fields.stem ?? [[]],
+      analysis: fields.analysis ?? [[]],
       ...look(type, fields, { style: 'card', width: 'full', space: 'normal' }),
       ...pageBreak,
     }
   }
   if (type === 'table') {
     const rows = fields.rows ?? [
-      [[textRuns('形式')], [textRuns('作用')], [textRuns('例')]],
+      [[[]], [[]], [[]]],
       [[[]], [[]], [[]]],
       [[[]], [[]], [[]]],
     ]
@@ -171,7 +168,7 @@ export function createHandoutFloat(page, fields = {}) {
     x: fields.x ?? 120,
     y: fields.y ?? 40,
     w: fields.w ?? 66,
-    body: fields.body ?? paras('课前想一想：'),
+    body: fields.body ?? [[]],
     style: fields.style === 'plain' ? 'plain' : 'note',
   }
 }
@@ -186,7 +183,7 @@ export function defaultHandoutRecipe(title = '未命名讲义') {
     page: { folio: true, nameLine: true },
     blocks: [
       createHandoutBlock('heading', { level: 1, text: textRuns(title) }),
-      createHandoutBlock('text', { text: textRuns('在这里写这一讲要解决的一件事。') }),
+      createHandoutBlock('text', { text: [] }),
       createHandoutBlock('heading', { level: 2, text: textRuns('一、') }),
       createHandoutBlock('text', { text: [] }),
     ],

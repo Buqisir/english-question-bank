@@ -159,8 +159,9 @@ export const HANDOUT_CSS = `
 .hd-box--kbox.hd-st-line .hd-box { background: var(--hd-paper); border: 0.75pt solid var(--bx-deep); }
 .hd-box--kbox.hd-st-tab { padding-top: 8pt; }
 .hd-box--kbox.hd-st-tab .hd-box { padding-top: calc(4 * var(--g)); border: 0.75pt solid var(--bx-line); background: var(--bx-hit); }
-.hd-box--kbox.hd-st-tab .hd-box-title { position: absolute; top: -8pt; left: 4mm; margin: 0; padding: 0 2.5mm; border-radius: 4pt; background: var(--bx-deep); }
-.hd-box--kbox.hd-st-tab .hd-box-title .hd-p { color: var(--hd-paper); font: 700 9.5pt/16pt var(--zh); }
+/* 标签式：标题压在上边框上，底色只是把边框断开（上半纸色、下半框色），不是实心色块。 */
+.hd-box--kbox.hd-st-tab .hd-box-title { position: absolute; top: -8pt; left: 4mm; margin: 0; padding: 0 1.5mm; background: linear-gradient(var(--hd-paper) 50%, var(--bx-hit) 50%); }
+.hd-box--kbox.hd-st-tab .hd-box-title .hd-p { color: var(--bx-deep); font: 700 9.5pt/16pt var(--zh); }
 .hd-box--caution .hd-box { border-left: 3pt solid var(--hd-caution-text); border-radius: 0 7pt 7pt 0; }
 .hd-box--caution.hd-st-soft .hd-box { background: var(--hd-caution); }
 .hd-box--caution.hd-st-bar .hd-box { padding-top: var(--g); padding-bottom: var(--g); }
@@ -179,7 +180,8 @@ export const HANDOUT_CSS = `
 .hd-ex-source .hd-p { color: var(--hd-muted); font: 400 9pt/16.5pt var(--zh); }
 .hd-ex-label { flex: none; min-width: 6mm; }
 .hd-ex-ana { padding: calc(2 * var(--g)) 4mm calc(3 * var(--g)); border-top: 0.75pt solid #EFD9A2; background: var(--hd-analysis); }
-.hd-ex-tag { display: inline-block; margin-bottom: calc(0.5 * var(--g)); padding: 0 2mm; border-radius: 4pt; background: #F5DFA8; color: #6E4A0E; font: 700 9pt/14pt var(--zh); user-select: none; }
+/* 「解析」：不带底的加重字（Owner：实心色块标签不上卷面）。 */
+.hd-ex-tag { display: block; margin-bottom: calc(0.5 * var(--g)); color: #8A5A12; font: 700 9.5pt/16pt var(--zh); user-select: none; }
 .hd-block--example.hd-st-plain .hd-ex { border: 0; border-radius: 0; }
 .hd-block--example.hd-st-plain .hd-ex-top { padding: 0; }
 .hd-block--example.hd-st-plain .hd-ex-ana { margin-top: var(--g); padding: var(--g) 0 var(--g) 4mm; border-top: 0; border-left: 2pt solid #E2B95A; background: none; }

@@ -129,12 +129,12 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef }: {
     if (!item) return
     moving.current = { x: item.x, y: item.y, w: item.w, page: floatGeom.page, cx: clientX, cy: clientY, h: floatGeom.h / MM_TO_PX }
   }
-  const onGripDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const onGripDown = (event: ReactPointerEvent<HTMLElement>) => {
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
     startFloat(event.clientX, event.clientY)
   }
-  const onGripMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+  const onGripMove = (event: ReactPointerEvent<HTMLElement>) => {
     const start = moving.current
     if (!start || !floatGeom) return
     const dx = (event.clientX - start.cx) / scale / MM_TO_PX
@@ -198,6 +198,18 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef }: {
           className="handout-float-frame"
           style={{ top: floatGeom.page * stride + floatGeom.y, left: floatGeom.x, width: floatGeom.w, height: floatGeom.h }}
         >
+          {/* 整圈边框都能按住拖（四条看不见的边，光标变成移动）。 */}
+          {(['top', 'bottom', 'left', 'right'] as const).map(side => (
+            <div
+              key={side}
+              className="handout-float-edge"
+              data-side={side}
+              onPointerDown={onGripDown}
+              onPointerMove={onGripMove}
+              onPointerUp={onGripUp}
+              onPointerCancel={onGripUp}
+            />
+          ))}
           <button
             type="button"
             className="handout-float-grip"

@@ -86,7 +86,10 @@ const EMPTY_STATE: HandoutEngineState = {
 }
 
 /** 档位下拉：「样式：浅底 ⌄」，点开勾着当前那一档。 */
-function LevelMenu({ name, value, levels, onPick }: { name: string; value: string | undefined; levels: readonly HandoutLevel[]; onPick: (key: string) => void }) {
+/** 颜色档位前面的小色点（深色，和构件标题字同色）。 */
+const COLOR_DOTS: Record<string, string> = { mint: '#2C6E56', amber: '#8A5A12', coral: '#AD432C', slate: '#29424D', gray: '#3F4743' }
+
+function LevelMenu({ name, value, levels, onPick, dots }: { name: string; value: string | undefined; levels: readonly HandoutLevel[]; onPick: (key: string) => void; dots?: Record<string, string> }) {
   const current = levels.find(level => level.key === value) ?? levels[0]
   return (
     <Menu
@@ -96,7 +99,13 @@ function LevelMenu({ name, value, levels, onPick }: { name: string; value: strin
       triggerClassName="handout-level"
       align="start"
       focusChecked
-      items={levels.map(level => ({ key: level.key, label: level.label, checked: level.key === current.key, onSelect: () => onPick(level.key) }))}
+      items={levels.map(level => ({
+        key: level.key,
+        label: level.label,
+        checked: level.key === current.key,
+        icon: dots?.[level.key] ? <span className="handout-color-dot" style={{ background: dots[level.key] }} aria-hidden="true" /> : undefined,
+        onSelect: () => onPick(level.key),
+      }))}
     />
   )
 }
@@ -296,8 +305,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       let current = 1
       sheets.forEach((sheet, index) => { if (sheet.getBoundingClientRect().top < middle) current = index + 1 })
       setViewPage(current)
-      // 选区跟着纸滚走了，小条和斜杠菜单先收起（再选一下就回来）。
-      setTextSel(null)
+      // 选字小条跟着选区挪；斜杠菜单收起。
+      engineRef.current?.refreshSelection()
       setSlash(null)
     }
     onScroll()
@@ -423,7 +432,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     return (
       <>
         <LevelMenu name="样式" value={String(attrs.style)} levels={HANDOUT_STYLE_LEVELS[styleKey]} onPick={set('style')} />
-        {HANDOUT_COLORABLE.includes(kind) && <LevelMenu name="颜色" value={String(attrs.color ?? 'mint')} levels={HANDOUT_COLOR_LEVELS} onPick={set('color')} />}
+        {HANDOUT_COLORABLE.includes(kind) && <LevelMenu name="颜色" value={String(attrs.color ?? 'mint')} levels={HANDOUT_COLOR_LEVELS} dots={COLOR_DOTS} onPick={set('color')} />}
         {HANDOUT_HALFABLE.includes(kind) && <LevelMenu name="宽度" value={String(attrs.width ?? 'full')} levels={HANDOUT_WIDTH_LEVELS} onPick={set('width')} />}
         {kind === 'writing' && <LevelMenu name="行数" value={String(attrs.lines ?? 5)} levels={HANDOUT_WRITING_LINES.map(n => ({ key: String(n), label: `${n} 行` }))} onPick={set('lines')} />}
         <LevelMenu name="间距" value={String(attrs.space ?? 'normal')} levels={HANDOUT_SPACE_LEVELS} onPick={set('space')} />
@@ -515,7 +524,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     setNoteOpen(null)
   }
   const selectionBar = !narrow && barRect && engine ? (
-    <SelectionBar rect={barRect} label="选中的字">
+    <SelectionBar rect={barRect} label="选中的字" avoidTop={(document.querySelector('.handout-band-row')?.getBoundingClientRect().bottom ?? 64) + 4}>
       {noteOpen ? (
         <>
           <input
@@ -700,6 +709,8 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
   onClose: () => void
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
+  const viewRef = useRef<EditorView | null>(null)
+  const box = useViewportBox()
   useLayoutEffect(() => {
     const host = hostRef.current
     const block = engine.blockOf(blockId)
@@ -731,19 +742,22 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
     })
     view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)))
     view.focus()
+    viewRef.current = view
     return () => {
+      viewRef.current = null
       if (view) engine.replaceBlockDoc(blockId, view.state.doc)
       view?.destroy()
       view = null
     }
   }, [engine, blockId, onSwitch])
   return (
-    <div className="handout-focus" role="dialog" aria-modal="true" aria-label="改文字">
+    <div className="handout-focus" role="dialog" aria-modal="true" aria-label="改文字" style={box}>
       <div className="handout-focus-bar">
         <span className="handout-focus-title">改文字</span>
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
       </div>
       <div className="handout-focus-body hd-doc" ref={hostRef} />
+      <FocusFormatBar getView={() => viewRef.current} />
     </div>
   )
 }
@@ -751,6 +765,8 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
 /** 手机上改构件、文本框的字：每一栏一个编辑区，上面写着是哪一栏。 */
 function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; ownerId: string; onClose: () => void }) {
   const listRef = useRef<HTMLDivElement | null>(null)
+  const activeRef = useRef<EditorView | null>(null)
+  const box = useViewportBox()
   const fields = useMemo<[string, PMNode][]>(() => {
     const block = engine.blockOf(ownerId)
     if (block?.fields) return Object.entries(block.fields)
@@ -772,6 +788,7 @@ function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; owne
           if (tr.docChanged && !view.composing) engine.replaceField(ownerId, key, next.doc)
         },
         handleDOMEvents: {
+          focus: () => { activeRef.current = view; return false },
           compositionend: () => {
             window.setTimeout(() => engine.replaceField(ownerId, key, view.state.doc), 0)
             return false
@@ -784,11 +801,15 @@ function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; owne
     if (first) {
       first.dispatch(first.state.tr.setSelection(TextSelection.atEnd(first.state.doc)))
       first.focus()
+      activeRef.current = first
     }
-    return () => views.forEach(view => view.destroy())
+    return () => {
+      activeRef.current = null
+      views.forEach(view => view.destroy())
+    }
   }, [engine, ownerId, fields])
   return (
-    <div className="handout-focus" role="dialog" aria-modal="true" aria-label="改文字">
+    <div className="handout-focus" role="dialog" aria-modal="true" aria-label="改文字" style={box}>
       <div className="handout-focus-bar">
         <span className="handout-focus-title">改文字</span>
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
@@ -801,6 +822,90 @@ function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; owne
           </div>
         ))}
       </div>
+      <FocusFormatBar getView={() => activeRef.current} />
+    </div>
+  )
+}
+
+/** 专注编辑框跟着可见区域走：手机键盘弹出时框变矮，底部的格式键正好贴在键盘上方。 */
+function useViewportBox() {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => setBox({ top: vv.offsetTop, height: vv.height })
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [])
+  return box ? { top: box.top, height: box.height, bottom: 'auto' } : undefined
+}
+
+const FOCUS_MARKS: { mark: Exclude<HandoutMark, 'note'>; label: string }[] = [
+  { mark: 'b', label: '加粗' }, { mark: 'dot', label: '着重号' }, { mark: 'hl', label: '高亮' }, { mark: 'blank', label: '挖空' },
+]
+
+/** 手机专注编辑底部一排固定的格式键（规划验收：挖空是讲义的核心动作，手机上也要有）。按键不抢编辑区焦点。 */
+function FocusFormatBar({ getView }: { getView: () => EditorView | null }) {
+  const [note, setNote] = useState<string | null>(null)
+  const keep = (event: { preventDefault: () => void }) => event.preventDefault()
+  const toggle = (mark: Exclude<HandoutMark, 'note'>) => {
+    const view = getView()
+    if (!view) return
+    toggleMark(handoutSchema.marks[mark])(view.state, view.dispatch)
+    view.focus()
+  }
+  const openNote = () => {
+    const view = getView()
+    if (!view || view.state.selection.empty) return
+    const { from, to } = view.state.selection
+    let current = ''
+    view.state.doc.nodesBetween(from, to, (node) => {
+      const mark = node.marks.find(each => each.type.name === 'note')
+      if (mark && !current) current = String(mark.attrs.n ?? '')
+    })
+    setNote(current)
+  }
+  const applyNote = (text: string) => {
+    const view = getView()
+    setNote(null)
+    if (!view) return
+    const { from, to } = view.state.selection
+    if (from === to) return
+    const value = text.trim().slice(0, HANDOUT_LIMITS.note)
+    let tr = view.state.tr.removeMark(from, to, handoutSchema.marks.note)
+    if (value) tr = tr.addMark(from, to, handoutSchema.marks.note.create({ n: value }))
+    view.dispatch(tr)
+    view.focus()
+  }
+  return (
+    <div className="handout-focus-format" role="toolbar" aria-label="给选中的字加格式">
+      {note !== null ? (
+        <>
+          <input
+            autoFocus
+            aria-label="注的字"
+            placeholder="注的字，如 v. 修建"
+            maxLength={HANDOUT_LIMITS.note}
+            value={note}
+            onChange={event => setNote(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyNote(note) } }}
+          />
+          <Button tone="strong" size="sm" onPointerDown={keep} onClick={() => applyNote(note)}>好</Button>
+          <Button tone="subtle" size="sm" onPointerDown={keep} onClick={() => { setNote(null); getView()?.focus() }}>取消</Button>
+        </>
+      ) : (
+        <>
+          {FOCUS_MARKS.map(({ mark, label }) => (
+            <Button key={mark} tone="subtle" size="sm" onPointerDown={keep} onMouseDown={keep} onClick={() => toggle(mark)}>{label}</Button>
+          ))}
+          <Button tone="subtle" size="sm" onPointerDown={keep} onMouseDown={keep} onClick={openNote}>加注</Button>
+        </>
+      )}
     </div>
   )
 }

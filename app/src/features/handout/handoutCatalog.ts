@@ -52,3 +52,20 @@ export function typeOfKind(kind: HandoutKind): HandoutBlockType {
   if (kind === 'kbox' || kind === 'caution' || kind === 'panel') return 'box'
   return kind
 }
+
+/** 空文字块有光标时的灰字提示。 */
+export const TEXT_PLACEHOLDER: Partial<Record<HandoutKind, string>> = {
+  h1: '讲义标题', h2: '小标题', text: '写正文，打 / 插入构件', bullet: '列表的一条', number: '列表的一条',
+}
+
+/** 构件各栏空着时的灰字提示（不进配方、不打印）。 */
+export function fieldPlaceholder(kind: HandoutKind, key: string): string {
+  if (key.startsWith('c')) return key.startsWith('c0-') ? '表头' : ''
+  const table: Partial<Record<HandoutKind, Record<string, string>>> = {
+    kbox: { title: '标题，如：非谓语作定语', body: '写下这一讲要记住的规则' },
+    caution: { title: '易错', body: '写下学生最容易错的地方' },
+    panel: { title: '一句话记住', body: '把这一讲压成一句话' },
+    example: { label: '例号', source: '出处，可不填', stem: '写题面', analysis: '写解析：为什么选这个' },
+  }
+  return table[kind]?.[key] ?? ''
+}

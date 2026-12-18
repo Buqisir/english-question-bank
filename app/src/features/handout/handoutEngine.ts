@@ -22,7 +22,7 @@ import {
   type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutRecipe,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import { ensurePaperFonts, paperFontsReady, requiredPaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
-import { TEXT_KINDS, type HandoutKind, type InsertKey } from './handoutCatalog'
+import { TEXT_KINDS, TEXT_PLACEHOLDER, fieldPlaceholder, type HandoutKind, type InsertKey } from './handoutCatalog'
 import { blockDoc, docLine, docParas, emptyTextDoc, fragmentToRuns, handoutSchema, parasDoc } from './handoutSchema'
 
 type Attrs = Readonly<Record<string, unknown>>
@@ -92,6 +92,22 @@ const MERGE_MS = 1000
  * 一段跨页时每一截都装着整段字，只露出自己那几行。露不出来的字用 visibility: hidden 藏起来（版面不变），
  * 这样浏览器的「查找」（Ctrl+F）不会命中被裁掉的重复字（规划验收第 7 条）。
  */
+/**
+ * 占位字：栏是空的就灰着写一句提示（不进配方、不打印）。文字块只在有光标时提示。
+ */
+const placeholderPlugin = (text: () => string, onlyFocused: boolean) => new Plugin({
+  props: {
+    decorations: (state) => {
+      const doc = state.doc
+      const first = doc.firstChild
+      if (doc.childCount !== 1 || !first || first.content.size > 0) return null
+      const hint = text()
+      if (!hint) return null
+      return DecorationSet.create(doc, [Decoration.node(0, first.nodeSize, { class: onlyFocused ? 'hd-ph hd-ph--focus' : 'hd-ph', 'data-ph': hint })])
+    },
+  },
+})
+
 const offClipKey = new PluginKey<DecorationSet>('handout-offclip')
 const offClipPlugin = () => new Plugin<DecorationSet>({
   key: offClipKey,
@@ -690,11 +706,7 @@ export class HandoutEngine {
     this.layout()
     this.selectFloat(item.id)
     const view = this.floatViews.get(item.id)?.view
-    if (view && this.opts.editable) {
-      // 示范字整段选中，一打字就换掉。
-      this.focusAt(item.id, 1, 'body')
-      view.updateState(view.state.apply(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, view.state.doc.content.size - 1))))
-    }
+    if (view && this.opts.editable) this.focusAt(item.id, 1, 'body')
     return item.id
   }
 
@@ -774,6 +786,10 @@ export class HandoutEngine {
       }),
       keymap(baseKeymap),
       offClipPlugin(),
+      placeholderPlugin(() => {
+        const block = this.blocks[this.indexOf(id)]
+        return block ? TEXT_PLACEHOLDER[blockKind(block)] ?? '' : ''
+      }, true),
     ]
   }
 
@@ -798,6 +814,11 @@ export class HandoutEngine {
         },
       }),
       keymap(baseKeymap),
+      placeholderPlugin(() => {
+        if (owner.kind === 'float') return '写一句提示'
+        const block = this.blocks[this.indexOf(owner.id)]
+        return block ? fieldPlaceholder(blockKind(block), key) : ''
+      }, false),
     ]
   }
 
@@ -901,6 +922,12 @@ export class HandoutEngine {
       this.opts.onTextSel?.(null)
       this.setSlash(null)
     }, 0)
+  }
+
+  /** 纸滚动了：选字小条跟着选区挪（不收起，键盘选字时会顺带滚纸）。 */
+  refreshSelection() {
+    const view = this.activeView()
+    if (view) this.reportSelection(view)
   }
 
   /** 选中了一段字就告诉外壳（选字小条），没选中就收起。 */
@@ -1130,6 +1157,7 @@ export class HandoutEngine {
 
   /** 光标放到某块（或某一栏、某个文本框）的 pos，焦点给装着这个位置的那一截。 */
   focusAt(id: string, pos: number, field?: string) {
+
     if (field) {
       const isFloat = this.floatViews.has(id)
       const view = isFloat ? this.floatViews.get(id)!.view : this.fragViews.get(id)?.[0]?.fields.get(field)
@@ -1213,6 +1241,8 @@ export class HandoutEngine {
     const target = event.target as HTMLElement
     const float = target.closest?.('.hd-float') as HTMLElement | null
     if (float?.dataset.fid) {
+      // 点在文本框的边上（不在字里）：只选中，不让浏览器从这里拉出跨块的选区。
+      if (!target.closest('.ProseMirror')) event.preventDefault()
       this.selectFloat(float.dataset.fid)
       return
     }
@@ -1499,7 +1529,7 @@ export class HandoutEngine {
     if (key === 'pair') {
       return [
         blockFromRecipe(createHandoutBlock('box', { variant: 'kbox', width: 'half' })),
-        blockFromRecipe(createHandoutBlock('box', { variant: 'panel', width: 'half', title: [{ t: '对照' }], body: [[{ t: '把容易混的另一种写在这里。' }]] })),
+        blockFromRecipe(createHandoutBlock('box', { variant: 'panel', width: 'half' })),
       ]
     }
     if (key === 'float') return []
@@ -1512,13 +1542,10 @@ export class HandoutEngine {
   private focusNew(block: EngineBlock) {
     if (isText(block)) { this.focusAt(block.id, 1); return }
     const first = this.fragViews.get(block.id)?.[0]
-    const entry = first ? Array.from(first.fields.entries())[0] : undefined
-    if (entry && this.opts.editable) {
-      // 新构件的第一栏是示范字：整栏选中，一打字就换掉。
-      this.focusAt(block.id, 1, entry[0])
-      const view = entry[1]
-      view.updateState(view.state.apply(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, view.state.doc.content.size - 1))))
-    }
+    // 光标放进第一栏空着的（易错提醒的标题「易错」是现成的，就进正文）。
+    const entries = first ? Array.from(first.fields.entries()) : []
+    const entry = entries.find(([, view]) => view.state.doc.textContent === '') ?? entries[0]
+    if (entry && this.opts.editable) this.focusAt(block.id, 1, entry[0])
     else this.selectBlock(block.id, true)
   }
 

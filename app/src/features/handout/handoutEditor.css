@@ -258,3 +258,43 @@
 .handout-focus-fields .hd-pm { min-height: 0; }
 .handout-focus-field + .handout-focus-field { margin-top: 20px; }
 .handout-focus-field-name { margin: 0 0 4px; color: var(--eqb-color-text-muted); font-size: 13px; }
+
+/* 占位字：只在编辑器里，不进配方、不打印。position: absolute 不占版面，量出来的高度和打印一样。 */
+.handout-page .hd-ph::before {
+  content: attr(data-ph);
+  position: absolute;
+  color: #9AA6A1;
+  font-weight: 400;
+  pointer-events: none;
+  user-select: none;
+}
+.handout-page .hd-ph--focus::before { display: none; }
+.handout-page .ProseMirror-focused .hd-ph--focus::before { display: inline; }
+.handout-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.handout-float-edge { position: absolute; cursor: move; touch-action: none; }
+.handout-float-edge[data-side='top'] { top: -9px; left: -9px; right: -9px; height: 10px; }
+.handout-float-edge[data-side='bottom'] { bottom: -9px; left: -9px; right: -9px; height: 10px; }
+.handout-float-edge[data-side='left'] { top: -9px; bottom: -9px; left: -9px; width: 10px; }
+.handout-float-edge[data-side='right'] { top: -9px; bottom: -9px; right: -9px; width: 10px; }
+.handout-float-frame .eqb-resize-handle { z-index: 1; }
+.handout-focus-format {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--eqb-color-border);
+  background: var(--eqb-color-paper);
+  overflow-x: auto;
+}
+.handout-focus-format > * { flex: none; }
+.handout-focus-format input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-control);
+  font: inherit;
+  font-size: 16px;
+}
