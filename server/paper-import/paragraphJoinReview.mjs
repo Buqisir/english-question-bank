@@ -3,6 +3,8 @@
 // all read as joined, for any materialization version. The materialization
 // bytes never change; this file binds them, the OCR evidence and the
 // confirmation by digest, and one bad join rejects the whole file.
+// Writers: only repair-from-walk S1/S2 (ADR-0031). The layout judgement (indent,
+// line fill, list/title exclusions) lives there; this module checks structure only.
 import { digestJson, exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 

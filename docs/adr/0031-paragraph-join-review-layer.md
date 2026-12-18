@@ -1,6 +1,6 @@
 # ADR-0031: 合段覆盖层（和材料版本无关的段落合并）
 
-- Status: Accepted（2026-12-18 Fable 验收方向；实现和原决策的差异见文末「实现记录」，待复核）
+- Status: Accepted（2026-12-18 Fable 验收方向和实现；实现和原决策的差异见文末「实现记录」）
 - 修订：跨页合段关系 `cross-page-paragraph-join-v1/v2`（`shared/paper-canonical/crossPageParagraphJoin.mjs`）的适用范围
 - 上游：BUB-530 全量重出 PDF 的硬换行检测；返修命令 repair-from-walk 的 S1.paragraph-split
 
@@ -73,7 +73,7 @@ canonical 的合并改成支持 N 个片段：依次把后面的片段接到第�
 - 风险：属于标准层改动，按高风险处理。要过 eqb-reviewer，并做第 5 条的逐字节回放。
 
 ## 实现记录（2026-12-18，和上面决策不同的地方）
-实现在分支 `claude/bub-536-merge-paragraphs`。下面几处和原决策不一样，交 Fable 复核：
+实现在分支 `claude/bub-536-merge-paragraphs`。下面几处和原决策不一样，Fable 12-18 已认可：
 
 1. **第 5 条不新增 authority，也不升标准 manifest。** authority 是按材料版本一条链选的，有十来处按版本列名单比对 manifest digest；如果做一个跨版本的 authority，这些名单都要改，风险比收益大。覆盖层改照 `spelling-review-v1` 的先例处理：作为可选输入进 `sourceDigest`、候选的 source 摘要和编译证据文档（inputKey `paragraph_join_review`），回放时由 `compiler.mjs` 按这个 inputKey 还原。没有覆盖层的卷，这几处都不出现，所以逐字节不变。
 2. **第 2 条的核验分了两层。** 服务端（`server/paper-import/paragraphJoinReview.mjs`）只做结构核验，每条拒收都写明 join、片段和规则号：
@@ -81,10 +81,11 @@ canonical 的合并改成支持 N 个片段：依次把后面的片段接到第�
    - F1–F9 片段：是同组顶层的 body 段落、只有一段文字、`source` 和 confirmation 里的条目定位逐字相同、不属于图表、没被材料自带的合段占用；
    - A1–A5 相邻关系：组内相邻、同一文档、按阅读顺序在同一页或相邻两页、`kind` 和实际页码一致、两半之间的 OCR 条目没有被任何块读成内容。
    缩进、末行写满、列表和标题排除这些版面判断，在写入覆盖层时由工具做（S1 用 `verifyParagraphJoin`，S2 用检测脚本），服务端不重算。
+   **约束（Fable 12-18 验收时加）**：覆盖层只能由 repair-from-walk 的 S1 / S2 写入，不手写、不用别的脚本生成，因为版面判断只在这两个工具里做，服务端不重查。
 3. **第 3 条的执行顺序。** 材料自带的两段合并保持原样不动，以保证没有覆盖层的卷不变。覆盖层的合并在 emphasis 和注释等逐段处理之后单独执行，支持 N 段，片段原有的 source span 引用都并到保留块上。讲评投影 `joinedAnalysisGroup` 改读 `effectiveParagraphJoins`，也就是材料自带的加覆盖层的，作为唯一的清单。
 4. **第 4 条补了两类引用。** 一类是讲评正文里的 `[[blockId]]` 和 `[[blockId|引文]]`。另一类是被断点切开的定位句：原来停在上半段末尾或从下半段开头起，合段后补成完整的句子（浙江 2022 第 27 题）。
 5. **工具层。** 完形和语法填空的段落一律跳过，原因写 BUB-537，不让整份失败。同一段落被拆成多行的多处，合成一条 N 段 join。
 
 已知没做的事：
-- 来源引用边车没有 `producerVersion` 的旧模拟卷，候选 digest 一变就过不了现在的准入（`SOURCE_REFERENCES_PRODUCER_VERSION_INVALID`）。本机缓存的 15 份跨页目标里有 4 份这样，要另定办法。
+- 来源引用边车没有 `producerVersion` 的旧模拟卷，候选 digest 一变就过不了现在的准入（`SOURCE_REFERENCES_PRODUCER_VERSION_INVALID`）。本机缓存的 15 份跨页目标里有 4 份这样。这次不修，准入也不放宽（Fable 定的），等以后补上 producerVersion 再处理。
 - Agent API 的自然段编号只认材料自带的合段，覆盖层的合段在那里不合并。这和 compat paperAsset 一样，不影响学生页面和 PDF。
