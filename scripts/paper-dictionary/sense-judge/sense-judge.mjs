@@ -177,6 +177,19 @@ export function dropSkippedPhrases(queue, skipped) {
   return { ...queue, items: (queue.items ?? []).filter(item => !(isPhrase(item) && skipped.has(skipKey(item)))) }
 }
 
+// 挂起只挂短语的固定词（存储线程 75a492c5e，规划 12-17）：短语处带 parts（有空位时每段固定词的 [start, end]，
+// 句内偏移；连写短语为 null）就按 parts 挂，空位里的词照常判；没有 parts（旧接口）按整个范围。同块同句才比。
+export function phraseHold(queue, isPhrase) {
+  const phraseSpans = new Map()
+  for (const item of (queue.items ?? []).filter(isPhrase)) {
+    const key = `${item.blockKey}#${item.sentence}`
+    const spans = Array.isArray(item.parts) && item.parts.length ? item.parts : [[item.start, item.end]]
+    phraseSpans.set(key, [...phraseSpans.get(key) ?? [], ...spans])
+  }
+  return item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
+    .some(([start, end]) => start <= item.start && item.end <= end)
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
@@ -198,13 +211,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   // 等同一处的短语行判完再说（短语判成义项 → 单词行不判义；短语误配 → 放回照常判）。
   // 队列项带 candidates，近邻结果只带 entryId。
   const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase')
-  const phraseSpans = new Map()
-  for (const item of queue.items.filter(isPhrase)) {
-    const key = `${item.blockKey}#${item.sentence}`
-    phraseSpans.set(key, [...phraseSpans.get(key) ?? [], [item.start, item.end]])
-  }
-  const inPhrase = item => !isPhrase(item) && (phraseSpans.get(`${item.blockKey}#${item.sentence}`) ?? [])
-    .some(([start, end]) => start <= item.start && item.end <= end)
+  const inPhrase = phraseHold(queue, isPhrase)
   const held = queue.items.filter(inPhrase).length
   // 原句去掉这个词后不到 3 个词的（选项、答案块里的孤词）不走近邻和单义项（规划线程 12-13 定），退回给 Agent 题包。
   const keyOf = row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end])
@@ -264,11 +271,12 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const byIdx = new Map(packet.map(item => [item.idx, item]))
   const rows = []
   const newSenses = []
+  const unsure = []
   for (const answer of answers) {
     const item = byIdx.get(answer.idx)
     if (!item) throw new Error(`答案 idx ${answer.idx} 不在题包里`)
     if (answer.pick === 'NONE') { newSenses.push({ ...answer, item }); continue }
-    if (answer.pick === 'UNSURE') continue
+    if (answer.pick === 'UNSURE') { unsure.push(item); continue }
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
     rows.push(agentRow(item, entry.entryId, answer.pick))
@@ -278,6 +286,17 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
+  // Agent 题包（agent-pack 出的目录）里判不出的处记账，7 天内不再出题包；同一目录重跑 apply 不重复记。
+  const summaryFile = path.join(dir, 'summary.json')
+  if (!dryRun && unsure.length && existsSync(LIBRARY) && existsSync(summaryFile) && readJson(summaryFile).agentPack) {
+    const ledger = path.join(LIBRARY, AGENT_UNSURE_FILE)
+    const known = new Set(readLines(ledger).map(agentItemKey))
+    const at = new Date().toISOString()
+    const lines = unsure.filter(item => !known.has(agentItemKey(item))).map(item => JSON.stringify({ at, pick: 'UNSURE',
+      entryIds: item.entries.map(entry => entry.entryId), paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence,
+      start: item.start, end: item.end, blockHash: item.blockHash }))
+    if (lines.length) appendFileSync(ledger, lines.join('\n') + '\n')
+  }
   const result = await writeBack('agent', rows, { dryRun })
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
   const accepted = rows.filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
@@ -462,7 +481,8 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {
     if (!takeQueueRead(paper.paperId)) { say(queueReadsExhausted().message); break }
     let queue
     try {
-      queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}`)
+      // kind=phrase（存储线程 12-14 上线）：服务端只回短语处和它们的词条，响应小得多。
+      queue = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paper.paperId)}?kind=phrase`)
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       if (error.status >= 500 || !error.status) { say('服务端出错或没有回应，今天到此为止'); break }
@@ -498,14 +518,68 @@ export function agentSkipEntries(file = path.join(here, 'agent-skip-entries.json
 
 // 当天 daily 出的 Agent 题包并成一包（规划线程 12-16 定）：只要真题，跳过虚词；同一组候选词条的处排在一起，
 // grouped.md 里义项只列一次、下面逐行「idx｜句子」，题包小几倍。packet.ndjson 仍是每处一行（apply 照旧用它）。
-export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS) {
+// priority：缺例句义项所在的词条（规划 12-16：例句不出题干后 74 个义项没了例句），这些词条的处排最前，
+// 也收模拟卷（daily 读到哪份收哪份），但只收正文和选项，不收题干（题干的处不会成为例句）。
+export const isStemItem = item => { try { return JSON.parse(item.blockKey)[1] === 'stem' } catch { return false } }
+// Agent 判不出（UNSURE）的处（规划 12-17：首日 1,500 处里 566 处 UNSURE）：apply 记进 agent-unsure.ndjson，
+// 和 phrase-skip 同一套锚点字段外加 entryIds，7 天内不再出题包，免得每天把额度花在同一批判不出的处上。
+// 只管 Agent 题包；近邻、单义项照常判这些处。
+export const AGENT_UNSURE_FILE = 'agent-unsure.ndjson'
+export const AGENT_UNSURE_DAYS = 7
+export const agentItemKey = item => skipKey(item) + '|' + (item.entryIds ?? item.entries.map(entry => entry.entryId)).join(',')
+export function recentAgentUnsure(lines, now = Date.now()) {
+  return new Set(lines.filter(line => now - Date.parse(line.at) < AGENT_UNSURE_DAYS * 86400_000).map(agentItemKey))
+}
+// 已判短语里的单词行（规划 12-17：首日 566 处 UNSURE 里 195 处是这种）：契约是「短语判成义项 → 单词行不判义」，
+// 可单卷队列照样把这些单词行列成待判，存储线程在查。查清前 Agent 题包先挡一道：同卷同句、和一个已有义项的短语
+// 处重叠（短语跨度比这处长）的单词行不出题。只挡短语的固定词：occurrences 带 parts（固定词各自的范围）时按 parts 判；
+// 没有 parts（picks-ledger）时，单词行的词条要是短语词条 id 里的一个词（take-up 里的 take、up）。带空位的短语
+// （set the alarm off）空位里的词（alarm）照常出题（规划 12-17）。已判短语来自两处：git 里的 otter-data/occurrences
+// （有 sentenceText 的行；BUB-510 删掉这个目录后只剩第二处）和 picks-ledger 里短语词条的写回。
+const phraseTokens = entryId => new Set(String(entryId).replace(/^[a-z]+:/, '').split('-').filter(Boolean))
+export function judgedPhraseSpans({ occurrenceLines = [], ledgerLines = [], phraseIds = new Set() } = {}) {
+  const spans = []
+  for (const line of occurrenceLines) {
+    if (!line.senseId || !line.sentenceText || !(phraseIds.has(line.entryId) || /\s/.test(line.surface ?? ''))) continue
+    spans.push({ key: `${line.paperId}|text|${line.sentenceText}`, start: line.start, end: line.end, entryId: line.entryId,
+      parts: Array.isArray(line.parts) && line.parts.length ? line.parts : null, tokens: phraseTokens(line.entryId) })
+  }
+  for (const line of ledgerLines) {
+    if (!line.senseId || !phraseIds.has(line.entryId) || !line.anchor) continue
+    const anchor = line.anchor
+    spans.push({ key: `${anchor.paperId}|block|${anchor.blockKey}|${anchor.sentence}`, start: anchor.start, end: anchor.end,
+      entryId: line.entryId, parts: null, tokens: phraseTokens(line.entryId) })
+  }
+  const byKey = new Map()
+  for (const span of spans) byKey.set(span.key, [...byKey.get(span.key) ?? [], span])
+  return byKey
+}
+export function insideJudgedPhrase(item, spans) {
+  const own = new Set(item.entries.map(entry => entry.entryId))
+  const keys = [`${item.paperId}|text|${item.sentenceText}`, `${item.paperId}|block|${item.blockKey}|${item.sentence}`]
+  const words = [...own].map(id => id.replace(/^[a-z]+:/, ''))
+  const fixed = span => span.parts
+    ? span.parts.some(([start, end]) => start < item.end && item.start < end)
+    : words.some(word => span.tokens.has(word))
+  return keys.some(key => (spans.get(key) ?? []).some(span => !own.has(span.entryId) && span.start < item.end && item.start < span.end
+    && span.end - span.start > item.end - item.start && fixed(span)))
+}
+// 句子只有 1–3 个词的处（答案、选项里单列的词）：Agent 判不出（12-17 有 160 处），跳过；缺例句优先的词条除外（规划 12-17）。
+export const AGENT_MIN_WORDS = 4
+export const isBareItem = item => String(item.sentenceText ?? '').trim().split(/\s+/).filter(Boolean).length < AGENT_MIN_WORDS
+export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set(), unsure = new Set(),
+  { phraseSpans = new Map() } = {}) {
   const seen = new Set()
   const keep = []
-  for (const item of packets.flat()) {
-    if (item.tier !== 'gaokao') continue
+  const urgent = item => item.entries.some(entry => priority.has(entry.entryId))
+  const all = packets.flat()
+  for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(item => !urgent(item))]) {
+    if (item.tier !== 'gaokao' && !urgent(item)) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
-    const key = skipKey(item) + '|' + item.entries.map(entry => entry.entryId).join(',')
-    if (seen.has(key)) continue
+    if (!urgent(item) && isBareItem(item)) continue
+    if (insideJudgedPhrase(item, phraseSpans)) continue
+    const key = agentItemKey(item)
+    if (seen.has(key) || unsure.has(key)) continue
     seen.add(key)
     keep.push(item)
   }
@@ -519,6 +593,13 @@ export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS)
     picked.push(...items)
   }
   return picked.map((item, idx) => ({ ...item, idx, sourceIdx: item.idx, sourceDir: item.sourceDir }))
+}
+
+// 优先名单：每行一个 entryId 的文本，或 JSON（数组，或 { entryIds | entries | items: [...] }，元素是 id 或带 entryId 的对象）。
+export function readPriority(file) {
+  const text = readFileSync(file, 'utf8')
+  const ids = value => (Array.isArray(value) ? value : value.entryIds ?? value.entries ?? value.items ?? []).map(item => typeof item === 'string' ? item : item.entryId)
+  try { return ids(JSON.parse(text)).filter(Boolean) } catch { return text.split(/\s+/).filter(line => line.startsWith('w:') || line.startsWith('x:')) }
 }
 
 export function groupedText(items) {
@@ -539,19 +620,41 @@ export function groupedText(items) {
   return lines.join('\n')
 }
 
-function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS } = {}) {
+const OCCURRENCES_DIR = path.resolve(here, '../../../server/paper-dictionary/otter-data/occurrences')
+const ENTRIES_DIR = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
+function loadJudgedPhraseSpans(paperIds) {
+  const phraseIds = new Set()
+  if (existsSync(ENTRIES_DIR)) for (const name of readdirSync(ENTRIES_DIR)) {
+    if (!name.endsWith('.json')) continue
+    const entry = readJson(path.join(ENTRIES_DIR, name))
+    if (entry.kind === 'phrase') phraseIds.add(entry.entryId)
+  }
+  const occurrenceLines = [...paperIds].flatMap(paperId => readLines(path.join(OCCURRENCES_DIR, `${paperId}.ndjson`)))
+  const ledgerLines = readLines(path.join(LIBRARY, 'picks-ledger.ndjson')).filter(line => paperIds.has(line.paperId))
+  return judgedPhraseSpans({ occurrenceLines, ledgerLines, phraseIds })
+}
+
+function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null } = {}) {
   if (!dirs.length) throw new Error('agent-pack 要给当天 daily 的工作目录（daily 输出 results[].work）')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const skip = agentSkipEntries()
   const packets = dirs.map(dir => readLines(path.join(dir, 'packet.ndjson')).map(item => ({ ...item, sourceDir: dir })))
   const all = packets.flat().length
-  const items = agentPackItems(packets, skip, maxRows)
+  const priority = new Set(priorityFile ? readPriority(priorityFile) : [])
+  const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
+  const phraseSpans = loadJudgedPhraseSpans(new Set(packets.flat().map(item => item.paperId)))
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans })
+  const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
+  const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
+  const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
   const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-agent-'))
   writeLines(path.join(dir, 'packet.ndjson'), items)
   writeFileSync(path.join(dir, 'grouped.md'), groupedText(items))
   const skipped = packets.flat().filter(item => item.entries.every(entry => skip.has(entry.entryId))).length
-  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped }, null, 2))
-  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}）：看 ${path.join(dir, 'grouped.md')}，`
+  const urgentRows = items.filter(item => item.entries.some(entry => priority.has(entry.entryId))).length
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, skippedInJudgedPhrase: inPhraseSkipped, skippedBare: bareSkipped, priorityRows: urgentRows }, null, 2))
+  if (priority.size) say(`缺例句词条优先：${urgentRows} 处`)
+  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}，已判短语里的单词跳过 ${inPhraseSkipped}，1–3 个词的句子跳过 ${bareSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
     + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return dir
 }
@@ -789,11 +892,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'review-apply': () => reviewApply(target),
     'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
-      { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)) }),
+      { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null) }),
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

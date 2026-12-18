@@ -45,6 +45,7 @@ import { paperSurfaceTokens } from '../shared/papersurface/tokens.mjs'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../shared/papersurface/readingParagraphLayout.mjs'
 import { paperBlankPattern } from '../shared/papersurface/blankPattern.mjs'
+import { sourceMarksAttr, displaysBold } from '../shared/papersurface/sourceMarks.mjs'
 import {
   grammarFillBlankRulingForRhythm,
   paperBlankRuling,
@@ -282,7 +283,7 @@ function renderCanonicalParagraph(canonicalGroup, paragraph, displayNumberByQues
       : 'print-blank--short'
   return paragraph.nodes.map((node) => {
     if (node.type === 'text') return node.marks
-      ? `<span data-source-marks="${escapeHtml(node.marks.join(' '))}">${escapeHtml(node.text)}</span>`
+      ? `<span data-source-marks="${escapeHtml(sourceMarksAttr(node.marks))}">${escapeHtml(node.text)}</span>`
       : escapeHtml(node.text)
     const displayNumber = canonicalPrintBlankNumber(node, displayNumberByQuestionId)
     const isGrammarFill = canonicalGroup.groupType === 'grammarFill'
@@ -595,10 +596,10 @@ function renderCanonicalInlineNodes(nodes, tableCell = false) {
       const src = `data:${node.mediaArtifact.mimeType};base64,${node.mediaArtifact.encodedBytes}`
       return `<img class="canonical-reading-table-media" data-canonical-content-node-id="${escapeHtml(node.nodeId)}" data-canonical-media-id="${escapeHtml(node.mediaId)}"${canonicalMediaPresentationAttributes(node.media)} src="${escapeHtml(src)}" alt="${escapeHtml(node.alt)}">`
     }
-    const marks = node.marks ? ` data-source-marks="${escapeHtml(node.marks.join(' '))}"` : ''
+    const marks = node.marks ? ` data-source-marks="${escapeHtml(sourceMarksAttr(node.marks))}"` : ''
     let text = escapeHtml(node.text)
     if (tableCell && node.marks?.includes('italic')) text = `<em>${text}</em>`
-    if (tableCell && node.marks?.includes('bold')) text = `<strong>${text}</strong>`
+    if (tableCell && displaysBold(node.marks)) text = `<strong>${text}</strong>`
     return `<span data-canonical-content-node-id="${escapeHtml(node.nodeId)}"${marks}>${text}</span>`
   }).join('')
 }

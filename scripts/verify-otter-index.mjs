@@ -58,6 +58,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.notEqual(matcherVersionFor(listed), matcherVersionFor(unlisted), 'textbook marks change the matcher version')
   const real = readMatchEntries(path.resolve(import.meta.dirname, '..'))
   assert.deepEqual(real.get('w:framework')?.textbookLists, ['pep-2019'], 'readMatchEntries carries textbookLists')
+  // 课标只收了派生词的词根（curriculumRoot）也进索引（BUB-518，Owner 12-16）。
+  const root = new Map([['w:contribute', { ...listed.get('w:saw'), entryId: 'w:contribute', headword: 'contribute',
+    forms: [{ form: 'contributed', tags: ['past'] }], curriculumRoot: true }]])
+  root.sharedForms = {}
+  const rootPaper = { paperId: 'paper-mock-root', groups: [{ groupId: 'group:paper-mock-root:reading-a',
+    passage: { paragraphs: [{ paragraphId: 'p1', text: 'Everyone contributed to the project.' }] } }] }
+  assert.deepEqual(matcher(root)(rootPaper.paperId, Object.values(blocksOf(rootPaper))[0]).map(row => [row.entryId, row.surface]),
+    [['w:contribute', 'contributed']])
+  assert.equal(real.get('w:contribute')?.curriculumRoot, true, 'readMatchEntries carries curriculumRoot')
   {
     // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
     // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
@@ -69,6 +78,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
     assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // BUB-518 升词条（Owner 12-16）：anymore 是短语 any more 的写法变体，单 token 也计进短语；cannot 挂 can 的否定形。
+    assert(phrasesIn("She doesn't live here anymore.").includes('w:any-more=anymore'))
+    const wordsIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+      .filter(row => !match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    assert(wordsIn('You cannot miss it.').includes('w:can=cannot'))
+    assert(wordsIn('She practiced every day.').includes('w:practice=practiced'))
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
@@ -119,6 +134,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     .filter(row => twinMatch.phraseIds.has(row.entryId))).sort((a, b) => a.sentence - b.sentence).map(row => [row.entryId, row.surface])
   assert.deepEqual(twins, [['w:so-that-phrase', 'so that'], ['w:so-that', 'so tired that'], ['w:go-up-to', 'went up to']],
     JSON.stringify(twins))
+  // pattern.followedBy: w:that-is「即」only before a comma, not in a relative clause (判义 12-16).
+  const thatIsText = 'Magic is a form of entertainment that is based on pretending. That is by design. Most of them, that is, the older ones, stayed.'
+  const thatIs = twinMatch('paper-x', { ...sample, raw: thatIsText, hash: hashPhraseBlock(thatIsText) })
+    .filter(row => row.entryId === 'w:that-is').map(row => [row.sentence, row.surface])
+  assert.deepEqual(thatIs, [[3, 'that is']], JSON.stringify(thatIs))
   // otter-data/entry-redirects.json: a merged entry stays a file but makes no rows; every sense it had goes
   // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
   const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')
@@ -215,6 +235,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.notEqual(tagged.fp, matchKeysFor(untagged).get('w:so-that').fp, 'tagging a form parts-only changes the fingerprint')
   const formless = matchKeysFor(new Map([['w:so-that', { ...soThat, forms: [] }]])).get('w:so-that')
   assert.deepEqual(tagged.keys, formless.keys, 'a parts-only form adds no match keys')
+  // pattern.followedBy 改匹配结果，要进指纹，不然上线后没有卷重建（that is 12-16 生产实测）。
+  const thatIsEntry = real.get('w:that-is')
+  const bare = { ...thatIsEntry, pattern: { ...thatIsEntry.pattern, followedBy: undefined } }
+  assert.notEqual(matchKeysFor(new Map([['w:that-is', thatIsEntry]])).get('w:that-is').fp,
+    matchKeysFor(new Map([['w:that-is', bare]])).get('w:that-is').fp, 'pattern.followedBy changes the fingerprint')
+  verifyMatcherFieldsFingerprinted(real)
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
   console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
 }
@@ -1136,4 +1162,59 @@ async function verifyReads(file, rootDir) {
   } finally {
     index.close()
   }
+}
+
+// 规划 12-16（that is 上线后没重建）：匹配器读到的词条字段都必须进 matchKeysFor 的指纹。
+// 用 Proxy 记下编译匹配器和匹配一份卷时读到的每个字段路径；每条路径要么在 FINGERPRINTED（下面逐条改它、断言指纹变），
+// 要么在 NOT_MATCHING（只被整对象展开复制、不影响匹配）。匹配器新读一个字段而这里没登记，就报错。
+function verifyMatcherFieldsFingerprinted(real) {
+  const reads = new Set()
+  const wrap = (value, at) => {
+    if (value === null || typeof value !== 'object') return value
+    return new Proxy(value, { get(target, key, receiver) {
+      const got = Reflect.get(target, key, receiver)
+      if (typeof key === 'symbol' || typeof got === 'function' || key === 'toJSON') return got
+      const isItem = Array.isArray(target) && /^\d+$/.test(key)
+      if (Array.isArray(target) && key === 'length') return got
+      const next = isItem ? `${at}[]` : `${at}.${key}`
+      reads.add(next)
+      return wrap(got, next)
+    } })
+  }
+  const entries = new Map([...real].map(([id, entry]) => [id, wrap(entry, 'entry')]))
+  entries.sharedForms = real.sharedForms
+  const match = createIndexMatcher(entries)
+  buildPaperIndex({ paperId: 'paper-fp-fields', title: 'fp', versionName: 'v1', publicationDigest: 'sha256:fp', visibility: 'staff',
+    tier: 'mock', year: 2026, groups: [{ groupId: 'group:fp:reading-a', groupType: 'reading', passage: { paragraphs: [
+      { paragraphId: 'block:fp:reading-a:1', text: 'That is, we look forward to it. A system that is gaining looks after the leaves and left.' }] },
+    questions: [] }] }, { match })
+  const keyOf = (map, id) => matchKeysFor(map).get(id)?.fp
+  const changes = (id, edit) => {
+    const entry = real.get(id)
+    assert(entry, id)
+    return keyOf(new Map([[id, entry]]), id) !== keyOf(new Map([[id, edit(structuredClone(entry))]]), id)
+  }
+  const FINGERPRINTED = {
+    'entry.kind': () => changes('w:look', entry => ({ ...entry, kind: 'phrase' })),
+    'entry.headword': () => changes('w:look', entry => ({ ...entry, headword: 'lookz' })),
+    'entry.variants': () => changes('w:look', entry => ({ ...entry, variants: [...entry.variants, 'lookz'] })),
+    'entry.forms[].form': () => changes('w:look', entry => ({ ...entry, forms: [...entry.forms, { form: 'lookz', tags: [] }] })),
+    'entry.forms[].tags': () => changes('w:so-that', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: [] })) })),
+    'entry.pattern.alternatives': () => changes('w:look-forward-to', entry => ({ ...entry,
+      pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
+    'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
+    // 下面三个只决定单词进不进索引：进不进就是有没有 key。
+    'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),
+    'entry.textbookLists': () => changes('w:look', entry => ({ ...entry, lists: [], textbookLists: ['x'] })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
+    'entry.curriculumRoot': () => changes('w:look', entry => ({ ...entry, lists: [], curriculumRoot: true })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
+    'entry.redirectTo': () => changes('w:look', entry => ({ ...entry, redirectTo: 'w:see' })),
+  }
+  const NOT_MATCHING = new Set(['entry.entryId', 'entry.version', 'entry.yiwuLists', 'entry.yiwuLists[]'])
+  const covered = at => NOT_MATCHING.has(at) || Object.keys(FINGERPRINTED).some(path => path === at || at.startsWith(`${path}.`)
+    || at.startsWith(`${path}[`) || path.startsWith(`${at}.`) || path.startsWith(`${at}[`))
+  const missing = [...reads].filter(at => !covered(at))
+  assert.deepEqual(missing, [], `the matcher reads entry fields the fingerprint does not cover (add them to matchKeysSteps and FINGERPRINTED): ${missing.join(', ')}`)
+  for (const [at, check] of Object.entries(FINGERPRINTED)) assert(check(), `changing ${at} changes the entry's fingerprint`)
+  assert(reads.has('entry.pattern.followedBy'), 'match-time reads are recorded too')
+  console.log(`ok otter fingerprint covers every entry field the matcher reads (${reads.size} paths)`)
 }

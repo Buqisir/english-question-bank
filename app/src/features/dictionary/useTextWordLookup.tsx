@@ -14,6 +14,7 @@ import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink
 import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
+import { breakdownContextOf } from './breakdownContext'
 import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -155,7 +156,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       surface={lookup.word}
       pending={lookup.status === 'loading'}
       notice={<>
-        {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" notFound={<Notice kind="info">该词暂未加入</Notice>} />}
+        {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />}
         {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow
@@ -169,7 +170,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     return createPortal(
       <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
         hints={{ peek: '', half: '', full: '' }} peek={quick}>
-        {entry ? <DictionaryEntry density="full" headless entry={entry} /> : null}
+        {entry ? <DictionaryEntry density="full" headless entry={entry} surface={lookup.word} /> : null}
       </DockedSheet>,
       document.body,
     )

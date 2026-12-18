@@ -26,15 +26,18 @@ const expect = {
   wildlife: 'compound', textbook: 'compound', 'one-hour': 'compound', 'counter-reaction': 'compound',
   exact: 'derivation', revenue: 'offList', solitude: 'offList', bottleneck: 'compound', timetable: 'compound', unhappiness: 'derivation', moderate: 'offList', shed: 'offList', stove: 'offList',
   envisioning: 'derivation', urgency: 'derivation', commissioned: 'offList', rep: 'offList', restorations: 'derivation',
-  // 课标只列了派生词的词根（arrangement 在表里，arrange 不在）算已知；意思不相干的拼法不算。
-  arrange: 'rootOfListed', arranged: 'rootOfListed', propose: 'rootOfListed', construct: 'rootOfListed', locate: 'rootOfListed',
-  assist: 'rootOfListed', inform: 'rootOfListed', suite: 'offList', verse: 'offList', sever: 'offList', butte: 'offList',
+  // 课标只列了派生词的词根（accommodation 在表里，accommodate 不在）算已知；意思不相干的拼法不算。
+  accommodate: 'rootOfListed', adore: 'rootOfListed', alternate: 'rootOfListed',
+  // 升了正式词条的词根（curriculumRoot，BUB-518 Owner 12-16）按自己的词条算已知。
+  arrange: 'inflection', arranged: 'inflection', propose: 'inflection', construct: 'inflection', locate: 'inflection',
+  assist: 'inflection', inform: 'inflection', suite: 'offList', verse: 'offList', sever: 'offList', butte: 'offList',
 }
 const wrong = Object.entries(expect).filter(([word, kind]) => classify(word).kind !== kind).map(([word]) => `${word} → ${JSON.stringify(classify(word))}`)
 assert.deepEqual(wrong, [])
 assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:important')
-assert.equal(classify('proposing').base, 'w:proposal')
+assert.equal(classify('proposing').base, 'w:propose')
+assert.equal(classify('accommodating').base, 'w:accommodation')
 // 没有动词词形的词条，-ing/-ed 先看能不能拆成小品词 + 课标词形：incoming 归 come，不归 income；amounted 仍归 amount。
 assert.equal(classify('incoming').base, 'w:come')
 assert.equal(classify('amounted').base, 'w:amount')
@@ -112,11 +115,11 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     insert.run(20, 31, 'solitudes', 'solitudes', null)
     insert.run(40, 47, 'revenue', 'revenue', 'kept')
     insert.run(50, 57, 'Strokes', 'strokes', null)
-    insert.run(60, 68, 'arranged', 'arranged', null)
+    insert.run(60, 72, 'accommodated', 'accommodated', null)
     const lemmatize = createStrayLemmatizer(readMatchEntries(rootDir))
     // 新库先记下分类版本，已有原形（kept）也按当前规则重补。
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 })
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'arrangement'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'accommodation'])
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
     // 升分类版本后旧原形清掉重补；原形没变的行不重写（只写 1 行）。
     index.setMeta('stray_classifier_version', 'stray-0')
@@ -141,13 +144,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     resumed.next()
     resumed.return()
     // 断点之前的词形改回旧值：真的接着断点走就碰不到它（从头重走会把它改掉，filled 变 1）。
-    index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'arranged'").run()
+    index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'accommodated'").run()
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
-    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'arranged'").get().lemma, 'old', 'resumes after the cursor')
-    index.db.prepare("UPDATE stray_word SET lemma = 'arrangement' WHERE fold = 'arranged'").run()
+    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'accommodated'").get().lemma, 'old', 'resumes after the cursor')
+    index.db.prepare("UPDATE stray_word SET lemma = 'accommodation' WHERE fold = 'accommodated'").run()
     assert.notEqual(index.meta('stray_classifier_version'), 'stray-0')
     assert.equal(index.meta('stray_relemma_cursor'), null)
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'arrangement'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'accommodation'])
     // 补完记下「没有空原形」，之后不再扫；建卷写进空原形时才再查（那时会设上标记）。
     assert.equal(index.meta('stray_lemmas_missing'), '0')
     insert.run(70, 77, 'Revenues', 'revenues', null)

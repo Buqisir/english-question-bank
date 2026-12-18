@@ -17,6 +17,30 @@
         "into",
         "the",
         "habit"
+      ],
+      [
+        "gets",
+        "into",
+        "the",
+        "habit"
+      ],
+      [
+        "got",
+        "into",
+        "the",
+        "habit"
+      ],
+      [
+        "gotten",
+        "into",
+        "the",
+        "habit"
+      ],
+      [
+        "getting",
+        "into",
+        "the",
+        "habit"
       ]
     ]
   },
@@ -33,10 +57,22 @@
     {
       "form": "got into the habit",
       "tags": []
+    },
+    {
+      "form": "gets into the habit",
+      "tags": []
+    },
+    {
+      "form": "gotten into the habit",
+      "tags": []
+    },
+    {
+      "form": "getting into the habit",
+      "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-17",
   "headword": "get into the habit",
   "senses": [
     {

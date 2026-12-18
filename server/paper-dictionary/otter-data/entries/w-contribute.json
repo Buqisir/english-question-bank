@@ -1,0 +1,106 @@
+{
+  "entryId": "w:contribute",
+  "headword": "contribute",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtrɪbjuːt/",
+    "us": "/kənˈtrɪbjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:contribute#p-main",
+      "ipa": {
+        "uk": "/kənˈtrɪbjuːt/",
+        "us": "/kənˈtrɪbjuːt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "contributed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "contributes",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "contributing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:contribute#s1",
+      "pos": "v.",
+      "glossZh": "贡献；捐献",
+      "pronunciationId": "w:contribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:contribute#s2",
+      "pos": "v.",
+      "glossZh": "促成；是……的原因之一",
+      "pronunciationId": "w:contribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:contribute#s3",
+      "pos": "v.",
+      "glossZh": "投稿",
+      "pronunciationId": "w:contribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

@@ -71,6 +71,8 @@ for (const row of senseAssets.rows) {
   if (row.noImage) noImageSenses.add(row.senseId)
   const image = row.image
   if (!image || image.fromWord || !image.wordBooks || !image.display) continue
+  // 借同概念组的图（conceptFrom）：同一词条的另一个义项画了这张图时不借，同一本书里同一个词不出两次同一张图。
+  if (image.conceptFrom && image.conceptFrom.split('#')[0] === row.senseId.split('#')[0]) continue
   const caption = row.caption
   batchImageOfSense.set(row.senseId, {
     senseId: row.senseId,
@@ -90,6 +92,7 @@ for (const row of senseAssets.rows) {
     review: image.review,
     batch: image.batch,
     ...(image.library?.weak ? { weak: true } : {}),
+    ...(image.conceptFrom ? { conceptFrom: image.conceptFrom } : {}),
   })
 }
 // Owner 改教常用义项的词（第 002 批 replacedSense，12-15 PT）：主卡换成新义项，不再按真题次数选。

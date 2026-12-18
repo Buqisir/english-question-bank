@@ -132,6 +132,27 @@ const glossCopied = structuredClone(labelled)
 glossCopied.output.standard.essay = glossCopied.output.standard.essay.replace(starter2, glossCopied.writingTask.continuationStarters[1].slice('Paragraph 2: '.length))
 assert.throws(() => run(glossCopied), /standard\.essay contains Chinese/)
 
+// Analyses written before 329549877 (2026-12-07) repeat a labelled starter as
+// printed, "Paragraph 1: …" included (approved 2025 Ⅱ and 2025 八省). They stay
+// valid with a warning, so their revisions still project: the staff print
+// preview returned 500 IMPORT_REVIEW_FAILED on both (2026-12-17).
+const plain = mutate((_out, task) => {
+  task.continuationStarters = [`Paragraph 1: ${starter1}`, `Paragraph 2: ${starter2}`]
+})
+const asPrinted = structuredClone(plain)
+for (const key of ['standard', 'advanced']) {
+  asPrinted.output[key].essay = asPrinted.output[key].essay
+    .replace(starter1, `Paragraph 1: ${starter1}`)
+    .replace(starter2, `Paragraph 2: ${starter2}`)
+}
+const legacy = run(asPrinted)
+assert.equal(legacy.writing.modelAnswer, asPrinted.output.standard.essay)
+assert.deepEqual(legacy.wordCounts, run(plain).wordCounts, 'the label is not counted as new words')
+assert.equal(legacy.warnings.filter((w) => /repeats starter \d as printed, label included/.test(w)).length, 4)
+const neither = structuredClone(asPrinted)
+neither.output.standard.essay = neither.output.standard.essay.replace(`Paragraph 1: ${starter1}`, `Paragraph 2: ${starter1}`)
+assert.throws(() => run(neither), /standard\.essay paragraph 1 does not start with starter 1/)
+
 // Warning: direct speech far above the source (2026 Ⅰ quotes nothing).
 const chatty = mutate((out) => {
   out.standard.essay = out.standard.essay

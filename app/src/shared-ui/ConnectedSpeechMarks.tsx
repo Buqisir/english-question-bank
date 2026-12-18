@@ -6,10 +6,12 @@
  * - ConnectedSpeechExplanation：点了标记以后就地出的说明行（不浮起来）。
  * - TranscriptMarksInfo：录音稿标题旁的 ⓘ，讲这段里出现的每种标记是什么意思（图例行只是符号对照）。
  */
+import './questionMarks.css'
 import './connectedSpeechMarks.css'
 import { Fragment, useId, type ReactNode } from 'react'
 import { CONNECTED_SPEECH_TYPES } from '../../../shared/listening-connected-speech/format.mjs'
-import { X } from '../icons'
+import { Search, X } from '../icons'
+import { Button } from './Button'
 import { PlaybackIcon } from '../icons/MotionIcons'
 import { InfoButton } from './InfoButton'
 import { CONNECTED_SPEECH_NOTES, TRANSCRIPT_MARK_NOTES, hasCueWord, sentenceAtoms, type ConnectedSpeechMark, type ConnectedSpeechMarks,
@@ -24,8 +26,13 @@ export function MarkedSentence({ text, runs, connected, cues, active }: {
   active?: TranscriptMarkHit | null
 }): ReactNode {
   const atoms = sentenceAtoms(text, { runs, connected, cues })
-  const activeMarks = new Set(active && connected ? active.marks.map(mark => connected.indexOf(mark)).filter(index => index >= 0) : [])
-  return atoms.map(atom => {
+  // 点中的范围按标记本身的起止（整词，和说明行列出的一致），不按画弧的那几个字母。
+  const activeRanges = active && connected ? active.marks.filter(mark => connected.includes(mark)).map(mark => [mark.from, mark.to] as const) : []
+  const isActive = (atom?: (typeof atoms)[number]) => Boolean(atom && activeRanges.some(([from, to]) => atom.from < to && from < atom.to))
+  return atoms.map((atom, position) => {
+    const on = isActive(atom)
+    // 点中的那几处画一个连起来的细框：只有头一段画左边、末一段画右边，中间各段只画上下。
+    const edge = on ? [!isActive(atoms[position - 1]) && 'start', !isActive(atoms[position + 1]) && 'end'].filter(Boolean).join(' ') || 'mid' : undefined
     const piece = text.slice(atom.from, atom.to)
     const types = [...atom.types].join(' ') || undefined
     const evidence = atom.clue || atom.answer
@@ -35,7 +42,7 @@ export function MarkedSentence({ text, runs, connected, cues, active }: {
     return <Fragment key={atom.from}>
       {atom.before && <b className="pi-objective-mark-no">[{atom.before.join('、')}]</b>}
       <span className={className} data-at={atom.from} data-cs={types} data-cs-gap={atom.linkGap || undefined}
-        data-cs-active={atom.marks.some(index => activeMarks.has(index)) || undefined}>{piece}</span>
+        data-cs-active={edge}>{piece}</span>
       {atom.after && <sup className="pi-objective-mark-clue-no">{atom.after.join(',')}</sup>}
     </Fragment>
   })
@@ -65,10 +72,12 @@ export function ConnectedSpeechLegend({ marks, shown, onShownChange }: {
 }
 
 /** 点了标记以后，原文上方那一行：读法、录音里听到的音、再听一遍。就地占位，不浮起来（不盖住底部面板的把手）。 */
-export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
+export function ConnectedSpeechExplanation({ hit, onPlay, onClose, onLookup }: {
   hit: TranscriptMarkHit
   onPlay: (mark: ConnectedSpeechMark) => void
   onClose: () => void
+  /** 点在一个词上时给「查这个词」（点词查词）；一次点按只出说明，查词要再点这个键。 */
+  onLookup?: (word: string) => void
 }) {
   const id = useId()
   return <div className="ts-explain" role="status" aria-labelledby={id}>
@@ -87,9 +96,13 @@ export function ConnectedSpeechExplanation({ hit, onPlay, onClose }: {
         </span>
       </li>)}
     </ul>
-    <button type="button" className="listening-quiet-control ts-explain-close" aria-label="收起说明" onClick={onClose}>
-      <X size={16} aria-hidden="true" />
-    </button>
+    <div className="ts-explain-actions">
+      {hit.word && onLookup && <Button size="sm" tone="subtle" className="ts-explain-lookup" icon={<Search size={14} aria-hidden="true" />}
+        onClick={() => onLookup(hit.word!)}>查这个词</Button>}
+      <button type="button" className="listening-quiet-control ts-explain-close" aria-label="收起说明" onClick={onClose}>
+        <X size={16} aria-hidden="true" />
+      </button>
+    </div>
   </div>
 }
 

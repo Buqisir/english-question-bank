@@ -1,0 +1,104 @@
+{
+  "entryId": "w:propose",
+  "headword": "propose",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈpəʊz/",
+    "us": "/prəˈpoʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:propose#p-main",
+      "ipa": {
+        "uk": "/prəˈpəʊz/",
+        "us": "/prəˈpoʊz/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "proposed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "proposes",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "proposing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:propose#s1",
+      "pos": "v.",
+      "glossZh": "提出；提议",
+      "pronunciationId": "w:propose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:propose#s2",
+      "pos": "v.",
+      "glossZh": "求婚",
+      "pronunciationId": "w:propose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:propose#s3",
+      "pos": "v.",
+      "glossZh": "打算",
+      "pronunciationId": "w:propose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

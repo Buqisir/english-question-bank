@@ -1,11 +1,17 @@
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
-import { fold, tokens } from './otterMatch.mjs'
+import { CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
+import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
 // (otterIndexer isWritingPromptHeading) and dropped from files built before the rule (dropWritingPromptRowsSteps).
+// entry.lists_json 只给看板分档用：课标词根（curriculumRoot）在这里带一个标记，levelOf 据此归「词根」档，
+// 不改 entry 表结构。matcher 和已知词口径读的是 git 词条本身，不读这一列。
+const storedListsOf = entry => [...entry.lists ?? [], ...entry.curriculumRoot ? [CURRICULUM_ROOT_LIST] : []]
+
 export const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+(?:\s*[:：.]|\s)/iu
 
 // 獭獭词典出现索引（方案第 1 期，2026-12-10）。独立的 otter.sqlite：出现位置、计数可由已发布的卷
@@ -49,6 +55,18 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT,
   block_hash TEXT, sense_id TEXT NOT NULL, source TEXT NOT NULL, rule_version TEXT, annotated_at TEXT NOT NULL,
   PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
+-- Misfits (「不是这个词条」, contract §7.5): a matched row that is not this entry. Kept by anchor like sense_annotation,
+-- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
+-- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON).
+CREATE TABLE IF NOT EXISTS sense_misfit (
+  paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
+  start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT, block_hash TEXT,
+  status TEXT NOT NULL, reason TEXT, actor TEXT NOT NULL, rule_version TEXT, updated_at TEXT NOT NULL,
+  PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
+CREATE TABLE IF NOT EXISTS sense_misfit_log (
+  id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL,
+  locator TEXT NOT NULL, sentence INTEGER NOT NULL, start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL,
+  entry_id TEXT NOT NULL, block_hash TEXT, actor TEXT NOT NULL, reason TEXT, rule_version TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS entry_stat (
   entry_id TEXT NOT NULL, audience TEXT NOT NULL, gaokao INTEGER NOT NULL, mock INTEGER NOT NULL,
   gaokao_recent5 INTEGER NOT NULL, papers INTEGER NOT NULL, unassigned_gaokao INTEGER NOT NULL,
@@ -91,6 +109,8 @@ CREATE TABLE IF NOT EXISTS extra_entry (
   version INTEGER NOT NULL, updated_at TEXT NOT NULL);
 `
 
+// 卷的待判计数口径：phrase-fixed-1 = 已判短语的固定词不算待判（规划 12-17）。改口径就改这个值，写入线程整列重算。
+export const PENDING_RULE = 'phrase-fixed-1'
 const ROLE_OF = { paragraph: 'passage', transcript: 'passage', stem: 'stem', option: 'option', bank: 'option', answer: 'answer' }
 export const roleOf = blockKind => ROLE_OF[blockKind] ?? 'passage'
 
@@ -865,6 +885,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return null
   }
 
+  const misfitFor = row => q(`SELECT block_hash, surface FROM sense_misfit WHERE paper_id = ? AND group_id = ? AND locator = ?
+    AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ? AND status = 'active'`)
+    .get(row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+  // Same anchor rule as annotations: block hash when saved, else the surface; option-bank aliases too.
+  const blockMisfit = (row, block) => [block.locator, ...(block.aliases ?? [])]
+    .some(locator => annotationApplies(misfitFor({ ...row, groupId: block.groupId, locator }), row, block.blockHash))
+
   // Replace one paper's whole index (blocks, occurrences, strays) in one transaction, apply saved
   // sense annotations by anchor, then recompute every entry the old or new rows touch.
   function replacePaper(paper, blocks, rows, strays = [], options = {}) {
@@ -916,10 +943,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       const keys = [tierRank(paper.tier), yearKey(paper.year)]
       let group = 0
-      for (const candidates of positions.values()) {
-        const block = byKey.get(candidates[0].blockKey)
+      for (const matched of positions.values()) {
+        const block = byKey.get(matched[0].blockKey)
+        // Rows marked 「不是这个词条」 leave the index; a group left with one candidate is no longer ambiguous.
+        const candidates = matched.filter(row => !blockMisfit({ ...row, paperId: paper.paperId }, block))
+        if (!candidates.length) continue
         const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
-        const ambiguous = candidates.some(row => row.ambiguous)
+        const ambiguous = candidates.length > 1 && candidates.some(row => row.ambiguous)
         const settled = ambiguous ? annotated.findIndex(Boolean) : -1
         const keep = settled >= 0 ? [candidates[settled]] : candidates
         const candidateGroup = ambiguous && settled < 0 ? ++group : null
@@ -967,16 +997,33 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (const id of ids) insert.run(id)
   }
   // In the caller's transaction, after the paper's occurrence rows changed (one paper's rows, through its index).
+  // 待判不算已判短语的固定词（phraseCover.mjs，规划 12-17）：这卷有已判短语时，数出落在固定词里的待判单词行再减掉。
   function refreshPaperCounts(paperId) {
+    const covered = coveredPending(paperId)
     q(`UPDATE paper_index SET occurrence_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1),
-      pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) WHERE paper_id = ?1`).run(paperId)
-    refreshContentPending(paperId)
+      pending_count = (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL) - ?2 WHERE paper_id = ?1`)
+      .run(paperId, covered.all)
+    refreshContentPending(paperId, covered)
+  }
+  function coveredPending(paperId) {
+    const parts = judgedPhraseParts(db, paperId)
+    const covered = { all: 0, content: 0 }
+    if (!parts.size) return covered
+    for (const row of q(`SELECT o.block_key, o.sentence, o.start_cp, o.end_cp,
+        o.entry_id IN (SELECT entry_id FROM sense_skip_entry) AS skipped FROM occurrence o
+        LEFT JOIN entry e ON e.entry_id = o.entry_id
+      WHERE o.paper_id = ? AND o.sense_id IS NULL AND e.kind IS NOT 'phrase'`).all(paperId)) {
+      if (!coveredByParts(parts, row.block_key, row.sentence, row.start_cp, row.end_cp)) continue
+      covered.all++
+      if (!row.skipped) covered.content++
+    }
+    return covered
   }
   // 实词待判：名单已同步（有 sense_skip_digest）才算，否则 NULL。和 pending_count 同一个口径，只多去掉名单里的词条。
-  function refreshContentPending(paperId) {
+  function refreshContentPending(paperId, covered = coveredPending(paperId)) {
     q(`UPDATE paper_index SET pending_content_count = CASE WHEN EXISTS (SELECT 1 FROM meta WHERE key = 'sense_skip_digest')
       THEN (SELECT COUNT(*) FROM occurrence WHERE paper_id = ?1 AND sense_id IS NULL
-        AND entry_id NOT IN (SELECT entry_id FROM sense_skip_entry)) END WHERE paper_id = ?1`).run(paperId)
+        AND entry_id NOT IN (SELECT entry_id FROM sense_skip_entry)) - ?2 END WHERE paper_id = ?1`).run(paperId, covered.content)
   }
   // 名单变了（digest 不同）：换掉 sense_skip_entry、整列置空，再一卷一个事务补算，每卷后让出。名单读不到（list 为 null）：
   // 删掉 digest 和名单，整列保持 NULL。中途重启时 digest 已写，下一轮接着补 NULL 的卷。
@@ -1009,10 +1056,16 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // Fills the counts of papers indexed before the columns existed: one paper per transaction, a yield after each.
   function* fillPaperCountsSteps() {
     let filled = 0
-    if (meta('paper_counts_generation') !== meta('generation')) {
+    // 计数口径变了（PENDING_RULE）也整列重算：两列一起置空，一卷一个事务补。
+    // pending_rule_generation 只有懂这个口径的代码的 bump 才跟着走：回滚到旧代码期间写过的卷按旧口径算，
+    // 升级回来时它和 generation 对不上，整列重算（eqb-reviewer 12-17）。
+    if (meta('paper_counts_generation') !== meta('generation') || meta('pending_rule') !== PENDING_RULE
+      || meta('pending_rule_generation') !== meta('generation')) {
       transaction(() => {
-        q('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL').run()
+        q('UPDATE paper_index SET occurrence_count = NULL, pending_count = NULL, pending_content_count = NULL').run()
         setMeta('paper_counts_generation', meta('generation') ?? '0')
+        setMeta('pending_rule', PENDING_RULE)
+        setMeta('pending_rule_generation', meta('generation') ?? '0')
       })
       yield
     }
@@ -1032,7 +1085,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const previous = meta('generation') ?? '0'
     const generation = Number(previous) + 1
     setMeta('generation', generation)
-    for (const key of ['paper_counts_generation', 'list_tables_generation', 'pending_content_generation']) {
+    for (const key of ['paper_counts_generation', 'list_tables_generation', 'pending_content_generation', 'pending_rule_generation']) {
       if ((meta(key) ?? '0') === previous) setMeta(key, generation)
     }
   }
@@ -1333,6 +1386,84 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         end: row.end_cp, surface: row.surface, blockHash: row.block_hash, entryId: row.target.split('#')[0], senseId: row.target }))
   }
 
+  // 误配标记 / 撤销（契约 §7.5）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
+  // 标记：每份卷 captureScope → 记 sense_misfit + 日志 → 删这一处这个词条的出现行（歧义组只剩一个候选就不再歧义）
+  // → 差额更新统计和小表 → 卷计数。撤销：改 revoked + 日志，把卷的 matcher_version 置空，下次对账重新匹配放回。
+  function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null } = {}) {
+    if (typeof actor !== 'string' || !actor) throw new TypeError('misfit actor is required')
+    const at = new Date(now()).toISOString()
+    let result = null
+    const write = () => {
+      const plan = planSenseMisfits(db, rows, action)
+      if (expect && (plan.rows !== expect.rows || plan.digest !== expect.digest)) {
+        throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行（${plan.digest}），预演 ${expect.rows} 行（${expect.digest}），请重新预演`),
+          { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
+      }
+      const log = q(`INSERT INTO sense_misfit_log (at, action, paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id,
+        block_hash, actor, reason, rule_version, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const rematch = []
+      let removed = 0
+      for (const paperRows of Map.groupBy(plan.accepted, row => row.paperId).values()) {
+        const paperId = paperRows[0].paperId
+        if (action === 'clear') {
+          // 判义结果删掉、出现行退回待判（差额更新统计），再整卷重新匹配：定案时删掉的歧义候选这样才回来。
+          const positions = [...new Map(paperRows.map(row => [JSON.stringify([row.blockKey, row.sentence, row.start, row.end]),
+            [row.blockKey, row.sentence, row.start, row.end]])).values()]
+          const scope = captureScope(paperId, positions)
+          for (const row of paperRows) {
+            q(`DELETE FROM sense_annotation WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?
+              AND end_cp = ? AND entry_id = ?`).run(paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+            log.run(at, 'clear', paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId, row.blockHash, actor,
+              reason, ruleVersion, JSON.stringify(row.cleared))
+            removed += q(`UPDATE occurrence SET sense_id = NULL, sense_source = NULL WHERE paper_id = ? AND block_key = ? AND sentence = ?
+              AND start_cp = ? AND end_cp = ? AND entry_id = ?`).run(paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId).changes
+          }
+          drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+          refreshPaperCounts(paperId)
+          q("UPDATE paper_index SET matcher_version = '' WHERE paper_id = ?").run(paperId)
+          rematch.push(paperId)
+          continue
+        }
+        if (action === 'revoke') {
+          for (const row of paperRows) {
+            q(`UPDATE sense_misfit SET status = 'revoked', actor = ?, reason = ?, rule_version = ?, updated_at = ?
+              WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+              .run(actor, reason, ruleVersion, at, paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId)
+            log.run(at, 'revoke', paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId, row.blockHash, actor, reason, ruleVersion, null)
+          }
+          q("UPDATE paper_index SET matcher_version = '' WHERE paper_id = ?").run(paperId)
+          rematch.push(paperId)
+          continue
+        }
+        const positions = [...new Map(paperRows.map(row => [JSON.stringify([row.blockKey, row.sentence, row.start, row.end]),
+          [row.blockKey, row.sentence, row.start, row.end]])).values()]
+        const scope = captureScope(paperId, positions)
+        for (const row of paperRows) {
+          q(`INSERT INTO sense_misfit (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash, status,
+              reason, actor, rule_version, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?,
+              (SELECT surface FROM occurrence WHERE id = ?), ?, 'active', ?, ?, ?, ?)
+            ON CONFLICT(paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id) DO UPDATE SET status = 'active',
+              surface = excluded.surface, block_hash = excluded.block_hash, reason = excluded.reason, actor = excluded.actor,
+              rule_version = excluded.rule_version, updated_at = excluded.updated_at`)
+            .run(paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId, row.occurrenceId, row.blockHash,
+              reason, actor, ruleVersion, at)
+          log.run(at, 'mark', paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId, row.blockHash, actor, reason, ruleVersion, null)
+          const hit = q('SELECT candidate_group FROM occurrence WHERE id = ?').get(row.occurrenceId)
+          removed += q('DELETE FROM occurrence WHERE id = ?').run(row.occurrenceId).changes
+          if (hit?.candidate_group === null || hit?.candidate_group === undefined) continue
+          const left = q('SELECT id FROM occurrence WHERE paper_id = ? AND candidate_group = ?').all(paperId, hit.candidate_group)
+          if (left.length === 1) q('UPDATE occurrence SET ambiguous = 0, candidate_group = NULL WHERE id = ?').run(left[0].id)
+        }
+        drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+        refreshPaperCounts(paperId)
+      }
+      if (plan.rows) bump()
+      result = { action, accepted: plan.rows, rejected: plan.rejected, removed, rematch, digest: plan.digest }
+    }
+    transaction(write)
+    return result
+  }
+
   function syncEntries(entries) {
     for (const _ of syncEntriesSteps(entries)) { /* drain */ }
   }
@@ -1346,7 +1477,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (let at = 0; at < all.length; at += WRITE_STEP_ROWS) {
       transaction(() => {
         for (const entry of all.slice(at, at + WRITE_STEP_ROWS)) {
-          upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(entry.lists ?? []), String(entry.version ?? 0))
+          upsert.run(entry.entryId, entry.kind, entry.headword, JSON.stringify(storedListsOf(entry)), String(entry.version ?? 0))
         }
       })
       yield
@@ -1779,9 +1910,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // read per entry (12-15 prod snapshot: 82 MB cold for 4,000 entries), so the caller keeps them between boards and
   // passes them back while the papers have not changed (papersStamp): sense writes, which move the generation many
   // times an hour, do not change which papers an entry is in. Option hits come from one scan of the facet rows.
+  // A misfit mark (§7.5) can take an entry out of a paper, so the last misfit log id is part of the stamp too.
   const papersStampNow = () => {
     const row = q("SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index WHERE status = 'indexed'").get()
-    return `${row.n}|${row.len}|${row.at}`
+    const misfit = q('SELECT MAX(id) AS id FROM sense_misfit_log').get()
+    return `${row.n}|${row.len}|${row.at}|${misfit.id ?? 0}`
   }
   function* boardRowsSteps({ viewer, gaokaoPapers = null } = {}) {
     assertListReadAllowed('boardRows')
@@ -1957,7 +2090,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
@@ -2016,6 +2149,80 @@ const LIST_TABLE_INDEXES = [
 const OBSOLETE_INDEXES = ['occurrence_rep_public', 'occurrence_rep_all']
 // Index rows read per step when warming a replaced index before its DROP (about 100–200 KB of index pages).
 const WARM_INDEX_ROWS = 2000
+// 误配（「不是这个词条」，契约 §7.5）的校验和预演：只读，主线程的只读连接也能跑。
+// rows: [{ paperId, blockKey, sentence, start, end, entryId, blockHash }]；action 'mark' 去掉这一处的这个词条，
+// 'revoke' 撤销已有标记（这份卷要重新匹配才放回）。返回接受的行、拒收原因、会去掉的出现行数和预演指纹
+// （执行时重算，必须一致：执行量不会超过预演量）。
+// 'clear'：清掉自动判义（只认 neighbor / single-sense）的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。
+export const MISFIT_ACTIONS = Object.freeze(['mark', 'revoke', 'clear'])
+export const CLEARABLE_SOURCES = Object.freeze(['neighbor', 'single-sense'])
+// revoke / clear 让整卷排重新匹配。对账一次超过 20 份卷（otterWriter BULK_THRESHOLD）就走整库重算（生产十几分钟、
+// 快读全返回 updating），所以等重新匹配的卷（含之前批次还没跑完的）最多 15 份，留 5 份余量给同时发卷；
+// 超出的行预演时就拒收为 tooManyPapers，分批再来。
+export const MISFIT_REMATCH_MAX_PAPERS = 15
+export function planSenseMisfits(db, rows, action) {
+  if (!MISFIT_ACTIONS.includes(action)) throw new TypeError(`unknown misfit action ${action}`)
+  const blockAt = db.prepare('SELECT group_id, locator, block_hash FROM block WHERE paper_id = ? AND block_key = ?')
+  const hitAt = db.prepare(`SELECT id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
+    AND end_cp = ? AND entry_id = ?`)
+  const markAt = db.prepare(`SELECT status FROM sense_misfit WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ?
+    AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+  const annotationAt = db.prepare(`SELECT sense_id, source, rule_version FROM sense_annotation WHERE paper_id = ? AND group_id = ?
+    AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+  const accepted = []
+  const rejected = []
+  const seen = new Set()
+  for (const row of rows) {
+    const valid = row && typeof row.paperId === 'string' && typeof row.blockKey === 'string' && typeof row.entryId === 'string'
+      && [row.sentence, row.start, row.end].every(Number.isInteger) && typeof row.blockHash === 'string' && row.blockHash.length >= 8
+    if (!valid) { rejected.push({ row, reason: 'incomplete' }); continue }
+    const key = JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId])
+    if (seen.has(key)) { rejected.push({ row, reason: 'duplicate' }); continue }
+    seen.add(key)
+    const block = blockAt.get(row.paperId, row.blockKey)
+    if (!block) { rejected.push({ row, reason: 'unknownBlock' }); continue }
+    if (block.block_hash !== row.blockHash) { rejected.push({ row, reason: 'blockHashMismatch' }); continue }
+    const mark = markAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)
+    const anchor = { paperId: row.paperId, blockKey: row.blockKey, groupId: block.group_id, locator: block.locator,
+      sentence: row.sentence, start: row.start, end: row.end, entryId: row.entryId, blockHash: block.block_hash }
+    if (action === 'clear') {
+      const annotation = annotationAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)
+      if (!annotation) { rejected.push({ row, reason: 'notAnnotated' }); continue }
+      if (!CLEARABLE_SOURCES.includes(annotation.source)) { rejected.push({ row, reason: 'protectedSource' }); continue }
+      accepted.push({ ...anchor, cleared: { senseId: annotation.sense_id, source: annotation.source, ruleVersion: annotation.rule_version } })
+    } else if (action === 'mark') {
+      if (mark?.status === 'active') { rejected.push({ row, reason: 'alreadyMarked' }); continue }
+      // 已判义的一处不能直接标误配：歧义组靠这条判义定下时，只删这一行，组里其他候选在重新匹配前回不来，统计会和整卷重建不一致。
+      // 自动判义先 clear（整卷重新匹配、歧义组恢复），再 mark。
+      if (annotationAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)) {
+        rejected.push({ row, reason: 'annotated' }); continue
+      }
+      const hit = hitAt.get(row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId)
+      if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
+      // 七选五 aliases 锚点下的判义也会定下歧义组：命中的这一行已带判义（不论挂在哪个锚点）同样拒收。
+      if (hit.sense_source) { rejected.push({ row, reason: 'annotated' }); continue }
+      accepted.push({ ...anchor, occurrenceId: hit.id })
+    } else {
+      if (mark?.status !== 'active') { rejected.push({ row, reason: 'notMarked' }); continue }
+      accepted.push(anchor)
+    }
+  }
+  if (action !== 'mark') {
+    const waiting = new Set(db.prepare("SELECT paper_id FROM paper_index WHERE matcher_version = ''").all().map(row => row.paper_id))
+    for (let i = 0; i < accepted.length; i++) {
+      const paperId = accepted[i].paperId
+      if (waiting.has(paperId)) continue
+      if (waiting.size < MISFIT_REMATCH_MAX_PAPERS) { waiting.add(paperId); continue }
+      const [row] = accepted.splice(i--, 1)
+      rejected.push({ row: { paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
+        entryId: row.entryId, blockHash: row.blockHash }, reason: 'tooManyPapers' })
+    }
+  }
+  const keys = accepted.map(row => JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId, row.blockHash])).sort()
+  const digest = `sha256:${createHash('sha256').update(`${action}\n${keys.join('\n')}`).digest('hex')}`
+  return { action, accepted, rejected, rows: accepted.length, papers: [...new Set(accepted.map(row => row.paperId))].length, digest }
+}
+
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
 // list-tables-2 (12-15): entry_group.stem_hits, so the read switch can leave question stems out (planning 12-10 rule).
 export const OTTER_LIST_TABLES_VERSION = 'list-tables-2'

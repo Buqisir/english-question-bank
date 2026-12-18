@@ -82,7 +82,8 @@ export type ObjectiveTeachingGroup = {
 export type ObjectiveTeachingView = {
   unavailable?: boolean
   discourseSummary: string
-  discourseItems: Array<{ id: string; label: string; summary: string; functionText: string }>
+  // marker：卡片左边小方块里的序号（「1」「2」…）；label 是给人读的全名（「第 1 段」或小节标题）。
+  discourseItems: Array<{ id: string; label: string; summary: string; functionText: string; marker?: string }>
   translationParagraphs: Array<{
     paragraphId: string
     // Cut by shared/analysis/questionMarks.mjs, the one rule for question
@@ -368,14 +369,17 @@ export function buildObjectiveTeachingView(
     analysisZh: sentence.analysisZh,
   }))
   if (translationParagraphs.length === 0 && longSentences.length === 0) return null
-  const discourseItems = (group.discourseStructure?.paragraphs ?? []).map((paragraph) => ({
+  const discourseItems = (group.discourseStructure?.paragraphs ?? []).map((paragraph, index) => ({
     id: paragraph.paragraphId,
-    label: paragraph.paragraphId,
+    // paragraphId 是内部编号（如 block:paper-…:reading-b:1），不给人看，按顺序显示「第 N 段」。
+    label: `第 ${index + 1} 段`,
+    marker: String(index + 1),
     summary: paragraph.summary,
     functionText: paragraph.function,
-  })).concat((group.discourseStructure?.units ?? []).map((unit) => ({
+  })).concat((group.discourseStructure?.units ?? []).map((unit, index) => ({
     id: unit.unitId,
-    label: unit.heading || unit.unitId,
+    label: unit.heading || `第 ${index + 1} 部分`,
+    marker: String(index + 1),
     summary: unit.summary,
     functionText: '',
   })))

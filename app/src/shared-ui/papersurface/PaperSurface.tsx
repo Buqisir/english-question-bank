@@ -20,7 +20,7 @@
  *   - No evidence paint, no popover, no right panel.
  */
 
-import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import './PaperSurface.css'
 import { PaperFontGate } from './PaperFontGate'
 import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
@@ -28,6 +28,7 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../../../../shared/papersurface/readingParagraphLayout.mjs'
+import { sourceMarksAttr, displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
 import {
   applicationWritingNoticeLines,
   writingNoticeDisplayInlines,
@@ -589,7 +590,7 @@ function CanonicalContinuationWritingMaterial({
                 <span
                   key={inline.nodeId}
                   data-canonical-content-node-id={inline.nodeId}
-                  data-source-marks={inline.marks?.join(' ')}
+                  data-source-marks={sourceMarksAttr(inline.marks)}
                 >
                   {inline.text}
                 </span>
@@ -630,7 +631,7 @@ function CanonicalContinuationWritingMaterial({
               >
                 {marked
                   ? writingNoticeDisplayInlines(block.inlines, line.lineIndex, line.preserveSourceNumbering).map((inline, part) => (
-                      <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={inline.marks?.join(' ')}>{inline.text}</span>
+                      <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={sourceMarksAttr(inline.marks)}>{inline.text}</span>
                     ))
                   : line.text}
               </span>
@@ -707,7 +708,7 @@ function CanonicalApplicationWritingPrompt({
                       >
                         {marked
                           ? writingNoticeDisplayInlines(sourceBlock.inlines, line.lineIndex, line.preserveSourceNumbering).map((inline, part) => (
-                              <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={inline.marks?.join(' ')}>{inline.text}</span>
+                              <span key={`${inline.nodeId}:${part}`} data-canonical-content-node-id={inline.nodeId} data-source-marks={sourceMarksAttr(inline.marks)}>{inline.text}</span>
                             ))
                           : line.text}
                       </span>
@@ -717,7 +718,7 @@ function CanonicalApplicationWritingPrompt({
                   <span
                     key={inline.nodeId}
                     data-canonical-content-node-id={inline.nodeId}
-                    data-source-marks={inline.marks?.join(' ')}
+                    data-source-marks={sourceMarksAttr(inline.marks)}
                   >
                     {inline.text}
                   </span>
@@ -759,10 +760,10 @@ function renderCanonicalReadingInlines(
       <span
         key={inline.nodeId}
         data-canonical-content-node-id={inline.nodeId}
-        data-source-marks={inline.marks?.join(' ')}
+        data-source-marks={sourceMarksAttr(inline.marks)}
       >
-        {tableCell && inline.marks?.includes('bold')
-          ? <strong>{inline.marks.includes('italic') ? <em>{inline.text}</em> : inline.text}</strong>
+        {tableCell && displaysBold(inline.marks)
+          ? <strong>{inline.marks?.includes('italic') ? <em>{inline.text}</em> : inline.text}</strong>
           : tableCell && inline.marks?.includes('italic') ? <em>{inline.text}</em> : inline.text}
       </span>
     )
@@ -1528,12 +1529,15 @@ function PaperSurfaceQuestionItem({
   //   - The outer <li.ps-question> owns the click handler. Clicks on
   //     the question number, the stem button, OR any option label /
   //     text bubble to this single delegate.
-  //   - <button.ps-question-stem-button> stays as the accessible
-  //     keyboard / focus trigger (Enter / Space on the button still
-  //     fires a click event that bubbles to the <li>), but it has NO
-  //     own onClick. That avoids double toggling when the user
-  //     mouse-clicks the stem (button click + bubbled li click would
-  //     otherwise toggle twice and end up where it started).
+  //   - .ps-question-stem-button stays as the accessible keyboard /
+  //     focus trigger, but it is a <div role="button">, not a native
+  //     <button>: browsers do not let readers select text inside a
+  //     <button>, which made stem and cloze-option words impossible to
+  //     select for look-up (Owner 2026-12-16). Enter / Space call
+  //     onQuestionClick from its own key handler; mouse clicks only
+  //     bubble to the <li>, so nothing toggles twice.
+  //   - A click that ends a text selection inside the question (drag or
+  //     double-click on a word) does not toggle the question.
   //   - Options remain plain <li> rows. They are NOT buttons and they
   //     do NOT carry answer-selection semantics — they are just hit
   //     surface for the question's focus delegate.
@@ -1555,6 +1559,12 @@ function PaperSurfaceQuestionItem({
   // hit either branch here; this policy is a no-op for them.
   if (!trimmedStem && !hasOptions) {
     return null
+  }
+  const stemKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+    event.preventDefault()
+    if (event.repeat) return
+    onQuestionClick(question.id)
   }
   const clozeChoiceMapping =
     clozeRhythmEnabled
@@ -1578,13 +1588,19 @@ function PaperSurfaceQuestionItem({
       }
       data-canonical-cloze-before-section={clozeFollowingSectionId}
       style={question.stemFigures?.length || question.options.some((option) => option.figure) ? { breakInside: 'avoid', ...(question.stemFigures?.length ? { containerType: 'inline-size' } : {}) } : undefined}
-      onClick={() => onQuestionClick(question.id)}
+      onClick={(event) => {
+        const selection = window.getSelection()
+        if (selection && !selection.isCollapsed && event.currentTarget.contains(selection.anchorNode)) return
+        onQuestionClick(question.id)
+      }}
     >
       {!trimmedStem && hasOptions && !question.stemFigures?.length ? (
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           className="ps-question-stem-button"
           aria-pressed={isActive}
+          onKeyDown={stemKeyDown}
           style={clozeChoiceMapping
             ? {
                 display: 'grid',
@@ -1649,7 +1665,7 @@ function PaperSurfaceQuestionItem({
                         <span
                           key={inline.nodeId}
                           data-canonical-content-node-id={inline.nodeId}
-                          data-source-marks={inline.marks?.join(' ')}
+                          data-source-marks={sourceMarksAttr(inline.marks)}
                         >
                           {inline.text}
                         </span>
@@ -1659,13 +1675,15 @@ function PaperSurfaceQuestionItem({
               </span>
             ))}
           </span>
-        </button>
+        </div>
       ) : (
         <>
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             className="ps-question-stem-button"
             aria-pressed={isActive}
+            onKeyDown={stemKeyDown}
             style={question.canonicalPlacement?.questionStemStartPt !== undefined
               ? {
                   display: 'grid',
@@ -1687,7 +1705,7 @@ function PaperSurfaceQuestionItem({
                     <span
                       key={inline.nodeId}
                       data-canonical-content-node-id={inline.nodeId}
-                      data-source-marks={inline.marks?.join(' ')}
+                      data-source-marks={sourceMarksAttr(inline.marks)}
                     >
                       {inline.text}
                     </span>
@@ -1695,7 +1713,7 @@ function PaperSurfaceQuestionItem({
                 : question.stem}
               {stemTrail.anchor}
             </span>
-          </button>
+          </div>
           {question.stemFigures?.map(block => (
             <CanonicalSourceFigure key={block.nodeId} block={block} stemFigure />
           ))}
@@ -1853,7 +1871,7 @@ function PaperSurfaceOptionList({
                     <span
                       key={inline.nodeId}
                       data-canonical-content-node-id={inline.nodeId}
-                      data-source-marks={inline.marks?.join(' ')}
+                      data-source-marks={sourceMarksAttr(inline.marks)}
                     >
                       {inline.text}
                     </span>

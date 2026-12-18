@@ -977,6 +977,29 @@ async function assertActualBrowserArtifacts() {
           `Screen ${question.questionId} A. aligns with the stem-text start (${JSON.stringify({ optionGeometry, questionGeometry })} vs ${stemX})`,
         )
       }
+      // Owner 2026-12-16: stem words must be selectable for look-up. A native
+      // <button> row swallows the selection; double-clicking a stem word has to
+      // leave a non-empty selection inside that stem.
+      {
+        const stemWord = page.locator(
+          `[data-canonical-question-id="${group.questions[0].questionId}"] .ps-question-stem [data-canonical-content-node-id]`,
+        ).first()
+        await stemWord.scrollIntoViewIfNeeded()
+        const box = await stemWord.boundingBox()
+        assert.ok(box, `Screen ${label} first stem word is laid out`)
+        await page.mouse.dblclick(box.x + Math.min(12, box.width / 2), box.y + box.height / 2)
+        const picked = await page.evaluate(() => {
+          const selection = getSelection()
+          const text = String(selection ?? '').trim()
+          const inStem = Boolean(selection?.anchorNode?.parentElement?.closest('.ps-question-stem'))
+          selection?.removeAllRanges()
+          return { text, inStem }
+        })
+        assert.ok(
+          picked.text.length > 0 && picked.inStem,
+          `Screen ${label} double-click selects a stem word (${JSON.stringify(picked)})`,
+        )
+      }
       if (label === 'table') {
         assert.equal(await page.locator('table').count(), 1)
         assert.equal(await page.locator('table td').count(), 12)

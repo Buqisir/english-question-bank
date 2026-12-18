@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createWordGuess } from './wordGuess.mjs'
+
+const entries = {
+  team: { senses: [{ pos: 'n.', glossZh: '团队' }] },
+  super: { senses: [{ pos: 'adj.', glossZh: '极好的' }] },
+  well: { senses: [{ pos: 'adv.', glossZh: '好' }] },
+  dress: { senses: [{ pos: 'n.', glossZh: '连衣裙' }, { pos: 'v.', glossZh: '穿衣' }], forms: [{ form: 'dressed', tags: ['past', 'participle'] }] },
+  found: { senses: [{ pos: 'v.', glossZh: '创立' }] },
+  book: { senses: [{ pos: 'n.', glossZh: '书' }] },
+  stand: { senses: [{ pos: 'v.', glossZh: '站立' }] },
+  up: { senses: [{ pos: 'adv.', glossZh: '向上' }] },
+  to: { senses: [{ pos: 'prep.', glossZh: '到' }] },
+  perceive: { senses: [{ pos: 'v.', glossZh: '察觉' }] },
+  quantity: { senses: [{ pos: 'n.', glossZh: '数量' }] },
+  decide: { senses: [{ pos: 'v.', glossZh: '决定' }] },
+  date: { senses: [{ pos: 'n.', glossZh: '日期' }] },
+  'up to date': { kind: 'phrase', senses: [{ pos: '短语', glossZh: '最新的' }] },
+}
+const find = form => {
+  const key = form === 'dressed' ? 'dress' : form
+  const entry = entries[key]
+  return entry ? { entryId: `w:${key.replaceAll(' ', '-')}`, headword: key, kind: 'word', ...entry } : null
+}
+const guess = createWordGuess({ find })
+const show = result => result && result.parts.map(part => `${part.text}:${part.kind}:${part.zh ?? ''}`).join(' ')
+
+test('不带连字符：前缀 + 词、两词拼合', () => {
+  assert.equal(show(guess('superteam')), 'super:prefix:超级；在……上面 team:base:团队')
+  assert.equal(guess('bookstand').kind, 'compound')
+  assert.equal(show(guess('bookstand')), 'book:part:书 stand:part:站立')
+  assert.equal(guess('xyzzyq'), null)
+})
+
+test('带连字符：每段都要查得到，动词变形取动词义，前缀段按前缀讲，连起来是短语就挂上', () => {
+  assert.equal(show(guess('well-dressed')), 'well:part:好 dressed:part:穿衣')
+  assert.equal(show(guess('co-founder')), 'co:prefix:共同；一起 found:base:创立 er:suffix:构成名词，表示做某事的人或物')
+  assert.equal(guess('up-to-date').phrase.headword, 'up to date')
+  assert.equal(guess('well-xyzzy'), null)
+})
+
+test('词干变了拼法的派生词倒推词头（misperception、decision）', () => {
+  assert.equal(show(guess('misperception')), 'mis:prefix:错误地；不好地 perceive:base:察觉 ion:suffix:加在动词后，构成名词，表示行为或结果')
+  assert.equal(guess('decision').base.headword, 'decide')
+  assert.equal(show(guess('quantitative')), 'quantity:base:数量 ive:suffix:' + guess('quantitative').parts[1].zh)
+})

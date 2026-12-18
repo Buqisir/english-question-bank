@@ -278,9 +278,11 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // known 表：课标单词词条的词头、变体和标准词形 → entryId（同一词形多个词条时取词头相同的那个）。
 // 已知词：高中课标 3000/3100（entry.lists）和义务教育词表（entry.yiwuLists，yw2022-3 含二级）。初中词不算超纲。
 // 只有教材词表标记（textbookLists）的词条不算已知：beg、due 仍是超纲词，只是有了 w: 词条。
+// 课标只收了派生词的词根（curriculumRoot：contribute ← contribution）升了词条后仍算已知（stray-6，规划线程 12-16 定，
+// 和升词条前按 rootOfListed 算认识同一口径）。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-5'
+export const STRAY_CLASSIFIER_VERSION = 'stray-6'
 
 // 短语词条里写成一个词的形式（laughing stock 的 laughingstock、cutting edge 的 cutting-edge）：有自己的词条，
 // 不再算游离词，也不出 x: 词条（2026-12-11 规划线程定）。省略号词头（… speaking）和缩写（there's）不算。
@@ -300,7 +302,7 @@ export function phraseWordForms(entries, isStandardForm = () => true) {
 export function knownWordForms(entries, isStandardForm = () => true, lists = KNOWN_LISTS) {
   const known = new Map()
   const listed = [...entries.values()].filter(entry => entry.kind !== 'phrase'
-    && [...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)))
+    && ([...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)) || entry.curriculumRoot === true))
   for (const entry of listed) known.set(entry.headword.toLowerCase(), entry.entryId)
   const tagged = (entry, tags) => (entry.forms ?? []).some(form => (form.tags ?? []).some(tag => tags.includes(tag)))
   known.nounOnlyEntries = new Set(listed.filter(entry => tagged(entry, ['plural', 'comparative', 'superlative'])

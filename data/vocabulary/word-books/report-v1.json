@@ -25,8 +25,8 @@
  "alignment": {
   "teachingSenses": 4293,
   "byMethod": {
-   "review": 1093,
-   "rule": 2559,
+   "review": 1094,
+   "rule": 2558,
    "single-sense": 641
   },
   "unaligned": [
@@ -481,12 +481,12 @@
   },
   "juniorScreen": {
    "cards": 3786,
-   "cardsWithImage": 1462,
-   "cardsWithDisplayableImage": 6,
+   "cardsWithImage": 1468,
+   "cardsWithDisplayableImage": 25,
    "primaryCards": 1501,
-   "primaryWithImage": 1158,
-   "primaryWithDisplayableImage": 5,
-   "cardsWithBorrowedImage": 55,
+   "primaryWithImage": 1161,
+   "primaryWithDisplayableImage": 20,
+   "cardsWithBorrowedImage": 54,
    "primaryWithBorrowedImage": 12,
    "primaryWithBorrowedDisplayableImage": 0,
    "wordsWithImage": 1501,

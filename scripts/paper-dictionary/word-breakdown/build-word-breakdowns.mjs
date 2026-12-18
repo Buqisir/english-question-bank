@@ -23,7 +23,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
-import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from './segment.mjs'
+import { morpholexAgrees, nearestBase, parseMorpholex, segmentDerivation, verbRootForIon } from '../../../shared/paper-dictionary/segment.mjs'
 
 export const WORD_BREAKDOWN_RULES = 'breakdown-1'
 const rootDir = path.resolve(import.meta.dirname, '../../..')
@@ -144,9 +144,16 @@ function splitCompound(word) {
 }
 const PARTICLES = new Set(['up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'by', 'away', 'back', 'about', 'through'])
 const words = {}
-const tally = { judgedOpaque: 0, candidates: glosses.size, compound: 0, compoundParts: 0, derivation: 0, parts: 0, unsegmented: 0, notInMorpholex: 0, disagree: 0 }
+const tally = { rootOf: 0, judgedOpaque: 0, candidates: glosses.size, compound: 0, compoundParts: 0, derivation: 0, parts: 0, unsegmented: 0, notInMorpholex: 0, disagree: 0 }
 for (const [word, senses] of [...glosses].sort(([a], [b]) => a.localeCompare(b))) {
   const result = classify(word)
+  // 课标只收了派生词、原形反而没收的词（contribute ← contribution、propose ← proposal）：只给释义 + 「相关词」链接，
+  // 不拆（规划线程 12-16：不进 extra-entries，那边的口径是超纲）。屈折形不单收，运行时退回原形。
+  if (result.kind === 'rootOfListed' && result.lemma === word && headwordOf(result.base)) {
+    tally.rootOf++
+    words[word] = { kind: 'rootOf', related: result.base, senses }
+    continue
+  }
   // 屈折形（rebuilds、re-cites）不单收：运行时先还原成原形再查表。
   // -ing、-ed 形有名词、形容词义的照收（misunderstanding 误解），只有动词义的不收。
   if ((result.kind !== 'derivation' && result.kind !== 'compound') || !result.base) continue

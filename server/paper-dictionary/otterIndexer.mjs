@@ -85,8 +85,9 @@ function addMatchEntry(entries, text, onEntry = null) {
   const parsed = JSON.parse(text)
   onEntry?.(parsed)
   const { entryId, kind, headword, variants = [], forms = [], lists = [], yiwuLists = [], textbookLists = [], pattern = null,
-    version = 0 } = parsed
+    version = 0, curriculumRoot = false } = parsed
   entries.set(entryId, { entryId, kind: kind ?? 'word', headword, variants, lists, yiwuLists, textbookLists, pattern, version,
+    ...curriculumRoot === true ? { curriculumRoot: true } : {},
     forms: forms.filter(form => isStandardSearchForm(form.tags)).map(({ form, tags }) => ({ form, tags })) })
 }
 
@@ -126,7 +127,7 @@ export function matcherVersionFor(entries) {
   for (const entry of [...entries.values()].sort((a, b) => a.entryId.localeCompare(b.entryId))) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
       entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
-      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : []]))
+      ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
@@ -168,9 +169,11 @@ export function* matchKeysSteps(entries) {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
       const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)
       const base = patterns.slice(0, patterns.length - expanded.length)
+      // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
+      const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
       keys.set(entry.entryId, {
-        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded]
-          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base]),
+        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy]
+          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {

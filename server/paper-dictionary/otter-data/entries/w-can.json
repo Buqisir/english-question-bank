@@ -96,6 +96,12 @@
         "participle",
         "present"
       ]
+    },
+    {
+      "form": "cannot",
+      "tags": [
+        "negative"
+      ]
     }
   ],
   "counts": {
@@ -450,8 +456,8 @@
       "reason": "俚语、术语或同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-16",
   "relatedPhrases": [
     "w:bite-off-more-than-one-can-chew",
     "w:can-too",

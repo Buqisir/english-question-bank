@@ -1,0 +1,91 @@
+{
+  "entryId": "w:conserve",
+  "headword": "conserve",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈsɜːv/",
+    "us": "/kənˈsɜːrv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conserve#p-main",
+      "ipa": {
+        "uk": "/kənˈsɜːv/",
+        "us": "/kənˈsɜːrv/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "conserved",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "conserves",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "conserving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conserve#s1",
+      "pos": "v.",
+      "glossZh": "节约使用；保存",
+      "pronunciationId": "w:conserve#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:conserve#s2",
+      "pos": "v.",
+      "glossZh": "保护；保全",
+      "pronunciationId": "w:conserve#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

@@ -1,0 +1,116 @@
+{
+  "entryId": "w:initiate",
+  "headword": "initiate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈnɪʃieɪt/",
+    "us": "/ɪˈnɪʃieɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:initiate#p-main",
+      "ipa": {
+        "uk": "/ɪˈnɪʃieɪt/",
+        "us": "/ɪˈnɪʃieɪt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    },
+    {
+      "pronunciationId": "w:initiate#p-noun",
+      "ipa": {
+        "uk": "/ɪˈnɪʃiət/",
+        "us": "/ɪˈnɪʃiət/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "initiated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "initiates",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "initiating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:initiate#s1",
+      "pos": "v.",
+      "glossZh": "发起；开始",
+      "pronunciationId": "w:initiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:initiate#s2",
+      "pos": "v.",
+      "glossZh": "使入门；接纳（入会）",
+      "pronunciationId": "w:initiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:initiate#s3",
+      "pos": "n.",
+      "glossZh": "新成员",
+      "pronunciationId": "w:initiate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

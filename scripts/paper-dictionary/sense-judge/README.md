@@ -14,3 +14,6 @@
 - 自动两路判光的卷（2026-12-16）：`daily` 读到的卷若一处近邻/单义项都没有（近邻开着），记进样本库目录 `auto-swept.ndjson`（格式同 `phrase-swept`），7 天内不再读，读取额度往后排；之后有 Agent 写回（`apply` 记 `release`）或卷重建过（列表 `indexedAt` 更晚）就提前放回。
 - Agent 单词判义（2026-12-16，Owner 定「虚词不判，只判实词」）：`agent-pack <daily 工作目录...> [--max-rows 1500]` 把当天 daily 出的题包并成一包，只要真题，跳过 `agent-skip-entries.json` 里的虚词（不写任何标记，放回就从名单删掉），同组候选词条的处排在一起，`grouped.md` 里义项只列一次；照常 `apply <目录>` 写回。每天一个任务判 1,000–1,500 处，不开并行子代理。
 - Agent 盲审（2026-12-16）：`agent-review --count 30 --since <当天 UTC 0 点>` 抽当天 Agent 写回的处，题包交新起的独立子代理作答（只给题），`review-apply` 后不一致的交另一个新起子代理盲裁，`review-settle` 记在 `review-results.ndjson`（rule `agent-review-1`，和近邻 review-2 分开）。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回，报规划线程。
+- 缺例句义项优先（2026-12-16）：`agent-pack ... --priority <名单>`（每行一个 entryId，或 JSON 数组 / `{ entryIds | entries | items }`），名单词条的处排最前，模拟卷读到也收，但只收正文和选项、不收题干。名单来自存储线程 `otter-dictionary/stem-only-senses/`。daily 输出另有 `pendingContentByTier`（去掉虚词名单的实词待判，服务端还在数时为 null）。
+- 判不出的处跳过（2026-12-17，规划线程定）：Agent 题包 `apply` 时把 UNSURE 的处记进样本库目录的 `agent-unsure.ndjson`（锚点字段同 `phrase-skip.ndjson`，另加 `entryIds`），7 天内 `agent-pack` 不再收这些处；近邻、单义项照常判。
+- Agent 题包另外跳过（2026-12-17，规划线程定）：句子只有 1–3 个词的处（缺例句优先的词条除外）；和已判义项的短语处重叠的单词行（已判短语取自 git 的 `otter-data/occurrences` 和 `picks-ledger.ndjson` 里短语词条的写回；存储线程查清服务端为什么仍列这些单词行之前先这样挡）。数目记在 `summary.json` 的 `skippedBare`、`skippedInJudgedPhrase`。

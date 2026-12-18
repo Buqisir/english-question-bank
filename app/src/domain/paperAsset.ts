@@ -510,4 +510,12 @@ export type LocationParaphrase = {
   targetParagraphId: string
   relationType: 'locationCue' | 'paraphrase' | 'wordFamily' | 'calculation'
   note: string
+  /** 题干定位：原文里对应的那几个词（和题干写法不同时才有，readingLocate.mjs 校验过是 targetText 里的原词）。 */
+  targetCue?: string
+  /** 题干定位：题干那几个词的中文意思（写法不同时才有）。 */
+  sourceZh?: string
+  /** 题干定位：targetCue 在这里的中文意思。 */
+  targetCueZh?: string
+  /** 题干定位：正确项原文依据里答案所在的那一段原文。 */
+  answerText?: string
 }

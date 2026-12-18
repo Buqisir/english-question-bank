@@ -50,7 +50,8 @@
 }
 
 .eqb-source-line[data-layout='kwic'] .eqb-source-line-before > span { flex: none; }
-.eqb-source-line[data-layout='kwic'] strong { padding-inline: 0.25em; }
+.eqb-source-line[data-layout='kwic'] strong[data-gap-before] { padding-inline-start: 0.25em; }
+.eqb-source-line[data-layout='kwic'] strong[data-gap-after] { padding-inline-end: 0.25em; }
 
 .eqb-source-line[data-layout='kwic'] .eqb-source-line-after {
   overflow: hidden;

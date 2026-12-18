@@ -17,6 +17,7 @@ import { sealCanonicalPublication, validateCanonicalPublicationBundle, publishCa
 import { upgradeOcrOptionEmphasis } from './materialization-option-emphasis.mjs'
 import { reviewPrintHtml } from '../../server/import-review/reviewPagination.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
+import { displaySourceMarks, sourceMarksAttr, displaysBold } from '../../shared/papersurface/sourceMarks.mjs'
 import { buildCanonicalReadingConsumptionSurfaceData, buildCanonicalConsumptionSurfaceData } from '../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
 import { prepareSpellingReview, TEXT_REVIEW_POLICY } from '../../server/paper-import/spellingReview.mjs'
@@ -530,4 +531,17 @@ test('public OCR import compiles and admits sealed option marks; legacy readers 
     assert(rejected.issues.length, name)
     assert(!compileNck1MaterializationCandidatePreview(rejected.candidate).compilation, name)
   }))
+})
+
+test('underlined words render underline only, never bold (BUB-526, gold-reference papers)', () => {
+  assert.equal(sourceMarksAttr(['bold', 'underline']), 'underline')
+  assert.equal(sourceMarksAttr(['underline', 'bold']), 'underline')
+  assert.equal(sourceMarksAttr(['bold']), 'bold')
+  assert.equal(sourceMarksAttr(['underline']), 'underline')
+  assert.equal(sourceMarksAttr(undefined), undefined)
+  const kept = ['bold', 'italic']
+  assert.equal(displaySourceMarks(kept), kept, 'runs without both marks keep their exact array')
+  assert.equal(displaysBold(['bold', 'underline']), false)
+  assert.equal(displaysBold(['bold']), true)
+  assert.equal(displaysBold(undefined), false)
 })

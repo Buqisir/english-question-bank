@@ -92,7 +92,7 @@ const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
   precision = false, connected: connectedMarks, cues = false, renderLookup,
-  transcriptCollapsed = false, onShowTranscript }: {
+  transcriptCollapsed = false, onShowTranscript, onLookupWord }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -112,11 +112,15 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   /** 投屏先藏后显：录音稿先收着（行仍挂着，只是藏起来，跟读和滚动的 ref 不变）。 */
   transcriptCollapsed?: boolean
   onShowTranscript?: () => void
+  /** 连读说明行里的「查这个词」：点在带连读标记的词上只出说明，查词由这个键打开（点词查词给 open(word)）。 */
+  onLookupWord?: (word: string) => void
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
   const loop = Boolean(playback.loop)
   const [markHit, setMarkHit] = useState<TranscriptMarkHit | null>(null)
+  /** 点句子前的播放状态：这一下若是双击的第一下，第二下来时还原。 */
+  const firstClick = useRef<{ paused: boolean; time: number; markHit: TranscriptMarkHit | null } | null>(null)
   const [layerShown, setLayerShown] = useConnectedSpeechLayer()
   const hasConnected = Boolean(connectedMarks && Object.values(connectedMarks).some(list => list.length))
   const connected = hasConnected && layerShown ? connectedMarks : undefined
@@ -370,6 +374,15 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     controller.playClip(Math.min(...times), Math.max(...times)).catch(() => setError(true))
   }
 
+  function undoFirstClick() {
+    const before = firstClick.current
+    firstClick.current = null
+    if (!before || !audio) return
+    if (before.paused) audio.pause()
+    audio.currentTime = before.time
+    setMarkHit(before.markHit)
+  }
+
   function showMarks(hit: TranscriptMarkHit, play: boolean) {
     setMarkHit(hit)
     if (play) playMarks(hit.marks)
@@ -389,7 +402,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
         connected={connected} cues={cues} />}</h6>
       {transcriptCollapsed && <button type="button" className="listening-quiet-control" onClick={onShowTranscript}>显示录音稿</button>}
       {!transcriptCollapsed && hasConnected && connectedMarks && (markHit && connected
-        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)} />
+        ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}
+          onLookup={onLookupWord} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
       {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
       <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿" hidden={transcriptCollapsed}
@@ -429,7 +443,11 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
                 <span className="listening-follow-sentence" lang="en" data-playable={audio ? '' : undefined}
                   style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
                   onClick={(event) => {
-                    if (!audio || !window.getSelection()?.isCollapsed) return
+                    if (!audio) return
+                    // 双击选词：第二下到来时撤回第一下（停播、回到原位置、说明行复原），只留下选中的词。
+                    if (event.detail >= 2) { undoFirstClick(); return }
+                    if (!window.getSelection()?.isCollapsed) return
+                    firstClick.current = { paused: audio.paused, time: audio.currentTime, markHit }
                     const list = connected?.[sentence.id]
                     const atom = list?.length ? (event.target as Element).closest?.('[data-at]') : null
                     const found = atom && list ? marksAtWord(sentence.en, list, Number(atom.getAttribute('data-at'))) : null

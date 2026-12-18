@@ -127,5 +127,19 @@
     "pos": "短语",
     "glossZh": "（be set in）以……为背景；（故事）发生在",
     "note": "常用被动 be set in + 时间或地点：The story is set in the past."
+  },
+  "w:take#s-new-c675988c2ebfaa23": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-c675988c2ebfaa23",
+    "pos": "v.",
+    "glossZh": "采取（方法、做法、措施）",
+    "note": "take a different approach / take steps / take action。"
+  },
+  "w:know#s-new-3d5ac578ad56dd7b": {
+    "entryId": "w:know",
+    "senseId": "w:know#s-new-3d5ac578ad56dd7b",
+    "pos": "adj.",
+    "glossZh": "（known）有名的；出名的",
+    "note": "internationally known、widely known。"
   }
 }

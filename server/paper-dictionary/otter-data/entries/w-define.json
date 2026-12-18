@@ -1,0 +1,117 @@
+{
+  "entryId": "w:define",
+  "headword": "define",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈfaɪn/",
+    "us": "/dɪˈfaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:define#p-main",
+      "ipa": {
+        "uk": "/dɪˈfaɪn/",
+        "us": "/dɪˈfaɪn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "defined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "defines",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "defining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:define#s1",
+      "pos": "v.",
+      "glossZh": "给……下定义；解释（词义）",
+      "pronunciationId": "w:define#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:define#s2",
+      "pos": "v.",
+      "glossZh": "明确；界定",
+      "pronunciationId": "w:define#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:define#s3",
+      "pos": "v.",
+      "glossZh": "是……的特征",
+      "pronunciationId": "w:define#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:define#s4",
+      "pos": "v.",
+      "glossZh": "划定（边界）",
+      "pronunciationId": "w:define#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

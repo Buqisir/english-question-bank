@@ -8,13 +8,14 @@
 // - 同形词表（shared-forms.json）漏了词条数据里新出现的同形词，或两张表互相打架。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { listQueuePapers, pendingForPaper, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { listQueuePapers, pendingForPaper, queuePage, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
 import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
@@ -252,7 +253,9 @@ try {
     assert.deepEqual(pages.map(({ inPhrase, ...item }) => item), JSON.parse(JSON.stringify(want)), `${kind ?? 'all'}: pages add up to the whole list`)
     if (kind === 'word') {
       const spans = phrasePaper.items.filter(isPhrase)
-      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && item.start >= span.start && item.end <= span.end))
+      // 同块同句、落在待判短语的固定词里（offsets 是句内的，不同句不比）。
+      for (const item of pages) assert.equal(item.inPhrase, spans.some(span => span.blockKey === item.blockKey && span.sentence === item.sentence
+        && (span.parts ?? [[span.start, span.end]]).some(([from, to]) => item.start >= from && item.end <= to)))
       assert(pages.some(item => item.inPhrase), 'some word sits inside a pending phrase in the sample')
     }
   }
@@ -314,6 +317,49 @@ try {
   const disabled = await paperCall({ otter: null, otterStatus: () => 'disabled' })
   assert.equal(disabled.status, 200, 'dictionary switched off: the route reads the entries itself')
   console.log('ok sense queue routes: entries from the loaded dictionary, 503 + retry-after while it loads or failed; the paper list comes from the worker, kind/limit/cursor pages add up to the whole list, write-backs between pages skip nothing')
+
+  // ---- strays（规划 12-16，侧表每日增量）：只要正文和选项的游离词，原句按句去重 ----
+  {
+    indexPaper(index, { ...paperFor('paper-mock-strays', 'mock', 'Tom will address the sky. Tom left.'),
+      groups: [{ groupId: 'group:paper-mock-strays:reading-a', groupType: 'reading',
+        passage: { paragraphs: [{ paragraphId: 'block:paper-mock-strays:reading-a:1', text: 'Tom will address the sky. Tom left.' }] },
+        questions: [{ questionId: 'question:paper-mock-strays:21', number: 21, stem: 'Where did Zed go?',
+          options: [{ label: 'A', text: 'Home quickly.' }], answer: 'A' }] },
+      { groupId: 'group:paper-mock-strays:grammar-fill', groupType: 'grammar-fill',
+        passage: { paragraphs: [{ paragraphId: 'block:paper-mock-strays:grammar-fill:1', text: 'The sky __56__ (be) blue.' }] },
+        questions: [{ questionId: 'question:paper-mock-strays:56', number: 56, stem: '', options: [], answer: 'Qux' }] }] },
+    { match, matcherVersion: 'test-1' })
+    assert.equal(pendingForPaper(index, senseEntries, 'paper-mock-strays').strays, undefined, 'no strays unless asked for')
+    const whole = pendingForPaper(index, senseEntries, 'paper-mock-strays', { strays: true })
+    const folds = whole.strays.map(stray => stray.fold)
+    for (const want of ['tom', 'will', 'home', 'quickly']) assert(folds.includes(want), `stray ${want} from passage/option is listed`)
+    for (const not of ['zed', 'where', 'qux']) assert(!folds.includes(not), `stray ${not} from a stem or an answer is left out`)
+    assert(whole.strays.every(stray => stray.role === 'passage' || stray.role === 'option'))
+    const sentenceKeys = whole.sentences.map(row => `${row.blockKey}#${row.sentence}`)
+    assert.equal(new Set(sentenceKeys).size, sentenceKeys.length, 'sentences are deduplicated')
+    for (const stray of whole.strays) {
+      const row = whole.sentences.find(item => item.blockKey === stray.blockKey && item.sentence === stray.sentence)
+      assert(row, 'every stray has its sentence')
+      assert.equal([...row.sentenceText].slice(stray.start, stray.end).join('').toLowerCase(), stray.surface.toLowerCase(),
+        `start/end are code points into sentenceText (${stray.surface})`)
+    }
+    const toms = whole.strays.filter(stray => stray.fold === 'tom')
+    assert.equal(toms.length, 2)
+    assert.equal(whole.sentences.find(row => row.sentence === toms[1].sentence && row.blockKey === toms[1].blockKey).sentenceText, 'Tom left.')
+    const first = queuePage(whole, { limit: 1, kind: null, cursor: null })
+    assert.deepEqual(first.strays, whole.strays, 'strays ride on the first page')
+    const second = queuePage(whole, { limit: 1, kind: null, cursor: JSON.parse(Buffer.from(first.nextCursor, 'base64url').toString('utf8')) })
+    assert.equal(second.strays, undefined, 'later pages carry no strays')
+    // 路由：include=strays 才给（worker 里读），别的 include 值 400。
+    const asked = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '?include=strays', 'paper-mock-strays')
+    assert.equal(asked.status, 200)
+    assert.deepEqual(asked.payload.strays, JSON.parse(JSON.stringify(whole.strays)), 'include=strays: the worker returns the strays')
+    const plain = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '', 'paper-mock-strays')
+    assert.equal(plain.payload.strays, undefined, 'without include the route returns no strays')
+    assert.equal(plain.payload.sentences, undefined)
+    assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, '?include=all', 'paper-mock-strays')).status, 400)
+    console.log('ok strays: only with include=strays; passage and option only, sentences deduplicated, first page only')
+  }
 
   // ---- shared homograph forms stay complete against the real entry data ----
   const real = readMatchEntries(root)
@@ -413,6 +459,7 @@ try {
   assert.deepEqual([...recentlySwept([{ at: '2026-12-13T12:00:00Z', paperId: 'a' }, { at: '2026-12-13T10:00:00Z', paperId: 'b' }], now)], ['a'],
     'a swept paper is skipped for 7 days')
   await verifyPhraseSweep()
+  await verifyJudgedPhraseFixedWords()
   // auto-swept（规划线程 12-16 定）：自动两路判光的卷 7 天不读；之后有 Agent 写回（release）或卷重建过（indexedAt 更晚）就提前放回。
   const { autoSweptPapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const auto = [{ at: '2026-12-16T11:00:00Z', paperId: 'gk-a' }, { at: '2026-12-16T11:00:00Z', paperId: 'gk-b' },
@@ -436,7 +483,8 @@ try {
     assert(skip.has('w:the') && skip.has('w:be') && !skip.has('w:have'), 'the/be skipped, have still judged')
     const senses = id => [{ senseId: `${id}#s1`, pos: 'v.', glossZh: '义1' }, { senseId: `${id}#s2`, pos: 'v.', glossZh: '义2', folded: true }]
     const row = (idx, entryId, tier = 'gaokao', start = idx) => ({ idx, paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1,
-      blockHash: 'h', marked: `s${idx}`, tier, entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
+      blockHash: 'h', marked: `s${idx}`, sentenceText: `sentence number ${idx} here`, tier,
+      entries: [{ entryId, headword: entryId.slice(2), senses: senses(entryId) }] })
     const packets = [[row(0, 'w:the'), row(1, 'w:make'), row(2, 'w:take'), row(3, 'w:make')],
       [row(0, 'w:make', 'mock', 40), row(1, 'w:make', 'gaokao', 1), row(2, 'w:take', 'gaokao', 50)]]
     const items = agentPackItems(packets, skip, 10)
@@ -448,7 +496,58 @@ try {
     assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
     assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
     assert.match(text, /^1｜s3$/m)
-    console.log('ok agent pack: gaokao content words only, grouped with senses listed once')
+    // 缺例句词条优先（规划 12-16）：排最前，模拟卷也收，但只收正文和选项，不收题干。
+    const stemRow = (idx, entryId, tier, role) => ({ ...row(idx, entryId, tier, 100 + idx), blockKey: JSON.stringify(['group:p', role, 'q1']) })
+    const urgent = agentPackItems([[row(0, 'w:make'), stemRow(1, 'w:infer', 'gaokao', 'stem'), stemRow(2, 'w:infer', 'mock', 'passage'),
+      stemRow(3, 'w:infer', 'gaokao', 'option')]], skip, 10, new Set(['w:infer']))
+    assert.deepEqual(urgent.map(item => [item.entries[0].entryId, item.tier, item.blockKey.startsWith('[') ? JSON.parse(item.blockKey)[1] : null]),
+      [['w:infer', 'mock', 'passage'], ['w:infer', 'gaokao', 'option'], ['w:make', 'gaokao', null]],
+      'priority entries first, mock rows too, stems left out')
+    // 判不出（UNSURE）的处 7 天内不再出题包（规划 12-17）。
+    const { recentAgentUnsure, agentItemKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const day = 86400_000
+    const now = Date.parse('2026-12-17T12:00:00Z')
+    const unsureLine = (item, daysAgo) => ({ at: new Date(now - daysAgo * day).toISOString(), pick: 'UNSURE',
+      entryIds: item.entries.map(entry => entry.entryId), paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence,
+      start: item.start, end: item.end, blockHash: item.blockHash })
+    const unsure = recentAgentUnsure([unsureLine(row(1, 'w:make'), 1), unsureLine(row(2, 'w:take'), 8)], now)
+    assert(unsure.has(agentItemKey(row(1, 'w:make'))) && !unsure.has(agentItemKey(row(2, 'w:take'))), 'UNSURE kept 7 days, then back')
+    assert.deepEqual(agentPackItems(packets, skip, 10, new Set(), unsure).map(item => [item.entries[0].entryId, item.start]),
+      [['w:take', 2], ['w:take', 50], ['w:make', 3]], 'a row judged UNSURE in the last 7 days stays out of the Agent packet')
+    // 1–3 个词的句子不出题（缺例句优先的词条除外）；已判短语里的单词行不出题（规划 12-17）。
+    const { judgedPhraseSpans, insideJudgedPhrase } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const bare = { ...row(5, 'w:take', 'gaokao', 60), sentenceText: 'taken' }
+    assert.deepEqual(agentPackItems([[bare]], skip, 10).length, 0, 'a bare answer word stays out')
+    assert.deepEqual(agentPackItems([[{ ...bare, entries: [{ entryId: 'w:infer', senses: senses('w:infer') }] }]], skip, 10, new Set(['w:infer'])).length, 1,
+      'a bare word of a stem-only-sense entry still goes in')
+    const word = { ...row(6, 'w:least', 'gaokao', 34), end: 39, sentenceText: 'or at least it should be' }
+    const spans = judgedPhraseSpans({ phraseIds: new Set(['w:at-least', 'w:take-up']),
+      occurrenceLines: [{ paperId: 'p', sentenceText: 'or at least it should be', start: 31, end: 39, surface: 'at least', entryId: 'w:at-least', senseId: 'w:at-least#s2' }],
+      ledgerLines: [{ entryId: 'w:take-up', senseId: 'w:take-up#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 0, end: 7 } }] })
+    assert(insideJudgedPhrase(word, spans), 'a word inside a judged phrase (git occurrences) is found')
+    assert(insideJudgedPhrase({ ...row(7, 'w:up', 'gaokao', 5), end: 7 }, spans), 'a word inside a judged phrase (picks-ledger) is found')
+    assert(!insideJudgedPhrase({ ...row(8, 'w:it', 'gaokao', 40), end: 42, sentenceText: 'or at least it should be' }, spans), 'words beside the phrase stay')
+    assert.equal(agentPackItems([[word]], skip, 10, new Set(), new Set(), { phraseSpans: spans }).length, 0, 'judged-phrase words stay out of the packet')
+    // 带空位的短语：只挡固定词，空位里的实词照常出题。
+    const gapText = 'please set the alarm off now'
+    const gapSpans = judgedPhraseSpans({ phraseIds: new Set(['w:set-off']), occurrenceLines: [{ paperId: 'p', sentenceText: gapText, start: 7, end: 24,
+      surface: 'set the alarm off', entryId: 'w:set-off', senseId: 'w:set-off#s1', parts: [[7, 10], [21, 24]] }],
+      ledgerLines: [{ entryId: 'w:set-off', senseId: 'w:set-off#s1', anchor: { paperId: 'p', blockKey: 'b', sentence: 1, start: 7, end: 24 } }] })
+    const at = (entryId, start, end) => ({ ...row(9, entryId, 'gaokao', start), end, sentenceText: gapText })
+    assert(insideJudgedPhrase(at('w:set', 7, 10), gapSpans) && insideJudgedPhrase(at('w:off', 21, 24), gapSpans), 'fixed words of a gapped phrase stay out')
+    assert(!insideJudgedPhrase(at('w:alarm', 15, 20), gapSpans), 'the word in the gap is judged as usual')
+    assert(!insideJudgedPhrase({ ...at('w:alarm', 15, 20), sentenceText: 'x' }, gapSpans), 'ledger spans only hold back words of the phrase id')
+    // 待判短语挂起单词：有 parts 只挂固定词，空位里的词照常判；没有 parts 按整个范围（存储线程 75a492c5e）。
+    const { phraseHold } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const holdQueue = { entries: { 'w:set-off': { kind: 'phrase' } }, items: [
+      { blockKey: 'b', sentence: 1, start: 7, end: 24, candidates: ['w:set-off'], parts: [[7, 10], [21, 24]] },
+      { blockKey: 'b', sentence: 2, start: 0, end: 17, candidates: ['w:set-off'], parts: null }] }
+    const isPhraseItem = item => (item.candidates ?? []).includes('w:set-off')
+    const held = phraseHold(holdQueue, isPhraseItem)
+    const w = (sentence, start, end) => ({ blockKey: 'b', sentence, start, end, candidates: ['w:x'] })
+    assert(held(w(1, 7, 10)) && held(w(1, 21, 24)) && !held(w(1, 15, 20)), 'gapped phrase holds its fixed words only')
+    assert(held(w(2, 4, 9)) && !held(w(3, 4, 9)), 'no parts: the whole span, same block and sentence only')
+    console.log('ok agent pack: gaokao content words only, grouped with senses listed once; stem-only senses first; UNSURE rows sit out 7 days; bare words and words inside judged phrases left out')
   }
   {
     const { reviewVerdict, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
@@ -525,5 +624,73 @@ async function verifyPhraseSweep() {
     console.log('ok phrase sweep marks only fully answered phrase packets')
   } finally {
     rmSync(root, { recursive: true, force: true })
+  }
+}
+
+// 短语判成义项后，它的固定词不再单独判义，空位里的词照常判（规划 12-17）；短语行没了（重建后不再匹配）单词回到待判。
+async function verifyJudgedPhraseFixedWords() {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-phrase-fixed-')))
+  try {
+    const words = ['put', 'phone', 'down', 'look', 'forward', 'sky'].map(headword => word(headword))
+    const putDown = ['w:put-down', { entryId: 'w:put-down', kind: 'phrase', headword: 'put down', variants: [], forms: [], lists: [], version: 1,
+      pattern: { tokens: ['put', 'down'], separable: true, alternatives: [['put', 'down'], ['put', { slot: 'sb/sth' }, 'down']] } }]
+    const lookForward = ['w:look-forward-to', { entryId: 'w:look-forward-to', kind: 'phrase', headword: 'look forward to', variants: [],
+      forms: [], lists: [], pattern: null, version: 1 }]
+    const all = new Map([...words, putDown, lookForward])
+    all.sharedForms = {}
+    const senses = new Map([...['w:put', 'w:phone', 'w:down', 'w:look', 'w:forward', 'w:sky'].map(id => senseEntry(id, 2)),
+      senseEntry('w:put-down', 2, 'phrase'), senseEntry('w:look-forward-to', 1, 'phrase')])
+    const body = 'He put his phone down. We look forward to the sky.'
+    const index = openOtterIndex({ filePath: path.join(dir, 'otter.sqlite'), now: () => Date.UTC(2026, 11, 17) })
+    index.syncEntries(all)
+    indexPaper(index, paperFor('paper-mock-fixed', 'mock', body), { match: createIndexMatcher(all), matcherVersion: 'test-1' })
+    const drain = steps => { for (let step = steps.next(); !step.done; step = steps.next()) { /* run */ } }
+    drain(index.fillPaperCountsSteps())
+    const surfaces = () => pendingForPaper(index, senses, 'paper-mock-fixed').items
+      .filter(item => !item.candidates.some(id => senses.get(id)?.kind === 'phrase')).map(item => item.surface).sort()
+    const pending = () => listQueuePapers(index).find(paper => paper.paperId === 'paper-mock-fixed').pending
+    const rowsPending = () => pendingForPaper(index, senses, 'paper-mock-fixed').items.reduce((sum, item) => sum + item.candidates.length, 0)
+    assert.deepEqual(surfaces(), ['down', 'forward', 'look', 'phone', 'put', 'sky'], 'before the phrases are judged every word is pending')
+    const queue = pendingForPaper(index, senses, 'paper-mock-fixed')
+    const phraseItem = id => queue.items.find(item => item.candidates.includes(id))
+    assert.deepEqual(phraseItem('w:put-down').parts?.length, 2, 'a phrase with a gap carries its fixed-word parts')
+    assert.equal(phraseItem('w:look-forward-to').parts, null, 'a contiguous phrase has no parts')
+    const page = queuePage(queue, { kind: 'word', limit: 100, cursor: null })
+    assert.deepEqual(page.items.filter(item => item.inPhrase).map(item => item.surface).sort(), ['down', 'forward', 'look', 'put'],
+      'a pending phrase holds its fixed words, not the word in its gap')
+    const anchorOf = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start, end: item.end, blockHash: item.blockHash })
+    await writeSenseRows(index, senses, { source: 'agent', ruleVersion: 'agent-v1', rows: [
+      { ...anchorOf(phraseItem('w:put-down')), entryId: 'w:put-down', senseId: 'w:put-down#s1' },
+      { ...anchorOf(phraseItem('w:look-forward-to')), entryId: 'w:look-forward-to', senseId: 'w:look-forward-to#s1' }] })
+    assert.deepEqual(surfaces(), ['phone', 'sky'], 'a judged phrase takes its fixed words out of the queue; the gap word stays')
+    assert.equal(pending(), rowsPending(), 'the paper count leaves out the same rows as the queue')
+    assert.equal(pending(), 2)
+    // 口径版本变了：整列置空后重算，结果相同。
+    index.setMeta('pending_rule', 'old-rule')
+    drain(index.fillPaperCountsSteps())
+    assert.equal(pending(), 2, 'a rule change recounts every paper under the current rule')
+    // 回滚到旧代码：它的 bump 带着 paper_counts_generation 走、不碰 pending_rule_generation，按旧口径写了计数。
+    // 升级回来时 pending_rule_generation 对不上，整列重算（eqb-reviewer 12-17 Must Fix）。
+    {
+      const db = new DatabaseSync(path.join(dir, 'otter.sqlite'))
+      const next = String(Number(db.prepare("SELECT value FROM meta WHERE key = 'generation'").get().value) + 1)
+      for (const key of ['generation', 'paper_counts_generation']) db.prepare('UPDATE meta SET value = ? WHERE key = ?').run(next, key)
+      db.prepare("UPDATE paper_index SET pending_count = 6 WHERE paper_id = 'paper-mock-fixed'").run()
+      db.close()
+    }
+    assert.equal(pending(), 6, 'the old code left an old-rule count')
+    drain(index.fillPaperCountsSteps())
+    assert.equal(pending(), 2, 'after a rollback and a redeploy the counts are redone under the current rule')
+    // 短语行没了（这里：词典里删掉 put down 后重建这份卷；误配删行同理）：它的固定词回到待判。
+    const without = new Map([...words, lookForward])
+    without.sharedForms = {}
+    index.syncEntries(without)
+    indexPaper(index, paperFor('paper-mock-fixed', 'mock', body), { match: createIndexMatcher(without), matcherVersion: 'test-2' })
+    assert.deepEqual(surfaces(), ['down', 'phone', 'put', 'sky'], 'when the phrase row is gone its words are pending again')
+    assert.equal(pending(), rowsPending())
+    index.close()
+    console.log('ok judged phrases: fixed words leave the queue and the counts, gap words stay, words come back when the phrase row goes')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 }

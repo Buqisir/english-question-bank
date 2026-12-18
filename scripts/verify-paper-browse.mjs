@@ -1064,8 +1064,12 @@ assert(
 assert(
   'Review Screen hides draft and similarity consumer actions while retaining the real renderer',
   /\{!reviewRevision && activeDockGroup && \(\s*<div[^>]+className="paper-browse-group-dock"/.test(pageSrc) &&
-    /\{!reviewRevision && hasActiveQuestion[\s\S]{0,180}<div className="similar-cta">/.test(pageSrc) &&
-    /\{!reviewRevision && !showGroupDock && \(\s*<Button[\s\S]{0,120}className="basket-chip"/.test(pageSrc),
+    // BUB-522：「配相似」抽成 renderSimilarButton（≥1440 停靠放进栏底固定条，其余宽度照旧包在 .similar-cta 里），
+    // 草稿丸在停靠讲评时换成栏底条里的「草稿卷」；三处都先看 reviewRevision。
+    /if \(!asset \|\| reviewRevision \|\| !hasActiveQuestion[\s\S]{0,160}return null/.test(pageSrc) &&
+    /<div className="similar-cta">\{button\}<\/div>/.test(pageSrc) &&
+    /const lectureActionBar = viewportDocked && !projectorActive && !reviewRevision/.test(pageSrc) &&
+    /\{!reviewRevision && !showGroupDock && !\(lectureActionBar && lectureOpen\) && \(\s*<Button[\s\S]{0,120}className="basket-chip"/.test(pageSrc),
   'one or more consumer-only actions are still visible in Review Screen',
 )
 assert(
@@ -1806,7 +1810,7 @@ assert(
 assert(
   '53. PaperBrowsePage declares a similarView view state (\'analysis\'|\'similar\') and the CTA only renders when a question is selected AND its groupType is one of the four E1-supported types (program.md Q5 — writing/listening excluded)',
   /const\s*\[\s*similarView\s*,\s*setSimilarView\s*\]\s*=\s*useState<'analysis' \| 'similar'>/.test(pageSrc) &&
-    /hasActiveQuestion && activeQuestionId && SIMILAR_SUPPORTED_GROUP_TYPES\.has\(group\.groupType\)/.test(pageSrc) &&
+    /!hasActiveQuestion \|\| !activeQuestionId \|\| !SIMILAR_SUPPORTED_GROUP_TYPES\.has\(group\.groupType\)/.test(pageSrc) &&
     /SIMILAR_SUPPORTED_GROUP_TYPES = new Set\(\['reading', 'cloze', 'sevenChoices', 'grammarFill'\]\)/.test(pageSrc),
   'missing similarView state, the CTA gate, or the 4-groupType whitelist',
 )
@@ -1974,7 +1978,7 @@ assert(
 assert(
   'lecture toggle keeps the screen zoom and desktop content column independent of open state',
   !pageSrc.slice(pageSrc.indexOf('function computeZoom()'), pageSrc.indexOf('    computeZoom()')).includes('lectureOpen') &&
-    /@media screen and \(min-width: 1440px\)\s*\{\s*\.paper-browse-shell(?:,\s*\.paper-browse-skeleton-shell)?\s*\{\s*grid-template-columns: 72px minmax\(0, 1fr\) 440px/.test(pageCssSrc) &&
+    /@media screen and \(min-width: 1440px\)\s*\{\s*\.paper-browse-shell(?:,\s*\.paper-browse-skeleton-shell)?\s*\{\s*grid-template-columns: minmax\(0, 1fr\) 410px/.test(pageCssSrc) &&
     /const DOCKED_LECTURE_MIN_WIDTH = 1440/.test(pageSrc) &&
     /transition: transform var\(--motion-(?:reveal-drawer|travel-large(?:-exit)?)\)/.test(pageCssSrc),
   'lecture still resizes the paper instead of translating the fixed-width column',
@@ -2262,11 +2266,20 @@ try {
   // Encode fixture text independently of the panel; truncating to keywords or
   // swapping source/target must fail, including punctuation and full notes.
   const encoded = (text) => renderToStaticMarkup(createElement('span', null, text)).slice(6, -7)
-  assert('reading panel preserves complete phrase pairs and notes in source/target order',
+  // BUB-522：原文句子已在「答案依据」引文里（引文内画定位词/答案词）时，
+  // 「怎么定位 / 为什么选 X」不再重复整句；但每条的原文要么单独列出、要么完整出现在引文里。
+  // 引文和单列的原文里可能有画线 / 加粗的小段（span、strong），比字时先去掉标签。
+  const quoteTexts = [...markup.matchAll(/<blockquote>([\s\S]*?)<\/blockquote>|class="pi-ps-analysis-pair-target">([\s\S]*?)<\/span><\/span>/g)]
+    .map((match) => (match[1] ?? match[2]).replace(/<[^>]+>/g, ''))
+  const targetShown = (pair) => quoteTexts.some((quote) => quote.includes(encoded(pair.targetText.trim())))
+  assert('reading panel keeps every phrase pair readable: stem source, full target and full note',
     analysis.locationParaphrases.length > 0 && analysis.locationParaphrases.every((pair) =>
-      markup.includes(`class="pi-ps-analysis-pair-source">${encoded(pair.sourceText)}</span>`)
-      && markup.includes(`<span>${encoded(pair.targetText)}</span></span>`)
+      (pair.sourceRole !== 'stem'
+        || markup.includes(`class="pi-ps-analysis-pair-source">${encoded(pair.sourceText)}</span>`))
+      && targetShown(pair)
       && (!pair.note || markup.includes(`<p>${encoded(pair.note)}</p>`))))
+  assert('reading panel splits locate pairs and why-this-option pairs under their own headings',
+    !analysis.locationParaphrases.some((pair) => pair.sourceRole === 'stem') || markup.includes('<h4>怎么定位</h4>'))
   assert('reading panel renders skill and stem without duplicate question/answer chrome',
     markup.includes(encoded(analysis.skillLabel)) && markup.includes(encoded(analysis.stem))
       && !markup.includes('pi-ps-analysis-qno') && !markup.includes('pi-ps-analysis-answer'))

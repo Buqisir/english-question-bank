@@ -13,21 +13,22 @@ import { fetchWordBreakdown, type WordBreakdown as Breakdown } from '../../servi
 const wordHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
 const partLabel = ({ text, kind }: { text: string; kind: string }) => kind === 'prefix' ? `${text}-` : kind === 'suffix' ? `-${text}` : text
 
-export function WordBreakdown({ word, density, notFound }: {
+export function WordBreakdown({ word, density, notFound, context = '' }: {
   word: string
   density: 'quick' | 'full'
+  context?: string
   /** 拆词表里也没有时显示的（通常是「该词暂未加入」）。 */
   notFound: ReactNode
 }) {
   const [state, setState] = useState<{ word: string; result: Breakdown | null } | null>(null)
   useEffect(() => {
     const controller = new AbortController()
-    fetchWordBreakdown(word, controller.signal)
+    fetchWordBreakdown(word, controller.signal, context)
       .then(result => { if (!controller.signal.aborted) setState({ word, result }) })
       // 拆词卡是锦上添花：接口出错就当没有，照旧说「暂未加入」。
       .catch(() => { if (!controller.signal.aborted) setState({ word, result: null }) })
     return () => controller.abort()
-  }, [word])
+  }, [word, context])
 
   if (state?.word !== word) {
     return <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />
@@ -49,20 +50,25 @@ export function WordBreakdown({ word, density, notFound }: {
               : <span className={`otter-breakdown-affix otter-breakdown-affix--${part.kind}`}>{partLabel(part)}</span>}
           </Fragment>)}
         </p>
-        {!compound && <dl className="otter-breakdown-notes">
-          {result.parts.filter(part => part.kind !== 'base' && part.zh).map((part, index) => <div key={index}>
+        {/* 现场拆的词（guessed）没有整词释义，词根和每个部件也各列一条常用义。 */}
+        <dl className="otter-breakdown-notes">
+          {result.parts.filter(part => part.zh && (result.guessed || part.kind === 'prefix' || part.kind === 'suffix')).map((part, index) => <div key={index}>
             <dt lang="en">{partLabel(part)}</dt>
             <dd>{part.zh}{!quick && part.examples?.length ? <span className="otter-breakdown-examples" lang="en">
               {part.examples.join(', ')}</span> : null}</dd>
           </div>)}
-        </dl>}
+        </dl>
         {result.phrase && <p className="otter-breakdown-phrase">
           短语 <a lang="en" href={wordHref(result.phrase.entryId)}>{result.phrase.headword}</a>
         </p>}
       </>}
-      <ul className="otter-breakdown-senses">
-        {senses.map((sense, index) => <li key={index} className="otter-gloss"><i lang="en">{sense.pos}</i> {sense.zh}</li>)}
-      </ul>
+      {result.related && <p className="otter-breakdown-formula">
+        <Chip>相关词</Chip> <a className="otter-breakdown-base" lang="en" href={wordHref(result.related.entryId)}>{result.related.headword}</a>
+      </p>}
+      {senses.length > 0 && <ul className="otter-breakdown-senses">
+        {senses.map((sense, index) => <li key={index} className="otter-gloss">
+          {sense.inContext && <Chip>本文</Chip>} <i lang="en">{sense.pos}</i> {sense.zh}</li>)}
+      </ul>}
     </section>
   )
 }

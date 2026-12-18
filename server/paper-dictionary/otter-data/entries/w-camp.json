@@ -34,18 +34,6 @@
   ],
   "forms": [
     {
-      "form": "camper",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "campest",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "camps",
       "tags": [
         "plural",
@@ -324,8 +312,8 @@
       "reason": "缩写、游戏俚语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-16",
   "relatedPhrases": [
     "w:camp-out"
   ]

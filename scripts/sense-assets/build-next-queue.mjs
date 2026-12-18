@@ -12,8 +12,9 @@
 //   同分按 senseId。学段（规划线程 12-16 验收）：课标 3000 词里必修、选必的词 1，初中词 0.4（3000 词里 initial，
 //   或不在 3000 里但在义务教育词表），其余课标以外 0.5；短语取挂它的词条（relatedPhrases）里最高的那个，没人挂按课标以外。
 //   指令词：instruction-words-v1.json 里的义项（speaker、text、the author…）真题次数多半来自题干，乘 0.2。
-// 概念层：sense-concepts-v1.json 里同一组的义项共用一张图。组里已有可显示图（或第 002 批会画）的，队里的成员
-//   记 reuse（不画，登记时借那张图配自己的图注）；都没有的，只让分最高的那个进画图队，其余记 sharesWith。
+// 概念层：sense-concepts-v1.json 里同一组的义项共用一张图。组里有能借的可显示图（direct-sense，或组里写了 borrowable）的，
+//   队里的成员记 reuse（不画，direct-sense 的等规划逐张批进 borrowable 再借）；组里有人有图但不能借（sentence-scene）的，各画各的；
+//   整组都没图的，只让分最高的那个进画图队，其余记 sharesWith（画的时候要画成 direct-sense，才借得出去）。
 // 已有但不显示的旧图（Koboyo 复查不过、后补批次停用）照写在 hiddenImage，画之前先看能不能换个库存图。
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -30,6 +31,17 @@ const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').mo
 const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
 const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows.map((row) => [row.senseId, row]))
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
+// 所有批次（batch-00N.json）里还在画、还没有自己能显示的图的义项（规划线程 12-16 PT：001 和 003 撞了 26 个义项，
+// 出批次时没排除已排进别的批次的义项）：不进排队；同一义项不能同时在两个批次里画；--check 时有重叠直接报错。
+const inFlight = new Map()
+for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.json`, ROOT)); n += 1) {
+  for (const item of readJson(`${P}/batch-${String(n).padStart(3, '0')}.json`).items) {
+    if (!['draw', 'library-pick'].includes(item.drawStatus ?? 'draw')) continue
+    const image = assets.get(item.otterSenseId)?.image
+    if (image?.display && !image.conceptFrom) continue
+    inFlight.set(item.otterSenseId, [...(inFlight.get(item.otterSenseId) ?? []), n])
+  }
+}
 const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
 const concepts = readJson(`${P}/sense-concepts-v1.json`).groups
 const instruction = readJson(`${P}/instruction-words-v1.json`)
@@ -62,6 +74,12 @@ for (const id of grades.keys()) if (!senseById.has(id)) problems.push({ kind: 'g
 for (const id of instructionSenses) if (!senseById.has(id)) problems.push({ kind: 'instruction-sense-missing', senseId: id })
 
 const hasImage = (senseId) => Boolean(assets.get(senseId)?.image?.display) || ['draw', 'library-pick'].includes(batch2.get(senseId)?.drawStatus)
+const canBorrowFrom = (group, sourceId, memberId) => {
+  const image = assets.get(sourceId)?.image
+  if (!image?.display || image.conceptFrom) return false
+  if ((group.notBorrowable ?? []).some((b) => b.image === sourceId && b.members.includes(memberId))) return false
+  return image.mode === 'direct-sense' || (group.borrowable ?? []).some((b) => b.image === sourceId && b.members.includes(memberId))
+}
 const conceptOf = new Map()
 for (const group of concepts) {
   for (const id of group.members) {
@@ -81,7 +99,7 @@ for (const { entry, sense } of senseById.values()) {
   const gaokao = sense.counts?.gaokao || 0
   if (!gaokao) continue
   const asset = assets.get(sense.senseId)
-  if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId)) continue
+  if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId) || inFlight.has(sense.senseId)) continue
   const grade = grades.get(sense.senseId) ?? 'unrated'
   const mock = sense.counts?.mock || 0
   const stage = stageOf(entry)
@@ -116,8 +134,11 @@ for (const item of items) {
   const group = conceptOf.get(item.senseId)
   if (group) {
     item.concept = group.conceptId
-    const owner = group.members.find((id) => id !== item.senseId && hasImage(id))
+    // 能借的图（规划线程 12-16 PT）：direct-sense 的图，或组里逐张写了 borrowable 的；sentence-scene 的默认不借。
+    const owner = group.members.find((id) => id !== item.senseId && canBorrowFrom(group, id, item.senseId))
     if (owner) { item.reuse = owner; reused += 1; queued.push(item); continue }
+    // 组里已经有人有自己的（不能借的）图，就各画各的；整组都还没图时才只画分最高的那个。
+    if (group.members.some((id) => id !== item.senseId && hasImage(id))) { queued.push(item); continue }
     if (drawnConcept.has(group.conceptId)) { item.sharesWith = drawnConcept.get(group.conceptId); shared += 1; queued.push(item); continue }
     drawnConcept.set(group.conceptId, item.senseId)
   }
@@ -125,6 +146,8 @@ for (const item of items) {
 }
 let rank = 0
 for (const item of queued) if (!item.reuse && !item.sharesWith) item.drawRank = ++rank
+for (const [senseId, batches] of inFlight) if (batches.length > 1) problems.push({ kind: 'sense-in-two-batches', senseId, batches })
+for (const item of queued) if (item.drawRank && inFlight.has(item.senseId)) problems.push({ kind: 'queued-sense-in-batch', senseId: item.senseId, batches: inFlight.get(item.senseId) })
 
 const toDraw = queued.filter((item) => item.drawRank)
 const stats = {
@@ -143,6 +166,7 @@ const stats = {
   phrasesInFirst300: toDraw.slice(0, 300).filter((item) => item.kind === 'phrase').length,
   withHiddenImage: toDraw.filter((item) => item.hiddenImage).length,
   withCaption: toDraw.filter((item) => item.caption).length,
+  inFlightBatchSenses: inFlight.size,
   problems: problems.length,
 }
 
@@ -160,8 +184,8 @@ const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "queue": [
 const url = new URL(OUT_REL, ROOT)
 if (CHECK) {
   const current = existsSync(url) ? readFileSync(url, 'utf8') : ''
-  if (current !== text) { console.error(`${OUT_REL} 和重新生成的不一致：先跑 node scripts/sense-assets/build-next-queue.mjs`); process.exit(1) }
   if (problems.length) { console.error(problems.slice(0, 20)); process.exit(1) }
+  if (current !== text) { console.error(`${OUT_REL} 和重新生成的不一致：先跑 node scripts/sense-assets/build-next-queue.mjs`); process.exit(1) }
   console.log('next-queue ok', JSON.stringify(stats))
 } else {
   writeFileSync(url, text)

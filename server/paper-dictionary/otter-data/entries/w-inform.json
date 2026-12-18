@@ -1,0 +1,93 @@
+{
+  "entryId": "w:inform",
+  "headword": "inform",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈfɔːm/",
+    "us": "/ɪnˈfɔːrm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inform#p-main",
+      "ipa": {
+        "uk": "/ɪnˈfɔːm/",
+        "us": "/ɪnˈfɔːrm/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "informed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "informing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "informs",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inform#s1",
+      "pos": "v.",
+      "glossZh": "通知；告知",
+      "pronunciationId": "w:inform#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inform#s2",
+      "pos": "v.",
+      "glossZh": "塑造；深刻影响",
+      "pronunciationId": "w:inform#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

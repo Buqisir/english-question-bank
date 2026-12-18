@@ -96,7 +96,8 @@ export function SourceLine({ text, span, ranges, label, href, tag, layout = 'kwi
             {index === ranges.length - 1 && points.slice(end).join('')}</span>
         )) : <>
           <FitBefore text={before} active={kwic} />
-          {match && <strong>{match}</strong>}
+          {/* 对齐版式里前后两截各自成块，贴着关键词的空格会被吞掉：只在原文真有空格的一侧补留白，后面跟标点就不补。 */}
+          {match && <strong data-gap-before={/\s$/u.test(before) || undefined} data-gap-after={/^\s/u.test(after) || undefined}>{match}</strong>}
           <span className="eqb-source-line-after">{after}</span>
         </>}
       </p>

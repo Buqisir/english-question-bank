@@ -2,6 +2,7 @@
 import { sha256 } from '../paper-canonical/stable.mjs'
 import { normalizeContentText, questionFingerprint } from '../content-fingerprint/fingerprint.mjs'
 import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
+import { displaysBold } from '../papersurface/sourceMarks.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
 import { PARAGRAPH_TOKEN, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
@@ -63,7 +64,8 @@ function markedRuns(paragraph, nodesById) {
   for (const node of nodes) {
     const marks = Array.isArray(node.marks) ? node.marks : []
     for (const char of node.text) {
-      const flags = { underline: marks.includes('underline'), bold: marks.includes('bold') }
+      // 划线词只画线不加粗（金样卷），同时带 bold 的按只有下划线算。
+      const flags = { underline: marks.includes('underline'), bold: displaysBold(marks) }
       if (/\s/u.test(char)) {
         if (!chars.length || chars.at(-1).char === ' ') continue
         chars.push({ char: ' ', ...flags })

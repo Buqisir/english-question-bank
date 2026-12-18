@@ -51,12 +51,15 @@ import {
   type RefObject,
 } from 'react'
 import {
+  anchorSide,
   computeOverlayGeometry,
   findEvidenceSource,
   findFirstDomOccurrence,
   type EvidenceLineLeftSelectorPreset,
   type LineGeometry,
 } from './paperIntelligenceEvidenceLineGeometry.ts'
+import { ArrowDown, ArrowUp } from '../../../icons'
+import { Button } from '../../../shared-ui/Button.tsx'
 
 // re-export the pure helpers so `.tsx` import sites can reach them
 // without learning about the `.ts` split.
@@ -124,6 +127,16 @@ export type UsePaperIntelligenceEvidenceLineResult = {
    *  otherwise. The component renders this as `data-pi-evidence-id`
    *  on the `<path>` for smoke-test selectors. */
   drawnEvidenceId: string | null
+  /** BUB-522（Owner 2026-12-17）：讲解那头在栏里看得见、原文那头滚出了卷面可见区时，
+   *  线不画，给一个「原文在上面 / 下面」小签的位置（容器内坐标，x = 讲解那头的左边）。 */
+  offscreenHint: { side: 'above' | 'below'; x: number; y: number } | null
+}
+
+/** 一栏在视口里看得见的上下边：栏的框和视口取交集。 */
+function visibleBand(el: HTMLElement): { top: number; bottom: number } {
+  const rect = el.getBoundingClientRect()
+  const viewportHeight = typeof window === 'undefined' ? rect.bottom : window.innerHeight
+  return { top: Math.max(0, rect.top), bottom: Math.min(viewportHeight, rect.bottom) }
 }
 
 export function usePaperIntelligenceEvidenceLine(
@@ -140,6 +153,7 @@ export function usePaperIntelligenceEvidenceLine(
 
   const [geometry, setGeometry] = useState<LineGeometry | null>(null)
   const [drawnEvidenceId, setDrawnEvidenceId] = useState<string | null>(null)
+  const [offscreenHint, setOffscreenHint] = useState<UsePaperIntelligenceEvidenceLineResult['offscreenHint']>(null)
 
   // Mounted guard so listener-driven setState never fires after
   // unmount (StrictMode + late rAF callback edge case).
@@ -168,6 +182,7 @@ export function usePaperIntelligenceEvidenceLine(
       if (!mountedRef.current) return
       setGeometry(null)
       setDrawnEvidenceId(null)
+      setOffscreenHint(null)
       return
     }
 
@@ -188,6 +203,7 @@ export function usePaperIntelligenceEvidenceLine(
       if (!mountedRef.current) return
       setGeometry(null)
       setDrawnEvidenceId(null)
+      setOffscreenHint(null)
       return
     }
 
@@ -195,10 +211,29 @@ export function usePaperIntelligenceEvidenceLine(
     const sourceRect = sourceEl.getBoundingClientRect()
     const targetRect = targetEl.getBoundingClientRect()
 
+    // BUB-522（Owner 2026-12-17）：两头都要在各自那一栏看得见的范围里才画线。原来只要选着就一直画，
+    // 原文滚出屏幕后线从屏幕外斜穿过讲评栏上方。讲解那头看得见、原文那头看不见时给小签指方向。
+    const sourceY = sourceRect.top + sourceRect.height / 2
+    const targetY = targetRect.top + targetRect.height / 2
+    const sourceBand = visibleBand(rightPanel)
+    const targetBand = visibleBand(leftScroller)
+    const sourceSide = anchorSide(sourceY, sourceBand.top, sourceBand.bottom)
+    const targetSide = anchorSide(targetY, targetBand.top, targetBand.bottom)
+    if (sourceSide !== 'visible' || targetSide !== 'visible') {
+      if (!mountedRef.current) return
+      setGeometry(null)
+      setDrawnEvidenceId(null)
+      setOffscreenHint(sourceSide === 'visible' && targetSide !== 'visible'
+        ? { side: targetSide, x: sourceRect.left - containerRect.left, y: sourceY - containerRect.top }
+        : null)
+      return
+    }
+
     const next = computeOverlayGeometry(containerRect, sourceRect, targetRect)
     if (!mountedRef.current) return
     setGeometry(next)
     setDrawnEvidenceId(activeEvidenceId)
+    setOffscreenHint(null)
   }, [
     activeEvidenceId,
     activeQuestionId,
@@ -272,13 +307,16 @@ export function usePaperIntelligenceEvidenceLine(
     scheduleRecompute,
   ])
 
-  return { geometry, drawnEvidenceId }
+  return { geometry, drawnEvidenceId, offscreenHint }
 }
 
 /* ─────────────────────────── React component ────────────────────────── */
 
 export type PaperIntelligenceEvidenceLineProps =
-  UsePaperIntelligenceEvidenceLineArgs
+  UsePaperIntelligenceEvidenceLineArgs & {
+    /** BUB-522：原文那头滚出可见区时，在讲解那头左边给「↑ 原文在上面」小签，点了把原文滚回来。默认不给。 */
+    showOffscreenHint?: boolean
+  }
 
 /**
  * Thin SVG component. All decision-making lives in the hook.
@@ -310,16 +348,36 @@ export type PaperIntelligenceEvidenceLineProps =
 export function PaperIntelligenceEvidenceLine(
   props: PaperIntelligenceEvidenceLineProps,
 ): ReactNode {
-  const { geometry, drawnEvidenceId } = usePaperIntelligenceEvidenceLine(props)
-  const { activeEvidenceKind } = props
+  const { geometry, drawnEvidenceId, offscreenHint } = usePaperIntelligenceEvidenceLine(props)
+  const { activeEvidenceKind, showOffscreenHint = false, leftScrollerRef, activeEvidenceId, leftSelectorPreset = 'pi-preview' } = props
 
   if (!geometry || !drawnEvidenceId) {
+    const hint = showOffscreenHint && offscreenHint && activeEvidenceId ? offscreenHint : null
     return (
-      <svg
-        className="pi-line-overlay"
-        aria-hidden="true"
-        data-empty="true"
-      />
+      <>
+        <svg
+          className="pi-line-overlay"
+          aria-hidden="true"
+          data-empty="true"
+        />
+        {hint && (
+          <Button
+            tone="quiet"
+            size="sm"
+            className={`pi-line-offscreen-hint${activeEvidenceKind === 'trap' ? ' pi-line-offscreen-hint--trap' : ''}`}
+            data-side={hint.side}
+            style={{ left: hint.x, top: hint.y }}
+            icon={hint.side === 'above' ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+            onClick={() => {
+              const scroller = leftScrollerRef.current
+              const target = scroller && findFirstDomOccurrence(scroller, activeEvidenceId, leftSelectorPreset) as HTMLElement | null
+              target?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' })
+            }}
+          >
+            {hint.side === 'above' ? '原文在上面' : '原文在下面'}
+          </Button>
+        )}
+      </>
     )
   }
 

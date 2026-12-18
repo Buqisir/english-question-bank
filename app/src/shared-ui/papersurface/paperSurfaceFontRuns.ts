@@ -5,6 +5,7 @@ import type {
 import { applicationWritingNoticeLines, continuationStarterDisplayInlines, continuationStarterDisplayText, writingNoticeDisplayInlines, writingNoticeGroups } from '../../../../shared/paper-canonical/applicationWritingDisplay'
 import { clozeRhythm } from '../../../../shared/paper-canonical/clozeRhythm.mjs'
 import { paperTypographyRuntime } from '../../../../shared/paper-canonical/sectionHeadingContract.mjs'
+import { displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
 import type { PaperQuestion, PaperTextMap } from '../../../../shared/papersurface/types'
 import type { PaperSurfaceData } from '../../features/paper-intelligence/paperIntelligenceTypes'
 import type { WritingPageModel } from '../../features/paper-intelligence/writingPageModel.mjs'
@@ -33,7 +34,7 @@ export function paperSurfaceFontRuns() {
 
   function inline(nodes: readonly TextInline[], bold = false, italic = false) {
     for (const node of nodes) {
-      add(node.text, bold || node.marks?.includes('bold'), italic || node.marks?.includes('italic'))
+      add(node.text, bold || displaysBold(node.marks), italic || node.marks?.includes('italic'))
     }
   }
 

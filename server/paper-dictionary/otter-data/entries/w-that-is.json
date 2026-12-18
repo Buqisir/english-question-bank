@@ -9,6 +9,9 @@
       "is"
     ],
     "separable": false,
+    "followedBy": [
+      ","
+    ],
     "alternatives": [
       [
         "that",

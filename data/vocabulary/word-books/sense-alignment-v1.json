@@ -96,7 +96,7 @@
 {"gaokaoEntryId":"gaokao-frequency-0051-say","headword":"say","teachingSense":"说","entryId":"w:say","senseId":"w:say#s1","method":"rule","score":1.04},
 {"gaokaoEntryId":"gaokao-frequency-0052-take","headword":"take","teachingSense":"拿","entryId":"w:take","senseId":"w:take#s1","method":"rule","score":0.524},
 {"gaokaoEntryId":"gaokao-frequency-0052-take","headword":"take","teachingSense":"抱","entryId":"w:take","senseId":null,"method":"review","score":null,"note":"词典里没有对应义项"},
-{"gaokaoEntryId":"gaokao-frequency-0052-take","headword":"take","teachingSense":"取","entryId":"w:take","senseId":"w:take#s1","method":"rule","score":0.524},
+{"gaokaoEntryId":"gaokao-frequency-0052-take","headword":"take","teachingSense":"取","entryId":"w:take","senseId":"w:take#s1","method":"review","score":null,"note":"词典 12-17 给 take 补了折叠义「采取」后规则拿不准；例句 He took his wallet from his pocket. 是拿取（2026-12-18 复核）"},
 {"gaokaoEntryId":"gaokao-frequency-0053-well","headword":"well","teachingSense":"好","entryId":"w:well","senseId":"w:well#s1","method":"rule","score":1.04},
 {"gaokaoEntryId":"gaokao-frequency-0053-well","headword":"well","teachingSense":"非常","entryId":"w:well","senseId":"w:well#s2","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-0054-up","headword":"up","teachingSense":"向上","entryId":"w:up","senseId":"w:up#s1","method":"rule","score":0.968},

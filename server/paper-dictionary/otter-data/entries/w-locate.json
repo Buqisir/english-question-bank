@@ -1,0 +1,93 @@
+{
+  "entryId": "w:locate",
+  "headword": "locate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ləʊˈkeɪt/",
+    "us": "/ˈloʊkeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:locate#p-main",
+      "ipa": {
+        "uk": "/ləʊˈkeɪt/",
+        "us": "/ˈloʊkeɪt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "located",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "locates",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "locating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:locate#s1",
+      "pos": "v.",
+      "glossZh": "找到……的位置",
+      "pronunciationId": "w:locate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:locate#s2",
+      "pos": "v.",
+      "glossZh": "把……设在（某处）",
+      "pronunciationId": "w:locate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

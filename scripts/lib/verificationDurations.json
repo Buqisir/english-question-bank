@@ -41,6 +41,7 @@
   "scripts/verify-classic-retire-2.mjs": 0,
   "scripts/verify-classic-retire-3.mjs": 0,
   "scripts/verify-community-usage.mjs": 0.5,
+  "scripts/verify-word-breakdown.mjs": 0.5,
   "scripts/verify-companion-analysis-export.mjs": 2.6,
   "scripts/verify-companion-analysis-snapshots.mjs": 5.9,
   "scripts/verify-concierge-desk.mjs": 0.2,

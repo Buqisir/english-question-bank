@@ -36,6 +36,9 @@ const entries = new Map(Object.entries({
     senses: [{ senseId: 'w:membership#s1', pos: 'n.', glossZh: '会员资格', folded: false, counts: { gaokao: 26, mock: 50 } }] },
   'w:biodiversity': { entryId: 'w:biodiversity', kind: 'word', headword: 'biodiversity', lists: [], counts: { gaokao: 3, mock: 9 },
     senses: [{ senseId: 'w:biodiversity#s1', pos: 'n.', glossZh: '生物多样性', folded: false, counts: { gaokao: 3, mock: 9 } }] },
+  // 课标词根（curriculumRoot，BUB-518）：lists 为空也算已知，不进超纲/低频（测试里借 came 当它的词形）。
+  'w:come': { entryId: 'w:come', kind: 'word', headword: 'come', lists: [], curriculumRoot: true, counts: { gaokao: 5, mock: 9 },
+    senses: [{ senseId: 'w:come#s1', pos: 'v.', glossZh: '来', folded: false, counts: { gaokao: 5, mock: 9 } }] },
   'w:according-to': { entryId: 'w:according-to', kind: 'phrase', headword: 'according to', lists: [], counts: { gaokao: 45, mock: 200 },
     pattern: { tokens: ['according', 'to'] },
     senses: [{ senseId: 'w:according-to#s1', pos: '短语', glossZh: '根据', folded: false, counts: { gaokao: 45, mock: 200 } }] },
@@ -89,6 +92,7 @@ const occurrences = {
     row('w:a-few', 'A few'),
     row('w:according-to', 'according to'),
     row('w:biodiversity', 'biodiversity'),
+    row('w:come', 'came'),
     row('w:membership', 'membership'),
     row('w:strawberry', 'report', { ambiguous: true }),
     { ...row('w:the', 'the results'), surface: 'the', end: passage.indexOf('the results') + 3 },
@@ -121,6 +125,7 @@ check('newSense example is bolded', JSON.stringify(byId.get('w:present')?.exampl
 check('basic phrase dropped', !byId.has('w:a-few'))
 check('phrase kept', byId.get('w:according-to')?.categories.includes('phrase'))
 check('out of syllabus', byId.get('w:biodiversity')?.categories.includes('outOfSyllabus'))
+check('curriculum root is known: not out of syllabus, not low frequency', !byId.has('w:come'), JSON.stringify(byId.get('w:come')?.categories))
 check('low frequency elective', byId.get('w:membership')?.categories.includes('lowFrequency'))
 check('ambiguous row skipped', !byId.has('w:strawberry'))
 check('cloze answer keyword', byId.get('w:goal')?.categories[0] === 'cloze' && byId.get('w:goal')?.keywords.some((k) => k.kind === 'cloze' && k.number === 41))

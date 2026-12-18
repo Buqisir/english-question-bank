@@ -84,7 +84,7 @@ function senseQueuePaper(args) {
   sensePriority ??= readSensePriority(rootDir)
   const opened = indexNow()
   if (!opened.ready || !opened.db) throw Object.assign(new Error('獭獭词典出现索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' })
-  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority }), args)
+  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority, strays: args.strays === true }), args)
   if (!result) return { status: 404, body: null }
   const bytes = Buffer.from(JSON.stringify(result), 'utf8')
   // 独占一块 ArrayBuffer 才能 transfer（小 Buffer 可能在共享池里）。

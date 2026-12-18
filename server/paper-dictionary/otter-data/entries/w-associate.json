@@ -1,0 +1,129 @@
+{
+  "entryId": "w:associate",
+  "headword": "associate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈsəʊʃieɪt/",
+    "us": "/əˈsoʊʃieɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:associate#p-main",
+      "ipa": {
+        "uk": "/əˈsəʊʃieɪt/",
+        "us": "/əˈsoʊʃieɪt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    },
+    {
+      "pronunciationId": "w:associate#p-noun",
+      "ipa": {
+        "uk": "/əˈsəʊʃiət/",
+        "us": "/əˈsoʊʃiət/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "associated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "associates",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "associating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:associate#s1",
+      "pos": "v.",
+      "glossZh": "联想；把……联系起来",
+      "pronunciationId": "w:associate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:associate#s2",
+      "pos": "v.",
+      "glossZh": "结交；与……来往",
+      "pronunciationId": "w:associate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:associate#s3",
+      "pos": "n.",
+      "glossZh": "同事；合伙人",
+      "pronunciationId": "w:associate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:associate#s4",
+      "pos": "adj.",
+      "glossZh": "副的；准的",
+      "pronunciationId": "w:associate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-16"
+}

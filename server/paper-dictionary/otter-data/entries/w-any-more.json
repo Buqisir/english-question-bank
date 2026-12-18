@@ -2,7 +2,9 @@
   "entryId": "w:any-more",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "anymore"
+  ],
   "pattern": {
     "tokens": [
       "any",
@@ -26,8 +28,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-16",
   "headword": "any more",
   "senses": [
     {

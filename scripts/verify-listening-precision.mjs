@@ -7,6 +7,7 @@
 //   4. 句末停：播到本句末尾自己停；
 //   5. 语速、连读层开关记在本机；
 //   6. 转折否定词加粗；没有连读标注的卷不出图例；
+//   6b. 电脑上双击选词不开始播放；
 //   8. 录音稿 ⓘ 只列这段出现的标记；
 //   7. 苹果 WebKit 上句子提前 0.2 秒起播（Safari 跳转后开头约 0.15–0.18 秒听不到），高亮和句末停不受影响。
 import assert from 'node:assert/strict'
@@ -38,8 +39,10 @@ const lines = [
   ['W', 'Sounds reasonable.', '听起来有道理。'],
 ]
 const segmentId = 'fixture-text-1'
+const transcriptLines = lines.map(([s, en]) => `${s}: ${en}`)
+const lineStart = index => transcriptLines.slice(0, index).reduce((sum, line) => sum + line.length + 1, 0) + lines[index][0].length + 2
 const sentences = lines.map(([speaker, en, zh], index) => ({
-  id: `${segmentId}:${index + 1}`, speaker, en, zh, utf16Start: 0, utf16End: en.length,
+  id: `${segmentId}:${index + 1}`, speaker, en, zh, utf16Start: lineStart(index), utf16End: lineStart(index) + en.length,
   passes: [{ start: index * 2, end: index * 2 + 1.9 }],
   ...(index === 2 ? { questionNumbers: [1] } : {}),
 }))
@@ -58,7 +61,7 @@ const connected = {
 const questionId = 'question:fixture:1'
 const options = ['A', 'B', 'C'].map((label, index) => ({ optionId: `${questionId}:${label}`, label, text: ['A map.', 'An alarm.', 'A ticket.'][index] }))
 const material = {
-  questionIds: [questionId], segmentId, sentences, transcript: lines.map(([s, en]) => `${s}: ${en}`).join('\n'),
+  questionIds: [questionId], segmentId, sentences, transcript: transcriptLines.join('\n'),
   summaryZh: '谈手机安全。', translationZh: '', topic: { subtopic: '科技', theme: '人与社会', themeGroup: '科技' },
 }
 const item = {
@@ -128,17 +131,27 @@ try {
     .findIndex(row => row.getAttribute('aria-current') === 'true'))
 
   // 1. 文字逐字一致、不嵌套。
-  const texts = await page.locator('.listening-follow-line .listening-follow-sentence').allTextContents()
+  // [题号] 是题号标签，不算原文；其余文字（含连读弧所在的词）必须和原句一字不差。
+  const texts = await page.locator('.listening-follow-line .listening-follow-sentence').evaluateAll(nodes => nodes.map(node => {
+    const copy = node.cloneNode(true)
+    copy.querySelectorAll('.pi-objective-mark-no').forEach(label => label.remove())
+    return copy.textContent
+  }))
   assert.deepEqual(texts, lines.map(([, en]) => en), 'sentence text must equal the source sentence exactly')
   assert.equal(await page.locator('.ts-cs .ts-cs, .ts-cs .ts-cue, .ts-cue .ts-cs').count(), 0, 'mark pieces must not nest')
   assert.ok(await page.locator('.ts-cs[data-cs-gap]').count() >= 3, 'links draw an arc on the gap')
   assert.deepEqual(await page.locator('.ts-cue').allTextContents(), ['not', 'but'], 'contrast and negation words are marked')
+  // 证据句走全站题号规则（shared-ui/questionMarks.css）：淡薄荷底 + 前面 [题号]；题本页曾漏加载，只剩粗体 [题号]。
+  const evidenceStyle = await page.locator('.listening-follow-sentence .pi-objective-mark.is-clue').first().evaluate(node => getComputedStyle(node).backgroundColor)
+  assert.ok(!/rgba\(0, 0, 0, 0\)|transparent/.test(evidenceStyle), `the evidence sentence sits on the pale tint (${evidenceStyle})`)
+  const numberStyle = await page.locator('.listening-follow-sentence .pi-objective-mark-no').first().evaluate(node => getComputedStyle(node).fontSize)
+  assert.equal(numberStyle, '12px', 'the question number is the small label, not body-size bold')
 
   // 1b. 录音稿 ⓘ 只列这段出现的标记（BUB-468）。
   await page.getByRole('button', { name: '关于原文标记的说明' }).click()
   const info = page.locator('.eqb-info-popover')
   await info.waitFor()
-  assert.deepEqual(await info.locator('p b').allTextContents(), ['粗体', '连读', '弱读', '闪音'], 'the marks note lists only the marks in this passage')
+  assert.deepEqual(await info.locator('p b').allTextContents(), ['淡绿底，前面标 [题号]', '粗体', '连读', '弱读', '闪音'], 'the marks note lists only the marks in this passage (the fixture has evidence, contrast words and three kinds of marks)')
   await page.keyboard.press('Escape')
   await info.waitFor({ state: 'detached' })
 
@@ -216,6 +229,15 @@ try {
   await page.waitForTimeout(300)
   assert.equal(await page.locator('.ts-legend, .ts-cs').count(), 0, 'no marks, no legend')
   assert.equal(await page.locator('.ts-cue').count(), 2, 'cue words still show')
+
+  // 6b. 电脑上双击选词：第一下开始的播放被撤回，停在原处，只留下选中的词。
+  const beforeDouble = await audio()
+  await page.locator('.listening-follow-line').nth(0).locator('.listening-follow-sentence').dblclick({ position: { x: 20, y: 10 } })
+  await page.waitForTimeout(200)
+  const afterDouble = await audio()
+  assert.equal(afterDouble.paused, true, 'a double-click to select a word does not start playback')
+  assert.ok(Math.abs(afterDouble.time - beforeDouble.time) < 0.05, `a double-click leaves the position where it was (${beforeDouble.time.toFixed(2)} → ${afterDouble.time.toFixed(2)} s)`)
+  assert.ok((await page.evaluate(() => String(window.getSelection()))).trim().length > 0, 'the double-clicked word stays selected')
 
   // 7. 苹果 WebKit（用 iPhone Safari 的 UA 模拟）：句子提前 0.2 秒起播，句首不被吞；
   //    提前的这一小截仍算这一句（高亮不先落到上一句，上一句的句末停不抢），句末停照旧停在本句末尾。

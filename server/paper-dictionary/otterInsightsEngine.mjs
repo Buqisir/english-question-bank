@@ -48,8 +48,8 @@ export async function metaFromProjection(bytes, { pause = () => new Promise(reso
   const entries = new Map()
   const pos = new Map()
   const senseText = []
-  for (const [entryId, kind, headword, variants, lists, yiwuLists, forms, firstPos, english] of rows) {
-    entries.set(entryId, { entryId, kind, headword, variants, lists, yiwuLists, textbookLists: [], pattern: null, version: 0,
+  for (const [entryId, kind, headword, variants, lists, yiwuLists, forms, firstPos, english, curriculumRoot = false] of rows) {
+    entries.set(entryId, { entryId, kind, headword, variants, lists, yiwuLists, curriculumRoot, textbookLists: [], pattern: null, version: 0,
       forms: forms.map(([form, tags]) => ({ form, tags })) })
     pos.set(entryId, firstPos)
     senseText.push(...english)

@@ -9,6 +9,7 @@ import type { WritingGivenPart, WritingPageModel } from './writingPageModel'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
 import { RetainedModelAnswer, writingReferenceLabels } from '../paper-browse/RetainedWritingLecture.tsx'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
+import { sourceMarksAttr } from '../../../../shared/papersurface/sourceMarks.mjs'
 import { applicationWritingRhythm } from '../../../../shared/paper-canonical/applicationWritingRhythm.mjs'
 import { continuationStarterDisplayInlines, continuationStarterDisplayText } from '../../../../shared/paper-canonical/applicationWritingDisplay'
 import { continuationWritingRhythm } from '../../../../shared/paper-canonical/continuationWritingRhythm.mjs'
@@ -155,7 +156,7 @@ function writingGivenText(
       : continuationStarterDisplayInlines(part.inlines, continuationStarterIndex)
     return nodes.map(node => (
       <span key={node.nodeId} data-canonical-content-node-id={node.nodeId}
-        data-source-marks={node.marks?.join(' ')}>{node.text}</span>
+        data-source-marks={sourceMarksAttr(node.marks)}>{node.text}</span>
     ))
   }
   const text = typeof part === 'string' ? part : part.text
@@ -506,7 +507,7 @@ function WritingPaperPageContent({
                         >
                           {block.drawingArea.inlines.map(node => (
                             <span key={node.nodeId} data-canonical-content-node-id={node.nodeId}
-                              data-source-marks={node.marks?.join(' ')}>{node.text}</span>
+                              data-source-marks={sourceMarksAttr(node.marks)}>{node.text}</span>
                           ))}
                         </div>
                       </>

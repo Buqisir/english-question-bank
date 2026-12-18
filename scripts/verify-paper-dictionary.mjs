@@ -936,6 +936,15 @@ evilRuntime.close()
   check('a fixed word keeps its own entry and shows the contextual phrase', word.otter?.entryId === 'w:give'
     && word.phrases?.[0]?.glossZh === '放弃')
   check('a word in the separable gap does not match the phrase', !(await select('it')).phrases)
+  {
+    // 预制短语索引没收到的位置（选项 Sprang up 这类）：现场比对紧跟着的短语，带出两条常用义。
+    const optionStream = { groupId: 'g-near', text: 'They gave up. They gave it up.', leaves: [{ kind: 'option', id: 'q-near:C', start: 0, end: 30 }] }
+    const at = (from) => ({ surface: 'gave', start: optionStream.text.indexOf('gave', from), end: optionStream.text.indexOf('gave', from) + 4 })
+    const near = dict.nearbyPhrases(optionStream, at(0), dict.find('give'))
+    check('a phrase right after the word is offered even without an indexed occurrence',
+      near.length === 1 && near[0].entry.entryId === 'w:give-up' && near[0].glossZh === '放弃' && near[0].source.questionId === 'q-near')
+    check('a separated phrase is not guessed at lookup time', !dict.nearbyPhrases(optionStream, at(10), dict.find('give')).length)
+  }
   check('the second fixed part matches the separable phrase', (await select('up')).phrases?.[0]?.entryId === 'w:give-up')
   const exact = await select('gave it up')
   check('an exact phrase selects its entry and sense', exact.otter?.entryId === 'w:give-up' && exact.otterSenseId === 'w:give-up#s1')
