@@ -584,7 +584,23 @@ try {
     { ...anchor, start: 20, end: 28, entryId: 'w:you-know', candidates: ['w:you-know'] }] }
   const kept = dropSkippedPhrases(skipQueue, new Set([skipKey({ ...anchor, start: 3, end: 11 }), skipKey({ ...anchor, start: 7, end: 11 })]))
   assert.deepEqual(kept.items.map(item => item.start), [7, 20], 'skipped phrase rows leave; word rows at a skip key and other phrase rows stay')
+  // 规划 12-18：UNSURE 的短语处固定词继续挂起，只有 NONE 放回单词。
+  const { phraseHold: hold } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const pq = { entries: { 'w:call-for': { kind: 'phrase' }, 'w:call': { kind: 'word' } }, items: [
+    { ...anchor, sentence: 1, start: 30, end: 41, candidates: ['w:call-for'] },
+    { ...anchor, sentence: 1, start: 30, end: 37, candidates: ['w:call'] },
+    { ...anchor, sentence: 2, start: 30, end: 41, candidates: ['w:call-for'] },
+    { ...anchor, sentence: 2, start: 30, end: 37, candidates: ['w:call'] }] }
+  const unsureKey = skipKey({ ...anchor, sentence: 1, start: 30, end: 41 })
+  const noneKey = skipKey({ ...anchor, sentence: 2, start: 30, end: 41 })
+  const pk = dropSkippedPhrases(pq, new Set([unsureKey, noneKey]), new Set([unsureKey]))
+  const isP = item => (item.candidates ?? []).includes('w:call-for')
+  assert.deepEqual(pk.items.map(item => [item.sentence, item.start]), [[1, 30], [2, 30]], 'both skipped phrase rows leave the queue')
+  const h = hold(pk, isP)
+  assert(h(pk.items[0]) && !h(pk.items[1]), 'UNSURE phrase keeps its fixed word held; NONE puts the word back')
+  assert.equal(dropSkippedPhrases(pq, new Set([unsureKey])).heldPhrases.length, 0, 'without the UNSURE set nothing is held (old callers)')
   console.log('ok phrase-skip: misfit phrase rows stay out of run/daily, their words go back to the usual paths')
+  console.log('ok phrase-skip UNSURE: fixed words stay held; only NONE puts words back')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 

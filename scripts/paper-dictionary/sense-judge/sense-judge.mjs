@@ -171,17 +171,21 @@ export function dropFoldedSingleSense(queue) {
 }
 
 // phrase-skip 里的短语处（短语题包判成误配 NONE 或拿不准 UNSURE）在 run/daily 里也拿掉（12-14 发现近邻照样判了 8 处）：
-// 不交近邻、单义项、Agent；拿掉后范围内的单词行不再挂起，照常判（短语误配 → 单词放回）。
-export function dropSkippedPhrases(queue, skipped) {
+// 不交近邻、单义项、Agent。NONE（短语误配）拿掉后范围内的单词行放回照常判；UNSURE（短语没挂错、义项拿不准，
+// 规划 12-18）的固定词继续挂起：这些短语处放进 heldPhrases，phraseHold 照样按它们挂，等补了义项删锚点重判。
+export function dropSkippedPhrases(queue, skipped, unsure = new Set()) {
   const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries?.[id]?.kind === 'phrase')
-  return { ...queue, items: (queue.items ?? []).filter(item => !(isPhrase(item) && skipped.has(skipKey(item)))) }
+  const drop = item => isPhrase(item) && skipped.has(skipKey(item))
+  const items = queue.items ?? []
+  return { ...queue, items: items.filter(item => !drop(item)),
+    heldPhrases: items.filter(item => drop(item) && unsure.has(skipKey(item))) }
 }
 
 // 挂起只挂短语的固定词（存储线程 75a492c5e，规划 12-17）：短语处带 parts（有空位时每段固定词的 [start, end]，
 // 句内偏移；连写短语为 null）就按 parts 挂，空位里的词照常判；没有 parts（旧接口）按整个范围。同块同句才比。
 export function phraseHold(queue, isPhrase) {
   const phraseSpans = new Map()
-  for (const item of (queue.items ?? []).filter(isPhrase)) {
+  for (const item of [...(queue.items ?? []).filter(isPhrase), ...queue.heldPhrases ?? []]) {
     const key = `${item.blockKey}#${item.sentence}`
     const spans = Array.isArray(item.parts) && item.parts.length ? item.parts : [[item.start, item.end]]
     phraseSpans.set(key, [...phraseSpans.get(key) ?? [], ...spans])
@@ -195,9 +199,11 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
   if (!takeQueueRead(paperId)) throw queueReadsExhausted()
-  const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
+  const skipLines = readLines(path.join(LIBRARY, 'phrase-skip.ndjson'))
+  const skipped = new Set(skipLines.map(skipKey))
+  const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
   const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`)
-  const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped)
+  const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
   writeFileSync(path.join(dir, 'queue.json'), JSON.stringify(queue))
