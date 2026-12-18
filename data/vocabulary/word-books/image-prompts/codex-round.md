@@ -1,14 +1,14 @@
-# 给本地 Codex 的提示词：第 005 批（词书教学义新卡补图，96 张，v3 画风，12-18 PT）
+# 给本地 Codex 的提示词：第 005 批（词书教学义新卡补图，95 张，v3 画风，12-18 PT）
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。第 004 批还没画完的话，先把 004 画完再画这批。
 
-**任务：** 按 data/vocabulary/word-books/image-prompts/batch-005.json 里 items 的顺序（seq 1–96）一口气画完，不用停下来等 Owner。中断后从 batch-005-done.json 里还没记的第一个接着画。
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-005.json 里 items 的顺序（seq 1–95）一口气画完，不用停下来等 Owner。中断后从 batch-005-done.json 里还没记的第一个接着画。
 
 画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
 
 1. 文件名用 draw.outputFile，以 --b005--v3.svg 结尾，带义项号（同一个词有两张，如 strike、bound、trial、bet、lie、fine）。两张不要画成同一个画面。
-2. 这批无人或只画手 39 张（40.6%）。
-3. 只有一张例外：seq 91（lie n.）画面里售票员要笑着指一指墙上的身高线，表示少年的谎被识破了；这是有意的，照画。其余每张仍然没人指着东西讲解。
+2. 这批无人或只画手 39 张（41.1%）。
+3. 只有一张例外：seq 90（lie n.）画面里售票员要笑着指一指墙上的身高线，表示少年的谎被识破了；这是有意的，照画。其余每张仍然没人指着东西讲解。
 4. 记录：batch-005-done.json 追加 {"seq", "outputFile", "note"}；画满 50 张和画完时各拼一张联系表 review/batch-005-NN.png（每格写 seq 和单词），提交信息「词图第 005 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
 5. 画完回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
 

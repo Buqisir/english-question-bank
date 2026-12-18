@@ -1,8 +1,8 @@
-# 词图第 005 批（96 张，画风 v3）
+# 词图第 005 批（95 张，画风 v3）
 
-第 005 批 = 词书补的教学义新卡（规划 12-18 定：教学例句挂不上任何卡时按教学义补卡，teaching-examples-v1.json 的 teachingCards，177 张）里还没有可显示图、也不在第 004 批的 96 张（高中书 85、初中书 11）。每张按这张卡自己的教学例句画（exampleId；commit 用 Owner 12-18 批的新写句，type new-owner-approved），图挂这张卡的义项 otterSenseId。同词多个义项都要画，所以 outputFile 带义项号。画风 v3：像图库里现实的一刻；people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。
+第 005 批 = 词书补的教学义新卡（规划 12-18 定：教学例句挂不上任何卡时按教学义补卡，teaching-examples-v1.json 的 teachingCards，177 张）里还没有可显示图、也不在第 004 批的 95 张（高中书 84、初中书 11；faith 是 Owner 12-15 定的不配图词，不画）。每张按这张卡自己的教学例句画（exampleId；commit 用 Owner 12-18 批的新写句，type new-owner-approved），图挂这张卡的义项 otterSenseId。同词多个义项都要画，所以 outputFile 带义项号。画风 v3：像图库里现实的一刻；people 字段是这张预期有没有人（none/hands/people），画的时候不要给 none/hands 加人。
 
-统计：高中书 85 + 初中书 11；有人 57 / 只有手 14 / 无人 25（无人或只有手 40.6%）。
+统计：高中书 84 + 初中书 11；有人 56 / 只有手 14 / 无人 25（无人或只有手 41.1%）。
 
 | # | 词 | 义项 | 例句 | 人 | 画面 |
 |---|---|---|---|---|---|
@@ -60,45 +60,44 @@
 | 52 | trial | n. 审判 | The trial lasted for three weeks. | people | A wood-panelled courtroom: the judge sits at the high bench, lawyers at two tables and a few people in the public seats. |
 | 53 | spy | n. 间谍 | The spy was caught passing secrets to the enemy. | people | A dim office at night: a man in a long coat and hat quietly photographs papers on a desk with a tiny camera. |
 | 54 | pole | n. 极点 | The North Pole is covered with ice all year round. | none | An endless field of ice and snow under a pale sky, a polar bear walking across the frozen ground. |
-| 55 | faith | n. 信任 | The team has great faith in their coach. | people | A sports team in a tight circle around their coach on the field, everyone listening closely with hands on each other's shoulders. |
-| 56 | bet | v. 打赌 | I bet you can't finish the race in under ten minutes. | people | On a school running track, two boys shake hands at the starting line, one grinning confidently, a stopwatch hanging from the other's neck. |
-| 57 | bet | n. 赌注 | He placed a bet on the outcome of the game. | people | Two friends on a sofa watching a football match on TV turn to each other and shake hands on a bet about who will win, nothing placed between them. |
-| 58 | external | adj. 外部的 | The external walls of the house need painting. | none | The outside wall of a house half repainted, a ladder leaning against it and paint buckets and brushes on the ground. |
-| 59 | output | n. 输出 | The factory increased its output of cars this year. | none | A long car factory hall where rows of new cars roll off the end of the assembly line. |
-| 60 | internal | adj. 内部的 | Please use the internal staircase to reach the top floor. | none | A wide indoor staircase rising through the middle of an office building, with landings on each floor. |
-| 61 | luxury | n. 奢侈 | They live in luxury. | none | A grand living room with a crystal chandelier, velvet sofas, a marble fireplace and tall windows overlooking a garden. |
-| 62 | secure | adj. 安全的 | Make sure the ladder is secure before climbing. | hands | Close-up of hands shaking a ladder's legs to check they are firm on the ground before climbing. |
-| 63 | addict | n. 对…着迷的人 | He is a football addict and watches every match. | people | A young man in a team scarf sits on the edge of his sofa watching a football match on TV, football posters and a signed ball around the room. |
-| 64 | channel | n. 海峡 | The English Channel separates England from France. | none | A ferry crossing a wide stretch of sea, white chalk cliffs rising on the shore behind it. |
-| 65 | custom | n. 风俗 | It is a local custom to eat dumplings during the Spring Festival. | hands | Close-up of many hands around a table folding dumplings, a tray of finished dumplings and a bowl of filling in the middle. |
-| 66 | depth | n. 深度 | The depth of the ocean is still largely unexplored. | none | Deep in a dark ocean, a small submarine shines its lights on strange fish and the rocky sea floor. |
-| 67 | finance | n. 财政 | The company's finance department is very efficient. | people | An open-plan finance office: people at desks work with calculators and neat stacks of invoices. |
-| 68 | tension | n. 紧张 | She felt tension in her shoulders. | people | A woman at a computer desk rubs her stiff shoulder with one hand, her head tilted to one side. |
-| 69 | profile | n. 概述 | The newspaper published a profile of the new CEO. | hands | Close-up of hands holding an open newspaper page with a large photo of a smiling businesswoman and columns of text. |
-| 70 | frontier | n. 边界 | The frontier was guarded by soldiers day and night. | people | A guard tower on a mountain ridge at dusk, a soldier seen from behind looking out over the valley beyond the fence. |
-| 71 | leak | n. 泄漏 | The pipe leaks water, so we need to fix it. | none | Under a kitchen sink, water drips from a pipe joint into a plastic bucket set on the cabinet floor. |
-| 72 | episode | n. 一集 | The final episode of the series airs tonight. | people | A family on a sofa in the evening watching a TV series together, bowls of popcorn on their laps. |
-| 73 | clone | v. 克隆 | The company plans to clone the rare plant species. | none | A laboratory bench with rows of glass jars, each holding an identical small plant growing in gel. |
-| 74 | mild | adj. 温和的 | The weather is mild today, perfect for a walk. | people | A park path in soft sunshine, a couple in light jackets strolling away from the viewer under leafy trees. |
-| 75 | sour | adj. 酸的 | She made a sour face at the taste. | people | A girl seen in three-quarter view bites into a lemon slice and scrunches up her face, a glass of water beside her. |
-| 76 | rhyme | n. 押韵 | Nursery rhymes are popular with children. | people | A kindergarten classroom: a teacher reads a picture book aloud to small children sitting on a mat, some clapping along. |
-| 77 | harmonious | adj. 和谐的 | They live in a harmonious community. | people | A neighborhood courtyard: neighbors chat over a garden fence, children play ball and an old man waters plants. |
-| 78 | bow | n. 弓 | The hunter used a bow and arrow. | none | A wooden bow and a quiver of arrows resting against a fallen log at the edge of a forest. |
-| 79 | consultation | n. 商量 | The teacher had a consultation with the student's parents about his progress. | people | A classroom after school: a teacher and two parents sit at a small table looking over a student's exercise book together. |
-| 80 | servant | n. 仆人 | The servant cleaned the room. | people | An old-fashioned grand room: a servant in an apron dusts a tall cabinet, a feather duster in hand. |
-| 81 | export | v. 出口 | They export cars to many countries. | none | A large port where rows of new cars are driven up a ramp into a cargo ship, cranes standing behind. |
-| 82 | choke | v. 哽咽 | She choked with emotion when she heard the news. | people | A woman seen in three-quarter view holds a phone to her ear, her other hand over her mouth, her eyes wet. |
-| 83 | frost | n. 霜冻 | There was frost on the windows this morning. | none | Close-up of a window pane covered with delicate frost patterns, a snowy garden faint behind it. |
-| 84 | liberation | n. 解放 | The liberation of the city was celebrated by all the residents. | people | A city street full of cheering residents waving plain flags and hugging each other, people leaning out of windows above. |
-| 85 | abuse | v. 滥用 | He abused his power to get what he wanted. | people | A government office counter: a man in a suit walks straight past a long queue to the front while the clerk waves him through and the others watch. |
-| 86 | stick | n. 棍 | He used a stick to draw in the sand. | hands | Close-up on a beach: a hand uses a stick to draw a big circle in the wet sand. |
-| 87 | fine | adj. 晴朗的 | It's a fine day for a picnic. | none | A picnic blanket spread on grass under a clear sky, a basket, fruit and a thermos laid out on it. |
-| 88 | fine | v. 罚 | The driver was fined for speeding. | people | On a highway shoulder, a police officer writes on a pad beside a car while the driver waits in the seat. |
-| 89 | general | n. 将军 | The general led his troops into battle. | people | A historical scene: a general on horseback rides at the head of marching troops along a dusty road. |
-| 90 | lie | v. 说谎 | Don't lie to your parents. | people | In a living room, a boy hides a broken vase behind his back while talking to his mother in the doorway. |
-| 91 | lie | n. 谎言 | He told a lie about his age. | people | At a cinema ticket window, a tall teenage boy holds out coins for a child ticket while the cashier smiles knowingly and points to the plain height line on the wall beside him, which he is clearly far above. |
-| 92 | smooth | v. 使平滑 | She smoothed the wrinkles on her dress. | hands | Close-up of hands smoothing out the wrinkles of a dress laid on an ironing board. |
-| 93 | circle | v. 围绕 | The children circled the teacher. | people | A school playground: children holding hands walk in a ring around their teacher, who stands in the middle smiling. |
-| 94 | lock | n. 锁 | The lock on the suitcase is broken. | none | Close-up of a suitcase with its metal lock snapped open and hanging loose from the clasp. |
-| 95 | pity | n. 可惜的事 | It's a pity that you can't come to the party. | people | At a lively party, a girl stands by a window holding a phone to her ear, an empty chair with a small gift box beside her. |
-| 96 | oil | n. 油 | Add a little oil to the pan. | hands | Close-up at the stove: a hand tips a bottle and pours a little oil into a frying pan. |
+| 55 | bet | v. 打赌 | I bet you can't finish the race in under ten minutes. | people | On a school running track, two boys shake hands at the starting line, one grinning confidently, a stopwatch hanging from the other's neck. |
+| 56 | bet | n. 赌注 | He placed a bet on the outcome of the game. | people | Two friends on a sofa watching a football match on TV turn to each other and shake hands on a bet about who will win, nothing placed between them. |
+| 57 | external | adj. 外部的 | The external walls of the house need painting. | none | The outside wall of a house half repainted, a ladder leaning against it and paint buckets and brushes on the ground. |
+| 58 | output | n. 输出 | The factory increased its output of cars this year. | none | A long car factory hall where rows of new cars roll off the end of the assembly line. |
+| 59 | internal | adj. 内部的 | Please use the internal staircase to reach the top floor. | none | A wide indoor staircase rising through the middle of an office building, with landings on each floor. |
+| 60 | luxury | n. 奢侈 | They live in luxury. | none | A grand living room with a crystal chandelier, velvet sofas, a marble fireplace and tall windows overlooking a garden. |
+| 61 | secure | adj. 安全的 | Make sure the ladder is secure before climbing. | hands | Close-up of hands shaking a ladder's legs to check they are firm on the ground before climbing. |
+| 62 | addict | n. 对…着迷的人 | He is a football addict and watches every match. | people | A young man in a team scarf sits on the edge of his sofa watching a football match on TV, football posters and a signed ball around the room. |
+| 63 | channel | n. 海峡 | The English Channel separates England from France. | none | A ferry crossing a wide stretch of sea, white chalk cliffs rising on the shore behind it. |
+| 64 | custom | n. 风俗 | It is a local custom to eat dumplings during the Spring Festival. | hands | Close-up of many hands around a table folding dumplings, a tray of finished dumplings and a bowl of filling in the middle. |
+| 65 | depth | n. 深度 | The depth of the ocean is still largely unexplored. | none | Deep in a dark ocean, a small submarine shines its lights on strange fish and the rocky sea floor. |
+| 66 | finance | n. 财政 | The company's finance department is very efficient. | people | An open-plan finance office: people at desks work with calculators and neat stacks of invoices. |
+| 67 | tension | n. 紧张 | She felt tension in her shoulders. | people | A woman at a computer desk rubs her stiff shoulder with one hand, her head tilted to one side. |
+| 68 | profile | n. 概述 | The newspaper published a profile of the new CEO. | hands | Close-up of hands holding an open newspaper page with a large photo of a smiling businesswoman and columns of text. |
+| 69 | frontier | n. 边界 | The frontier was guarded by soldiers day and night. | people | A guard tower on a mountain ridge at dusk, a soldier seen from behind looking out over the valley beyond the fence. |
+| 70 | leak | n. 泄漏 | The pipe leaks water, so we need to fix it. | none | Under a kitchen sink, water drips from a pipe joint into a plastic bucket set on the cabinet floor. |
+| 71 | episode | n. 一集 | The final episode of the series airs tonight. | people | A family on a sofa in the evening watching a TV series together, bowls of popcorn on their laps. |
+| 72 | clone | v. 克隆 | The company plans to clone the rare plant species. | none | A laboratory bench with rows of glass jars, each holding an identical small plant growing in gel. |
+| 73 | mild | adj. 温和的 | The weather is mild today, perfect for a walk. | people | A park path in soft sunshine, a couple in light jackets strolling away from the viewer under leafy trees. |
+| 74 | sour | adj. 酸的 | She made a sour face at the taste. | people | A girl seen in three-quarter view bites into a lemon slice and scrunches up her face, a glass of water beside her. |
+| 75 | rhyme | n. 押韵 | Nursery rhymes are popular with children. | people | A kindergarten classroom: a teacher reads a picture book aloud to small children sitting on a mat, some clapping along. |
+| 76 | harmonious | adj. 和谐的 | They live in a harmonious community. | people | A neighborhood courtyard: neighbors chat over a garden fence, children play ball and an old man waters plants. |
+| 77 | bow | n. 弓 | The hunter used a bow and arrow. | none | A wooden bow and a quiver of arrows resting against a fallen log at the edge of a forest. |
+| 78 | consultation | n. 商量 | The teacher had a consultation with the student's parents about his progress. | people | A classroom after school: a teacher and two parents sit at a small table looking over a student's exercise book together. |
+| 79 | servant | n. 仆人 | The servant cleaned the room. | people | An old-fashioned grand room: a servant in an apron dusts a tall cabinet, a feather duster in hand. |
+| 80 | export | v. 出口 | They export cars to many countries. | none | A large port where rows of new cars are driven up a ramp into a cargo ship, cranes standing behind. |
+| 81 | choke | v. 哽咽 | She choked with emotion when she heard the news. | people | A woman seen in three-quarter view holds a phone to her ear, her other hand over her mouth, her eyes wet. |
+| 82 | frost | n. 霜冻 | There was frost on the windows this morning. | none | Close-up of a window pane covered with delicate frost patterns, a snowy garden faint behind it. |
+| 83 | liberation | n. 解放 | The liberation of the city was celebrated by all the residents. | people | A city street full of cheering residents waving plain flags and hugging each other, people leaning out of windows above. |
+| 84 | abuse | v. 滥用 | He abused his power to get what he wanted. | people | A government office counter: a man in a suit walks straight past a long queue to the front while the clerk waves him through and the others watch. |
+| 85 | stick | n. 棍 | He used a stick to draw in the sand. | hands | Close-up on a beach: a hand uses a stick to draw a big circle in the wet sand. |
+| 86 | fine | adj. 晴朗的 | It's a fine day for a picnic. | none | A picnic blanket spread on grass under a clear sky, a basket, fruit and a thermos laid out on it. |
+| 87 | fine | v. 罚 | The driver was fined for speeding. | people | On a highway shoulder, a police officer writes on a pad beside a car while the driver waits in the seat. |
+| 88 | general | n. 将军 | The general led his troops into battle. | people | A historical scene: a general on horseback rides at the head of marching troops along a dusty road. |
+| 89 | lie | v. 说谎 | Don't lie to your parents. | people | In a living room, a boy hides a broken vase behind his back while talking to his mother in the doorway. |
+| 90 | lie | n. 谎言 | He told a lie about his age. | people | At a cinema ticket window, a tall teenage boy holds out coins for a child ticket while the cashier smiles knowingly and points to the plain height line on the wall beside him, which he is clearly far above. |
+| 91 | smooth | v. 使平滑 | She smoothed the wrinkles on her dress. | hands | Close-up of hands smoothing out the wrinkles of a dress laid on an ironing board. |
+| 92 | circle | v. 围绕 | The children circled the teacher. | people | A school playground: children holding hands walk in a ring around their teacher, who stands in the middle smiling. |
+| 93 | lock | n. 锁 | The lock on the suitcase is broken. | none | Close-up of a suitcase with its metal lock snapped open and hanging loose from the clasp. |
+| 94 | pity | n. 可惜的事 | It's a pity that you can't come to the party. | people | At a lively party, a girl stands by a window holding a phone to her ear, an empty chair with a small gift box beside her. |
+| 95 | oil | n. 油 | Add a little oil to the pan. | hands | Close-up at the stove: a hand tips a bottle and pours a little oil into a frying pan. |
