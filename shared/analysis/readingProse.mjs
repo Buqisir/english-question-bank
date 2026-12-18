@@ -49,7 +49,10 @@ const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*
 // already introduces it. A single dotted capital before a capitalized word
 // is treated as a name initial unless it labels a figure. After a time
 // abbreviation, keep a capitalized continuation only for a day, date or time zone.
-export function passageSentences(paragraphText) {
+// `{ quotedSpeech: false }` splits the sentences inside quoted speech too, for
+// the 定位句 check of analyses that quote one of them (BUB-534); every other
+// repair stays.
+export function passageSentences(paragraphText, { quotedSpeech = true } = {}) {
   const pieces = splitSentences(paragraphText)
   if (pieces.length < 2) return pieces
   const quotations = paragraphText.matchAll(QUOTATION)
@@ -76,7 +79,7 @@ export function passageSentences(paragraphText) {
     const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
       ? TIME_CONTINUATION.test(piece.text)
       : ABBREVIATION.test(previous.text) || continuesInitials)
-    const insideQuotation = quotation && quotation.index < piece.start
+    const insideQuotation = quotedSpeech && quotation && quotation.index < piece.start
     const introducedSpeechEnded = previous && closedQuotation && closedQuotation.index >= previous.start
       && closedQuotation.index + closedQuotation[0].length === previous.start + previous.text.trimEnd().length
       && SPEECH_INTRODUCTION.test(paragraphText.slice(previous.start, closedQuotation.index))
