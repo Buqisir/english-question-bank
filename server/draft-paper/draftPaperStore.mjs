@@ -11,7 +11,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { assertDraftPrintData, buildPrintHtml } from '../print-renderer.mjs'
 import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-renderer.mjs'
-import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { BLOCK_PDF_EDITIONS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { draftEditFingerprint } from '../../shared/draftEditFingerprint.mjs'
 import {
@@ -31,6 +31,8 @@ import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from 
 import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { frozenProductResult, loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
+import { loadUpgradePackProduct, readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
+import { configuredBlobStore } from '../paper-import/blobStore.mjs'
 import {
   loadCanonicalGrammarFillPrintChrome,
 } from '../paper-canonical/grammarFillPrintSourceBinding.mjs'
@@ -2370,21 +2372,32 @@ export function createDraftPaperStore({
         if (!version) throw new Error('此试卷版本尚未发布')
         requireReadablePublication(paperId, version.version_name)
         const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: expectedPublicationDigest }
-        return { consumption, report: publishedProductReport({ db, consumption }).report }
+        return { consumption, report: publishedProductReport({ db, consumption }).report,
+          pack: readUpgradePackRow(db, paperId, expectedPublicationDigest) }
       })
     } finally {
       db.close()
     }
-    return loadStoredProductsFromReport({ ...prepared, edition })
+    const { pack, ...stored } = prepared
+    return { ...await loadStoredProductsFromReport({ ...stored, edition }), pack }
   }
   async function getPublishedPaperProduct(paperId, edition, expectedPublicationDigest) {
+    // BUB-524: the three A3-sheet products come from the publication's upgrade
+    // pack, only while EQB_BLOCK_PDF_PRODUCTS=1 and the pack is active.
+    if (BLOCK_PDF_EDITIONS.includes(edition)) {
+      const products = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
+      const product = await loadUpgradePackProduct({ row: products.pack, edition, blobStore: configuredBlobStore() })
+      return { pdfBytes: product.pdfBytes, pageCount: product.pageCount, edition, mode: 'frozen',
+        draftPaper: { title: products.manifest.paperName }, paginatedHtml: null }
+    }
     frozenProductLabel(edition)
     return frozenProductResult(await getPublishedPaperProducts(paperId, expectedPublicationDigest, edition), edition)
   }
   async function getPublishedPaperProductInventory(paperId, expectedPublicationDigest) {
-    const { manifest } = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
+    const { manifest, pack } = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
+    const blockEditions = upgradePackEditions(pack)
     return { paperId, publicationDigest: expectedPublicationDigest,
-      ...frozenProductInventory(manifest.files) }
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}) }
   }
 
   async function getAssemblyPaperProduct(input, exactConsumption = null) {

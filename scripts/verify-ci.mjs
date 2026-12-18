@@ -100,6 +100,8 @@ const registry = {
   'scripts/verify-paper-group-ownership.mjs',
   'scripts/verify-import-pagination-qa.mjs',
   'scripts/verify-student-product-pdf.mjs',
+  'server/draft-paper/blockStudentPdf.test.mjs',
+  'server/paper-import/pdfUpgradePack.test.mjs',
   'scripts/verify-paper-font-assets.mjs',
   'scripts/verify-paper-font-subset.mjs',
   'scripts/verify-paper-font-request-race.mjs',

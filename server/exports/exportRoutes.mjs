@@ -1,6 +1,6 @@
 import { defineRoute } from '../router/index.mjs'
 import { frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
-import { PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
+import { BLOCK_PDF_PRODUCTS, PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
@@ -17,7 +17,7 @@ function sendExportError(response, context, error) {
   if (font) return context.sendJson(response, font.status, font.body)
   const transient = transientErrorResponse(error, { lane: 'exports' })
   if (transient) return context.sendJson(response, transient.status, transient.body)
-  context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
+  context.sendJson(response, ['PUBLICATION_NOT_FOUND', 'PDF_UPGRADE_PACK_NOT_FOUND'].includes(error?.code) ? 404 : error?.code === 'RENDERER_MISSING' ? 503 : 400, { error: routeError(error) })
 }
 
 function sendHtml(response, { body, fileName }, headOnly = false) {
@@ -86,7 +86,10 @@ export function createExportRoutes(exportImplementation) {
       try {
         if (url.searchParams.has('versionType') || url.searchParams.has('pageLayout')) throw new Error('当前产品只使用 edition')
         const edition = url.searchParams.get('edition')
-        const label = frozenProductLabel(edition)
+        // BUB-524: the upgrade-pack products are PDF only (no print HTML).
+        const block = Object.hasOwn(BLOCK_PDF_PRODUCTS, edition)
+        if (block && match[2] === 'print') throw new Error('这一款只有 PDF')
+        const label = block ? BLOCK_PDF_PRODUCTS[edition] : frozenProductLabel(edition)
         const result = await context.draftPaperStore.getPublishedPaperProduct(decodeURIComponent(match[1]), edition,
           url.searchParams.get('publicationDigest'))
         const name = `${result.draftPaper.title.replace(/[\\/:*?"<>|]/g, '-')}-${label}`

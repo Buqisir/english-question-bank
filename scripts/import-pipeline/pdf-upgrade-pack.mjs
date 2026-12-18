@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// BUB-524 stage B: build or roll back ONE paper's PDF upgrade pack (无听力大字 /
+// 有听力小字 / 有听力大字) on the server. One paper per run; never loop this over
+// the bank (project rule: no bulk iteration of production APIs).
+//
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId>            # build (about 1 minute)
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --status   # read only
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --disable  # serve the old products again
+//   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --enable
+//
+// Env: EQB_ORIGIN (default https://eqbank.cc), EQB_WALK_USERNAME (default
+// agent-cloud, an import_agent account), EQBANK_AGENT_CLOUD_PASSWORD.
+// Building works with EQB_BLOCK_PDF_PRODUCTS off; serving needs it on.
+const [paperId, flag] = process.argv.slice(2)
+const origin = process.env.EQB_ORIGIN || 'https://eqbank.cc'
+const fail = message => { console.error(message); process.exit(1) }
+if (!/^paper-[a-z0-9._-]+$/.test(paperId || '') || ![undefined, '--status', '--disable', '--enable'].includes(flag)) {
+  fail('用法：pdf-upgrade-pack.mjs <paperId> [--status|--disable|--enable]')
+}
+if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) fail('没有 EQBANK_AGENT_CLOUD_PASSWORD')
+
+const login = await fetch(`${origin}/api/auth/login`, { method: 'POST', redirect: 'error',
+  headers: { 'content-type': 'application/json', origin },
+  body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
+const user = await login.json().catch(() => null)
+if (!login.ok || user?.user?.accountKind !== 'import_agent') fail(`登录失败：${login.status}`)
+const cookie = login.headers.getSetCookie().map(value => /^eqb_session=([^;]+)/.exec(value)?.[1]).find(Boolean)
+if (!cookie) fail('登录没有返回会话')
+
+const url = `${origin}/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/pdf-upgrade-pack`
+const headers = { cookie: `eqb_session=${cookie}`, origin, 'content-type': 'application/json' }
+const response = flag === '--status'
+  ? await fetch(url, { headers })
+  : await fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
+    body: JSON.stringify(flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
+const body = await response.json().catch(() => null)
+console.log(JSON.stringify({ status: response.status, ...body }, null, 2))
+if (!response.ok) process.exit(1)

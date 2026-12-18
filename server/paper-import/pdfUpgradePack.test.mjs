@@ -1,0 +1,119 @@
+// BUB-524 stage B: upgrade-pack storage, per-paper rollback and the serving
+// switch. Planning itself (Chromium) is covered by blockStudentPdf tests and
+// the 15-paper acceptance runs.
+import assert from 'node:assert/strict'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { test } from 'node:test'
+import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { ensureCanonicalPublicationDatabaseShape } from '../paper-canonical/publicationSchema.mjs'
+import { BLOCK_PLANNER_VERSION } from '../draft-paper/blockStudentPdf.mjs'
+import { createBlobStore } from './blobStore.mjs'
+import {
+  loadUpgradePackProduct, readUpgradePackRow, recordUpgradePack, setUpgradePackStatus, upgradePackEditions,
+  upgradePackSource, validateUpgradePackManifest,
+} from './pdfUpgradePack.mjs'
+
+const PAPER = 'paper-mock-test'
+const DIGEST = `sha256:${'a'.repeat(64)}`
+const ON = { EQB_BLOCK_PDF_PRODUCTS: '1' }
+
+function database({ digest = DIGEST } = {}) {
+  const db = new DatabaseSync(':memory:')
+  ensureCanonicalPublicationDatabaseShape(db)
+  db.exec(`CREATE TABLE paper_asset_versions (paper_id TEXT, version_name TEXT, asset_version INTEGER, status TEXT);
+    CREATE TABLE paper_import_runs (paper_id TEXT, asset_version INTEGER, status TEXT, publish_report_json TEXT);`)
+  db.prepare(`INSERT INTO canonical_paper_publications (paper_id, version_name, source_asset_version, publication_digest, visibility, is_current)
+    VALUES (?, 'v1', 1, ?, 'staff', 1)`).run(PAPER, digest)
+  db.prepare("INSERT INTO paper_asset_versions VALUES (?, 'v1', 1, 'published')").run(PAPER)
+  db.prepare("INSERT INTO paper_import_runs VALUES (?, 1, 'published', ?)").run(PAPER, JSON.stringify({
+    paperId: PAPER, assetVersion: 1, versionName: 'v1', canonicalPublicationDigest: digest,
+    pdfProducts: { approvalId: 'approval-1', revisionId: 'revision-1', bundleDigest: `sha256:${'b'.repeat(64)}` },
+  }))
+  return db
+}
+
+const plan = (edition, pageCount, tier, fontSizePt, blocks) => ({
+  planner: BLOCK_PLANNER_VERSION, edition, tier, fontSizePt, pageCount, verifyRounds: 1,
+  answerBoxHeightsMm: { application: 65, continuation: 57 },
+  blocks: blocks.map(([from, to, pages, lineHeightPt]) => ({ fromGroupId: from, toGroupId: to, pages, lineHeightPt })),
+})
+
+async function storedPack(blobStore) {
+  const pdf = text => Buffer.from(`%PDF-1.7 ${text}`)
+  const files = []
+  for (const [edition, pageCount, product] of [
+    ['noListening8', 8, plan('noListening8', 8, 'strict', 12, [['g1', 'g9', 8, 18]])],
+    ['listening8', 9, plan('listening8', 9, 'over', 10.5, [['l1', 'g9', 9, 15]])],
+    ['listeningComfort', 10, plan('listeningComfort', 10, 'strict', 12, [['l1', 'l2', 2, 18], ['g1', 'g9', 8, 18]])],
+  ]) {
+    const blob = await blobStore.put(pdf(edition), 'application/pdf')
+    files.push({ edition, path: `products/${edition}.pdf`, pageCount, sha256: blob.sha256, byteLength: blob.byteLength,
+      inputSha256: sha256(Buffer.from(edition)), plan: product })
+  }
+  const manifest = validateUpgradePackManifest({ schemaVersion: 'paper-pdf-upgrade-pack-v1', planner: BLOCK_PLANNER_VERSION,
+    paperId: PAPER, sourceAssetVersion: 1, publicationDigest: DIGEST, revisionId: 'revision-1',
+    pageCounts: { noListening8: 8, listening8: 9, listeningComfort: 10 }, files })
+  const manifestFile = await blobStore.put(Buffer.from(`${stableStringify(manifest)}\n`), 'application/json')
+  return { manifest, manifestFile }
+}
+
+function blobs() {
+  const rootDir = mkdtempSync(path.join(tmpdir(), 'eqb-pack-'))
+  return createBlobStore({ backend: 'local', rootDir, storageEnv: {} })
+}
+
+test('source is the current publication and the revision its reviewed products came from', () => {
+  const source = upgradePackSource(database(), PAPER)
+  assert.deepEqual(source, { paperId: PAPER, sourceAssetVersion: 1, publicationDigest: DIGEST, versionName: 'v1', revisionId: 'revision-1' })
+  assert.throws(() => upgradePackSource(database(), 'paper-missing'), { code: 'PUBLICATION_NOT_FOUND' })
+})
+
+test('a recorded pack is served only with the switch on and while active; disabled rolls back per paper', async () => {
+  const db = database()
+  const blobStore = blobs()
+  const { manifest, manifestFile } = await storedPack(blobStore)
+  const row = recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity })
+  assert.equal(row.status, 'active')
+  assert.deepEqual(upgradePackEditions(row, {}), [])
+  assert.deepEqual(upgradePackEditions(row, ON).map(entry => [entry.label, entry.pageCount]),
+    [['无听力大字', 8], ['有听力小字', 9], ['有听力大字', 10]])
+  const product = await loadUpgradePackProduct({ row, edition: 'listening8', blobStore, env: ON })
+  assert.equal(product.pageCount, 9)
+  assert.equal(product.pdfBytes.subarray(0, 5).toString(), '%PDF-')
+  await assert.rejects(loadUpgradePackProduct({ row, edition: 'listening8', blobStore, env: {} }), { code: 'PDF_UPGRADE_PACK_NOT_FOUND' })
+
+  const disabled = setUpgradePackStatus(db, PAPER, DIGEST, 'disabled')
+  assert.deepEqual(upgradePackEditions(disabled, ON), [])
+  await assert.rejects(loadUpgradePackProduct({ row: disabled, edition: 'noListening8', blobStore, env: ON }), { code: 'PDF_UPGRADE_PACK_NOT_FOUND' })
+  // Rebuilding re-activates the same publication's row.
+  assert.equal(recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }).status, 'active')
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM paper_pdf_upgrade_packs').get().n, 1)
+})
+
+test('a pack built for an older publication is refused', async () => {
+  const blobStore = blobs()
+  const { manifest, manifestFile } = await storedPack(blobStore)
+  const moved = database({ digest: `sha256:${'c'.repeat(64)}` })
+  assert.throws(() => recordUpgradePack(moved, { manifest, manifestFile, store: blobStore.identity }), /发布了新版本/)
+  assert.equal(readUpgradePackRow(moved, PAPER, DIGEST), null)
+})
+
+test('manifest validation rejects a wrong product set, page table or plan', async () => {
+  const { manifest } = await storedPack(blobs())
+  assert.throws(() => validateUpgradePackManifest({ ...manifest, files: manifest.files.slice(1) }), /产品组合/)
+  assert.throws(() => validateUpgradePackManifest({ ...manifest, pageCounts: { ...manifest.pageCounts, listening8: 8 } }), /listening8/)
+  const broken = structuredClone(manifest)
+  broken.files[0].plan.blocks[0].lineHeightPt = 13
+  assert.throws(() => validateUpgradePackManifest(broken), /分页计划/)
+})
+
+test('a byte-changed stored PDF is refused', async () => {
+  const db = database()
+  const blobStore = blobs()
+  const { manifest, manifestFile } = await storedPack(blobStore)
+  const row = recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity })
+  await assert.rejects(loadUpgradePackProduct({ row: { ...row, store: 'r2:other/bucket' }, edition: 'noListening8', blobStore, env: ON }), /存储/)
+})

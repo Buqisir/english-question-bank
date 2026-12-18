@@ -11,6 +11,8 @@ import { defineRoute } from '../router/index.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
+import { renderPaginatedPaper } from '../draft-paper/paginationRenderer.mjs'
+import { buildUpgradePack, readUpgradePackRow, recordUpgradePack, setUpgradePackStatus, upgradePackSource } from '../paper-import/pdfUpgradePack.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -1585,6 +1587,52 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     // Storage rule S4: a compressed file is served as its original bytes.
     sendBinary(response, filePath ? readFileSync(filePath) : readBytes(), file.mediaType, path.basename(file.path))
+  })))
+
+  // BUB-524 stage B: build / roll back one paper's PDF upgrade pack (the three
+  // A3-sheet products). Agent or human Owner; one build at a time per process.
+  // Serving stays behind EQB_BLOCK_PDF_PRODUCTS (exports and paper pages).
+  let upgradePackBusy = false
+  const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
+    || (isHumanReviewOwner(context) ? 'owner' : null)
+  const withBankDatabase = (readOnly, action) => {
+    if (!openDatabase) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'Bank database is not configured', 503)
+    const db = openDatabase({ readOnly })
+    try { return action(db) } finally { db.close() }
+  }
+  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(({ request, response, context, match }) => {
+    if (!upgradePackActor(request, context)) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
+    const result = withBankDatabase(true, db => {
+      const source = upgradePackSource(db, decodeURIComponent(match[1]))
+      return { source, pack: readUpgradePackRow(db, source.paperId, source.publicationDigest) }
+    })
+    context.sendJson(response, 200, result)
+  })))
+  routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(async ({ request, response, context, match }) => {
+    const actor = upgradePackActor(request, context)
+    if (!actor) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
+    const input = await context.readJsonBody(request, { maxBytes: 1_024 })
+    const paperId = decodeURIComponent(match[1])
+    if (input?.status !== undefined) {
+      const pack = withBankDatabase(false, db => {
+        const source = upgradePackSource(db, paperId)
+        return setUpgradePackStatus(db, paperId, source.publicationDigest, input.status)
+      })
+      context.sendJson(response, 200, { pack }); return
+    }
+    if (upgradePackBusy) throw reviewError('PDF_UPGRADE_PACK_BUSY', 'Another upgrade pack is being built', 409)
+    upgradePackBusy = true
+    try {
+      const source = withBankDatabase(true, db => upgradePackSource(db, paperId))
+      const blobStore = getBlobStore?.()
+      if (!blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
+      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPaginatedPaper,
+        studentHtml: async includeListening => printHtml(source.revisionId,
+          workerPrintHtml ? null : await printProjection(source.revisionId), 'student', includeListening) })
+      const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
+      context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
+        tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
+    } finally { upgradePackBusy = false }
   })))
 
   return routes
