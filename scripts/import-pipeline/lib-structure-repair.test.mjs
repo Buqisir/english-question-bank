@@ -179,3 +179,15 @@ test('a located sentence completed by a join drops a bridge that pointed across 
   equal(entry.targetText, 'Klein creates the character of Ned, a fictional witness to the progress brought about by two revolutions during one man’s lifetime.')
   equal('bridgeZh' in entry, false)
 })
+
+test('evidence quotes in both halves stay two entries after a join', () => {
+  const documents = { 'analysis-reading-b.json': { evidence: [
+    { role: 'primary', paragraphId: 'p:2', quote: 'figure out how you can make the', anchor: '问题' },
+    { role: 'supporting', paragraphId: 'p:3', quote: 'change in a household.', anchor: '改变' },
+  ], completedSourceTexts: [{ paragraphId: 'p:2', textId: 't:2', text: 'make the' }, { paragraphId: 'p:3', textId: 't:3', text: 'change.' }] } }
+  const { documents: next } = remapLecturesForJoin(documents, { keptId: 'p:2', droppedId: 'p:3',
+    keptText: 'figure out how you can make the', droppedText: 'change in a household.' })
+  const doc = next['analysis-reading-b.json']
+  deepStrictEqual(doc.evidence.map(entry => [entry.paragraphId, entry.quote]), [['p:2', 'figure out how you can make the'], ['p:2', 'change in a household.']])
+  deepStrictEqual(doc.completedSourceTexts, [{ paragraphId: 'p:2', textId: 't:2', text: 'make the change.' }])
+})

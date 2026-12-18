@@ -212,11 +212,13 @@ function answerJoinsLocate(value) {
   if (typeof value.answerText === 'string' && value.answerText && value.targetText.includes(value.answerText)) delete value.bridgeZh
 }
 
-// Same fields, all text apart from paragraphId: an entry that only describes its paragraph.
+// Entries that only describe their paragraph (summaries, roles, completed texts). Evidence and
+// trap quotes ({ paragraphId, quote, anchor, role }) and anything else stay their own entries.
+const PER_PARAGRAPH_FIELDS = new Set(['paragraphId', 'summary', 'function', 'text', 'textId'])
 function perParagraphEntry(kept, dropped) {
   const keys = Object.keys(dropped).sort()
   if (keys.join('\u0000') !== Object.keys(kept).sort().join('\u0000')) return false
-  return keys.every(key => key === 'paragraphId' || (typeof kept[key] === 'string' && typeof dropped[key] === 'string'))
+  return keys.every(key => PER_PARAGRAPH_FIELDS.has(key) && (key === 'paragraphId' || (typeof kept[key] === 'string' && typeof dropped[key] === 'string')))
 }
 
 /**
@@ -251,7 +253,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       const dropped = value.find(entry => entry?.paragraphId === droppedId)
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
-          if (key === 'paragraphId') continue
+          if (key === 'paragraphId' || key === 'textId') continue
           kept[key] = key === 'text' ? `${kept[key]} ${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
