@@ -83,13 +83,18 @@ export function lightTrimPaperName(paperName) {
   return collapseSpaces(text)
 }
 
-function coverEntry(paperId, paperName) {
+// 原卷名对不上：送审门禁和 verify 用 strict 抛错；渲染端（整卷页、打印、导出）不能因此白屏或 500，
+// 打一条警告后不用这条对照，按现在的卷名照常计算。
+function coverEntry(paperId, paperName, strict) {
   const entry = Object.hasOwn(coverNames.papers, paperId) ? coverNames.papers[paperId] : undefined
   if (!entry) return undefined
   if (entry.sourceTitle !== paperName) {
-    throw Object.assign(new Error(`卷头对照表里 ${paperId} 的原卷名和现在的卷名对不上：「${entry.sourceTitle}」≠「${paperName}」`), {
+    const error = Object.assign(new Error(`卷头对照表里 ${paperId} 的原卷名和现在的卷名对不上：「${entry.sourceTitle}」≠「${paperName}」`), {
       code: 'PAPER_COVER_NAME_STALE',
     })
+    if (strict) throw error
+    console.warn(`[PAPER_COVER_NAME_STALE] ${error.message}`)
+    return undefined
   }
   return entry
 }
@@ -100,11 +105,12 @@ function coverEntry(paperId, paperName) {
  *      { kind: 'matrix', lead, matrix, rest, fontSizePt, fits }。
  * fits=false 表示 15pt 也放不下一行（导题收尾要报出来，等 Owner 过目后加对照表）；
  * 这时仍按 15pt 印，打印端允许折行，不丢字。
+ * strict=true（送审门禁、verify）时对照表过期抛 PAPER_COVER_NAME_STALE；默认只警告并按原名计算。
  */
-export function paperCoverName({ sourceType, paperId, paperName }) {
+export function paperCoverName({ sourceType, paperId, paperName, strict = false }) {
   if (sourceType === '真题' || typeof paperName !== 'string' || !paperName.trim()) return null
   const name = collapseSpaces(paperName)
-  const entry = typeof paperId === 'string' ? coverEntry(paperId, paperName) : undefined
+  const entry = typeof paperId === 'string' ? coverEntry(paperId, paperName, strict) : undefined
   if (entry?.matrix) {
     const matrixPt = matrixWidthPt(entry.matrix)
     const { segmentGapEm } = PAPER_COVER_NAME_RULES
@@ -127,7 +133,7 @@ export function paperCoverName({ sourceType, paperId, paperName }) {
  *   示范高中这类「高中」、地名的省/市/区/县（后面接普通、高X、第、教学、期中末、联考时）。
  * 前面可断：年级、年份、「普通高中 / 普通高等 / 普通高考」、第X次、考试名（期中、期末、模拟、调研、
  *   诊断、适应性、教学质量…）、四字以上的括注、「英语…」。
- * 短括注（「（一）」）前、数字和「月」前不断。CSS 用 keep-all 禁止其余位置断开，渲染端在相邻两段之间放 <wbr>。
+ * 短括注（「（一）」）前、数字和「月」前不断。渲染端把每段做成一个行内块（canonical-cover-name-chunk），只在块间折行。
  * 打印一行放得下，不受影响。
  */
 const BREAK_AFTER = String.raw`20\d\d届|20\d\d年(?:\d{1,2}月)?|20\d\d学年(?:度)?|20\d\d\s*[-—~～－]\s*20\d\d学年(?:度)?`

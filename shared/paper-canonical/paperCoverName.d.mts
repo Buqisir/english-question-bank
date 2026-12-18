@@ -19,6 +19,8 @@ export declare function paperCoverName(input: {
   sourceType?: string | null
   paperId?: string | null
   paperName?: string | null
+  /** 送审门禁、verify 用：对照表过期时抛 PAPER_COVER_NAME_STALE。默认只警告。 */
+  strict?: boolean
 }): PaperCoverName | null
 export declare function paperCoverNameText(cover: PaperCoverName | null): string | null
 export declare function coverNameChunks(text: string): string[]

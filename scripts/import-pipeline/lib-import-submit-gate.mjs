@@ -112,7 +112,7 @@ export function coverNameIssue(paperDir) {
   const sourceType = config.provenance?.sourceType
     || (typeof paperId === 'string' && paperId.startsWith('paper-mock-') ? '模拟题' : '真题')
   try {
-    const cover = paperCoverName({ sourceType, paperId, paperName: config.provenance?.paperName })
+    const cover = paperCoverName({ sourceType, paperId, paperName: config.provenance?.paperName, strict: true })
     return cover && !cover.fits ? { code: 'IMPORT_SUBMIT_COVER_NAME_TOO_LONG',
       message: `卷名 15pt 一行放不下（轻删后：「${cover.text}」），请拟短卷头名给 Owner 过目后加进 paper-cover-names-v1.json` } : null
   } catch (error) {
