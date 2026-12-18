@@ -1,0 +1,67 @@
+{
+  "entryId": "w:cell-phone",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "cell",
+      "phone"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "cell",
+        "phone"
+      ],
+      [
+        "cell",
+        "phones"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "cell phones",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "cell phone",
+  "senses": [
+    {
+      "senseId": "w:cell-phone#s1",
+      "pos": "短语",
+      "glossZh": "手机；移动电话",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

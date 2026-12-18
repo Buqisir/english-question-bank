@@ -51,9 +51,21 @@
     {
       "form": "getting in touch",
       "tags": []
+    },
+    {
+      "form": "got in touch",
+      "tags": []
+    },
+    {
+      "form": "gets in touch",
+      "tags": []
+    },
+    {
+      "form": "gotten in touch",
+      "tags": []
     }
   ],
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-18",
   "headword": "get in touch",
   "senses": [

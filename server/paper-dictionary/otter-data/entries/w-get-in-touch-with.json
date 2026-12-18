@@ -17,6 +17,30 @@
         "in",
         "touch",
         "with"
+      ],
+      [
+        "gets",
+        "in",
+        "touch",
+        "with"
+      ],
+      [
+        "got",
+        "in",
+        "touch",
+        "with"
+      ],
+      [
+        "gotten",
+        "in",
+        "touch",
+        "with"
+      ],
+      [
+        "getting",
+        "in",
+        "touch",
+        "with"
       ]
     ]
   },
@@ -29,9 +53,26 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "gets in touch with",
+      "tags": []
+    },
+    {
+      "form": "got in touch with",
+      "tags": []
+    },
+    {
+      "form": "gotten in touch with",
+      "tags": []
+    },
+    {
+      "form": "getting in touch with",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "get in touch with",
   "senses": [
     {

@@ -1,0 +1,67 @@
+{
+  "entryId": "w:ground-floor",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "ground",
+      "floor"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "ground",
+        "floor"
+      ],
+      [
+        "ground",
+        "floors"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "ground floors",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "ground floor",
+  "senses": [
+    {
+      "senseId": "w:ground-floor#s1",
+      "pos": "短语",
+      "glossZh": "（英）一楼；底层",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

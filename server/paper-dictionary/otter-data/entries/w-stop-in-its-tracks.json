@@ -17,6 +17,82 @@
         "in",
         "its",
         "tracks"
+      ],
+      [
+        "stop",
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stop",
+        {
+          "slot": "sb"
+        },
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stops",
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stops",
+        {
+          "slot": "sb"
+        },
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stopped",
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stopped",
+        {
+          "slot": "sb"
+        },
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stopping",
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
+      ],
+      [
+        "stopping",
+        {
+          "slot": "sb"
+        },
+        "in",
+        {
+          "slot": "one's"
+        },
+        "tracks"
       ]
     ]
   },
@@ -29,9 +105,34 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "stop in one's tracks",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "stops in one's tracks",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "stopped in one's tracks",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "stopping in one's tracks",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "stop (sb/sth) in one's tracks",
   "senses": [
     {

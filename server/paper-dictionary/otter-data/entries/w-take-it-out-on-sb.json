@@ -17,7 +17,53 @@
     "alternatives": [
       [
         "take",
-        "it",
+        {
+          "slot": "sth"
+        },
+        "out",
+        "on",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "takes",
+        {
+          "slot": "sth"
+        },
+        "out",
+        "on",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "took",
+        {
+          "slot": "sth"
+        },
+        "out",
+        "on",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "taking",
+        {
+          "slot": "sth"
+        },
+        "out",
+        "on",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "taken",
+        {
+          "slot": "sth"
+        },
         "out",
         "on",
         {
@@ -35,9 +81,40 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "forms": [
+    {
+      "form": "take out on",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "takes out on",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "took out on",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "taking out on",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "taken out on",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "take it out on sb",
   "senses": [
     {

@@ -28,6 +28,34 @@
       [
         "made",
         "sense"
+      ],
+      [
+        "make",
+        {
+          "slot": "adj"
+        },
+        "sense"
+      ],
+      [
+        "makes",
+        {
+          "slot": "adj"
+        },
+        "sense"
+      ],
+      [
+        "making",
+        {
+          "slot": "adj"
+        },
+        "sense"
+      ],
+      [
+        "made",
+        {
+          "slot": "adj"
+        },
+        "sense"
       ]
     ]
   },
@@ -46,8 +74,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-18",
   "headword": "make sense",
   "senses": [
     {
