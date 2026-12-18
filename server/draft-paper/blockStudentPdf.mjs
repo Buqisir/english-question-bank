@@ -49,6 +49,8 @@ export const NO_LISTENING_TIERS = Object.freeze([
 ])
 const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
 const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, measure: [14, 18], budget: 8 })
+// Over 8 pages the paper already uses a third A3 sheet: leading may open up to 18pt.
+const SMALL_OVER = Object.freeze({ ...SMALL, max: 18, comfort: 18 })
 const LISTENING_COMFORT = Object.freeze({ max: 19.5, min: 16 })
 
 // The same selector list the student product uses for its fixed leading.
@@ -238,6 +240,7 @@ function solveOnce(model, units, options, target, good) {
     if (memo.has(memoKey)) return memo.get(memoKey)
     let best = null
     for (let to = from; to < Math.min(units.length, from + maxGroups); to += 1) {
+      if (to > from && options.starts?.has(to)) break
       for (let span = 1; span <= maxSpan && used + span <= budget; span += 1) {
         const block = evaluateBlock(model, units, from, to, span, target, options)
         if (block.lh === null) continue
@@ -325,10 +328,41 @@ function writingIntact(result, units) {
       && group.continuationMaterialPages?.at(-1) === group.continuationAnswerPages[0])
 }
 
+// Hard check (BUB-524 acceptance): every given text in a writing box
+// (Dear…/Yours…, the two continuation starters) shows in full inside its box.
+// A box that clips or pushes out its given text is an overflow of that family.
+export async function inspectBlockProduct(page) {
+  const groups = await inspectGroups(page)
+  const clipped = await page.evaluate(() => {
+    const failures = []
+    for (const box of document.querySelectorAll('.pagedjs_page :is(.canonical-application-response,.canonical-continuation-response)')) {
+      const outer = box.getBoundingClientRect()
+      const family = box.matches('.canonical-application-response') ? 'application' : 'continuation'
+      if (box.scrollHeight > box.clientHeight + 1) { failures.push(family); continue }
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+      const range = document.createRange()
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim()) continue
+        range.selectNodeContents(walker.currentNode)
+        if ([...range.getClientRects()].some(rect => rect.width && (rect.top < outer.top - 1 || rect.bottom > outer.bottom + 1
+          || rect.left < outer.left - 1 || rect.right > outer.right + 1))) { failures.push(family); break }
+      }
+    }
+    return failures
+  })
+  return { groups, clipped }
+}
+
 async function renderPlan(html, edition, plan, render, { generatePdf = true } = {}) {
   const box = combinedBox(plan)
   const parts = splitUnits(styledBase(html, edition, box))
-  return render(buildBlockHtml(parts, plan), { inspect: inspectGroups, generatePdf })
+  const result = await render(buildBlockHtml(parts, plan), { inspect: inspectBlockProduct, generatePdf })
+  if (result.inspection.clipped.length) {
+    throw Object.assign(new Error(`写作框里给定的文字没有完整显示：${result.inspection.clipped.join(', ')}`), {
+      code: 'PAPER_LAYOUT_OVERFLOW', answerBoxFamily: result.inspection.clipped[0],
+    })
+  }
+  return { ...result, inspection: result.inspection.groups }
 }
 
 function floorFor(html, fontSizePt) {
@@ -341,9 +375,9 @@ function floorFor(html, fontSizePt) {
 // Plan + verify one tier. Spills add the measured excess to the block's last
 // unit and replan (never below the tier's minimum leading); a box that its
 // own given text overflows raises that family's floor by 5mm and replans.
-async function planTier(html, edition, parts, model, tier, render, log) {
+async function planTier(html, edition, parts, model, tier, render, log, profile = LARGE) {
   const units = parts.units
-  const options = { ...tier, comfort: LARGE.comfort, max: LARGE.max, floor: floorFor(html, LARGE.fontSizePt) }
+  const options = { ...tier, comfort: profile.comfort, max: profile.max, floor: tier.floor ?? floorFor(html, profile.fontSizePt) }
   const calibrated = structuredClone(model)
   let solution = solveBlockPlan(calibrated, units, options)
   for (let round = 0; solution && round < MAX_VERIFY_ROUNDS; round += 1) {
@@ -494,14 +528,30 @@ async function planListening8(html, render) {
     if (found !== null && (!pick || found >= pick.lh + 0.5)) pick = { box, lh: found }
     if (pick && pick.lh >= SMALL.comfort) break
   }
-  // Owner 2026-12-17: always produced; a paper that cannot reach 8 pages at
-  // 14pt prints at 14pt with standard boxes and states its real page count.
-  const chosen = pick ?? { box: { ...STANDARD_BOX }, lh: SMALL.min }
-  const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: chosen.lh, box: chosen.box }]
-  const result = await renderPlan(html, 'listening8', plan, render)
-  return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
-    plan: { ...planRecord('listening8', pick ? 'continuous' : 'continuous-over', units, plan, result, 1), blocks: [{
-      fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: chosen.lh }] }, log }
+  if (pick) {
+    const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: pick.lh, box: pick.box }]
+    const result = await renderPlan(html, 'listening8', plan, render)
+    return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
+      plan: { ...planRecord('listening8', 'continuous', units, plan, result, 1), blocks: [{
+        fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: pick.lh }] }, log }
+  }
+  // Owner 2026-12-17: always produced. When 8 pages failed even at 14pt with
+  // the smallest boxes, plan for the real page count instead (BUB-524 Fable
+  // 12-17 19:13 PT): flexible blocks so the writing tasks each keep a page,
+  // leading up to 18pt, standard boxes, top-aligned, no near-empty last page.
+  // Each writing task opens its own page; when that cannot reach the page
+  // count, only the continuation does (the application may follow grammar).
+  const opens = rule => new Set(units.flatMap((unit, index) => rule(unit) ? [index] : []))
+  const layouts = [opens(unit => unit.application || unit.continuation), opens(unit => unit.continuation)]
+  for (let budget = SMALL.budget + 1; budget <= 12; budget += 1) {
+    for (const starts of layouts) {
+      const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false, floor: { ...STANDARD_BOX }, starts }
+      const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
+      if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
+        plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }
+    }
+  }
+  throw planError('有听力小字：12 页内也排不下', { log })
 }
 
 export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null }) {
@@ -516,8 +566,8 @@ export async function planBlockStudentPdf(html, { edition, render, noListeningPl
 
 export function validateBlockPlan(plan, edition) {
   const keys = ['planner', 'edition', 'tier', 'fontSizePt', 'pageCount', 'verifyRounds', 'answerBoxHeightsMm', 'blocks']
-  const tiers = edition === 'listening8' ? ['continuous', 'continuous-over'] : NO_LISTENING_TIERS.map(tier => tier.tier)
-  const lhRange = edition === 'listening8' ? [SMALL.min, SMALL.max] : [14, LARGE.max]
+  const tiers = edition === 'listening8' ? ['continuous', 'over'] : NO_LISTENING_TIERS.map(tier => tier.tier)
+  const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
   if (!plan || Object.keys(plan).sort().join() !== [...keys].sort().join()
     || plan.planner !== BLOCK_PLANNER_VERSION || plan.edition !== edition || !tiers.includes(plan.tier)
@@ -552,8 +602,10 @@ export async function renderExplicitBlockStudentPdf(html, { edition, plan, rende
     return { from, to, span: block.pages, lh: block.lineHeightPt }
   })
   if (expected !== parts.units.length) throw Object.assign(new Error('分块分页计划漏了题组'), { code: 'PAPER_BLOCK_PLAN_INVALID' })
-  const result = await render(buildBlockHtml(parts, blocks), { inspect: inspectGroups })
-  if (result.pageCount !== plan.pageCount || (edition !== 'listening8' && findSpill(blocks, parts.units, result))) {
+  const rendered = await render(buildBlockHtml(parts, blocks), { inspect: inspectBlockProduct })
+  const result = { ...rendered, inspection: rendered.inspection.groups }
+  if (rendered.inspection.clipped.length || result.pageCount !== plan.pageCount
+    || (plan.tier !== 'continuous' && findSpill(blocks, parts.units, result))) {
     throw Object.assign(new Error('按分块计划重排后页数或落页与计划不同'), { code: 'PAPER_BLOCK_PLAN_DRIFT', pageCount: result.pageCount })
   }
   return { ...result, edition, plan: structuredClone(plan), explicitPlan: true }

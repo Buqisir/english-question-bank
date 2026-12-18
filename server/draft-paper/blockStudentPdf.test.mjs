@@ -1,0 +1,107 @@
+// BUB-524: pure parts of the block planner (no Chromium). The real-paper
+// acceptance runs (15 papers) live in the ticket; these pin the rules.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, solveBlockPlan, splitUnits, validateBlockPlan,
+} from './blockStudentPdf.mjs'
+
+const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
+const flex15 = NO_LISTENING_TIERS.find(tier => tier.tier === 'flex15')
+const comfort12 = NO_LISTENING_TIERS.find(tier => tier.tier === 'comfort12')
+const options = tier => ({ ...tier, comfort: 19.5, max: 20, floor: { application: 24, continuation: 27 } })
+
+// Units of 40 + 35 × leading pt on a 714pt page with 6pt slack: one unit
+// fits a page up to 19pt (18.5pt on page 1 under the 20pt opening).
+function model(count, { fixed = 40, slope = 35, area = 714 } = {}) {
+  return { areaPt: area, openingPt: 20, units: Array.from({ length: count }, (_, index) => ({ id: `g${index}`, fixedPt: fixed, perLeadingPt: slope })) }
+}
+const units = count => Array.from({ length: count }, (_, index) => ({ id: `g${index}`, application: false, continuation: false }))
+
+test('strict tier: one group per page at the largest leading within 16–20pt', () => {
+  const solution = solveBlockPlan(model(8), units(8), options(strict))
+  assert.equal(solution.plan.length, 8)
+  assert.ok(solution.plan.every(block => block.span === 1 && block.from === block.to))
+  assert.ok(solution.plan.every(block => block.lh >= 16 && block.lh <= 20))
+  // The first block also carries the 20pt opening.
+  assert.equal(solution.plan[0].lh, 18.5)
+  assert.equal(solution.plan[1].lh, 19)
+})
+
+test('strict tier fails when a page would need leading below 16pt; flex tier joins long units', () => {
+  // Nine groups cannot get a page each in eight pages.
+  const tall = model(9)
+  assert.equal(solveBlockPlan(tall, units(9), options(strict)), null)
+  const solution = solveBlockPlan(tall, units(9), options(flex15))
+  assert.ok(solution)
+  assert.ok(solution.plan.reduce((sum, block) => sum + block.span, 0) <= 8)
+  assert.ok(solution.plan.every(block => block.lh >= 15))
+  // Spread cap: no block more than 3pt looser than the tightest.
+  const min = Math.min(...solution.plan.map(block => block.lh))
+  assert.ok(solution.plan.every(block => block.lh <= min + 3))
+})
+
+test('comfort12 prefers fewer pages once every group has its own block', () => {
+  const solution = solveBlockPlan(model(9), units(9), options(comfort12))
+  assert.equal(solution.plan.length, 9)
+  assert.equal(solution.plan.reduce((sum, block) => sum + block.span, 0), 9)
+})
+
+test('starts: a listed unit always opens its own block (writing on its own page)', () => {
+  // Short units would join; unit 3 must open a block anyway.
+  const m = model(5, { fixed: 20, slope: 10 })
+  const tier = { tier: 'over', budget: 3, min: 14, good: 14, maxGroups: 12, maxSpan: 3, spread: 3, fewestPages: false }
+  const free = solveBlockPlan(m, units(5), options(tier))
+  assert.ok(free.plan.some(block => block.from < 3 && block.to >= 3))
+  const kept = solveBlockPlan(m, units(5), { ...options(tier), starts: new Set([3]) })
+  assert.ok(kept.plan.some(block => block.from === 3))
+})
+
+test('writing box yields before leading, never below the floor', () => {
+  const m = model(8, { slope: 35 })
+  m.units[7].fixedPt = 714 - 35 * 16 - 10 // the continuation page is tight at standard height
+  const u = units(8)
+  u[7].continuation = true
+  const solution = solveBlockPlan(m, u, options(strict))
+  const last = solution.plan.at(-1)
+  assert.ok(last.box.continuation < 57 && last.box.continuation >= 27)
+  assert.ok(last.lh >= 16)
+  assert.equal(blockHeight(m, u, 7, 7, last.lh, { application: 65, continuation: last.box.continuation }) < 714, true)
+})
+
+test('findSpill reports the first block that leaves its planned pages', () => {
+  const plan = [{ from: 0, to: 0, span: 1 }, { from: 1, to: 2, span: 2 }]
+  const u = units(3)
+  const ok = { pageCount: 3, inspection: [
+    { id: 'g0', pages: [1], fragments: [{ page: 1, height: 900 }] },
+    { id: 'g1', pages: [2, 3], fragments: [{ page: 2, height: 900 }, { page: 3, height: 100 }] },
+    { id: 'g2', pages: [3], fragments: [{ page: 3, height: 500 }] },
+  ] }
+  assert.equal(findSpill(plan, u, ok), null)
+  const spilled = structuredClone(ok)
+  spilled.inspection[2] = { id: 'g2', pages: [3, 4], fragments: [{ page: 3, height: 500 }, { page: 4, height: 96 }] }
+  assert.deepEqual(findSpill(plan, u, spilled), { index: 1, overPt: 72 })
+})
+
+test('splitUnits keeps each group with its preceding section chrome', () => {
+  const html = '<html><head></head><body><header class="canonical-paper-opening">T</header>'
+    + '<h2 class="section-header">Part</h2><section class="question-group" data-canonical-group-id="a" data-canonical-group-type="listening">A</section>'
+    + '<p class="reading-meta-instruction">Read</p><section class="question-group" data-canonical-group-id="b" data-canonical-group-type="reading"><div class="canonical-application-response"></div></section>'
+    + '<footer>end</footer></body></html>'
+  const parts = splitUnits(html)
+  assert.deepEqual(parts.units.map(unit => [unit.id, unit.listening, unit.application]), [['a', true, false], ['b', false, true]])
+  assert.match(parts.body.slice(parts.units[0].start, parts.units[0].end), /^<h2 class="section-header">Part/)
+  assert.match(parts.body.slice(parts.units[1].start, parts.units[1].end), /^<p class="reading-meta-instruction">/)
+  assert.equal(parts.tail, '<footer>end</footer>')
+})
+
+test('validateBlockPlan accepts a frozen plan and rejects edited leading', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'strict', fontSizePt: 12, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 45, continuation: 57 },
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 17.25 }] }
+  assert.deepEqual(validateBlockPlan(plan, 'noListening8'), plan)
+  assert.throws(() => validateBlockPlan({ ...plan, blocks: [{ ...plan.blocks[0], lineHeightPt: 17.1 }] }, 'noListening8'), /分块分页计划无效/)
+  assert.throws(() => validateBlockPlan({ ...plan, blocks: [{ ...plan.blocks[0], lineHeightPt: 21 }] }, 'noListening8'), /分块分页计划无效/)
+  assert.throws(() => validateBlockPlan({ ...plan, fontSizePt: 10.5 }, 'noListening8'), /分块分页计划无效/)
+  assert.throws(() => validateBlockPlan(plan, 'listening8'), /分块分页计划无效/)
+})
