@@ -333,6 +333,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         onPageTitleChange={onTitle}
         pageStatus={statusText ? <span className="handout-save-state" data-state={saveState}>{statusText}</span> : undefined}
         onBack={onBack}
+        backLabel="返回个人空间"
         actionsSlot={undoRedo}
       />
       {loadState === 'missing' || loadState === 'failed' ? (

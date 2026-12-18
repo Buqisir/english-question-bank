@@ -173,3 +173,5 @@
 .handout-focus-body .hd-pm > * { font-size: inherit; line-height: inherit; }
 .handout-focus-hint { margin: 0; padding: 8px 16px 16px; color: var(--eqb-color-text-muted); font-size: 13px; }
 .handout-pages { --eqb-select-gap: 1px; }
+/* 选中框：左右各让出 6px，下沿收在块间距里（块的 padding-bottom），不压下一块的字。 */
+.handout-pages .hd-frag.eqb-selectable::after { inset: -3px -6px 2px -6px; }
