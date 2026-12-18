@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:overlook#p-noun",
+      "ipa": {
+        "uk": "/ˈəʊvəˌlʊk/",
+        "us": "/ˈoʊvərˌlʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -32,7 +46,8 @@
       "form": "overlooks",
       "tags": [
         "present",
-        "third-person"
+        "third-person",
+        "plural"
       ]
     },
     {
@@ -77,6 +92,19 @@
       "pos": "v.",
       "glossZh": "漏看；忽略",
       "pronunciationId": "w:overlook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overlook#s3",
+      "pos": "n.",
+      "glossZh": "观景台",
+      "pronunciationId": "w:overlook#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

@@ -44,7 +44,6 @@ if (!existsSync(dictionaryFile)) throw new Error('缺 data/paper-dictionary/eqb-
 const db = new DatabaseSync(dictionaryFile, { readOnly: true })
 const ECDICT_SHA256 = 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc'
 const ecdictPhonetic = new Map()
-const ecdictPlurals = new Set()
 if (option('--ecdict')) {
   const text = readFileSync(option('--ecdict'), 'utf8')
   if (createHash('sha256').update(text).digest('hex') !== ECDICT_SHA256) throw new Error(`ecdict.csv is not the pinned file (sha256 ${ECDICT_SHA256})`)
@@ -56,9 +55,6 @@ if (option('--ecdict')) {
     const phonetic = line.slice(comma + 1).match(/^"([^"]*)"|^([^,]*)/u)
     const value = (phonetic?.[1] ?? phonetic?.[2] ?? '').split(',')[0].trim()
     if (value) ecdictPhonetic.set(word, value)
-    // exchange 列（第 11 列）的复数 s:xxx：抽象名词的复数只留 ECDICT 收了的（规划线程 12-18）。
-    const plural = line.match(/(?:^|[,"/])s:([a-z-]+)/u)?.[1]
-    if (plural) ecdictPlurals.add(plural)
   }
 }
 // 338 卷正文出现过的词（--corpus big-inv-338papers.json）：抽象名词的复数在卷子里真出现过的才留。
@@ -271,10 +267,8 @@ function buildEntry(word) {
       // badly 的 worse/worst、greatly 的 greater：别的词条的词头、而且是比较级的，不收（worse 由 w:worse 独占）。
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && existsSync(path.join(entriesDir, `w-${form}.json`))) continue
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && !form.startsWith(word.replace(/y$/u, ''))) continue
-      // friendlinesses、revitalizations：抽象名词的复数只留 ECDICT 收了的或 338 卷里真出现过的（规划线程 12-18）。
-      // -ness 几乎都不可数，ECDICT 也机械地给复数（awarenesses、happinesses），只认卷子里出现过的。
-      if (group.pos === 'noun' && tags.includes('plural') && ABSTRACT_NOUN.test(word) && !corpusWords.has(form)
-        && (!ecdictPlurals.has(form) || word.endsWith('ness'))) continue
+      // friendlinesses、awarenesses：抽象名词的复数只留 338 卷里真出现过的（规划线程 12-18；ECDICT 机械地都给复数，不认）。
+      if (group.pos === 'noun' && tags.includes('plural') && ABSTRACT_NOUN.test(word) && !corpusWords.has(form)) continue
       const known = forms.get(form)
       const kept = tags.filter(tag => !['singular', 'first-person', 'second-person'].includes(tag))
       forms.set(form, { form, tags: known ? [...new Set([...known.tags, ...kept])] : kept })

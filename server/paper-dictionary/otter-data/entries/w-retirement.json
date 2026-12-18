@@ -42,14 +42,7 @@
       }
     }
   ],
-  "forms": [
-    {
-      "form": "retirements",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0

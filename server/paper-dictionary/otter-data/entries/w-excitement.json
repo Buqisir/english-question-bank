@@ -30,14 +30,7 @@
       ]
     }
   ],
-  "forms": [
-    {
-      "form": "excitements",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0

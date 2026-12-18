@@ -31,7 +31,23 @@
     {
       "form": "overviews",
       "tags": [
-        "plural"
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overviewing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overviewed",
+      "tags": [
+        "participle",
+        "past"
       ]
     }
   ],
@@ -48,6 +64,19 @@
       "senseId": "w:overview#s1",
       "pos": "n.",
       "glossZh": "概览；概要",
+      "pronunciationId": "w:overview#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overview#s2",
+      "pos": "v.",
+      "glossZh": "概述",
       "pronunciationId": "w:overview#p-main",
       "origin": "dictionary",
       "counts": {

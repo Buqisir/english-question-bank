@@ -27,14 +27,7 @@
       }
     }
   ],
-  "forms": [
-    {
-      "form": "compassions",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0

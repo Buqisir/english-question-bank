@@ -45,14 +45,7 @@
       ]
     }
   ],
-  "forms": [
-    {
-      "form": "flexibilities",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0

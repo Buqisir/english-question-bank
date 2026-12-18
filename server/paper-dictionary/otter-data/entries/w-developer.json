@@ -71,6 +71,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:developer#s2",
+      "pos": "n.",
+      "glossZh": "软件开发者",
+      "pronunciationId": "w:developer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

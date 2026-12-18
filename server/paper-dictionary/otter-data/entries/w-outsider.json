@@ -71,6 +71,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:outsider#s2",
+      "pos": "n.",
+      "glossZh": "新来者；外来者",
+      "pronunciationId": "w:outsider#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

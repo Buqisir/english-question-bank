@@ -27,14 +27,7 @@
       }
     }
   ],
-  "forms": [
-    {
-      "form": "excellences",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0

@@ -27,14 +27,7 @@
       }
     }
   ],
-  "forms": [
-    {
-      "form": "moderations",
-      "tags": [
-        "plural"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0
