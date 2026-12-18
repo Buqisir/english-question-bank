@@ -34,7 +34,7 @@ const cookie = login.headers.getSetCookie().map(value => /^eqb_session=([^;]+)/.
 if (!cookie) fail('登录没有返回会话')
 
 const url = `${origin}/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/pdf-upgrade-pack`
-const headers = { cookie: `eqb_session=${cookie}`, origin, 'content-type': 'application/json' }
+const headers = { cookie: `eqb_session=${cookie}`, origin, 'x-eqb-csrf': 'owner-review', 'content-type': 'application/json' }
 if (download) {
   const response = await fetch(`${url}?edition=${edition}`, { headers })
   if (!response.ok) fail(`下载失败：${response.status} ${await response.text()}`)
