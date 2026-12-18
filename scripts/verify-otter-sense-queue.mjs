@@ -621,7 +621,11 @@ try {
   assert.deepEqual(dropSingle(sq).items.map(item => item.singleSense), [null, 'w:viewer#s1', 'w:viewer#s1'],
     'capitalized word mid-sentence loses its single-sense shortcut; sentence-initial and lower-case keep it')
   assert(thin({ sentenceText: 'viewer', start: 0, end: 6 }), 'a one-word option is thin context: no single-sense shortcut')
-  console.log('ok single sense: no shortcut for capitalized words mid-sentence or bare option words')
+  const nq = { entries: { 'w:poppy': { senses: [{ id: 'w:poppy#s1' }] } }, items: [
+    { sentenceText: 'Poppy said she would come.', start: 0, end: 5, candidates: ['w:poppy'], singleSense: 'w:poppy#s1' }] }
+  assert.equal(dropSingle(nq).items[0].singleSense, null, 'name-like entries (single-sense-skip-entries.json) lose the shortcut even at sentence start')
+  assert.equal(dropSingle(nq, new Set()).items[0].singleSense, 'w:poppy#s1', 'off the list, a sentence-initial capital keeps the shortcut')
+  console.log('ok single sense: no shortcut for capitalized words mid-sentence, name-like entries or bare option words')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 
