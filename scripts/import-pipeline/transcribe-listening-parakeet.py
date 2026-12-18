@@ -28,7 +28,7 @@ MODEL = "nemo-parakeet-tdt-0.6b-v2"
 QUANTIZATION = "int8"
 # Pinned snapshot installed by .agents/setup; never downloaded implicitly here.
 MODEL_REPO = "istupakov/parakeet-tdt-0.6b-v2-onnx"
-MODEL_REVISION = "0bbb45a3365852604aef28b538a8f066f4ccaa85"
+MODEL_REVISION = "adf8a747f5575a5305f17542fba5c695b2adea18"  # tag onnx-asr-v0.13; see .agents/setup
 MODEL_SNAPSHOT = Path(os.environ.get("EQB_PARAKEET_MODEL") or Path.home() / ".cache/huggingface/hub"
                       / ("models--" + MODEL_REPO.replace("/", "--")) / "snapshots" / MODEL_REVISION)
 SAMPLE_RATE = 16000

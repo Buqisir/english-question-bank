@@ -163,7 +163,12 @@ onnxruntime_version="1.32.0"
 listening_asr_model="mobiuslabsgmbh/faster-whisper-large-v3-turbo"
 listening_asr_revision="0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
 parakeet_model="istupakov/parakeet-tdt-0.6b-v2-onnx"
-parakeet_revision="0bbb45a3365852604aef28b538a8f066f4ccaa85"
+# Upstream rewrote this repo's history on 2026-12-16 (old pin 0bbb45a3 is gone) and moved
+# main to a re-quantized export. adf8a747 (tag onnx-asr-v0.13, "Previous version") holds
+# the files we pinned on 2026-12-07; the hashes below catch any later silent change.
+parakeet_revision="adf8a747f5575a5305f17542fba5c695b2adea18"
+parakeet_sha256="3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155  encoder-model.int8.onnx
+a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3  decoder_joint-model.int8.onnx"
 if ! "$listening_asr_python" -c \
   "import importlib.metadata as m; assert m.version('faster-whisper') == '$listening_asr_version'; assert m.version('ctranslate2') == '$ctranslate2_version'; assert m.version('onnx-asr') == '$onnx_asr_version'; assert m.version('onnxruntime') == '$onnxruntime_version'; import scipy" \
   >/dev/null 2>&1; then
@@ -179,6 +184,8 @@ fi
 # The HF cache keeps models across runs; snapshot_download only fetches what is missing.
 step "caching the pinned listening ASR models" "$listening_asr_python" -c \
   "from huggingface_hub import snapshot_download as s; s('$listening_asr_model', revision='$listening_asr_revision'); s('$parakeet_model', revision='$parakeet_revision', allow_patterns=['config.json', 'vocab.txt', '*.int8.onnx'])"
+step "checking the pinned Parakeet model file hashes" bash -c \
+  "cd \"\$HOME/.cache/huggingface/hub/models--istupakov--parakeet-tdt-0.6b-v2-onnx/snapshots/$parakeet_revision\" && printf '%s\n' \"\$1\" | shasum -a 256 --quiet -c -" _ "$parakeet_sha256"
 step "checking offline loading of the listening ASR models" env HF_HUB_OFFLINE=1 "$listening_asr_python" -c \
   "from pathlib import Path; import onnx_asr; from faster_whisper import WhisperModel; h=Path.home()/'.cache/huggingface/hub'; WhisperModel(str(h/'models--mobiuslabsgmbh--faster-whisper-large-v3-turbo/snapshots/$listening_asr_revision'), device='cpu', compute_type='int8'); onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v2', h/'models--istupakov--parakeet-tdt-0.6b-v2-onnx/snapshots/$parakeet_revision', quantization='int8'); print('Parakeet v2 and Whisper turbo offline cache ready')"
 step "checking English and Simplified Chinese OCR data" bash -c \
