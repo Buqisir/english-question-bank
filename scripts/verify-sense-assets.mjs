@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs'
 import { compactSenseAssets, createSenseAssets, dedupeEntryAssets } from '../server/paper-dictionary/senseAssets.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-for (const script of ['scripts/sense-assets/build-sense-assets.mjs', 'scripts/sense-assets/build-next-queue.mjs']) {
+// 过生词配图覆盖表也从词书生成，一并核对（读库换图的行为在 scripts/verify-vocabulary-visual-overrides.mjs，过生词冻结不进日常 CI）。
+for (const script of ['scripts/sense-assets/build-sense-assets.mjs', 'scripts/sense-assets/build-next-queue.mjs', 'scripts/word-books/build-vocabulary-visuals.mjs']) {
   execFileSync(process.execPath, [script, '--check'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
 }
 
