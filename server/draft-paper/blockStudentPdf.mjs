@@ -1,0 +1,560 @@
+// BUB-524: student PDF products counted in A3 sheets (one A3 printed on both
+// sides = 4 A4 pages). Three products replace largeNoListening / economy8 /
+// largeComplete for new versions; the historical planner stays for replay.
+//
+//   noListening8      12pt, 8 pages, one passage per page where it fits
+//   listening8        10.5pt, listening included, one leading, target 8 pages
+//   listeningComfort  12pt, listening pages + the noListening8 pages unchanged
+//
+// Typography, margins, notices and section chrome are the existing student
+// product (applyStudentProductLayout). Only leading, page breaks between
+// question groups and writing-box heights change. The algorithm measures every
+// unit (a group with its preceding section chrome) at two leadings, solves the
+// page split with dynamic programming (Mittelbach-style global optimisation
+// rather than greedy Paged.js filling), then verifies with one Paged.js render
+// and recalibrates on a spill. Spec: Claude Doc「学生卷 PDF 按 A3 纸页数分档：
+// 正式改法」rev 27 and Linear BUB-524.
+import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
+import { applyStudentProductLayout } from './studentProductPdf.mjs'
+import { applyPlannedGroupBreaks, inspectGroups } from './fixedPagePdfPlanner.mjs'
+
+export const BLOCK_PDF_EDITIONS = Object.freeze(['noListening8', 'listening8', 'listeningComfort'])
+export const BLOCK_PLANNER_VERSION = 'block-student-pdf-v1'
+export const BLOCK_PDF_PROFILE = 'student-block-v1'
+
+const STANDARD_BOX = Object.freeze({ application: 65, continuation: 57 })
+const PX_PER_PT = 96 / 72
+const MM_TO_PT = 72 / 25.4
+const STEP = 0.25
+// Safety per page plus 1.5 lines at each page break inside a block absorb the
+// gaps left by atomic questions (measured on the 2024 I / 2023 four-province papers).
+const PAGE_SLACK_PT = 6
+const BREAK_SLACK_LINES = 1.5
+const MAX_VERIFY_ROUNDS = 8
+// A page counts as used when some group fragment on it is taller than this
+// (about three lines); an emptier page is a blank page.
+const BLANK_PAGE_PX = 60
+
+// Owner 2026-12-17 (BUB-524): the no-listening ladder. Font size never drops.
+// strict: one passage per page, every block 16–20pt, blocks of ≤4 groups / ≤3 pages.
+// flex: long readings may run together in one block (any size), each block
+//   ≥15 (then ≥14) pt; more blocks first, so cloze / grammar+application /
+//   continuation keep a roomy page each; leading spread capped at 3pt.
+// comfort12: three A3 sheets, ≤12 pages, strict rules, fewest pages.
+export const NO_LISTENING_TIERS = Object.freeze([
+  Object.freeze({ tier: 'strict', budget: 8, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: false }),
+  Object.freeze({ tier: 'flex15', budget: 8, min: 15, good: 15, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false }),
+  Object.freeze({ tier: 'flex14', budget: 8, min: 14, good: 14, maxGroups: 12, maxSpan: 8, spread: 3, fewestPages: false }),
+  Object.freeze({ tier: 'comfort12', budget: 12, min: 16, good: 16, maxGroups: 4, maxSpan: 3, spread: null, fewestPages: true }),
+])
+const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
+const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, measure: [14, 18], budget: 8 })
+const LISTENING_COMFORT = Object.freeze({ max: 19.5, min: 16 })
+
+// The same selector list the student product uses for its fixed leading.
+const LEADING_SELECTORS = `.section-header,.canonical-reading-body,.canonical-reading-title,.canonical-reading-subtitle,.canonical-reading-passage-letter,.canonical-reading-column-heading,.reading-meta-instruction,.canonical-reading-figure figcaption,.canonical-reading-table td,.canonical-reading-table th,.canonical-option-bank-region[data-canonical-bank-heading-state],[data-canonical-writing-chrome-role],.question-group .passage p,.question-group .stem,.question-group .canonical-options,.question-group .canonical-options > span,.question-group .options-inline,.question-group .question,.canonical-option-bank-item,.canonical-option-bank-heading,.canonical-application-prompt,.canonical-application-prompt > p,.canonical-continuation-material,.canonical-continuation-material > p,.canonical-application-given,.canonical-application-given p,.writing-starter-line,.canonical-listening-chrome,.canonical-listening-chrome :is(h2,h3,p,span,div),.canonical-listening-segment-cue,.options-grid--listening,.options-grid--listening > span,p,li,div,span`
+
+// The subtitle inside an atomic heading+figure pair carries break-after:avoid.
+// Paged.js then chains that avoid back through the passage letter and moves a
+// whole passage that fits to the next page, leaving page 1 with only the
+// title and「A」(hangzhou 2026-04 three-province paper at 15pt). The pair is
+// already unbreakable, so the inner avoid adds nothing; new products only.
+const BLOCK_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
+
+function planError(message, details = {}) {
+  return Object.assign(new Error(message), { code: 'PAPER_BLOCK_PLAN_IMPOSSIBLE', ...details })
+}
+
+export function blockEditionFont(edition) {
+  if (!BLOCK_PDF_EDITIONS.includes(edition)) throw new Error(`Unknown block PDF edition ${edition}`)
+  return edition === 'listening8' ? SMALL.fontSizePt : LARGE.fontSizePt
+}
+
+const roundStep = value => Math.round(value / STEP) * STEP
+
+// ---------------------------------------------------------------------------
+// HTML: units and per-block leading
+
+function styledBase(html, edition, box) {
+  const fontSizePt = blockEditionFont(edition)
+  // Reuse the student product typography verbatim. Its 10.5pt variant is only
+  // legal under the economy8 id; layout validation is the same contract.
+  return applyStudentProductLayout(html, {
+    profile: 'student-friendly-v1', fontSizePt, figureLayout: 'natural', answerBoxHeightsMm: box,
+  }, fontSizePt === 12 ? 'largeNoListening' : 'economy8')
+}
+
+export function splitUnits(html) {
+  const bodyStart = html.indexOf('</header>')
+  const bodyEnd = html.lastIndexOf('</body>')
+  if (bodyStart < 0 || bodyEnd < bodyStart || html.indexOf('<header class="canonical-paper-opening"') < 0) {
+    throw planError('学生卷缺少卷头或正文，无法分块')
+  }
+  const start = bodyStart + '</header>'.length
+  const body = html.slice(start, bodyEnd)
+  const units = []
+  let cursor = 0
+  for (const match of body.matchAll(/<section class="question-group"[^>]*data-canonical-group-id="([^"]+)"[^>]*>/g)) {
+    const end = body.indexOf('</section>', match.index) + '</section>'.length
+    if (end < match.index + 10 || match.index < cursor) throw planError('题组 HTML 嵌套，无法分块')
+    const chunk = body.slice(cursor, end)
+    units.push({
+      id: match[1],
+      listening: /data-canonical-group-type="listening"/.test(match[0]),
+      application: /canonical-application-response/.test(chunk),
+      continuation: /canonical-continuation-response/.test(chunk),
+      start: cursor, end,
+    })
+    cursor = end
+  }
+  if (!units.length) throw planError('学生卷没有题组')
+  return { head: html.slice(0, start), headerStart: html.indexOf('<header class="canonical-paper-opening"'), body, units, tail: body.slice(cursor), closing: html.slice(bodyEnd) }
+}
+
+function leadingCss(blocks) {
+  return blocks.map((block, index) => `[data-pdf-block="${index}"]{--paper-seven-baseline:${block.lh}pt;--paper-cloze-baseline:${block.lh}pt;--paper-grammar-fill-baseline:${block.lh}pt;--paper-heading-line-height:${block.lh}pt;line-height:${block.lh}pt!important}
+[data-pdf-block="${index}"] :is(${LEADING_SELECTORS}){line-height:${block.lh}pt!important}`).join('\n')
+}
+
+// blocks: [{ from, to, lh }] over unit indexes; every block after the first
+// starts on a new page. `isolated` drops the opening (measurement only).
+function buildBlockHtml(parts, blocks, { isolated = false, extraCss = '' } = {}) {
+  const { head, headerStart, body, units, tail, closing } = parts
+  const opening = blocks[0].from === 0 && !isolated ? head : head.slice(0, headerStart)
+  const inner = blocks.map((block, index) => units.slice(block.from, block.to + 1).map((unit, n) =>
+    `<div class="pdf-block-unit" data-pdf-block="${index}"${n === 0 && (index > 0 || opening !== head) ? ' data-pdf-planned-break' : ''}>${body.slice(unit.start, unit.end)}</div>`).join('')).join('')
+  const lead = opening !== head ? '<div class="pdf-block-lead">&nbsp;</div>' : ''
+  const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${BLOCK_FIX_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
+  return applyPlannedGroupBreaks((opening + lead + inner + tail + closing).replace('</head>', css), [])
+}
+
+// ---------------------------------------------------------------------------
+// Measurement: every unit on its own page at two leadings. Line wrapping
+// depends only on the measure (column width), so height = a + b × leading.
+
+async function measureUnits(parts, at, render) {
+  const blocks = parts.units.map((_, index) => ({ from: index, to: index, lh: at }))
+  const html = buildBlockHtml(parts, blocks, { isolated: true, extraCss: '\n.pdf-block-unit{display:flow-root}' })
+  const result = await render(html, { generatePdf: false, inspect: page => page.evaluate(() => {
+    const heights = {}
+    let area = 0
+    for (const pageElement of document.querySelectorAll('.pagedjs_page')) {
+      area = pageElement.querySelector('.pagedjs_area').getBoundingClientRect().height
+      for (const element of pageElement.querySelectorAll('.pdf-block-unit')) {
+        const key = element.dataset.pdfBlock
+        heights[key] = (heights[key] || 0) + element.getBoundingClientRect().height
+      }
+    }
+    return { heights, area }
+  }) })
+  return result.inspection
+}
+
+async function measureOpening(parts, lh, render) {
+  const html = buildBlockHtml(parts, [{ from: 0, to: 0, lh }], { extraCss: '\n.pdf-block-unit{display:flow-root}' })
+  const result = await render(html, { generatePdf: false, inspect: page => page.evaluate(() => {
+    const pageElement = document.querySelector('.pagedjs_page')
+    const area = pageElement.querySelector('.pagedjs_area').getBoundingClientRect()
+    const unit = pageElement.querySelector('.pdf-block-unit')
+    return unit ? unit.getBoundingClientRect().top - area.top : 0
+  }) })
+  return result.inspection
+}
+
+export async function measureBlockModel(parts, { render, at = LARGE.measure }) {
+  const [low, high] = at
+  const [a, b, opening] = await Promise.all([
+    measureUnits(parts, low, render), measureUnits(parts, high, render), measureOpening(parts, low, render)])
+  return {
+    areaPt: a.area / PX_PER_PT,
+    openingPt: opening / PX_PER_PT,
+    units: parts.units.map((unit, index) => {
+      const hLow = (a.heights[index] || 0) / PX_PER_PT
+      const hHigh = (b.heights[index] || 0) / PX_PER_PT
+      const slope = (hHigh - hLow) / (high - low)
+      return { id: unit.id, fixedPt: hLow - low * slope, perLeadingPt: slope }
+    }),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dynamic programming over unit ranges (pure; unit-tested without Chromium).
+
+export function blockHeight(model, units, from, to, lh, box) {
+  let height = from === 0 ? model.openingPt : 0
+  for (let index = from; index <= to; index += 1) {
+    height += model.units[index].fixedPt + model.units[index].perLeadingPt * lh
+    if (units[index].application) height += (box.application - STANDARD_BOX.application) * MM_TO_PT
+    if (units[index].continuation) height += (box.continuation - STANDARD_BOX.continuation) * MM_TO_PT
+  }
+  return height
+}
+
+function fits(model, units, from, to, span, lh, box) {
+  return blockHeight(model, units, from, to, lh, box) + PAGE_SLACK_PT * span + (span - 1) * BREAK_SLACK_LINES * lh <= span * model.areaPt
+}
+
+function largestLeading(model, units, from, to, span, box, { min, max }) {
+  for (let lh = max; lh >= min - 1e-9; lh -= STEP) if (fits(model, units, from, to, span, lh, box)) return lh
+  return null
+}
+
+// Box yields before leading: keep the standard box when the block already
+// reaches `target`; otherwise shrink by 5mm steps to the paper's floor.
+function evaluateBlock(model, units, from, to, span, target, options) {
+  const hasApplication = units.slice(from, to + 1).some(unit => unit.application)
+  const hasContinuation = units.slice(from, to + 1).some(unit => unit.continuation)
+  const box = { ...STANDARD_BOX }
+  const own = () => ({ ...(hasApplication ? { application: box.application } : {}), ...(hasContinuation ? { continuation: box.continuation } : {}) })
+  if (!hasApplication && !hasContinuation) return { lh: largestLeading(model, units, from, to, span, box, options), box: {} }
+  let best = null
+  for (let step = 0; step < 12; step += 1) {
+    const lh = largestLeading(model, units, from, to, span, box, options)
+    if (lh !== null && (!best || lh > best.lh)) best = { lh, box: own() }
+    if (lh !== null && lh >= target) return { lh, box: own() }
+    if (box.application <= options.floor.application && box.continuation <= options.floor.continuation) break
+    if (hasApplication) box.application = Math.max(options.floor.application, box.application - 5)
+    if (hasContinuation) box.continuation = Math.max(options.floor.continuation, box.continuation - 5)
+  }
+  return best ?? { lh: null, box: {} }
+}
+
+function solveOnce(model, units, options, target, good) {
+  const { budget, maxGroups, maxSpan, comfort, fewestPages } = options
+  const key = value => [Math.min(value.minL, good), value.blocks, fewestPages ? -value.pages : 0, value.minL, value.boxSum, value.sumL]
+  const better = (a, b) => {
+    if (!b) return true
+    const ka = key(a); const kb = key(b)
+    for (let index = 0; index < ka.length; index += 1) {
+      if (ka[index] > kb[index] + 1e-9) return true
+      if (ka[index] < kb[index] - 1e-9) return false
+    }
+    return false
+  }
+  const memo = new Map()
+  const solve = (from, used) => {
+    if (from === units.length) return { minL: Infinity, blocks: 0, pages: 0, boxSum: 0, sumL: 0, plan: [] }
+    const memoKey = `${from},${used}`
+    if (memo.has(memoKey)) return memo.get(memoKey)
+    let best = null
+    for (let to = from; to < Math.min(units.length, from + maxGroups); to += 1) {
+      for (let span = 1; span <= maxSpan && used + span <= budget; span += 1) {
+        const block = evaluateBlock(model, units, from, to, span, target, options)
+        if (block.lh === null) continue
+        const rest = solve(to + 1, used + span)
+        if (!rest) continue
+        const candidate = {
+          minL: Math.min(rest.minL, Math.min(block.lh, comfort)), blocks: rest.blocks + 1, pages: rest.pages + span,
+          boxSum: rest.boxSum + Object.values(block.box).reduce((sum, value) => sum + value, 0),
+          sumL: rest.sumL + block.lh,
+          plan: [{ from, to, span, lh: block.lh, box: block.box }, ...rest.plan],
+        }
+        if (better(candidate, best)) best = candidate
+      }
+    }
+    memo.set(memoKey, best)
+    return best
+  }
+  return solve(0, 0)
+}
+
+// Two passes: the first finds the tightest block with standard boxes; the
+// second lets boxes shrink only where that raises a block towards it.
+export function solveBlockPlan(model, units, options) {
+  let good = options.good
+  let solution = solveOnce(model, units, options, options.comfort, good)
+  if (solution) solution = solveOnce(model, units, options, Math.min(options.comfort, solution.minL), good) ?? solution
+  if (solution && solution.minL < good) {
+    good = solution.minL
+    solution = solveOnce(model, units, options, Math.min(options.comfort, solution.minL), good) ?? solution
+  }
+  if (!solution) return null
+  if (options.spread !== null) {
+    const cap = solution.minL + options.spread
+    solution = { ...solution, plan: solution.plan.map(block => ({ ...block, lh: Math.min(block.lh, cap) })) }
+  }
+  return solution
+}
+
+// ---------------------------------------------------------------------------
+// Verification against a real Paged.js render
+
+export function combinedBox(plan) {
+  const box = { ...STANDARD_BOX }
+  for (const block of plan) Object.assign(box, block.box)
+  return box
+}
+
+function blankPages(result) {
+  const blank = []
+  for (let page = 1; page <= result.pageCount; page += 1) {
+    if (!result.inspection.some(group => group.fragments.some(fragment => fragment.page === page && fragment.height > BLANK_PAGE_PX))) blank.push(page)
+  }
+  return blank
+}
+
+// Checks each block starts on its planned page and stays within its span.
+// Returns the first spill as { index, overPt } or null.
+export function findSpill(plan, units, result) {
+  const byId = new Map(result.inspection.map(group => [group.id, group]))
+  let page = 1
+  for (const [index, block] of plan.entries()) {
+    const groups = units.slice(block.from, block.to + 1).map(unit => byId.get(unit.id))
+    if (groups.some(group => !group)) return { index, overPt: 24 }
+    const pages = [...new Set(groups.flatMap(group => group.pages))]
+    const last = page + block.span - 1
+    if (Math.min(...pages) !== page || Math.max(...pages) > last) {
+      const over = groups.flatMap(group => group.fragments).filter(fragment => fragment.page > last)
+        .reduce((sum, fragment) => sum + fragment.height, 0) / PX_PER_PT
+      return { index, overPt: Math.max(over, 12) }
+    }
+    page = Math.max(...pages) + 1
+  }
+  return null
+}
+
+function writingIntact(result, units) {
+  const application = result.inspection.filter(group => group.applicationPresent)
+  const continuation = result.inspection.filter(group => group.continuationAnswerPages)
+  if (application.length !== units.filter(unit => unit.application).length) return false
+  if (continuation.length !== units.filter(unit => unit.continuation).length) return false
+  return !result.inspection.some(group => (group.optionBankPages?.length ?? 0) > 1)
+    && application.every(group => group.applicationPromptPages?.length === 1 && group.applicationAnswerPages?.length === 1
+      && group.applicationPromptPage === group.applicationAnswerPage)
+    && continuation.every(group => group.continuationAnswerPages.length === 1
+      && group.continuationMaterialPages?.at(-1) === group.continuationAnswerPages[0])
+}
+
+async function renderPlan(html, edition, plan, render, { generatePdf = true } = {}) {
+  const box = combinedBox(plan)
+  const parts = splitUnits(styledBase(html, edition, box))
+  return render(buildBlockHtml(parts, plan), { inspect: inspectGroups, generatePdf })
+}
+
+function floorFor(html, fontSizePt) {
+  return {
+    application: html.includes('data-canonical-drawing-area-id=') ? applicationDrawingAreaPolicy.minimumApplicationHeightMm : 24,
+    continuation: fontSizePt === 12 ? 27 : 24,
+  }
+}
+
+// Plan + verify one tier. Spills add the measured excess to the block's last
+// unit and replan (never below the tier's minimum leading); a box that its
+// own given text overflows raises that family's floor by 5mm and replans.
+async function planTier(html, edition, parts, model, tier, render, log) {
+  const units = parts.units
+  const options = { ...tier, comfort: LARGE.comfort, max: LARGE.max, floor: floorFor(html, LARGE.fontSizePt) }
+  const calibrated = structuredClone(model)
+  let solution = solveBlockPlan(calibrated, units, options)
+  for (let round = 0; solution && round < MAX_VERIFY_ROUNDS; round += 1) {
+    let result
+    try {
+      result = await renderPlan(html, edition, solution.plan, render)
+    } catch (error) {
+      if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+      log.push({ tier: tier.tier, round, overflow: error.answerBoxFamily || error.splitGroupId || 'layout' })
+      if (['application', 'continuation'].includes(error.answerBoxFamily)) {
+        const used = combinedBox(solution.plan)[error.answerBoxFamily]
+        if (used >= STANDARD_BOX[error.answerBoxFamily]) return null
+        options.floor = { ...options.floor, [error.answerBoxFamily]: Math.min(STANDARD_BOX[error.answerBoxFamily], used + 5) }
+      } else {
+        const index = units.findIndex(unit => unit.id === error.splitGroupId)
+        if (index < 0) return null
+        calibrated.units[index].fixedPt += 24
+      }
+      solution = solveBlockPlan(calibrated, units, options)
+      continue
+    }
+    const spill = findSpill(solution.plan, units, result)
+    const blank = blankPages(result)
+    const intact = writingIntact(result, units)
+    log.push({ tier: tier.tier, round, pages: result.pageCount, spill: spill ? units[solution.plan[spill.index].from].id : null, blank })
+    if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
+      return { solution, result, rounds: round + 1 }
+    }
+    if (!spill) return null
+    calibrated.units[solution.plan[spill.index].to].fixedPt += spill.overPt + PAGE_SLACK_PT
+    solution = solveBlockPlan(calibrated, units, options)
+  }
+  return null
+}
+
+function planRecord(edition, tier, units, plan, result, rounds) {
+  return {
+    planner: BLOCK_PLANNER_VERSION, edition, tier, fontSizePt: blockEditionFont(edition),
+    pageCount: result.pageCount, verifyRounds: rounds,
+    answerBoxHeightsMm: combinedBox(plan),
+    blocks: plan.map(block => ({ fromGroupId: units[block.from].id, toGroupId: units[block.to].id, pages: block.span, lineHeightPt: block.lh })),
+  }
+}
+
+function assertListening(parts, expected) {
+  const listening = parts.units.filter(unit => unit.listening).length
+  if (expected ? listening !== 2 : listening !== 0) {
+    throw planError(expected ? '有听力版需要完整的两个听力题组' : '无听力大字的输入不能含听力题组', { code: 'LISTENING_PAIR_REQUIRED' })
+  }
+  return listening
+}
+
+// ---------------------------------------------------------------------------
+// Products
+
+async function planNoListening8(html, render) {
+  const parts = splitUnits(styledBase(html, 'noListening8', STANDARD_BOX))
+  assertListening(parts, false)
+  const model = await measureBlockModel(parts, { render })
+  const log = []
+  for (const tier of NO_LISTENING_TIERS) {
+    const fit = await planTier(html, 'noListening8', parts, model, tier, render, log)
+    if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
+      plan: planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds), log }
+  }
+  throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
+}
+
+// Listening first, filled to whole pages (19.5 → 16pt), then the
+// noListening8 blocks exactly as planned. Paged.js page counts are not
+// monotone in leading, so every listening candidate is rendered.
+async function planListeningComfort(html, render, noListeningPlan) {
+  const parts = splitUnits(styledBase(html, 'listeningComfort', STANDARD_BOX))
+  assertListening(parts, true)
+  if (noListeningPlan?.planner !== BLOCK_PLANNER_VERSION || noListeningPlan.edition !== 'noListening8') {
+    throw planError('有听力大字需要本卷的无听力大字分页计划')
+  }
+  const index = new Map(parts.units.map((unit, at) => [unit.id, at]))
+  const listeningEnd = parts.units.findLastIndex(unit => unit.listening)
+  if (listeningEnd !== 1 || index.get(noListeningPlan.blocks[0].fromGroupId) !== 2) throw planError('听力题组须在卷首且紧接无听力部分')
+  const rest = noListeningPlan.blocks.map(block => ({ from: index.get(block.fromGroupId), to: index.get(block.toGroupId),
+    span: block.pages, lh: block.lineHeightPt, box: {} }))
+  if (rest.some(block => block.from === undefined || block.to === undefined)) throw planError('无听力大字计划的题组不在本卷')
+  rest.at(-1).box = { ...noListeningPlan.answerBoxHeightsMm }
+  const model = await measureBlockModel({ ...parts, units: parts.units.slice(0, 2) }, { render })
+  const units = parts.units
+  const naturalPages = Math.ceil((blockHeight(model, units, 0, 1, LISTENING_COMFORT.max, STANDARD_BOX) + PAGE_SLACK_PT) / model.areaPt)
+  const fewer = naturalPages > 1 ? largestLeading(model, units, 0, 1, naturalPages - 1, STANDARD_BOX, LISTENING_COMFORT) : null
+  const target = fewer === null ? naturalPages : naturalPages - 1
+  let lh = fewer === null ? LISTENING_COMFORT.max : Math.min(fewer, LISTENING_COMFORT.max)
+  const log = []
+  for (let round = 0; round < 16; round += 1) {
+    const plan = [{ from: 0, to: 1, span: target, lh, box: {} }, ...rest]
+    const result = await renderPlan(html, 'listeningComfort', plan, render)
+    const spill = findSpill(plan, units, result)
+    log.push({ tier: 'listening', round, lh, pages: result.pageCount, spill: spill ? units[plan[spill.index].from].id : null })
+    if (!spill && !blankPages(result).length && writingIntact(result, units)) {
+      return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
+        plan: { ...planRecord('listeningComfort', noListeningPlan.tier, units, plan, result, round + 1), answerBoxHeightsMm: combinedBox(plan) }, log }
+    }
+    if (!spill || spill.index !== 0 || lh - STEP < LISTENING_COMFORT.min - 1e-9) break
+    lh -= STEP
+  }
+  throw planError('有听力大字：听力在 16pt 也排不进计划页数，或后面的块未按计划落页', { log })
+}
+
+// One leading for the whole paper, listening first, natural flow. The box
+// yields first, but only when it buys ≥0.5pt of leading.
+async function planListening8(html, render) {
+  const parts = splitUnits(styledBase(html, 'listening8', STANDARD_BOX))
+  assertListening(parts, true)
+  const units = parts.units
+  const model = await measureBlockModel(parts, { render, at: SMALL.measure })
+  const floor = floorFor(html, SMALL.fontSizePt)
+  const boxes = []
+  for (let application = 65, continuation = 57; ; application -= 5, continuation -= 5) {
+    const box = { application: Math.max(application, floor.application), continuation: Math.max(continuation, floor.continuation) }
+    if (boxes.some(entry => entry.application === box.application && entry.continuation === box.continuation)) break
+    boxes.push(box)
+  }
+  const log = []
+  let pick = null
+  let raisedFloor = { ...floor }
+  // The model ignores atomic-question gaps in natural flow; learn its bias from
+  // each rendered fit so the next box starts close to its answer.
+  let bias = 0.75
+  for (const box of boxes) {
+    if (box.application < raisedFloor.application || box.continuation < raisedFloor.continuation) continue
+    // Start just above the calibrated estimate; every candidate is rendered.
+    const estimate = largestLeading(model, units, 0, units.length - 1, SMALL.budget, box, { min: SMALL.min - 4, max: SMALL.max + 4 })
+    const start = Math.max(SMALL.min, Math.min(SMALL.max, estimate === null ? SMALL.min : roundStep(estimate - bias + 0.5)))
+    // A smaller box is only worth rendering when it can buy ≥0.5pt.
+    if (pick && estimate !== null && estimate - bias + 0.5 < pick.lh + 0.5 - 1e-9) continue
+    let found = null
+    for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
+      const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh, box }]
+      let result
+      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false }) } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        log.push({ box, lh, overflow: error.answerBoxFamily || 'layout' })
+        if (error.answerBoxFamily) raisedFloor = { ...raisedFloor, [error.answerBoxFamily]: box[error.answerBoxFamily] + 1 }
+        break
+      }
+      log.push({ box, lh, pages: result.pageCount })
+      if (result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)) { found = lh; break }
+    }
+    if (found !== null && estimate !== null) bias = estimate - found
+    if (found !== null && (!pick || found >= pick.lh + 0.5)) pick = { box, lh: found }
+    if (pick && pick.lh >= SMALL.comfort) break
+  }
+  // Owner 2026-12-17: always produced; a paper that cannot reach 8 pages at
+  // 14pt prints at 14pt with standard boxes and states its real page count.
+  const chosen = pick ?? { box: { ...STANDARD_BOX }, lh: SMALL.min }
+  const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: chosen.lh, box: chosen.box }]
+  const result = await renderPlan(html, 'listening8', plan, render)
+  return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
+    plan: { ...planRecord('listening8', pick ? 'continuous' : 'continuous-over', units, plan, result, 1), blocks: [{
+      fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: chosen.lh }] }, log }
+}
+
+export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null }) {
+  if (edition === 'noListening8') return planNoListening8(html, render)
+  if (edition === 'listening8') return planListening8(html, render)
+  if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan)
+  throw new Error(`Unknown block PDF edition ${edition}`)
+}
+
+// ---------------------------------------------------------------------------
+// Frozen plans: replay without planning; byte-identical for the same input.
+
+export function validateBlockPlan(plan, edition) {
+  const keys = ['planner', 'edition', 'tier', 'fontSizePt', 'pageCount', 'verifyRounds', 'answerBoxHeightsMm', 'blocks']
+  const tiers = edition === 'listening8' ? ['continuous', 'continuous-over'] : NO_LISTENING_TIERS.map(tier => tier.tier)
+  const lhRange = edition === 'listening8' ? [SMALL.min, SMALL.max] : [14, LARGE.max]
+  const box = plan?.answerBoxHeightsMm
+  if (!plan || Object.keys(plan).sort().join() !== [...keys].sort().join()
+    || plan.planner !== BLOCK_PLANNER_VERSION || plan.edition !== edition || !tiers.includes(plan.tier)
+    || plan.fontSizePt !== blockEditionFont(edition)
+    || !Number.isSafeInteger(plan.pageCount) || plan.pageCount < 1 || plan.pageCount > 12
+    || !Number.isSafeInteger(plan.verifyRounds) || plan.verifyRounds < 1
+    || !box || Object.keys(box).sort().join() !== 'application,continuation'
+    || !Number.isInteger(box.application) || box.application < 24 || box.application > 65
+    || !Number.isInteger(box.continuation) || box.continuation < (plan.fontSizePt === 12 ? 27 : 24) || box.continuation > 57
+    || !Array.isArray(plan.blocks) || !plan.blocks.length
+    || plan.blocks.some(block => Object.keys(block).sort().join() !== 'fromGroupId,lineHeightPt,pages,toGroupId'
+      || typeof block.fromGroupId !== 'string' || typeof block.toGroupId !== 'string'
+      || !Number.isSafeInteger(block.pages) || block.pages < 1 || block.pages > 12
+      || typeof block.lineHeightPt !== 'number' || Math.abs(roundStep(block.lineHeightPt) - block.lineHeightPt) > 1e-9
+      || block.lineHeightPt < (edition === 'listeningComfort' && block === plan.blocks[0] ? LISTENING_COMFORT.min : lhRange[0])
+      || block.lineHeightPt > (edition === 'listeningComfort' && block === plan.blocks[0] ? LISTENING_COMFORT.max : lhRange[1]))) {
+    throw Object.assign(new Error('分块分页计划无效'), { code: 'PAPER_BLOCK_PLAN_INVALID' })
+  }
+  return structuredClone(plan)
+}
+
+export async function renderExplicitBlockStudentPdf(html, { edition, plan, render }) {
+  validateBlockPlan(plan, edition)
+  const parts = splitUnits(styledBase(html, edition, plan.answerBoxHeightsMm))
+  const index = new Map(parts.units.map((unit, at) => [unit.id, at]))
+  let expected = 0
+  const blocks = plan.blocks.map(block => {
+    const from = index.get(block.fromGroupId)
+    const to = index.get(block.toGroupId)
+    if (from !== expected || to === undefined || to < from) throw Object.assign(new Error('分块分页计划与卷面题组不一致'), { code: 'PAPER_BLOCK_PLAN_INVALID' })
+    expected = to + 1
+    return { from, to, span: block.pages, lh: block.lineHeightPt }
+  })
+  if (expected !== parts.units.length) throw Object.assign(new Error('分块分页计划漏了题组'), { code: 'PAPER_BLOCK_PLAN_INVALID' })
+  const result = await render(buildBlockHtml(parts, blocks), { inspect: inspectGroups })
+  if (result.pageCount !== plan.pageCount || (edition !== 'listening8' && findSpill(blocks, parts.units, result))) {
+    throw Object.assign(new Error('按分块计划重排后页数或落页与计划不同'), { code: 'PAPER_BLOCK_PLAN_DRIFT', pageCount: result.pageCount })
+  }
+  return { ...result, edition, plan: structuredClone(plan), explicitPlan: true }
+}
