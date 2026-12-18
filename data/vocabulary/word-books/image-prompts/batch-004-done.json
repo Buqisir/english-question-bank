@@ -2498,5 +2498,30 @@
     "seq": 500,
     "outputFile": "gaokao-frequency-0512-english--b004--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 501,
+    "outputFile": "gaokao-frequency-0310-let--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 502,
+    "outputFile": "gaokao-frequency-0524-mr--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 503,
+    "outputFile": "gaokao-frequency-0484-matter--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 504,
+    "outputFile": "gaokao-frequency-0476-value--b004--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 505,
+    "outputFile": "gaokao-frequency-0620-least--b004--v3.svg",
+    "note": ""
   }
 ]
