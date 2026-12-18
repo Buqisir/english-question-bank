@@ -381,6 +381,9 @@ exit 0
     const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : []).filter((call) => call.startsWith('copy\0'))
     assert(result.stdout.includes('==> Push complete.') && copies.length === 7 && copies.every((call) => !call.includes('\0--bwlimit\0')),
       'backup: with RCLONE_BWLIMIT set and no EQB_R2_BWLIMIT, no --bwlimit flag overrides the timetable')
+    // 2026-12-18: paper assets needed rclone's last default pass; every copy retries longer.
+    assert(copies.every((call) => call.includes(['--retries', '10', '--retries-sleep', '60s'].join('\0'))),
+      'backup: every R2 copy (snapshots, assets, immutable files) uses the longer retry')
   }
 
   {

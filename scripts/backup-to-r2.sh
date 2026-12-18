@@ -44,8 +44,8 @@
 #                                  them); otherwise a mktemp -d dir is used and
 #                                  cleaned up via trap.
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
-#   EQB_R2_RETRIES / EQB_R2_RETRIES_SLEEP  default: 10 / 60s, rclone passes for the
-#                                  immutable-file copies (R2 sometimes answers 501)
+#   EQB_R2_RETRIES / EQB_R2_RETRIES_SLEEP  default: 10 / 60s, rclone passes for every
+#                                  copy to R2 (R2 often answers a first pass with 501)
 #   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
 #   QUESTION_BANK_LISTENING_REC_ROOT  small app data, defaults as server/api.mjs. Search phrases
 #                                  (BUB-382, QUESTION_BANK_SEARCH_PHRASES_ROOT) default to a
@@ -313,6 +313,8 @@ fi
 # rclone's default 3 quick passes left 6-13 such files and the whole backup stopped here
 # for three nights, so no database snapshot went out. Retry longer, and if files are
 # still missing, push the snapshots anyway with an INCOMPLETE marker and fail the run.
+# 2026-12-18: every later copy (snapshots, paper assets) also sees first-pass 501s; paper
+# assets needed rclone's 3rd and last default pass, so all copies use the longer retry.
 # An explicit --bwlimit beats rclone's RCLONE_BWLIMIT, so the host unit's day/night
 # timetable (RCLONE_BWLIMIT="08:00,1M 23:30,3M") never applied. Pass a flag only when
 # EQB_R2_BWLIMIT is set, or as the 1M default when no timetable is given either.
@@ -338,15 +340,15 @@ if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
 fi
 
 echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"
-rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}"
-rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}"
-rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}"
-[[ "$HAVE_OTTER" -eq 1 ]] && rclone copy "$SNAPSHOT_DIR/otter.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}"
-[[ -n "$OTTER_EXPORT" ]] && rclone copy "$OTTER_EXPORT" "$R2_REMOTE/otter-annotations/" "${BWLIMIT[@]}"
-[[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" "${BWLIMIT[@]}"
-[[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" "${BWLIMIT[@]}"
+rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+[[ "$HAVE_OTTER" -eq 1 ]] && rclone copy "$SNAPSHOT_DIR/otter.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+[[ -n "$OTTER_EXPORT" ]] && rclone copy "$OTTER_EXPORT" "$R2_REMOTE/otter-annotations/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+[[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+[[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 for entry in "${EXTRA_ROOTS[@]}"; do
-  [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" "${BWLIMIT[@]}"
+  [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 done
 
 echo "==> Push complete. Remote size/manifest:"
