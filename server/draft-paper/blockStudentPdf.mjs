@@ -34,6 +34,12 @@ const MAX_VERIFY_ROUNDS = 8
 // A page counts as used when some group fragment on it is taller than this
 // (about three lines); an emptier page is a blank page.
 const BLANK_PAGE_PX = 60
+// Fable 12-18 (巴蜀第六次): a whole-image figure that would leave more than a
+// third of the page above it empty shrinks to fit there, never below 70% of
+// its width (the text inside must stay readable); otherwise it moves on as before.
+const FIGURE_MIN_SCALE = 0.7
+const FIGURE_GAP_FRACTION = 1 / 3
+const FIGURE_SCALE_ROUNDS = 8
 
 // Owner 2026-12-17 (BUB-524): the no-listening ladder. Font size never drops.
 // strict: one passage per page, every block 16–20pt, blocks of ≤4 groups / ≤3 pages.
@@ -137,6 +143,16 @@ export function writingLayouts(units) {
 function leadingCss(blocks) {
   return blocks.map((block, index) => `[data-pdf-block="${index}"]{--paper-seven-baseline:${block.lh}pt;--paper-cloze-baseline:${block.lh}pt;--paper-grammar-fill-baseline:${block.lh}pt;--paper-heading-line-height:${block.lh}pt;line-height:${block.lh}pt!important}
 [data-pdf-block="${index}"] :is(${LEADING_SELECTORS}){line-height:${block.lh}pt!important}`).join('\n')
+}
+
+// Scales multiply the figure's own width ratio (from the canonical HTML).
+function figureCss(html, figureScales = {}) {
+  return Object.entries(figureScales).map(([id, scale]) => {
+    const quoted = id.replace(/["\\]/g, '\\$&')
+    const at = html.indexOf(`data-canonical-block-id="${id}"`)
+    const own = at < 0 ? 1 : Number(/--canonical-media-width-ratio:([0-9.]+)/.exec(html.slice(at, html.indexOf('>', at)))?.[1] ?? 1)
+    return `\nfigure[data-canonical-block-id="${quoted}"],figure[data-canonical-block-id="${quoted}"] img{--canonical-media-width-ratio:${Math.round(own * scale * 1000) / 1000}!important}`
+  }).join('')
 }
 
 // blocks: [{ from, to, lh }] over unit indexes; every block after the first
@@ -372,19 +388,82 @@ export async function inspectBlockProduct(page) {
     }
     return failures
   })
-  return { groups, clipped }
+  const figureGaps = await page.evaluate((fraction) => {
+    const pages = [...document.querySelectorAll('.pagedjs_page')]
+    const free = content => {
+      const area = content.getBoundingClientRect()
+      let bottom = area.top
+      const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim() || walker.currentNode.parentElement.closest('style,script')) continue
+        const range = document.createRange()
+        range.selectNodeContents(walker.currentNode)
+        for (const rect of range.getClientRects()) if (rect.width && rect.height) bottom = Math.max(bottom, rect.bottom)
+      }
+      for (const node of content.querySelectorAll('img,svg,table,.canonical-application-response,.canonical-continuation-response')) {
+        const rect = node.getBoundingClientRect()
+        if (rect.width && rect.height) bottom = Math.max(bottom, rect.bottom)
+      }
+      return { free: area.bottom - bottom, height: area.height, top: area.top }
+    }
+    const gaps = []
+    for (const figure of document.querySelectorAll('.pagedjs_page figure.canonical-reading-figure[data-canonical-block-id]')) {
+      // Only a figure that is one whole image in the source.
+      if (figure.querySelectorAll('img').length !== 1 || figure.querySelector('figcaption')?.textContent.trim()) continue
+      const index = pages.indexOf(figure.closest('.pagedjs_page'))
+      if (index < 1) continue
+      const content = pages[index].querySelector('.pagedjs_page_content')
+      const before = pages[index - 1].querySelector('.pagedjs_page_content')
+      const rect = figure.getBoundingClientRect()
+      const here = free(content)
+      // The figure opens its page and the page before belongs to the same group.
+      if (rect.top - here.top > 24) continue
+      const group = figure.closest('[data-canonical-group-id]')?.getAttribute('data-canonical-group-id')
+      if (!group || !before.querySelector(`[data-canonical-group-id="${CSS.escape(group)}"]`)) continue
+      const previous = free(before)
+      if (previous.free < previous.height * fraction) continue
+      gaps.push({ id: figure.getAttribute('data-canonical-block-id'), page: index + 1, figurePx: rect.height, freePx: previous.free })
+    }
+    return gaps
+  }, FIGURE_GAP_FRACTION)
+  return { groups, clipped, figureGaps }
 }
 
-async function renderPlan(html, edition, plan, render, { generatePdf = true } = {}) {
+// Renders a plan; without fixed figure scales, shrinks whole-image figures
+// that would leave a big gap (see FIGURE_MIN_SCALE) and renders again.
+async function renderPlan(html, edition, plan, render, { generatePdf = true, figureScales = null } = {}) {
   const box = combinedBox(plan)
   const parts = splitUnits(styledBase(html, edition, box))
-  const result = await render(buildBlockHtml(parts, plan), { inspect: inspectBlockProduct, generatePdf })
-  if (result.inspection.clipped.length) {
-    throw Object.assign(new Error(`写作框里给定的文字没有完整显示：${result.inspection.clipped.join(', ')}`), {
-      code: 'PAPER_LAYOUT_OVERFLOW', answerBoxFamily: result.inspection.clipped[0],
-    })
+  const scales = { ...(figureScales ?? {}) }
+  const failedScales = {}
+  let result
+  for (let round = 0; ; round += 1) {
+    result = await render(buildBlockHtml(parts, plan, { extraCss: figureCss(html, scales) }), { inspect: inspectBlockProduct, generatePdf })
+    if (result.inspection.clipped.length) {
+      throw Object.assign(new Error(`写作框里给定的文字没有完整显示：${result.inspection.clipped.join(', ')}`), {
+        code: 'PAPER_LAYOUT_OVERFLOW', answerBoxFamily: result.inspection.clipped[0],
+      })
+    }
+    if (figureScales || round >= FIGURE_SCALE_ROUNDS) break
+    // First guess from the measured room (margins and Paged.js need a little
+    // more); a figure that still moves on shrinks 3% at a time down to 70%,
+    // and one that cannot fit even then keeps its size.
+    let changed = false
+    for (const gap of result.inspection.figureGaps) {
+      if (gap.id in failedScales) continue
+      const next = gap.id in scales
+        ? Math.round((scales[gap.id] - 0.03) * 100) / 100
+        : Math.min(0.99, Math.floor(((gap.freePx - 24) / gap.figurePx) * 100) / 100)
+      if (next < FIGURE_MIN_SCALE) {
+        if (gap.id in scales) { delete scales[gap.id]; failedScales[gap.id] = true; changed = true }
+        continue
+      }
+      scales[gap.id] = next
+      changed = true
+    }
+    if (!changed) break
   }
-  return { ...result, inspection: result.inspection.groups }
+  return { ...result, inspection: result.inspection.groups, figureScales: scales }
 }
 
 function floorFor(html, fontSizePt) {
@@ -441,6 +520,7 @@ function planRecord(edition, tier, units, plan, result, rounds) {
     pageCount: result.pageCount, verifyRounds: rounds,
     answerBoxHeightsMm: combinedBox(plan),
     blocks: plan.map(block => ({ fromGroupId: units[block.from].id, toGroupId: units[block.to].id, pages: block.span, lineHeightPt: block.lh })),
+    ...(Object.keys(result.figureScales ?? {}).length ? { figureScales: { ...result.figureScales } } : {}),
   }
 }
 
@@ -455,7 +535,7 @@ function assertListening(parts, expected) {
 // ---------------------------------------------------------------------------
 // Products
 
-async function planNoListening8(html, render) {
+async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
   const parts = splitUnits(styledBase(html, 'noListening8', STANDARD_BOX))
   assertListening(parts, false)
   const model = await measureBlockModel(parts, { render })
@@ -463,7 +543,7 @@ async function planNoListening8(html, render) {
   // Leading tier first (Fable 12-18): inside each tier the writing rule, then
   // the application alone, then unconstrained; only then the next tier.
   const layouts = writingLayouts(parts.units)
-  const attempts = NO_LISTENING_TIERS.flatMap(tier => layouts.map(layout => [tier, layout]))
+  const attempts = tiers.flatMap(tier => layouts.map(layout => [tier, layout]))
   for (const [tier, layout] of attempts) {
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
@@ -475,7 +555,21 @@ async function planNoListening8(html, render) {
 // Listening first, filled to whole pages (19.5 → 16pt), then the
 // noListening8 blocks exactly as planned. Paged.js page counts are not
 // monotone in leading, so every listening candidate is rendered.
-async function planListeningComfort(html, render, noListeningPlan) {
+// Fable 12-18 (巴蜀第二次): 有听力大字 stays within 12 pages. When listening
+// plus the no-listening plan would pass 12, the body is planned again within
+// 12 − listening pages: 16–20pt strict, then flex 15, flex 14 (a page ceiling,
+// not a target). Only when all three fail does it keep the no-listening plan
+// and run over 12 pages (reported to the Owner, never dropped).
+const COMFORT_PAGE_LIMIT = 12
+function comfortBodyTiers(budget) {
+  return [
+    Object.freeze({ ...NO_LISTENING_TIERS[0], budget, maxSpan: Math.min(3, budget) }),
+    Object.freeze({ ...NO_LISTENING_TIERS[1], budget, maxSpan: budget }),
+    Object.freeze({ ...NO_LISTENING_TIERS[2], budget, maxSpan: budget }),
+  ]
+}
+
+async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null) {
   const parts = splitUnits(styledBase(html, 'listeningComfort', STANDARD_BOX))
   assertListening(parts, true)
   if (noListeningPlan?.planner !== BLOCK_PLANNER_VERSION || noListeningPlan.edition !== 'noListening8') {
@@ -484,10 +578,6 @@ async function planListeningComfort(html, render, noListeningPlan) {
   const index = new Map(parts.units.map((unit, at) => [unit.id, at]))
   const listeningEnd = parts.units.findLastIndex(unit => unit.listening)
   if (listeningEnd !== 1 || index.get(noListeningPlan.blocks[0].fromGroupId) !== 2) throw planError('听力题组须在卷首且紧接无听力部分')
-  const rest = noListeningPlan.blocks.map(block => ({ from: index.get(block.fromGroupId), to: index.get(block.toGroupId),
-    span: block.pages, lh: block.lineHeightPt, box: {} }))
-  if (rest.some(block => block.from === undefined || block.to === undefined)) throw planError('无听力大字计划的题组不在本卷')
-  rest.at(-1).box = { ...noListeningPlan.answerBoxHeightsMm }
   const model = await measureBlockModel({ ...parts, units: parts.units.slice(0, 2) }, { render })
   const units = parts.units
   const naturalPages = Math.ceil((blockHeight(model, units, 0, 1, LISTENING_COMFORT.max, STANDARD_BOX) + PAGE_SLACK_PT) / model.areaPt)
@@ -495,6 +585,22 @@ async function planListeningComfort(html, render, noListeningPlan) {
   const target = fewer === null ? naturalPages : naturalPages - 1
   let lh = fewer === null ? LISTENING_COMFORT.max : Math.min(fewer, LISTENING_COMFORT.max)
   const log = []
+  let body = noListeningPlan
+  if (target + noListeningPlan.pageCount > COMFORT_PAGE_LIMIT) {
+    if (!bodyHtml) throw planError('有听力大字会超过 12 页，需要无听力正文重新规划')
+    try {
+      const replanned = await planNoListening8(bodyHtml, render, comfortBodyTiers(COMFORT_PAGE_LIMIT - target))
+      body = replanned.plan
+      log.push({ tier: 'body', budget: COMFORT_PAGE_LIMIT - target, picked: body.tier, pages: body.pageCount })
+    } catch (error) {
+      if (error.code !== 'PAPER_BLOCK_PLAN_IMPOSSIBLE') throw error
+      log.push({ tier: 'body', budget: COMFORT_PAGE_LIMIT - target, picked: null, over: true })
+    }
+  }
+  const rest = body.blocks.map(block => ({ from: index.get(block.fromGroupId), to: index.get(block.toGroupId),
+    span: block.pages, lh: block.lineHeightPt, box: {} }))
+  if (rest.some(block => block.from === undefined || block.to === undefined)) throw planError('无听力大字计划的题组不在本卷')
+  rest.at(-1).box = { ...body.answerBoxHeightsMm }
   for (let round = 0; round < 16; round += 1) {
     const plan = [{ from: 0, to: 1, span: target, lh, box: {} }, ...rest]
     const result = await renderPlan(html, 'listeningComfort', plan, render)
@@ -502,7 +608,7 @@ async function planListeningComfort(html, render, noListeningPlan) {
     log.push({ tier: 'listening', round, lh, pages: result.pageCount, spill: spill ? units[plan[spill.index].from].id : null })
     if (!spill && !blankPages(result).length && writingIntact(result, units)) {
       return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
-        plan: { ...planRecord('listeningComfort', noListeningPlan.tier, units, plan, result, round + 1), answerBoxHeightsMm: combinedBox(plan) }, log }
+        plan: { ...planRecord('listeningComfort', body.tier, units, plan, result, round + 1), answerBoxHeightsMm: combinedBox(plan) }, log }
     }
     if (!spill || spill.index !== 0 || lh - STEP < LISTENING_COMFORT.min - 1e-9) break
     lh -= STEP
@@ -576,10 +682,10 @@ async function planListening8(html, render) {
   throw planError('有听力小字：12 页内也排不下', { log })
 }
 
-export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null }) {
+export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null, bodyHtml = null }) {
   if (edition === 'noListening8') return planNoListening8(html, render)
   if (edition === 'listening8') return planListening8(html, render)
-  if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan)
+  if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan, bodyHtml)
   throw new Error(`Unknown block PDF edition ${edition}`)
 }
 
@@ -591,10 +697,13 @@ export function validateBlockPlan(plan, edition) {
   const tiers = edition === 'listening8' ? ['continuous', 'over'] : NO_LISTENING_TIERS.map(tier => tier.tier)
   const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
-  if (!plan || Object.keys(plan).sort().join() !== [...keys].sort().join()
+  const scales = plan?.figureScales
+  if (!plan || Object.keys(plan).filter(key => key !== 'figureScales').sort().join() !== [...keys].sort().join()
+    || (scales !== undefined && (!scales || typeof scales !== 'object' || Array.isArray(scales) || !Object.keys(scales).length
+      || Object.values(scales).some(scale => typeof scale !== 'number' || scale < FIGURE_MIN_SCALE || scale >= 1)))
     || plan.planner !== BLOCK_PLANNER_VERSION || plan.edition !== edition || !tiers.includes(plan.tier)
     || plan.fontSizePt !== blockEditionFont(edition)
-    || !Number.isSafeInteger(plan.pageCount) || plan.pageCount < 1 || plan.pageCount > 12
+    || !Number.isSafeInteger(plan.pageCount) || plan.pageCount < 1 || plan.pageCount > (edition === 'listeningComfort' ? 16 : 12)
     || !Number.isSafeInteger(plan.verifyRounds) || plan.verifyRounds < 1
     || !box || Object.keys(box).sort().join() !== 'application,continuation'
     || !Number.isInteger(box.application) || box.application < 24 || box.application > 65
@@ -624,7 +733,7 @@ export async function renderExplicitBlockStudentPdf(html, { edition, plan, rende
     return { from, to, span: block.pages, lh: block.lineHeightPt }
   })
   if (expected !== parts.units.length) throw Object.assign(new Error('分块分页计划漏了题组'), { code: 'PAPER_BLOCK_PLAN_INVALID' })
-  const rendered = await render(buildBlockHtml(parts, blocks), { inspect: inspectBlockProduct })
+  const rendered = await render(buildBlockHtml(parts, blocks, { extraCss: figureCss(html, plan.figureScales) }), { inspect: inspectBlockProduct })
   const result = { ...rendered, inspection: rendered.inspection.groups }
   if (rendered.inspection.clipped.length || result.pageCount !== plan.pageCount
     || (plan.tier !== 'continuous' && findSpill(blocks, parts.units, result))) {

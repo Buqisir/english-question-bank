@@ -61,7 +61,7 @@ export async function buildUpgradePack({ source, studentHtml, render, blobStore,
   await add('noListening8', plain, noListening)
   if (listening) {
     await add('listening8', full, await planBlockStudentPdf(full, { edition: 'listening8', render }))
-    await add('listeningComfort', full, await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan }))
+    await add('listeningComfort', full, await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan, bodyHtml: plain }))
   }
   const manifest = {
     schemaVersion: UPGRADE_PACK_SCHEMA, planner: BLOCK_PLANNER_VERSION,
@@ -84,7 +84,7 @@ export function validateUpgradePackManifest(manifest) {
   const editions = (manifest.files || []).map(file => file.edition)
   if (!['noListening8', 'noListening8,listening8,listeningComfort'].includes(editions.join())) bad('产品组合')
   for (const file of manifest.files) {
-    if (file.path !== `products/${file.edition}.pdf` || !Number.isSafeInteger(file.pageCount) || file.pageCount < 1 || file.pageCount > 12
+    if (file.path !== `products/${file.edition}.pdf` || !Number.isSafeInteger(file.pageCount) || file.pageCount < 1 || file.pageCount > (file.edition === 'listeningComfort' ? 16 : 12)
       || !/^sha256:[a-f0-9]{64}$/.test(file.sha256 || '') || !/^sha256:[a-f0-9]{64}$/.test(file.inputSha256 || '')
       || !Number.isSafeInteger(file.byteLength) || file.byteLength < 5
       || file.plan?.pageCount !== file.pageCount || manifest.pageCounts?.[file.edition] !== file.pageCount) bad(file.edition)
@@ -179,7 +179,7 @@ export function upgradePackPlanSummary(manifest) {
   return Object.fromEntries(manifest.files.map(({ edition, pageCount, plan }) => {
     const leading = plan.blocks.map(block => block.lineHeightPt)
     return [edition, { pageCount, tier: plan.tier, fontSizePt: plan.fontSizePt, blocks: plan.blocks.length,
-      lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm }]
+      lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm, figureScales: plan.figureScales ?? {} }]
   }))
 }
 

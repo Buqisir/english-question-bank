@@ -116,3 +116,20 @@ test('validateBlockPlan accepts a frozen plan and rejects edited leading', () =>
   assert.throws(() => validateBlockPlan({ ...plan, fontSizePt: 10.5 }, 'noListening8'), /分块分页计划无效/)
   assert.throws(() => validateBlockPlan(plan, 'listening8'), /分块分页计划无效/)
 })
+
+test('validateBlockPlan: whole-image figure scales stay within 70–99%; 有听力大字 may run past 12 pages only up to 16', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'flex15', fontSizePt: 12, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 60, continuation: 57 },
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 15.75 }] }
+  const scaled = { ...plan, figureScales: { 'block:x:figure-1': 0.84 } }
+  assert.deepEqual(validateBlockPlan(scaled, 'noListening8'), scaled)
+  for (const bad of [0.6, 1, '0.8']) {
+    assert.throws(() => validateBlockPlan({ ...plan, figureScales: { 'block:x:figure-1': bad } }, 'noListening8'), /分块分页计划无效/)
+  }
+  assert.throws(() => validateBlockPlan({ ...plan, figureScales: {} }, 'noListening8'), /分块分页计划无效/)
+  const comfort = { ...plan, edition: 'listeningComfort', pageCount: 14,
+    blocks: [{ fromGroupId: 'l', toGroupId: 'l2', pages: 2, lineHeightPt: 17 }, { fromGroupId: 'a', toGroupId: 'b', pages: 12, lineHeightPt: 16 }] }
+  assert.deepEqual(validateBlockPlan(comfort, 'listeningComfort'), comfort)
+  assert.throws(() => validateBlockPlan({ ...comfort, pageCount: 17 }, 'listeningComfort'), /分块分页计划无效/)
+  assert.throws(() => validateBlockPlan({ ...plan, pageCount: 13 }, 'noListening8'), /分块分页计划无效/)
+})
