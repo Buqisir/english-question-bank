@@ -460,13 +460,10 @@ async function planNoListening8(html, render) {
   assertListening(parts, false)
   const model = await measureBlockModel(parts, { render })
   const log = []
-  // 8 pages first (Owner): the writing rule in every 8-page tier, then the
-  // 8-page tiers unconstrained, and only then three A3 sheets.
+  // Leading tier first (Fable 12-18): inside each tier the writing rule, then
+  // the application alone, then unconstrained; only then the next tier.
   const layouts = writingLayouts(parts.units)
-  const eight = NO_LISTENING_TIERS.filter(tier => tier.budget === 8)
-  const comfort = NO_LISTENING_TIERS.filter(tier => tier.budget > 8)
-  const attempts = [...eight.flatMap(tier => layouts.slice(0, -1).map(layout => [tier, layout])),
-    ...eight.map(tier => [tier, layouts.at(-1)]), ...comfort.flatMap(tier => layouts.map(layout => [tier, layout]))]
+  const attempts = NO_LISTENING_TIERS.flatMap(tier => layouts.map(layout => [tier, layout]))
   for (const [tier, layout] of attempts) {
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
