@@ -106,6 +106,8 @@ const cacheInvalidations = { similar: 0, facets: 0, availability: 0 }
 function consumeCaches() {
   return { similar: similar.__promotionFixtureRawIndex(), facets: facets.getIndex(), availability: availability.getByGroupId() }
 }
+// BUB-532: the host's own cgroup memory.high must not make fixture publications wait.
+process.env.EQB_PROMOTION_MEMORY_GATE ??= 'off'
 const service = createPromotionWorkerService({ getStore: () => store, afterPublish() {
   invalidations++
   similar.invalidate(); cacheInvalidations.similar++

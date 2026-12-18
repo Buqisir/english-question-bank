@@ -120,6 +120,8 @@ process.env.QUESTION_BANK_BLOB_ROOT = path.join(root, 'blobs')
 process.env.QUESTION_BANK_FILE_STORE = 'local'
 process.env.QUESTION_BANK_BUILD_ID = 'fixture-original-renderer'
 process.env.EQB_REVIEW_COMPATIBILITY_AUTORUN = '0'
+// BUB-532: a CI host's own cgroup memory.high must not make these publications wait.
+process.env.EQB_PROMOTION_MEMORY_GATE = 'off'
 let service, passed = false
 // A fault-slice run leaves this block once the seed is prepared; finally still cleans up.
 promotion: try {

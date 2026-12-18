@@ -6,7 +6,7 @@ import { syncBuiltinESMExports } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
 import { assertListeningRedoReady, assertReferenceProductsReady, finish, installListeningSentenceAnalysis, listeningRedo, rebindRejectedIssue,
-  reconcilePush, reopenLocalPreview, requestedRedo, round2Prompts, submit } from './fast-import.mjs'
+  reconcilePush, reopenLocalPreview, requestedRedo, restoreSoftPublishAfterMemoryBusy, round2Prompts, submit } from './fast-import.mjs'
 import listeningAnalysisEnricher from './enrichers/listening-analysis.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION as version } from './ocr-source-references-version.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION as producerVersion } from './ocr-proofread.mjs'
@@ -1789,3 +1789,16 @@ for (const tamper of ['receipt', 'status', 'failure', 'startedAt', 'new-push']) 
     await assert.rejects(() => requestedRedo(ctx, 'push'), { code: 'SOURCE_REFERENCES_RECONCILIATION_REQUIRED' })
   })
 }
+
+// BUB-532: a MEMORY_BUSY refusal (exit 75) admitted nothing, so the rerun must not be refused.
+test('soft-publish MEMORY_BUSY restores the step and its revision as they were', () => {
+  const unfinishedR1 = { startedAt: '2026-12-18T00:00:00.000Z' }
+  const state = { steps: { 'soft-publish': { startedAt: 'now' } }, data: { softPublishRevisionId: 'rev-r2' } }
+  restoreSoftPublishAfterMemoryBusy(state, unfinishedR1, 'rev-r1')
+  assert.deepEqual(state.steps['soft-publish'], unfinishedR1)
+  assert.equal(state.data.softPublishRevisionId, 'rev-r1')
+  const fresh = { steps: { 'soft-publish': { startedAt: 'now' } }, data: { softPublishRevisionId: 'rev-r2' } }
+  restoreSoftPublishAfterMemoryBusy(fresh, undefined, undefined)
+  assert.equal('soft-publish' in fresh.steps, false)
+  assert.equal('softPublishRevisionId' in fresh.data, false)
+})

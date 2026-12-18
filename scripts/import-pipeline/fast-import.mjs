@@ -2553,6 +2553,14 @@ async function report(ctx, args) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`)
 }
 
+// BUB-532: put the step record and its revision back exactly as they were before the call.
+export function restoreSoftPublishAfterMemoryBusy(state, started, previousRevisionId) {
+  if (started) state.steps['soft-publish'] = started
+  else delete state.steps['soft-publish']
+  if (previousRevisionId === undefined) delete state.data.softPublishRevisionId
+  else state.data.softPublishRevisionId = previousRevisionId
+}
+
 // Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): after the production report,
 // the import account publishes the submitted Candidate to staff only. Public stays
 // with the Owner. A result other than published is reported once and never replayed.
@@ -2568,6 +2576,7 @@ async function softPublish(ctx) {
     fail(`上次软发布 ${pushed.revisionId} 没有完成，不重发。日志 ${path.relative(root, path.join(ctx.logs, 'soft-publish.log'))}；`
       + '把 operationId 报给 Owner，等发布服务对账')
   }
+  const previousSoftPublishRevisionId = ctx.state.data.softPublishRevisionId
   ctx.state.data.softPublishRevisionId = pushed.revisionId
   save(ctx)
   // A later submit makes a new revision; its soft publication is a new step.
@@ -2580,8 +2589,7 @@ async function softPublish(ctx) {
   } catch (error) {
     // BUB-532: a MEMORY_BUSY refusal admitted nothing, so the unfinished step must not block a rerun.
     if (error?.exitCode !== SOFT_PUBLISH_MEMORY_BUSY_EXIT) throw error
-    if (started) ctx.state.steps['soft-publish'] = started
-    else delete ctx.state.steps['soft-publish']
+    restoreSoftPublishAfterMemoryBusy(ctx.state, started, previousSoftPublishRevisionId)
     save(ctx)
     fail(`服务器内存紧张，这次没有软发布 ${pushed.revisionId}（服务器没有开始发布）。过几分钟重跑：`
       + `node scripts/import-pipeline/fast-import.mjs soft-publish ${ctx.paperId}`)
