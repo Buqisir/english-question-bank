@@ -142,3 +142,11 @@ test('validateBlockPlan: comfort12flex tier and the cloze-page note are accepted
   assert.throws(() => validateBlockPlan({ ...plan, clozeStartInfeasible: false }, 'noListening8'), /分块分页计划无效/)
   assert.ok(NO_LISTENING_TIERS.every(tier => tier.min >= 14))
 })
+
+test('validateBlockPlan: 有听力小字 continuous may fill page 8 up to 18pt with the continuation on its own page', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'listening8', tier: 'continuous', fontSizePt: 10.5, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 65, continuation: 57 },
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 7, lineHeightPt: 18 }, { fromGroupId: 'c', toGroupId: 'c', pages: 1, lineHeightPt: 18 }] }
+  assert.deepEqual(validateBlockPlan(plan, 'listening8'), plan)
+  assert.throws(() => validateBlockPlan({ ...plan, blocks: plan.blocks.map(block => ({ ...block, lineHeightPt: 18.25 })) }, 'listening8'), /分块分页计划无效/)
+})

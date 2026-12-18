@@ -746,18 +746,65 @@ async function planListening8(html, render) {
         break
       }
       log.push({ box, lh, pages: result.pageCount })
-      if (result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)) { found = lh; break }
+      if (result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)) { found = { lh, pages: result.pageCount }; break }
     }
-    if (found !== null && estimate !== null) bias = estimate - found
-    if (found !== null && (!pick || found >= pick.lh + 0.5)) pick = { box, lh: found }
+    if (found !== null && estimate !== null) bias = estimate - found.lh
+    if (found !== null && (!pick || found.lh >= pick.lh + 0.5)) pick = { box, ...found }
     if (pick && pick.lh >= SMALL.comfort) break
   }
+  // Fable 12-18 (2022 浙江 6 月): a paper that ends before page 8 opens its
+  // leading up to 18pt to fill the eighth page, top-aligned. Two ways, the
+  // larger leading wins: the same natural flow, or the flow with the
+  // continuation moved onto page 8 by itself (when natural flow at a larger
+  // leading would split its material from its box). If 18pt still ends early,
+  // the real page count stands.
+  if (pick && pick.pages < SMALL.budget) {
+    const fits = result => result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)
+    const tryPlan = async (plan, entry) => {
+      try {
+        const result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false })
+        log.push({ ...entry, pages: result.pageCount })
+        return fits(result) ? result : null
+      } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        log.push({ ...entry, overflow: error.answerBoxFamily || 'layout' })
+        return null
+      }
+    }
+    let flow = pick
+    for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
+      const result = await tryPlan([{ from: 0, to: units.length - 1, span: SMALL.budget, lh, box: pick.box }], { box: pick.box, lh, fill: 'flow' })
+      if (!result) break
+      flow = { ...pick, lh, pages: result.pageCount }
+    }
+    const at = units.findIndex(unit => unit.continuation)
+    let split = null
+    if (flow.pages < SMALL.budget && at > 0 && at === units.length - 1) {
+      for (let lh = SMALL_OVER.max; lh > flow.lh + 1e-9; lh -= STEP) {
+        const plan = [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh, box: pick.box }, { from: at, to: at, span: 1, lh, box: pick.box }]
+        const result = await tryPlan(plan, { box: pick.box, lh, fill: 'continuationPage' })
+        if (result && result.pageCount === SMALL.budget) { split = { ...pick, lh, pages: result.pageCount, split: at }; break }
+      }
+    }
+    // Page 8 holds the continuation alone, so the boxes grow back toward
+    // standard at the same leading where the pages still allow it.
+    for (const box of split ? boxes.filter(box => box.application > split.box.application || box.continuation > split.box.continuation) : []) {
+      const plan = [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh: split.lh, box }, { from: at, to: at, span: 1, lh: split.lh, box }]
+      const result = await tryPlan(plan, { box, lh: split.lh, fill: 'restoreBox' })
+      if (result && result.pageCount === SMALL.budget) { split = { ...split, box }; break }
+    }
+    pick = split ?? flow
+  }
   if (pick) {
-    const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: pick.lh, box: pick.box }]
+    const plan = pick.split === undefined
+      ? [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: pick.lh, box: pick.box }]
+      : [{ from: 0, to: pick.split - 1, span: SMALL.budget - 1, lh: pick.lh, box: pick.box }, { from: pick.split, to: pick.split, span: 1, lh: pick.lh, box: pick.box }]
     const result = await renderPlan(html, 'listening8', plan, render)
+    const record = planRecord('listening8', 'continuous', units, plan, result, 1)
     return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
-      plan: { ...planRecord('listening8', 'continuous', units, plan, result, 1), blocks: [{
-        fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: pick.lh }] }, log }
+      plan: pick.split === undefined
+        ? { ...record, blocks: [{ fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: pick.lh }] }
+        : { ...record, blocks: [{ ...record.blocks[0], pages: result.pageCount - 1 }, record.blocks[1]] }, log }
   }
   // Owner 2026-12-17: always produced. When 8 pages failed even at 14pt with
   // the smallest boxes, plan for the real page count instead (BUB-524 Fable
