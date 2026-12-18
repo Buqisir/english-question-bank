@@ -1,10 +1,21 @@
-export type HandoutMark = 'b' | 'u' | 'dot' | 'hl' | 'blank'
-export type HandoutRun = { t: string; m?: HandoutMark[] }
+export type HandoutMark = 'b' | 'u' | 'dot' | 'hl' | 'blank' | 'note'
+export type HandoutRun = { t: string; m?: HandoutMark[]; n?: string }
+export type HandoutParas = HandoutRun[][]
 export type HandoutTheme = 'mist' | 'mono' | 'large'
+export type HandoutSpace = 'tight' | 'normal' | 'loose'
+export type HandoutColor = 'mint' | 'amber' | 'coral' | 'slate' | 'gray'
+export type HandoutWidth = 'full' | 'half'
+export type HandoutBoxVariant = 'kbox' | 'caution' | 'panel'
+export type HandoutLook = { style?: string; color?: HandoutColor; width?: HandoutWidth; space?: HandoutSpace; pageBreak?: boolean }
 export type HandoutHeadingBlock = { id: string; type: 'heading'; level: 1 | 2; text: HandoutRun[]; pageBreak?: boolean }
-export type HandoutTextBlock = { id: string; type: 'text'; text: HandoutRun[]; pageBreak?: boolean }
-export type HandoutBlock = HandoutHeadingBlock | HandoutTextBlock
+export type HandoutTextBlock = { id: string; type: 'text'; text: HandoutRun[]; list?: 'bullet' | 'number'; space?: HandoutSpace; pageBreak?: boolean }
+export type HandoutBoxBlock = HandoutLook & { id: string; type: 'box'; variant: HandoutBoxVariant; title: HandoutRun[]; body: HandoutParas }
+export type HandoutExampleBlock = HandoutLook & { id: string; type: 'example'; label: HandoutRun[]; source: HandoutRun[]; stem: HandoutParas; analysis: HandoutParas }
+export type HandoutTableBlock = HandoutLook & { id: string; type: 'table'; rows: HandoutParas[][] }
+export type HandoutWritingBlock = HandoutLook & { id: string; type: 'writing'; lines: number }
+export type HandoutBlock = HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock
 export type HandoutBlockType = HandoutBlock['type']
+export type HandoutFloat = { id: string; page: number; x: number; y: number; w: number; body: HandoutParas; style: 'note' | 'plain' }
 export type HandoutRecipe = {
   schemaVersion: 1
   tool: 'handout'
@@ -12,20 +23,32 @@ export type HandoutRecipe = {
   theme: HandoutTheme
   page: { folio: boolean; nameLine: boolean }
   blocks: HandoutBlock[]
-  floats: unknown[]
+  floats: HandoutFloat[]
 }
+export type HandoutLevel = { key: string; label: string }
 export declare const HANDOUT_TOOL: 'handout'
 export declare const HANDOUT_SCHEMA_VERSION: 1
 export declare const HANDOUT_TEXT_BLOCKS: readonly HandoutBlockType[]
 export declare const HANDOUT_BLOCK_TYPES: readonly HandoutBlockType[]
+export declare const HANDOUT_BOX_VARIANTS: readonly HandoutBoxVariant[]
 export declare const HANDOUT_MARKS: readonly HandoutMark[]
 export declare const HANDOUT_THEMES: readonly HandoutTheme[]
-export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; totalText: number; runs: number; idChars: number }>
+export declare const HANDOUT_COLOR_LEVELS: readonly HandoutLevel[]
+export declare const HANDOUT_WIDTH_LEVELS: readonly HandoutLevel[]
+export declare const HANDOUT_SPACE_LEVELS: readonly HandoutLevel[]
+export declare const HANDOUT_LIST_LEVELS: readonly HandoutLevel[]
+export declare const HANDOUT_WRITING_LINES: readonly number[]
+export declare const HANDOUT_STYLE_LEVELS: Readonly<Record<HandoutBoxVariant | 'example' | 'table' | 'writing', readonly HandoutLevel[]>>
+export declare const HANDOUT_COLORABLE: readonly string[]
+export declare const HANDOUT_HALFABLE: readonly string[]
+export declare const HANDOUT_LIMITS: Readonly<{ title: number; blocks: number; blockText: number; totalText: number; runs: number; paragraphs: number; tableRows: number; tableCols: number; floats: number; note: number; idChars: number }>
 export declare function newHandoutBlockId(): string
 export declare function runsText(runs: HandoutRun[] | undefined): string
+export declare function handoutBlockText(block: HandoutBlock): string
+export declare function handoutBlockFields(block: HandoutBlock): [string, HandoutParas][]
 export declare function normalizeRuns(runs: HandoutRun[] | undefined): HandoutRun[]
 export declare function textRuns(text: string): HandoutRun[]
-export declare function createHandoutBlock(type: 'heading', fields?: { level?: 1 | 2; text?: HandoutRun[] }): HandoutHeadingBlock
-export declare function createHandoutBlock(type: 'text', fields?: { text?: HandoutRun[]; pageBreak?: boolean }): HandoutTextBlock
+export declare function createHandoutBlock(type: HandoutBlockType, fields?: Record<string, unknown>): HandoutBlock
+export declare function createHandoutFloat(page: number, fields?: Partial<HandoutFloat>): HandoutFloat
 export declare function defaultHandoutRecipe(title?: string): HandoutRecipe
 export declare function validateHandoutRecipe(raw: unknown): { ok: boolean; recipe: HandoutRecipe | null; errors: { path: string; message: string }[] }

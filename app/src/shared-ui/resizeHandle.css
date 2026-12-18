@@ -1,0 +1,13 @@
+/* 缩放手柄（候选共享组件）。 */
+.eqb-resize-handle {
+  position: absolute;
+  width: 8px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid rgb(var(--eqb-select-ink));
+  border-radius: 4px;
+  background: var(--eqb-color-paper);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.eqb-resize-handle:hover, .eqb-resize-handle:focus-visible, .eqb-resize-handle:active { background: rgb(var(--eqb-select-ink)); }

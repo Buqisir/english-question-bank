@@ -194,3 +194,67 @@
 }
 .handout-mobile-actions .handout-kind-chips { flex-wrap: nowrap; }
 .handout-mobile-actions .handout-band-spacer { flex: 1 1 auto; }
+
+/* ---------- 第 2 步：纸上的拖柄、落点线、文本框框子、对齐线 ---------- */
+.handout-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.handout-overlay > * { pointer-events: auto; }
+.handout-overlay > .handout-drop-line,
+.handout-overlay > .handout-guide { pointer-events: none; }
+.handout-drag-handle { position: absolute; }
+.handout-drop-line {
+  position: absolute;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(var(--eqb-select-ink));
+}
+.handout-drag-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  color: var(--eqb-color-text);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: grabbing;
+}
+.handout-float-frame {
+  position: absolute;
+  pointer-events: none;
+  outline: var(--eqb-select-width) solid rgb(var(--eqb-select-ink));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.handout-float-frame > * { pointer-events: auto; }
+.handout-float-grip {
+  position: absolute;
+  top: -30px;
+  left: -2px;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: rgb(var(--eqb-select-ink));
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+.handout-float-grip:active { cursor: grabbing; }
+.handout-guide { position: absolute; background: rgb(214 76 106 / 0.8); }
+.handout-guide--v { width: 1px; }
+.handout-guide--h { height: 1px; }
+.handout-outline-foot { padding: 8px 4px 4px; }
+
+/* 手机操作带：档位多了，横着滑。 */
+.handout-mobile-actions { overflow-x: auto; scrollbar-width: none; }
+.handout-mobile-actions > * { flex: none; }
+/* 档位下拉：箭头放在字后面。 */
+.handout-level { flex-direction: row-reverse; gap: 2px; }
+.hd-offclip { visibility: hidden; }
+.handout-focus-fields .hd-pm { min-height: 0; }
+.handout-focus-field + .handout-focus-field { margin-top: 20px; }
+.handout-focus-field-name { margin: 0 0 4px; color: var(--eqb-color-text-muted); font-size: 13px; }

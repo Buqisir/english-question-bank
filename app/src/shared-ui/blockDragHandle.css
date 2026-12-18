@@ -1,0 +1,18 @@
+/* 块拖柄（候选共享组件）。 */
+.eqb-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--eqb-color-text-faint);
+  cursor: grab;
+  touch-action: none;
+}
+.eqb-drag-handle:hover, .eqb-drag-handle:focus-visible { background: var(--eqb-color-state-hover); color: var(--eqb-color-text-muted); }
+.eqb-drag-handle[data-dragging] { cursor: grabbing; background: var(--eqb-color-state-selected); }
+@media (pointer: coarse) { .eqb-drag-handle { display: none; } }

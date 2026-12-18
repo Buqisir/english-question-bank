@@ -2,21 +2,47 @@
 // 编辑器、保存的文档（workshop_documents，tool = 'handout'）和服务端 PDF 都读它；
 // 排版（shared/handout/handoutPaginate.mjs）把它按块量高度摆到 A4 页上。
 //
-// 一份讲义 = 块列表 + 浮动层（文本框，二步起）+ 主题 + 页面设置。块里的字是一串「字段」
-// （inline runs）：{ t: 文字, m?: 记号 }，记号只许下面列的几种。块不存位置，位置每次现排。
+// 一份讲义 = 块列表 + 浮动层（文本框）+ 主题 + 页面设置。块里的字是一串「字段」
+// （inline runs）：{ t: 文字, m?: 记号, n?: 加注的字 }，记号只许下面列的几种。块不存位置，位置每次现排。
+// 构件（知识框、例题卡……）里的字按「栏」存：一栏是几段，一段是一串字段。
+//
+// 外观只存档位（样式、颜色、宽度、间距），不存数值：数值在 handoutStyles.mjs 里，换主题、出 PDF 都跟着变。
 //
 // 配方带版本号；读旧版要能升到新版（和字帖配方同一规矩）。
 
 export const HANDOUT_TOOL = 'handout'
 export const HANDOUT_SCHEMA_VERSION = 1
 
-// 块的种类。heading / text 是文字块（可以在纸上直接改）。其余是版式构件（二步起），整块不跨页。
+// 块的种类。heading / text 是文字块（长了按行拆到下一页）；其余是构件，整块不跨页。
 export const HANDOUT_TEXT_BLOCKS = Object.freeze(['heading', 'text'])
-export const HANDOUT_BLOCK_TYPES = Object.freeze([...HANDOUT_TEXT_BLOCKS])
+export const HANDOUT_BLOCK_TYPES = Object.freeze(['heading', 'text', 'box', 'example', 'table', 'writing'])
+// 盒子类构件的三种：知识框、易错提醒、色块面板。
+export const HANDOUT_BOX_VARIANTS = Object.freeze(['kbox', 'caution', 'panel'])
 
-// 字上的记号：加粗、下划线、着重号、高亮、挖空（二步起在选字小条里给）。
-export const HANDOUT_MARKS = Object.freeze(['b', 'u', 'dot', 'hl', 'blank'])
+// 字上的记号：加粗、下划线、着重号、高亮、挖空、加注（加注带一句小字 n）。
+export const HANDOUT_MARKS = Object.freeze(['b', 'u', 'dot', 'hl', 'blank', 'note'])
 export const HANDOUT_THEMES = Object.freeze(['mist', 'mono', 'large'])
+
+// 档位。每种构件能选哪些样式见 HANDOUT_STYLE_LEVELS；颜色、宽度、间距各构件共用。
+export const HANDOUT_COLOR_LEVELS = Object.freeze([
+  { key: 'mint', label: '薄荷' }, { key: 'amber', label: '琥珀' }, { key: 'coral', label: '珊瑚' },
+  { key: 'slate', label: '石青' }, { key: 'gray', label: '灰' },
+])
+export const HANDOUT_WIDTH_LEVELS = Object.freeze([{ key: 'full', label: '通栏' }, { key: 'half', label: '半宽' }])
+export const HANDOUT_SPACE_LEVELS = Object.freeze([{ key: 'tight', label: '紧' }, { key: 'normal', label: '标准' }, { key: 'loose', label: '松' }])
+export const HANDOUT_LIST_LEVELS = Object.freeze([{ key: 'none', label: '段落' }, { key: 'bullet', label: '圆点' }, { key: 'number', label: '编号' }])
+export const HANDOUT_WRITING_LINES = Object.freeze([3, 5, 8, 12])
+export const HANDOUT_STYLE_LEVELS = Object.freeze({
+  kbox: [{ key: 'soft', label: '浅底' }, { key: 'line', label: '描边' }, { key: 'tab', label: '标签' }],
+  caution: [{ key: 'bar', label: '竖条' }, { key: 'soft', label: '浅底' }],
+  panel: [{ key: 'soft', label: '浅底' }, { key: 'solid', label: '深底' }],
+  example: [{ key: 'card', label: '卡片' }, { key: 'plain', label: '简洁' }],
+  table: [{ key: 'lines', label: '横线' }, { key: 'grid', label: '全框' }],
+  writing: [{ key: 'lines', label: '横线' }, { key: 'grid', label: '方格' }],
+})
+// 哪些构件能选颜色、能半宽。
+export const HANDOUT_COLORABLE = Object.freeze(['kbox', 'panel', 'table'])
+export const HANDOUT_HALFABLE = Object.freeze(['kbox', 'caution', 'panel', 'example', 'table'])
 
 export const HANDOUT_LIMITS = Object.freeze({
   title: 80,
@@ -24,6 +50,11 @@ export const HANDOUT_LIMITS = Object.freeze({
   blockText: 4000,
   totalText: 30000,
   runs: 400,
+  paragraphs: 60,
+  tableRows: 20,
+  tableCols: 6,
+  floats: 40,
+  note: 40,
   idChars: 40,
 })
 
@@ -38,15 +69,31 @@ export function runsText(runs) {
   return (runs || []).map(run => run.t).join('')
 }
 
+/** 一块里所有的字（数字数、补字体、结构栏的名字都用它）。 */
+export function handoutBlockText(block) {
+  if (block.type === 'heading' || block.type === 'text') return runsText(block.text)
+  return handoutBlockFields(block).map(([, paras]) => paras.map(runsText).join('\n')).join('\n')
+}
+
+/** 构件的栏：[[栏名, 段落[]]]，按画出来的顺序。文字块没有栏。 */
+export function handoutBlockFields(block) {
+  if (block.type === 'box') return [['title', [block.title]], ['body', block.body]]
+  if (block.type === 'example') return [['label', [block.label]], ['source', [block.source]], ['stem', block.stem], ['analysis', block.analysis]]
+  if (block.type === 'table') return block.rows.flatMap((row, r) => row.map((cell, c) => [`c${r}-${c}`, cell]))
+  return []
+}
+
 /** 相邻同记号的字段并成一段；空字段丢掉。 */
 export function normalizeRuns(runs) {
   const out = []
   for (const run of runs || []) {
     if (!run || typeof run.t !== 'string' || !run.t) continue
-    const marks = [...new Set((run.m || []).filter(mark => HANDOUT_MARKS.includes(mark)))].sort()
+    let marks = [...new Set((run.m || []).filter(mark => HANDOUT_MARKS.includes(mark)))].sort()
+    const note = marks.includes('note') && typeof run.n === 'string' && run.n.trim() ? run.n.trim().slice(0, HANDOUT_LIMITS.note) : ''
+    if (!note) marks = marks.filter(mark => mark !== 'note')
     const last = out[out.length - 1]
-    if (last && sameMarks(last.m || [], marks)) last.t += run.t
-    else out.push(marks.length ? { t: run.t, m: marks } : { t: run.t })
+    if (last && sameMarks(last.m || [], marks) && (last.n || '') === note) last.t += run.t
+    else out.push({ t: run.t, ...(marks.length ? { m: marks } : {}), ...(note ? { n: note } : {}) })
   }
   return out
 }
@@ -59,9 +106,74 @@ export function textRuns(text) {
   return text ? [{ t: text }] : []
 }
 
+const paras = (...texts) => texts.map(textRuns)
+
+function look(type, fields, defaults) {
+  const out = {}
+  for (const key of ['style', 'color', 'width', 'space']) {
+    const value = fields[key] ?? defaults[key]
+    if (value !== undefined) out[key] = value
+  }
+  return out
+}
+
+/** 新建一块。fields 里给什么用什么，其余用起手的样子（插入菜单用）。 */
 export function createHandoutBlock(type, fields = {}) {
-  if (type === 'heading') return { id: newHandoutBlockId(), type, level: fields.level === 1 ? 1 : 2, text: normalizeRuns(fields.text || []) }
-  return { id: newHandoutBlockId(), type: 'text', text: normalizeRuns(fields.text || []), ...(fields.pageBreak ? { pageBreak: true } : {}) }
+  const id = newHandoutBlockId()
+  const pageBreak = fields.pageBreak ? { pageBreak: true } : {}
+  if (type === 'heading') return { id, type, level: fields.level === 1 ? 1 : 2, text: normalizeRuns(fields.text || []), ...pageBreak }
+  if (type === 'box') {
+    const variant = HANDOUT_BOX_VARIANTS.includes(fields.variant) ? fields.variant : 'kbox'
+    const starter = {
+      kbox: ['知识框', ['写下这一讲要记住的规则。']],
+      caution: ['易错', ['写下学生最容易错的地方。']],
+      panel: ['一句话记住', ['把这一讲压成一句话。']],
+    }[variant]
+    return {
+      id, type, variant,
+      title: fields.title ?? textRuns(starter[0]),
+      body: fields.body ?? paras(...starter[1]),
+      ...look(type, fields, { style: HANDOUT_STYLE_LEVELS[variant][0].key, ...(HANDOUT_COLORABLE.includes(variant) ? { color: 'mint' } : {}), width: 'full', space: 'normal' }),
+      ...pageBreak,
+    }
+  }
+  if (type === 'example') {
+    return {
+      id, type,
+      label: fields.label ?? textRuns('例 1'),
+      source: fields.source ?? textRuns('自编'),
+      stem: fields.stem ?? paras('在这里写题面。'),
+      analysis: fields.analysis ?? paras('在这里写解析。'),
+      ...look(type, fields, { style: 'card', width: 'full', space: 'normal' }),
+      ...pageBreak,
+    }
+  }
+  if (type === 'table') {
+    const rows = fields.rows ?? [
+      [[textRuns('形式')], [textRuns('作用')], [textRuns('例')]],
+      [[[]], [[]], [[]]],
+      [[[]], [[]], [[]]],
+    ]
+    return { id, type, rows, ...look(type, fields, { style: 'lines', color: 'mint', width: 'full', space: 'normal' }), ...pageBreak }
+  }
+  if (type === 'writing') {
+    return { id, type, lines: HANDOUT_WRITING_LINES.includes(fields.lines) ? fields.lines : 5, ...look(type, fields, { style: 'lines', space: 'normal' }), ...pageBreak }
+  }
+  const list = fields.list === 'bullet' || fields.list === 'number' ? { list: fields.list } : {}
+  return { id, type: 'text', text: normalizeRuns(fields.text || []), ...list, ...(fields.space && fields.space !== 'normal' ? { space: fields.space } : {}), ...pageBreak }
+}
+
+/** 浮动文本框：位置和宽度用毫米，相对纸的左上角。 */
+export function createHandoutFloat(page, fields = {}) {
+  return {
+    id: newHandoutBlockId(),
+    page: Math.max(0, page | 0),
+    x: fields.x ?? 120,
+    y: fields.y ?? 40,
+    w: fields.w ?? 66,
+    body: fields.body ?? paras('课前想一想：'),
+    style: fields.style === 'plain' ? 'plain' : 'note',
+  }
 }
 
 /** 新建讲义的起手稿：一个大标题、一句导语、一个小标题、一段正文。 */
@@ -91,7 +203,7 @@ function validateRuns(raw, path, errors) {
     fail(errors, path, '字段要是数组')
     return []
   }
-  if (raw.length > HANDOUT_LIMITS.runs) fail(errors, path, `一块最多 ${HANDOUT_LIMITS.runs} 段格式`)
+  if (raw.length > HANDOUT_LIMITS.runs) fail(errors, path, `一段最多 ${HANDOUT_LIMITS.runs} 段格式`)
   const runs = []
   raw.forEach((run, index) => {
     if (!run || typeof run !== 'object' || typeof run.t !== 'string') {
@@ -102,12 +214,43 @@ function validateRuns(raw, path, errors) {
       fail(errors, `${path}[${index}].m`, '记号无效')
       return
     }
-    // 换行只在块之间（回车分块），块里的字不带控制字符。
-    runs.push({ t: run.t.replace(/[\u0000-\u0008\u000a-\u001f\u007f]/g, ' '), ...(run.m?.length ? { m: run.m } : {}) })
+    if (run.n !== undefined && typeof run.n !== 'string') {
+      fail(errors, `${path}[${index}].n`, '加注要是字')
+      return
+    }
+    // 换行只在段之间（回车分段），段里的字不带控制字符。
+    runs.push({ t: run.t.replace(/[\u0000-\u0008\u000a-\u001f\u007f]/g, ' '), ...(run.m?.length ? { m: run.m } : {}), ...(run.n ? { n: run.n } : {}) })
   })
-  const normalized = normalizeRuns(runs)
-  if ([...runsText(normalized)].length > HANDOUT_LIMITS.blockText) fail(errors, path, `一块最多 ${HANDOUT_LIMITS.blockText} 个字`)
-  return normalized
+  return normalizeRuns(runs)
+}
+
+function validateParas(raw, path, errors) {
+  if (!Array.isArray(raw) || !raw.length) {
+    fail(errors, path, '至少要有一段')
+    return [[]]
+  }
+  if (raw.length > HANDOUT_LIMITS.paragraphs) fail(errors, path, `一栏最多 ${HANDOUT_LIMITS.paragraphs} 段`)
+  return raw.slice(0, HANDOUT_LIMITS.paragraphs).map((runs, index) => validateRuns(runs, `${path}[${index}]`, errors))
+}
+
+function pickLevel(raw, key, allowed, fallback, path, errors) {
+  if (raw[key] === undefined) return fallback
+  if (!allowed.includes(raw[key])) {
+    fail(errors, `${path}.${key}`, '档位无效')
+    return fallback
+  }
+  return raw[key]
+}
+
+const keysOf = levels => levels.map(level => level.key)
+
+function validateLook(raw, styleKey, path, errors, { color = false, half = false } = {}) {
+  const out = {}
+  out.style = pickLevel(raw, 'style', keysOf(HANDOUT_STYLE_LEVELS[styleKey]), HANDOUT_STYLE_LEVELS[styleKey][0].key, path, errors)
+  if (color) out.color = pickLevel(raw, 'color', keysOf(HANDOUT_COLOR_LEVELS), 'mint', path, errors)
+  if (half) out.width = pickLevel(raw, 'width', keysOf(HANDOUT_WIDTH_LEVELS), 'full', path, errors)
+  out.space = pickLevel(raw, 'space', keysOf(HANDOUT_SPACE_LEVELS), 'normal', path, errors)
+  return out
 }
 
 function validateBlock(raw, path, errors, ids) {
@@ -122,12 +265,78 @@ function validateBlock(raw, path, errors, ids) {
     fail(errors, `${path}.type`, '块类型无效')
     return null
   }
-  const text = validateRuns(raw.text ?? [], `${path}.text`, errors)
+  const pageBreak = raw.pageBreak === true ? { pageBreak: true } : {}
+  let block
   if (raw.type === 'heading') {
     if (raw.level !== 1 && raw.level !== 2) fail(errors, `${path}.level`, '标题级别只能是 1 或 2')
-    return { id: raw.id, type: 'heading', level: raw.level === 1 ? 1 : 2, text, ...(raw.pageBreak === true ? { pageBreak: true } : {}) }
+    block = { id: raw.id, type: 'heading', level: raw.level === 1 ? 1 : 2, text: validateRuns(raw.text ?? [], `${path}.text`, errors), ...pageBreak }
+  } else if (raw.type === 'text') {
+    const list = pickLevel(raw, 'list', ['bullet', 'number'], undefined, path, errors)
+    const space = pickLevel(raw, 'space', keysOf(HANDOUT_SPACE_LEVELS), 'normal', path, errors)
+    block = { id: raw.id, type: 'text', text: validateRuns(raw.text ?? [], `${path}.text`, errors), ...(list ? { list } : {}), ...(space !== 'normal' ? { space } : {}), ...pageBreak }
+  } else if (raw.type === 'box') {
+    const variant = HANDOUT_BOX_VARIANTS.includes(raw.variant) ? raw.variant : 'kbox'
+    if (raw.variant !== variant) fail(errors, `${path}.variant`, '盒子种类无效')
+    block = {
+      id: raw.id, type: 'box', variant,
+      title: validateRuns(raw.title ?? [], `${path}.title`, errors),
+      body: validateParas(raw.body, `${path}.body`, errors),
+      ...validateLook(raw, variant, path, errors, { color: HANDOUT_COLORABLE.includes(variant), half: true }),
+      ...pageBreak,
+    }
+  } else if (raw.type === 'example') {
+    block = {
+      id: raw.id, type: 'example',
+      label: validateRuns(raw.label ?? [], `${path}.label`, errors),
+      source: validateRuns(raw.source ?? [], `${path}.source`, errors),
+      stem: validateParas(raw.stem, `${path}.stem`, errors),
+      analysis: validateParas(raw.analysis, `${path}.analysis`, errors),
+      ...validateLook(raw, 'example', path, errors, { half: true }),
+      ...pageBreak,
+    }
+  } else if (raw.type === 'table') {
+    let rows = Array.isArray(raw.rows) ? raw.rows : []
+    if (!rows.length || rows.length > HANDOUT_LIMITS.tableRows) fail(errors, `${path}.rows`, `表格要有 1 到 ${HANDOUT_LIMITS.tableRows} 行`)
+    rows = rows.slice(0, HANDOUT_LIMITS.tableRows)
+    const cols = Math.min(HANDOUT_LIMITS.tableCols, Math.max(1, ...rows.map(row => (Array.isArray(row) ? row.length : 0))))
+    block = {
+      id: raw.id, type: 'table',
+      rows: (rows.length ? rows : [[]]).map((row, r) => Array.from({ length: cols }, (_, c) => {
+        const cell = Array.isArray(row) ? row[c] : undefined
+        return cell === undefined ? [[]] : validateParas(cell, `${path}.rows[${r}][${c}]`, errors)
+      })),
+      ...validateLook(raw, 'table', path, errors, { color: true, half: true }),
+      ...pageBreak,
+    }
+  } else {
+    const lines = HANDOUT_WRITING_LINES.includes(raw.lines) ? raw.lines : 5
+    if (raw.lines !== undefined && raw.lines !== lines) fail(errors, `${path}.lines`, '行数档位无效')
+    block = { id: raw.id, type: 'writing', lines, ...validateLook(raw, 'writing', path, errors), ...pageBreak }
   }
-  return { id: raw.id, type: 'text', text, ...(raw.pageBreak === true ? { pageBreak: true } : {}) }
+  if ([...handoutBlockText(block)].length > HANDOUT_LIMITS.blockText) fail(errors, path, `一块最多 ${HANDOUT_LIMITS.blockText} 个字`)
+  return block
+}
+
+function validateFloat(raw, path, errors, ids) {
+  if (!raw || typeof raw !== 'object') {
+    fail(errors, path, '文本框格式不对')
+    return null
+  }
+  if (typeof raw.id !== 'string' || !ID_PATTERN.test(raw.id) || ids.has(raw.id)) {
+    fail(errors, `${path}.id`, '文本框编号无效')
+    return null
+  }
+  ids.add(raw.id)
+  const num = (value, min, max, fallback) => (Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) * 10) / 10 : fallback)
+  return {
+    id: raw.id,
+    page: Number.isInteger(raw.page) && raw.page >= 0 && raw.page < 200 ? raw.page : 0,
+    x: num(raw.x, 0, 190, 20),
+    y: num(raw.y, 0, 280, 20),
+    w: num(raw.w, 20, 170, 60),
+    body: validateParas(raw.body, `${path}.body`, errors),
+    style: raw.style === 'plain' ? 'plain' : 'note',
+  }
 }
 
 /** 校验并规范一份配方。返回 { ok, recipe, errors }；ok 为 false 时 recipe 是尽量修好的样子，只供编辑器显示。 */
@@ -154,7 +363,17 @@ export function validateHandoutRecipe(raw) {
       if (checked) blocks.push(checked)
     })
   }
-  const total = blocks.reduce((sum, block) => sum + [...runsText(block.text)].length, 0)
+  const floats = []
+  if (raw.floats !== undefined && !Array.isArray(raw.floats)) fail(errors, 'floats', '文本框列表要是数组')
+  else if (Array.isArray(raw.floats)) {
+    if (raw.floats.length > HANDOUT_LIMITS.floats) fail(errors, 'floats', `一份讲义最多 ${HANDOUT_LIMITS.floats} 个文本框`)
+    raw.floats.slice(0, HANDOUT_LIMITS.floats).forEach((item, index) => {
+      const checked = validateFloat(item, `floats[${index}]`, errors, ids)
+      if (checked) floats.push(checked)
+    })
+  }
+  const total = blocks.reduce((sum, block) => sum + [...handoutBlockText(block)].length, 0)
+    + floats.reduce((sum, item) => sum + [...item.body.map(runsText).join('')].length, 0)
   if (total > HANDOUT_LIMITS.totalText) fail(errors, 'blocks', `一份讲义最多 ${HANDOUT_LIMITS.totalText} 个字`)
   const recipe = {
     schemaVersion: HANDOUT_SCHEMA_VERSION,
@@ -163,7 +382,7 @@ export function validateHandoutRecipe(raw) {
     theme,
     page,
     blocks,
-    floats: [],
+    floats,
   }
   return { ok: errors.length === 0, recipe, errors }
 }

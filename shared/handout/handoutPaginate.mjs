@@ -6,6 +6,7 @@
 // 2. 摆（paginateHandout）：纯算术，不碰 DOM。文字块按行拆到下一页；构件整块不跨页，放不下挪到下一页；
 //    标题跟着下一块走；pageBreak 的块从新一页开始；拆开的段落每边至少两行。
 //
+// 半宽构件相邻两块并成一行（片段多一个 col：0 左栏、1 右栏）。
 // 每个摆出来的片段是 { id, page, y, fromY, toY }：块从 fromY 到 toY 那一截，放在第 page 页版心里 y 处。
 // 画的时候整块画出来，用一个高 toY - fromY、overflow:hidden 的框截出这一截（屏幕和 PDF 都这样），
 // 所以拆开的段落折行和不拆时一模一样，不用另算续段的缩进和对齐。
@@ -56,7 +57,7 @@ function leadHeight(item) {
 }
 
 /**
- * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak? }]，bodyHeight: 版心高（px）。
+ * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak?, half? }]，bodyHeight: 版心高（px）。
  * 返回 { frags, pageCount }。
  */
 export function paginateHandout(items, bodyHeight) {
@@ -64,7 +65,21 @@ export function paginateHandout(items, bodyHeight) {
   let page = 0
   let y = 0
   const newPage = () => { page += 1; y = 0 }
+  let pairTail = null
   items.forEach((item, index) => {
+    if (item === pairTail) return
+    // 半宽并排：相邻两块半宽构件并成一行，行高取高的那块，第二块放右栏（col 1）。
+    const partner = item.half && !item.lines && items[index + 1]?.half && !items[index + 1].lines && !items[index + 1].pageBreak ? items[index + 1] : null
+    if (partner) {
+      pairTail = partner
+      const height = Math.max(item.height, partner.height)
+      if (item.pageBreak && y > 0) newPage()
+      if (y > 0 && y + height > bodyHeight + EPS) newPage()
+      frags.push({ id: item.id, page, y, fromY: 0, toY: item.height, col: 0 })
+      frags.push({ id: partner.id, page, y, fromY: 0, toY: partner.height, col: 1 })
+      y += height
+      return
+    }
     if (item.pageBreak && y > 0) newPage()
     if (item.keepWithNext && y > 0) {
       const need = item.height + Math.min(leadHeight(items[index + 1]), bodyHeight / 3)

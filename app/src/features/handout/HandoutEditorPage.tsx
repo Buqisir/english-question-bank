@@ -2,29 +2,40 @@
 //
 // 外壳用草稿卷第二轮的共享组件：左边 SidePanel 放结构，纸上方 ObjectToolbar 操作带，右下角 ViewDock 缩放；
 // 手机底部 BottomTabs 三栏（结构、纸面、设置），选中块后「改文字」进全屏专注编辑。
-// 纸面本身由 HandoutEngine 直接画（见 handoutEngine.ts），React 不管纸里的 DOM。
+// 纸面本身由 HandoutEngine 直接画（见 handoutEngine.ts），React 不管纸里的 DOM；纸上面的拖柄、文本框手柄
+// 在 HandoutOverlay 里。选字小条、斜杠菜单、拖柄、缩放手柄是第 2 步的四个候选共享组件（Owner 点头前不进 main）。
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { keymap } from 'prosemirror-keymap'
 import { baseKeymap, toggleMark } from 'prosemirror-commands'
+import type { Node as PMNode } from 'prosemirror-model'
 import 'prosemirror-view/style/prosemirror.css'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Document, List, PageBreak, RotateCcw, Settings, Trash } from '../../icons'
+import { ArrowDown, ArrowUp, Bold, ChevronDown, Document, List, Plus, RotateCcw, Settings, Trash, Underline } from '../../icons'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
-import { Menu } from '../../shared-ui/Menu.tsx'
+import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { ObjectToolbar } from '../../shared-ui/ObjectToolbar.tsx'
+import { SelectionBar } from '../../shared-ui/SelectionBar.tsx'
 import { SidePanel } from '../../shared-ui/SidePanel.tsx'
+import { SlashMenu } from '../../shared-ui/SlashMenu.tsx'
 import { ViewDock } from '../../shared-ui/ViewDock.tsx'
 import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX, handoutThemeVars } from '../../../../shared/handout/handoutStyles.mjs'
-import { HANDOUT_LIMITS, defaultHandoutRecipe, validateHandoutRecipe, type HandoutRecipe } from '../../../../shared/handout/handoutRecipe.mjs'
+import {
+  HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
+  HANDOUT_WRITING_LINES, defaultHandoutRecipe, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe,
+} from '../../../../shared/handout/handoutRecipe.mjs'
 import {
   HandoutConflictError, createHandoutDocument, fetchHandoutDocument, saveHandoutDocument,
 } from '../../services/handout.ts'
-import { HandoutEngine, type HandoutEngineState, type HandoutOutlineItem } from './handoutEngine.ts'
+import { INSERT_ITEMS, KIND_NAMES, KIND_SHORT, TEXT_KINDS, filterInsertItems, type HandoutKind, type InsertKey } from './handoutCatalog.ts'
+import {
+  HandoutEngine, type HandoutEngineState, type HandoutSlash, type HandoutSlashKey, type HandoutTextSel,
+} from './handoutEngine.ts'
+import { HandoutOverlay } from './HandoutOverlay.tsx'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -41,9 +52,22 @@ const ZOOM_MIN = 0.3
 const ZOOM_MAX = 2
 type Zoom = 'fit' | 'page' | number
 
-const KIND_NAMES: Record<HandoutOutlineItem['kind'], string> = { h1: '大标题', h2: '小标题', text: '正文' }
-
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error' | 'conflict'
+
+const MARK_BUTTONS: { mark: Exclude<HandoutMark, 'note'>; label: string; icon?: 'b' | 'u' }[] = [
+  { mark: 'b', label: '加粗（⌘B）', icon: 'b' },
+  { mark: 'u', label: '下划线（⌘U）', icon: 'u' },
+  { mark: 'dot', label: '着重号' },
+  { mark: 'hl', label: '高亮' },
+  { mark: 'blank', label: '挖空' },
+]
+
+const FIELD_NAMES: Record<string, string> = { title: '标题', body: '内容', label: '例号', source: '出处', stem: '题面', analysis: '解析' }
+function fieldName(key: string) {
+  const cell = /^c(\d+)-(\d+)$/.exec(key)
+  if (cell) return `第 ${Number(cell[1]) + 1} 行第 ${Number(cell[2]) + 1} 列`
+  return FIELD_NAMES[key] ?? key
+}
 
 function useNarrow() {
   const query = '(max-width: 760px)'
@@ -57,7 +81,25 @@ function useNarrow() {
   return narrow
 }
 
-const EMPTY_STATE: HandoutEngineState = { outline: [], pageCount: 1, selectedId: null, canUndo: false, canRedo: false, revision: 0 }
+const EMPTY_STATE: HandoutEngineState = {
+  outline: [], pageCount: 1, selectedId: null, selectedIds: [], selected: null, selectedFloat: null, frags: [], floats: [], canUndo: false, canRedo: false, revision: 0,
+}
+
+/** 档位下拉：「样式：浅底 ⌄」，点开勾着当前那一档。 */
+function LevelMenu({ name, value, levels, onPick }: { name: string; value: string | undefined; levels: readonly HandoutLevel[]; onPick: (key: string) => void }) {
+  const current = levels.find(level => level.key === value) ?? levels[0]
+  return (
+    <Menu
+      label={`${name}：${current.label}`}
+      triggerText={`${name}：${current.label}`}
+      triggerIcon={<ChevronDown size={14} aria-hidden="true" />}
+      triggerClassName="handout-level"
+      align="start"
+      focusChecked
+      items={levels.map(level => ({ key: level.key, label: level.label, checked: level.key === current.key, onSelect: () => onPick(level.key) }))}
+    />
+  )
+}
 
 export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCreated }: {
   documentId: string | null
@@ -87,6 +129,14 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [tab, setTab] = useState<'outline' | 'paper' | 'settings'>('paper')
   const [focusEdit, setFocusEdit] = useState<string | null>(null)
   const [theme, setTheme] = useState<HandoutRecipe['theme']>('mist')
+  const [textSel, setTextSel] = useState<HandoutTextSel | null>(null)
+  const [noteOpen, setNoteOpen] = useState<HandoutTextSel | null>(null)
+  const [noteDraft, setNoteDraft] = useState('')
+  const [slash, setSlash] = useState<HandoutSlash | null>(null)
+  const [slashActive, setSlashActive] = useState(0)
+  const slashItems = useMemo(() => (slash ? filterInsertItems(slash.query) : []), [slash])
+  const slashRef = useRef({ slash, slashItems, slashActive })
+  useEffect(() => { slashRef.current = { slash, slashItems, slashActive } })
 
   // ---------- 引擎 ----------
   useLayoutEffect(() => {
@@ -97,6 +147,21 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       pages, measure, editable: !narrow,
       onState: setEngineState,
       onBlockTap: () => {},
+      onTextSel: setTextSel,
+      onSlash: (next) => {
+        setSlash(next)
+        setSlashActive(0)
+      },
+      onSlashKey: (key: HandoutSlashKey) => {
+        const { slash: open, slashItems: items, slashActive: active } = slashRef.current
+        if (!open) return false
+        if (key === 'escape') { setSlash(null); return true }
+        if (!items.length) return false
+        if (key === 'up') { setSlashActive((active + items.length - 1) % items.length); return true }
+        if (key === 'down') { setSlashActive((active + 1) % items.length); return true }
+        engineRef.current?.applySlash(open.id, items[Math.min(active, items.length - 1)].key)
+        return true
+      },
     })
     engineRef.current = engine
     setEngine(engine)
@@ -231,15 +296,46 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       let current = 1
       sheets.forEach((sheet, index) => { if (sheet.getBoundingClientRect().top < middle) current = index + 1 })
       setViewPage(current)
+      // 选区跟着纸滚走了，小条和斜杠菜单先收起（再选一下就回来）。
+      setTextSel(null)
+      setSlash(null)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [pageCount])
 
+  // ---------- 选中的块：键盘 ----------
+  const selectedIds = engineState.selectedIds
+  useEffect(() => {
+    if (narrow || !engine) return
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      if (target.closest?.('.ProseMirror, input, textarea, [role="menu"], [role="dialog"], [role="listbox"]')) return
+      const mod = event.metaKey || event.ctrlKey
+      if (mod && event.key.toLowerCase() === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) engine.redo()
+        else engine.undo()
+        return
+      }
+      if (!selectedIds.length) return
+      if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); engine.removeBlocks(selectedIds) }
+      else if (event.altKey && event.key === 'ArrowUp') { event.preventDefault(); engine.moveBlocks(selectedIds, -1) }
+      else if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); engine.moveBlocks(selectedIds, 1) }
+      else if (mod && event.key.toLowerCase() === 'd') { event.preventDefault(); engine.duplicateBlocks(selectedIds) }
+      else if (event.key === 'Escape') engine.select(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [engine, narrow, selectedIds])
+
   // ---------- 外壳 ----------
-  const selected = engineState.outline.find(item => item.id === engineState.selectedId) ?? null
-  const selectedIndex = selected ? engineState.outline.indexOf(selected) : -1
+  const selected = engineState.selected
+  const multi = selectedIds.length > 1
+  const outlineIndex = useMemo(() => new Map(engineState.outline.map((item, index) => [item.id, index])), [engineState.outline])
+  const firstIndex = selectedIds.length ? Math.min(...selectedIds.map(id => outlineIndex.get(id) ?? 0)) : -1
+  const lastIndex = selectedIds.length ? Math.max(...selectedIds.map(id => outlineIndex.get(id) ?? 0)) : -1
   const statusText = {
     idle: '已保存', dirty: '未保存', saving: '正在保存…', saved: '已保存', error: '没存上，稍后自动再试', conflict: '在别处改过了，请刷新',
   }[saveState]
@@ -256,6 +352,14 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     </div>
   )
 
+  const insertItems = (afterId: string | null): MenuEntry[] => INSERT_ITEMS.map(item => ({
+    key: `insert-${item.key}`, label: item.label, description: item.hint, onSelect: () => engine?.insert(item.key as InsertKey, afterId),
+  }))
+  const insertMenu = (afterId: string | null, text = '插入') => (
+    <Menu label="插入一块" triggerText={text} triggerIcon={<Plus size={14} aria-hidden="true" />} align="start" items={insertItems(afterId)} />
+  )
+
+  const selectedSet = new Set(selectedIds)
   const outline = (
     <ol className="handout-outline" aria-label="讲义结构">
       {engineState.outline.map(item => (
@@ -264,13 +368,15 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             type="button"
             className="handout-outline-row"
             data-kind={item.kind}
-            aria-current={item.id === engineState.selectedId || undefined}
-            onClick={() => {
+            data-text={TEXT_KINDS.includes(item.kind) && item.kind !== 'h1' && item.kind !== 'h2' ? '' : undefined}
+            aria-current={selectedSet.has(item.id) || undefined}
+            onClick={(event) => {
+              if (event.shiftKey && !narrow) { engine?.extendTo(item.id); return }
               engine?.reveal(item.id)
               if (narrow) setTab('paper')
             }}
           >
-            <span className="handout-outline-kind">{KIND_NAMES[item.kind]}</span>
+            <span className="handout-outline-kind">{KIND_SHORT[item.kind]}</span>
             <span className="handout-outline-label">{item.label || '（空）'}</span>
             <span className="handout-outline-page">{item.page}</span>
           </button>
@@ -279,47 +385,109 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     </ol>
   )
 
-  const blockActions = selected && engine ? (
-    <>
-      <div className="handout-kind-chips" role="group" aria-label="这一块是">
-        {(['h1', 'h2', 'text'] as const).map(kind => (
-          <ChipToggle key={kind} pressed={selected.kind === kind} onClick={() => engine.setKind(selected.id, kind)}>{KIND_NAMES[kind]}</ChipToggle>
-        ))}
-      </div>
-      <span className="handout-band-gap" />
-      {narrow ? (
+  const moreItems = (ids: string[]): MenuEntry[] => {
+    const one = ids.length === 1 ? engineState.outline[outlineIndex.get(ids[0]) ?? -1] : null
+    return [
+      ...(narrow ? [
+        { key: 'up', label: '上移', disabled: firstIndex <= 0, onSelect: () => engine?.moveBlocks(ids, -1) },
+        { key: 'down', label: '下移', disabled: lastIndex >= engineState.outline.length - 1, onSelect: () => engine?.moveBlocks(ids, 1) },
+      ] : []),
+      { key: 'copy', label: '复制', shortcut: narrow ? undefined : { label: '⌘D', aria: 'Control+D' }, onSelect: () => engine?.duplicateBlocks(ids) },
+      ...(one ? [{ key: 'break', label: '从新一页开始', checked: one.pageBreak, onSelect: () => engine?.togglePageBreak(one.id) }] : []),
+      ...(narrow && one ? [{ key: 'sep', separator: true as const }, ...insertItems(one.id).map(entry => ({ ...entry, label: `在后面插入${(entry as { label: string }).label}` }))] : []),
+    ]
+  }
+
+  const kindControls = (() => {
+    if (!selected || multi || !engine) return null
+    const { id, kind, attrs } = selected
+    const set = (key: string) => (value: string) => engine.setAttr([id], key, key === 'lines' ? Number(value) : value)
+    if (TEXT_KINDS.includes(kind)) {
+      return (
         <>
-          <Button tone="strong" size="sm" onClick={() => setFocusEdit(selected.id)}>改文字</Button>
-          <span className="handout-band-spacer" />
+          <div className="handout-kind-chips" role="group" aria-label="这一块是">
+            {(['h1', 'h2', 'text'] as const).map(each => (
+              <ChipToggle key={each} pressed={kind === each || (each === 'text' && (kind === 'bullet' || kind === 'number'))} onClick={() => engine.setKind(id, each)}>{KIND_NAMES[each]}</ChipToggle>
+            ))}
+          </div>
+          {kind !== 'h1' && kind !== 'h2' && (
+            <>
+              <LevelMenu name="列表" value={kind === 'bullet' || kind === 'number' ? kind : 'none'} levels={[{ key: 'none', label: '无' }, { key: 'bullet', label: '圆点' }, { key: 'number', label: '编号' }]} onPick={value => engine.setKind(id, value === 'none' ? 'text' : value as HandoutKind)} />
+              {!narrow && <LevelMenu name="间距" value={String(attrs.space ?? 'normal')} levels={HANDOUT_SPACE_LEVELS} onPick={set('space')} />}
+            </>
+          )}
+        </>
+      )
+    }
+    const styleKey = kind === 'kbox' || kind === 'caution' || kind === 'panel' ? kind : kind as 'example' | 'table' | 'writing'
+    return (
+      <>
+        <LevelMenu name="样式" value={String(attrs.style)} levels={HANDOUT_STYLE_LEVELS[styleKey]} onPick={set('style')} />
+        {HANDOUT_COLORABLE.includes(kind) && <LevelMenu name="颜色" value={String(attrs.color ?? 'mint')} levels={HANDOUT_COLOR_LEVELS} onPick={set('color')} />}
+        {HANDOUT_HALFABLE.includes(kind) && <LevelMenu name="宽度" value={String(attrs.width ?? 'full')} levels={HANDOUT_WIDTH_LEVELS} onPick={set('width')} />}
+        {kind === 'writing' && <LevelMenu name="行数" value={String(attrs.lines ?? 5)} levels={HANDOUT_WRITING_LINES.map(n => ({ key: String(n), label: `${n} 行` }))} onPick={set('lines')} />}
+        <LevelMenu name="间距" value={String(attrs.space ?? 'normal')} levels={HANDOUT_SPACE_LEVELS} onPick={set('space')} />
+        {kind === 'table' && (
           <Menu
-            label="更多"
+            label="行和列"
+            triggerText="行列"
+            triggerIcon={<ChevronDown size={14} aria-hidden="true" />}
+            triggerClassName="handout-level"
+            align="start"
             items={[
-              { key: 'up', label: '上移', disabled: selectedIndex <= 0, onSelect: () => engine.moveBlock(selected.id, -1) },
-              { key: 'down', label: '下移', disabled: selectedIndex >= engineState.outline.length - 1, onSelect: () => engine.moveBlock(selected.id, 1) },
-              { key: 'break', label: '从新一页开始', checked: selected.pageBreak, onSelect: () => engine.togglePageBreak(selected.id) },
+              { key: 'addRow', label: '加一行', onSelect: () => engine.tableResize(id, 'addRow') },
+              { key: 'addCol', label: '加一列', onSelect: () => engine.tableResize(id, 'addCol') },
+              { key: 'sep', separator: true },
+              { key: 'removeRow', label: '删最后一行', disabled: Number(attrs.nrows) <= 1, onSelect: () => engine.tableResize(id, 'removeRow') },
+              { key: 'removeCol', label: '删最后一列', disabled: Number(attrs.ncols) <= 1, onSelect: () => engine.tableResize(id, 'removeCol') },
             ]}
           />
-        </>
-      ) : (
-        <>
-          <Button tone="subtle" size="sm" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移" disabled={selectedIndex <= 0} onClick={() => engine.moveBlock(selected.id, -1)} />
-          <Button tone="subtle" size="sm" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移" disabled={selectedIndex >= engineState.outline.length - 1} onClick={() => engine.moveBlock(selected.id, 1)} />
-          <Button tone="subtle" size="sm" icon={<PageBreak size={16} aria-hidden="true" />} label={selected.pageBreak ? '不再从新一页开始' : '从新一页开始'} aria-pressed={selected.pageBreak} onClick={() => engine.togglePageBreak(selected.id)} />
-        </>
-      )}
-      <Button tone="subtle" size="sm" icon={<Trash size={16} aria-hidden="true" />} label="删除这一块" onClick={() => engine.removeBlock(selected.id)} />
-    </>
+        )}
+      </>
+    )
+  })()
+
+  const floatSel = engineState.selectedFloat ? engineState.floats.find(item => item.id === engineState.selectedFloat) ?? null : null
+  const canEditText = selected && !multi && selected.kind !== 'writing'
+
+  const blockActions = engine && (selectedIds.length || floatSel) ? (
+    floatSel ? (
+      <>
+        {narrow && <Button tone="strong" size="sm" onClick={() => setFocusEdit(floatSel.id)}>改文字</Button>}
+        <LevelMenu name="样式" value={floatSel.style} levels={[{ key: 'note', label: '便签' }, { key: 'plain', label: '无框' }]} onPick={value => engine.setFloatStyle(floatSel.id, value as 'note' | 'plain')} />
+        <span className="handout-band-spacer" />
+        <Button tone="subtle" size="sm" icon={<Trash size={16} aria-hidden="true" />} label="删除文本框" onClick={() => engine.removeFloat(floatSel.id)} />
+      </>
+    ) : (
+      <>
+        {narrow && canEditText && <Button tone="strong" size="sm" onClick={() => setFocusEdit(selected!.id)}>改文字</Button>}
+        {kindControls}
+        <span className="handout-band-spacer" />
+        {!narrow && (
+          <>
+            <Button tone="subtle" size="sm" icon={<ArrowUp size={16} aria-hidden="true" />} label="上移（⌥↑）" disabled={firstIndex <= 0} onClick={() => engine.moveBlocks(selectedIds, -1)} />
+            <Button tone="subtle" size="sm" icon={<ArrowDown size={16} aria-hidden="true" />} label="下移（⌥↓）" disabled={lastIndex >= engineState.outline.length - 1} onClick={() => engine.moveBlocks(selectedIds, 1)} />
+          </>
+        )}
+        <Menu label="更多" items={moreItems(selectedIds)} />
+        <Button tone="subtle" size="sm" icon={<Trash size={16} aria-hidden="true" />} label={multi ? `删除这 ${selectedIds.length} 块` : '删除这一块'} onClick={() => engine.removeBlocks(selectedIds)} />
+      </>
+    )
   ) : null
 
+  const bandName = floatSel ? '文本框' : multi ? `已选 ${selectedIds.length} 块` : selected ? KIND_NAMES[selected.kind] : ''
   const band = (
-    <ObjectToolbar label={selected ? `${KIND_NAMES[selected.kind]}的工具` : '讲义概况'} placement="band" className="handout-band">
-      {selected ? (
+    <ObjectToolbar label={bandName ? `${bandName}的工具` : '讲义概况'} placement="band" className="handout-band">
+      {bandName ? (
         <>
-          <span className="handout-band-name">{KIND_NAMES[selected.kind]}</span>
+          <span className="handout-band-name">{bandName}</span>
           {blockActions}
         </>
       ) : (
-        <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>
+        <>
+          <span className="handout-band-summary">{`${engineState.outline.length} 块 · ${pageCount} 页`}</span>
+          {engine && insertMenu(null)}
+        </>
       )}
     </ObjectToolbar>
   )
@@ -332,9 +500,67 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         <ChipToggle pressed={false} disabled>黑白复印 · 稍后</ChipToggle>
         <ChipToggle pressed={false} disabled>大字版 · 稍后</ChipToggle>
       </div>
-      <p className="handout-settings-note">页面设置、学生版 / 老师版、导出 PDF 在第 4 步做。</p>
     </div>
   )
+
+  // ---------- 选字小条、斜杠菜单 ----------
+  const barRect = noteOpen ?? textSel
+  const openNote = () => {
+    if (!textSel) return
+    setNoteDraft(textSel.note)
+    setNoteOpen(textSel)
+  }
+  const applyNote = (text: string) => {
+    engine?.setNote(text)
+    setNoteOpen(null)
+  }
+  const selectionBar = !narrow && barRect && engine ? (
+    <SelectionBar rect={barRect} label="选中的字">
+      {noteOpen ? (
+        <>
+          <input
+            autoFocus
+            aria-label="注的字"
+            placeholder="注的字，如 v. 修建"
+            maxLength={HANDOUT_LIMITS.note}
+            value={noteDraft}
+            onChange={event => setNoteDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') { event.preventDefault(); applyNote(noteDraft) }
+              if (event.key === 'Escape') { event.preventDefault(); setNoteOpen(null) }
+            }}
+          />
+          <Button tone="strong" size="sm" onClick={() => applyNote(noteDraft)}>好</Button>
+          {noteOpen.note && <Button tone="subtle" size="sm" onClick={() => applyNote('')}>去掉注</Button>}
+        </>
+      ) : (
+        <>
+          {MARK_BUTTONS.map(({ mark, label, icon }) => {
+            const on = barRect.marks.includes(mark)
+            return icon ? (
+              <Button key={mark} tone="subtle" size="sm" aria-pressed={on} icon={icon === 'b' ? <Bold size={16} aria-hidden="true" /> : <Underline size={16} aria-hidden="true" />} label={label} onClick={() => engine.toggleMark(mark)} />
+            ) : (
+              <Button key={mark} tone="subtle" size="sm" aria-pressed={on} onClick={() => engine.toggleMark(mark)}>{label}</Button>
+            )
+          })}
+          <span className="eqb-selection-bar-sep" aria-hidden="true" />
+          <Button tone="subtle" size="sm" aria-pressed={barRect.marks.includes('note')} onClick={openNote}>加注</Button>
+        </>
+      )}
+    </SelectionBar>
+  ) : null
+
+  const slashMenu = !narrow && slash && engine ? (
+    <SlashMenu
+      anchor={slash}
+      items={slashItems}
+      active={Math.min(slashActive, Math.max(0, slashItems.length - 1))}
+      label="插入"
+      emptyText="没有这种块，按回车照常分段"
+      onActive={setSlashActive}
+      onPick={key => engine.applySlash(slash.id, key as InsertKey)}
+    />
+  ) : null
 
   const docStyle = useMemo(() => handoutThemeVars(theme), [theme])
   const paperStyleTag = useMemo(() => <style>{`${HANDOUT_CSS}\n.handout-page .hd-doc { ${docStyle} }`}</style>, [docStyle])
@@ -372,6 +598,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             className="handout-outline-panel"
           >
             {outline}
+            <div className="handout-outline-foot">{engine && insertMenu(engineState.selectedId, '构件')}</div>
           </SidePanel>
         )}
         <div className="handout-column" ref={columnRef}>
@@ -389,6 +616,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
               style={{ transform: `scale(${scale})`, width: PAGE_W, left: Math.max(0, (columnWidth - PAGE_W * scale) / 2) }}
             >
               <div className="handout-pages" ref={pagesRef} />
+              {!narrow && engine && loadState === 'ready' && (
+                <HandoutOverlay engine={engine} state={engineState} scale={scale} gap={PAGE_GAP} pagesRef={pagesRef} />
+              )}
             </div>
           </div>
           {!narrow && (
@@ -412,19 +642,22 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           <div ref={measureRef} />
         </div>
       </main>
+      {selectionBar}
+      {slashMenu}
       {narrow && loadState === 'ready' && (
         <>
           {tab === 'outline' && (
             <div className="handout-mobile-panel" role="region" aria-label="结构">
               <p className="handout-mobile-panel-title">{`结构 · ${engineState.outline.length} 块 · ${pageCount} 页`}</p>
               {outline}
+              <div className="handout-outline-foot">{engine && insertMenu(engineState.selectedId)}</div>
             </div>
           )}
           {tab === 'settings' && (
             <div className="handout-mobile-panel" role="region" aria-label="设置">{settings}</div>
           )}
-          {tab === 'paper' && selected && (
-            <div className="handout-mobile-actions" role="toolbar" aria-label={`${KIND_NAMES[selected.kind]}的工具`}>
+          {tab === 'paper' && bandName && (
+            <div className="handout-mobile-actions" role="toolbar" aria-label={`${bandName}的工具`}>
               {blockActions}
             </div>
           )}
@@ -441,7 +674,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           />
         </>
       )}
-      {focusEdit && engine && (
+      {focusEdit && engine && (engine.blockOf(focusEdit)?.doc ? (
         <FocusEditor
           key={focusEdit}
           engine={engine}
@@ -449,7 +682,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
           onSwitch={setFocusEdit}
           onClose={() => setFocusEdit(null)}
         />
-      )}
+      ) : (
+        <FocusFields key={focusEdit} engine={engine} ownerId={focusEdit} onClose={() => setFocusEdit(null)} />
+      ))}
     </div>
   )
 }
@@ -468,7 +703,7 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
   useLayoutEffect(() => {
     const host = hostRef.current
     const block = engine.blockOf(blockId)
-    if (!host || !block) return
+    if (!host || !block?.doc) return
     let view: EditorView | null = null
     const enter = (state: EditorState) => {
       const newId = engine.splitBlock(blockId, state.doc, state.selection.from, state.selection.to)
@@ -509,6 +744,63 @@ function FocusEditor({ engine, blockId, onSwitch, onClose }: {
         <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
       </div>
       <div className="handout-focus-body hd-doc" ref={hostRef} />
+    </div>
+  )
+}
+
+/** 手机上改构件、文本框的字：每一栏一个编辑区，上面写着是哪一栏。 */
+function FocusFields({ engine, ownerId, onClose }: { engine: HandoutEngine; ownerId: string; onClose: () => void }) {
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const fields = useMemo<[string, PMNode][]>(() => {
+    const block = engine.blockOf(ownerId)
+    if (block?.fields) return Object.entries(block.fields)
+    const float = engine.floatOf(ownerId)
+    return float ? [['body', float.doc]] : []
+  }, [engine, ownerId])
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const views: EditorView[] = []
+    list.querySelectorAll<HTMLElement>('[data-focus-field]').forEach((host, index) => {
+      const [key, doc] = fields[index]
+      const view: EditorView = new EditorView(host, {
+        state: EditorState.create({ doc, plugins: [keymap({ 'Mod-b': toggleMark(handoutSchema.marks.b), 'Mod-u': toggleMark(handoutSchema.marks.u) }), keymap(baseKeymap)] }),
+        attributes: { class: 'hd-pm handout-focus-pm', spellcheck: 'false' },
+        dispatchTransaction: (tr) => {
+          const next = view.state.apply(tr)
+          view.updateState(next)
+          if (tr.docChanged && !view.composing) engine.replaceField(ownerId, key, next.doc)
+        },
+        handleDOMEvents: {
+          compositionend: () => {
+            window.setTimeout(() => engine.replaceField(ownerId, key, view.state.doc), 0)
+            return false
+          },
+        },
+      })
+      views.push(view)
+    })
+    const first = views[0]
+    if (first) {
+      first.dispatch(first.state.tr.setSelection(TextSelection.atEnd(first.state.doc)))
+      first.focus()
+    }
+    return () => views.forEach(view => view.destroy())
+  }, [engine, ownerId, fields])
+  return (
+    <div className="handout-focus" role="dialog" aria-modal="true" aria-label="改文字">
+      <div className="handout-focus-bar">
+        <span className="handout-focus-title">改文字</span>
+        <Button tone="strong" size="sm" onClick={onClose}>完成</Button>
+      </div>
+      <div className="handout-focus-body handout-focus-fields hd-doc" ref={listRef}>
+        {fields.map(([key]) => (
+          <div key={key} className="handout-focus-field">
+            <p className="handout-focus-field-name">{fieldName(key)}</p>
+            <div data-focus-field={key} />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

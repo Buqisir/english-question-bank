@@ -1,0 +1,28 @@
+/* 选字小条（候选共享组件）。壳和 ObjectToolbar 一样：白底 e3、圆角 12、内边距 4、键间距 2。 */
+.eqb-selection-bar {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-3);
+  color: var(--eqb-color-text);
+  white-space: nowrap;
+  transition: opacity var(--motion-state, 120ms ease);
+  @starting-style { opacity: 0; }
+}
+.eqb-selection-bar-sep { width: 1px; height: 20px; margin: 0 2px; background: var(--eqb-color-border-subtle); }
+.eqb-selection-bar input {
+  width: 128px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-paper);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}

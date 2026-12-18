@@ -1,6 +1,6 @@
-// 讲义台的块怎么画成 HTML：屏幕上量高度、没聚焦的块、服务端 PDF 都用这一份，
-// 编辑器里聚焦的块由 ProseMirror 画，标签和类名要和这里一模一样（app/src/features/handout/handoutSchema.ts），
-// 否则量出来的高度和看到的对不上。
+// 讲义台的块怎么画成 HTML：屏幕上量高度、纸面上的构件外框、服务端 PDF 都用这一份。
+// 能改的字由 ProseMirror 画（app/src/features/handout/handoutSchema.ts），标签和类名要和这里一模一样，
+// 否则量出来的高度和看到的对不上。构件里能改的每一栏是一个 .hd-pm[data-field]，编辑器直接挂在它上面。
 
 export function escapeHandoutHtml(text) {
   return String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
@@ -13,8 +13,9 @@ export const HANDOUT_MARK_TAGS = Object.freeze({
   dot: ['em', 'hd-dot'],
   hl: ['mark', 'hd-hl'],
   blank: ['span', 'hd-blank'],
+  note: ['span', 'hd-note'],
 })
-export const HANDOUT_MARK_ORDER = Object.freeze(['b', 'u', 'dot', 'hl', 'blank'])
+export const HANDOUT_MARK_ORDER = Object.freeze(['b', 'u', 'dot', 'hl', 'blank', 'note'])
 
 // 中英文不拆标签：字体栈先 Termes（只有拉丁字）后宋体，靠字体回退分开，两边画法自然一致。
 
@@ -25,7 +26,8 @@ export function handoutRunsHtml(runs) {
     const marks = HANDOUT_MARK_ORDER.filter(mark => run.m?.includes(mark)).reverse()
     for (const mark of marks) {
       const [tag, className] = HANDOUT_MARK_TAGS[mark]
-      html = `<${tag}${className ? ` class="${className}"` : ''}>${html}</${tag}>`
+      const extra = mark === 'note' ? ` data-note="${escapeHandoutHtml(run.n || '')}"` : ''
+      html = `<${tag}${className ? ` class="${className}"` : ''}${extra}>${html}</${tag}>`
     }
     return html
   }).join('')
@@ -37,13 +39,68 @@ export function handoutTextblockTag(block) {
   return { tag: 'p', className: 'hd-p' }
 }
 
-export function handoutBlockClass(block) {
-  if (block.type === 'heading') return `hd-block hd-block--h${block.level}`
-  return 'hd-block hd-block--text'
+/** 构件的外观类：样式、颜色、宽度、间距各一个，都是档位。 */
+function lookClass(block, styleKey) {
+  const out = []
+  if (styleKey) out.push(`hd-st-${block.style || 'default'}`)
+  if (block.color) out.push(`hd-c-${block.color}`)
+  if (block.width === 'half') out.push('hd-half')
+  if (block.space && block.space !== 'normal') out.push(`hd-sp-${block.space}`)
+  return out
 }
 
-/** 一块的静态 HTML（外层 .hd-block，里面一层 .hd-pm 对应编辑器的 ProseMirror 根）。 */
-export function handoutBlockHtml(block) {
-  const { tag, className } = handoutTextblockTag(block)
-  return `<div class="${handoutBlockClass(block)}" data-bid="${escapeHandoutHtml(block.id)}"><div class="hd-pm"><${tag} class="${className}">${handoutRunsHtml(block.text)}</${tag}></div></div>`
+export function handoutBlockClass(block) {
+  if (block.type === 'heading') return `hd-block hd-block--h${block.level}`
+  if (block.type === 'text') {
+    return ['hd-block', 'hd-block--text', block.list ? `hd-li hd-li--${block.list}` : '', block.space && block.space !== 'normal' ? `hd-sp-${block.space}` : '']
+      .filter(Boolean).join(' ')
+  }
+  if (block.type === 'box') return ['hd-block', 'hd-block--box', `hd-box--${block.variant}`, ...lookClass(block, true)].join(' ')
+  return ['hd-block', `hd-block--${block.type}`, ...lookClass(block, true)].join(' ')
+}
+
+/** 一栏能改的字：.hd-pm[data-field] 里一段一个 p。 */
+export function handoutFieldHtml(key, paras, extraClass = '') {
+  const body = (paras?.length ? paras : [[]]).map(runs => `<p class="hd-p">${handoutRunsHtml(runs)}</p>`).join('')
+  return `<div class="hd-pm hd-f${extraClass ? ` ${extraClass}` : ''}" data-field="${key}">${body}</div>`
+}
+
+function writingHtml(block) {
+  const lines = Math.max(1, block.lines | 0)
+  if (block.style === 'grid') return `<div class="hd-wr hd-wr--grid" style="height: calc(${lines} * var(--hd-wr-line))"></div>`
+  return `<div class="hd-wr">${'<div class="hd-wr-line"></div>'.repeat(lines)}</div>`
+}
+
+/** 块里面（外层 .hd-block 以内）的 HTML。 */
+export function handoutBlockInnerHtml(block) {
+  if (block.type === 'heading' || block.type === 'text') {
+    const { tag, className } = handoutTextblockTag(block)
+    return `<div class="hd-pm"><${tag} class="${className}">${handoutRunsHtml(block.text)}</${tag}></div>`
+  }
+  if (block.type === 'box') {
+    return `<div class="hd-box">${handoutFieldHtml('title', [block.title], 'hd-box-title')}${handoutFieldHtml('body', block.body, 'hd-box-body')}</div>`
+  }
+  if (block.type === 'example') {
+    return `<div class="hd-ex"><div class="hd-ex-top"><div class="hd-ex-meta">${handoutFieldHtml('label', [block.label], 'hd-ex-label')}${handoutFieldHtml('source', [block.source], 'hd-ex-source')}</div>`
+      + `${handoutFieldHtml('stem', block.stem, 'hd-ex-stem')}</div>`
+      + `<div class="hd-ex-ana"><span class="hd-ex-tag" contenteditable="false">解析</span>${handoutFieldHtml('analysis', block.analysis, 'hd-ex-analysis')}</div></div>`
+  }
+  if (block.type === 'table') {
+    const cols = block.rows[0]?.length || 1
+    const rows = block.rows.map((row, r) => `<tr${r === 0 ? ' class="hd-tb-head"' : ''}>${row.map((cell, c) => `<td>${handoutFieldHtml(`c${r}-${c}`, cell)}</td>`).join('')}</tr>`).join('')
+    return `<table class="hd-tb" data-cols="${cols}"><tbody>${rows}</tbody></table>`
+  }
+  if (block.type === 'writing') return writingHtml(block)
+  return ''
+}
+
+/** 一块的静态 HTML。ctx.n：编号列表的号（排版时按相邻的编号段落数出来）。 */
+export function handoutBlockHtml(block, ctx = {}) {
+  const n = block.type === 'text' && block.list === 'number' && ctx.n ? ` data-n="${ctx.n}."` : ''
+  return `<div class="${handoutBlockClass(block)}" data-bid="${escapeHandoutHtml(block.id)}"${n}>${handoutBlockInnerHtml(block)}</div>`
+}
+
+/** 文本框（浮动层）：外层定位，里面一栏 body。 */
+export function handoutFloatHtml(item) {
+  return `<div class="hd-float hd-float--${item.style}" data-fid="${escapeHandoutHtml(item.id)}" style="left: ${item.x}mm; top: ${item.y}mm; width: ${item.w}mm">${handoutFieldHtml('body', item.body)}</div>`
 }

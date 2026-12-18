@@ -1,0 +1,54 @@
+// 讲义台块的种类、名字和插入菜单（斜杠菜单、「+ 构件」、手机插入共用）。
+import type { HandoutBlockType } from '../../../../shared/handout/handoutRecipe.mjs'
+
+export type HandoutKind =
+  | 'h1' | 'h2' | 'text' | 'bullet' | 'number'
+  | 'kbox' | 'caution' | 'panel' | 'example' | 'table' | 'writing'
+
+export const KIND_NAMES: Record<HandoutKind | 'float', string> = {
+  h1: '大标题', h2: '小标题', text: '正文', bullet: '圆点列表', number: '编号列表',
+  kbox: '知识框', caution: '易错提醒', panel: '色块面板', example: '例题卡', table: '表格', writing: '书写区',
+  float: '文本框',
+}
+
+/** 结构栏里的短名（4 字以内）。 */
+export const KIND_SHORT: Record<HandoutKind, string> = {
+  h1: '大标题', h2: '小标题', text: '正文', bullet: '列表', number: '列表',
+  kbox: '知识框', caution: '易错', panel: '色块', example: '例题卡', table: '表格', writing: '书写区',
+}
+
+export const TEXT_KINDS: readonly HandoutKind[] = ['h1', 'h2', 'text', 'bullet', 'number']
+
+export type InsertKey = HandoutKind | 'pair' | 'float'
+
+export type InsertItem = { key: InsertKey; label: string; hint: string; words: string }
+
+/** 插入菜单的项。words：斜杠后面打字筛选用（拼音首字母和英文）。 */
+export const INSERT_ITEMS: readonly InsertItem[] = [
+  { key: 'h1', label: '大标题', hint: '一讲的题目', words: 'dbt h1 title' },
+  { key: 'h2', label: '小标题', hint: '一、二、三', words: 'xbt h2 heading' },
+  { key: 'text', label: '正文', hint: '一段字', words: 'zw text p' },
+  { key: 'bullet', label: '圆点列表', hint: '• 一条一条', words: 'ydlb list ul bullet' },
+  { key: 'number', label: '编号列表', hint: '1. 2. 3.', words: 'bhlb list ol number' },
+  { key: 'kbox', label: '知识框', hint: '要记住的规则', words: 'zsk box rule' },
+  { key: 'example', label: '例题卡', hint: '题面加解析', words: 'ltk example' },
+  { key: 'caution', label: '易错提醒', hint: '最容易错的地方', words: 'yctx caution warn' },
+  { key: 'table', label: '表格', hint: '三列三行起', words: 'bg table' },
+  { key: 'panel', label: '色块面板', hint: '一句话记住', words: 'skmb panel' },
+  { key: 'writing', label: '书写区', hint: '留给学生写', words: 'sxq writing lines' },
+  { key: 'pair', label: '半宽并排', hint: '两块左右放', words: 'bkbp half pair' },
+  { key: 'float', label: '文本框', hint: '浮在纸上，可拖', words: 'wbk float note' },
+]
+
+export function filterInsertItems(query: string) {
+  const q = query.trim().toLowerCase()
+  if (!q) return INSERT_ITEMS
+  return INSERT_ITEMS.filter(item => item.label.includes(q) || item.words.split(' ').some(word => word.startsWith(q)))
+}
+
+export function typeOfKind(kind: HandoutKind): HandoutBlockType {
+  if (kind === 'h1' || kind === 'h2') return 'heading'
+  if (kind === 'text' || kind === 'bullet' || kind === 'number') return 'text'
+  if (kind === 'kbox' || kind === 'caution' || kind === 'panel') return 'box'
+  return kind
+}

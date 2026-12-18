@@ -15,10 +15,15 @@ export const HANDOUT_PAGE = Object.freeze({
   bodyLeftMm: 20,
   bodyWidthMm: 170,
   bodyHeightMm: 250.3,
+  // 半宽并排：两块各 82mm，中间空 6mm。
+  halfWidthMm: 82,
+  colGapMm: 6,
 })
 
 export const MM_TO_PX = 96 / 25.4
 export const HANDOUT_BODY_HEIGHT_PX = HANDOUT_PAGE.bodyHeightMm * MM_TO_PX
+export const HANDOUT_HALF_WIDTH_PX = HANDOUT_PAGE.halfWidthMm * MM_TO_PX
+export const HANDOUT_COL2_X_PX = (HANDOUT_PAGE.halfWidthMm + HANDOUT_PAGE.colGapMm) * MM_TO_PX
 
 export const HANDOUT_THEME_TOKENS = Object.freeze({
   // 雾薄荷（默认）：v2 色板原值。
@@ -117,6 +122,95 @@ export const HANDOUT_CSS = `
 .hd-doc em.hd-dot { font-style: normal; text-emphasis: filled dot var(--hd-deep); text-emphasis-position: under right; -webkit-text-emphasis: filled dot var(--hd-deep); -webkit-text-emphasis-position: under right; }
 .hd-doc mark.hd-hl { background: var(--hd-soft); color: inherit; }
 .hd-doc .hd-blank { border-bottom: 0.75pt solid var(--hd-ink); }
+
+
+/* ---------- 第 2 步：列表、构件、文本框 ---------- */
+
+/* 间距档位：块自己的 padding-bottom。文字块 紧 1 格 / 标准 2 格 / 松 4 格；构件 紧 2 / 标准 4 / 松 6。 */
+.hd-block--text.hd-sp-tight { padding-bottom: var(--g); }
+.hd-block--text.hd-sp-loose { padding-bottom: calc(4 * var(--g)); }
+.hd-block--box, .hd-block--example, .hd-block--table, .hd-block--writing { padding-bottom: calc(4 * var(--g)); }
+.hd-block.hd-sp-tight:not(.hd-block--text) { padding-bottom: calc(2 * var(--g)); }
+.hd-block.hd-sp-loose:not(.hd-block--text) { padding-bottom: calc(6 * var(--g)); }
+.hd-block.hd-half { width: ${HANDOUT_PAGE.halfWidthMm}mm; }
+
+/* 列表：圆点和编号挂在左边 5mm 里。号由排版数好写在 data-n 上（片段是分开定位的，CSS 计数器数不对）。 */
+.hd-li { position: relative; padding-left: 5mm; }
+.hd-li::before { position: absolute; left: 0; top: 0; width: 5mm; color: var(--hd-deep); font: 700 10.5pt/16.5pt var(--corpus); }
+.hd-li--bullet::before { content: '•'; padding-left: 1mm; }
+.hd-li--number::before { content: attr(data-n); }
+
+/* 颜色档位 → 构件用的三种色。 */
+.hd-block { --bx-deep: var(--hd-deep); --bx-soft: var(--hd-soft); --bx-line: var(--hd-line); --bx-hit: var(--hd-hit); }
+.hd-c-amber { --bx-deep: #8A5A12; --bx-soft: #FCF0D2; --bx-line: #EFD9A2; --bx-hit: #FEF8EA; }
+.hd-c-coral { --bx-deep: #AD432C; --bx-soft: #FBE3DA; --bx-line: #F2C3B3; --bx-hit: #FDF2EE; }
+.hd-c-slate { --bx-deep: #29424D; --bx-soft: #E2ECF0; --bx-line: #BACCD4; --bx-hit: #F2F7F9; }
+.hd-c-gray { --bx-deep: #3F4743; --bx-soft: #EEF0EF; --bx-line: #CDD2CF; --bx-hit: #F7F8F7; }
+
+/* 能改的一栏 */
+.hd-f { min-height: 16.5pt; }
+.hd-f .hd-p + .hd-p { margin-top: var(--g); }
+
+/* 盒子：知识框、易错提醒、色块面板 */
+.hd-box { position: relative; padding: calc(3 * var(--g)) 4mm; border-radius: 7pt; }
+.hd-box-title .hd-p { font-weight: 700; color: var(--bx-deep); text-align: start; }
+.hd-box-title { margin-bottom: var(--g); }
+.hd-box--kbox.hd-st-soft .hd-box { background: var(--bx-soft); border: 0.75pt solid var(--bx-line); }
+.hd-box--kbox.hd-st-line .hd-box { background: var(--hd-paper); border: 0.75pt solid var(--bx-deep); }
+.hd-box--kbox.hd-st-tab { padding-top: 8pt; }
+.hd-box--kbox.hd-st-tab .hd-box { padding-top: calc(4 * var(--g)); border: 0.75pt solid var(--bx-line); background: var(--bx-hit); }
+.hd-box--kbox.hd-st-tab .hd-box-title { position: absolute; top: -8pt; left: 4mm; margin: 0; padding: 0 2.5mm; border-radius: 4pt; background: var(--bx-deep); }
+.hd-box--kbox.hd-st-tab .hd-box-title .hd-p { color: var(--hd-paper); font: 700 9.5pt/16pt var(--zh); }
+.hd-box--caution .hd-box { border-left: 3pt solid var(--hd-caution-text); border-radius: 0 7pt 7pt 0; }
+.hd-box--caution.hd-st-soft .hd-box { background: var(--hd-caution); }
+.hd-box--caution.hd-st-bar .hd-box { padding-top: var(--g); padding-bottom: var(--g); }
+.hd-box--caution .hd-box-title .hd-p { color: var(--hd-caution-text); }
+.hd-box--panel.hd-st-soft .hd-box { background: var(--bx-soft); }
+.hd-box--panel.hd-st-solid .hd-box { background: var(--bx-deep); color: var(--hd-paper); }
+.hd-box--panel.hd-st-solid .hd-box-title .hd-p { color: var(--hd-paper); }
+.hd-box--panel.hd-st-solid mark.hd-hl { background: rgb(255 255 255 / 0.22); }
+
+/* 例题卡：题面在上，解析在下（v2 的例题卡）。 */
+.hd-ex { overflow: hidden; border: 0.75pt solid var(--hd-line); border-radius: 8pt; }
+.hd-ex-top { padding: calc(2 * var(--g)) 4mm; }
+.hd-ex-meta { display: flex; align-items: baseline; gap: 2mm; }
+.hd-ex-label .hd-p { color: var(--hd-deep); font-weight: 700; text-align: start; }
+.hd-ex-source { flex: 1 1 auto; }
+.hd-ex-source .hd-p { color: var(--hd-muted); font: 400 9pt/16.5pt var(--zh); }
+.hd-ex-label { flex: none; min-width: 6mm; }
+.hd-ex-ana { padding: calc(2 * var(--g)) 4mm calc(3 * var(--g)); border-top: 0.75pt solid #EFD9A2; background: var(--hd-analysis); }
+.hd-ex-tag { display: inline-block; margin-bottom: calc(0.5 * var(--g)); padding: 0 2mm; border-radius: 4pt; background: #F5DFA8; color: #6E4A0E; font: 700 9pt/14pt var(--zh); user-select: none; }
+.hd-block--example.hd-st-plain .hd-ex { border: 0; border-radius: 0; }
+.hd-block--example.hd-st-plain .hd-ex-top { padding: 0; }
+.hd-block--example.hd-st-plain .hd-ex-ana { margin-top: var(--g); padding: var(--g) 0 var(--g) 4mm; border-top: 0; border-left: 2pt solid #E2B95A; background: none; }
+
+/* 表格 */
+.hd-tb { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.hd-tb td { padding: var(--g) 2mm; border-bottom: 0.5pt solid var(--bx-line); vertical-align: top; }
+.hd-tb .hd-tb-head td { background: var(--bx-soft); }
+.hd-tb .hd-tb-head .hd-p { color: var(--bx-deep); font-weight: 700; font-size: 9.5pt; }
+.hd-tb .hd-p { text-align: start; }
+.hd-block--table.hd-st-grid .hd-tb td { border: 0.5pt solid var(--bx-line); }
+
+/* 书写区 */
+.hd-block { --hd-wr-line: 9mm; }
+.hd-wr-line { height: var(--hd-wr-line); border-bottom: 0.6pt solid var(--hd-mid); }
+.hd-wr--grid {
+  border: 0.6pt solid var(--hd-mid);
+  background-image: linear-gradient(var(--hd-mid) 0.6pt, transparent 0.6pt), linear-gradient(90deg, var(--hd-mid) 0.6pt, transparent 0.6pt);
+  background-size: var(--hd-wr-line) var(--hd-wr-line);
+  background-position: -0.6pt -0.6pt;
+}
+
+/* 加注：字后面一个小号的注，不撑高行（line-height 0）。 */
+.hd-doc .hd-note { border-bottom: 0.6pt dotted var(--hd-deep); }
+.hd-doc .hd-note::after { content: '（' attr(data-note) '）'; margin-left: 0.5mm; color: var(--hd-deep); font: 400 7.5pt/0 var(--zh); vertical-align: 0.6em; }
+
+/* 文本框（浮动层，不占版面、不参与分页）。 */
+.hd-floats { position: absolute; inset: 0; pointer-events: none; }
+.hd-float { position: absolute; pointer-events: auto; }
+.hd-float--note { padding: calc(2 * var(--g)) 3mm; border: 0.75pt solid var(--hd-line); border-radius: 6pt; background: var(--hd-hit); }
+.hd-float .hd-p { font-size: 10pt; line-height: 15pt; text-align: start; }
 
 @media print {
   .hd-doc .hd-sheet { break-after: page; }
