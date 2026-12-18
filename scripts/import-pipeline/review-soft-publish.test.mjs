@@ -2,7 +2,7 @@
 // exact latest renderer-current Candidate, with the digests the server holds.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { softPublishBody } from './review.mjs'
+import { SOFT_PUBLISH_MEMORY_BUSY_EXIT, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
 
 const revisionId = 'rev-11111111-2222-3333-4444-555555555555'
 const status = (latest, extra = {}) => ({ latestRevisionId: latest?.id ?? null, latest, rendererStale: false, ...extra })
@@ -27,4 +27,35 @@ test('another revision, an OCR revision, a stale renderer or missing digests are
   assert.match(softPublishBody(status(candidate, { rendererStale: true }), revisionId).error, /渲染构建已过期/u)
   assert.match(softPublishBody(status({ ...candidate, bundleDigest: null }), revisionId).error, /缺少/u)
   assert.match(softPublishBody(null, revisionId).error, /最新的送审版本/u)
+})
+
+// BUB-532: a 503 MEMORY_BUSY refusal happens before admission, so only it is retried.
+const busy = () => Object.assign(new Error('503 IMPORT_REVIEW_PROMOTION_MEMORY_BUSY'),
+  { status: 503, code: 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' })
+
+test('MEMORY_BUSY is retried after a wait and then succeeds', async () => {
+  const sleeps = []
+  let calls = 0
+  const result = await withMemoryBusyRetry(async () => { if (++calls < 3) throw busy(); return { status: 'published' } },
+    { attempts: 3, delayMs: 60_000, sleep: async (ms) => { sleeps.push(ms) } })
+  assert.deepEqual(result, { status: 'published' })
+  assert.equal(calls, 3)
+  assert.deepEqual(sleeps, [60_000, 60_000])
+})
+
+test('MEMORY_BUSY on every attempt returns the busy marker without throwing', async () => {
+  let calls = 0
+  const result = await withMemoryBusyRetry(async () => { calls++; throw busy() }, { attempts: 3, sleep: async () => {} })
+  assert.equal(result, softPublishMemoryBusy)
+  assert.equal(calls, 3)
+  assert.equal(SOFT_PUBLISH_MEMORY_BUSY_EXIT, 75)
+})
+
+test('any other failure is thrown at once and never replayed', async () => {
+  for (const error of [Object.assign(new Error('503'), { status: 503, code: 'IMPORT_REVIEW_PROMOTION_UNKNOWN' }),
+    Object.assign(new Error('409'), { status: 409, code: 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' }), new Error('network')]) {
+    let calls = 0
+    await assert.rejects(withMemoryBusyRetry(async () => { calls++; throw error }, { sleep: async () => {} }), error)
+    assert.equal(calls, 1)
+  }
 })

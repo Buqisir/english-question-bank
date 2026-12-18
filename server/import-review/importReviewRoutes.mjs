@@ -1158,6 +1158,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const message = compatibility
         ? (error.retryable ? '发布核验尚未完成。请刷新状态后查看审核结果。'
           : '发布预览有变化。请核对差异后重新送审。')
+        : code === 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' ? ownerPublicationFailure(code)
         : status >= 500 || code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN'
           ? `发布结果待确认。请刷新状态核实。错误编号 ${code}。`
           : ownerPublicationFailure(code)
@@ -1165,6 +1166,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         error: message, code,
         ...(error?.operationId ? { operationId: error.operationId } : {}),
         ...(compatibility ? { compatibility, retryable: error.retryable } : {}),
+        ...(code === 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY' ? { retryable: true } : {}),
       })
     }
   })))

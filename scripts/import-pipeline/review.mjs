@@ -259,6 +259,7 @@ async function api(
   if (!response.ok) {
     const error = new Error(`${response.status} ${body?.code || ''} ${body?.error || body || 'Review API failed'}`.trim())
     error.status = response.status
+    if (typeof body?.code === 'string') error.code = body.code
     if (body?.metrics) error.metrics = body.metrics
     throw error
   }
@@ -2159,6 +2160,26 @@ export function softPublishBody(status, revisionId) {
   return { body: { intent: 'publish', bundleDigest: latest.bundleDigest, rendererBuildId: latest.rendererBuildId } }
 }
 
+// BUB-532: the server refuses with 503 MEMORY_BUSY before it admits a publication, so
+// waiting and posting again cannot double-publish. Other failures still never replay.
+export const SOFT_PUBLISH_MEMORY_BUSY_EXIT = 75
+const MEMORY_BUSY = Symbol('memory-busy')
+export async function withMemoryBusyRetry(post, {
+  attempts = 3, delayMs = 60_000, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+} = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await post()
+    } catch (error) {
+      if (error?.status !== 503 || error?.code !== 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY') throw error
+      if (attempt >= attempts) return MEMORY_BUSY
+      console.error(`服务器内存紧张，${Math.round(delayMs / 1000)} 秒后再试（第 ${attempt + 1}/${attempts} 次）`)
+      await sleep(delayMs)
+    }
+  }
+}
+export const softPublishMemoryBusy = MEMORY_BUSY
+
 async function softPublish(paperId) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
@@ -2169,10 +2190,16 @@ async function softPublish(paperId) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
     return
   }
-  const result = await api(
+  const result = await withMemoryBusyRetry(() => api(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
-  )
+  ))
+  if (result === MEMORY_BUSY) {
+    console.log(JSON.stringify({ paperId, revisionId, status: 'memory_busy' }, null, 2))
+    console.error('服务器内存紧张，这次没有发布（服务器没有开始发布）。过几分钟重跑同一条命令。')
+    process.exitCode = SOFT_PUBLISH_MEMORY_BUSY_EXIT
+    return
+  }
   console.log(JSON.stringify({ paperId, revisionId, status: result.status, operationId: result.operationId ?? null,
     visibility: result.promotion?.targetVisibility ?? null, versionName: result.promotion?.versionName ?? null }, null, 2))
   if (!['published', 'idempotent'].includes(result.status)) {

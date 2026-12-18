@@ -221,6 +221,42 @@ promotion: try {
     console.log('PASS Owner publication busy during compatibility occupancy leaves no operation or reservation')
   }
   {
+    // BUB-532: the memory gate runs before the leader and the slot; its refusal is a retryable 503.
+    const { paperId, id: revisionId, bundleDigest, rendererBuildId } = reviewed.revision
+    const input = { intent: 'publish', bundleDigest, rendererBuildId, targetVisibility: 'public' }
+    const expected = store.preparePromotionOperation(paperId, 'owner_publish', { ...input, revisionId }, 'synthetic-owner')
+    const operations = createPromotionOperationStore({ dbPath: process.env.QUESTION_BANK_IMPORT_OPS_DB })
+    let gateCalls = 0
+    const gated = createPromotionWorkerService({ getStore: () => store, afterPublish() {}, async waitForMemory() {
+      gateCalls++
+      assert.equal(inspectPromotionReservation().state, 'missing')
+      const leader = acquireReviewCompatibilityLeader()
+      assert(leader, 'the memory gate must not hold the admission leader')
+      leader.release()
+      throw Object.assign(new Error('服务器内存紧张，这次没有发布。请过几分钟再试。'), {
+        code: 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', reasonCode: 'MEMORY_BUSY', status: 503, retryable: true })
+    } })
+    const { server, origin } = await startPromotionServer({ reviewStore: store }, gated)
+    try {
+      const response = await fetch(`${origin}/api/import-reviews/papers/${paperId}/revisions/${revisionId}/publish`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-synthetic-owner': '1',
+          'x-eqb-csrf': 'owner-review', origin }, body: JSON.stringify(input),
+      })
+      assert.equal(response.status, 503)
+      const result = await response.json()
+      assert.equal(gateCalls, 1)
+      assert.equal(result.code, 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY')
+      assert.equal(result.retryable, true)
+      assert.equal(result.error, '服务器内存紧张，这次没有发布。请过几分钟再试。')
+      assert.equal(operations.find('owner_publish', 'synthetic-owner', expected), null)
+      assert.equal(store.latestPromotion(paperId), null)
+      assert.equal(inspectPromotionReservation().state, 'missing')
+    } finally {
+      await new Promise(resolve => server.close(resolve))
+    }
+    console.log('PASS memory gate refuses before leader and slot with a retryable 503 and leaves no operation')
+  }
+  {
     const invalidFixture = makeReviewRoot(path.join(root, 'source-invalid'), 'paper-promotion-worker-invalid-seal')
     const invalidProjection = freezeReviewFixture(invalidFixture.reviewRoot)
     const invalid = finalizeReviewFixture({ directory: invalidFixture.reviewRoot, output: root,

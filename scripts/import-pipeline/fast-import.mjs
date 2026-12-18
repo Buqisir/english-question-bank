@@ -57,7 +57,7 @@ import { normalizeMaterializationNumbering } from './materialization-numbering.m
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, legacyPreviewStatuses,
-  loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence } from './review.mjs'
+  loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence, SOFT_PUBLISH_MEMORY_BUSY_EXIT } from './review.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
@@ -246,7 +246,7 @@ function run(ctx, label, args, { review = false } = {}) {
       const footer = pushAttempt ? `\n${JSON.stringify({ type: 'fast-push-exit-v1', attemptId: pushAttempt.attemptId, code, signal: child.signalCode })}\n` : ''
       writeFileSync(log, `${header}$ ${args.map((arg) => path.relative(root, arg) || arg).join(' ')}\n${out}\n--- stderr\n${err}${footer}`, pushAttempt ? { flag: 'wx' } : {})
       if (code === 0) resolve(lastJson(out) ?? { stdout: out.trim() })
-      else reject(new Error(`${label} 失败（exit ${code}），日志 ${path.relative(root, log)}\n${tail(err || out)}`))
+      else reject(Object.assign(new Error(`${label} 失败（exit ${code}），日志 ${path.relative(root, log)}\n${tail(err || out)}`), { exitCode: code }))
     })
   })
 }
@@ -2572,9 +2572,20 @@ async function softPublish(ctx) {
   save(ctx)
   // A later submit makes a new revision; its soft publication is a new step.
   const previous = started?.result
-  const result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
-    cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
-  Boolean(previous) && previous.revisionId !== pushed.revisionId)
+  let result
+  try {
+    result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
+      cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
+    Boolean(previous) && previous.revisionId !== pushed.revisionId)
+  } catch (error) {
+    // BUB-532: a MEMORY_BUSY refusal admitted nothing, so the unfinished step must not block a rerun.
+    if (error?.exitCode !== SOFT_PUBLISH_MEMORY_BUSY_EXIT) throw error
+    if (started) ctx.state.steps['soft-publish'] = started
+    else delete ctx.state.steps['soft-publish']
+    save(ctx)
+    fail(`服务器内存紧张，这次没有软发布 ${pushed.revisionId}（服务器没有开始发布）。过几分钟重跑：`
+      + `node scripts/import-pipeline/fast-import.mjs soft-publish ${ctx.paperId}`)
+  }
   say(result.status === 'owner_promotes' ? `${result.reason}。`
     : `已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
   if (result.status === 'owner_promotes') {

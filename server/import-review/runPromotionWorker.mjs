@@ -29,7 +29,7 @@ async function timedPhase(name, action) {
   try { return await action() } finally { recordServerPhase(name, performance.now() - started) }
 }
 
-export function createPromotionWorkerService({ getStore, afterPublish }) {
+export function createPromotionWorkerService({ getStore, afterPublish, waitForMemory = waitForPromotionMemoryHeadroom }) {
   const config = promotionBootstrap()
   const operations = createPromotionOperationStore({ dbPath: config.reviewDbPath })
   const compatibilityStore = createReviewCompatibilityStore({ dbPath: config.reviewDbPath, filesRoot: config.filesRoot })
@@ -455,8 +455,13 @@ export function createPromotionWorkerService({ getStore, afterPublish }) {
         replacesOperationId = previous.id
       }
     }
+    // A held slot answers BUSY at once (with its operation) instead of waiting for memory first.
+    if (!replacesOperationId) {
+      const held = inspectPromotionReservation()
+      if (held.state === 'reserved') throw promotionOperationError('BUSY', held.operationId)
+    }
     // BUB-532: let finalize's memory settle before forking a promotion process.
-    await timedPhase('memory_headroom', () => waitForPromotionMemoryHeadroom({
+    await timedPhase('memory_headroom', () => waitForMemory({
       log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
     const owner = await timedPhase('process_identity', async () => {
       await reconcileDeadReviewCompatibilityLeader()
