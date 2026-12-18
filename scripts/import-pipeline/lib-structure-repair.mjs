@@ -200,6 +200,19 @@ export function effectiveText(text, corrections = []) {
   return out + text.slice(cursor)
 }
 
+// The space the server's join puts between two halves (paragraphJoinReview.mjs): none when one
+// side already carries whitespace at the boundary.
+export function joinSeparator(left, right) {
+  return /\s$/u.test(left) || /^\s/u.test(right) ? '' : ' '
+}
+
+// Same fields, all text apart from paragraphId: an entry that only describes its paragraph.
+function perParagraphEntry(kept, dropped) {
+  const keys = Object.keys(dropped).sort()
+  if (keys.join('\u0000') !== Object.keys(kept).sort().join('\u0000')) return false
+  return keys.every(key => key === 'paragraphId' || (typeof kept[key] === 'string' && typeof dropped[key] === 'string'))
+}
+
 /**
  * BUB-536: after a join the analysis sees one paragraph under the kept (upper) id, so every
  * lecture reference to the dropped (lower) half moves to the kept id. Ranges in the dropped half
@@ -209,8 +222,9 @@ export function effectiveText(text, corrections = []) {
  */
 export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, droppedText }) {
   const next = structuredClone(documents)
-  const joined = `${keptText} ${droppedText}`
-  const shift = keptText.length + 1
+  const separator = joinSeparator(keptText, droppedText)
+  const joined = `${keptText}${separator}${droppedText}`
+  const shift = keptText.length + separator.length
   // [[id]] or [[id|quoted words]]: both name the paragraph; the words stay inside the joined one.
   const mention = `[[${droppedId}`
   const mentionPattern = new RegExp(`\\[\\[${droppedId.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=[\\]|])`, 'gu')
@@ -224,13 +238,14 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         const at = value.indexOf(droppedId)
         if (value.includes(keptId)) value.splice(at, 1); else value[at] = keptId
       }
-      // Lists of per-paragraph entries: the dropped entry folds into the kept one.
+      // Lists of one entry per paragraph (summaries, completed texts: paragraphId plus text fields
+      // only) fold the dropped entry into the kept one. Anything else that names a paragraph, such
+      // as a long sentence with its own ids and ranges, stays its own entry and only moves.
       const kept = value.find(entry => entry?.paragraphId === keptId)
       const dropped = value.find(entry => entry?.paragraphId === droppedId)
-      if (kept && dropped && !('start' in dropped) && !('quote' in dropped)) {
+      if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
-          if (key === 'paragraphId' || typeof text !== 'string') continue
-          if (typeof kept[key] !== 'string') { reason = `${file} ${where} 的 ${key} 合不起来`; return }
+          if (key === 'paragraphId') continue
           kept[key] = key === 'text' ? `${kept[key]} ${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
@@ -276,4 +291,50 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   if (reason) return { reason }
   if (JSON.stringify(next).includes(JSON.stringify(droppedId)) || new RegExp(mentionPattern.source, 'u').test(JSON.stringify(next))) return { reason: '讲评里还有引用下半段的地方没法改' }
   return { documents: next }
+}
+
+/**
+ * BUB-536: chain proved pairs into N-fragment joins, in reading order, carrying the lecture
+ * references of each lower half to the paragraph kept so far. `textOf(blockId)` is the text a
+ * reader sees (null for blanks or several runs). A pair whose references cannot be carried goes to
+ * the Owner and is not joined; the halves on either side of it start their own chains.
+ * Returns { chains: [{ groupId, blockIds, itemIds, keys, reasons }], documents, fixed, owner }.
+ */
+export function chainJoinPairs(pairs, { position, textOf, documents }) {
+  let lectures = documents
+  const fixed = []
+  const owner = []
+  const keeper = new Map()
+  const keptText = new Map()
+  const chains = new Map()
+  const ordered = [...pairs].sort((a, b) => a.groupId.localeCompare(b.groupId) || position.get(a.blockIds[0]) - position.get(b.blockIds[0]))
+  for (const pair of ordered) {
+    const [upper, lower] = pair.blockIds
+    const kept = keeper.get(upper) ?? upper
+    const upperText = keptText.get(kept) ?? textOf(kept)
+    const lowerText = textOf(lower)
+    const lecturesNow = JSON.stringify(lectures)
+    if (lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
+      // A reference that cannot be carried exactly (a range whose quote no longer matches, a
+      // paragraph with blanks or several runs) still goes to the Owner.
+      const remapped = upperText !== null && lowerText !== null
+        ? remapLecturesForJoin(lectures, { keptId: kept, droppedId: lower, keptText: upperText, droppedText: lowerText })
+        : { reason: '段落含空格号或多段文字，讲评偏移这一版不自动改' }
+      if (remapped.reason) {
+        owner.push(...pair.keys.map(key => ({ key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })))
+        continue
+      }
+      lectures = remapped.documents
+    }
+    if (upperText !== null && lowerText !== null) keptText.set(kept, `${upperText}${joinSeparator(upperText, lowerText)}${lowerText}`)
+    keeper.set(lower, kept)
+    const chain = chains.get(kept) ?? { groupId: pair.groupId, blockIds: [kept], itemIds: [pair.itemIds[0]], keys: [], reasons: [] }
+    chain.blockIds.push(lower)
+    chain.itemIds.push(pair.itemIds[1])
+    chain.keys.push(...pair.keys)
+    chain.reasons.push(pair.reason)
+    chains.set(kept, chain)
+    fixed.push(...pair.keys)
+  }
+  return { chains: [...chains.values()], documents: lectures, fixed, owner }
 }

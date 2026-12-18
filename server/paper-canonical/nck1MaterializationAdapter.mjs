@@ -3264,7 +3264,6 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
     sourceDigest,
     materialization,
     materializationDigest: digestNck1SourceMaterialization(materialization, options),
-    ...(reviewedParagraphJoins.length ? { reviewedParagraphJoins } : {}),
     source,
     warnings: derivationWarnings,
     request: {

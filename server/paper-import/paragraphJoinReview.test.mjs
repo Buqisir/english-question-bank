@@ -77,6 +77,14 @@ test('content between the halves is never skipped', () => {
   rejects(() => verify([join([fragment(2, 'i2'), fragment(3, 'i3')])]), 'A5.between')
 })
 
+test('a question read from a wider region between the halves is content too', () => {
+  const { materialization, verify } = fixture()
+  // Stem and options share one region that is no single OCR item's locator.
+  materialization.groups[0].questions = [{ questionId: 'q21', source: { kind: 'page_region', documentId: 'q', page: 1,
+    region: { x: 0, y: 0.75, width: 1, height: 0.25 } } }]
+  rejects(() => verify([join([fragment(2, 'i2'), fragment(3, 'i3')])]), 'A5.between')
+})
+
 test('a materialization join and a review join never share a block', () => {
   const { materialization, verify } = fixture()
   materialization.paragraphJoins = [{ joinId: 'material', groupId, fragments: [{ blockId: fragment(2).blockId }, { blockId: fragment(3).blockId }] }]

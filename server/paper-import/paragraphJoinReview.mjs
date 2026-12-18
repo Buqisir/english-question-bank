@@ -49,14 +49,28 @@ function flatBlocks(blocks) {
     ? block.columns.flatMap(column => flatBlocks(column.blocks)) : [block])
 }
 
-function consumedLocators(materialization) {
-  const keys = new Set()
+// Every region some content was read from: body blocks (nested ones too), question stems with
+// their options, writing tasks and section instructions. An OCR item whose centre falls inside one
+// of them is content, whatever its own locator looks like.
+function consumedRegions(materialization) {
+  const regions = []
+  const take = source => { if (source?.kind === 'page_region' && source.region) regions.push(source) }
   for (const group of materialization.groups ?? []) {
-    for (const block of flatBlocks(group.blocks ?? [])) {
-      if (block.source?.kind === 'page_region') keys.add(digestJson(block.source))
-    }
+    for (const block of flatBlocks(group.blocks ?? [])) take(block.source)
+    for (const question of group.questions ?? []) take(question.source)
+    take(group.writingTask?.source)
   }
-  return keys
+  for (const instruction of materialization.sourcePresentation?.instructions ?? []) take(instruction.source)
+  return regions
+}
+
+function insideAny(regions, locator) {
+  const { documentId, page, region } = locator
+  const cx = region.x + region.width / 2
+  const cy = region.y + region.height / 2
+  return regions.some(entry => entry.documentId === documentId && entry.page === page
+    && cx >= entry.region.x && cx <= entry.region.x + entry.region.width
+    && cy >= entry.region.y && cy <= entry.region.y + entry.region.height)
 }
 
 /**
@@ -93,7 +107,7 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
   for (const join of materialJoins(materialization)) {
     for (const fragment of join.fragments) owned.set(fragment.blockId, `materialization join ${join.joinId}`)
   }
-  const consumed = consumedLocators(materialization)
+  const consumed = consumedRegions(materialization)
   const ids = new Set()
   return review.joins.map(join => {
     const joinId = join?.joinId
@@ -163,9 +177,9 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
         const pageOf = upper.page.orderedItems.includes(item) ? upper : lower
         const observed = evidence.documents.find(document => document.documentId === upper.source.documentId)
           .pages.find(entry => entry.page === pageOf.source.page)
-        let key = null
-        try { key = digestJson(paragraphJoinSourceLocator(upper.source.documentId, pageOf.source.page, item, observed.observations)) } catch { /* unlocatable furniture */ }
-        if (key && consumed.has(key)) fail('A5.between', `OCR item ${item.itemId} between the halves is content`, lower.at)
+        let locator = null
+        try { locator = paragraphJoinSourceLocator(upper.source.documentId, pageOf.source.page, item, observed.observations) } catch { /* unlocatable furniture */ }
+        if (locator && insideAny(consumed, locator)) fail('A5.between', `OCR item ${item.itemId} between the halves is content`, lower.at)
       }
     }
     if (join.kind === 'cross_page' && fragments.every(fragment => fragment.source.page === fragments[0].source.page)) {

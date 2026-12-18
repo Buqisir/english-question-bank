@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, indentedLines, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, chainJoinPairs, indentedLines, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
@@ -106,4 +106,64 @@ test('lecture references follow a join: mentions, ranges and a located sentence 
   equal(doc.range.start, 'In a study, researchers asked people to translate sentences into a '.length)
   equal(doc.range.paragraphId, 'p:2')
   equal(doc.tail.targetParagraphId, 'p:2')
+})
+
+test('a join folds per-paragraph entries but only moves long sentences', () => {
+  const sentence = (id, paragraphId, text, question) => ({ sentenceId: id, paragraphId, sourceText: text, displayText: text,
+    relatedQuestionIds: [question], translationZh: '译。', analysisZh: '析。', underlineRanges: [{ start: 0, end: 5, quote: text.slice(0, 5) }] })
+  const documents = { 'analysis-reading-a.json': {
+    selectedLongSentences: [sentence('s:1', 'p:2', 'Upper long sentence here.', 'q21'), sentence('s:2', 'p:3', 'Lower long sentence there.', 'q22')],
+    paragraphs: [{ paragraphId: 'p:2', summary: '上。' }, { paragraphId: 'p:3', summary: '下。' }],
+  } }
+  const { documents: next } = remapLecturesForJoin(documents, { keptId: 'p:2', droppedId: 'p:3',
+    keptText: 'Upper long sentence here. and', droppedText: 'more. Lower long sentence there.' })
+  const doc = next['analysis-reading-a.json']
+  deepStrictEqual(doc.selectedLongSentences.map(entry => [entry.sentenceId, entry.paragraphId, entry.relatedQuestionIds[0], entry.sourceText]),
+    [['s:1', 'p:2', 'q21', 'Upper long sentence here.'], ['s:2', 'p:2', 'q22', 'Lower long sentence there.']])
+  deepStrictEqual(doc.selectedLongSentences[1].underlineRanges, [{ start: 0, end: 5, quote: 'Lower' }])
+  deepStrictEqual(doc.paragraphs, [{ paragraphId: 'p:2', summary: '上；下。' }])
+})
+
+test('same-page detector joins full lines at the margin and keeps indented or short ones apart', async () => {
+  const { detect, chains } = await import('./detect-line-wrap-splits.mjs')
+  // Each OCR item is one printed line; full lines reach 0.09 + 10 × 0.08 = 0.89.
+  const full = words => [0.09, ...words]
+  const lines = [
+    item(1, 'l1', 0.10, [full(['The', 'forest', 'grew', 'behind', 'the', 'old', 'school', 'and', 'all', 'along'])]),
+    item(1, 'l2', 0.12, [full(['every', 'road', 'in', 'town', 'that', 'the', 'children', 'walked', 'to', 'class'])]),
+    item(1, 'l3', 0.14, [full(['each', 'day', 'until', 'nobody', 'could', 'remember', 'a', 'time', 'before', 'it.'])]),
+    item(1, 'l4', 0.16, [[0.13, 'Then', 'one', 'winter', 'the', 'town', 'decided', 'to', 'cut', 'it']]),
+    item(1, 'l5', 0.18, [[0.09, 'down', 'quietly.']]),
+  ]
+  const { found, rejected } = detect(sources(lines))
+  // l3 ends a sentence and l4 opens indented: a new paragraph, which itself wraps onto l5.
+  deepStrictEqual(found.map(entry => entry.blockIds), [['block:l1', 'block:l2'], ['block:l2', 'block:l3'], ['block:l4', 'block:l5']])
+  deepStrictEqual(chains(found), [3, 2])
+  equal(rejected.some(entry => entry.blockIds[0] === 'block:l3'), false)
+  // An indented continuation is a new paragraph, whatever the line above.
+  const indented = [lines[0], item(1, 'l2', 0.12, [[0.13, 'every', 'road', 'in', 'town']])]
+  deepStrictEqual(detect(sources(indented)).found, [])
+  equal(detect(sources(indented)).rejected[0].reason, '下段首行比上段左边界靠右')
+  // A short upper line ends its paragraph.
+  const short = [item(1, 'l1', 0.10, [[0.09, 'The', 'forest', 'grew', 'behind', 'the']]), lines[1]]
+  equal(detect(sources(short)).rejected[0].reason.startsWith('上段末行只写到'), true)
+})
+
+test('pairs chain in reading order and lecture references follow the paragraph kept so far', () => {
+  const text = { a: 'The forest grew behind', b: 'the school and along', c: 'every road in town.', d: 'Then it', e: 'was cut down.' }
+  const position = new Map(Object.keys(text).map((id, index) => [id, index]))
+  const pair = (upper, lower, key) => ({ groupId: 'g', blockIds: [upper, lower], itemIds: [`i${upper}`, `i${lower}`], keys: [key], reason: key })
+  const documents = { 'analysis-reading-a.json': {
+    range: { paragraphId: 'c', start: 0, end: 5, quote: 'every' },
+    blocked: { paragraphId: 'e', start: 0, end: 3, quote: 'XXX' },
+  } }
+  // Given out of order: b→c before a→b.
+  const out = chainJoinPairs([pair('b', 'c', 'k2'), pair('d', 'e', 'k3'), pair('a', 'b', 'k1')], { position, documents, textOf: id => text[id] })
+  deepStrictEqual(out.chains.map(chain => [chain.blockIds, chain.itemIds, chain.keys]), [[['a', 'b', 'c'], ['ia', 'ib', 'ic'], ['k1', 'k2']]])
+  deepStrictEqual(out.fixed, ['k1', 'k2'])
+  deepStrictEqual(out.owner.map(entry => entry.key), ['k3'])
+  const range = out.documents['analysis-reading-a.json'].range
+  equal(range.paragraphId, 'a')
+  equal(`${text.a} ${text.b} ${text.c}`.slice(range.start, range.end), 'every')
+  equal(documents['analysis-reading-a.json'].range.paragraphId, 'c')
 })

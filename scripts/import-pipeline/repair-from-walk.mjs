@@ -20,7 +20,7 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, blockItem, effectiveText, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
@@ -462,6 +462,11 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     // The page and the phone report the same break: one join answers both.
     const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
     if (twin) { twin.keys.push(finding.key); continue }
+    // A word hyphenated across the break would join as "well- known": not in this version.
+    if (/\p{L}-$/u.test(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]) ?? '')) {
+      skipped.push({ key: finding.key, reason: '上段以连字符断词结尾，合段会多出空格，这一版不合，留给 BUB-537' })
+      continue
+    }
     try { paragraphJoinReview(bundle, sourceInput, sources, [pair]) } catch (error) {
       skipped.push({ key: finding.key, reason: error.rule === 'F5.plain'
         ? '段落里有空格号或多段文字（完形、语法填空），这一版不合，留给 BUB-537' : `合段复核不收：${error.message}` })
@@ -469,42 +474,13 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     }
     pairs.push({ ...pair, keys: [finding.key] })
   }
-  // Join in reading order, so each lower half lands right after the text already kept.
-  pairs.sort((a, b) => a.groupId.localeCompare(b.groupId) || position.get(a.blockIds[0]) - position.get(b.blockIds[0]))
-  const keeper = new Map()
-  const keptText = new Map()
-  const chains = new Map()
-  for (const pair of pairs) {
-    const [upper, lower] = pair.blockIds
-    const kept = keeper.get(upper) ?? upper
-    const lecturesNow = JSON.stringify(documents)
-    if (lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
-      // BUB-536: carry the lecture references to the kept id; a reference that cannot be carried
-      // exactly (a range whose quote no longer matches, a multi-part paragraph) still goes to the Owner.
-      const texts = [keptText.get(kept) ?? effectiveBlockText(bundle, sources.materialization, kept),
-        effectiveBlockText(bundle, sources.materialization, lower)]
-      const remapped = texts.every(text => text !== null)
-        ? remapLecturesForJoin(documents, { keptId: kept, droppedId: lower, keptText: texts[0], droppedText: texts[1] })
-        : { reason: '段落含空格号或多段文字，讲评偏移这一版不自动改' }
-      if (remapped.reason) {
-        owner.push(...pair.keys.map(key => ({ key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })))
-        continue
-      }
-      for (const name of Object.keys(documents)) documents[name] = remapped.documents[name]
-    }
-    const lowerText = effectiveBlockText(bundle, sources.materialization, lower)
-    const upperText = keptText.get(kept) ?? effectiveBlockText(bundle, sources.materialization, kept)
-    if (upperText !== null && lowerText !== null) keptText.set(kept, `${upperText} ${lowerText}`)
-    keeper.set(lower, kept)
-    const chain = chains.get(kept) ?? { groupId: pair.groupId, blockIds: [kept], itemIds: [pair.itemIds[0]], keys: [], reasons: [] }
-    chain.blockIds.push(lower)
-    chain.itemIds.push(pair.itemIds[1])
-    chain.keys.push(...pair.keys)
-    chain.reasons.push(pair.reason)
-    chains.set(kept, chain)
-    fixed.push(...pair.keys)
-  }
-  const joins = [...chains.values()].map(chain => {
+  const chained = chainJoinPairs(pairs, { position, documents,
+    textOf: blockId => effectiveBlockText(bundle, sources.materialization, blockId) })
+  for (const name of Object.keys(documents)) documents[name] = chained.documents[name]
+  owner.push(...chained.owner)
+  fixed.push(...chained.fixed)
+  const chains = chained.chains
+  const joins = chains.map(chain => {
     return { key: chain.keys.join(','), groupId: chain.groupId, blockIds: chain.blockIds, itemIds: chain.itemIds,
       kind: joinKind(sources, chain.blockIds), reason: chain.reasons.join('；') }
   })

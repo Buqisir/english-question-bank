@@ -20,7 +20,7 @@ import { digestJson, sha256, withoutKey } from '../../shared/paper-canonical/sta
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { buildNck1CompatibilityPaperAsset, buildNck1ReviewConsumption, reviewMediaFileName } from '../../server/import-review/revisionProjection.mjs'
-import { buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1AnalysisGroup, buildNck1AnalysisProjection, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { revisionAnalysisSource } from '../../server/exports/companion-analysis/source.mjs'
 import { renderContextChain } from '../../server/exports/companion-analysis/sevenChoices.mjs'
 import {
@@ -39,6 +39,7 @@ import { prepareSourceReferences, SOURCE_REFERENCES_FILE } from '../../server/pa
 import { buildSourceReferences } from './ocr-proofread.mjs'
 import { finalizeReviewFixture, freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { buildObjectiveTeachingFixture } from '../lib/objective-teaching-fixture.mjs'
+import { PARAGRAPH_JOIN_REVIEW_SCHEMA_VERSION, effectiveParagraphJoins, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 
 const encode = value => new TextEncoder().encode(JSON.stringify(value))
 const decode = value => JSON.parse(new TextDecoder().decode(value))
@@ -879,3 +880,64 @@ for (const scenario of ['independent key', 'independent key with printed note', 
     }
   })
 }
+
+test('ADR-0031 review overlay joins Canonical on a v2 confirmation, replays through admission and leaves papers without it unchanged', async () => {
+  const fixture = await makeSyntheticNck1OcrFixture({ crossPageParagraph: true })
+  const confirmation = { ...fixture.confirmation, schemaVersion: 'nck1-ocr-source-confirmation-v2' }
+  const produced = produceNck1OcrMaterialization({ paperId: fixture.paperId,
+    documents: fixture.sourceDocuments, evidence: fixture.evidence, confirmation })
+  const m = produced.materialization
+  const group = m.groups.find(g => g.slotId === 'reading.a')
+  assert.equal(group.blocks.length, 2)
+  const items = confirmation.documents[0].pages.flatMap(page => page.orderedItems)
+    .filter(item => group.blocks.some(block => block.content.map(inline => inline.text).join('') === item.text))
+  const materializationBytes = encode(m)
+  const ocrSourceBytes = { evidenceBytes: encode(fixture.evidence), confirmationBytes: encode(confirmation) }
+  const input = { kind: 'nck1-source-materialization', materializationBytes,
+    documents: fixture.sourceDocuments.map(d => ({ documentId: d.documentId, bytes: d.bytes })),
+    media: produced.mediaFiles, ocrSourceBytes }
+  const review = {
+    schemaVersion: PARAGRAPH_JOIN_REVIEW_SCHEMA_VERSION, paperId: m.paperId, materializationSha256: sha256(materializationBytes),
+    evidenceDigest: fixture.evidence.evidenceDigest, confirmationSha256: sha256(ocrSourceBytes.confirmationBytes), reviewedBy: 'import_agent',
+    joins: [{ joinId: 'join:reading-a:1', groupId: group.groupId, kind: 'cross_page',
+      fragments: group.blocks.map((block, index) => ({ blockId: block.blockId, itemId: items[index].itemId })), reason: '跨页续段' }],
+  }
+  const plain = importCanonicalCandidate(input)
+  assert.deepEqual(plain.issues, [])
+  const reviewedInput = { ...input, paragraphJoinReviewBytes: encode(review) }
+  const reviewed = importCanonicalCandidate(reviewedInput)
+  assert.deepEqual(reviewed.issues, [])
+  assert.notEqual(reviewed.candidate.candidateDigest, plain.candidate.candidateDigest)
+  const blocks = reviewed.candidate.interpretation.groups.find(g => g.slotId === 'reading.a').content.blocks
+  assert.equal(blocks.length, 1)
+  assert.equal(blocks[0].inlines.map(inline => inline.text).join(''),
+    'A small device can locate your dog accurately, with a battery that lasts up to 14 days.')
+  const derived = deriveNck1MaterializationBundle(reviewedInput)
+  assert(derived.request, JSON.stringify(derived.issues))
+  assert.notEqual(derived.sourceDigest, deriveNck1MaterializationBundle(input).sourceDigest)
+  const preview = compileNck1MaterializationCandidatePreview(reviewed.candidate)
+  assert(preview.compilation, JSON.stringify(preview.unresolvedIssues))
+  // The lecture source reads the same joins as Canonical: one paragraph under the kept id.
+  const paragraphJoins = effectiveParagraphJoins(m, verifyParagraphJoinReview({ reviewBytes: encode(review), materializationBytes,
+    materialization: m, ocrSourceBytes }))
+  const paperAsset = buildNck1CompatibilityPaperAsset({ config: { provenance: { paperName: 'Overlay fixture' } }, materialization: m })
+  const analysisGroup = buildNck1AnalysisGroup(paperAsset, group, 0, [], { candidate: reviewed.candidate, paragraphJoins })
+  assert.deepEqual(analysisGroup.paragraphs.map(paragraph => paragraph.id), [group.blocks[0].blockId])
+  assert.equal(analysisGroup.paragraphs[0].text, blocks[0].inlines.map(inline => inline.text).join(''))
+  assert.deepEqual(analysisGroup.paragraphs[0].sourceFragments.map(fragment => fragment.blockId), group.blocks.map(block => block.blockId))
+  assert.equal(buildNck1AnalysisGroup(paperAsset, group, 0, [], { candidate: plain.candidate, paragraphJoins: [] }).paragraphs.length, 2)
+  // Admission rebuilds the input from the request's evidence documents, overlay included.
+  const request = materializeNck1CanonicalRequest(reviewedInput, { schemaVersion: 'teacher-confirmation-v1', confirmed: true,
+    sourceDigest: reviewed.candidate.source.sha256, candidateDigest: reviewed.candidate.candidateDigest })
+  assert(request.request.evidence.documents.some(document => document.inputKey === 'paragraph_join_review'))
+  assert.equal(admitLiveConfirmedNck1MaterializationImport(request.request).compilation.disposition, 'ready')
+  for (const mutate of [
+    value => { value.materializationSha256 = `sha256:${'0'.repeat(64)}` },
+    value => { value.joins[0].fragments.reverse() },
+    value => { value.joins[0].kind = 'same_page' },
+  ]) {
+    const bad = structuredClone(review); mutate(bad)
+    const rejected = importCanonicalCandidate({ ...input, paragraphJoinReviewBytes: encode(bad) })
+    assert(rejected.issues.some(issue => issue.code === 'PARAGRAPH_JOIN_REVIEW_INVALID'), JSON.stringify(rejected.issues))
+  }
+})
