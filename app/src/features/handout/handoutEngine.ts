@@ -689,6 +689,12 @@ export class HandoutEngine {
     this.bump()
     this.layout()
     this.selectFloat(item.id)
+    const view = this.floatViews.get(item.id)?.view
+    if (view && this.opts.editable) {
+      // 示范字整段选中，一打字就换掉。
+      this.focusAt(item.id, 1, 'body')
+      view.updateState(view.state.apply(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, view.state.doc.content.size - 1))))
+    }
     return item.id
   }
 
@@ -700,7 +706,7 @@ export class HandoutEngine {
     const page = Math.max(0, Math.min(this.pageCount - 1, geom.page))
     const w = Math.round(Math.max(20, Math.min(170, geom.w)) * 10) / 10
     // 不让文本框跑出纸外。
-    const x = Math.max(0, Math.min(HANDOUT_PAGE.widthMm - w, geom.x))
+    const x = Math.max(4, Math.min(HANDOUT_PAGE.widthMm - 4 - w, geom.x))
     const y = Math.max(0, Math.min(HANDOUT_PAGE.heightMm - 12, geom.y))
     const next = { page, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, w }
     if (!commit) {

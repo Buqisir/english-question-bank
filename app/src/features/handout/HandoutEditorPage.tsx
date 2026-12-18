@@ -353,7 +353,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   )
 
   const insertItems = (afterId: string | null): MenuEntry[] => INSERT_ITEMS.map(item => ({
-    key: `insert-${item.key}`, label: item.label, description: item.hint, onSelect: () => engine?.insert(item.key as InsertKey, afterId),
+    key: `insert-${item.key}`, label: item.label, description: item.hint, restoreFocus: false, onSelect: () => engine?.insert(item.key as InsertKey, afterId),
   }))
   const insertMenu = (afterId: string | null, text = '插入') => (
     <Menu label="插入一块" triggerText={text} triggerIcon={<Plus size={14} aria-hidden="true" />} align="start" items={insertItems(afterId)} />
