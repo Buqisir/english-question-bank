@@ -1,0 +1,175 @@
+/* 讲义台外壳（BUB-535）。纸面本身的样式在 shared/handout/handoutStyles.mjs（屏幕和 PDF 共用）。 */
+.handout-page {
+  min-height: 100vh;
+  background: var(--eqb-color-bg);
+}
+
+.handout-desk {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 16px 0;
+}
+
+.handout-column {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.handout-band-row {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  margin-bottom: 12px;
+}
+
+.handout-band { max-width: 100%; }
+.handout-band-name { padding: 0 8px; font-weight: 600; white-space: nowrap; }
+.handout-band-summary { padding: 0 8px; color: var(--eqb-color-text-muted); white-space: nowrap; }
+.handout-band-gap { width: 8px; flex: none; }
+
+.handout-kind-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.handout-stage {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.handout-scaler {
+  position: absolute;
+  top: 0;
+  transform-origin: top left;
+}
+
+.handout-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.handout-pages .hd-sheet {
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgb(16 24 32 / 0.08), 0 4px 16px rgb(16 24 32 / 0.08);
+}
+
+/* 选中框画在片段外层；片段自己是绝对定位，不能被 selection.css 改成 relative。 */
+.handout-pages .hd-frag.eqb-selectable { position: absolute; }
+.handout-pages .hd-frag .ProseMirror { cursor: text; }
+.handout-page[data-narrow] .hd-frag .ProseMirror { cursor: pointer; }
+
+.handout-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 170mm;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.handout-dock {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 8px;
+  pointer-events: none;
+}
+.handout-dock > * { pointer-events: auto; }
+
+.handout-history { display: flex; gap: 2px; }
+.handout-redo-icon { transform: scaleX(-1); }
+.handout-save-state[data-state='error'], .handout-save-state[data-state='conflict'] { color: var(--eqb-color-danger-text); }
+
+/* 结构栏 */
+.handout-outline-count { color: var(--eqb-color-text-muted); font-size: 13px; white-space: nowrap; }
+.handout-outline { margin: 0; padding: 4px 0; list-style: none; }
+.handout-outline-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.handout-outline-row:hover { background: var(--eqb-color-state-hover); }
+.handout-outline-row[aria-current='true'] { background: var(--eqb-color-state-selected); font-weight: 600; }
+.handout-outline-kind { color: var(--eqb-color-text-muted); font-size: 12px; font-weight: 400; }
+.handout-outline-row[data-kind='text'] .handout-outline-label { padding-left: 12px; }
+.handout-outline-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.handout-outline-page { color: var(--eqb-color-text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.handout-settings { padding: 12px 4px; }
+.handout-settings-label { margin: 0 0 8px; font-weight: 600; }
+.handout-settings-note { margin: 12px 0 0; color: var(--eqb-color-text-muted); font-size: 13px; }
+
+.handout-missing { display: grid; justify-items: center; gap: 16px; padding: 96px 16px; }
+
+/* 手机 */
+.handout-page[data-narrow] .handout-desk { padding: 8px 8px 0; }
+.handout-page[data-narrow] .handout-stage { padding-bottom: 136px; }
+.handout-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
+.handout-mobile-panel {
+  position: fixed;
+  inset: 56px 0 64px;
+  z-index: 15;
+  overflow-y: auto;
+  padding: 12px 12px 24px;
+  background: var(--eqb-color-paper);
+}
+.handout-mobile-panel-title { margin: 0 0 8px; padding: 0 10px; font-weight: 600; }
+.handout-mobile-actions {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 72px;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--eqb-color-paper);
+  box-shadow: 0 4px 16px rgb(16 24 32 / 0.14);
+}
+.handout-mobile-actions .handout-band-gap { display: none; }
+
+.handout-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--eqb-color-paper);
+}
+.handout-focus-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--eqb-color-border);
+}
+.handout-focus-title { font-weight: 600; }
+.handout-focus-body { flex: 1 1 auto; overflow-y: auto; padding: 16px; }
+.handout-focus-body .hd-pm { font-size: 18px; line-height: 1.7; min-height: 40vh; }
+.handout-focus-body .hd-pm > * { font-size: inherit; line-height: inherit; }
+.handout-focus-hint { margin: 0; padding: 8px 16px 16px; color: var(--eqb-color-text-muted); font-size: 13px; }
+.handout-pages { --eqb-select-gap: 1px; }

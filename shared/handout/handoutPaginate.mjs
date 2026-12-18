@@ -1,0 +1,112 @@
+// 讲义台分页：按块量高度往 A4 页上摆（小试 BUB-533 做法 1）。屏幕和服务端 PDF 用这同一份。
+//
+// 两步：
+// 1. 量（measureHandoutBlock）：块在一个不缩放、和版心一样宽的隐藏容器里画好，量出总高度；
+//    文字块再量出每一行字的上下沿（相对块顶）。量高度永远在不缩放的容器里量（补测 B1：zoom 会改折行）。
+// 2. 摆（paginateHandout）：纯算术，不碰 DOM。文字块按行拆到下一页；构件整块不跨页，放不下挪到下一页；
+//    标题跟着下一块走；pageBreak 的块从新一页开始。
+//
+// 每个摆出来的片段是 { id, page, y, fromY, toY }：块从 fromY 到 toY 那一截，放在第 page 页版心里 y 处。
+// 画的时候整块画出来，用一个高 toY - fromY、overflow:hidden 的框截出这一截（屏幕和 PDF 都这样），
+// 所以拆开的段落折行和不拆时一模一样，不用另算续段的缩进和对齐。
+// 切口放在上一行字底和下一行字顶的正中，不会切到字。
+
+const EPS = 0.5
+
+/** 把一串矩形按竖直方向并成行：返回 [{ top, bottom }]，按从上到下排。 */
+export function groupLineRects(rects, originTop) {
+  const lines = []
+  const sorted = [...rects].filter(rect => rect.height > 0 || rect.width > 0).sort((a, b) => a.top - b.top)
+  for (const rect of sorted) {
+    const top = rect.top - originTop
+    const bottom = rect.bottom - originTop
+    const last = lines[lines.length - 1]
+    // 同一行里大小不一的字（加粗、着重号）上下沿不完全一样：中线落在上一行里就算同一行。
+    if (last && (top + bottom) / 2 < last.bottom) {
+      last.top = Math.min(last.top, top)
+      last.bottom = Math.max(last.bottom, bottom)
+    } else {
+      lines.push({ top, bottom })
+    }
+  }
+  return lines
+}
+
+/**
+ * 量一块。el 是块的外层元素（已经放在量高度容器里）。textEl 是文字所在的元素（文字块），构件传 null。
+ * 返回 { height, lines }；lines 为 null 表示整块不拆。
+ */
+export function measureHandoutBlock(el, textEl) {
+  const box = el.getBoundingClientRect()
+  const height = box.height
+  if (!textEl) return { height, lines: null }
+  const range = el.ownerDocument.createRange()
+  range.selectNodeContents(textEl)
+  const lines = groupLineRects(Array.from(range.getClientRects()), box.top)
+  range.detach?.()
+  return { height, lines: lines.length > 1 ? lines : null }
+}
+
+/** 标题下面至少要跟着的高度：下一块是文字块就是它的第一行，构件就是整块。 */
+function leadHeight(item) {
+  if (!item) return 0
+  if (item.lines?.length) return item.lines[0].bottom
+  return item.height
+}
+
+/**
+ * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak? }]，bodyHeight: 版心高（px）。
+ * 返回 { frags, pageCount }。
+ */
+export function paginateHandout(items, bodyHeight) {
+  const frags = []
+  let page = 0
+  let y = 0
+  const newPage = () => { page += 1; y = 0 }
+  items.forEach((item, index) => {
+    if (item.pageBreak && y > 0) newPage()
+    if (item.keepWithNext && y > 0) {
+      const need = item.height + Math.min(leadHeight(items[index + 1]), bodyHeight / 3)
+      if (y + need > bodyHeight + EPS) newPage()
+    }
+    if (!item.lines) {
+      if (y > 0 && y + item.height > bodyHeight + EPS) newPage()
+      frags.push({ id: item.id, page, y, fromY: 0, toY: item.height })
+      y += item.height
+      return
+    }
+    let fromY = 0
+    for (let guard = 0; guard < 500; guard += 1) {
+      const avail = bodyHeight - y
+      const remaining = item.height - fromY
+      if (remaining <= avail + EPS) {
+        frags.push({ id: item.id, page, y, fromY, toY: item.height })
+        y += remaining
+        return
+      }
+      const rest = item.lines.filter(line => line.top >= fromY - EPS)
+      let fit = -1
+      for (let i = 0; i < rest.length; i += 1) {
+        if (rest[i].bottom - fromY <= avail + EPS) fit = i
+        else break
+      }
+      if (fit === rest.length - 1) {
+        // 字全放得下，只有块底的留白超出版心：整块留在这一页，不在下一页留一截空的续段（补测 B2）。
+        frags.push({ id: item.id, page, y, fromY, toY: item.height })
+        y = Math.min(bodyHeight, y + remaining)
+        return
+      }
+      if (fit < 0) {
+        if (y > 0) { newPage(); continue }
+        // 一行都放不下一整页（不会真发生）：硬放第一行。
+        fit = 0
+      }
+      const cut = (rest[fit].bottom + rest[fit + 1].top) / 2
+      frags.push({ id: item.id, page, y, fromY, toY: cut })
+      fromY = cut
+      newPage()
+    }
+  })
+  const pageCount = frags.length ? frags[frags.length - 1].page + 1 : 1
+  return { frags, pageCount }
+}

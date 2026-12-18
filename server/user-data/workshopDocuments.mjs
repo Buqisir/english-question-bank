@@ -13,7 +13,8 @@ import { randomUUID } from 'node:crypto'
 // Every read and write is scoped by user_id; another user's id reads as
 // missing (404), never as forbidden.
 
-export const WORKSHOP_TOOLS = Object.freeze(['copybook'])
+// 讲义台（BUB-535）存 tool = 'handout'，和字帖同表同接口。
+export const WORKSHOP_TOOLS = Object.freeze(['copybook', 'handout'])
 export const WORKSHOP_RECIPE_MAX_BYTES = 128 * 1024
 export const WORKSHOP_DOCUMENTS_PER_USER = 300
 export const WORKSHOP_TITLE_MAX_CHARS = 80

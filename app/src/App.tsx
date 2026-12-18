@@ -75,6 +75,8 @@ const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-di
 // 教材单元（BUB-385）：只对 staff 开，按需加载。
 const TextbookUnitsPage = lazy(() => import('./features/textbook-units/TextbookUnitsPage.tsx').then(module => ({ default: module.TextbookUnitsPage })))
 const CopybookEditorPage = lazy(() => import('./features/copybook/CopybookEditorPage.tsx').then(module => ({ default: module.CopybookEditorPage })))
+// 讲义台（BUB-535）：只靠地址进（?view=handout），入口等 Owner 在演示站上看过再定。
+const HandoutEditorPage = lazy(() => import('./features/handout/HandoutEditorPage.tsx').then(module => ({ default: module.HandoutEditorPage })))
 const VocabularyNotebookPage = lazy(() => import('./features/vocabulary-notebook/VocabularyNotebookPage.tsx').then(module => ({ default: module.VocabularyNotebookPage })))
 const WordReviewPage = lazy(() => import('./features/word-review/WordReviewPage.tsx').then(module => ({ default: module.WordReviewPage })))
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
@@ -156,6 +158,7 @@ function displayedAppView(route: ReturnType<typeof parseAppRoute>, isOwnerView: 
     case 'word-frequency':
     case 'grammar-points':
     case 'copybook':
+    case 'handout':
       return route.view
     default:
       return null
@@ -371,7 +374,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
       ...(view !== 'textbook' && { unit: null, part: null }),
-      ...(view !== 'copybook' && { documentId: null, sourcePaper: null, sourceGroup: null }),
+      ...(view !== 'copybook' && view !== 'handout' && { documentId: null }),
+      ...(view !== 'copybook' && { sourcePaper: null, sourceGroup: null }),
       ...changes,
     })
     if (options.returnOrigin) {
@@ -1618,6 +1622,19 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           shellNav={shellNav}
           onBack={openCopybookShelf}
           onDocumentCreated={documentId => navigate('copybook', { documentId, sourcePaper: null, sourceGroup: null }, { replace: true })}
+        />
+      </Suspense>
+    )
+  }
+
+  if (view === 'handout') {
+    return (
+      <Suspense fallback={routeFallback}>
+        <HandoutEditorPage
+          documentId={route.documentId}
+          shellNav={shellNav}
+          onBack={openMySpace}
+          onDocumentCreated={documentId => navigate('handout', { documentId }, { replace: true })}
         />
       </Suspense>
     )
