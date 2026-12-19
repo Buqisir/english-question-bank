@@ -77,7 +77,7 @@ const SIGN_OFF = /^(best|kind|warm(est)?|warm)?\s*(regards|wishes)\b|^(yours|sin
 
 /**
  * 给每一行标 glue：true 表示这一行和下一行之间不许切（第二批验收 a/b/c，屏幕和 PDF 共用）。
- * - 一道小题（题干加全部选项）不拆；
+ * - 一道小题（题干加全部选项）不拆；七选五的选项表整表不拆；
  * - 一段拆开时两边各至少 MIN_LINES 行；
  * - 标签行（块名、框标题、只有一行的短段）后面至少跟 MIN_LINES 行才许切；
  * - 切开后下一页不能只剩几行短行；书信落款客套语（Best regards, / Yours,）不做下一页的开头。
@@ -89,6 +89,14 @@ export function markLineGlue(lines, units) {
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i]
     if (unit.kind === 'cell') continue
+    // 七选五这类没有题干的选项表（连着的选项）也整表不拆。
+    if (unit.kind === 'o') {
+      let j = i
+      while (units[j + 1]?.kind === 'o') j += 1
+      groups.push({ top: unit.top, bottom: units[j].bottom, keep: true })
+      i = j
+      continue
+    }
     if (unit.kind === 'q' && units[i + 1]?.kind === 'o') {
       let j = i + 1
       while (units[j + 1]?.kind === 'o') j += 1

@@ -142,6 +142,9 @@ check('unknown tool and empty title are refused',
     const letter = L(0, 8)
     markLineGlue(letter, [U(0, 4), U(4, 1, 'p', { chars: 13, text: 'Best regards,' }), U(5, 1, 'p', { chars: 6, text: 'Li Hua' }), U(6, 2)])
     check('a letter sign-off never starts the next page', letter[3].glue === true, JSON.stringify(letter))
+    const seven = L(0, 10)
+    markLineGlue(seven, [U(0, 3), ...Array.from({ length: 7 }, (_, k) => U(3 + k, 1, 'o'))])
+    check('a seven-choice option list (A–G) is never split', seven.slice(3, 9).every(line => line.glue) && !seven[2].glue, JSON.stringify(seven))
     check('a question with its options is never split', q.length === 2 && Math.abs(q[0].toY - 119) < 2, JSON.stringify(q))
   }
   let lone = null
@@ -238,6 +241,14 @@ check('unknown tool and empty title are refused',
   check('lecture source: listening transcript with question range, and listening analysis',
     text(source.groups.l.listening).includes('第 1 段材料（第 1–2 题）') && text(source.groups.l.listening).includes('M: At six.')
     && text(source.groups.l.items[0].paras).includes('原文说六点'))
+  // 写作范文只印一篇（第二批收尾 2）：有卷子自带的官方范文只印它，没有才印站内 AI 那篇。
+  const writingAsset = { paper: { paperId: 'paper-fx' }, content: { groups: { w: { groupId: 'w', groupType: 'writing', questionIds: [] } }, questions: {} }, answerKey: { answers: {} } }
+  const essays = w => text(lectureSourceFromFiles({ asset: writingAsset, analyses: { writing: { groups: { w: { writing: w } } } } }).groups.w.writing)
+  const both = essays({ officialModelAnswer: 'Dear Alex,\nOfficial.', modelAnswer: 'Dear Alex,\nAI.' })
+  check('lecture source: only the official model essay prints when the paper has one',
+    both.includes('官方范文') && both.includes('Official.') && !both.includes('AI.') && !both.includes('AI 参考范文'), both)
+  const aiOnly = essays({ modelAnswer: 'Dear Alex,\nAI.' })
+  check('lecture source: the site AI essay prints only when there is no official one', aiOnly.includes('AI 参考范文') && aiOnly.includes('AI.'), aiOnly)
   // 没有权限：出版读者看不见这份卷（或者不在请求里）就读不到，答案和解析都拿不到。
   const hiddenReader = { assetPublication: () => null }
   check('lecture source: a reader that cannot see the paper gets nothing', loadLectureFiles({ paperAssetsDir: '/nonexistent', paperId: 'paper-fx', reader: hiddenReader }) === null)

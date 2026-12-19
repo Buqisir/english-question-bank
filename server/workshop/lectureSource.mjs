@@ -270,16 +270,16 @@ function writingGroup(asset, group, analysis) {
       points.forEach((point, index) => writing.push(para(r(`${index + 1}. ${point}`))))
     }
   }
+  // 范文只印一篇（第二批收尾 2）：卷子自带的官方范文优先；没有才印站内 AI 那篇。标注照站内写法（RetainedWritingLecture writingReferenceLabels）。
+  if (lines(w.officialModelAnswer).length) essay('官方范文', w.officialModelAnswer)
+  else essay('AI 参考范文', v4 ? v4.standard.essay : w.modelAnswer)
   if (v4) {
-    essay('标准版范文（AI 撰写）', v4.standard.essay)
     const expressions = array(v4.standard.expressions).filter(item => str(item?.expression))
     if (expressions.length) {
       writing.push(para(b('本题可用表达')))
       for (const item of expressions) writing.push(para(b(str(item.expression)), r(str(item.function) ? `\u3000${str(item.function)}` : '')))
     }
   }
-  essay('参考范文', w.officialModelAnswer)
-  if (!v4) essay('参考范文（AI 撰写）', w.modelAnswer)
   const highlights = array(w.highlightExpressions).map(item => (typeof item === 'string' ? item : str(item?.expression))).filter(Boolean)
   if (highlights.length) writing.push(para(b('亮点表达：'), r(highlights.join('；'))))
   return { items: [], guide: [], writing }
