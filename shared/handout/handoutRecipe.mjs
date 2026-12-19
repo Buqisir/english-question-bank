@@ -66,7 +66,8 @@ export function handoutBlockShown(block, page) {
   if (contents.off.includes(part)) return false
   if (part === 'answers') {
     if (contents.answersAt === 'end') return false
-    if (!student && contents.has.includes('analysis') && !contents.off.includes('analysis')) return false
+    // 有解析框的题，老师版答案在解析框里，答案行收起；solo 的答案行后面没有解析框（卷子没这类解析），两版都印。
+    if (!student && !block.solo && contents.has.includes('analysis') && !contents.off.includes('analysis')) return false
   }
   return true
 }
@@ -429,6 +430,7 @@ function validateBlock(raw, path, errors, ids) {
   // 「只印在老师版」：学生版不排这一块（讲评的答案与解析、讲法提示）。
   if (raw.teacher === true) block.teacher = true
   if (PART_KEYS.has(raw.part)) block.part = raw.part
+  if (raw.solo === true && block.part === 'answers') block.solo = true
   return block
 }
 

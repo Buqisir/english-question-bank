@@ -239,6 +239,11 @@ check('unknown tool and empty title are refused',
   const student = recipeWith([], { edition: 'student' })
   check('student edition hides analysis and keeps the answer line',
     !laidIds(student).includes('ana') && laidIds(student).includes('ans'))
+  // 没解析的题组（多数旧卷）：答案行标 solo，后面没有解析框，老师版也照印答案行。
+  const soloRecipe = validateHandoutRecipe({ ...base, page: { ...base.page, contents: contents([]) },
+    blocks: [...blocks, { ...createHandoutBlock('text', { text: textRuns('答案：41. D') }), id: 'ans2', part: 'answers', solo: true }] })
+  check('an answer line without an analysis box (solo) stays in the teacher edition while other answer lines fold into analysis',
+    soloRecipe.ok && laidIds(soloRecipe.recipe).includes('ans2') && !laidIds(soloRecipe.recipe).includes('ans'), JSON.stringify(soloRecipe.errors ?? ''))
   const atEnd = { ...onAgain, page: { ...onAgain.page, contents: { ...onAgain.page.contents, answersAt: 'end' } } }
   check('answers gathered at the end: no inline answer line, one answer page',
     !laidIds(atEnd).includes('ans') && laidIds(atEnd).at(-1) === 'hd-answers')

@@ -314,7 +314,6 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
     : (detail.questions ?? []).map(question => ({ no: Number(question.questionNo) || 0, answer: String(question.answer ?? '').trim(), paras: [] as LecturePara[] }))
         .filter(item => item.answer)
   if (items.length && card.groupType !== 'writing') {
-    blocks.push({ ...textBlock([run('答案：', ['b']), ...answerLines(items).flatMap((line, i) => (i ? [run('\u3000\u3000'), ...line] : line))], 'answers') })
     // 解析：每题一段起头（题号答案加重），没有预制解析时退回题目自带的解析。
     const body: LecturePara[] = []
     for (const item of items) {
@@ -324,7 +323,10 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
       body.push(item.paras[0] ?? [run(`${item.no}. ${item.answer}`, ['b'])])
       if (fallback) body.push([run(fallback)])
     }
-    if (source?.items.some(item => item.paras.length > 1) || body.length > items.length) blocks.push(...partBoxes('analysis', PART_LABEL.analysis, body, true))
+    // 没有解析（多数旧卷）就不出只有答案的解析框；答案行标 solo，老师版也印。
+    const analysed = source?.items.some(item => item.paras.length > 1) || body.length > items.length
+    blocks.push({ ...textBlock([run('答案：', ['b']), ...answerLines(items).flatMap((line, i) => (i ? [run('\u3000\u3000'), ...line] : line))], 'answers'), ...(analysed ? {} : { solo: true }) })
+    if (analysed) blocks.push(...partBoxes('analysis', PART_LABEL.analysis, body, true))
   }
   const own = words.filter(item => item.example?.groupId === card.id).slice(0, 30)
   if (own.length) {

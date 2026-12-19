@@ -440,7 +440,7 @@ export class HandoutEngine {
   }
 
   private shown(block: EngineBlock) {
-    return handoutBlockShown({ teacher: !!block.attrs.teacher, part: block.attrs.part as HandoutPartKey | undefined }, this.page)
+    return handoutBlockShown({ teacher: !!block.attrs.teacher, part: block.attrs.part as HandoutPartKey | undefined, solo: !!block.attrs.solo }, this.page)
   }
 
   /** 学生版：「只印在老师版」的块不排；清单里关掉的项不排；答案页看 handoutAnswerPageOn。 */
@@ -1623,7 +1623,7 @@ export class HandoutEngine {
 
   private withKind(block: EngineBlock, kind: HandoutKind): EngineBlock {
     const content = block.doc!.firstChild!.content
-    const pageBreak = { ...(block.attrs.pageBreak ? { pageBreak: true } : {}), ...(block.attrs.teacher ? { teacher: true } : {}), ...(block.attrs.part ? { part: block.attrs.part as HandoutPartKey } : {}) }
+    const pageBreak = { ...(block.attrs.pageBreak ? { pageBreak: true } : {}), ...(block.attrs.teacher ? { teacher: true } : {}), ...(block.attrs.part ? { part: block.attrs.part as HandoutPartKey } : {}), ...(block.attrs.solo ? { solo: true } : {}) }
     if (kind === 'h1' || kind === 'h2') {
       return { id: block.id, type: 'heading', doc: handoutSchema.nodes.doc.create(null, handoutSchema.nodes.heading.create({ level: kind === 'h1' ? 1 : 2 }, content)), attrs: pageBreak }
     }
