@@ -302,8 +302,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     }
     return null
   }
+  // 词头以宾语空位收尾的短语（do away with sth、find fault with sb/sth、by virtue of sth）：查的是不带空位的
+  // 几个固定词时，补上常见的空位写法再试一次，只认短语词条。卷面划选和查词框都走这里。
+  const SLOT_TAILS = [' sth', ' sb', ' sb/sth', ' sth/sb', ' doing sth', ' do sth', " sb's"]
+  function phraseWithSlotTail(surface, db, find) {
+    const words = normalizeSearch(surface)
+    if (!/^[a-z']+(?: [a-z']+)+$/u.test(words)) return null
+    for (const tail of SLOT_TAILS) {
+      const hit = rawSearch(`${words}${tail}`, db, find)
+      if (hit && searchById.get(hit.entryId)?.kind === 'phrase') return hit
+    }
+    return null
+  }
   function search(surface, db, find) {
     const result = rawSearch(surface, db, find) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
+      ?? phraseWithSlotTail(surface, db, find)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])

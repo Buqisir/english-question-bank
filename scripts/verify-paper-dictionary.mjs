@@ -951,6 +951,19 @@ evilRuntime.close()
   const longer = await select(phraseText)
   check('a larger selection returns both phrases without a primary entry', !longer.otter
     && longer.phrases?.map(hit => hit.entryId).join(',') === 'w:give-up,w:make-up-ones-mind')
+  {
+    // 这份卷没有短语出现记录（新卷、软发布卷不在 git 分片里）：选中的正好是一个短语时，按字面给短语词条，不给本文义。
+    activeSource = { ...phraseSource, paperId: 'paper-no-phrase-rows' }
+    const bare = async selectedText => (await lookup({
+      schemaVersion: 'paper-dictionary-request-v1', paperId: 'paper-no-phrase-rows', sourceRevision: phraseSource.sourceRevision,
+      segments: [{ streamId: 'passage', start: phraseText.indexOf(selectedText), end: phraseText.indexOf(selectedText) + selectedText.length, selectedText }],
+    }, phraseContext)).parsed
+    const mind = await bare('made up her mind')
+    check('a selected phrase without an indexed occurrence still opens its entry by its wording',
+      mind.otter?.entryId === 'w:make-up-ones-mind' && mind.otterSenseId === null && mind.status === 'found')
+    check('a selection larger than a phrase is not guessed by its wording', !(await bare(phraseText)).otter)
+    activeSource = phraseSource
+  }
   const across = (await lookup({
     schemaVersion: 'paper-dictionary-request-v1', paperId: phraseSource.paperId, sourceRevision: phraseSource.sourceRevision,
     segments: [
@@ -1119,6 +1132,10 @@ evilRuntime.close()
         return result?.entryId === id && !result.alternatives.some(link => link.entryId === 'w:as-as')
       }))
   }
+  // 词头以宾语空位收尾的短语，查不带空位的固定词也能到（卷面划选 do away with、by virtue of）。
+  check('a phrase whose headword ends in an object slot is found by its fixed words',
+    dict.search('do away with')?.entryId === 'w:do-away-with-sth' && dict.search('by virtue of')?.entryId === 'w:by-virtue-of-sth'
+    && dict.search('look forward to')?.entryId === 'w:look-forward-to' && !dict.search('away with it'))
   check('laid resolves to lay without suggesting lie', dict.search('laid')?.entryId === 'w:lay'
     && !dict.search('laid').alternatives.some(link => link.entryId === 'w:lie'))
   for (const [label, searches] of Object.entries({

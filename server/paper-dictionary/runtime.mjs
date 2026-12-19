@@ -406,7 +406,15 @@ export function createPaperDictionaryRuntime({
     const primary = exact.length === 1 ? exact[0] : null
     const match = word ? senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface) : null
     const found = word ? otter?.find(word.surface) : null
+    // 选中的就是一个短语本身（in front of、made up her mind），但这一处没有预制的短语出现记录：git 分片里没有这份卷
+    // （新卷、软发布卷），或这一行还没判义。按选中的字面走和查词框一样的搜索（词形、物主代词、拼写变体），
+    // 给词条不给本文义。选区比短语大、或两段选区都不猜。
+    const literalText = !word && !primary && slices.length === 1
+      ? slice.selectedText.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : ''
+    const literalId = literalText && literalText.length <= MAX_WORD_UTF16
+      ? otter?.searchId?.(literalText, dictionary().db) ?? null : null
     const entry = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
+      ?? (literalId ? otter.entryById(literalId) : null)
     // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
     const nearby = word && entry && !hits.length ? otter?.nearbyPhrases?.(slice.stream, word, entry) ?? [] : []
     const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh }) => [
