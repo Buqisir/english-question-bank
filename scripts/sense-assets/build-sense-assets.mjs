@@ -1,6 +1,13 @@
 #!/usr/bin/env node
-// 义项资产表（BUB-519）：词典和背词共用的一张表，按獭獭词典义项编号（senseId）记图、图注例句、录音。
-// 构建期脚本，运行时只读生成的 server/paper-dictionary/otter-data/sense-assets-v1.json，不调模型。
+// 义项资产表（BUB-519，第二版 BUB-545）：词典和背词共用的一张表，按獭獭词典义项编号（senseId）记图、图注例句、录音。
+// 构建期脚本，运行时只读生成的 server/paper-dictionary/otter-data/sense-assets-v2.json，不调模型。
+//
+// 第二版（规划线程 12-19 PT 方案 4.3「一义多图」）：每个义项一张主图（image + caption，和第一版同一口径，词典只出它）
+// 加一个轮换图列表 rotation（背词轮换、看图选词用）。每张图（主图、轮换图、旧图）都带：
+//   style 画风（koboyo-icon / eqb-v1 / eqb-v2 / eqb-v3），people 有没有人（none / hands / person / people），
+//   scene 场景类别（imageTags.mjs 的 SCENES），tagSource（batch 批次写的 / inferred 从画面说明推的）。
+// 轮换图的例句在自己的 caption 里。批次里 slot: "rotation" 的条目进轮换图，要求：已画完能显示、v3 画风、
+// 有已批例句、people 和 sceneCategory 是批次写的；和主图、同义项别的轮换图例句不同、场景类别不同。
 //
 //   node scripts/sense-assets/build-sense-assets.mjs           生成
 //   node scripts/sense-assets/build-sense-assets.mjs --check   只核对已提交的文件是否和重新生成的一致，并跑校验
@@ -22,9 +29,10 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
+import { SCENES, styleOf, tagImage } from './imageTags.mjs'
 
-const VERSION = 'sense-assets-v1'
-const OUT_REL = 'server/paper-dictionary/otter-data/sense-assets-v1.json'
+const VERSION = 'sense-assets-v2'
+const OUT_REL = 'server/paper-dictionary/otter-data/sense-assets-v2.json'
 const VISUAL_BASE = '/vocabulary-assets/gaokao-frequency-v1/visuals'
 const PUBLIC_VISUALS = new URL(`app/public${VISUAL_BASE}/`, ROOT)
 const PROMPTS = 'data/vocabulary/word-books/image-prompts'
@@ -142,6 +150,7 @@ for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection
     wordBooks: true,
     ...(movedFrom ? { movedFrom } : {}),
   }
+  Object.assign(image, { style: styleOf(image) }, tagImage({ texts: [visual.asset.iconName, visual.asset.slug, visual.sentence?.english, visual.bindingRationale] }))
   // 图注：sentence-scene 图绑定的那句；direct-sense 图取 3000 词同一教学义的第一句已审例句。
   let caption = null
   if (visual.visualMode === 'sentence-scene' && visual.sentence) {
@@ -172,6 +181,9 @@ const captionFrom = (sentence) => sentence ? {
   source: sentence.type === 'approved' ? 'teaching-example' : sentence.type === 'new-owner-approved' ? 'owner-approved-new' : sentence.type,
   ...(sentence.exampleId ? { exampleId: sentence.exampleId } : {}),
 } : null
+
+// v3 重画（002/003 批）的画面说明和 people 写在 redraw-v3.json，按出图文件名找。
+const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) => [item.outputFile, item]))
 
 const noImageCaption = new Map()
 for (const n of [1, 2, 3, 4, 5]) {
@@ -224,6 +236,19 @@ for (const n of [1, 2, 3, 4, 5]) {
     if (movedFrom) image.movedFrom = movedFrom
     if (item.replacedSense) image.replacedSense = item.replacedSense
     if (!usableCaption && image.mode === 'sentence-scene') image.display = false, image.displayReason = 'caption-pending'
+    const redraw = redrawOf.get(image.file)
+    Object.assign(image, { style: styleOf(image) }, tagImage({
+      people: item.draw?.people ?? item.people ?? redraw?.people,
+      sceneCategory: item.draw?.sceneCategory ?? item.sceneCategory,
+      texts: [redraw?.scene, item.draw?.scene ?? item.scene, item.library?.slug, image.alt, item.sentence?.english],
+    }))
+    if (item.slot === 'rotation') {
+      // 轮换图（第二版）：不和主图比高下，单独排进 rotation；能不能用在第 4 步校验。
+      if (!image.display || !usableCaption) continue
+      row.rotation ??= []
+      row.rotation.push({ ...image, caption: usableCaption })
+      continue
+    }
     placeImage(row, image, usableCaption)
   }
 }
@@ -275,6 +300,29 @@ for (const group of conceptGroups.values()) {
   }
 }
 
+// ---------- 派生词借词根的图（第二版，规划线程 12-19 方案 4.4）----------
+// derived-borrow-v1.json 逐条判过（带理由）的透明派生词：借词根那个义项自己的、能显示的图，记 derivedFrom。
+// 否定和反向词缀一律不借（表里 decision=no）。借来的图在词典里不带图注（图注例句里是词根，不是这个词）。
+const derivedBorrows = []
+const derivedTable = readJson(`${PROMPTS}/derived-borrow-v1.json`)
+for (const item of derivedTable.rows) {
+  if (item.decision !== 'borrow') continue
+  if (!senseById.has(item.senseId)) { problems.push({ kind: 'derived-sense-missing', senseId: item.senseId }); continue }
+  const source = rows.get(item.from)
+  if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
+  if (senseById.get(item.senseId).entry.derivedFrom !== item.from.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
+  if (!item.reason) problems.push({ kind: 'derived-borrow-without-reason', senseId: item.senseId })
+  const existing = rows.get(item.senseId)
+  if (existing?.noImage || existing?.image?.display) continue
+  const row = rowFor(item.senseId)
+  if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
+  const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
+  const alt = rest.alt && !new RegExp(`\\b${source.headword}\\b`, 'i').test(rest.alt) && !/^配图：/.test(rest.alt) ? rest.alt : null
+  row.image = { ...rest, alt, wordBooks: false, derivedFrom: item.from, displayReason: 'derived-borrow' }
+  row.caption = null
+  derivedBorrows.push(item.senseId)
+}
+
 // ---------- 3. 分词形容词义的实际词形 ----------
 // 词典义项有 form 字段就用它（BUB-518 加）；没有时从真题例句里数：形容词义、词条有分词形式（或释义括号里写了词形），
 // 真题例句一半以上用的是同一个分词形式。
@@ -319,7 +367,7 @@ for (const row of rows.values()) {
   if (!senseById.has(row.senseId)) problems.push({ kind: 'sense-missing', senseId: row.senseId })
   if (has(redirects, row.entryId)) problems.push({ kind: 'entry-redirected', senseId: row.senseId })
   if (row.noImage && row.image) problems.push({ kind: 'no-image-has-image', senseId: row.senseId })
-  if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption && !row.image.conceptFrom) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
+  if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption && !row.image.conceptFrom && !row.image.derivedFrom) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
   if (row.image?.conceptFrom) {
     // 借来的图：被借的义项要有能显示的、自己的图（不是借来的），同一张文件，同词性，组里写了 borrowable。
     const from = rows.get(row.image.conceptFrom)
@@ -328,15 +376,41 @@ for (const row of rows.values()) {
       && group?.members.includes(row.senseId) && listedBorrowers(group, from.senseId).includes(row.senseId)
     if (!ok) problems.push({ kind: 'concept-borrow-invalid', senseId: row.senseId, from: row.image.conceptFrom })
   }
+  if (row.image?.derivedFrom) {
+    const from = rows.get(row.image.derivedFrom)
+    if (!from?.image?.display || from.image.conceptFrom || from.image.derivedFrom || from.image.file !== row.image.file || row.caption) problems.push({ kind: 'derived-borrow-invalid', senseId: row.senseId, from: row.image.derivedFrom })
+  }
   if (row.image?.set && !publicFile(row.image.set, row.image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${row.image.set}/${row.image.file}` })
   if (row.caption && row.caption.highlight && !row.caption.english.toLowerCase().includes(String(row.caption.highlight).toLowerCase())) {
     problems.push({ kind: 'caption-highlight-missing', senseId: row.senseId, highlight: row.caption.highlight })
   }
 }
 
+// 轮换图（第二版）：主图要能显示；轮换图 v3 画风、标签是批次写的、有例句；例句和场景类别跟主图、彼此都不同。
+for (const row of rows.values()) {
+  if (!row.rotation?.length) continue
+  if (!row.image?.display || row.image.conceptFrom) problems.push({ kind: 'rotation-without-own-primary', senseId: row.senseId })
+  const examples = new Set(row.caption?.exampleId ? [row.caption.exampleId] : [])
+  const englishes = new Set(row.caption ? [row.caption.english] : [])
+  const scenes = new Set(row.image?.scene ? [row.image.scene] : [])
+  for (const image of row.rotation) {
+    if (image.style !== 'eqb-v3') problems.push({ kind: 'rotation-not-v3', senseId: row.senseId, file: image.file })
+    if (image.tagSource !== 'batch') problems.push({ kind: 'rotation-tags-not-from-batch', senseId: row.senseId, file: image.file })
+    if (!publicFile(image.set, image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${image.set}/${image.file}` })
+    if (row.image && image.file === row.image.file) problems.push({ kind: 'rotation-same-as-primary', senseId: row.senseId, file: image.file })
+    const key = image.caption.exampleId
+    if ((key && examples.has(key)) || englishes.has(image.caption.english)) problems.push({ kind: 'rotation-same-example', senseId: row.senseId, file: image.file })
+    if (scenes.has(image.scene)) problems.push({ kind: 'rotation-same-scene', senseId: row.senseId, file: image.file, scene: image.scene })
+    if (key) examples.add(key)
+    englishes.add(image.caption.english)
+    scenes.add(image.scene)
+  }
+}
+
 // ---------- 5. 统计 ----------
 const list = [...rows.values()].sort((a, b) => a.senseId.localeCompare(b.senseId))
 for (const row of list) { if (!row.otherImages.length) delete row.otherImages; row.words.sort() }
+const allImages = list.flatMap((row) => [row.image, ...(row.rotation ?? [])].filter(Boolean))
 let examSenses = 0
 let examPhraseSenses = 0
 for (const { entry, sense } of senseById.values()) {
@@ -359,16 +433,24 @@ const stats = {
   pendingWordBookRegistration: shown.filter((row) => !row.image.wordBooks).length,
   noImage: list.filter((row) => row.noImage).length,
   formSenses: list.filter((row) => row.form).length,
+  rotationImages: list.reduce((n, row) => n + (row.rotation?.length ?? 0), 0),
+  sensesWithRotation: list.filter((row) => row.rotation?.length).length,
+  primaryAndRotationByStyle: Object.fromEntries(Object.entries(Object.groupBy(allImages, (image) => image.style)).map(([k, v]) => [k, v.length])),
+  primaryAndRotationByPeople: Object.fromEntries(Object.entries(Object.groupBy(allImages, (image) => image.people ?? 'unknown')).map(([k, v]) => [k, v.length])),
+  primaryAndRotationByScene: Object.fromEntries(Object.entries(Object.groupBy(allImages, (image) => image.scene ?? 'unknown')).map(([k, v]) => [k, v.length])),
+  tagsFromBatch: allImages.filter((image) => image.tagSource === 'batch').length,
   conceptBorrowed: conceptBorrows.length,
+  derivedBorrowed: derivedBorrows.length,
   conceptBorrowCandidates: conceptBorrowCandidates.length,
   problems: problems.length,
 }
 
 const head = {
-  schemaVersion: 'sense-assets-v1',
+  schemaVersion: 'sense-assets-v2',
   version: VERSION,
-  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
+  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。image + caption 是主图（词典只出主图）；rotation 是轮换图（背词轮换、看图选词），每张自带 caption。每张图带 style 画风、people 有没有人、scene 场景类别、tagSource（batch 批次写的 / inferred 推的）。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.derivedFrom 是透明派生词借的词根义项的图（derived-borrow-v1.json 逐条判过）；image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
   imageBasePath: VISUAL_BASE,
+  scenes: SCENES,
   stats,
   problems,
   warnings,

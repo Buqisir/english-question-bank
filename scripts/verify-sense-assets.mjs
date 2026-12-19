@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 义项资产表（BUB-519）：生成的表、下一批排队和重新生成的一致，校验无问题（词书卡片的 --check 要 50 秒，不放这里，
+// 义项资产表（BUB-519，第二版 BUB-545）：生成的表、下一批排队和重新生成的一致，校验无问题（词书卡片的 --check 要 50 秒，不放这里，
 // 改了资产表后本地跑 node scripts/word-books/build-word-books.mjs --check）；
 // 词条接口只给能显示的图，表没读好之前不带图、不阻塞。
 import assert from 'node:assert/strict'
@@ -55,8 +55,19 @@ const lent = { image: { src: '/v/s/e.svg', conceptFrom: 'w:e#s1' }, caption: nul
 assert.deepEqual(dedupeEntryAssets([{ senseId: 'w:e#s2', asset: lent }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }]),
   [{ senseId: 'w:e#s2' }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }], '同词条借来的那份去掉')
 
+// 第二版（BUB-545）：词典只出主图，轮换图不进词条接口；派生词借词根的图不带图注。
+const v2 = compactSenseAssets({ imageBasePath: '/v', rows: [
+  { senseId: 'w:f#s1', image: { display: true, set: 's', file: 'f.svg', mode: 'direct-sense', style: 'eqb-v3', people: 'none', scene: 'home' },
+    caption: { english: 'An f.', chinese: '一个己。', source: 'owner-approved-new' },
+    rotation: [{ display: true, set: 's', file: 'f2.svg', mode: 'sentence-scene', style: 'eqb-v3', people: 'hands', scene: 'close-up', caption: { english: 'Another f.', chinese: '另一个己。' } }] },
+  { senseId: 'w:fly#s1', image: { display: true, set: 's', file: 'f.svg', mode: 'sentence-scene', derivedFrom: 'w:f#s1' }, caption: null },
+] })
+assert.deepEqual(v2.get('w:f#s1').image, { src: '/v/s/f.svg', width: null, height: null, mode: 'direct-sense', alt: null }, '词典只出主图，不带轮换图')
+assert.equal(v2.get('w:fly#s1').caption, null, '派生词借来的图不带图注')
+assert.equal(v2.get('w:fly#s1').image.derivedFrom, 'w:f#s1')
+
 // 真表：conceptFrom 指向能显示的、自己的图（同文件、同词性），并且组里逐张写了 borrowable（direct-sense 只进候选）。
-const real = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v1.json', import.meta.url), 'utf8'))
+const real = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8'))
 const groups = new Map(JSON.parse(readFileSync(new URL('../data/vocabulary/word-books/image-prompts/sense-concepts-v1.json', import.meta.url), 'utf8')).groups
   .map(group => [group.conceptId, group]))
 const rowById = new Map(real.rows.map(row => [row.senseId, row]))
@@ -71,12 +82,34 @@ for (const row of real.rows) {
   assert.ok(group?.borrowable?.some(b => b.image === image.conceptFrom && b.members.includes(row.senseId) && b.reason),
     `${row.senseId} 借图要在 ${image.conceptId} 里逐张写 borrowable（带理由）`)
 }
+// 第二版字段：每张主图、轮换图都有画风、有没有人、场景类别（推不出来的记 null），轮换图的标签必须是批次写的。
+assert.equal(real.schemaVersion, 'sense-assets-v2')
+for (const row of real.rows) {
+  for (const image of [row.image, ...(row.rotation ?? [])].filter(Boolean)) {
+    assert.ok(image.style && 'people' in image && 'scene' in image && image.tagSource, `${row.senseId} ${image.file} 缺第二版标签`)
+    if (image.scene !== null) assert.ok(Object.hasOwn(real.scenes, image.scene), `${row.senseId} 场景类别 ${image.scene} 不在表头 scenes 里`)
+  }
+  for (const image of row.rotation ?? []) assert.ok(image.tagSource === 'batch' && image.caption, `${row.senseId} 轮换图 ${image.file} 要有批次写的标签和例句`)
+}
+// 派生词借图：只借 derived-borrow-v1.json 里逐条写了 borrow 和理由的，图和词根那个义项是同一张。
+const derived = new Map(JSON.parse(readFileSync(new URL('../data/vocabulary/word-books/image-prompts/derived-borrow-v1.json', import.meta.url), 'utf8')).rows
+  .map(item => [item.senseId, item]))
+for (const row of real.rows) {
+  if (!row.image?.derivedFrom) continue
+  const item = derived.get(row.senseId)
+  assert.ok(item?.decision === 'borrow' && item.from === row.image.derivedFrom && item.reason, `${row.senseId} 借图要在 derived-borrow-v1.json 里写 borrow 和理由`)
+  assert.equal(rowById.get(item.from)?.image?.file, row.image.file, `${row.senseId} 和词根 ${item.from} 是同一张图`)
+  assert.equal(row.caption, null, `${row.senseId} 借来的图不带图注`)
+}
+for (const item of derived.values()) {
+  if (item.code === 'NEG') assert.equal(item.decision, 'no', `${item.senseId} 否定或反向词缀不借图`)
+}
 console.log('sense assets ok')
 
 // 词图只能黑白；颜色词例外（Owner 12-18 PT）：color-word-fills-v1.json 里的图可以多一种填色，就是表里给它的那一种。
 const BW = new Set(['#000', '#000000', '#fff', '#ffffff', 'none', 'black', 'white'])
 const colorOf = new Map(JSON.parse(readFileSync(`${root}/data/vocabulary/word-books/image-prompts/color-word-fills-v1.json`, 'utf8')).items.map((i) => [i.file, i.color.toLowerCase()]))
-const assetRows = JSON.parse(readFileSync(`${root}/server/paper-dictionary/otter-data/sense-assets-v1.json`, 'utf8')).rows
+const assetRows = JSON.parse(readFileSync(`${root}/server/paper-dictionary/otter-data/sense-assets-v2.json`, 'utf8')).rows
 const svgFiles = new Set(assetRows.filter((r) => r.image?.display && r.image.set === 'eqb-original-svg-v2').map((r) => r.image.file))
 for (const file of colorOf.keys()) assert.ok(svgFiles.has(file), `颜色词表里的 ${file} 不是能显示的词图`)
 for (const file of svgFiles) {

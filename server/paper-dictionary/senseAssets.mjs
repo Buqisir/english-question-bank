@@ -1,9 +1,10 @@
 // 义项资产表（BUB-519）的读侧：词条接口给每个义项带上能给学生看的图和图注。
-// 表由 scripts/sense-assets/build-sense-assets.mjs 生成（server/paper-dictionary/otter-data/sense-assets-v1.json，约 3 MB）。
-// 启动后异步读一次，只留 display 为 true 的图（约一千条），读好之前词条照常出、只是不带图。
+// 表由 scripts/sense-assets/build-sense-assets.mjs 生成（server/paper-dictionary/otter-data/sense-assets-v2.json，约 4 MB）。
+// 启动后异步读一次，只留 display 为 true 的主图（约三千多条），读好之前词条照常出、只是不带图。
+// 第二版的轮换图（rotation）只给背词用，词典只出主图（规划线程 12-19 方案 4.3）。
 import { readFile } from 'node:fs/promises'
 
-const DEFAULT_FILE = new URL('./otter-data/sense-assets-v1.json', import.meta.url)
+const DEFAULT_FILE = new URL('./otter-data/sense-assets-v2.json', import.meta.url)
 
 /** 只留词条页要的字段：图地址、宽高、画法、替代文字和图注。 */
 export function compactSenseAssets(table) {
@@ -20,9 +21,11 @@ export function compactSenseAssets(table) {
         mode: image.mode,
         alt: image.alt ?? null,
         ...(image.conceptFrom ? { conceptFrom: image.conceptFrom } : {}),
+        ...(image.derivedFrom ? { derivedFrom: image.derivedFrom } : {}),
       },
       // 借同概念组的图（conceptFrom）在词典里只给图、不给图注：组员自己的例句是给词书卡用的（规划线程 12-16 PT）。
-      caption: row.caption && !image.conceptFrom
+      // 派生词借词根的图（derivedFrom，第二版 BUB-545）同样不带图注：图注例句里是词根，不是这个词。
+      caption: row.caption && !image.conceptFrom && !image.derivedFrom
         ? { english: row.caption.english, chinese: row.caption.chinese, highlight: row.caption.highlight ?? null }
         : null,
     })

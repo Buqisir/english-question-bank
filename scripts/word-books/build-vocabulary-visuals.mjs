@@ -57,7 +57,7 @@ for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
 const sentenceType = (image) => (image.batch ? batchSentenceType.get(image.file) ?? null : 'approved')
 // 义项资产表里图注是某个 3000 词条自己已审例句（exampleId = 词条:a/b/c）、词书可取、能显示的图，按词条记第一张。
 const assetsByExample = new Map()
-for (const row of readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows) {
+for (const row of readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows) {
   const exampleId = row.caption?.exampleId
   if (!exampleId || !row.image?.display || !row.image.wordBooks || !['teaching-example', 'owner-approved-new'].includes(row.caption.source)) continue
   const id = exampleId.slice(0, exampleId.lastIndexOf(':'))

@@ -1,5 +1,15 @@
 #!/usr/bin/env node
-// 下一批词图排队（BUB-519）：第 002 批 723 张画完以后，从真题考过的义项里按「真题次数 × 能不能画」排。
+// 词图排队（BUB-519，第二版 BUB-545）：从真题考过的义项里排出下一批要画的图。
+//
+// 第二版（规划线程 12-19 PT 方案 4.1–4.4，Owner 12-19「直接开做」）：
+// - 顺序按背词顺序：第一档 = 高中词书（gaokao-core）卡上的义项，按书里的顺序（bookRank）；第二档其余按分。
+//   书上的卡就算真题次数是 0 也排（圈二要每张卡补到三张图，先得有主图）。
+// - 短语逐条判档（phrase-drawability-v1.json，只看整体意思不看成分词）；能直接画出来的动作短语（action）分 ×1.5 提前。
+// - 没判过的单词按具体度粗估档（word-concreteness-estimate-v1.json，gradeSource=concreteness），画之前批次线程逐条确认。
+// - 已升正式词条的派生词、合成词、意思跑偏的词（indexTier）义项还没按真题判过次数，按 scope 的真题卷数进队
+//   （countSource=word-papers）；透明派生词借词根图的（derived-borrow-v1.json）已在资产表里有图，不进队，
+//   不借的（带理由）照常排。
+// - rotationQueue：高中词书每张卡补到三张图（圈二）还差几张，按书里顺序。
 // 构建期脚本，读义项资产表和预制判断，写 data/vocabulary/word-books/image-prompts/next-queue-v1.json。
 //
 //   node scripts/sense-assets/build-next-queue.mjs           生成
@@ -20,6 +30,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, loadGaokao, buildHeadwordIndex, matchOtterEntry } from '../word-books/sources.mjs'
 
+const problems0 = []
+
 const P = 'data/vocabulary/word-books/image-prompts'
 const OUT_REL = `${P}/next-queue-v1.json`
 const CHECK = process.argv.includes('--check')
@@ -29,7 +41,7 @@ const STAGE = { senior: 1, junior: 0.4, offSyllabus: 0.5 }
 const otter = loadOtterEntries()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
 const redirects = readJson('server/paper-dictionary/otter-data/entry-redirects.json').redirects
-const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v1.json').rows.map((row) => [row.senseId, row]))
+const assets = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row]))
 const batch2 = new Map(readJson(`${P}/batch-002.json`).items.map((item) => [item.otterSenseId, item]))
 // 所有批次（batch-00N.json）里还在画、还没有自己能显示的图的义项（规划线程 12-16 PT：001 和 003 撞了 26 个义项，
 // 出批次时没排除已排进别的批次的义项）：不进排队；同一义项不能同时在两个批次里画；--check 时有重叠直接报错。
@@ -43,6 +55,23 @@ for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.jso
   }
 }
 const grades = new Map(readJson(`${P}/sense-drawability-v1.json`).rows.map((row) => [row.senseId, row.grade]))
+const phraseRows = readJson(`${P}/phrase-drawability-v1.json`).rows
+const actionPhrases = new Set(phraseRows.filter((row) => row.action).map((row) => row.senseId))
+for (const row of phraseRows) {
+  if (grades.has(row.senseId)) problems0.push({ kind: 'phrase-judged-twice', senseId: row.senseId })
+  grades.set(row.senseId, row.grade)
+}
+const ACTION_BOOST = 1.5
+const concreteness = readJson(`${P}/word-concreteness-estimate-v1.json`).words
+const derivedBorrow = new Map(readJson(`${P}/derived-borrow-v1.json`).rows.map((row) => [row.senseId, row]))
+// 已升正式词条的派生/合成/跑偏词：词条义项次数还没判，按 338 卷正文里出现的卷数（真题卷数、总卷数）进队。
+const wordPapers = new Map(readJson(`${P}/derived-word-papers-v1.json`).words.map((w) => [w.word, w]))
+// 背词顺序：高中词书卡上的义项按书里的顺序（词的顺序，再按词里卡的顺序）。
+const bookRank = new Map()
+const cardSense = new Map(readJson('data/vocabulary/word-books/cards-v1.json').cards.map((card) => [card.key, card.senseId]))
+for (const item of readJson('data/vocabulary/word-books/books/gaokao-core-v1.json').items) {
+  for (const key of item.cards) if (!bookRank.has(cardSense.get(key))) bookRank.set(cardSense.get(key), bookRank.size + 1)
+}
 const concepts = readJson(`${P}/sense-concepts-v1.json`).groups
 const instruction = readJson(`${P}/instruction-words-v1.json`)
 const instructionSenses = new Set(instruction.senses)
@@ -67,7 +96,7 @@ function stageOf(entry) {
   return ['senior', 'offSyllabus', 'junior'].find((stage) => stages.includes(stage)) ?? 'offSyllabus'
 }
 
-const problems = []
+const problems = problems0
 const senseById = new Map()
 for (const entry of otter.values()) for (const sense of entry.senses) senseById.set(sense.senseId, { entry, sense })
 for (const id of grades.keys()) if (!senseById.has(id)) problems.push({ kind: 'graded-sense-missing', senseId: id })
@@ -96,14 +125,23 @@ for (const group of concepts) {
 const items = []
 for (const { entry, sense } of senseById.values()) {
   if (Object.prototype.hasOwnProperty.call(redirects, entry.entryId) || Object.prototype.hasOwnProperty.call(moves, sense.senseId)) continue
-  const gaokao = sense.counts?.gaokao || 0
-  if (!gaokao) continue
+  let gaokao = sense.counts?.gaokao || 0
+  let mock = sense.counts?.mock || 0
+  let countSource = null
+  // 升正式词条的派生/合成/跑偏词：第一个义项按卷数进队（义项次数判过以后自然改用义项自己的次数）。
+  const papers = entry.indexTier && !gaokao && entry.senses[0].senseId === sense.senseId ? wordPapers.get(entry.headword) : null
+  if (papers?.realPapers > 0) { gaokao = papers.realPapers; mock = papers.papers - papers.realPapers; countSource = 'word-papers' }
+  const rank = bookRank.get(sense.senseId) ?? null
+  if (!gaokao && !rank) continue
   const asset = assets.get(sense.senseId)
   if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId) || inFlight.has(sense.senseId)) continue
-  const grade = grades.get(sense.senseId) ?? 'unrated'
-  const mock = sense.counts?.mock || 0
+  const judged = grades.get(sense.senseId)
+  const estimate = !judged && (entry.kind || 'word') === 'word' ? concreteness[entry.headword.toLowerCase()] : null
+  const grade = judged ?? estimate ?? 'unrated'
   const stage = stageOf(entry)
   const instructionFactor = instructionSenses.has(sense.senseId) ? instruction.factor : 1
+  const action = actionPhrases.has(sense.senseId)
+  const borrow = derivedBorrow.get(sense.senseId)
   items.push({
     senseId: sense.senseId,
     headword: entry.headword,
@@ -112,16 +150,21 @@ for (const { entry, sense } of senseById.values()) {
     gloss: sense.glossZh,
     counts: { gaokao, mock },
     grade,
+    ...(estimate ? { gradeSource: 'concreteness' } : {}),
+    ...(action ? { action: true } : {}),
     stage,
+    ...(rank ? { bookRank: rank } : {}),
+    ...(countSource ? { countSource, indexTier: entry.indexTier } : {}),
+    ...(borrow ? { derivedNoBorrow: `${borrow.code} ${borrow.reason}` } : {}),
     ...(instructionFactor !== 1 ? { instruction: true } : {}),
-    score: grade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[grade] * STAGE[stage] * instructionFactor * 100) / 100,
+    score: grade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[grade] * STAGE[stage] * instructionFactor * (action ? ACTION_BOOST : 1) * 100) / 100,
     caption: asset?.caption ? { english: asset.caption.english, source: asset.caption.source } : null,
     hiddenImage: asset?.image ? `${asset.image.set}/${asset.image.file} (${asset.image.displayReason})` : null,
   })
 }
-// 分两档（规划线程 12-16）：第一档 = 课标高中词、真题次数 ≥3、判为能画（A/B/C）的义项，全排在前；档内、第二档都按分。
-for (const item of items) item.tier = item.stage === 'senior' && item.counts.gaokao >= 3 && ['A', 'B', 'C'].includes(item.grade) ? 1 : 2
-items.sort((a, b) => a.tier - b.tier || b.score - a.score || b.counts.gaokao - a.counts.gaokao || a.senseId.localeCompare(b.senseId))
+// 分两档（第二版，规划线程 12-19 方案 4.1「背词顺序」）：第一档 = 高中词书卡上的义项，按书里的顺序；第二档其余按分。
+for (const item of items) item.tier = item.bookRank ? 1 : 2
+items.sort((a, b) => a.tier - b.tier || (a.bookRank ?? 0) - (b.bookRank ?? 0) || b.score - a.score || b.counts.gaokao - a.counts.gaokao || a.senseId.localeCompare(b.senseId))
 
 // 概念层：同组只画一次。
 const queued = []
@@ -150,14 +193,37 @@ for (const [senseId, batches] of inFlight) if (batches.length > 1) problems.push
 for (const item of queued) if (item.drawRank && inFlight.has(item.senseId)) problems.push({ kind: 'queued-sense-in-batch', senseId: item.senseId, batches: inFlight.get(item.senseId) })
 
 const toDraw = queued.filter((item) => item.drawRank)
+
+// 圈二：高中词书每张卡补到三张图（主图 + 两张轮换图），按书里顺序。主图是借来的（概念组、派生）或 Owner 定不配图的不补；
+// 判为 N 的不补；还没主图的先进上面的画图队，这里记 needsPrimary。
+const ROTATION_TARGET = 3
+const rotationQueue = []
+for (const [senseId, rank] of [...bookRank].sort((a, b) => a[1] - b[1])) {
+  const asset = assets.get(senseId)
+  if (asset?.noImage || grades.get(senseId) === 'N') continue
+  const image = asset?.image?.display ? asset.image : null
+  if (image && (image.conceptFrom || image.derivedFrom)) continue
+  const have = (image ? 1 : 0) + (asset?.rotation?.length ?? 0)
+  if (have >= ROTATION_TARGET) continue
+  const { entry, sense } = senseById.get(senseId)
+  rotationQueue.push({ bookRank: rank, senseId, headword: entry.headword, gloss: sense.glossZh, need: ROTATION_TARGET - have, ...(image ? { primaryScene: image.scene ?? null, primaryPeople: image.people ?? null, primaryStyle: image.style } : { needsPrimary: true }) })
+}
 const stats = {
   candidates: items.length,
-  judged: items.filter((item) => item.grade !== 'unrated').length,
+  judged: items.filter((item) => item.grade !== 'unrated' && !item.gradeSource).length,
   byGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.grade === g).length])),
   byStage: Object.fromEntries(Object.keys(STAGE).map((s) => [s, items.filter((item) => item.stage === s).length])),
   stageInFirst200: Object.fromEntries(Object.keys(STAGE).map((s) => [s, toDraw.slice(0, 200).filter((item) => item.stage === s).length])),
   instructionDownweighted: items.filter((item) => item.instruction).length,
   tier1ToDraw: toDraw.filter((item) => item.tier === 1).length,
+  phraseCandidates: items.filter((item) => item.kind === 'phrase').length,
+  phrasesByGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.kind === 'phrase' && item.grade === g).length])),
+  actionPhrasesToDraw: toDraw.filter((item) => item.action).length,
+  gradeFromConcreteness: items.filter((item) => item.gradeSource === 'concreteness').length,
+  promotedWordsFromPapers: items.filter((item) => item.countSource === 'word-papers').length,
+  derivedNotBorrowedQueued: items.filter((item) => item.derivedNoBorrow).length,
+  rotationNeeded: rotationQueue.reduce((n, row) => n + row.need, 0),
+  rotationCards: rotationQueue.length,
   noImage: noImage.length,
   toDraw: toDraw.length,
   conceptReuseExistingImage: reused,
@@ -171,16 +237,17 @@ const stats = {
 }
 
 const head = {
-  schemaVersion: 'next-image-queue-v1',
-  note: '第 002 批画完后的词图排队。queue 先按 tier（1=课标高中词真题≥3 且能画），再按分排，drawRank 是画图顺序（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
+  schemaVersion: 'next-image-queue-v2',
+  note: '词图排队（第二版）。queue 先按 tier（1=高中词书卡上的义项，按书里顺序 bookRank），再按分排，drawRank 是画图顺序；grade 是判过的档，gradeSource=concreteness 是按单词具体度粗估的、画前确认；action 是动作短语（分 ×1.5）；countSource=word-papers 是升正式词条的派生/合成词按卷数进队；derivedNoBorrow 是不借词根图的理由。rotationQueue 是高中词书每张卡补到三张图还差几张（圈二），primaryScene/primaryPeople 是主图的场景和有没有人，轮换图要和它不同（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
   weights: WEIGHT,
   stageWeights: STAGE,
   instructionFactor: instruction.factor,
+  actionBoost: ACTION_BOOST,
   stats,
   problems,
 }
 const line = (row) => JSON.stringify(row)
-const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "queue": [\n${queued.map(line).join(',\n')}\n ],\n "noImage": [\n${noImage.map(line).join(',\n')}\n ]\n}\n`
+const text = `${JSON.stringify(head, null, 1).replace(/\n}$/, '')},\n "queue": [\n${queued.map(line).join(',\n')}\n ],\n "noImage": [\n${noImage.map(line).join(',\n')}\n ],\n "rotationQueue": [\n${rotationQueue.map(line).join(',\n')}\n ]\n}\n`
 const url = new URL(OUT_REL, ROOT)
 if (CHECK) {
   const current = existsSync(url) ? readFileSync(url, 'utf8') : ''
