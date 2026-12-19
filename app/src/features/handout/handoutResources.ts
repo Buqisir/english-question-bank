@@ -12,7 +12,7 @@ import { apiFetch, apiPath } from '../../services/httpClient'
 import { fetchGrammarBlankAnswers, fetchGrammarItemsOfFacet, type GrammarBlankItem } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
 import { preloadPaperFontsQueued } from '../../shared-ui/papersurface/paperFontLoader'
-import { printableTitle } from './handoutPapers'
+import { groupSlotLabel, realGroupTitle } from './handoutPapers'
 
 type Para = HandoutResSnap['body'][number]
 const run = (t: string, m?: HandoutRun['m']): HandoutRun => (m ? { t, m } : { t })
@@ -95,7 +95,7 @@ export function groupSnap(detail: QuestionGroupDetail, only?: Set<number>): Hand
   }
   const paperId = detail.canonicalPaperId ?? null
   return {
-    title: [run([detail.passage?.title, detail.passageTitle, detail.title].map(printableTitle).find(Boolean) || printableTitle(detail.section) || '题组')],
+    title: [run(realGroupTitle(detail) || groupSlotLabel(detail) || detail.section || '题组')],
     source: [run(paperShortName(paperId, detail.paperName || detail.source || ''))],
     body,
     answers,
@@ -349,8 +349,11 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
   const snap = groupSnap(detail)
   const sectionName = SECTION_NAMES[card.groupType] ?? card.section
   const groupTitle = snap.title.map(item => item.t).join('')
+  // 小标题：认得卷面位置就用站内显示名（「阅读 A」「听力第二节」），后面带真的篇章标题；认不得退到题型名。
+  const slotLabel = groupSlotLabel(detail)
+  const heading = slotLabel ? (realGroupTitle(detail) ? `${slotLabel} · ${groupTitle}` : slotLabel) : groupTitle === sectionName ? sectionName : `${sectionName} · ${groupTitle}`
   const blocks: HandoutBlock[] = [
-    { id: newHandoutBlockId(), type: 'heading', level: 2, text: [run(groupTitle === sectionName ? sectionName : `${sectionName} · ${groupTitle}`)] },
+    { id: newHandoutBlockId(), type: 'heading', level: 2, text: [run(heading)] },
     { id: newHandoutBlockId(), type: 'res', kind: 'group', ref: { ids: [card.id], paperId, hash: handoutSnapHash(snap) }, snap, part: 'original' },
   ]
   if (source?.guide.length) blocks.push(...partBoxes('guide', PART_LABEL.guide, source.guide))

@@ -1,32 +1,47 @@
 // 讲义台用的「站里已发布的卷」：题组卡片按卷归拢（站内资源面板、一键成稿讲评都用）。
 import { useEffect, useMemo, useState } from 'react'
 import type { QuestionGroupCard } from '../../domain/questionBank'
+import { groupDisplayName, groupSlot, type GroupNameInput } from '../../domain/groupDisplayName'
 import { fetchQuestionGroups } from '../../services/questionGroups'
 import { apiFetch, apiPath } from '../../services/httpClient'
 
 export type HandoutPaperRef = { paperId: string; title: string; groups: QuestionGroupCard[] }
 
-// 有的卷导题时题组标题只写了内部键（如 listening.long-form、grammar-fill），或「卷名 + 内部键」，不能印到纸上：
-// 认得的键换成纸上的叫法，认不得的跳过，退到题型名。
+// 题组标题存的是导题的内部键（reading.a、listening.short-dialogue，或「卷名 + 内部键」），是统一写法、不改数据。
+// 讲义台和整卷页、题组详情一样用站内的显示名（groupDisplayName），不直接印 title。
 const SLUG_TITLE = /^[a-z0-9]+(?:[.\-_][a-z0-9]+)+$/
 const SLUG_TAIL = /\s+([a-z0-9]+(?:[.\-_][a-z0-9]+)*)$/
-const SLUG_NAMES: Record<string, string> = {
-  'listening.short-dialogue': '短对话', 'listening.long-form': '长对话和独白', 'seven-choices': '七选五', cloze: '完形填空',
-  'grammar-fill': '语法填空', 'writing.application': '应用文写作', 'writing.continuation': '读后续写',
-}
-export function printableTitle(text: string | null | undefined): string {
+
+/** 标题里的内部键（整串是键，或「…试题 reading.a」这种卷名后面跟键）；不是键返回 null。 */
+function internalKey(text: string | null | undefined): string | null {
   const raw = String(text ?? '').trim()
-  if (!raw) return ''
+  if (!raw) return null
+  if (SLUG_TITLE.test(raw) || /^(cloze|writing|listening|reading)$/u.test(raw)) return raw
   const tail = SLUG_TAIL.exec(raw)?.[1]
-  const key = SLUG_TITLE.test(raw) || SLUG_NAMES[raw] ? raw : tail && /试题|试卷|考试/u.test(raw) ? tail : null
-  if (!key) return raw
-  const reading = /^reading[.\-_]([a-z])$/.exec(key)
-  return reading ? `Reading ${reading[1].toUpperCase()}` : SLUG_NAMES[key] ?? ''
+  return tail && /试题|试卷|考试/u.test(raw) ? tail : null
 }
 
-/** 资源面板里的题组名：内部键换成纸上的叫法（只改讲义台的显示，全站卡片数据不动）。 */
+type NamedGroup = GroupNameInput & { passage?: { title?: string | null } | null }
+
+/** 真的篇章标题（不是内部键）；没有返回空。 */
+// 只是「题位名」（Reading A、应用文写作）、「卷名 + 题位」（…试题卷与参考答案 七选五）的标题也不算篇章标题。
+export function realGroupTitle(group: NamedGroup): string {
+  const isSlotName = (text: string) => !!groupSlot({ groupType: group.groupType, title: text })
+  // 卷面的部分、节标题（「第二部分 阅读 / 第一节 阅读理解」）也不是。
+  const isPaperAndSlot = (text: string) => /(试题|试卷|考试)[^\s]*\s+\S+$/u.test(text) || /第[一二三四五六七八九十\d]+(部分|节)/u.test(text)
+  return [group.passage?.title, group.passageTitle, group.title].map(text => String(text ?? '').trim())
+    .find(text => text && !internalKey(text) && !isSlotName(text) && !isPaperAndSlot(text)) ?? ''
+}
+
+/** 认得卷面位置就用站内显示名（「阅读 A」「听力第一节」「应用文写作」），认不得返回空。 */
+export function groupSlotLabel(group: NamedGroup): string {
+  const input = { ...group, slotId: group.slotId ?? internalKey(group.title) ?? internalKey(group.passageTitle) }
+  return groupSlot(input) ? groupDisplayName(input) : ''
+}
+
+/** 资源面板里的题组名：站内显示名优先，认不得用篇章标题（只改讲义台的显示，全站卡片数据不动）。 */
 export function groupName(card: QuestionGroupCard) {
-  return [card.passageTitle, card.title].map(printableTitle).find(Boolean) || printableTitle(card.section) || card.section
+  return groupSlotLabel(card) || realGroupTitle(card) || card.section
 }
 
 export function usePublishedPapers() {
