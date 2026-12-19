@@ -288,6 +288,20 @@ gate.pointerDown({ button: 0, clientX: 40, clientY: 40, pointerType: 'mouse' })
 gate.pointerMove({ buttons: 1, clientX: 80, clientY: 40 })
 check('drag-select suppresses lecture focus', gate.arbitrateLectureFocus().action === 'suppress')
 check('keyboard point-and-focus is not delayed', gate.arbitrateLectureFocus({ source: 'keyboard' }).action === 'apply')
+// BUB-522 跟进（Owner 2026-12-17「点题比较跳」）：电脑上 immediate，单击不等双击窗口；第二下、拖选、触屏照旧。
+now = 3_000
+gate.pointerDown({ button: 0, clientX: 10, clientY: 10, pointerType: 'mouse' })
+check('immediate: a mouse click applies lecture focus at once', gate.arbitrateLectureFocus({ immediate: true }).action === 'apply')
+now = 3_010
+gate.pointerDown({ button: 0, clientX: 10, clientY: 10, pointerType: 'mouse' })
+check('immediate: the second click of a double-click is still suppressed', gate.arbitrateLectureFocus({ immediate: true }).action === 'suppress')
+now = 4_000
+gate.pointerDown({ button: 0, clientX: 40, clientY: 40, pointerType: 'mouse' })
+gate.pointerMove({ buttons: 1, clientX: 80, clientY: 40 })
+check('immediate: drag-select is still suppressed', gate.arbitrateLectureFocus({ immediate: true }).action === 'suppress')
+now = 5_000
+gate.pointerDown({ button: 0, clientX: 10, clientY: 10, pointerType: 'touch' })
+check('immediate: a touch tap still waits for the double-tap window', gate.arbitrateLectureFocus({ immediate: true }).action === 'defer')
 
 if (failed > 0) {
   console.error(`FAILED ${failed}  passed ${passed}`)

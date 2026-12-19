@@ -1061,6 +1061,16 @@ assert('useFluidHover divides measured rects and pointer coords by the container
       && /\(clientX - origin\.left\) \/ zoom/.test(hookSrc)
   })(),
   'FluidHoverList highlight is measured in zoomed screen pixels')
+assert('lecture analysis swaps through the shared ContentSwap and scrolls back in its onSwap frame',
+  /<ContentSwap\s+className="paper-browse-lecture-analysis"/.test(pageSrc)
+    && /onSwap=\{\(\) => \{[\s\S]{0,400}scrollLectureBackToSwitch\(\)/.test(pageSrc)
+    && /\.paper-browse-shell:has\(\.eqb-content-swap__ghost\) \.pi-line-overlay/.test(pageCssSrc)
+    && /\.paper-browse-shell:has\(\.eqb-content-swap__ghost\) \.pi-line-offscreen-hint/.test(pageCssSrc)
+    && /const wait = doubleClickWaitMs - \(performance\.now\(\) - pointerFocusAtRef\.current\)/.test(pageSrc),
+  'question switch in the lecture panel is a one-frame cut (Owner 2026-12-17)')
+assert('desktop question clicks focus the lecture at once (no double-click wait)',
+  /arbitrateLectureFocus\(\{[\s\S]{0,300}immediate: !lectureSheetViewport/.test(pageSrc),
+  'paper question clicks wait 500ms before the lecture changes')
 const sevenChoicesAnalysisSrc = read('app/src/features/paper-intelligence/SevenChoicesAnalysisPanel.tsx')
 const lectureAnalysisCssSrc = read('app/src/features/paper-intelligence/lectureAnalysisPanels.css')
 const paperIntelligenceCssSrc = read('app/src/features/paper-intelligence/paperIntelligence.css')

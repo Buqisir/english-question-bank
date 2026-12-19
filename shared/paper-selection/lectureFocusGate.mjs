@@ -62,9 +62,13 @@ export function createLectureFocusGate({
     },
     cancelPending,
     /**
+     * immediate：点了题卷面不会挪（电脑上讲评栏停靠或抽屉），单击就换讲评，不等双击窗口。
+     * 双击查词的第一下照样换到这道题（双击是单击再加查词，两步不冲突，见 BUB-522 跟进），
+     * 第二下和拖选仍然压掉。触屏照旧等：手机上选题会升起讲评面板、卷面跟着走。
+     *
      * @returns {{ action: 'apply' } | { action: 'suppress' } | { action: 'defer', waitMs: number }}
      */
-    arbitrateLectureFocus({ source = 'pointer' } = {}) {
+    arbitrateLectureFocus({ source = 'pointer', immediate = false } = {}) {
       if (source === 'keyboard') {
         cancelPending()
         return { action: 'apply' }
@@ -77,6 +81,10 @@ export function createLectureFocusGate({
         return { action: 'suppress' }
       }
       if (!pointer || at - pointer.downAt > waitMs + 50) {
+        return { action: 'apply' }
+      }
+      if (immediate && pointer.pointerType !== 'touch') {
+        cancelPending()
         return { action: 'apply' }
       }
       return { action: 'defer', waitMs }

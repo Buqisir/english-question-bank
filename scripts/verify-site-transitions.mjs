@@ -27,6 +27,7 @@
 //     卷子中段开合时正在读的那段纵向不动、窗口不滚。
 // 16. 草稿卷左栏重排（共享走位钩子，只跑一遍）：挪动的行从原处连续走到新位置，在「移动」档的时长内落定；当前格的底板跟着那一行走。
 // 17. 折叠块页内查找：收着时 hidden=until-found、不占地方；搜中直接展开不演；再收起回到 until-found（只 Chromium）。
+// 15b. 讲评栏换题（只电脑）：点卷面另一道题 100ms 内有回应；讲解区旧的淡出、新的淡入（共享 ContentSwap），落定后替身卸掉。
 // 18. 常显滚动条（不藏滚动条的 Chromium 1470×801）：先留好槽；首页展开收起卷行、首页 → 浏览全部时顶栏/正文/右下浮件横向不动；讲评栏同步。
 // 19. 共享 Dialog 锁滚动（常显滚动条）：短页/长页开关对话框，背后每帧不动、滚轮翻页键滚不动背后、对话框正文能滚、关后位置不变。
 // 帧间隔只打印不判（CI 机器忙闲不定）；4× 降速下的帧长在交付记录里手测。
@@ -835,6 +836,65 @@ async function main() {
           check(label(`卷子中段${step}讲评栏：正在读的那段纵向不动、不滚`), reading.start > 300 && reading.drift <= 1 && reading.scrolled === 0, JSON.stringify(reading))
           await page.waitForTimeout(400)
         }
+
+        // 讲评栏换题（BUB-522 跟进，Owner 2026-12-17「点题比较跳」）：点卷面上的另一道题，100ms 内讲评栏有回应（不再等 500ms 双击窗口）；
+        // 讲解区走共享 ContentSwap：旧内容的替身淡出、新内容淡入，不一帧硬切；落定后替身卸掉。
+        await page.locator('.paper-browse-lecture-toggle').click()
+        await page.waitForTimeout(900)
+        const stems = page.locator('.paper-browse-content .ps-question-stem-button')
+        await stems.nth(0).evaluate(el => el.scrollIntoView({ block: 'center' }))
+        await page.waitForTimeout(600)
+        await stems.nth(0).click({ position: { x: 4, y: 4 } })
+        await page.waitForTimeout(900)
+        const swap = await stems.nth(1).evaluate((stem, ms) => new Promise(done => {
+          const frames = []
+          let clickedAt = 0
+          const t0 = performance.now()
+          const tick = () => {
+            const live = document.querySelector('.paper-browse-lecture-panel .eqb-content-swap__live')
+            const ghost = document.querySelector('.paper-browse-lecture-panel .eqb-content-swap__ghost')
+            frames.push({ t: Math.round(performance.now() - clickedAt), live: live ? Number(getComputedStyle(live).opacity) : null, ghost: ghost ? Number(getComputedStyle(ghost).opacity) : null })
+            if (performance.now() - t0 < ms) requestAnimationFrame(tick)
+            else done(frames)
+          }
+          requestAnimationFrame(() => {
+            clickedAt = performance.now()
+            const r = stem.getBoundingClientRect()
+            const at = { bubbles: true, clientX: r.left + 4, clientY: r.top + 4, button: 0, pointerType: 'mouse' }
+            stem.dispatchEvent(new PointerEvent('pointerdown', at))
+            stem.dispatchEvent(new PointerEvent('pointerup', at))
+            stem.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
+            tick()
+          })
+        }), 900)
+        const ghostAt = swap.find(f => f.ghost !== null)?.t ?? null
+        check(label('讲评栏换题：100ms 内有回应（单击不等双击窗口）'), ghostAt !== null && ghostAt < 100, `ghost at ${ghostAt}ms`)
+        check(label('讲评栏换题：旧讲解淡出（不一帧消失）'), swap.some(f => f.ghost !== null && f.ghost > 0.05 && f.ghost < 0.95), JSON.stringify(swap.slice(0, 8)))
+        check(label('讲评栏换题：新讲解淡入（不一帧硬切）'), swap.some(f => f.live !== null && f.live > 0.05 && f.live < 0.95))
+        check(label('讲评栏换题：落定后替身卸掉、新讲解不透明'), swap.at(-1).ghost === null && swap.at(-1).live === 1, JSON.stringify(swap.at(-1)))
+        // 连点（演到一半又换）：只落最后一题，替身卸掉，新讲解不透明。
+        const burst = await page.evaluate(() => new Promise(done => {
+          const all = [...document.querySelectorAll('.paper-browse-content .ps-question-stem-button')]
+          const tap = (stem) => {
+            const r = stem.getBoundingClientRect()
+            const at = { bubbles: true, clientX: r.left + 4, clientY: r.top + 4, button: 0, pointerType: 'mouse' }
+            stem.dispatchEvent(new PointerEvent('pointerdown', at))
+            stem.dispatchEvent(new PointerEvent('pointerup', at))
+            stem.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
+          }
+          // 两下隔 60ms、点在离得远的两道题上：闸门不当双击，第二下照样换题。
+          tap(all[2])
+          setTimeout(() => tap(all[0]), 60)
+          setTimeout(() => {
+            const live = document.querySelector('.paper-browse-lecture-panel .eqb-content-swap__live')
+            done({
+              ghosts: document.querySelectorAll('.eqb-content-swap__ghost').length,
+              live: live ? Number(getComputedStyle(live).opacity) : null,
+              active: all[0].closest('.ps-question')?.classList.contains('ps-question--active') ?? null,
+            })
+          }, 1000)
+        }))
+        check(label('讲评栏连点换题：只落最后一题、替身卸掉、新讲解不透明'), burst.ghosts === 0 && burst.live === 1 && burst.active === true, JSON.stringify(burst))
       }
       check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
       await ctx.close()

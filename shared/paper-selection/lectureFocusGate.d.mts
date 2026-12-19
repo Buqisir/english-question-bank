@@ -10,7 +10,7 @@ export function createLectureFocusGate(options?: {
   pointerUp: () => void
   selectionChanged: () => void
   cancelPending: () => void
-  arbitrateLectureFocus: (input?: { source?: 'pointer' | 'keyboard' }) =>
+  arbitrateLectureFocus: (input?: { source?: 'pointer' | 'keyboard'; immediate?: boolean }) =>
     | { action: 'apply' }
     | { action: 'suppress' }
     | { action: 'defer'; waitMs: number }

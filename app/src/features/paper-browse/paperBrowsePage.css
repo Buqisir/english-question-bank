@@ -2760,3 +2760,18 @@
     margin-bottom: 4pt;
   }
 }
+
+/* 换题时（ContentSwap 替身还盖着）跨栏动线和「原文在上面/下面」小签先藏，新讲解露出来时动线一起淡入
+ * （BUB-522 跟进，Owner 2026-12-17「点题比较跳」）。小签照纸走位时的做法只藏不演（它是共享 Button，有自己的过渡）。 */
+.paper-browse-shell .pi-line-overlay {
+  transition: opacity var(--motion-reveal-panel);
+}
+
+.paper-browse-shell:has(.eqb-content-swap__ghost) .pi-line-overlay {
+  opacity: 0;
+  transition: none;
+}
+
+.paper-browse-shell:has(.eqb-content-swap__ghost) .pi-line-offscreen-hint {
+  visibility: hidden;
+}
