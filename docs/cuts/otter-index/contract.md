@@ -251,3 +251,9 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - Agent 题包只出真题，同组候选词条的处排在一起、义项只列一次（`agent-pack`）；每天一个任务 1,000–1,500 处，不开并行子代理。
 - Agent 写回记进 `picks-ledger.ndjson`（source `agent`），每天抽 30 处盲审（规则 `agent-review-1`）：作答交新起的子代理，不一致交另一个新起子代理盲裁；和 review-2 分开记、分开报。7 天滚动 < 95% 或单日 < 85% 时 `manifest.agentDisabled`，`apply` 拒绝写回。
 - 自动两路判光的卷记进 `auto-swept.ndjson`（同 `phrase-swept` 格式），7 天内 daily 不读；之后有 Agent 写回（`release`）或卷重建（列表 `indexedAt` 更晚）提前放回。
+
+### 7.7 真题单义项直判放行名单（2026-12-19）
+- 真题默认不走单义项直判（2026-12-10 规划定，`senseQueue.singleSenseOf`）。唯一例外是放行名单 `scripts/paper-dictionary/sense-judge/single-sense-gaokao-allow.json` 里的词条：真题上该词条恰好 1 个义项（折叠义也算）、且不是歧义组时，队列给出 `singleSense`。名单来源是 BUB-518 单义项词条的两轮抽样（47/50 未过；加句中大写和人名名单两条跳过后重抽 50/50），共 808 个（819 减去同时是常见人名/地名的词条）。
+- 名单缺失或读坏等同空名单（真题一律不直判）。服务端进程启动后只读一次，改名单（包括清空停用）要重新部署或重启 eqb 才生效。
+- 客户端只会去掉 `singleSense`（折叠义、`single-sense-skip-entries.json` 人名名单、句中非句首大写、`thinContext`），不会自己补。
+- 保险：放开后前三天每天 `review --source single-sense --count 10` 抽这批直判写回，计入 review-2、日报单列；错 1 处以上就清空名单、部署停用并报规划线程。
