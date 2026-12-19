@@ -30,7 +30,7 @@ import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutSn
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
 import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
-import { markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
+import { handoutLooseBreaks, markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -132,7 +132,7 @@ check('unknown tool and empty title are refused',
   {
     // 第 0–5 行一段（6 行），第 6 行题干，第 7–10 行四个选项，第 11 行标签「参考范文」，第 12–15 行一段，第 16 行 Best regards,，第 17 行 Li Hua
     const lns = L(0, 18)
-    markLineGlue(lns, [U(0, 6), U(6, 1, 'q'), U(7, 1, 'o'), U(8, 1, 'o'), U(9, 1, 'o'), U(10, 1, 'o'), U(11, 1, 'p', { chars: 4 }), U(12, 4), U(16, 1, 'p', { chars: 13 }), U(17, 1, 'p', { chars: 6 })])
+    markLineGlue(lns, [U(0, 6), U(6, 1, 'q'), U(7, 1, 'o', { text: 'A. one' }), U(8, 1, 'o', { text: 'B. two' }), U(9, 1, 'o', { text: 'C. three' }), U(10, 1, 'o', { text: 'D. four' }), U(11, 1, 'p', { chars: 4, bold: true, text: '参考范文' }), U(12, 4), U(16, 1, 'p', { chars: 13 }), U(17, 1, 'p', { chars: 6 })])
     const glued = lns.map((line, i) => line.glue ? i : -1).filter(i => i >= 0)
     const want = [0, 4, 6, 7, 8, 9, 11, 12, 14, 15, 16]
     check('line glue marks questions, labels, two-line paragraph edges and closing lines', JSON.stringify(glued) === JSON.stringify(want), JSON.stringify(glued))
@@ -143,8 +143,28 @@ check('unknown tool and empty title are refused',
     markLineGlue(letter, [U(0, 4), U(4, 1, 'p', { chars: 13, text: 'Best regards,' }), U(5, 1, 'p', { chars: 6, text: 'Li Hua' }), U(6, 2)])
     check('a letter sign-off never starts the next page', letter[3].glue === true, JSON.stringify(letter))
     const seven = L(0, 10)
-    markLineGlue(seven, [U(0, 3), ...Array.from({ length: 7 }, (_, k) => U(3 + k, 1, 'o'))])
+    markLineGlue(seven, [U(0, 3), ...Array.from({ length: 7 }, (_, k) => U(3 + k, 1, 'o', { text: `${'ABCDEFG'[k]}. option` }))])
     check('a seven-choice option list (A–G) is never split', seven.slice(3, 9).every(line => line.glue) && !seven[2].glue, JSON.stringify(seven))
+    // 回退教训：完形的选项行（41. A… B…）一行一道题，行与行之间能拆；解析框里的短正文行（线索：…）不当标签。
+    const cloze = L(0, 15)
+    markLineGlue(cloze, Array.from({ length: 15 }, (_, k) => U(k, 1, 'o', { text: `${41 + k}. A. x B. y C. z D. w`, chars: 30 })))
+    check('cloze option rows (one question per row) can split between rows', cloze.slice(0, 13).every(line => !line.glue), JSON.stringify(cloze))
+    // 解析框：每题 4 行（题号行加粗、理由、线索、干扰项），题与题之间能拆，题内不拆。
+    const ana = L(0, 24)
+    const anaUnits = []
+    for (let q = 0; q < 6; q += 1) {
+      anaUnits.push(U(q * 4, 1, 'p', { chars: 5, bold: true, text: `${41 + q}. B` }), U(q * 4 + 1, 1, 'p', { chars: 40, text: 'who journals regularly …' }),
+        U(q * 4 + 2, 1, 'p', { chars: 18, text: '线索：beautiful' }), U(q * 4 + 3, 1, 'p', { chars: 40, text: '干扰项：A changes 改变；C …' }))
+    }
+    markLineGlue(ana, anaUnits)
+    const cuts = ana.map((line, i) => line.glue ? null : i).filter(i => i !== null && i < 23)
+    check('an analysis box splits between questions, never inside one', JSON.stringify(cuts) === JSON.stringify([3, 7, 11, 15, 19]), JSON.stringify(cuts))
+    // 通用检查：能放下的单位不许挪到下一页（handoutLooseBreaks）。
+    const items = [{ id: 'fill', height: 700, lines: null }, { id: 'ana', height: 24 * 20, lines: ana, framed: true }]
+    const laid = paginateHandout(items, 1000)
+    check('no loose page break: what fits stays on the page', handoutLooseBreaks(items, laid.frags, 1000).length === 0, JSON.stringify(laid.frags))
+    const forced = [{ id: 'a', page: 0, y: 0, fromY: 0, toY: 700 }, { id: 'ana', page: 1, y: 0, fromY: 0, toY: 480 }]
+    check('the loose-break check catches a unit moved although it fit', handoutLooseBreaks([{ id: 'a', height: 700, lines: null }, items[1]], forced, 1000).length === 1)
     check('a question with its options is never split', q.length === 2 && Math.abs(q[0].toY - 119) < 2, JSON.stringify(q))
   }
   let lone = null

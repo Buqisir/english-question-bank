@@ -159,13 +159,23 @@ function readGeometry() {
     }
     // 段落单位（同 shared/handout/handoutPaginate.mjs textUnits），给行标「不和下一行分开」用。
     let units = null
+    const allBold = (node) => {
+      const walker = document.createTreeWalker(node, 4)
+      let any = false
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (!text.textContent.trim()) continue
+        if (!text.parentElement || !text.parentElement.closest('strong')) return false
+        any = true
+      }
+      return any
+    }
     if (textEl) {
       const found = textEl.querySelectorAll('p, .hd-res-head')
       units = (found.length ? [...found] : [textEl]).map((node) => {
         const rect = node.getBoundingClientRect()
         const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
         const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
-        return { top: rect.top - box.top, bottom: rect.bottom - box.top, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40) }
+        return { top: rect.top - box.top, bottom: rect.bottom - box.top, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40), bold: allBold(node) }
       })
     }
     return { height: box.height, top: box.top, rects, units }

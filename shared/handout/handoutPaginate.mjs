@@ -66,13 +66,31 @@ export function textUnits(textEl, originTop) {
     const rect = node.getBoundingClientRect()
     const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
     const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
-    return { top: rect.top - originTop, bottom: rect.bottom - originTop, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40) }
+    return { top: rect.top - originTop, bottom: rect.bottom - originTop, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40), bold: allBold(node) }
   })
+}
+
+/** 整段的字都加粗了（题号行、「参考范文」「要点」这类小标题）。 */
+function allBold(node) {
+  const walker = node.ownerDocument.createTreeWalker(node, 4)
+  let any = false
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (!text.textContent.trim()) continue
+    if (!text.parentElement?.closest('strong')) return false
+    any = true
+  }
+  return any
 }
 
 /** 标签行：只有一行、不超过这么多字（「参考范文」「32. C 细节理解」「Dear Tom,」「Best regards,」）。 */
 const LABEL_CHARS = 24
 /** 书信结尾的落款客套语：不单独去下一页开头，和上一段连着。 */
+/** 七选五备选项：字母开头（A. / B．）。 */
+const LETTER_OPTION = /^[A-G]\s*[.．]/
+/** 解析框里的题号行：「41. B」「32. C 细节理解」。 */
+const QUESTION_NO = /^\d{1,3}\s*[.．]/
+/** 解析框里一道题最多算这么多行，再长就按段拆。 */
+const QUESTION_UNIT_LINES = 8
 const SIGN_OFF = /^(best|kind|warm(est)?|warm)?\s*(regards|wishes)\b|^(yours|sincerely|faithfully|cheers|love)\b/i
 
 /**
@@ -85,32 +103,38 @@ const SIGN_OFF = /^(best|kind|warm(est)?|warm)?\s*(regards|wishes)\b|^(yours|sin
 export function markLineGlue(lines, units) {
   const mid = line => (line.top + line.bottom) / 2
   const inside = (unit, line) => mid(line) > unit.top && mid(line) < unit.bottom
+  const count = unit => lines.filter(line => inside(unit, line)).length
   const groups = []
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i]
     if (unit.kind === 'cell') continue
-    // 七选五这类没有题干的选项表（连着的选项）也整表不拆。
-    if (unit.kind === 'o') {
-      let j = i
-      while (units[j + 1]?.kind === 'o') j += 1
-      groups.push({ top: unit.top, bottom: units[j].bottom, keep: true })
-      i = j
-      continue
-    }
-    if (unit.kind === 'q' && units[i + 1]?.kind === 'o') {
+    // 选项：题干加它的选项是一道小题；没有题干、以字母开头的一串（七选五 A–G 备选项）整表不拆。
+    // 完形那种「41. A… B…」一行一道题的选项行不算表，行与行之间能拆。
+    const letter = item => item?.kind === 'o' && LETTER_OPTION.test(item.text || '')
+    if ((unit.kind === 'q' && units[i + 1]?.kind === 'o') || (letter(unit) && letter(units[i + 1]))) {
       let j = i + 1
       while (units[j + 1]?.kind === 'o') j += 1
       groups.push({ top: unit.top, bottom: units[j].bottom, keep: true })
       i = j
       continue
     }
-    const count = lines.filter(line => inside(unit, line)).length
-    const short = count === 1 && (unit.title || unit.chars <= LABEL_CHARS)
-    groups.push({ top: unit.top, bottom: unit.bottom, keep: false, short, title: unit.title, signOff: short && SIGN_OFF.test(unit.text || '') })
+    const n = count(unit)
+    const short = n === 1 && (unit.title || unit.chars <= LABEL_CHARS)
+    // 标签行：块名、框标题，或一行短段且像标题（整行加粗、冒号收尾、Dear 开头）。只是短的正文行（「线索：…」）不算。
+    const heading = unit.title || (short && (unit.bold || /[:：]$/u.test(unit.text || '') || /^dear\b/i.test(unit.text || '')))
+    groups.push({ top: unit.top, bottom: unit.bottom, keep: false, short, heading, number: heading && QUESTION_NO.test(unit.text || ''), signOff: short && SIGN_OFF.test(unit.text || '') })
   }
+  // 解析框里一道题（题号行加下面几行）是一个单位，题与题之间能拆；超过 QUESTION_UNIT_LINES 行就不强求。
+  const numbered = groups.filter(group => group.number)
+  numbered.forEach((head, index) => {
+    const next = numbered[index + 1]
+    const bottom = next ? next.top : Math.max(...groups.map(group => group.bottom))
+    const unit = { top: head.top, bottom: next ? next.top - EPS : bottom, keep: true }
+    if (count(unit) <= QUESTION_UNIT_LINES) groups.push(unit)
+  })
   for (const group of groups) {
     group.lines = lines.filter(line => inside(group, line))
-    group.label = (group.short || (group.title && group.lines.length <= MIN_LINES)) && lines.some(line => mid(line) > group.bottom)
+    group.label = group.heading && group.lines.length <= MIN_LINES && lines.some(line => mid(line) > group.bottom)
   }
   for (let i = 0; i < lines.length - 1; i += 1) {
     const cut = (lines[i].bottom + lines[i + 1].top) / 2
@@ -131,6 +155,48 @@ export function markLineGlue(lines, units) {
     if (glue) lines[i].glue = true
   }
   return lines
+}
+
+/**
+ * 通用检查（第二批回退的教训）：每个换页处，下一页开头第一个拆不开的单位，上一页剩下的空要放不下它；
+ * 放得下却挪走了就是「松的换页」。返回 [{ page, room, need, id }]，空数组为好。
+ * 跳过：从新一页开始的块、半宽并排。
+ */
+export function handoutLooseBreaks(items, frags, bodyHeight) {
+  const byId = new Map(items.map((item, index) => [item.id, { item, index }]))
+  const pages = new Map()
+  for (const frag of frags) {
+    const list = pages.get(frag.page) ?? []
+    list.push(frag)
+    pages.set(frag.page, list)
+  }
+  const last = Math.max(...pages.keys())
+  const out = []
+  for (let page = 0; page < last; page += 1) {
+    const here = pages.get(page) ?? []
+    const next = (pages.get(page + 1) ?? []).slice().sort((a, b) => a.y - b.y)
+    const first = next[0]
+    if (!first || first.col !== undefined || !here.length) continue
+    const { item, index } = byId.get(first.id) ?? {}
+    if (!item || (item.pageBreak && first.fromY === 0)) continue
+    const room = bodyHeight - Math.max(...here.map(frag => frag.y + frag.toY - frag.fromY))
+    let need
+    if (item.keepWithNext && first.fromY === 0) need = item.height + leadHeight(items[index + 1])
+    else need = firstUnitHeight(item, first.fromY)
+    if (need <= room - 1) out.push({ page: page + 1, room: Math.round(room), need: Math.round(need), id: item.id })
+  }
+  return out
+}
+
+/** 从 fromY 起这一块第一个拆不开的单位有多高（和 paginateHandout 的切法一致）。 */
+function firstUnitHeight(item, fromY) {
+  const remaining = item.height - fromY
+  if (!item.lines) return remaining
+  const rest = item.lines.filter(line => line.top >= fromY - EPS)
+  for (let k = MIN_LINES - 1; k < rest.length - MIN_LINES; k += 1) {
+    if (!rest[k].glue) return (rest[k].bottom + rest[k + 1].top) / 2 - fromY
+  }
+  return remaining
 }
 
 /**
