@@ -10,6 +10,10 @@ const DEFAULT_FILE = new URL('./otter-data/sense-assets-v2.json', import.meta.ur
 export function compactSenseAssets(table) {
   const base = table.imageBasePath
   const map = new Map()
+  const rowsById = new Map((table.rows ?? []).map(row => [row.senseId, row]))
+  const captionOf = row => row?.caption
+    ? { english: row.caption.english, chinese: row.caption.chinese, highlight: row.caption.highlight ?? null }
+    : null
   for (const row of table.rows ?? []) {
     const image = row.image
     if (!image?.display || !image.set) continue
@@ -24,10 +28,15 @@ export function compactSenseAssets(table) {
         ...(image.derivedFrom ? { derivedFrom: image.derivedFrom } : {}),
       },
       // 借同概念组的图（conceptFrom）在词典里只给图、不给图注：组员自己的例句是给词书卡用的（规划线程 12-16 PT）。
-      // 派生词借词根的图（derivedFrom，第二版 BUB-545）同样不带图注：图注例句里是词根，不是这个词。
-      caption: row.caption && !image.conceptFrom && !image.derivedFrom
-        ? { english: row.caption.english, chinese: row.caption.chinese, highlight: row.caption.highlight ?? null }
-        : null,
+      // 派生词借词根的图（derivedFrom，第二版 BUB-545）：标明是词根的图（borrowed）；sentence-scene 的图离开例句看不懂，
+      // 连词根那句例句一起出，direct-sense 的只出图（规划线程 12-19 验收）。
+      caption: image.conceptFrom ? null
+        : image.derivedFrom ? (image.mode === 'sentence-scene' ? captionOf(rowsById.get(image.derivedFrom)) : null)
+          : captionOf(row),
+      ...(image.derivedFrom ? { borrowed: {
+        root: rowsById.get(image.derivedFrom)?.headword ?? image.derivedFrom.slice(2).split('#')[0],
+        affixes: image.derivedAffixes ?? [],
+      } } : {}),
     })
   }
   return map
