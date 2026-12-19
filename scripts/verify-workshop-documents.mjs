@@ -146,6 +146,15 @@ check('unknown tool and empty title are refused',
   const split = paginateHandout([{ id: 'fill', height: 900, lines: null }, { id: 'h', height: 40, lines: null, keepWithNext: true }, { id: 'res', height: 400, lines: lines(20) }], 1000).frags
   check('a heading followed by a long res block stays when two lines fit after it',
     split.find(f => f.id === 'h').page === 0 && split.filter(f => f.id === 'res').length === 2, JSON.stringify(split))
+  // 答案行不单独落到页首（规划验收 12-19）：上一块末尾带两行过来；松换页检查也认。
+  const ansItems = [{ id: 'fill', height: 500, lines: null }, { id: 'q', height: 480, lines: lines(24), framed: true }, { id: 'ans', height: 30, lines: null, keepWithPrev: true }]
+  const ans = paginateHandout(ansItems, 1000).frags
+  const qParts = ans.filter(f => f.id === 'q')
+  const ansFrag = ans.find(f => f.id === 'ans')
+  check('an answer line that would start a page takes the last two lines of the block before it along',
+    qParts.length === 2 && qParts[1].page === ansFrag.page && ansFrag.y > 0 && qParts[1].toY - qParts[1].fromY >= 38 && handoutLooseBreaks(ansItems, ans, 1000).length === 0, JSON.stringify(ans))
+  const ansWhole = paginateHandout([{ id: 'fill', height: 950, lines: null }, { id: 'q', height: 40, lines: null }, { id: 'ans', height: 30, lines: null, keepWithPrev: true }], 1000).frags
+  check('an unsplittable block moves with its answer line', ansWhole.find(f => f.id === 'q').page === 1 && ansWhole.find(f => f.id === 'ans').page === 1, JSON.stringify(ansWhole))
   // 知识框按行跨页（第二批修 1）：长解析框和正文一样按行截成几段，不溢出一页。
   const box = paginateHandout([{ id: 'fill', height: 500, lines: null }, { id: 'box', height: 1300, lines: lines(64) }], 1000).frags.filter(f => f.id === 'box')
   check('a long box splits by lines across pages', box.length >= 2 && box.every(f => f.toY - f.fromY <= 1000), JSON.stringify(box))

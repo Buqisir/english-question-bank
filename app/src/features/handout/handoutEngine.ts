@@ -410,7 +410,7 @@ export class HandoutEngine {
     this.answerBlock = this.deriveAnswers()
     const items = this.laidBlocks().map((block) => {
       const m = this.measureBlock(block, numbers.get(block.id) ?? 0)
-      return { id: block.id, ...m, keepWithNext: block.type === 'heading', pageBreak: !!block.attrs.pageBreak, half: this.isHalf(block), framed: block.type === 'box' || block.type === 'res' }
+      return { id: block.id, ...m, keepWithNext: block.type === 'heading', keepWithPrev: block.attrs.part === 'answers', pageBreak: !!block.attrs.pageBreak, half: this.isHalf(block), framed: block.type === 'box' || block.type === 'res' }
     })
     const { frags, pageCount } = paginateHandout(items, HANDOUT_BODY_HEIGHT_PX)
     this.frags = frags
@@ -939,6 +939,8 @@ export class HandoutEngine {
       placeholderPlugin(() => {
         if (owner.kind === 'float') return '写一句提示'
         const block = this.blocks[this.indexOf(owner.id)]
+        // 讲评里「在后面加解析框」加出来的空框：占位写「写解析」，不用知识框通用的那句。
+        if (block?.attrs.part === 'analysis' && key === 'body') return '写解析'
         return block ? fieldPlaceholder(blockKind(block), key) : ''
       }, false),
     ]

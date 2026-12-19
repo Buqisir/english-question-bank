@@ -187,6 +187,8 @@ export function handoutLooseBreaks(items, frags, bodyHeight) {
     const room = bodyHeight - Math.max(...here.map(frag => frag.y + frag.toY - frag.fromY))
     let need
     if (item.keepWithNext && first.fromY === 0) need = item.height + leadHeight(items[index + 1])
+    // 后面跟着答案行（keepWithPrev）：这一块剩下的连同答案行都放得下才算松。
+    else if (items[index + 1]?.keepWithPrev) need = item.height - first.fromY + items[index + 1].height
     else need = firstUnitHeight(item, first.fromY)
     if (need <= room - 1) out.push({ page: page + 1, room: Math.round(room), need: Math.round(need), id: item.id })
   }
@@ -247,8 +249,9 @@ function leadHeight(item) {
 }
 
 /**
- * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak?, half?, framed? }]，bodyHeight: 版心高（px）。
+ * 摆。items: [{ id, height, lines, keepWithNext?, keepWithPrev?, pageBreak?, half?, framed? }]，bodyHeight: 版心高（px）。
  * framed：带框的块（构件、资源块），块底的框不能伸出版心。
+ * keepWithPrev：答案行，不单独落到页首：上一块末尾至少带 MIN_LINES 行过来（上一块拆不开就整块一起过来）。
  * 返回 { frags, pageCount }。
  */
 export function paginateHandout(items, bodyHeight) {
@@ -277,8 +280,11 @@ export function paginateHandout(items, bodyHeight) {
       const need = item.height + leadHeight(items[index + 1])
       if (need <= bodyHeight + EPS && y + need > bodyHeight + EPS) newPage()
     }
+    // 后面紧跟的答案行要和这一块的末尾在同一页（规划验收 12-19）。答案行本身比一页还高时不管。
+    const tail = items[index + 1]?.keepWithPrev && !items[index + 1].pageBreak && items[index + 1].height <= bodyHeight ? items[index + 1].height : 0
     if (!item.lines) {
       if (y > 0 && y + item.height > bodyHeight + EPS) newPage()
+      else if (tail && y > 0 && y + item.height + tail > bodyHeight + EPS && item.height + tail <= bodyHeight + EPS) newPage()
       frags.push({ id: item.id, page, y, fromY: 0, toY: item.height })
       y += item.height
       return
@@ -287,12 +293,26 @@ export function paginateHandout(items, bodyHeight) {
     for (let guard = 0; guard < 500; guard += 1) {
       const avail = bodyHeight - y
       const remaining = item.height - fromY
+      const rest = item.lines.filter(line => line.top >= fromY - EPS)
+      if (remaining <= avail + EPS && tail && remaining + tail > avail + EPS) {
+        // 这一块放得下、答案行放不下：末尾 MIN_LINES 行（往上让开不许切的行）带到下一页陪答案行。
+        let fit = rest.length - 1 - MIN_LINES
+        while (fit >= 0 && rest[fit].glue) fit -= 1
+        if (fit >= MIN_LINES - 1 && rest[fit + 1]) {
+          const cut = (rest[fit].bottom + rest[fit + 1].top) / 2
+          frags.push({ id: item.id, page, y, fromY, toY: cut })
+          fromY = cut
+          newPage()
+          continue
+        }
+        // 拆不成（行太少）：整块挪到下一页，前提是整块连答案行一页放得下。
+        if (y > 0 && remaining + tail <= bodyHeight + EPS) { newPage(); continue }
+      }
       if (remaining <= avail + EPS) {
         frags.push({ id: item.id, page, y, fromY, toY: item.height })
         y += remaining
         return
       }
-      const rest = item.lines.filter(line => line.top >= fromY - EPS)
       let fit = -1
       for (let i = 0; i < rest.length; i += 1) {
         if (rest[i].bottom - fromY <= avail + EPS) fit = i

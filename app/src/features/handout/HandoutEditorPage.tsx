@@ -819,6 +819,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     const contents = engine.recipe().page.contents
     const page = contents ? { contents: { ...contents, has: [...new Set([...contents.has, 'analysis' as const])], off: contents.off.filter(key => key !== 'analysis') } } : undefined
     engine.insertRes([box], after, page)
+    // 菜单关掉时焦点会回到「更多」按钮，等它回去以后再把光标放进框的正文，加完直接能打字。
+    window.setTimeout(() => engine.focusAt(box.id, 0, 'body'), 60)
     say('加好了，解析框只印老师版', 'success')
   }
   const contentItems: MenuEntry[] = (() => {

@@ -193,6 +193,7 @@ export function paginateFromGeometry(laid, geometry) {
       height: g.height,
       lines: lines && lines.length > 1 ? lines : null,
       keepWithNext: block.type === 'heading',
+      keepWithPrev: block.part === 'answers',
       pageBreak: !!block.pageBreak,
       half: block.width === 'half' && HANDOUT_HALFABLE.includes(blockKind(block)),
       framed: block.type === 'box' || block.type === 'res',
