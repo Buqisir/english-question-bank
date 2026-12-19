@@ -45,6 +45,10 @@ const listeningGroups = html => (html.match(/<section class="question-group"[^>]
 // Plans and renders the products, stores every PDF and the manifest as blobs.
 // studentHtml(includeListening) is the reviewed student print HTML of
 // source.revisionId. Papers without listening get 无听力大字 only.
+// BUB-542: the planner only needs the PDF and page count; skipping the serialized
+// HTML (page.content() plus embedded fonts) saves ~125 MB of strings per render.
+export const pdfOnlyRender = render => (html, options = {}) => render(html, { ...options, serializeHtml: false })
+
 export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {} }) {
   const plain = String(await studentHtml(false))
   const full = String(await studentHtml(true))

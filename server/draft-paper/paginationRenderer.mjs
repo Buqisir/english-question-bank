@@ -147,6 +147,9 @@ export async function renderPaginatedPaper(printHtml, {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
   }
+  if (!serializeHtml && (onSerialized || !generatePdf)) {
+    throw new Error('renderPaginatedPaper: serializeHtml:false is for a PDF-only render (no onSerialized, generatePdf on)')
+  }
   const polyfillSource = pagedjsPolyfillSource()
 
   return withChromiumPage(async (page) => {

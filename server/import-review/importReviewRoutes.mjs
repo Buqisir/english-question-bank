@@ -13,7 +13,7 @@ import { sealedSearchSidecarGenerationInput } from '../search/searchSidecars.mjs
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { renderPaginatedPaper } from '../draft-paper/paginationRenderer.mjs'
 import {
-  buildUpgradePack, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
+  buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
@@ -1610,9 +1610,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // A3-sheet products). Agent or human Owner; one build at a time per process.
   // Serving stays behind EQB_BLOCK_PDF_PRODUCTS (exports and paper pages).
   let upgradePackBusy = false
-  // BUB-542: the planner only needs the PDF and page count; skip the serialized
-  // HTML (page.content() plus embedded fonts, ~125 MB of strings per render).
-  const renderPackPdf = (html, options = {}) => renderUpgradePackPdf(html, { ...options, serializeHtml: false })
+  const renderPackPdf = pdfOnlyRender(renderUpgradePackPdf) // BUB-542
   const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
     || (isHumanReviewOwner(context) ? 'owner' : null)
   const withBankDatabase = (readOnly, action) => {

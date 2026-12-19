@@ -206,3 +206,12 @@ test('routes: a build waits for memory first; a refusal is a retryable 503 and f
   assert.equal((await call({ status: 'disabled' })).status, 404)
   assert.equal(gates, 2)
 })
+
+test('the pack planner renders PDF-only: no serialized HTML, other options kept', async () => {
+  const { pdfOnlyRender } = await import('./pdfUpgradePack.mjs')
+  const seen = []
+  const render = pdfOnlyRender(async (html, options) => { seen.push([html, options]); return { pageCount: 1 } })
+  await render('<p>x</p>', { generatePdf: false, inspect: null })
+  await render('<p>y</p>')
+  assert.deepEqual(seen, [['<p>x</p>', { generatePdf: false, inspect: null, serializeHtml: false }], ['<p>y</p>', { serializeHtml: false }]])
+})
