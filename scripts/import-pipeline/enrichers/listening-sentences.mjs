@@ -5,7 +5,7 @@ import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrect
 import { LISTENING_REVIEW_FILE } from '../../../server/paper-import/listeningReview.mjs'
 import { alignReviewedListeningSentences } from '../listening-sentence-align.mjs'
 
-const engine = /apple|whisper/iu
+const engine = /apple|whisper|parakeet/iu
 const skip = reason => ({ state: 'skip', reason })
 
 async function plan(ctx) {
