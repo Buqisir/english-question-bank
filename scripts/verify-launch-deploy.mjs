@@ -407,6 +407,7 @@ try {
   printf '\000'
 } >> "$EQB_TEST_RCLONE_ARGS"
 case "$1:$3" in copy:*"$EQB_TEST_RCLONE_FAIL_DEST"*) [ -n "$EQB_TEST_RCLONE_FAIL_DEST" ] && exit 1 ;; esac
+[ "$1" = lsf ] && [ -n "$EQB_TEST_RCLONE_LSF_FAIL" ] && exit 5
 [ "$1" = lsf ] && [ -n "$EQB_TEST_RCLONE_LSF" ] && printf '%b' "$EQB_TEST_RCLONE_LSF"
 exit 0
 `, { mode: 0o755 })
@@ -479,10 +480,14 @@ exit 0
       && !seeded.copies.some((call) => call[2].includes('/files/') && call.includes('--copy-dest')),
     `backup: dated trees copy-dest from the newest earlier prefix only (${seeded.result.stderr.trim()})`)
     const first = run('first', { EQB_TEST_RCLONE_LSF: 'files/\n' })
+    const listFailed = run('list-failed', { EQB_TEST_RCLONE_LSF: listing, EQB_TEST_RCLONE_LSF_FAIL: '1' })
     const off = run('off', { EQB_TEST_RCLONE_LSF: listing, EQB_R2_COPY_DEST: 'off' })
-    assert(first.result.status === 0 && first.copies.length === 7 && first.copies.every((call) => !call.includes('--copy-dest'))
-      && off.result.status === 0 && off.copies.every((call) => !call.includes('--copy-dest')),
-    'backup: with no earlier dated prefix, or EQB_R2_COPY_DEST=off, dated trees upload in full')
+    assert([first, listFailed].every(({ result, copies }) => result.status === 0 && result.stdout.includes('==> Push complete.')
+      && copies.length === 7 && copies.every((call) => !call.includes('--copy-dest'))
+      && result.stderr.includes('dated trees upload in full'))
+      && off.result.status === 0 && off.copies.every((call) => !call.includes('--copy-dest'))
+      && !off.result.stderr.includes('dated trees upload in full'),
+    'backup: no earlier dated prefix or a failed listing warns and uploads in full; EQB_R2_COPY_DEST=off uploads in full quietly')
   }
 
   {

@@ -353,7 +353,11 @@ if [[ "${EQB_R2_COPY_DEST:-on}" != "off" ]]; then
     if [[ "$prefix" < "$STAMP/" ]]; then PREVIOUS_PREFIX="$prefix"; fi
   done < <(rclone lsf "$R2_REMOTE" --dirs-only | grep -E '^[0-9]{8}T[0-9]{6}Z/$' | sort)
 fi
-[[ -n "$PREVIOUS_PREFIX" ]] && echo "==> Unchanged files are copied inside R2 from $R2_REMOTE/$PREVIOUS_PREFIX"
+if [[ -n "$PREVIOUS_PREFIX" ]]; then
+  echo "==> Unchanged files are copied inside R2 from $R2_REMOTE/$PREVIOUS_PREFIX"
+elif [[ "${EQB_R2_COPY_DEST:-on}" != "off" ]]; then
+  echo "WARN: no earlier dated prefix found under $R2_REMOTE (or the listing failed); dated trees upload in full" >&2
+fi
 dated_tree_copy() { # <source dir> <name under the dated prefix>
   local seed=()
   [[ -n "$PREVIOUS_PREFIX" ]] && seed=(--copy-dest "$R2_REMOTE/${PREVIOUS_PREFIX%/}/$2")

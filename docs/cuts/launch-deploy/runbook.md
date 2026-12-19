@@ -823,7 +823,10 @@ handwritten SHA is involved.
 `PRAGMA integrity_check`. It uses `rclone copy` to store Review revisions and
 local private blobs under `files/import-ops/files/` and `files/published-blobs/`
 respectively. The three snapshots, `paper-assets/`, and `user-space/` go under
-the UTC timestamp prefix. Retention prunes dated prefixes only. For restore,
+the UTC timestamp prefix. Those trees are seeded from the newest earlier dated
+prefix with `--copy-dest` (unchanged files are copied inside R2, BUB-540), so each
+prefix is still a full copy; `EQB_R2_COPY_DEST=off` uploads them in full.
+Retention prunes dated prefixes only. For restore,
 use the selected dated prefix and its `import-ops-files/` and `private-blobs/`
 directories for older backups, or the shared `files/` locations for new backups.
 
