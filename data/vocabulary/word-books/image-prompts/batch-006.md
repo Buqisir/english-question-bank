@@ -1,8 +1,8 @@
 # 词图第 006 批（666 张，画风 v3）
 
-第 006 批 = 「画满所有义项」圈一第一批（规划线程「规划拓宽词图并打通背词」，Owner 12-19 PT「直接开做」，工单 BUB-544）：next-queue 里课标高中词（必修、选必）真题考过、还没有可显示图的义项 713 个，按「在高中书卡上 > 真题次数」排，逐条判能不能画：A 91 / B 96 / C 479 / N 47（N 只留给虚词、话语标记、纯关系义和不宜给学生画的，写进 sense-drawability-v1.json）。能画的 666 个都在这批（seq 544 起是规划 12-19 退回 N 后重判能画的）。例句先从这个义项的真题原句里挑短而好画的完整句（type exam-sentence，带 exampleId 和 source）；已有批准例句的沿用（approved）；都不合适才新写（Owner 12-19 03:47 PT 卡片整批批准 484 句，type new-owner-approved；规划复核后改的 female、sweep sth aside 两句为 new-pending-owner，待 Owner 批）。图挂义项 otterSenseId（gaokaoEntryId 为空的按义项资产表登记）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 的 imageTags 取值，画的时候不要给 none/hands 加人；draw.redraw=true 的是画面改过的，已画的要重画。
+第 006 批 = 「画满所有义项」圈一第一批（规划线程「规划拓宽词图并打通背词」，Owner 12-19 PT「直接开做」，工单 BUB-544）：next-queue 里课标高中词（必修、选必）真题考过、还没有可显示图的义项 713 个，按「在高中书卡上 > 真题次数」排，逐条判能不能画：A 91 / B 96 / C 479 / N 47（N 只留给虚词、话语标记、纯关系义和不宜给学生画的，写进 sense-drawability-v1.json）。能画的 666 个都在这批（seq 544 起是规划 12-19 退回 N 后重判能画的）。例句先从这个义项的真题原句里挑短而好画的完整句（type exam-sentence，带 exampleId 和 source）；已有批准例句的沿用（approved）；都不合适才新写（Owner 12-19 03:47 PT 卡片整批批准 482 句，type new-owner-approved；规划复核后改的 female、sweep sth aside 两句 Owner 04:44 PT 另卡批准）。图挂义项 otterSenseId（gaokaoEntryId 为空的按义项资产表登记）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 的 imageTags 取值，画的时候不要给 none/hands 加人；draw.redraw=true 的是画面改过的，已画的要重画。
 
-统计：高中书卡上 573，其余 93；一个人 138 / 多人 326 / 只有手 76 / 无人 126（无人或只有手 30.3%）。例句：真题原句 126、已批 56、新写待批 2。
+统计：高中书卡上 573，其余 93；一个人 138 / 多人 326 / 只有手 76 / 无人 126（无人或只有手 30.3%）。例句：真题原句 126、已批 56、新写待批 0。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -587,7 +587,7 @@
 | 579 | failure | n. 未能做某事 | His failure to set the alarm made him late for school. | 新写已批 | person | home | A boy leaps out of bed in a sunny bedroom, pulling on a sweater, a silent alarm clock on the bedside table and his school bag on the floor. |
 | 580 | fee | n. 专业服务报酬 | The lawyer's fee was higher than we expected. | 新写已批 | people | work | In a lawyer's office, a couple sit across a desk from a lawyer; the husband holds a sheet of paper and raises his eyebrows while his wife leans over to look. |
 | 581 | fellow | n. 研究员 | She is a research fellow at the university. | 新写已批 | person | work | In a university lab, a young woman in a lab coat looks through a microscope, sample dishes and notebooks spread on the bench. |
-| 582 | female | n. 女性 | In our school's chess club, females now outnumber males. | 新写待批 | people | school | A school chess club room after class: pairs of students play at several tables, most of them girls, a few boys among them, a clock on one table. |
+| 582 | female | n. 女性 | In our school's chess club, females now outnumber males. | 新写已批 | people | school | A school chess club room after class: pairs of students play at several tables, most of them girls, a few boys among them, a clock on one table. |
 | 583 | freeze | v. 使定格 | Her camera froze the moment the wave hit the rock. | 新写已批 | person | nature | On a rocky shore, a photographer crouches with a camera aimed at a huge wave bursting against a rock, spray frozen in mid-air. |
 | 584 | gain | v. 重新获得 | He slowly gained back his strength after the illness. | 新写已批 | people | public | In a hospital corridor, a man in a robe walks slowly with a walking frame while a physiotherapist walks beside him, a window with sunlight at the end. |
 | 585 | harvest | v. 获得（成果） | After years of practice, she harvested the rewards at her first concert. | 新写已批 | people | public | On a concert stage, a young violinist bows at the end of her performance while the audience in the dim hall stands and claps. |
@@ -670,5 +670,5 @@
 | 662 | small fry | 短语 无足轻重的人或事物 | Next to the big stadium, our school field is small fry. | 新写已批 | none | sport | A small school sports field with two goals in the foreground and a huge modern stadium rising in the distance behind it. |
 | 663 | strike fear into one's heart | 短语 使某人心生恐惧 | The thunder struck fear into the little girl's heart. | 新写已批 | person | home | In a bedroom at night, a little girl pulls her blanket up to her eyes as lightning flashes outside the window. |
 | 664 | sure bet | 短语 稳妥的选择；很有把握的人或事 | Dandan noodles and mapo tofu are sure bets. | 真题 | none | public | A restaurant table with a bowl of dandan noodles and a dish of mapo tofu, chopsticks and a cup of tea. |
-| 665 | sweep sth aside | 短语 清除；抛在一边 | She swept aside her doubts and walked onto the stage. | 新写待批 | person | public | Backstage at a school concert, a young woman holding a violin takes one deep breath at the edge of the curtain and steps out into the bright stage light, the audience a dark blur beyond. |
+| 665 | sweep sth aside | 短语 清除；抛在一边 | She swept aside her doubts and walked onto the stage. | 新写已批 | person | public | Backstage at a school concert, a young woman holding a violin takes one deep breath at the edge of the curtain and steps out into the bright stage light, the audience a dark blur beyond. |
 | 666 | sweet spot | 短语 最有利的时机或条件组合；最佳平衡点 | Spring is the sweet spot for hiking here. | 新写已批 | people | nature | Hikers walk along a mountain trail lined with blossoming trees, light jackets tied around their waists. |
