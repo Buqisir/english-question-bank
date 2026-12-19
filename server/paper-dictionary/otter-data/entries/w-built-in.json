@@ -1,0 +1,72 @@
+{
+  "entryId": "w:built-in",
+  "headword": "built-in",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "built",
+        "kind": "part",
+        "entryId": "w:build"
+      },
+      {
+        "text": "in",
+        "kind": "part",
+        "entryId": "w:in"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɪltɪn/",
+    "us": "/ˈbɪltɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:built-in#p-main",
+      "ipa": {
+        "uk": "/ˈbɪltɪn/",
+        "us": "/ˈbɪltɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:built-in#s1",
+      "pos": "adj.",
+      "glossZh": "内置的；与生俱来的",
+      "pronunciationId": "w:built-in#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

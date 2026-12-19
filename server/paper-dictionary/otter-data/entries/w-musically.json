@@ -1,0 +1,72 @@
+{
+  "entryId": "w:musically",
+  "headword": "musically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:music",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "music",
+        "kind": "base",
+        "entryId": "w:music"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmjuːzɪkli/",
+    "us": "/ˈmjuːzɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:musically#p-main",
+      "ipa": {
+        "uk": "/ˈmjuːzɪkli/",
+        "us": "/ˈmjuːzɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:musically#s1",
+      "pos": "adv.",
+      "glossZh": "在音乐上",
+      "pronunciationId": "w:musically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

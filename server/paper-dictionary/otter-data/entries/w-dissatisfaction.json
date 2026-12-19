@@ -1,0 +1,72 @@
+{
+  "entryId": "w:dissatisfaction",
+  "headword": "dissatisfaction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:satisfaction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "satisfaction",
+        "kind": "base",
+        "entryId": "w:satisfaction"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˌsætɪsˈfækʃən/",
+    "us": "/dɪsˌsætɪsˈfækʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dissatisfaction#p-main",
+      "ipa": {
+        "uk": "/dɪsˌsætɪsˈfækʃən/",
+        "us": "/dɪsˌsætɪsˈfækʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dissatisfaction#s1",
+      "pos": "n.",
+      "glossZh": "不满；不满意",
+      "pronunciationId": "w:dissatisfaction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

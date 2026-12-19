@@ -1,0 +1,85 @@
+{
+  "entryId": "w:outdoors",
+  "headword": "outdoors",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:outdoor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "outdoor",
+        "kind": "base",
+        "entryId": "w:outdoor"
+      },
+      {
+        "text": "s",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈdɔːz/",
+    "us": "/ˌaʊtˈdɔːrz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outdoors#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈdɔːz/",
+        "us": "/ˌaʊtˈdɔːrz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outdoors#s1",
+      "pos": "adv.",
+      "glossZh": "在户外；露天",
+      "pronunciationId": "w:outdoors#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:outdoors#s2",
+      "pos": "n.",
+      "glossZh": "户外环境",
+      "pronunciationId": "w:outdoors#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

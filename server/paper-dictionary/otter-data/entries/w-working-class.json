@@ -1,0 +1,59 @@
+{
+  "entryId": "w:working-class",
+  "headword": "working-class",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "working",
+        "kind": "part",
+        "entryId": "w:work"
+      },
+      {
+        "text": "class",
+        "kind": "part",
+        "entryId": "w:class"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:working-class#s1",
+      "pos": "adj.",
+      "glossZh": "工人阶级的；带有工人阶级特点的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

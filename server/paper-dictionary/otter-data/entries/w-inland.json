@@ -1,0 +1,85 @@
+{
+  "entryId": "w:inland",
+  "headword": "inland",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:land",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "in",
+        "kind": "prefix"
+      },
+      {
+        "text": "land",
+        "kind": "base",
+        "entryId": "w:land"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnlənd/",
+    "us": "/ˈɪnlənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inland#p-main",
+      "ipa": {
+        "uk": "/ˈɪnlənd/",
+        "us": "/ˈɪnlənd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inland#s1",
+      "pos": "adv.",
+      "glossZh": "向内陆；向陆地内部",
+      "pronunciationId": "w:inland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inland#s2",
+      "pos": "adj.",
+      "glossZh": "内陆的；远离海岸的",
+      "pronunciationId": "w:inland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

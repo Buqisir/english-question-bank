@@ -1,0 +1,107 @@
+{
+  "entryId": "w:lengthen",
+  "headword": "lengthen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:length",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "length",
+        "kind": "base",
+        "entryId": "w:length"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleŋθən/",
+    "us": "/ˈleŋθən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lengthen#p-main",
+      "ipa": {
+        "uk": "/ˈleŋθən/",
+        "us": "/ˈleŋθən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lengthens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lengthening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lengthened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lengthen#s1",
+      "pos": "v.",
+      "glossZh": "使变长；延长",
+      "pronunciationId": "w:lengthen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lengthen#s2",
+      "pos": "v.",
+      "glossZh": "变长；延长",
+      "pronunciationId": "w:lengthen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

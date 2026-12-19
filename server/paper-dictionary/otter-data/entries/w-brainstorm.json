@@ -1,0 +1,108 @@
+{
+  "entryId": "w:brainstorm",
+  "headword": "brainstorm",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "brain",
+        "kind": "part",
+        "entryId": "w:brain"
+      },
+      {
+        "text": "storm",
+        "kind": "part",
+        "entryId": "w:storm"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪnstɔːm/",
+    "us": "/ˈbreɪnstɔːrm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brainstorm#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪnstɔːm/",
+        "us": "/ˈbreɪnstɔːrm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "brainstorms",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "brainstorming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "brainstormed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brainstorm#s1",
+      "pos": "v.",
+      "glossZh": "集思广益；头脑风暴",
+      "pronunciationId": "w:brainstorm#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:brainstorm#s2",
+      "pos": "n.",
+      "glossZh": "头脑风暴",
+      "pronunciationId": "w:brainstorm#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,82 @@
+{
+  "entryId": "w:pollutant",
+  "headword": "pollutant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pollute",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pollute",
+        "kind": "base",
+        "entryId": "w:pollute"
+      },
+      {
+        "text": "ant",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈluːtənt/",
+    "us": "/pəˈluːtənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pollutant#p-main",
+      "ipa": {
+        "uk": "/pəˈluːtənt/",
+        "us": "/pəˈluːtənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "pollutants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pollutant#s1",
+      "pos": "n.",
+      "glossZh": "污染物",
+      "pronunciationId": "w:pollutant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

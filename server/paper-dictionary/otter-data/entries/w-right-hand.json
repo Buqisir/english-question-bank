@@ -1,0 +1,72 @@
+{
+  "entryId": "w:right-hand",
+  "headword": "right-hand",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "right",
+        "kind": "part",
+        "entryId": "w:right"
+      },
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌraɪt ˈhænd/",
+    "us": "/ˌraɪt ˈhænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:right-hand#p-main",
+      "ipa": {
+        "uk": "/ˌraɪt ˈhænd/",
+        "us": "/ˌraɪt ˈhænd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:right-hand#s1",
+      "pos": "adj.",
+      "glossZh": "右侧的",
+      "pronunciationId": "w:right-hand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

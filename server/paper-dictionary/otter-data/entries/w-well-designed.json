@@ -1,0 +1,75 @@
+{
+  "entryId": "w:well-designed",
+  "headword": "well-designed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "designed",
+        "kind": "part",
+        "entryId": "w:design"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweldɪzˌaɪnd/",
+    "us": "/ˈweldɪzˌaɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-designed#p-main",
+      "ipa": {
+        "uk": "/ˈweldɪzˌaɪnd/",
+        "us": "/ˈweldɪzˌaɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-designed#s1",
+      "pos": "adj.",
+      "glossZh": "设计精良的",
+      "pronunciationId": "w:well-designed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

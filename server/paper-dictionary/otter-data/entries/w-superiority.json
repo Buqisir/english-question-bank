@@ -1,0 +1,72 @@
+{
+  "entryId": "w:superiority",
+  "headword": "superiority",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:superior",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "superior",
+        "kind": "base",
+        "entryId": "w:superior"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/suːˌpɪəriˈɒrəti/",
+    "us": "/suːˌpɪriˈɔːrəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:superiority#p-main",
+      "ipa": {
+        "uk": "/suːˌpɪəriˈɒrəti/",
+        "us": "/suːˌpɪriˈɔːrəti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:superiority#s1",
+      "pos": "n.",
+      "glossZh": "优越性；优势",
+      "pronunciationId": "w:superiority#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

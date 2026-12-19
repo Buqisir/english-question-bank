@@ -1,0 +1,79 @@
+{
+  "entryId": "w:initiator",
+  "headword": "initiator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:initiate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "initiate",
+        "kind": "base",
+        "entryId": "w:initiate"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈnɪʃieɪtə/",
+    "us": "/ɪˈnɪʃieɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:initiator#p-main",
+      "ipa": {
+        "uk": "/ɪˈnɪʃieɪtə/",
+        "us": "/ɪˈnɪʃieɪtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "initiators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:initiator#s1",
+      "pos": "n.",
+      "glossZh": "发起人；创始人",
+      "pronunciationId": "w:initiator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

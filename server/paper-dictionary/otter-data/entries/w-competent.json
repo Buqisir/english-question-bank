@@ -1,0 +1,57 @@
+{
+  "entryId": "w:competent",
+  "headword": "competent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmpətənt/",
+    "us": "/ˈkɑːmpətənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:competent#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmpətənt/",
+        "us": "/ˈkɑːmpətənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:competent#s1",
+      "pos": "adj.",
+      "glossZh": "有能力的；能胜任的",
+      "pronunciationId": "w:competent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

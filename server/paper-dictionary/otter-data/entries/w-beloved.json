@@ -1,0 +1,58 @@
+{
+  "entryId": "w:beloved",
+  "headword": "beloved",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:love",
+  "variants": [],
+  "ipa": {
+    "uk": "/bɪˈlʌvd/",
+    "us": "/bɪˈlʌvd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:beloved#p-main",
+      "ipa": {
+        "uk": "/bɪˈlʌvd/",
+        "us": "/bɪˈlʌvd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:beloved#s1",
+      "pos": "adj.",
+      "glossZh": "深爱的；心爱的",
+      "pronunciationId": "w:beloved#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

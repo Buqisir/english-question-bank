@@ -1,0 +1,72 @@
+{
+  "entryId": "w:motion-capture",
+  "headword": "motion-capture",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "motion",
+        "kind": "part",
+        "entryId": "w:motion"
+      },
+      {
+        "text": "capture",
+        "kind": "part",
+        "entryId": "w:capture"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌməʊʃn ˈkæptʃə/",
+    "us": "/ˌmoʊʃn ˈkæptʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motion-capture#p-main",
+      "ipa": {
+        "uk": "/ˌməʊʃn ˈkæptʃə/",
+        "us": "/ˌmoʊʃn ˈkæptʃər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motion-capture#s1",
+      "pos": "n.",
+      "glossZh": "动作捕捉",
+      "pronunciationId": "w:motion-capture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

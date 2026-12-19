@@ -1,0 +1,79 @@
+{
+  "entryId": "w:smartwatch",
+  "headword": "smartwatch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "smart",
+        "kind": "part",
+        "entryId": "w:smart"
+      },
+      {
+        "text": "watch",
+        "kind": "part",
+        "entryId": "w:watch"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɑːtwɒtʃ/",
+    "us": "/ˈsmɑːrtwɑːtʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smartwatch#p-main",
+      "ipa": {
+        "uk": "/ˈsmɑːtwɒtʃ/",
+        "us": "/ˈsmɑːrtwɑːtʃ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smartwatches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smartwatch#s1",
+      "pos": "n.",
+      "glossZh": "智能手表",
+      "pronunciationId": "w:smartwatch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

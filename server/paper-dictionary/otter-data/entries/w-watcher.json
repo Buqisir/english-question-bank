@@ -1,0 +1,79 @@
+{
+  "entryId": "w:watcher",
+  "headword": "watcher",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:watch",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "watch",
+        "kind": "base",
+        "entryId": "w:watch"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɒtʃə/",
+    "us": "/ˈwɑːtʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:watcher#p-main",
+      "ipa": {
+        "uk": "/ˈwɒtʃə/",
+        "us": "/ˈwɑːtʃər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "watchers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:watcher#s1",
+      "pos": "n.",
+      "glossZh": "观察者；旁观者",
+      "pronunciationId": "w:watcher#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

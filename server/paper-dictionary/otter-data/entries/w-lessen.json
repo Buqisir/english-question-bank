@@ -1,0 +1,110 @@
+{
+  "entryId": "w:lessen",
+  "headword": "lessen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:less",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "less",
+        "kind": "base",
+        "entryId": "w:less"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlesn/",
+    "us": "/ˈlesn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lessen#p-main",
+      "ipa": {
+        "uk": "/ˈlesn/",
+        "us": "/ˈlesn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "lessens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lessening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lessened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lessen#s1",
+      "pos": "v.",
+      "glossZh": "使减轻；使减少",
+      "pronunciationId": "w:lessen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lessen#s2",
+      "pos": "v.",
+      "glossZh": "变少；减弱",
+      "pronunciationId": "w:lessen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

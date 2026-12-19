@@ -1,0 +1,72 @@
+{
+  "entryId": "w:positivity",
+  "headword": "positivity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:positive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "positive",
+        "kind": "base",
+        "entryId": "w:positive"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɒzɪˈtɪvɪti/",
+    "us": "/ˌpɑːzɪˈtɪvɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:positivity#p-main",
+      "ipa": {
+        "uk": "/ˌpɒzɪˈtɪvɪti/",
+        "us": "/ˌpɑːzɪˈtɪvɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:positivity#s1",
+      "pos": "n.",
+      "glossZh": "积极乐观",
+      "pronunciationId": "w:positivity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

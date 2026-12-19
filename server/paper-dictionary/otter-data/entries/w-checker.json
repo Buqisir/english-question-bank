@@ -1,0 +1,79 @@
+{
+  "entryId": "w:checker",
+  "headword": "checker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:check",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "check",
+        "kind": "base",
+        "entryId": "w:check"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃekə/",
+    "us": "/ˈtʃekər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:checker#p-main",
+      "ipa": {
+        "uk": "/ˈtʃekə/",
+        "us": "/ˈtʃekər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "checkers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:checker#s1",
+      "pos": "n.",
+      "glossZh": "检查者；核查工具",
+      "pronunciationId": "w:checker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

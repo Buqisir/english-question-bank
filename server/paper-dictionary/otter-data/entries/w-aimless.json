@@ -1,0 +1,72 @@
+{
+  "entryId": "w:aimless",
+  "headword": "aimless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:aim",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "aim",
+        "kind": "base",
+        "entryId": "w:aim"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeɪmləs/",
+    "us": "/ˈeɪmləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:aimless#p-main",
+      "ipa": {
+        "uk": "/ˈeɪmləs/",
+        "us": "/ˈeɪmləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:aimless#s1",
+      "pos": "adj.",
+      "glossZh": "没有目标的；漫无目的的",
+      "pronunciationId": "w:aimless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

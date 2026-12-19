@@ -1,0 +1,75 @@
+{
+  "entryId": "w:multi-skilled",
+  "headword": "multi-skilled",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:skilled",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "multi",
+        "kind": "prefix"
+      },
+      {
+        "text": "skilled",
+        "kind": "base",
+        "entryId": "w:skilled"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mʌlˈtɪskˌɪld/",
+    "us": "/mʌlˈtɪskˌɪld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multi-skilled#p-main",
+      "ipa": {
+        "uk": "/mʌlˈtɪskˌɪld/",
+        "us": "/mʌlˈtɪskˌɪld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multi-skilled#s1",
+      "pos": "adj.",
+      "glossZh": "多技能的",
+      "pronunciationId": "w:multi-skilled#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

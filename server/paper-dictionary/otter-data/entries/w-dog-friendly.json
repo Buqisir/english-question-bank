@@ -1,0 +1,72 @@
+{
+  "entryId": "w:dog-friendly",
+  "headword": "dog-friendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "dog",
+        "kind": "part",
+        "entryId": "w:dog"
+      },
+      {
+        "text": "friendly",
+        "kind": "part",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɒɡ ˈfrendli/",
+    "us": "/ˌdɔːɡ ˈfrendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dog-friendly#p-main",
+      "ipa": {
+        "uk": "/ˌdɒɡ ˈfrendli/",
+        "us": "/ˌdɔːɡ ˈfrendli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dog-friendly#s1",
+      "pos": "adj.",
+      "glossZh": "可带狗进入的",
+      "pronunciationId": "w:dog-friendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

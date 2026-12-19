@@ -1,0 +1,72 @@
+{
+  "entryId": "w:thankfulness",
+  "headword": "thankfulness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thankful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thankful",
+        "kind": "base",
+        "entryId": "w:thankful"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθæŋkflnəs/",
+    "us": "/ˈθæŋkflnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thankfulness#p-main",
+      "ipa": {
+        "uk": "/ˈθæŋkflnəs/",
+        "us": "/ˈθæŋkflnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thankfulness#s1",
+      "pos": "n.",
+      "glossZh": "感激",
+      "pronunciationId": "w:thankfulness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

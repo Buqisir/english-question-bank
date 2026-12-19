@@ -1,0 +1,79 @@
+{
+  "entryId": "w:flagpole",
+  "headword": "flagpole",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "flag",
+        "kind": "part",
+        "entryId": "w:flag"
+      },
+      {
+        "text": "pole",
+        "kind": "part",
+        "entryId": "w:pole"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflæɡpəʊl/",
+    "us": "/ˈflæɡpoʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flagpole#p-main",
+      "ipa": {
+        "uk": "/ˈflæɡpəʊl/",
+        "us": "/ˈflæɡpoʊl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flagpoles",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flagpole#s1",
+      "pos": "n.",
+      "glossZh": "旗杆",
+      "pronunciationId": "w:flagpole#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -3200,6 +3200,1662 @@
      "at": "front"
     }
    }
+  ],
+  "year-old": [
+   {
+    "from": "一岁的；一年前的",
+    "to": "……岁的（与数字连用，如 ten-year-old 十岁的）"
+   }
+  ],
+  "explanation": [
+   {
+    "from": "解释这一行为或过程",
+    "to": "解释；说明"
+   },
+   {
+    "from": "解释、说明或理由",
+    "to": "理由；原因"
+   }
+  ],
+  "clothing": [
+   {
+    "from": "clothe 的现在分词和动名词",
+    "to": null
+   }
+  ],
+  "storage": [
+   {
+    "from": "计算机存储",
+    "to": "（计算机）存储"
+   },
+   {
+    "from": "储存；存放",
+    "to": null
+   },
+   {
+    "from": "储存；存放状态",
+    "to": "储存；存放"
+   }
+  ],
+  "favorable": [
+   {
+    "from": "favourable 的美式拼写",
+    "to": "有利的；赞同的"
+   }
+  ],
+  "enrich": [
+   {
+    "from": "使变富或更富有",
+    "to": "使富裕"
+   },
+   {
+    "from": "提升；使更丰富",
+    "to": "使丰富；充实"
+   }
+  ],
+  "architecture": [
+   {
+    "from": "建筑设计与建造",
+    "to": "建筑学；建筑设计"
+   },
+   {
+    "from": "系统或产品的设计结构",
+    "to": "（系统的）结构"
+   }
+  ],
+  "instructor": [
+   {
+    "from": "授课者；教师",
+    "to": "教练；指导者"
+   }
+  ],
+  "lecturer": [
+   {
+    "from": "讲课者；演讲者",
+    "to": "演讲者"
+   }
+  ],
+  "perception": [
+   {
+    "from": "感知与解释感官信息",
+    "to": "感知；知觉"
+   },
+   {
+    "from": "对事物的理解",
+    "to": "看法；认识"
+   }
+  ],
+  "real-time": [
+   {
+    "from": "实时响应的；满足规定响应时限的",
+    "to": null
+   },
+   {
+    "from": "实时的；几乎同步的",
+    "to": "实时的"
+   }
+  ],
+  "precision": [
+   {
+    "from": "精密的",
+    "to": null
+   },
+   {
+    "from": "准确的",
+    "to": null
+   }
+  ],
+  "originate": [
+   {
+    "from": "发起；创造",
+    "to": "创立；发起"
+   }
+  ],
+  "dismissive": [
+   {
+    "from": "轻视并敷衍拒绝",
+    "to": "轻视的；不屑一顾的"
+   }
+  ],
+  "usage": [
+   {
+    "from": "一种惯例或习惯做法",
+    "to": "用法；惯用法"
+   }
+  ],
+  "indifferent": [
+   {
+    "from": "不在乎；漠不关心",
+    "to": null
+   },
+   {
+    "from": "没有偏好；哪个都可以",
+    "to": null
+   }
+  ],
+  "signature": [
+   {
+    "from": "标志性特色；招牌产品",
+    "to": "标志性特色"
+   }
+  ],
+  "thankful": [
+   {
+    "from": "感到感谢的",
+    "to": "感激的；庆幸的"
+   }
+  ],
+  "note-taking": [
+   {
+    "from": "做笔记；记笔记",
+    "to": "记笔记"
+   },
+   {
+    "from": "记笔记",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "记笔记",
+     "at": "front"
+    }
+   }
+  ],
+  "empower": [
+   {
+    "from": "授予权限或法律权利",
+    "to": "授权"
+   },
+   {
+    "from": "增强信心和行动能力",
+    "to": "使有能力；增强……的信心"
+   }
+  ],
+  "reliance": [
+   {
+    "from": "依赖状态",
+    "to": null
+   }
+  ],
+  "fertilizer": [
+   {
+    "from": "天然肥料",
+    "to": "肥料"
+   },
+   {
+    "from": "化学肥料",
+    "to": null
+   }
+  ],
+  "transformative": [
+   {
+    "from": "带来深刻持久改变的",
+    "to": "带来巨大变化的"
+   }
+  ],
+  "intake": [
+   {
+    "from": "入口；进水口或进气口",
+    "to": null
+   },
+   {
+    "from": "新招收的一批人",
+    "to": "（一批）新招收的人"
+   }
+  ],
+  "ownership": [
+   {
+    "from": "责任承担；掌控权",
+    "to": "主人翁意识；责任感"
+   }
+  ],
+  "airplane": [
+   {
+    "from": "乘飞机飞行",
+    "to": null
+   }
+  ],
+  "generative": [
+   {
+    "from": "能带来收获的；有成效的",
+    "to": null
+   }
+  ],
+  "knowledgeable": [
+   {
+    "from": "对某领域很有知识",
+    "to": "知识渊博的；有见识的"
+   }
+  ],
+  "family-friendly": [
+   {
+    "from": "适合全家",
+    "to": "适合全家的"
+   }
+  ],
+  "eyesight": [
+   {
+    "from": "视力；视觉能力",
+    "to": "视力"
+   }
+  ],
+  "considerate": [
+   {
+    "from": "体贴周到",
+    "to": "体贴的；考虑周到的"
+   }
+  ],
+  "socially": [
+   {
+    "from": "善于社交地；合群地",
+    "to": null
+   },
+   {
+    "from": "在社交场合中；在社会交往方面",
+    "to": "在社交上；社会上"
+   }
+  ],
+  "astonished": [
+   {
+    "from": "惊讶极了；震惊的",
+    "to": "惊讶的；吃惊的"
+   }
+  ],
+  "dealer": [
+   {
+    "from": "发牌者",
+    "to": null
+   }
+  ],
+  "greetings": [
+   {
+    "from": "你好；问候大家",
+    "to": "问候；祝贺"
+   }
+  ],
+  "imaging": [
+   {
+    "from": "心理意象",
+    "to": null
+   },
+   {
+    "from": "正在成像；成像这一活动",
+    "to": null
+   }
+  ],
+  "await": [
+   {
+    "from": "等待着发生；等待降临",
+    "to": null
+   }
+  ],
+  "cowboy": [
+   {
+    "from": "放牧牛群的牛仔",
+    "to": "牛仔"
+   },
+   {
+    "from": "当牛仔放牧",
+    "to": null
+   }
+  ],
+  "popcorn": [
+   {
+    "from": "爆米花这种食品",
+    "to": "爆米花"
+   },
+   {
+    "from": "突然跳起",
+    "to": null
+   }
+  ],
+  "strong-willed": [
+   {
+    "from": "意志坚定；很有主见",
+    "to": "意志坚强的；有主见的"
+   }
+  ],
+  "accountant": [
+   {
+    "from": "负责账务的专业人员",
+    "to": "会计；会计师"
+   },
+   {
+    "from": "负责整理和审计记录的会计人员",
+    "to": null
+   }
+  ],
+  "mindfulness": [
+   {
+    "from": "不评判地觉察当下",
+    "to": "正念；专注当下"
+   }
+  ],
+  "authoritative": [
+   {
+    "from": "权威可靠的",
+    "to": "权威的；可靠的"
+   }
+  ],
+  "bookmark": [
+   {
+    "from": "网页书签；快捷记录",
+    "to": null
+   }
+  ],
+  "cashier": [
+   {
+    "from": "做收银员",
+    "to": null
+   }
+  ],
+  "open-ended": [
+   {
+    "from": "没有明确限制或终点的",
+    "to": "无限制的；开放式的"
+   },
+   {
+    "from": "允许自由回答的",
+    "to": "（问题）可自由回答的"
+   }
+  ],
+  "unpack": [
+   {
+    "from": "拆包取物",
+    "to": "打开（行李）取出东西"
+   },
+   {
+    "from": "拆解说明",
+    "to": "分析；剖析"
+   }
+  ],
+  "helplessness": [
+   {
+    "from": "无力改变局面的状态",
+    "to": null
+   }
+  ],
+  "needy": [
+   {
+    "from": "情感上过度依赖的",
+    "to": null
+   }
+  ],
+  "rudeness": [
+   {
+    "from": "粗鲁无礼的性质",
+    "to": "粗鲁；无礼"
+   }
+  ],
+  "undervalued": [
+   {
+    "from": "被低估；价值定得过低",
+    "to": "被低估的"
+   }
+  ],
+  "unfortunate": [
+   {
+    "from": "运气不好；遭遇不幸",
+    "to": "不幸的；遗憾的"
+   }
+  ],
+  "baggage": [
+   {
+    "from": "旅行行李",
+    "to": "行李"
+   },
+   {
+    "from": "心理负担",
+    "to": "（心理）包袱"
+   }
+  ],
+  "housekeeping": [
+   {
+    "from": "家务；居所维护",
+    "to": "家务管理"
+   }
+  ],
+  "lunchtime": [
+   {
+    "from": "午餐休息时间",
+    "to": null
+   }
+  ],
+  "pointless": [
+   {
+    "from": "没有意义或作用的",
+    "to": "无意义的；无用的"
+   }
+  ],
+  "readable": [
+   {
+    "from": "看得清；辨认得出",
+    "to": null
+   },
+   {
+    "from": "易读的；表达清楚的",
+    "to": "易读的；可读性强的"
+   }
+  ],
+  "resistant": [
+   {
+    "from": "抵抗的；抗拒外力的",
+    "to": "抵抗的；反对的"
+   }
+  ],
+  "shortcut": [
+   {
+    "from": "简便办法；省略步骤的方法",
+    "to": "简便方法"
+   },
+   {
+    "from": "走捷径；抄近路",
+    "to": null
+   }
+  ],
+  "unemployment": [
+   {
+    "from": "没有工作；失业状态",
+    "to": "失业"
+   },
+   {
+    "from": "经济中的失业现象",
+    "to": null
+   },
+   {
+    "from": "失业率；失业水平",
+    "to": "失业率"
+   }
+  ],
+  "worthless": [
+   {
+    "from": "没有价值或用处的；不中用的",
+    "to": "没有价值的；无用的"
+   }
+  ],
+  "absent-minded": [
+   {
+    "from": "心不在焉；健忘粗心",
+    "to": "心不在焉的；健忘的"
+   }
+  ],
+  "carelessly": [
+   {
+    "from": "随意地；散乱地",
+    "to": null
+   }
+  ],
+  "helplessly": [
+   {
+    "from": "无保护地；任由……摆布地",
+    "to": null
+   },
+   {
+    "from": "无法自制地；无法自救地",
+    "to": "无助地；无能为力地"
+   }
+  ],
+  "high-end": [
+   {
+    "from": "高档而昂贵的",
+    "to": "高端的；高档的"
+   }
+  ],
+  "impractical": [
+   {
+    "from": "难实行；不切实际",
+    "to": "不切实际的"
+   }
+  ],
+  "inability": [
+   {
+    "from": "做某事的能力不足",
+    "to": "无能力；不能"
+   },
+   {
+    "from": "没有条件或权力去做某事",
+    "to": null
+   }
+  ],
+  "inaccessible": [
+   {
+    "from": "难以接近或进入",
+    "to": "难以到达的；无法进入的"
+   },
+   {
+    "from": "不可企及的",
+    "to": null
+   }
+  ],
+  "inappropriate": [
+   {
+    "from": "不合适；不合时宜",
+    "to": "不合适的；不恰当的"
+   }
+  ],
+  "inefficient": [
+   {
+    "from": "效率低，效果不佳",
+    "to": "效率低的"
+   },
+   {
+    "from": "做事低效，产出少",
+    "to": null
+   }
+  ],
+  "lastly": [
+   {
+    "from": "最后一点",
+    "to": "最后"
+   }
+  ],
+  "reconstruct": [
+   {
+    "from": "重新建造；修复原貌",
+    "to": "重建"
+   },
+   {
+    "from": "还原事件经过",
+    "to": "（根据证据）还原"
+   }
+  ],
+  "self-awareness": [
+   {
+    "from": "对自己的觉察",
+    "to": "自我意识；自知"
+   },
+   {
+    "from": "稳定的自我觉察特质",
+    "to": null
+   }
+  ],
+  "skyrocket": [
+   {
+    "from": "猛然上升",
+    "to": "（价格等）猛涨"
+   },
+   {
+    "from": "火箭烟花",
+    "to": null
+   }
+  ],
+  "smoothness": [
+   {
+    "from": "平滑、顺畅的程度",
+    "to": "平滑；流畅"
+   }
+  ],
+  "stormy": [
+   {
+    "from": "风雨猛烈的",
+    "to": "有暴风雨的"
+   },
+   {
+    "from": "激烈动荡的",
+    "to": "激烈的；动荡的"
+   }
+  ],
+  "undo": [
+   {
+    "from": "撤销；反转结果",
+    "to": "撤销；解开"
+   }
+  ],
+  "watcher": [
+   {
+    "from": "守夜者；守望者",
+    "to": null
+   }
+  ],
+  "worn-out": [
+   {
+    "from": "用坏的；失效的",
+    "to": "破旧的；用坏了的"
+   }
+  ],
+  "admittedly": [
+   {
+    "from": "承认确实如此",
+    "to": null
+   },
+   {
+    "from": "诚然，不过",
+    "to": "诚然；不可否认"
+   }
+  ],
+  "awkwardness": [
+   {
+    "from": "笨拙；不熟练",
+    "to": "笨拙"
+   }
+  ],
+  "coincidence": [
+   {
+    "from": "重合；同时发生",
+    "to": null
+   }
+  ],
+  "computation": [
+   {
+    "from": "计算过程",
+    "to": "计算"
+   }
+  ],
+  "embody": [
+   {
+    "from": "体现原则或理想",
+    "to": null
+   }
+  ],
+  "eye-opening": [
+   {
+    "from": "令人震撼、开眼界的",
+    "to": "令人大开眼界的"
+   }
+  ],
+  "fluently": [
+   {
+    "from": "流利地表达",
+    "to": "流利地"
+   }
+  ],
+  "forestry": [
+   {
+    "from": "林业科学",
+    "to": "林业"
+   },
+   {
+    "from": "森林经营与更新",
+    "to": null
+   }
+  ],
+  "high-pressure": [
+   {
+    "from": "高压紧张的",
+    "to": "压力大的；高强度的"
+   }
+  ],
+  "implant": [
+   {
+    "from": "牢牢固定；植入",
+    "to": "灌输；植入"
+   },
+   {
+    "from": "手术植入",
+    "to": null
+   },
+   {
+    "from": "体内植入物",
+    "to": "（体内）植入物"
+   }
+  ],
+  "interdisciplinary": [
+   {
+    "from": "学科之间相互联系的",
+    "to": null
+   }
+  ],
+  "lawsuit": [
+   {
+    "from": "民事诉讼",
+    "to": "诉讼；官司"
+   }
+  ],
+  "lightly": [
+   {
+    "from": "轻柔地；不严肃地",
+    "to": "轻轻地；轻松地"
+   }
+  ],
+  "occurrence": [
+   {
+    "from": "一次实际发生的事件",
+    "to": "发生；事件"
+   }
+  ],
+  "predictor": [
+   {
+    "from": "预示结果的因素",
+    "to": "预示因素"
+   },
+   {
+    "from": "预测变量",
+    "to": null
+   }
+  ],
+  "quarterly": [
+   {
+    "from": "每季度一次",
+    "to": "每季度地"
+   }
+  ],
+  "questionnaire": [
+   {
+    "from": "收集信息的问题表",
+    "to": "问卷；调查表"
+   },
+   {
+    "from": "用问卷调查",
+    "to": null
+   }
+  ],
+  "recorder": [
+   {
+    "from": "记录设备",
+    "to": "录音机；记录器"
+   }
+  ],
+  "seedling": [
+   {
+    "from": "由种子长出的幼苗",
+    "to": "幼苗；秧苗"
+   }
+  ],
+  "skillful": [
+   {
+    "from": "需要技巧的",
+    "to": null
+   }
+  ],
+  "wide-eyed": [
+   {
+    "from": "惊讶得睁大眼睛",
+    "to": "（因惊奇）睁大眼睛的"
+   },
+   {
+    "from": "天真而缺乏世故",
+    "to": "天真的"
+   }
+  ],
+  "wireless": [
+   {
+    "from": "无线网络",
+    "to": null
+   },
+   {
+    "from": "无线连接的",
+    "to": null
+   }
+  ],
+  "work-life": [
+   {
+    "from": "工作与个人生活关系的",
+    "to": "工作与生活的（如 work-life balance 工作与生活的平衡）"
+   }
+  ],
+  "accidental": [
+   {
+    "from": "非本质的；附带的",
+    "to": null
+   },
+   {
+    "from": "非本质因素；偶然事件",
+    "to": null
+   }
+  ],
+  "attentive": [
+   {
+    "from": "专心留意的",
+    "to": "专心的；留意的"
+   }
+  ],
+  "classify": [
+   {
+    "from": "定为机密",
+    "to": null
+   }
+  ],
+  "closure": [
+   {
+    "from": "情感了结",
+    "to": "（心理上的）了结"
+   }
+  ],
+  "coursework": [
+   {
+    "from": "课程作业与项目",
+    "to": "课程作业"
+   }
+  ],
+  "curiously": [
+   {
+    "from": "好奇地；探究地",
+    "to": "好奇地"
+   }
+  ],
+  "definite": [
+   {
+    "from": "明确的；有确定范围的",
+    "to": "明确的；确切的"
+   },
+   {
+    "from": "特指的",
+    "to": null
+   }
+  ],
+  "entitled": [
+   {
+    "from": "有权享有；有资格得到",
+    "to": "有权的；有资格的"
+   }
+  ],
+  "faithful": [
+   {
+    "from": "有信仰的；坚定信奉的",
+    "to": null
+   }
+  ],
+  "handbook": [
+   {
+    "from": "领域参考手册",
+    "to": "手册；指南"
+   }
+  ],
+  "hardworking": [
+   {
+    "from": "勤奋认真的",
+    "to": "勤奋的"
+   }
+  ],
+  "headmaster": [
+   {
+    "from": "男校长",
+    "to": "校长"
+   }
+  ],
+  "honeymoon": [
+   {
+    "from": "婚后蜜月期",
+    "to": null
+   },
+   {
+    "from": "去度蜜月",
+    "to": null
+   }
+  ],
+  "hotline": [
+   {
+    "from": "服务热线",
+    "to": "热线（电话）"
+   }
+  ],
+  "imaginative": [
+   {
+    "from": "有创意的；新奇巧妙的",
+    "to": null
+   }
+  ],
+  "indifference": [
+   {
+    "from": "漠不关心的状态",
+    "to": "漠不关心；冷漠"
+   },
+   {
+    "from": "冷漠、麻木",
+    "to": null
+   }
+  ],
+  "inland": [
+   {
+    "from": "内陆运输的；只经陆路的",
+    "to": null
+   }
+  ],
+  "livable": [
+   {
+    "from": "适合居住；住得下去",
+    "to": "适合居住的"
+   }
+  ],
+  "meaningless": [
+   {
+    "from": "没有意义的；无法理解的",
+    "to": "没有意义的"
+   }
+  ],
+  "morally": [
+   {
+    "from": "从道德上看",
+    "to": "道德上"
+   }
+  ],
+  "paperwork": [
+   {
+    "from": "文件事务",
+    "to": "文书工作"
+   },
+   {
+    "from": "文件材料",
+    "to": null
+   }
+  ],
+  "roadmap": [
+   {
+    "from": "制定行动路线",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "路线图；（行动）计划",
+     "at": "front"
+    }
+   }
+  ],
+  "self-employed": [
+   {
+    "from": "自己工作；不受雇于固定雇主",
+    "to": "自己经营的；个体的"
+   }
+  ],
+  "self-reflection": [
+   {
+    "from": "自我反思的过程",
+    "to": "自我反思"
+   }
+  ],
+  "smartwatch": [
+   {
+    "from": "具有多种电子功能的手表",
+    "to": "智能手表"
+   }
+  ],
+  "workspace": [
+   {
+    "from": "办公工作区",
+    "to": "工作区；工作空间"
+   },
+   {
+    "from": "软件工作区",
+    "to": null
+   }
+  ],
+  "brainstorm": [
+   {
+    "from": "通过头脑风暴解决问题",
+    "to": "集思广益；头脑风暴"
+   },
+   {
+    "from": "创造性地想出点子",
+    "to": null
+   },
+   {
+    "from": "突然想到的好主意",
+    "to": null
+   },
+   {
+    "from": "头脑风暴活动",
+    "to": "头脑风暴"
+   }
+  ],
+  "co-pilot": [
+   {
+    "from": "共同驾驶；协助驾驶",
+    "to": null
+   }
+  ],
+  "conditioner": [
+   {
+    "from": "改善状态的东西",
+    "to": null
+   }
+  ],
+  "contributor": [
+   {
+    "from": "支持者",
+    "to": "贡献者；捐助者"
+   }
+  ],
+  "cost-effective": [
+   {
+    "from": "投入产出比高；划算",
+    "to": "划算的；性价比高的"
+   }
+  ],
+  "documentation": [
+   {
+    "from": "设备或软件说明文档",
+    "to": "文件；（说明）文档"
+   },
+   {
+    "from": "代码功能说明",
+    "to": null
+   }
+  ],
+  "doggy": [
+   {
+    "from": "像狗的；带有狗的特征的",
+    "to": null
+   }
+  ],
+  "eventful": [
+   {
+    "from": "充满值得记住的事件的",
+    "to": "多事的；充满大事的"
+   }
+  ],
+  "feeder": [
+   {
+    "from": "喂食者；供给者",
+    "to": null
+   },
+   {
+    "from": "送料者；送料装置",
+    "to": null
+   }
+  ],
+  "formally": [
+   {
+    "from": "正式地；按官方程序地",
+    "to": null
+   }
+  ],
+  "impersonal": [
+   {
+    "from": "非个人的；不代表具体的人",
+    "to": null
+   }
+  ],
+  "injustice": [
+   {
+    "from": "正义缺失",
+    "to": "不公正；不公平"
+   },
+   {
+    "from": "侵犯权利",
+    "to": null
+   }
+  ],
+  "keyword": [
+   {
+    "from": "代码或密码的钥匙词",
+    "to": null
+   },
+   {
+    "from": "文本或文档中的重要词",
+    "to": "关键词"
+   }
+  ],
+  "lakeside": [
+   {
+    "from": "湖边土地",
+    "to": "湖边"
+   }
+  ],
+  "long-lost": [
+   {
+    "from": "久未找到或久未联系的",
+    "to": "久别的；失散多年的"
+   }
+  ],
+  "low-impact": [
+   {
+    "from": "对身体冲击小",
+    "to": "（运动）强度低的"
+   }
+  ],
+  "loyalty": [
+   {
+    "from": "忠诚状态；持续支持",
+    "to": "忠诚"
+   },
+   {
+    "from": "对人、事业或国家的忠贞",
+    "to": null
+   }
+  ],
+  "musically": [
+   {
+    "from": "以富有音乐性的方式",
+    "to": null
+   },
+   {
+    "from": "从音乐角度看",
+    "to": "在音乐上"
+   }
+  ],
+  "offload": [
+   {
+    "from": "卸下或转移负载",
+    "to": null
+   },
+   {
+    "from": "卸下货物",
+    "to": "卸货"
+   },
+   {
+    "from": "把工作或问题转交出去",
+    "to": "推卸；转交（工作）"
+   }
+  ],
+  "originality": [
+   {
+    "from": "独立创新的能力",
+    "to": null
+   }
+  ],
+  "prefrontal": [
+   {
+    "from": "额叶前部的",
+    "to": "前额叶的"
+   }
+  ],
+  "timeout": [
+   {
+    "from": "最长等待时限",
+    "to": "暂停；（比赛中的）暂停时间"
+   },
+   {
+    "from": "超时终止",
+    "to": null
+   }
+  ],
+  "unavailable": [
+   {
+    "from": "无法获得；无法使用；暂时没有",
+    "to": "无法获得的；没空的"
+   }
+  ],
+  "unloved": [
+   {
+    "from": "没有得到爱或关爱",
+    "to": "没人爱的"
+   }
+  ],
+  "unpredictability": [
+   {
+    "from": "难以预料的性质",
+    "to": "不可预测性"
+   }
+  ],
+  "unthinkable": [
+   {
+    "from": "难以置信",
+    "to": null
+   },
+   {
+    "from": "无法想象",
+    "to": "不可想象的"
+   }
+  ],
+  "well-designed": [
+   {
+    "from": "设计周到、实用美观",
+    "to": "设计精良的"
+   }
+  ],
+  "affordability": [
+   {
+    "from": "负担得起的程度",
+    "to": "可负担性；（价格）承受能力"
+   }
+  ],
+  "air-conditioning": [
+   {
+    "from": "正在调节空气；调节空气这件事",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "空调；空气调节",
+     "at": "front"
+    }
+   }
+  ],
+  "bitterness": [
+   {
+    "from": "苦味",
+    "to": null
+   }
+  ],
+  "bony": [
+   {
+    "from": "骨性的；像骨头的",
+    "to": null
+   }
+  ],
+  "bypass": [
+   {
+    "from": "绕行；绕开的行为",
+    "to": null
+   }
+  ],
+  "centrally": [
+   {
+    "from": "在中心地；沿中心方向",
+    "to": "在中心；集中地"
+   }
+  ],
+  "chatty": [
+   {
+    "from": "口语化的；像聊天的",
+    "to": null
+   }
+  ],
+  "coaster": [
+   {
+    "from": "不主动努力的人",
+    "to": null
+   },
+   {
+    "from": "杯垫；小托盘",
+    "to": "杯垫"
+   }
+  ],
+  "conductor": [
+   {
+    "from": "带领者；引导者",
+    "to": null
+   },
+   {
+    "from": "音乐指挥",
+    "to": "（乐队）指挥"
+   }
+  ],
+  "dishonest": [
+   {
+    "from": "不诚实的；骗人的；粗劣的",
+    "to": "不诚实的；欺骗的"
+   }
+  ],
+  "diversify": [
+   {
+    "from": "使……更多样",
+    "to": "使多样化"
+   }
+  ],
+  "expansive": [
+   {
+    "from": "范围广、内容全面",
+    "to": "广阔的；广泛的"
+   },
+   {
+    "from": "健谈而善于交际",
+    "to": null
+   }
+  ],
+  "favorably": [
+   {
+    "from": "以赞许或有利的方式",
+    "to": "赞许地；有利地"
+   }
+  ],
+  "guesthouse": [
+   {
+    "from": "主屋旁的客用小屋",
+    "to": null
+   },
+   {
+    "from": "收费经营的家庭旅馆",
+    "to": "家庭旅馆；客栈"
+   }
+  ],
+  "habitual": [
+   {
+    "from": "习惯性的；反复的",
+    "to": "习惯性的"
+   },
+   {
+    "from": "惯常做某事的",
+    "to": null
+   }
+  ],
+  "haircut": [
+   {
+    "from": "给资产折价",
+    "to": null
+   }
+  ],
+  "hardness": [
+   {
+    "from": "坚硬的性质或程度",
+    "to": "硬度；坚硬"
+   }
+  ],
+  "homelessness": [
+   {
+    "from": "无家可归状态",
+    "to": "无家可归"
+   }
+  ],
+  "homesick": [
+   {
+    "from": "想家；思乡",
+    "to": "想家的；思乡的"
+   }
+  ],
+  "inbox": [
+   {
+    "from": "待处理文件盒",
+    "to": null
+   },
+   {
+    "from": "电子收件箱",
+    "to": "（电子邮件）收件箱"
+   }
+  ],
+  "intolerant": [
+   {
+    "from": "不能耐受的",
+    "to": "（对某种食物等）不耐受的"
+   }
+  ],
+  "ironically": [
+   {
+    "from": "讽刺地；反话地",
+    "to": null
+   }
+  ],
+  "irregular": [
+   {
+    "from": "不合常规的",
+    "to": "不规则的；不合常规的"
+   }
+  ],
+  "madness": [
+   {
+    "from": "精神失常",
+    "to": "疯狂；愚蠢的行为"
+   }
+  ],
+  "manpower": [
+   {
+    "from": "人力总数；劳动力",
+    "to": "人力；劳动力"
+   }
+  ],
+  "mother-in-law": [
+   {
+    "from": "配偶的母亲",
+    "to": "婆婆；岳母"
+   }
+  ],
+  "noticeably": [
+   {
+    "from": "明显到能察觉的程度",
+    "to": null
+   }
+  ],
+  "off-road": [
+   {
+    "from": "驶入越野地形",
+    "to": null
+   }
+  ],
+  "offshore": [
+   {
+    "from": "向海上；离岸地",
+    "to": null
+   },
+   {
+    "from": "将业务转移到国外",
+    "to": null
+   }
+  ],
+  "operational": [
+   {
+    "from": "与运作或执行有关的",
+    "to": "运营的；操作上的"
+   },
+   {
+    "from": "已启动并可使用的",
+    "to": "可使用的；运转中的"
+   }
+  ],
+  "overdue": [
+   {
+    "from": "逾期；迟迟未发生",
+    "to": "过期的；早该发生的"
+   }
+  ],
+  "pick-me-up": [
+   {
+    "from": "提神或醒酒的饮料",
+    "to": null
+   },
+   {
+    "from": "令人心情变好的事物",
+    "to": "提神的东西；令人振奋的事"
+   }
+  ],
+  "playlist": [
+   {
+    "from": "连续播放列表",
+    "to": "播放列表"
+   }
+  ],
+  "portable": [
+   {
+    "from": "临时便携建筑",
+    "to": null
+   }
+  ],
+  "roadblock": [
+   {
+    "from": "道路障碍物",
+    "to": "路障"
+   },
+   {
+    "from": "进展中的障碍",
+    "to": "障碍；阻碍"
+   },
+   {
+    "from": "阻碍；妨碍",
+    "to": null
+   }
+  ],
+  "selectively": [
+   {
+    "from": "有选择地；只针对部分对象",
+    "to": "有选择地"
+   }
+  ],
+  "takeaway": [
+   {
+    "from": "外带的一餐",
+    "to": "外卖"
+   },
+   {
+    "from": "外带的食物",
+    "to": "外卖的"
+   }
+  ],
+  "unfit": [
+   {
+    "from": "不符合条件",
+    "to": "不合适的；不健康的"
+   }
+  ],
+  "unforgiving": [
+   {
+    "from": "严酷得不容弱点的",
+    "to": null
+   }
+  ],
+  "uniquely": [
+   {
+    "from": "独特地；以与众不同的方式",
+    "to": "独特地"
+   }
+  ],
+  "universally": [
+   {
+    "from": "人人都；几乎一致地",
+    "to": null
+   }
+  ],
+  "unpopular": [
+   {
+    "from": "不受欢迎；缺少人气",
+    "to": "不受欢迎的"
+   }
+  ],
+  "unsatisfied": [
+   {
+    "from": "对数量或现状不满意",
+    "to": "不满意的"
+   },
+   {
+    "from": "愿望或要求未得到满足",
+    "to": null
+   }
+  ],
+  "well-informed": [
+   {
+    "from": "了解充分且准确的",
+    "to": "见多识广的；消息灵通的"
+   }
+  ],
+  "beggar": [
+   {
+    "from": "穷困潦倒的人",
+    "to": null
+   }
+  ],
+  "best-preserved": [
+   {
+    "from": "保存得最完好",
+    "to": "保存最完好的"
+   }
+  ],
+  "blue-sky": [
+   {
+    "from": "放开设想；进行大胆构想",
+    "to": null
+   }
+  ],
+  "checker": [
+   {
+    "from": "跳棋棋子",
+    "to": null
+   }
+  ],
+  "comparatively": [
+   {
+    "from": "比较而言",
+    "to": null
+   }
+  ],
+  "context-sensitive": [
+   {
+    "from": "随情境变化的",
+    "to": "随语境而变的"
+   }
+  ],
+  "fantastically": [
+   {
+    "from": "奇幻地；如梦似幻地",
+    "to": null
+   },
+   {
+    "from": "极其；夸张得不真实地",
+    "to": "极其；非常"
+   }
+  ],
+  "hand-held": [
+   {
+    "from": "便携手持的",
+    "to": null
+   }
+  ],
+  "high-tension": [
+   {
+    "from": "绷得很紧的",
+    "to": null
+   }
+  ],
+  "life-giving": [
+   {
+    "from": "维持生命的",
+    "to": null
+   }
+  ],
+  "motion-capture": [
+   {
+    "from": "用动作捕捉技术拍摄",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "动作捕捉",
+     "at": "front"
+    }
+   }
+  ],
+  "righteous": [
+   {
+    "from": "清白正直的",
+    "to": null
+   },
+   {
+    "from": "道德高尚的",
+    "to": "正直的；正义的"
+   }
+  ],
+  "single-handed": [
+   {
+    "from": "只用一只手的",
+    "to": null
+   }
+  ],
+  "soundly": [
+   {
+    "from": "彻底地；充分地",
+    "to": "（睡得）香甜地；彻底地"
+   }
+  ],
+  "suitably": [
+   {
+    "from": "恰当地；合乎情境地",
+    "to": "恰当地"
+   }
+  ],
+  "uncool": [
+   {
+    "from": "不酷；不时髦；不合群",
+    "to": "不酷的；土气的"
+   }
+  ],
+  "voluminous": [
+   {
+    "from": "体积或篇幅很大",
+    "to": "宽大的；大量的"
+   }
+  ],
+  "waterman": [
+   {
+    "from": "船夫、在水上工作的人",
+    "to": null
+   }
+  ],
+  "body-building": [
+   {
+    "from": "健身增肌；正在健身增肌",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "健身；健美",
+     "at": "front"
+    }
+   }
+  ],
+  "growth": [
+   {
+    "from": "心理成长",
+    "to": null
+   },
+   {
+    "add": {
+     "pos": "n.",
+     "zh": "生长；发育；成长",
+     "at": "front"
+    }
+   }
   ]
  }
 }

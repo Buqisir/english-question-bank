@@ -1,0 +1,72 @@
+{
+  "entryId": "w:talented",
+  "headword": "talented",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:talent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "talent",
+        "kind": "base",
+        "entryId": "w:talent"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtæləntɪd/",
+    "us": "/ˈtæləntɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:talented#p-main",
+      "ipa": {
+        "uk": "/ˈtæləntɪd/",
+        "us": "/ˈtæləntɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:talented#s1",
+      "pos": "adj.",
+      "glossZh": "有天赋的；才华出众的",
+      "pronunciationId": "w:talented#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

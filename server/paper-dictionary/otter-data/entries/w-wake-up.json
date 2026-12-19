@@ -1,0 +1,72 @@
+{
+  "entryId": "w:wake-up",
+  "headword": "wake-up",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wake",
+        "kind": "part",
+        "entryId": "w:wake"
+      },
+      {
+        "text": "up",
+        "kind": "part",
+        "entryId": "w:up"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌweɪk ˈʌp/",
+    "us": "/ˌweɪk ˈʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wake-up#p-main",
+      "ipa": {
+        "uk": "/ˌweɪk ˈʌp/",
+        "us": "/ˌweɪk ˈʌp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wake-up#s1",
+      "pos": "adj.",
+      "glossZh": "唤醒的；叫醒的",
+      "pronunciationId": "w:wake-up#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

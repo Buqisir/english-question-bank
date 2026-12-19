@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cure-all",
+  "headword": "cure-all",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cure",
+        "kind": "part",
+        "entryId": "w:cure"
+      },
+      {
+        "text": "all",
+        "kind": "part",
+        "entryId": "w:all"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkjʊərɔːl/",
+    "us": "/ˈkjʊərɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cure-all#p-main",
+      "ipa": {
+        "uk": "/ˈkjʊərɔːl/",
+        "us": "/ˈkjʊərɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cure-alls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cure-all#s1",
+      "pos": "n.",
+      "glossZh": "万能药；万能办法",
+      "pronunciationId": "w:cure-all#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

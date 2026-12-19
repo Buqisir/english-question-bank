@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rainstorm",
+  "headword": "rainstorm",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "rain",
+        "kind": "part",
+        "entryId": "w:rain"
+      },
+      {
+        "text": "storm",
+        "kind": "part",
+        "entryId": "w:storm"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreɪnstɔːm/",
+    "us": "/ˈreɪnstɔːrm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rainstorm#p-main",
+      "ipa": {
+        "uk": "/ˈreɪnstɔːm/",
+        "us": "/ˈreɪnstɔːrm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rainstorms",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rainstorm#s1",
+      "pos": "n.",
+      "glossZh": "暴风雨",
+      "pronunciationId": "w:rainstorm#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

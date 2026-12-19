@@ -1,0 +1,72 @@
+{
+  "entryId": "w:uniquely",
+  "headword": "uniquely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:unique",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "unique",
+        "kind": "base",
+        "entryId": "w:unique"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/juˈniːkli/",
+    "us": "/juˈniːkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uniquely#p-main",
+      "ipa": {
+        "uk": "/juˈniːkli/",
+        "us": "/juˈniːkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uniquely#s1",
+      "pos": "adv.",
+      "glossZh": "独特地",
+      "pronunciationId": "w:uniquely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

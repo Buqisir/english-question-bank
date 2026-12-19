@@ -1,0 +1,77 @@
+{
+  "entryId": "w:day-to-day",
+  "headword": "day-to-day",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      },
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdeɪ ˈtuː deɪ/",
+    "us": "/ˌdeɪ ˈtuː deɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:day-to-day#p-main",
+      "ipa": {
+        "uk": "/ˌdeɪ ˈtuː deɪ/",
+        "us": "/ˌdeɪ ˈtuː deɪ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:day-to-day#s1",
+      "pos": "adj.",
+      "glossZh": "日常的；每天的",
+      "pronunciationId": "w:day-to-day#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:time-honored",
+  "headword": "time-honored",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪm ɒnəd/",
+    "us": "/ˈtaɪm ɑːnərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:time-honored#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪm ɒnəd/",
+        "us": "/ˈtaɪm ɑːnərd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:time-honored#s1",
+      "pos": "adj.",
+      "glossZh": "历史悠久的；由来已久的",
+      "pronunciationId": "w:time-honored#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

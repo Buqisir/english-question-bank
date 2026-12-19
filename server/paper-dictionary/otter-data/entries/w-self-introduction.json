@@ -1,0 +1,75 @@
+{
+  "entryId": "w:self-introduction",
+  "headword": "self-introduction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:introduction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "introduction",
+        "kind": "base",
+        "entryId": "w:introduction"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈselfɪntrədˌʌkʃn/",
+    "us": "/ˈselfɪntrədˌʌkʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-introduction#p-main",
+      "ipa": {
+        "uk": "/ˈselfɪntrədˌʌkʃn/",
+        "us": "/ˈselfɪntrədˌʌkʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-introduction#s1",
+      "pos": "n.",
+      "glossZh": "自我介绍",
+      "pronunciationId": "w:self-introduction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

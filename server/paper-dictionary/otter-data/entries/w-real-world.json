@@ -1,0 +1,72 @@
+{
+  "entryId": "w:real-world",
+  "headword": "real-world",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "real",
+        "kind": "part",
+        "entryId": "w:real"
+      },
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːəl ˈwɜːld/",
+    "us": "/ˌriːəl ˈwɜːrld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:real-world#p-main",
+      "ipa": {
+        "uk": "/ˌriːəl ˈwɜːld/",
+        "us": "/ˌriːəl ˈwɜːrld/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:real-world#s1",
+      "pos": "adj.",
+      "glossZh": "现实世界的；实际的",
+      "pronunciationId": "w:real-world#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

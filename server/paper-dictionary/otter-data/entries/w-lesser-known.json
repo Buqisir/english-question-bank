@@ -1,0 +1,72 @@
+{
+  "entryId": "w:lesser-known",
+  "headword": "lesser-known",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "lesser",
+        "kind": "part",
+        "entryId": "w:little"
+      },
+      {
+        "text": "known",
+        "kind": "part",
+        "entryId": "w:know"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlesəˌnəʊn/",
+    "us": "/ˈlesərˌnoʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lesser-known#p-main",
+      "ipa": {
+        "uk": "/ˈlesəˌnəʊn/",
+        "us": "/ˈlesərˌnoʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lesser-known#s1",
+      "pos": "adj.",
+      "glossZh": "鲜为人知的",
+      "pronunciationId": "w:lesser-known#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

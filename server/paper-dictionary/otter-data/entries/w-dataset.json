@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dataset",
+  "headword": "dataset",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "data",
+        "kind": "part",
+        "entryId": "w:data"
+      },
+      {
+        "text": "set",
+        "kind": "part",
+        "entryId": "w:set"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪtəset/",
+    "us": "/ˈdeɪtəset/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dataset#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪtəset/",
+        "us": "/ˈdeɪtəset/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "datasets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dataset#s1",
+      "pos": "n.",
+      "glossZh": "数据集",
+      "pronunciationId": "w:dataset#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:non-reader",
+  "headword": "non-reader",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reader",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "reader",
+        "kind": "base",
+        "entryId": "w:reader"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnɒn ˈriːdə/",
+    "us": "/ˌnɑːn ˈriːdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-reader#p-main",
+      "ipa": {
+        "uk": "/ˌnɒn ˈriːdə/",
+        "us": "/ˌnɑːn ˈriːdər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "non-readers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:non-reader#s1",
+      "pos": "n.",
+      "glossZh": "不爱读书的人；不会阅读的人",
+      "pronunciationId": "w:non-reader#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

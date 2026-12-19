@@ -1,0 +1,72 @@
+{
+  "entryId": "w:stylish",
+  "headword": "stylish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:style",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "style",
+        "kind": "base",
+        "entryId": "w:style"
+      },
+      {
+        "text": "ish",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstaɪlɪʃ/",
+    "us": "/ˈstaɪlɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stylish#p-main",
+      "ipa": {
+        "uk": "/ˈstaɪlɪʃ/",
+        "us": "/ˈstaɪlɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stylish#s1",
+      "pos": "adj.",
+      "glossZh": "有型的；时髦的",
+      "pronunciationId": "w:stylish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:sorrowful",
+  "headword": "sorrowful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sorrow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sorrow",
+        "kind": "base",
+        "entryId": "w:sorrow"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒrəʊfl/",
+    "us": "/ˈsɑːroʊfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sorrowful#p-main",
+      "ipa": {
+        "uk": "/ˈsɒrəʊfl/",
+        "us": "/ˈsɑːroʊfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sorrowful#s1",
+      "pos": "adj.",
+      "glossZh": "悲伤的",
+      "pronunciationId": "w:sorrowful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

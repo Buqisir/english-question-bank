@@ -1,0 +1,75 @@
+{
+  "entryId": "w:dependable",
+  "headword": "dependable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:depend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "depend",
+        "kind": "base",
+        "entryId": "w:depend"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈpendəbl/",
+    "us": "/dɪˈpendəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dependable#p-main",
+      "ipa": {
+        "uk": "/dɪˈpendəbl/",
+        "us": "/dɪˈpendəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dependable#s1",
+      "pos": "adj.",
+      "glossZh": "可靠的；靠得住的",
+      "pronunciationId": "w:dependable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

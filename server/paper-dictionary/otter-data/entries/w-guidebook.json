@@ -1,0 +1,79 @@
+{
+  "entryId": "w:guidebook",
+  "headword": "guidebook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "guide",
+        "kind": "part",
+        "entryId": "w:guide"
+      },
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡaɪdbʊk/",
+    "us": "/ˈɡaɪdbʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:guidebook#p-main",
+      "ipa": {
+        "uk": "/ˈɡaɪdbʊk/",
+        "us": "/ˈɡaɪdbʊk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "guidebooks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:guidebook#s1",
+      "pos": "n.",
+      "glossZh": "旅游指南；手册",
+      "pronunciationId": "w:guidebook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

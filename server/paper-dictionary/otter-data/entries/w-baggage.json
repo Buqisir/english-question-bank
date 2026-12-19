@@ -1,0 +1,95 @@
+{
+  "entryId": "w:baggage",
+  "headword": "baggage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bag",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bag",
+        "kind": "base",
+        "entryId": "w:bag"
+      },
+      {
+        "text": "age",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbæɡɪdʒ/",
+    "us": "/ˈbæɡɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:baggage#p-main",
+      "ipa": {
+        "uk": "/ˈbæɡɪdʒ/",
+        "us": "/ˈbæɡɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "baggages",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:baggage#s1",
+      "pos": "n.",
+      "glossZh": "行李",
+      "pronunciationId": "w:baggage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:baggage#s2",
+      "pos": "n.",
+      "glossZh": "（心理）包袱",
+      "pronunciationId": "w:baggage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

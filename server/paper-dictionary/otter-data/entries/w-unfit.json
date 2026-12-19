@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unfit",
+  "headword": "unfit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "fit",
+        "kind": "base",
+        "entryId": "w:fit"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈfɪt/",
+    "us": "/ˌʌnˈfɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfit#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈfɪt/",
+        "us": "/ˌʌnˈfɪt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unfitter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unfittest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfit#s1",
+      "pos": "adj.",
+      "glossZh": "不合适的；不健康的",
+      "pronunciationId": "w:unfit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

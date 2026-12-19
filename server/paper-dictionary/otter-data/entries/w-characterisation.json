@@ -1,0 +1,63 @@
+{
+  "entryId": "w:characterisation",
+  "headword": "characterisation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:character",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "character",
+        "kind": "base",
+        "entryId": "w:character"
+      },
+      {
+        "text": "ise",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:characterisation#s1",
+      "pos": "n.",
+      "glossZh": "人物塑造；描述",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

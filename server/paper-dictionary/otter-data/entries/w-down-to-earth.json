@@ -1,0 +1,77 @@
+{
+  "entryId": "w:down-to-earth",
+  "headword": "down-to-earth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "down",
+        "kind": "part",
+        "entryId": "w:down"
+      },
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "earth",
+        "kind": "part",
+        "entryId": "w:earth"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdaʊn ˈtuː ɜːθ/",
+    "us": "/ˌdaʊn ˈtuː ɜːrθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:down-to-earth#p-main",
+      "ipa": {
+        "uk": "/ˌdaʊn ˈtuː ɜːθ/",
+        "us": "/ˌdaʊn ˈtuː ɜːrθ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:down-to-earth#s1",
+      "pos": "adj.",
+      "glossZh": "务实的；现实的",
+      "pronunciationId": "w:down-to-earth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

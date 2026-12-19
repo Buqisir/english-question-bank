@@ -1,0 +1,79 @@
+{
+  "entryId": "w:camper",
+  "headword": "camper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:camp",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "camp",
+        "kind": "base",
+        "entryId": "w:camp"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæmpə/",
+    "us": "/ˈkæmpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:camper#p-main",
+      "ipa": {
+        "uk": "/ˈkæmpə/",
+        "us": "/ˈkæmpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "campers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:camper#s1",
+      "pos": "n.",
+      "glossZh": "（夏令营等的）营员；露营者",
+      "pronunciationId": "w:camper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:overuse",
+  "headword": "overuse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈjuːz/",
+    "us": "/ˌoʊvərˈjuːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overuse#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈjuːz/",
+        "us": "/ˌoʊvərˈjuːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overuses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overusing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overused",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overuse#s1",
+      "pos": "n.",
+      "glossZh": "过度使用",
+      "pronunciationId": "w:overuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overuse#s2",
+      "pos": "v.",
+      "glossZh": "过度使用",
+      "pronunciationId": "w:overuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

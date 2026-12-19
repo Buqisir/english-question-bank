@@ -1,0 +1,72 @@
+{
+  "entryId": "w:precision",
+  "headword": "precision",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:precise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "precise",
+        "kind": "base",
+        "entryId": "w:precise"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prɪˈsɪʒən/",
+    "us": "/prɪˈsɪʒən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:precision#p-main",
+      "ipa": {
+        "uk": "/prɪˈsɪʒən/",
+        "us": "/prɪˈsɪʒən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:precision#s1",
+      "pos": "n.",
+      "glossZh": "精确；准确",
+      "pronunciationId": "w:precision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

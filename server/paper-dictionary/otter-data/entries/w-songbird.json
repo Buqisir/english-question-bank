@@ -1,0 +1,79 @@
+{
+  "entryId": "w:songbird",
+  "headword": "songbird",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "song",
+        "kind": "part",
+        "entryId": "w:song"
+      },
+      {
+        "text": "bird",
+        "kind": "part",
+        "entryId": "w:bird"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒŋbɜːd/",
+    "us": "/ˈsɔːŋbɜːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:songbird#p-main",
+      "ipa": {
+        "uk": "/ˈsɒŋbɜːd/",
+        "us": "/ˈsɔːŋbɜːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "songbirds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:songbird#s1",
+      "pos": "n.",
+      "glossZh": "鸣禽",
+      "pronunciationId": "w:songbird#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

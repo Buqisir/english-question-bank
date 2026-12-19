@@ -1,0 +1,75 @@
+{
+  "entryId": "w:appreciative",
+  "headword": "appreciative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:appreciate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "appreciate",
+        "kind": "base",
+        "entryId": "w:appreciate"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈpriːʃɪətɪv/",
+    "us": "/əˈpriːʃɪətɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appreciative#p-main",
+      "ipa": {
+        "uk": "/əˈpriːʃɪətɪv/",
+        "us": "/əˈpriːʃɪətɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appreciative#s1",
+      "pos": "adj.",
+      "glossZh": "表示感激的；欣赏的",
+      "pronunciationId": "w:appreciative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

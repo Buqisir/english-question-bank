@@ -1,0 +1,75 @@
+{
+  "entryId": "w:ice-free",
+  "headword": "ice-free",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "ice",
+        "kind": "part",
+        "entryId": "w:ice"
+      },
+      {
+        "text": "free",
+        "kind": "part",
+        "entryId": "w:free"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaɪsfriː/",
+    "us": "/ˈaɪsfriː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ice-free#p-main",
+      "ipa": {
+        "uk": "/ˈaɪsfriː/",
+        "us": "/ˈaɪsfriː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ice-free#s1",
+      "pos": "adj.",
+      "glossZh": "无冰的；不结冰的",
+      "pronunciationId": "w:ice-free#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

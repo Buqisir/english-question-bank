@@ -1,0 +1,79 @@
+{
+  "entryId": "w:reintroduced",
+  "headword": "reintroduced",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:introduce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "introduce",
+        "kind": "base",
+        "entryId": "w:introduce"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːˌɪntrəˌdjuːst/",
+    "us": "/ˈriːˌɪntrəˌdjuːst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reintroduced#p-main",
+      "ipa": {
+        "uk": "/ˈriːˌɪntrəˌdjuːst/",
+        "us": "/ˈriːˌɪntrəˌdjuːst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reintroduced#s1",
+      "pos": "adj.",
+      "glossZh": "重新引入的；重新恢复的",
+      "pronunciationId": "w:reintroduced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,88 @@
+{
+  "entryId": "w:changeable",
+  "headword": "changeable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:change",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "change",
+        "kind": "base",
+        "entryId": "w:change"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃeɪndʒəbl/",
+    "us": "/ˈtʃeɪndʒəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:changeable#p-main",
+      "ipa": {
+        "uk": "/ˈtʃeɪndʒəbl/",
+        "us": "/ˈtʃeɪndʒəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:changeable#s1",
+      "pos": "adj.",
+      "glossZh": "可改变的",
+      "pronunciationId": "w:changeable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:changeable#s2",
+      "pos": "adj.",
+      "glossZh": "多变的；变化无常的",
+      "pronunciationId": "w:changeable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

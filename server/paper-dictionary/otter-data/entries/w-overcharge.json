@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overcharge",
+  "headword": "overcharge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:charge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "charge",
+        "kind": "base",
+        "entryId": "w:charge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈtʃɑːdʒ/",
+    "us": "/ˌoʊvərˈtʃɑːrdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overcharge#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈtʃɑːdʒ/",
+        "us": "/ˌoʊvərˈtʃɑːrdʒ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overcharging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overcharged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overcharges",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overcharge#s1",
+      "pos": "v.",
+      "glossZh": "多收钱；要价过高",
+      "pronunciationId": "w:overcharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

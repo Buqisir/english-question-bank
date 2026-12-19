@@ -1,0 +1,72 @@
+{
+  "entryId": "w:low-carbon",
+  "headword": "low-carbon",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "low",
+        "kind": "part",
+        "entryId": "w:low"
+      },
+      {
+        "text": "carbon",
+        "kind": "part",
+        "entryId": "w:carbon"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌləʊ ˈkɑːbən/",
+    "us": "/ˌloʊ ˈkɑːrbən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:low-carbon#p-main",
+      "ipa": {
+        "uk": "/ˌləʊ ˈkɑːbən/",
+        "us": "/ˌloʊ ˈkɑːrbən/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:low-carbon#s1",
+      "pos": "adj.",
+      "glossZh": "低碳的",
+      "pronunciationId": "w:low-carbon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:purposely",
+  "headword": "purposely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:purpose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "purpose",
+        "kind": "base",
+        "entryId": "w:purpose"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɜːpəsli/",
+    "us": "/ˈpɜːrpəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:purposely#p-main",
+      "ipa": {
+        "uk": "/ˈpɜːpəsli/",
+        "us": "/ˈpɜːrpəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:purposely#s1",
+      "pos": "adv.",
+      "glossZh": "故意地；有意地",
+      "pronunciationId": "w:purposely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

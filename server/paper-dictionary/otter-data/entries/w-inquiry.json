@@ -1,0 +1,92 @@
+{
+  "entryId": "w:inquiry",
+  "headword": "inquiry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:inquire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inquire",
+        "kind": "base",
+        "entryId": "w:inquire"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈkwaɪəri/",
+    "us": "/ɪnˈkwaɪri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inquiry#p-main",
+      "ipa": {
+        "uk": "/ɪnˈkwaɪəri/",
+        "us": "/ɪnˈkwaɪri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inquiries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inquiry#s1",
+      "pos": "n.",
+      "glossZh": "询问；提问",
+      "pronunciationId": "w:inquiry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inquiry#s2",
+      "pos": "n.",
+      "glossZh": "调查；探究",
+      "pronunciationId": "w:inquiry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

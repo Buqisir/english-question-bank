@@ -1,0 +1,79 @@
+{
+  "entryId": "w:paperwork",
+  "headword": "paperwork",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "paper",
+        "kind": "part",
+        "entryId": "w:paper"
+      },
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪpəˌwɜːk/",
+    "us": "/ˈpeɪpərˌwɜːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:paperwork#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪpəˌwɜːk/",
+        "us": "/ˈpeɪpərˌwɜːrk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "paperworks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:paperwork#s1",
+      "pos": "n.",
+      "glossZh": "文书工作",
+      "pronunciationId": "w:paperwork#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

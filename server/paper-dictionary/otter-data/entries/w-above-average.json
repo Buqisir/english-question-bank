@@ -1,0 +1,72 @@
+{
+  "entryId": "w:above-average",
+  "headword": "above-average",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "above",
+        "kind": "part",
+        "entryId": "w:above"
+      },
+      {
+        "text": "average",
+        "kind": "part",
+        "entryId": "w:average"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəbʌv ˈævərɪdʒ/",
+    "us": "/ˌəbʌv ˈævərɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:above-average#p-main",
+      "ipa": {
+        "uk": "/ˌəbʌv ˈævərɪdʒ/",
+        "us": "/ˌəbʌv ˈævərɪdʒ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:above-average#s1",
+      "pos": "adj.",
+      "glossZh": "高于平均水平的",
+      "pronunciationId": "w:above-average#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

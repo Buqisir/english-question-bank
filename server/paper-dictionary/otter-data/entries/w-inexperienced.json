@@ -1,0 +1,60 @@
+{
+  "entryId": "w:inexperienced",
+  "headword": "inexperienced",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnɪkˈspɪərɪənst/",
+    "us": "/ˌɪnɪkˈspɪərɪənst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inexperienced#p-main",
+      "ipa": {
+        "uk": "/ˌɪnɪkˈspɪərɪənst/",
+        "us": "/ˌɪnɪkˈspɪərɪənst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inexperienced#s1",
+      "pos": "adj.",
+      "glossZh": "缺乏经验的",
+      "pronunciationId": "w:inexperienced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,83 @@
+{
+  "entryId": "w:fertilizer",
+  "headword": "fertilizer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fertile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fertile",
+        "kind": "base",
+        "entryId": "w:fertile"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɜːtəlaɪzə/",
+    "us": "/ˈfɜːrtəlaɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fertilizer#p-main",
+      "ipa": {
+        "uk": "/ˈfɜːtəlaɪzə/",
+        "us": "/ˈfɜːrtəlaɪzər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fertilizers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fertilizer#s1",
+      "pos": "n.",
+      "glossZh": "肥料",
+      "pronunciationId": "w:fertilizer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

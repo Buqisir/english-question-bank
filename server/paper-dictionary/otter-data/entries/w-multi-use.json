@@ -1,0 +1,75 @@
+{
+  "entryId": "w:multi-use",
+  "headword": "multi-use",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:use",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "multi",
+        "kind": "prefix"
+      },
+      {
+        "text": "use",
+        "kind": "base",
+        "entryId": "w:use"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mʌlˈtɪjˌuːs/",
+    "us": "/mʌlˈtɪjˌuːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multi-use#p-main",
+      "ipa": {
+        "uk": "/mʌlˈtɪjˌuːs/",
+        "us": "/mʌlˈtɪjˌuːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multi-use#s1",
+      "pos": "adj.",
+      "glossZh": "多用途的",
+      "pronunciationId": "w:multi-use#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

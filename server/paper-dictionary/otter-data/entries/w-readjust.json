@@ -1,0 +1,97 @@
+{
+  "entryId": "w:readjust",
+  "headword": "readjust",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adjust",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "adjust",
+        "kind": "base",
+        "entryId": "w:adjust"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːəˈdʒʌst/",
+    "us": "/ˌriːəˈdʒʌst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:readjust#p-main",
+      "ipa": {
+        "uk": "/ˌriːəˈdʒʌst/",
+        "us": "/ˌriːəˈdʒʌst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "readjusted",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "readjusting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "readjusts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:readjust#s1",
+      "pos": "v.",
+      "glossZh": "重新调整；重新适应",
+      "pronunciationId": "w:readjust#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

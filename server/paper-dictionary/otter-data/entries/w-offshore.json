@@ -1,0 +1,85 @@
+{
+  "entryId": "w:offshore",
+  "headword": "offshore",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      },
+      {
+        "text": "shore",
+        "kind": "part",
+        "entryId": "w:shore"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒfˈʃɔː/",
+    "us": "/ˌɔːfˈʃɔːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:offshore#p-main",
+      "ipa": {
+        "uk": "/ˌɒfˈʃɔː/",
+        "us": "/ˌɔːfˈʃɔːr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:offshore#s1",
+      "pos": "adj.",
+      "glossZh": "位于海岸外的",
+      "pronunciationId": "w:offshore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:offshore#s2",
+      "pos": "adj.",
+      "glossZh": "设在国外的；境外的",
+      "pronunciationId": "w:offshore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:handcraft",
+  "headword": "handcraft",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      },
+      {
+        "text": "craft",
+        "kind": "part",
+        "entryId": "w:craft"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhændkrɑːft/",
+    "us": "/ˈhændkræft/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:handcraft#p-main",
+      "ipa": {
+        "uk": "/ˈhændkrɑːft/",
+        "us": "/ˈhændkræft/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "handcrafted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "handcrafting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "handcrafts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:handcraft#s1",
+      "pos": "v.",
+      "glossZh": "手工制作",
+      "pronunciationId": "w:handcraft#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:handcraft#s2",
+      "pos": "n.",
+      "glossZh": "手工艺",
+      "pronunciationId": "w:handcraft#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

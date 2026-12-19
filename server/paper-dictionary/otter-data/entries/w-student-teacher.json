@@ -1,0 +1,79 @@
+{
+  "entryId": "w:student-teacher",
+  "headword": "student-teacher",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "student",
+        "kind": "part",
+        "entryId": "w:student"
+      },
+      {
+        "text": "teacher",
+        "kind": "part",
+        "entryId": "w:teacher"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌstjuːdənt ˈtiːtʃə/",
+    "us": "/ˌstuːdənt ˈtiːtʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:student-teacher#p-main",
+      "ipa": {
+        "uk": "/ˌstjuːdənt ˈtiːtʃə/",
+        "us": "/ˌstuːdənt ˈtiːtʃər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "student-teachers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:student-teacher#s1",
+      "pos": "n.",
+      "glossZh": "实习教师",
+      "pronunciationId": "w:student-teacher#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

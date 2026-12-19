@@ -1,0 +1,83 @@
+{
+  "entryId": "w:de-ice",
+  "headword": "de-ice",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ice",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "de",
+        "kind": "prefix"
+      },
+      {
+        "text": "ice",
+        "kind": "base",
+        "entryId": "w:ice"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiː ˈaɪs/",
+    "us": "/ˌdiː ˈaɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:de-ice#p-main",
+      "ipa": {
+        "uk": "/ˌdiː ˈaɪs/",
+        "us": "/ˌdiː ˈaɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "de-icing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:de-ice#s1",
+      "pos": "v.",
+      "glossZh": "除冰",
+      "pronunciationId": "w:de-ice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

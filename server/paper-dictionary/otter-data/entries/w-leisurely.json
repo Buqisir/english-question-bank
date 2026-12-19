@@ -1,0 +1,85 @@
+{
+  "entryId": "w:leisurely",
+  "headword": "leisurely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:leisure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "leisure",
+        "kind": "base",
+        "entryId": "w:leisure"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleʒəli/",
+    "us": "/ˈliːʒərli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:leisurely#p-main",
+      "ipa": {
+        "uk": "/ˈleʒəli/",
+        "us": "/ˈliːʒərli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:leisurely#s1",
+      "pos": "adj.",
+      "glossZh": "悠闲的；从容的",
+      "pronunciationId": "w:leisurely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:leisurely#s2",
+      "pos": "adv.",
+      "glossZh": "悠闲地；从容地",
+      "pronunciationId": "w:leisurely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

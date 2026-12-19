@@ -1,0 +1,72 @@
+{
+  "entryId": "w:secondly",
+  "headword": "secondly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:second",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "second",
+        "kind": "base",
+        "entryId": "w:second"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsekəndli/",
+    "us": "/ˈsekəndli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:secondly#p-main",
+      "ipa": {
+        "uk": "/ˈsekəndli/",
+        "us": "/ˈsekəndli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:secondly#s1",
+      "pos": "adv.",
+      "glossZh": "第二点；其次",
+      "pronunciationId": "w:secondly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

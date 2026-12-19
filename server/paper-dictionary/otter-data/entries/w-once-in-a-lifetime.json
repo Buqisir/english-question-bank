@@ -1,0 +1,82 @@
+{
+  "entryId": "w:once-in-a-lifetime",
+  "headword": "once-in-a-lifetime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "once",
+        "kind": "part",
+        "entryId": "w:once"
+      },
+      {
+        "text": "in",
+        "kind": "part",
+        "entryId": "w:in"
+      },
+      {
+        "text": "a",
+        "kind": "part",
+        "entryId": "w:a"
+      },
+      {
+        "text": "lifetime",
+        "kind": "part",
+        "entryId": "w:lifetime"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌns ˈɪn ə laɪftaɪm/",
+    "us": "/ˌwʌns ˈɪn ə laɪftaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:once-in-a-lifetime#p-main",
+      "ipa": {
+        "uk": "/ˌwʌns ˈɪn ə laɪftaɪm/",
+        "us": "/ˌwʌns ˈɪn ə laɪftaɪm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:once-in-a-lifetime#s1",
+      "pos": "adj.",
+      "glossZh": "一生仅有一次的；极其难得的",
+      "pronunciationId": "w:once-in-a-lifetime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

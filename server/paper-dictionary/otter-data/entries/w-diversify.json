@@ -1,0 +1,94 @@
+{
+  "entryId": "w:diversify",
+  "headword": "diversify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:diverse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "diverse",
+        "kind": "base",
+        "entryId": "w:diverse"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/daɪˈvɜːsɪfaɪ/",
+    "us": "/daɪˈvɜːrsəfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:diversify#p-main",
+      "ipa": {
+        "uk": "/daɪˈvɜːsɪfaɪ/",
+        "us": "/daɪˈvɜːrsəfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "diversifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "diversifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "diversified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:diversify#s1",
+      "pos": "v.",
+      "glossZh": "使多样化",
+      "pronunciationId": "w:diversify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

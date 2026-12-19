@@ -1,0 +1,92 @@
+{
+  "entryId": "w:reduction",
+  "headword": "reduction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reduce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reduce",
+        "kind": "base",
+        "entryId": "w:reduce"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈdʌkʃən/",
+    "us": "/rɪˈdʌkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reduction#p-main",
+      "ipa": {
+        "uk": "/rɪˈdʌkʃən/",
+        "us": "/rɪˈdʌkʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reductions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reduction#s1",
+      "pos": "n.",
+      "glossZh": "减少；降低",
+      "pronunciationId": "w:reduction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reduction#s2",
+      "pos": "n.",
+      "glossZh": "减少的幅度；降幅",
+      "pronunciationId": "w:reduction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

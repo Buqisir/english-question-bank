@@ -1,0 +1,79 @@
+{
+  "entryId": "w:believability",
+  "headword": "believability",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:believe",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "believe",
+        "kind": "base",
+        "entryId": "w:believe"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/bɪˌliːvəˈbɪləti/",
+    "us": "/bɪˌliːvəˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:believability#p-main",
+      "ipa": {
+        "uk": "/bɪˌliːvəˈbɪləti/",
+        "us": "/bɪˌliːvəˈbɪləti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:believability#s1",
+      "pos": "n.",
+      "glossZh": "可信度",
+      "pronunciationId": "w:believability#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

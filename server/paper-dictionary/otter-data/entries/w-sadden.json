@@ -1,0 +1,97 @@
+{
+  "entryId": "w:sadden",
+  "headword": "sadden",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sad",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sad",
+        "kind": "base",
+        "entryId": "w:sad"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sædn/",
+    "us": "/sædn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sadden#p-main",
+      "ipa": {
+        "uk": "/sædn/",
+        "us": "/sædn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "saddened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "saddens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "saddening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sadden#s1",
+      "pos": "v.",
+      "glossZh": "使难过；使悲伤",
+      "pronunciationId": "w:sadden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:intercultural",
+  "headword": "intercultural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈkʌltʃərəl/",
+    "us": "/ˌɪntərˈkʌltʃərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intercultural#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈkʌltʃərəl/",
+        "us": "/ˌɪntərˈkʌltʃərəl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intercultural#s1",
+      "pos": "adj.",
+      "glossZh": "跨文化的；文化之间的",
+      "pronunciationId": "w:intercultural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

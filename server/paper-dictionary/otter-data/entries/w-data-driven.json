@@ -1,0 +1,75 @@
+{
+  "entryId": "w:data-driven",
+  "headword": "data-driven",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "data",
+        "kind": "part",
+        "entryId": "w:data"
+      },
+      {
+        "text": "driven",
+        "kind": "part",
+        "entryId": "w:drive"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪtədrˌɪvn/",
+    "us": "/ˈdeɪtədrˌɪvn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:data-driven#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪtədrˌɪvn/",
+        "us": "/ˈdeɪtədrˌɪvn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:data-driven#s1",
+      "pos": "adj.",
+      "glossZh": "以数据为依据的",
+      "pronunciationId": "w:data-driven#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

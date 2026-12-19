@@ -1,0 +1,72 @@
+{
+  "entryId": "w:self-confidence",
+  "headword": "self-confidence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:confidence",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "confidence",
+        "kind": "base",
+        "entryId": "w:confidence"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ˈkɒnfɪdəns/",
+    "us": "/ˌself ˈkɑːnfɪdəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-confidence#p-main",
+      "ipa": {
+        "uk": "/ˌself ˈkɒnfɪdəns/",
+        "us": "/ˌself ˈkɑːnfɪdəns/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-confidence#s1",
+      "pos": "n.",
+      "glossZh": "自信（心）",
+      "pronunciationId": "w:self-confidence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:auto-focus",
+  "headword": "auto-focus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:focus",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "auto",
+        "kind": "prefix"
+      },
+      {
+        "text": "focus",
+        "kind": "base",
+        "entryId": "w:focus"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:auto-focus#s1",
+      "pos": "n.",
+      "glossZh": "自动对焦",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:auto-focus#s2",
+      "pos": "adj.",
+      "glossZh": "自动对焦的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

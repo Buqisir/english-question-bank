@@ -1,0 +1,72 @@
+{
+  "entryId": "w:hopefulness",
+  "headword": "hopefulness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hopeful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hopeful",
+        "kind": "base",
+        "entryId": "w:hopeful"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhəʊpflnəs/",
+    "us": "/ˈhoʊpflnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hopefulness#p-main",
+      "ipa": {
+        "uk": "/ˈhəʊpflnəs/",
+        "us": "/ˈhoʊpflnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hopefulness#s1",
+      "pos": "n.",
+      "glossZh": "满怀希望",
+      "pronunciationId": "w:hopefulness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

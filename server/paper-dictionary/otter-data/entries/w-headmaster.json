@@ -1,0 +1,79 @@
+{
+  "entryId": "w:headmaster",
+  "headword": "headmaster",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      },
+      {
+        "text": "master",
+        "kind": "part",
+        "entryId": "w:master"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedˌmɑːstə/",
+    "us": "/ˈhedˌmæstər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headmaster#p-main",
+      "ipa": {
+        "uk": "/ˈhedˌmɑːstə/",
+        "us": "/ˈhedˌmæstər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "headmasters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headmaster#s1",
+      "pos": "n.",
+      "glossZh": "校长",
+      "pronunciationId": "w:headmaster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

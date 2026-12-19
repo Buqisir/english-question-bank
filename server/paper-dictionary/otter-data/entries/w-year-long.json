@@ -1,0 +1,72 @@
+{
+  "entryId": "w:year-long",
+  "headword": "year-long",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "year",
+        "kind": "part",
+        "entryId": "w:year"
+      },
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌjɪə ˈlɒŋ/",
+    "us": "/ˌjɪr ˈlɔːŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:year-long#p-main",
+      "ipa": {
+        "uk": "/ˌjɪə ˈlɒŋ/",
+        "us": "/ˌjɪr ˈlɔːŋ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:year-long#s1",
+      "pos": "adj.",
+      "glossZh": "长达一年的",
+      "pronunciationId": "w:year-long#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

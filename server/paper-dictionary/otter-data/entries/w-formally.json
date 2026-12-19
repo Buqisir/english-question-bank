@@ -1,0 +1,72 @@
+{
+  "entryId": "w:formally",
+  "headword": "formally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:formal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "formal",
+        "kind": "base",
+        "entryId": "w:formal"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɔːməli/",
+    "us": "/ˈfɔːrməli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:formally#p-main",
+      "ipa": {
+        "uk": "/ˈfɔːməli/",
+        "us": "/ˈfɔːrməli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:formally#s1",
+      "pos": "adv.",
+      "glossZh": "正式地；庄重地",
+      "pronunciationId": "w:formally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

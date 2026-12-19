@@ -1,0 +1,75 @@
+{
+  "entryId": "w:feel-good",
+  "headword": "feel-good",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "feel",
+        "kind": "part",
+        "entryId": "w:feel"
+      },
+      {
+        "text": "good",
+        "kind": "part",
+        "entryId": "w:good"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fiːl ɡʊd/",
+    "us": "/fiːl ɡʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:feel-good#p-main",
+      "ipa": {
+        "uk": "/fiːl ɡʊd/",
+        "us": "/fiːl ɡʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:feel-good#s1",
+      "pos": "adj.",
+      "glossZh": "令人愉快的；让人感觉良好的",
+      "pronunciationId": "w:feel-good#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

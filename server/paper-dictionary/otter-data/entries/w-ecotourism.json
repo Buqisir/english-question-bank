@@ -1,0 +1,75 @@
+{
+  "entryId": "w:ecotourism",
+  "headword": "ecotourism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tourism",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "eco",
+        "kind": "prefix"
+      },
+      {
+        "text": "tourism",
+        "kind": "base",
+        "entryId": "w:tourism"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːkəʊtʊərɪzəm/",
+    "us": "/ˈiːkoʊtʊərɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecotourism#p-main",
+      "ipa": {
+        "uk": "/ˈiːkəʊtʊərɪzəm/",
+        "us": "/ˈiːkoʊtʊərɪzəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecotourism#s1",
+      "pos": "n.",
+      "glossZh": "生态旅游",
+      "pronunciationId": "w:ecotourism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

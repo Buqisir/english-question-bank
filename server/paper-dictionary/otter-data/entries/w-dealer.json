@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dealer",
+  "headword": "dealer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deal",
+        "kind": "base",
+        "entryId": "w:deal"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːlə/",
+    "us": "/ˈdiːlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dealer#p-main",
+      "ipa": {
+        "uk": "/ˈdiːlə/",
+        "us": "/ˈdiːlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dealers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dealer#s1",
+      "pos": "n.",
+      "glossZh": "经销商；中间商",
+      "pronunciationId": "w:dealer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

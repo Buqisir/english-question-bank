@@ -1,0 +1,72 @@
+{
+  "entryId": "w:astonishing",
+  "headword": "astonishing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:astonish",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "astonish",
+        "kind": "base",
+        "entryId": "w:astonish"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈstɒnɪʃɪŋ/",
+    "us": "/əˈstɑːnɪʃɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:astonishing#p-main",
+      "ipa": {
+        "uk": "/əˈstɒnɪʃɪŋ/",
+        "us": "/əˈstɑːnɪʃɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:astonishing#s1",
+      "pos": "adj.",
+      "glossZh": "令人惊讶的",
+      "pronunciationId": "w:astonishing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

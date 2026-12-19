@@ -1,0 +1,97 @@
+{
+  "entryId": "w:publicize",
+  "headword": "publicize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:public",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "public",
+        "kind": "base",
+        "entryId": "w:public"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpʌblɪsaɪz/",
+    "us": "/ˈpʌblɪsaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:publicize#p-main",
+      "ipa": {
+        "uk": "/ˈpʌblɪsaɪz/",
+        "us": "/ˈpʌblɪsaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "publicized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "publicizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "publicizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:publicize#s1",
+      "pos": "v.",
+      "glossZh": "宣传；公布",
+      "pronunciationId": "w:publicize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

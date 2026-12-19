@@ -1,0 +1,72 @@
+{
+  "entryId": "w:after-school",
+  "headword": "after-school",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "after",
+        "kind": "part",
+        "entryId": "w:after"
+      },
+      {
+        "text": "school",
+        "kind": "part",
+        "entryId": "w:school"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɑːftə ˈskuːl/",
+    "us": "/ˌæftər ˈskuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:after-school#p-main",
+      "ipa": {
+        "uk": "/ˌɑːftə ˈskuːl/",
+        "us": "/ˌæftər ˈskuːl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:after-school#s1",
+      "pos": "adj.",
+      "glossZh": "课后的；放学后的",
+      "pronunciationId": "w:after-school#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

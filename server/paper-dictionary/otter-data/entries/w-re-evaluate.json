@@ -1,0 +1,94 @@
+{
+  "entryId": "w:re-evaluate",
+  "headword": "re-evaluate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:evaluate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "evaluate",
+        "kind": "base",
+        "entryId": "w:evaluate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪˈvæljuːeɪt/",
+    "us": "/ˌriːɪˈvæljuːeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:re-evaluate#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪˈvæljuːeɪt/",
+        "us": "/ˌriːɪˈvæljuːeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "re-evaluates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-evaluating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-evaluated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:re-evaluate#s1",
+      "pos": "v.",
+      "glossZh": "重新评估；重新考虑",
+      "pronunciationId": "w:re-evaluate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

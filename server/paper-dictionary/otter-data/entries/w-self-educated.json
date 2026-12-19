@@ -1,0 +1,75 @@
+{
+  "entryId": "w:self-educated",
+  "headword": "self-educated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:educate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "educated",
+        "kind": "base",
+        "entryId": "w:educate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/selfˈedjjkeɪtɪd/",
+    "us": "/selfˈedjjkeɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-educated#p-main",
+      "ipa": {
+        "uk": "/selfˈedjjkeɪtɪd/",
+        "us": "/selfˈedjjkeɪtɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-educated#s1",
+      "pos": "adj.",
+      "glossZh": "自学的；自学成才的",
+      "pronunciationId": "w:self-educated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

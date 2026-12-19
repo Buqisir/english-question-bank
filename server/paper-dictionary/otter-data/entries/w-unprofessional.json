@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unprofessional",
+  "headword": "unprofessional",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:professional",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "professional",
+        "kind": "base",
+        "entryId": "w:professional"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnprəˈfeʃənl/",
+    "us": "/ˌʌnprəˈfeʃənl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unprofessional#p-main",
+      "ipa": {
+        "uk": "/ˌʌnprəˈfeʃənl/",
+        "us": "/ˌʌnprəˈfeʃənl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unprofessional#s1",
+      "pos": "adj.",
+      "glossZh": "不专业的；工作场合不得体的",
+      "pronunciationId": "w:unprofessional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

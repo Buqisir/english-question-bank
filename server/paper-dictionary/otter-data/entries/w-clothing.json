@@ -1,0 +1,72 @@
+{
+  "entryId": "w:clothing",
+  "headword": "clothing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cloth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cloth",
+        "kind": "base",
+        "entryId": "w:cloth"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkləʊðɪŋ/",
+    "us": "/ˈkloʊðɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:clothing#p-main",
+      "ipa": {
+        "uk": "/ˈkləʊðɪŋ/",
+        "us": "/ˈkloʊðɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:clothing#s1",
+      "pos": "n.",
+      "glossZh": "衣物；服装",
+      "pronunciationId": "w:clothing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

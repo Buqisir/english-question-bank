@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unfortunate",
+  "headword": "unfortunate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fortunate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "fortunate",
+        "kind": "base",
+        "entryId": "w:fortunate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈfɔːtʃənɪt/",
+    "us": "/ˌʌnˈfɔːrtʃənɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfortunate#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈfɔːtʃənɪt/",
+        "us": "/ˌʌnˈfɔːrtʃənɪt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfortunate#s1",
+      "pos": "adj.",
+      "glossZh": "不幸的；遗憾的",
+      "pronunciationId": "w:unfortunate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

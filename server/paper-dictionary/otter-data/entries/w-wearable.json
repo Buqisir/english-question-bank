@@ -1,0 +1,72 @@
+{
+  "entryId": "w:wearable",
+  "headword": "wearable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wear",
+        "kind": "base",
+        "entryId": "w:wear"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweərəbl/",
+    "us": "/ˈweərəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wearable#p-main",
+      "ipa": {
+        "uk": "/ˈweərəbl/",
+        "us": "/ˈweərəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wearable#s1",
+      "pos": "adj.",
+      "glossZh": "可穿戴的",
+      "pronunciationId": "w:wearable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

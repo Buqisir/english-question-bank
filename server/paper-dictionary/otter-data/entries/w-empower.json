@@ -1,0 +1,93 @@
+{
+  "entryId": "w:empower",
+  "headword": "empower",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:power",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpaʊə/",
+    "us": "/ɪmˈpaʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:empower#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpaʊə/",
+        "us": "/ɪmˈpaʊər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "empowers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "empowering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "empowered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:empower#s1",
+      "pos": "v.",
+      "glossZh": "授权",
+      "pronunciationId": "w:empower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:empower#s2",
+      "pos": "v.",
+      "glossZh": "使有能力；增强……的信心",
+      "pronunciationId": "w:empower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

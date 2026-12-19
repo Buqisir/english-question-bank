@@ -14,6 +14,10 @@
       "w:building",
       "w:build"
     ],
+    "classified": [
+      "w:classified",
+      "w:classify"
+    ],
     "crowded": [
       "w:crowded",
       "w:crowd"
@@ -102,9 +106,17 @@
       "w:misunderstanding",
       "w:misunderstand"
     ],
+    "multitasking": [
+      "w:multitasking",
+      "w:multitask"
+    ],
     "parking": [
       "w:parking",
       "w:park"
+    ],
+    "personalized": [
+      "w:personalized",
+      "w:personalize"
     ],
     "rating": [
       "w:rating",

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:instructor",
+  "headword": "instructor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:instruct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "instruct",
+        "kind": "base",
+        "entryId": "w:instruct"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈstrʌktə/",
+    "us": "/ɪnˈstrʌktər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instructor#p-main",
+      "ipa": {
+        "uk": "/ɪnˈstrʌktə/",
+        "us": "/ɪnˈstrʌktər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "instructors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instructor#s1",
+      "pos": "n.",
+      "glossZh": "教练；指导者",
+      "pronunciationId": "w:instructor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

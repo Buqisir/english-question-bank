@@ -1,0 +1,72 @@
+{
+  "entryId": "w:year-old",
+  "headword": "year-old",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "year",
+        "kind": "part",
+        "entryId": "w:year"
+      },
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌjɪə ˈəʊld/",
+    "us": "/ˌjɪr ˈoʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:year-old#p-main",
+      "ipa": {
+        "uk": "/ˌjɪə ˈəʊld/",
+        "us": "/ˌjɪr ˈoʊld/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:year-old#s1",
+      "pos": "adj.",
+      "glossZh": "……岁的（与数字连用，如 ten-year-old 十岁的）",
+      "pronunciationId": "w:year-old#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

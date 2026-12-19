@@ -1,0 +1,75 @@
+{
+  "entryId": "w:made-up",
+  "headword": "made-up",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "made",
+        "kind": "part",
+        "entryId": "w:make"
+      },
+      {
+        "text": "up",
+        "kind": "part",
+        "entryId": "w:up"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪdˌʌp/",
+    "us": "/ˈmeɪdˌʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:made-up#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪdˌʌp/",
+        "us": "/ˈmeɪdˌʌp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:made-up#s1",
+      "pos": "adj.",
+      "glossZh": "编造的；虚构的",
+      "pronunciationId": "w:made-up#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

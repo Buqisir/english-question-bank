@@ -1,0 +1,94 @@
+{
+  "entryId": "w:re-examine",
+  "headword": "re-examine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:examine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "examine",
+        "kind": "base",
+        "entryId": "w:examine"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪɡˈzamɪn/",
+    "us": "/ˌriɪɡˈzæmɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:re-examine#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪɡˈzamɪn/",
+        "us": "/ˌriɪɡˈzæmɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "re-examines",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-examining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-examined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:re-examine#s1",
+      "pos": "v.",
+      "glossZh": "重新检查；重新审视",
+      "pronunciationId": "w:re-examine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

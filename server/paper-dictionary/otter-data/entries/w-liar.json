@@ -1,0 +1,65 @@
+{
+  "entryId": "w:liar",
+  "headword": "liar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lie",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪə/",
+    "us": "/ˈlaɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:liar#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪə/",
+        "us": "/ˈlaɪər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "liars",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:liar#s1",
+      "pos": "n.",
+      "glossZh": "说谎者",
+      "pronunciationId": "w:liar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

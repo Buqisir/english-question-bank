@@ -1,0 +1,70 @@
+{
+  "entryId": "w:resistant",
+  "headword": "resistant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rəˈzɪstənt/",
+    "us": "/rəˈzɪstənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:resistant#p-main",
+      "ipa": {
+        "uk": "/rəˈzɪstənt/",
+        "us": "/rəˈzɪstənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:resistant#s1",
+      "pos": "adj.",
+      "glossZh": "抵抗的；反对的",
+      "pronunciationId": "w:resistant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:resistant#s2",
+      "pos": "adj.",
+      "glossZh": "抗……的；不易受……影响的",
+      "pronunciationId": "w:resistant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

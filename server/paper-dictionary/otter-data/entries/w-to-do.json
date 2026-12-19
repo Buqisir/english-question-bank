@@ -1,0 +1,72 @@
+{
+  "entryId": "w:to-do",
+  "headword": "to-do",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "do",
+        "kind": "part",
+        "entryId": "w:do"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtuː ˈduː/",
+    "us": "/ˌtuː ˈduː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:to-do#p-main",
+      "ipa": {
+        "uk": "/ˌtuː ˈduː/",
+        "us": "/ˌtuː ˈduː/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:to-do#s1",
+      "pos": "adj.",
+      "glossZh": "待办的（to-do list 待办事项清单）",
+      "pronunciationId": "w:to-do#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

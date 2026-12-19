@@ -1,0 +1,79 @@
+{
+  "entryId": "w:footstep",
+  "headword": "footstep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "foot",
+        "kind": "part",
+        "entryId": "w:foot"
+      },
+      {
+        "text": "step",
+        "kind": "part",
+        "entryId": "w:step"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʊtstep/",
+    "us": "/ˈfʊtstep/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:footstep#p-main",
+      "ipa": {
+        "uk": "/ˈfʊtstep/",
+        "us": "/ˈfʊtstep/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "footsteps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:footstep#s1",
+      "pos": "n.",
+      "glossZh": "脚步；（喻）足迹",
+      "pronunciationId": "w:footstep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

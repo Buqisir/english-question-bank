@@ -1,0 +1,85 @@
+{
+  "entryId": "w:bittersweet",
+  "headword": "bittersweet",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "bitter",
+        "kind": "part",
+        "entryId": "w:bitter"
+      },
+      {
+        "text": "sweet",
+        "kind": "part",
+        "entryId": "w:sweet"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɪtəˌswiːt/",
+    "us": "/ˈbɪtərˌswiːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bittersweet#p-main",
+      "ipa": {
+        "uk": "/ˈbɪtəˌswiːt/",
+        "us": "/ˈbɪtərˌswiːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bittersweet#s1",
+      "pos": "adj.",
+      "glossZh": "苦甜相间的",
+      "pronunciationId": "w:bittersweet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bittersweet#s2",
+      "pos": "adj.",
+      "glossZh": "悲喜交织的",
+      "pronunciationId": "w:bittersweet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

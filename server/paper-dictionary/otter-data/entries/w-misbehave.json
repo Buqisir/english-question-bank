@@ -1,0 +1,97 @@
+{
+  "entryId": "w:misbehave",
+  "headword": "misbehave",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:behave",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "behave",
+        "kind": "base",
+        "entryId": "w:behave"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsbɪˈheɪv/",
+    "us": "/ˌmɪsbɪˈheɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misbehave#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsbɪˈheɪv/",
+        "us": "/ˌmɪsbɪˈheɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "misbehaving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "misbehaved",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "misbehaves",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misbehave#s1",
+      "pos": "v.",
+      "glossZh": "行为不端；调皮捣蛋",
+      "pronunciationId": "w:misbehave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:laziness",
+  "headword": "laziness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lazy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "lazy",
+        "kind": "base",
+        "entryId": "w:lazy"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleɪzɪnəs/",
+    "us": "/ˈleɪzɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:laziness#p-main",
+      "ipa": {
+        "uk": "/ˈleɪzɪnəs/",
+        "us": "/ˈleɪzɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:laziness#s1",
+      "pos": "n.",
+      "glossZh": "懒惰；懒散",
+      "pronunciationId": "w:laziness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

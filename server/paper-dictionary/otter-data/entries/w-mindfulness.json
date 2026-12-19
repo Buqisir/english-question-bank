@@ -1,0 +1,72 @@
+{
+  "entryId": "w:mindfulness",
+  "headword": "mindfulness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mindful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mindful",
+        "kind": "base",
+        "entryId": "w:mindful"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪndflnəs/",
+    "us": "/ˈmaɪndflnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mindfulness#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪndflnəs/",
+        "us": "/ˈmaɪndflnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mindfulness#s1",
+      "pos": "n.",
+      "glossZh": "正念；专注当下",
+      "pronunciationId": "w:mindfulness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

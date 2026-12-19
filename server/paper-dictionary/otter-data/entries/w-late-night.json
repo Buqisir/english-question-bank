@@ -1,0 +1,75 @@
+{
+  "entryId": "w:late-night",
+  "headword": "late-night",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "late",
+        "kind": "part",
+        "entryId": "w:late"
+      },
+      {
+        "text": "night",
+        "kind": "part",
+        "entryId": "w:night"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleɪtnaɪt/",
+    "us": "/ˈleɪtnaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:late-night#p-main",
+      "ipa": {
+        "uk": "/ˈleɪtnaɪt/",
+        "us": "/ˈleɪtnaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:late-night#s1",
+      "pos": "adj.",
+      "glossZh": "深夜的；熬夜的",
+      "pronunciationId": "w:late-night#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

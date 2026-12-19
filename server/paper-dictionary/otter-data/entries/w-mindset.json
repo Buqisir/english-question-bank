@@ -1,0 +1,79 @@
+{
+  "entryId": "w:mindset",
+  "headword": "mindset",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "mind",
+        "kind": "part",
+        "entryId": "w:mind"
+      },
+      {
+        "text": "set",
+        "kind": "part",
+        "entryId": "w:set"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪnˌset/",
+    "us": "/ˈmaɪnˌset/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mindset#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪnˌset/",
+        "us": "/ˈmaɪnˌset/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mindsets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mindset#s1",
+      "pos": "n.",
+      "glossZh": "心态；思维模式",
+      "pronunciationId": "w:mindset#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

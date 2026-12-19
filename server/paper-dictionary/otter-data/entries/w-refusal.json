@@ -1,0 +1,82 @@
+{
+  "entryId": "w:refusal",
+  "headword": "refusal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:refuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "refuse",
+        "kind": "base",
+        "entryId": "w:refuse"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈfjuːzl/",
+    "us": "/rɪˈfjuːzl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refusal#p-main",
+      "ipa": {
+        "uk": "/rɪˈfjuːzl/",
+        "us": "/rɪˈfjuːzl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "refusals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refusal#s1",
+      "pos": "n.",
+      "glossZh": "拒绝；拒不接受",
+      "pronunciationId": "w:refusal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

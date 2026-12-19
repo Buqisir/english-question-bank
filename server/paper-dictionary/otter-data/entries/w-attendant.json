@@ -1,0 +1,92 @@
+{
+  "entryId": "w:attendant",
+  "headword": "attendant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attend",
+        "kind": "base",
+        "entryId": "w:attend"
+      },
+      {
+        "text": "ant",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtendənt/",
+    "us": "/əˈtendənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attendant#p-main",
+      "ipa": {
+        "uk": "/əˈtendənt/",
+        "us": "/əˈtendənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "attendants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attendant#s1",
+      "pos": "n.",
+      "glossZh": "服务人员；照料者",
+      "pronunciationId": "w:attendant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attendant#s2",
+      "pos": "adj.",
+      "glossZh": "伴随的；随之而来的",
+      "pronunciationId": "w:attendant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

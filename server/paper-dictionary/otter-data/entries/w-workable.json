@@ -1,0 +1,72 @@
+{
+  "entryId": "w:workable",
+  "headword": "workable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:work",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "work",
+        "kind": "base",
+        "entryId": "w:work"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːkəbl/",
+    "us": "/ˈwɜːrkəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:workable#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːkəbl/",
+        "us": "/ˈwɜːrkəbl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:workable#s1",
+      "pos": "adj.",
+      "glossZh": "可行的；可操作的",
+      "pronunciationId": "w:workable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

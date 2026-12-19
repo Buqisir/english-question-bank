@@ -1,0 +1,72 @@
+{
+  "entryId": "w:accidental",
+  "headword": "accidental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:accident",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "accident",
+        "kind": "base",
+        "entryId": "w:accident"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌæksɪˈdentl/",
+    "us": "/ˌæksɪˈdentl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accidental#p-main",
+      "ipa": {
+        "uk": "/ˌæksɪˈdentl/",
+        "us": "/ˌæksɪˈdentl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accidental#s1",
+      "pos": "adj.",
+      "glossZh": "偶然的；无意的",
+      "pronunciationId": "w:accidental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

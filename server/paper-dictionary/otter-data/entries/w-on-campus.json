@@ -1,0 +1,72 @@
+{
+  "entryId": "w:on-campus",
+  "headword": "on-campus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "on",
+        "kind": "part",
+        "entryId": "w:on"
+      },
+      {
+        "text": "campus",
+        "kind": "part",
+        "entryId": "w:campus"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒn ˈkæmpəs/",
+    "us": "/ˌɑːn ˈkæmpəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:on-campus#p-main",
+      "ipa": {
+        "uk": "/ˌɒn ˈkæmpəs/",
+        "us": "/ˌɑːn ˈkæmpəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:on-campus#s1",
+      "pos": "adj.",
+      "glossZh": "位于校园内的",
+      "pronunciationId": "w:on-campus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

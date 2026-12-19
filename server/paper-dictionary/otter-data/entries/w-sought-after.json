@@ -1,0 +1,72 @@
+{
+  "entryId": "w:sought-after",
+  "headword": "sought-after",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sought",
+        "kind": "part",
+        "entryId": "w:seek"
+      },
+      {
+        "text": "after",
+        "kind": "part",
+        "entryId": "w:after"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɔːt ɑːftə/",
+    "us": "/ˈsɔːt æftər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sought-after#p-main",
+      "ipa": {
+        "uk": "/ˈsɔːt ɑːftə/",
+        "us": "/ˈsɔːt æftər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sought-after#s1",
+      "pos": "adj.",
+      "glossZh": "抢手的；备受追捧的",
+      "pronunciationId": "w:sought-after#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

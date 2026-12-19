@@ -1,0 +1,72 @@
+{
+  "entryId": "w:weakly",
+  "headword": "weakly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weak",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "weak",
+        "kind": "base",
+        "entryId": "w:weak"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwiːkli/",
+    "us": "/ˈwiːkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weakly#p-main",
+      "ipa": {
+        "uk": "/ˈwiːkli/",
+        "us": "/ˈwiːkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weakly#s1",
+      "pos": "adv.",
+      "glossZh": "无力地；微弱地",
+      "pronunciationId": "w:weakly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

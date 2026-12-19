@@ -1,0 +1,92 @@
+{
+  "entryId": "w:horseback",
+  "headword": "horseback",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "horse",
+        "kind": "part",
+        "entryId": "w:horse"
+      },
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɔːsˌbæk/",
+    "us": "/ˈhɔːrsˌbæk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:horseback#p-main",
+      "ipa": {
+        "uk": "/ˈhɔːsˌbæk/",
+        "us": "/ˈhɔːrsˌbæk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "horsebacks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:horseback#s1",
+      "pos": "n.",
+      "glossZh": "马背",
+      "pronunciationId": "w:horseback#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:horseback#s2",
+      "pos": "adv.",
+      "glossZh": "在马上",
+      "pronunciationId": "w:horseback#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,77 @@
+{
+  "entryId": "w:round-the-clock",
+  "headword": "round-the-clock",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "round",
+        "kind": "part",
+        "entryId": "w:round"
+      },
+      {
+        "text": "the",
+        "kind": "part",
+        "entryId": "w:the"
+      },
+      {
+        "text": "clock",
+        "kind": "part",
+        "entryId": "w:clock"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌraʊnd ˈðə klɒk/",
+    "us": "/ˌraʊnd ˈðə klɑːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:round-the-clock#p-main",
+      "ipa": {
+        "uk": "/ˌraʊnd ˈðə klɒk/",
+        "us": "/ˌraʊnd ˈðə klɑːk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:round-the-clock#s1",
+      "pos": "adj.",
+      "glossZh": "全天候的；不间断的",
+      "pronunciationId": "w:round-the-clock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:ground-breaking",
+  "headword": "ground-breaking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "ground",
+        "kind": "part",
+        "entryId": "w:ground"
+      },
+      {
+        "text": "breaking",
+        "kind": "part",
+        "entryId": "w:break"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡraʊndˌbreɪkɪŋ/",
+    "us": "/ˈɡraʊndˌbreɪkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ground-breaking#p-main",
+      "ipa": {
+        "uk": "/ˈɡraʊndˌbreɪkɪŋ/",
+        "us": "/ˈɡraʊndˌbreɪkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ground-breaking#s1",
+      "pos": "adj.",
+      "glossZh": "开创性的；突破性的",
+      "pronunciationId": "w:ground-breaking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

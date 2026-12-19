@@ -1,0 +1,72 @@
+{
+  "entryId": "w:high-intensity",
+  "headword": "high-intensity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "part",
+        "entryId": "w:high"
+      },
+      {
+        "text": "intensity",
+        "kind": "part",
+        "entryId": "w:intensity"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪ ˈɪntensɪti/",
+    "us": "/ˌhaɪ ˈɪntensɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-intensity#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ ˈɪntensɪti/",
+        "us": "/ˌhaɪ ˈɪntensɪti/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-intensity#s1",
+      "pos": "adj.",
+      "glossZh": "高强度的",
+      "pronunciationId": "w:high-intensity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

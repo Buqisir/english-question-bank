@@ -1,0 +1,75 @@
+{
+  "entryId": "w:odd-looking",
+  "headword": "odd-looking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "odd",
+        "kind": "part",
+        "entryId": "w:odd"
+      },
+      {
+        "text": "looking",
+        "kind": "part",
+        "entryId": "w:look"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒdlˌʊkɪŋ/",
+    "us": "/ˈɑːdlˌʊkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:odd-looking#p-main",
+      "ipa": {
+        "uk": "/ˈɒdlˌʊkɪŋ/",
+        "us": "/ˈɑːdlˌʊkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:odd-looking#s1",
+      "pos": "adj.",
+      "glossZh": "长相古怪的；样子奇怪的",
+      "pronunciationId": "w:odd-looking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

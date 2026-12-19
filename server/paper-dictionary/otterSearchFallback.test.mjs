@@ -9,9 +9,11 @@ const otter = openOtterDictionary(path.resolve(import.meta.dirname, '../..'))
 
 test('连字符、空格写法不同的同一个词回退到已有单词词条', () => {
   assert.equal(otter.search('e-mail', null)?.entryId, 'w:email')
-  // 只认词头和变体本身：built-in 不落到短语 build in，start-up 不落到 start (sth) up
-  assert.equal(otter.search('built-in', null), null)
-  assert.equal(otter.search('startup', null), null)
+  // 只认词头和变体本身：kick-out 不落到短语 kick sb out，beef-up 不落到 beef sth up
+  // （built-in、startup 12-19 补漏批升了自己的词条，查到的是自己）
+  assert.equal(otter.search('kick-out', null), null)
+  assert.equal(otter.search('beef-up', null), null)
+  assert.equal(otter.search('built-in', null)?.entryId, 'w:built-in')
 })
 
 test('只作为短语开头出现的词进那条短语', () => {
