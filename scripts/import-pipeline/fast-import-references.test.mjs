@@ -22,7 +22,7 @@ import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/
 import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/paragraphSummaries.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { expectedListeningReadings } from './lib-listening-segment-rule.mjs'
-import { alignListeningSentences } from './listening-sentence-align.mjs'
+import { alignListeningSentences, alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { buildLocalReviewProjection, prepareReviewPush, reviewManifest } from './review.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { prebindReviewFixtureReferences } from '../lib/syntheticReviewAnswerFixture.mjs'
@@ -270,6 +270,24 @@ test('an omitted repeated opening cannot claim the closing Right from the first 
   const complete = align(segments)
   assert.equal(complete.degraded, false)
   assert.deepEqual(complete.sentences[0].passes.map(({ start, end }) => [start, end]), [[1, 1.4], [11, 11.4]])
+})
+
+test('a cloud review whose only word-timed window is Parakeet still gets sentence times', () => {
+  const document = { listening: { transcript: [{
+    segmentId: 's', text: 'Could we meet today? Sure. See you at noon.', instruction: '读一遍', questionNumbers: [1],
+  }] } }
+  const run = (text, start) => ({ text, start, end: start + .3, timing: 'tdt_token_duration' })
+  const words = ['Could', 'we', 'meet', 'today?', 'Sure.', 'See', 'you', 'at', 'noon.'].map((text, i) => run(text, 1 + i * .5))
+  const parakeet = { startSeconds: 0, endSeconds: 10, result: { segments: [{ text: '', start: 1, end: 6, runs: words }] } }
+  const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } }]
+  const review = { evidence, groups: [{ segmentId: 's', decision: 'usable', playback: { startSeconds: 0, endSeconds: 10 } }] }
+  const [segment] = alignReviewedListeningSentences(document, review, () => parakeet)
+  assert.equal(segment.degraded, false)
+  assert.deepEqual(segment.sentences.map(({ en, passes }) => [en, passes[0].start]), [['Could we meet today?', 1], ['Sure.', 3], ['See you at noon.', 3.5]])
+  // An Apple Speech window, where there is one, keeps its role.
+  const apple = { ...evidence[0], path: 'a.json', settings: { engine: 'Apple Speech' } }
+  assert.equal(alignReviewedListeningSentences(document, { ...review, evidence: [...evidence, apple] },
+    file => file === 'a.json' ? { startSeconds: 0, endSeconds: 10, segments: [] } : parakeet)[0].degraded, true)
 })
 
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',

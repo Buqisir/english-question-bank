@@ -428,7 +428,9 @@ export function alignListeningSentences({ document, review, apple, whisper = [],
 
 export function alignReviewedListeningSentences(document, review, readWindow) {
   const windows = review?.evidence?.filter(({ kind }) => kind === 'asr_window') ?? []
+  // Cloud imports (BUB-541) record Parakeet TDT instead of Apple Speech: the same role, word runs with token-duration times.
   const apple = windows.find(({ settings }) => /apple/iu.test(settings?.engine))
+    ?? windows.find(({ settings }) => /parakeet/iu.test(settings?.engine))
   const whisper = windows.filter(({ settings }) => /whisper/iu.test(settings?.engine))
   return alignListeningSentences({ document, review, apple: apple ? readWindow(apple.path) : null,
     whisper: whisper.map(({ path }) => readWindow(path)) }).segments
