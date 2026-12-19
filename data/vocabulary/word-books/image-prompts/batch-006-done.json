@@ -998,5 +998,505 @@
     "seq": 200,
     "outputFile": "otter-argue--s1--b006--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-association--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-atmosphere--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-attach--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 204,
+    "outputFile": "otter-award--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 205,
+    "outputFile": "otter-balance--s1--b006--v3.svg",
+    "note": "按单人要求聚焦失去平衡的男孩，省略母亲。"
+  },
+  {
+    "seq": 206,
+    "outputFile": "otter-barely--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 207,
+    "outputFile": "otter-barrier--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 208,
+    "outputFile": "otter-base--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 209,
+    "outputFile": "otter-battle--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 210,
+    "outputFile": "otter-beauty--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 211,
+    "outputFile": "otter-belief--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 212,
+    "outputFile": "otter-belong--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 213,
+    "outputFile": "otter-belong--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 214,
+    "outputFile": "otter-belong--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 215,
+    "outputFile": "otter-bend--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 216,
+    "outputFile": "otter-bite--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 217,
+    "outputFile": "otter-blame--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 218,
+    "outputFile": "otter-blanket--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 219,
+    "outputFile": "otter-bond--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 220,
+    "outputFile": "otter-bounce--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 221,
+    "outputFile": "otter-brief--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 222,
+    "outputFile": "otter-candidate--s2--b006--v3.svg",
+    "note": "黑白画面中竹制和塑料的材质差别需要结合例句理解。"
+  },
+  {
+    "seq": 223,
+    "outputFile": "otter-cast--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 224,
+    "outputFile": "otter-cast--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 225,
+    "outputFile": "otter-champion--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 226,
+    "outputFile": "otter-character--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 227,
+    "outputFile": "otter-charge--s6--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 228,
+    "outputFile": "otter-chief--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 229,
+    "outputFile": "otter-circumstance--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 230,
+    "outputFile": "otter-classic--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 231,
+    "outputFile": "otter-collapse--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 232,
+    "outputFile": "otter-collapse--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 233,
+    "outputFile": "otter-comfort--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 234,
+    "outputFile": "otter-compete--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 235,
+    "outputFile": "otter-concentrate--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 236,
+    "outputFile": "otter-conclusion--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 237,
+    "outputFile": "otter-concrete--s2--b006--v3.svg",
+    "note": "用线稿保留粉笔图案，无法显示不同颜色。"
+  },
+  {
+    "seq": 238,
+    "outputFile": "otter-constant--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 239,
+    "outputFile": "otter-consume--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 240,
+    "outputFile": "otter-consumption--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 241,
+    "outputFile": "otter-context--s2--b006--v3.svg",
+    "note": "用横线代替单词，保留下划线动作。"
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-core--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 243,
+    "outputFile": "otter-crash--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "otter-credit--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 245,
+    "outputFile": "otter-credit--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 246,
+    "outputFile": "otter-credit--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "otter-crew--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 248,
+    "outputFile": "otter-crowd--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 249,
+    "outputFile": "otter-cure--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 250,
+    "outputFile": "otter-current--s2--b006--v3.svg",
+    "note": "两根导线连接电池两极，不以放射线表示点亮。"
+  },
+  {
+    "seq": 251,
+    "outputFile": "otter-curtain--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 252,
+    "outputFile": "otter-delicate--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 253,
+    "outputFile": "otter-deliver--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 254,
+    "outputFile": "otter-desert--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 255,
+    "outputFile": "otter-design--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 256,
+    "outputFile": "otter-desperate--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 257,
+    "outputFile": "otter-devote--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 258,
+    "outputFile": "otter-disaster--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 259,
+    "outputFile": "otter-distinguish--s3--b006--v3.svg",
+    "note": "按单人要求只画讲台旁的演讲者，听众在画外。"
+  },
+  {
+    "seq": 260,
+    "outputFile": "otter-domestic--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 261,
+    "outputFile": "otter-draft--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 262,
+    "outputFile": "otter-dramatic--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 263,
+    "outputFile": "otter-drill--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 264,
+    "outputFile": "otter-dynamic--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 265,
+    "outputFile": "otter-ease--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 266,
+    "outputFile": "otter-ecology--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 267,
+    "outputFile": "otter-edge--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 268,
+    "outputFile": "otter-emerge--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 269,
+    "outputFile": "otter-emerge--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 270,
+    "outputFile": "otter-emergency--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 271,
+    "outputFile": "otter-employ--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 272,
+    "outputFile": "otter-energetic--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 273,
+    "outputFile": "otter-entrance--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 274,
+    "outputFile": "otter-entry--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 275,
+    "outputFile": "otter-entry--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 276,
+    "outputFile": "otter-escape--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 277,
+    "outputFile": "otter-escape--s7--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 278,
+    "outputFile": "otter-essential--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 279,
+    "outputFile": "otter-establish--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 280,
+    "outputFile": "otter-establish--s6--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 281,
+    "outputFile": "otter-exchange--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 282,
+    "outputFile": "otter-exchange--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 283,
+    "outputFile": "otter-exhibition--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 284,
+    "outputFile": "otter-expert--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 285,
+    "outputFile": "otter-explode--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 286,
+    "outputFile": "otter-exposure--s2--b006--v3.svg",
+    "note": "晒伤的肤色无法用黑白线稿直接表现。"
+  },
+  {
+    "seq": 287,
+    "outputFile": "otter-extend--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 288,
+    "outputFile": "otter-failure--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 289,
+    "outputFile": "otter-fault--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 290,
+    "outputFile": "otter-favour--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 291,
+    "outputFile": "otter-female--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 292,
+    "outputFile": "otter-figure--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 293,
+    "outputFile": "otter-firm--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 294,
+    "outputFile": "otter-flash--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 295,
+    "outputFile": "otter-flash--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 296,
+    "outputFile": "otter-flat--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 297,
+    "outputFile": "otter-flavour--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 298,
+    "outputFile": "otter-flexible--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 299,
+    "outputFile": "otter-flood--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 300,
+    "outputFile": "otter-flood--s4--b006--v3.svg",
+    "note": ""
   }
 ]
