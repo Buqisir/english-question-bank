@@ -12,6 +12,7 @@ import { apiFetch, apiPath } from '../../services/httpClient'
 import { fetchGrammarBlankAnswers, fetchGrammarItemsOfFacet, type GrammarBlankItem } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
 import { preloadPaperFontsQueued } from '../../shared-ui/papersurface/paperFontLoader'
+import { printableTitle } from './handoutPapers'
 
 type Para = HandoutResSnap['body'][number]
 const run = (t: string, m?: HandoutRun['m']): HandoutRun => (m ? { t, m } : { t })
@@ -52,27 +53,10 @@ function optionParas(prefix: string, options: { label: string; content: string }
   return lines
 }
 
-// 有的卷导题时题组标题只写了内部键（如 listening.long-form、grammar-fill），或「卷名 + 内部键」，不能印到纸上：
-// 认得的键换成纸上的叫法，认不得的跳过，退到题型名。
-const SLUG_TITLE = /^[a-z0-9]+(?:[.\-_][a-z0-9]+)+$/
-const SLUG_TAIL = /\s+([a-z0-9]+(?:[.\-_][a-z0-9]+)*)$/
-const SLUG_NAMES: Record<string, string> = {
-  'listening.short-dialogue': '短对话', 'listening.long-form': '长对话和独白', 'seven-choices': '七选五', cloze: '完形填空',
-  'grammar-fill': '语法填空', 'writing.application': '应用文写作', 'writing.continuation': '读后续写',
-}
-function printableTitle(text: string | null | undefined): string {
-  const raw = String(text ?? '').trim()
-  if (!raw) return ''
-  const tail = SLUG_TAIL.exec(raw)?.[1]
-  const key = SLUG_TITLE.test(raw) || SLUG_NAMES[raw] ? raw : tail && /试题|试卷|考试/u.test(raw) ? tail : null
-  if (!key) return raw
-  const reading = /^reading[.\-_]([a-z])$/.exec(key)
-  return reading ? `Reading ${reading[1].toUpperCase()}` : SLUG_NAMES[key] ?? ''
-}
-
-export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
+/** only：只带这几道小题（听力一段材料的几道题；ref.facets 记题号），不带语篇。 */
+export function groupSnap(detail: QuestionGroupDetail, only?: Set<number>): HandoutResSnap {
   const body: Para[] = []
-  const material = (detail.passage?.materialText ?? '').trim()
+  const material = only ? '' : (detail.passage?.materialText ?? '').trim()
   for (const paragraph of material.split(/\n\s*\n|\n/).map(text => text.trim()).filter(Boolean)) {
     const figure = resolveFigureMarker(paragraph, [])
     if (figure) {
@@ -83,7 +67,7 @@ export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
     body.push({ k: 'p', t: passageRuns(paragraph) })
   }
   const answers: HandoutResSnap['answers'] = []
-  const questions = detail.questions ?? []
+  const questions = (detail.questions ?? []).filter(question => !only || only.has(Number(question.questionNo)))
   const optionKey = (question: (typeof questions)[number]) => [...(question.options ?? [])].sort((x, y) => x.displayOrder - y.displayOrder).map(option => `${option.label}${option.content}`).join('|')
   // 七选五这类：每题挂的是同一组选项，只在语篇后面印一次，下面不再逐题重复。
   const shared = questions.length > 1 && questions.every(question => !(question.stem ?? '').trim() || (question.stem ?? '').trim() === String(question.questionNo ?? '').trim())
@@ -122,6 +106,14 @@ export async function buildGroupBlock(groupId: string, memo?: FreshMemo): Promis
   const detail = await memoized(memo, `group:${groupId}`, () => fetchQuestionGroupDetail(groupId))
   const snap = groupSnap(detail)
   return { id: '', type: 'res', kind: 'group', ref: { ids: [groupId], ...(detail.canonicalPaperId ? { paperId: detail.canonicalPaperId } : {}), hash: handoutSnapHash(snap) }, snap }
+}
+
+/** 只带几道小题的原题块（听力按材料排时一段一块）：标题是拼的时候起的（「第 6 段材料（第 6–7 题）」），查新版时原样保留。 */
+async function freshGroupPart(block: HandoutResBlock, memo?: FreshMemo): Promise<HandoutResBlock> {
+  const groupId = block.ref.ids[0]
+  const detail = await memoized(memo, `group:${groupId}`, () => fetchQuestionGroupDetail(groupId))
+  const snap = { ...groupSnap(detail, new Set((block.ref.facets ?? []).map(Number))), title: block.snap.title }
+  return { ...block, ref: { ...block.ref, hash: handoutSnapHash(snap) }, snap }
 }
 
 export function blankSnap(items: GrammarBlankItem[], answers: Map<string, string[]>): HandoutResSnap {
@@ -203,6 +195,7 @@ export async function buildWordsBlock(paperId: string, paperTitle: string, entry
 /** 原题现在的快照（查新版用）。拼不出来（下线了、断网）返回 null，不提示。 */
 export async function freshSnap(block: HandoutResBlock, memo?: FreshMemo): Promise<HandoutResBlock | null> {
   try {
+    if (block.kind === 'group' && block.ref.facets?.length) return await freshGroupPart(block, memo)
     if (block.kind === 'group') return { ...await buildGroupBlock(block.ref.ids[0], memo), id: block.id }
     if (block.kind === 'blank') {
       const byId = new Map<string, GrammarBlankItem>()
@@ -235,6 +228,8 @@ export type LectureGroupSource = {
   translation: LecturePara[]
   listening: LecturePara[]
   writing: LecturePara[]
+  /** 听力：一段材料一项（原文带段标题、整段译文、这段几道题的题号）。 */
+  materials?: { label: string; nos: number[]; transcript: LecturePara[]; translation: LecturePara[] }[]
   facets: string[]
 }
 export type LectureSource = { paperId: string; groups: Record<string, LectureGroupSource> }
@@ -291,19 +286,31 @@ function partBox(part: HandoutPartKey, title: string, body: LecturePara[], teach
   }
 }
 
-// 一组题一个框（知识框能跨页）；只有超过配方每栏段数上限时才拆，第二个起标题写「（续）」。
+// 一组题一个框（知识框能跨页）；只有超过配方每栏段数、字数上限时才拆，第二个起标题写「（续）」。
 function partBoxes(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock[] {
-  // 段数和字数（一块最多 HANDOUT_LIMITS.blockText 字，留出标题）都不超：长听力原文、长解析拆成几框。
+  return unitBoxes(part, title, body.map(para => [para]), teacher)
+}
+
+/**
+ * 按单位拆框：一个单位（一道题的解析、一段听力材料）不拆开，只在单位之间拆（规划 12-19 第二轮 3）。
+ * 单个单位本身就超上限时才在它的段落之间拆。
+ */
+function unitBoxes(part: HandoutPartKey, title: string, units: LecturePara[][], teacher = false): HandoutBlock[] {
   const maxParas = HANDOUT_LIMITS.paragraphs
   const maxChars = HANDOUT_LIMITS.blockText - 200
+  const size = (para: LecturePara) => [...para.map(item => item.t).join('')].length
   const chunks: LecturePara[][] = [[]]
   let chars = 0
-  for (const para of body) {
-    const size = [...para.map(item => item.t).join('')].length
+  const push = (paras: LecturePara[], chunkChars: number) => {
     const last = chunks[chunks.length - 1]
-    if (last.length && (last.length >= maxParas || chars + size > maxChars)) { chunks.push([para]); chars = size } else { last.push(para); chars += size }
+    if (last.length && (last.length + paras.length > maxParas || chars + chunkChars > maxChars)) { chunks.push([...paras]); chars = chunkChars } else { last.push(...paras); chars += chunkChars }
   }
-  return chunks.map((chunk, index) => partBox(part, index ? `${title}（续）` : title, chunk, teacher))
+  for (const unit of units) {
+    const total = unit.reduce((sum, para) => sum + size(para), 0)
+    if (unit.length <= maxParas && total <= maxChars) { push(unit, total); continue }
+    for (const para of unit) push([para], size(para))
+  }
+  return chunks.filter(chunk => chunk.length).map((chunk, index) => partBox(part, index ? `${title}（续）` : title, chunk, teacher))
 }
 
 /** 答案行：五个一行。 */
@@ -321,6 +328,22 @@ function wordMarks(item: PaperVocabularyItem): HandoutRun[] {
 
 const PART_LABEL = Object.fromEntries(HANDOUT_PARTS.map(part => [part.key, part.label])) as Record<HandoutPartKey, string>
 
+/** 答案行 + 解析框。解析每题一个单位（题号答案加重起头），拆框只在题与题之间；没有预制解析时退回题目自带的解析。 */
+function answerBlocks(items: LectureGroupSource['items'], detail: QuestionGroupDetail, source: LectureGroupSource | null): HandoutBlock[] {
+  if (!items.length) return []
+  const units: LecturePara[][] = items.map((item) => {
+    if (item.paras.length > 1) return item.paras
+    const question = (detail.questions ?? []).find(entry => Number(entry.questionNo) === item.no)
+    const fallback = String(question?.explanation ?? '').trim()
+    return [item.paras[0] ?? [run(`${item.no}. ${item.answer}`, ['b'])], ...(fallback ? [[run(fallback)]] : [])]
+  })
+  // 没有解析（多数旧卷）就不出只有答案的解析框；答案行标 solo，老师版也印。
+  const analysed = !!source?.items.some(item => item.paras.length > 1) || units.some(unit => unit.length > 1)
+  const blocks: HandoutBlock[] = [{ ...textBlock([run('答案：', ['b']), ...answerLines(items).flatMap((line, i) => (i ? [run('\u3000\u3000'), ...line] : line))], 'answers'), ...(analysed ? {} : { solo: true }) }]
+  if (analysed) blocks.push(...unitBoxes('analysis', PART_LABEL.analysis, units, true))
+  return blocks
+}
+
 /** 一组题在讲评里的全部块（按清单的项打标记；默认关的两项不在这里生成）。 */
 function lectureGroupBlocks(card: { id: string; groupType: string; section: string }, detail: QuestionGroupDetail, paperId: string, source: LectureGroupSource | null, words: PaperVocabularyItem[], short: string): HandoutBlock[] {
   const snap = groupSnap(detail)
@@ -332,27 +355,34 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
   ]
   if (source?.guide.length) blocks.push(...partBoxes('guide', PART_LABEL.guide, source.guide))
   if (source?.sentences.length) blocks.push(...partBoxes('sentences', PART_LABEL.sentences, source.sentences))
-  if (source?.listening.length) blocks.push(...partBoxes('listening', PART_LABEL.listening, source.listening, true))
-  if (source?.writing.length) blocks.push(...partBoxes('writing', PART_LABEL.writing, source.writing))
-  // 答案：讲评里有的用讲评的（和答案页同一份），没有就用题目自带的。
-  const items = source?.items.length
-    ? source.items
-    : (detail.questions ?? []).map(question => ({ no: Number(question.questionNo) || 0, answer: String(question.answer ?? '').trim(), paras: [] as LecturePara[] }))
-        .filter(item => item.answer)
-  if (items.length && card.groupType !== 'writing') {
-    // 解析：每题一段起头（题号答案加重），没有预制解析时退回题目自带的解析。
-    const body: LecturePara[] = []
-    for (const item of items) {
-      if (item.paras.length > 1) { body.push(...item.paras); continue }
-      const question = (detail.questions ?? []).find(entry => Number(entry.questionNo) === item.no)
-      const fallback = String(question?.explanation ?? '').trim()
-      body.push(item.paras[0] ?? [run(`${item.no}. ${item.answer}`, ['b'])])
-      if (fallback) body.push([run(fallback)])
+  const materials = source?.materials ?? []
+  // 长对话和独白（每段材料两道题以上）按材料排：原题（只带这段的几道）→ 听力原文 → 译文 → 答案 → 解析，老师讲一段不用来回翻。
+  // 短对话一段一题，照旧整组排（规划 12-19 第二轮 4）。
+  if (materials.length && materials.every(material => material.nos.length >= 2)) {
+    blocks.splice(1, 1)
+    const items = source?.items ?? []
+    for (const material of materials) {
+      const nos = new Set(material.nos)
+      const part = groupSnap(detail, nos)
+      const snapPart = { ...part, title: [run(material.label)] }
+      blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'group', ref: { ids: [card.id], paperId, facets: material.nos.map(String), hash: handoutSnapHash(snapPart) }, snap: snapPart, part: 'original' })
+      blocks.push(...unitBoxes('listening', PART_LABEL.listening, [material.transcript], true))
+      if (material.translation.length) blocks.push(...partBoxes('translation', '译文', material.translation, true))
+      blocks.push(...answerBlocks(items.filter(item => nos.has(item.no)), detail, source))
     }
-    // 没有解析（多数旧卷）就不出只有答案的解析框；答案行标 solo，老师版也印。
-    const analysed = source?.items.some(item => item.paras.length > 1) || body.length > items.length
-    blocks.push({ ...textBlock([run('答案：', ['b']), ...answerLines(items).flatMap((line, i) => (i ? [run('\u3000\u3000'), ...line] : line))], 'answers'), ...(analysed ? {} : { solo: true }) })
-    if (analysed) blocks.push(...partBoxes('analysis', PART_LABEL.analysis, body, true))
+  } else {
+    if (materials.length) {
+      blocks.push(...unitBoxes('listening', PART_LABEL.listening, materials.map(material => material.transcript), true))
+      const zh = materials.filter(material => material.translation.length)
+      if (zh.length) blocks.push(...unitBoxes('translation', '译文', zh.map(material => material.translation), true))
+    } else if (source?.listening.length) blocks.push(...partBoxes('listening', PART_LABEL.listening, source.listening, true))
+    if (source?.writing.length) blocks.push(...partBoxes('writing', PART_LABEL.writing, source.writing))
+    // 答案：讲评里有的用讲评的（和答案页同一份），没有就用题目自带的。
+    const items = source?.items.length
+      ? source.items
+      : (detail.questions ?? []).map(question => ({ no: Number(question.questionNo) || 0, answer: String(question.answer ?? '').trim(), paras: [] as LecturePara[] }))
+          .filter(item => item.answer)
+    if (card.groupType !== 'writing') blocks.push(...answerBlocks(items, detail, source))
   }
   const own = words.filter(item => item.example?.groupId === card.id).slice(0, 30)
   if (own.length) {
@@ -389,9 +419,13 @@ export async function lectureRecipe(paper: { paperId: string; title: string; gro
     { id: newHandoutBlockId(), type: 'heading', level: 1, text: [run(`${short} 讲评`)] },
     textBlock([]),
   ]
-  paper.groups.forEach((card, index) => {
-    blocks.push(...lectureGroupBlocks(card, details[index], paper.paperId, source?.groups[card.id] ?? null, words, short))
-  })
+  // 按卷面题号排（听力最前、写作最后）：题组列表的顺序不可靠（规划 12-19 第二轮 1）；没有题号的放最后，同号保持原顺序。
+  const firstNo = (detail: QuestionGroupDetail) => Math.min(...(detail.questions ?? []).map(question => Number(question.questionNo)).filter(no => Number.isFinite(no) && no > 0))
+  const order = paper.groups.map((card, index) => ({ card, detail: details[index], index, no: firstNo(details[index]) }))
+    .sort((x, y) => (x.no - y.no) || (x.index - y.index))
+  for (const { card, detail } of order) {
+    blocks.push(...lectureGroupBlocks(card, detail, paper.paperId, source?.groups[card.id] ?? null, words, short))
+  }
   const has = new Set<HandoutPartKey>(blocks.map(block => block.part).filter((part): part is HandoutPartKey => !!part))
   const groups = Object.values(source?.groups ?? {})
   if (groups.some(group => group.translation.length)) has.add('translation')

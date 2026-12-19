@@ -22,6 +22,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { committedAssetPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
+import { isLineWrapBreak } from '../../shared/listening-sentences/lineWraps.mjs'
 
 export const LECTURE_ANALYSIS_FILES = Object.freeze({
   reading: 'reading-choice-analysis-v1.json',
@@ -246,6 +247,7 @@ function listeningGroup(asset, group, analysis) {
     return { no: question.questionNo, answer, paras }
   }).filter(Boolean)
   const listening = []
+  const blocks = []
   const no = id => asset.content.questions?.[id]?.questionNo
   const materials = Object.values(isObject(analysis?.materials) ? analysis.materials : {})
     .filter(material => array(material?.questionIds).some(id => ids.has(id)))
@@ -255,12 +257,34 @@ function listeningGroup(asset, group, analysis) {
     const range = numbers.length > 1 ? `第 ${numbers[0]}–${numbers.at(-1)} 题` : numbers.length ? `第 ${numbers[0]} 题` : ''
     // 段号按整卷听力的段（listening-text-6 是第 6 段），第二节不从 1 重数；认不出来才按组内顺序。
     const segment = Number(/(\d+)$/u.exec(str(material.segmentId))?.[1]) || index + 1
-    listening.push(para(b(`第 ${segment} 段材料${range ? `（${range}）` : ''}`)))
-    for (const text of lines(material.transcript)) listening.push(para(r(text)))
+    const label = `第 ${segment} 段材料${range ? `（${range}）` : ''}`
+    const transcript = transcriptTurns(material.transcript)
     const zh = lines(material.translationZh)
-    if (zh.length) listening.push(para(b('译文：'), r(zh.join(' '))))
+    // 一段材料一个单位：原文（带段标题）、译文（整段一段，跟「全文翻译」开关走）、这段几道题的题号。
+    blocks.push({ label, nos: numbers, transcript: [para(b(label)), ...transcript], translation: zh.length ? [para(b(`${label}译文：`), r(zh.join(' ')))] : [] })
+    listening.push(para(b(label)), ...transcript)
   })
-  return { items, guide: [], listening, sentences: [], translation: [] }
+  return { items, guide: [], listening, materials: blocks, sentences: [], translation: [] }
+}
+
+// 听力原文按话轮分段：带 W:/M:（Man:、Woman:、A:、Speaker 1:）的，一个话轮一段、标签加重；
+// 印刷折行（上一行没句末标点、下一行不是标签）并回一段。没有标签就照原文一行一段（不补也不猜）。
+const TURN_LABEL = /^((?:[A-Z]\d?|Speaker \d+|Man|Woman):)\s*(.*)$/u
+const INLINE_TURN = /\s+(?=(?:W|M|Man|Woman):\s)/u
+function transcriptTurns(value) {
+  const rows = lines(value).flatMap(line => line.split(INLINE_TURN).map(part => part.trim()).filter(Boolean))
+  const labelled = rows.some(row => TURN_LABEL.test(row))
+  if (!labelled) return rows.map(row => para(r(row)))
+  const turns = []
+  for (const row of rows) {
+    const last = turns.at(-1)
+    if (last && !TURN_LABEL.test(row) && isLineWrapBreak(last.text, row)) { last.text += ` ${row}`; continue }
+    turns.push({ text: row })
+  }
+  return turns.map(({ text }) => {
+    const match = TURN_LABEL.exec(text)
+    return match ? para(b(match[1]), r(` ${match[2]}`)) : para(r(text))
+  })
 }
 
 function writingGroup(asset, group, analysis) {
@@ -329,6 +353,7 @@ export function lectureSourceFromFiles({ asset, analyses }) {
       translation: built.translation ?? [],
       listening: built.listening ?? [],
       writing: built.writing ?? [],
+      ...(built.materials?.length ? { materials: built.materials } : {}),
       facets: built.facets ?? [],
     }
   }

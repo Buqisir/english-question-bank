@@ -88,6 +88,8 @@ const LABEL_CHARS = 24
 /** 原文段内小标题最多这么多字；句末标点（含紧跟的引号）收尾的不算小标题。 */
 const PASSAGE_HEAD_CHARS = 60
 const SENTENCE_END = /[.?!。？！]["'”’」』）)]*$/u
+/** 分号、逗号、顿号收尾的是列表项或半句（写作要求「（1） 介绍拍摄计划；」），也不算小标题。 */
+const CLAUSE_END = /[；;，,、]["'”’」』）)]*$/u
 /** 七选五备选项：字母开头（A. / B．）。 */
 const LETTER_OPTION = /^[A-G]\s*[.．]/
 /** 解析框里的题号行：「41. B」「32. C 细节理解」。 */
@@ -125,7 +127,7 @@ export function markLineGlue(lines, units) {
     const short = n === 1 && (unit.title || unit.chars <= LABEL_CHARS)
     // 标签行：块名、框标题，或一行短段且像标题（整行加粗、冒号收尾、Dear 开头）。只是短的正文行（「线索：…」）不算。
     // 资源块原文里的段内小标题（「Contest Rules」「Awards」「比赛规则」）：单独一行、不超过 PASSAGE_HEAD_CHARS 字、没有句末标点。
-    const passageHead = unit.passage && n === 1 && unit.chars <= PASSAGE_HEAD_CHARS && !SENTENCE_END.test(unit.text || '')
+    const passageHead = unit.passage && n === 1 && unit.chars <= PASSAGE_HEAD_CHARS && !SENTENCE_END.test(unit.text || '') && !CLAUSE_END.test(unit.text || '')
     const heading = unit.title || passageHead || (short && (unit.bold || /[:：]$/u.test(unit.text || '') || /^dear\b/i.test(unit.text || '')))
     groups.push({ top: unit.top, bottom: unit.bottom, keep: false, short, heading, number: heading && QUESTION_NO.test(unit.text || ''), signOff: short && SIGN_OFF.test(unit.text || '') })
   }

@@ -204,6 +204,10 @@ check('unknown tool and empty title are refused',
     const said = L(0, 8)
     markLineGlue(said, [U(0, 3, 'p', { passage: true }), U(3, 1, 'p', { passage: true, chars: 9, text: 'He left.' }), U(4, 4, 'p', { passage: true })])
     check('a one-line sentence in a passage is not a subheading', said[3].glue !== true, JSON.stringify(said))
+    // 写作要求的列表项（「（1） 介绍拍摄计划；」分号、逗号收尾）也不是小标题：可以在它们之间换页。
+    const list = L(0, 8)
+    markLineGlue(list, [U(0, 2, 'p', { passage: true }), ...['（1） 介绍拍摄计划；', '（2） 询问网友的兴趣；', '（3） 诚邀来华体验中国文化。'].map((text, k) => U(2 + k, 1, 'p', { passage: true, chars: 10, text })), U(5, 3, 'p', { passage: true })])
+    check('list items ending in ；/， are not subheadings', list[3].glue !== true, JSON.stringify(list))
     // 通用检查：能放下的单位不许挪到下一页（handoutLooseBreaks）。
     const items = [{ id: 'fill', height: 700, lines: null }, { id: 'ana', height: 24 * 20, lines: ana, framed: true }]
     const laid = paginateHandout(items, 1000)
@@ -312,6 +316,19 @@ check('unknown tool and empty title are refused',
     text(source.groups.l.listening).includes('第 6 段材料（第 1–2 题）') && text(source.groups.l.listening).includes('M: At six.')
     && text(source.groups.l.items[0].paras).includes('原文说六点') && text(source.groups.l.items[0].paras).includes('B 项（七点）错在：七点是火车开的时间。'),
     text(source.groups.l.listening) + text(source.groups.l.items[0].paras))
+  // 听力按材料给（规划 12-19 第二轮）：译文不进原文（跟「全文翻译」开关走）；W:/M: 一个话轮一段、标签加重，印刷折行并回去。
+  const material = source.groups.l.materials?.[0]
+  check('lecture source: listening materials carry their question numbers, transcript and a separate whole translation',
+    material?.label === '第 6 段材料（第 1–2 题）' && material.nos.join() === '1,2' && !text(source.groups.l.listening).includes('几点')
+    && material.translation.length === 1 && text(material.translation).includes('女：几点？ 男：六点。'), JSON.stringify(material))
+  const turnsOf = transcript => lectureSourceFromFiles({ asset, analyses: { listening: { ...listening, materials: { m1: { ...listening.materials.m1, transcript } } } } }).groups.l.materials[0].transcript.slice(1)
+  const turns = turnsOf('W: Are you going to the\nconcert tonight? M: I am. Why?\nW: Can I come too?')
+  check('lecture source: one paragraph per W:/M: turn, label bold, printed line wraps joined, inline labels split',
+    turns.length === 3 && turns.every(runs => runs[0].m?.includes('b') && /^[WM]:$/u.test(runs[0].t))
+    && text([turns[0]]) === 'W: Are you going to the concert tonight?' && text([turns[1]]) === 'M: I am. Why?', JSON.stringify(turns))
+  const bare = turnsOf('Good morning, everyone.\nToday we talk about trees.')
+  check('lecture source: a transcript without speaker labels prints line by line, nothing guessed',
+    bare.length === 2 && bare.every(runs => !runs.some(item => item.m)), JSON.stringify(bare))
   // 写作范文只印一篇（第二批收尾 2）：有卷子自带的官方范文只印它，没有才印站内 AI 那篇。
   const writingAsset = { paper: { paperId: 'paper-fx' }, content: { groups: { w: { groupId: 'w', groupType: 'writing', questionIds: [] } }, questions: {} }, answerKey: { answers: {} } }
   const essays = w => text(lectureSourceFromFiles({ asset: writingAsset, analyses: { writing: { groups: { w: { writing: w } } } } }).groups.w.writing)
