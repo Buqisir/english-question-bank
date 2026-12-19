@@ -137,6 +137,21 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [toast, setToast] = useState<{ message: string; token: number; kind: 'success' | 'error' } | null>(null)
   // 提示的号每次加一，同一句话再出现也会重新弹出。
   const say = (message: string, kind: 'success' | 'error') => setToast(prev => ({ message, kind, token: (prev?.token ?? 0) + 1 }))
+  // 手机上提示让开底部的标签栏和操作条（规划验收 12-19）：量贴着视口底的那几条，写进共享的 --eqb-toast-clearance。
+  useEffect(() => {
+    if (!toast) return
+    const root = document.documentElement
+    const frame = requestAnimationFrame(() => {
+      let reach = 0
+      for (const bar of document.querySelectorAll<HTMLElement>('.eqb-bottom-tabs, .handout-band')) {
+        const box = bar.getBoundingClientRect()
+        if (box.height > 0 && box.bottom > window.innerHeight - 100) reach = Math.max(reach, window.innerHeight - box.top)
+      }
+      const base = window.matchMedia('(max-width: 640px)').matches ? 16 : 24
+      root.style.setProperty('--eqb-toast-clearance', `${Math.max(0, Math.ceil(reach + 12 - base))}px`)
+    })
+    return () => { cancelAnimationFrame(frame); root.style.removeProperty('--eqb-toast-clearance') }
+  }, [toast])
   // 右边一次只开一样：站内资源或讲义设置（和草稿卷的右栏一样）。
   const [rightPanel, setRightPanel] = useState<'res' | 'settings' | 'look' | null>(null)
   const settingsOpen = rightPanel === 'settings'
