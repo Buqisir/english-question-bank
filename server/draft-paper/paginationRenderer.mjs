@@ -147,8 +147,10 @@ export async function renderPaginatedPaper(printHtml, {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
   }
-  if (!serializeHtml && (onSerialized || !generatePdf)) {
-    throw new Error('renderPaginatedPaper: serializeHtml:false is for a PDF-only render (no onSerialized, generatePdf on)')
+  // A measuring render (generatePdf: false) never serializes anyway; only a
+  // serialized-HTML callback cannot be honoured without the HTML.
+  if (!serializeHtml && onSerialized) {
+    throw new Error('renderPaginatedPaper: serializeHtml:false cannot call onSerialized')
   }
   const polyfillSource = pagedjsPolyfillSource()
 

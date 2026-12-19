@@ -239,6 +239,9 @@ async function main() {
   assert('serializeHtml:false keeps the same page count', pdfOnly.pageCount === runs[0].pageCount,
     `pageCount=${pdfOnly.pageCount} vs ${runs[0].pageCount}`)
   assert('serializeHtml:false still returns a PDF', Buffer.from(pdfOnly.pdfBytes.slice(0, 5)).toString('latin1') === '%PDF-')
+  // The pack planner also measures with generatePdf:false through the same wrapper (2026-12-19 regression).
+  const measured = await renderPaginatedPaper(html, { serializeHtml: false, generatePdf: false })
+  assert('serializeHtml:false with generatePdf:false measures without a PDF', measured.pageCount === runs[0].pageCount && measured.pdfBytes === undefined)
 
   await closeChromiumPool()
 
