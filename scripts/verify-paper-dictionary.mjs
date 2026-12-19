@@ -33,6 +33,8 @@ import { installOtterPhraseFixture, laterText, officeText, takeOffText, source a
 import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -973,6 +975,130 @@ evilRuntime.close()
   }, phraseContext)).parsed
   check('each contextual phrase carries its own paragraph locator across a selection',
     across.phrases?.map(hit => hit.source.paragraphId).join(',') === 'p1,p1,p2')
+  {
+    // 卷面点词、划选读词典底座的出现行（规划线程 12-19）：worker 的 otterAt 在这里同步答（同一个 otterReads.at），
+    // 判过义的给本文义，没判义的照样给词条，块哈希对不上、读者看不到、worker 超时都退到按字面/词形查词条并带上原因。
+    const sideFile = path.join(temp, 'otter-side-lookup.sqlite')
+    const sideIndex = openOtterIndex({ filePath: sideFile })
+    sideIndex.setMeta('index_enabled', '1')
+    const paperMeta = (paperId, visibility = 'public') => ({ paperId, versionName: 'v1', publicationDigest: 'd', visibility, tier: 'gaokao',
+      year: 2025, title: paperId, shortTitle: paperId, matcherVersion: 'm' })
+    const sideBlocks = (hash = null) => [
+      { blockKey: 'k-p1', ordinal: 0, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p1', text: phraseText,
+        blockHash: hash ?? hashPhraseBlock(phraseText) },
+      { blockKey: 'k-p2', ordinal: 1, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p2', text: laterText,
+        blockHash: hashPhraseBlock(laterText) },
+    ]
+    const sideRows = [
+      { blockKey: 'k-p1', sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'gave', entryId: 'w:give' },
+      { blockKey: 'k-p1', sentence: 1, sentenceStart: 0, start: 4, end: 14, surface: 'gave it up', entryId: 'w:give-up', parts: [[4, 8], [12, 14]] },
+      { blockKey: 'k-p1', sentence: 1, sentenceStart: 0, start: 19, end: 23, surface: 'made', entryId: 'w:make' },
+      { blockKey: 'k-p1', sentence: 1, sentenceStart: 0, start: 19, end: 35, surface: 'made up her mind', entryId: 'w:make-up-ones-mind' },
+      { blockKey: 'k-p2', sentence: 2, sentenceStart: 11, start: 0, end: 6, surface: 'Due to', entryId: 'w:due-to' },
+    ]
+    const judge = paperId => sideIndex.writeSenseAnnotations([
+      { paperId, blockKey: 'k-p1', sentence: 1, start: 4, end: 8, entryId: 'w:give', senseId: 'w:give#s1', blockHash: hashPhraseBlock(phraseText) },
+      { paperId, blockKey: 'k-p1', sentence: 1, start: 4, end: 14, entryId: 'w:give-up', senseId: 'w:give-up#s1', blockHash: hashPhraseBlock(phraseText) },
+    ], { source: 'editor' })
+    sideIndex.replacePaper(paperMeta(phraseSource.paperId), sideBlocks(), sideRows)
+    judge(phraseSource.paperId)
+    sideIndex.replacePaper(paperMeta('paper-side-only'), sideBlocks(), sideRows)
+    judge('paper-side-only')
+    sideIndex.replacePaper(paperMeta('paper-side-stale'), sideBlocks('H-old'), sideRows)
+    sideIndex.replacePaper(paperMeta('paper-side-staff', 'staff'), sideBlocks(), sideRows)
+    sideIndex.replacePaper(paperMeta('paper-side-amb'), sideBlocks(), [
+      { ...sideRows[0], ambiguous: true }, { ...sideRows[0], entryId: 'w:run', ambiguous: true }])
+    const reads = createOtterReads({ rootDir: temp })
+    let mode = 'answer'
+    let halted = false
+    const sideCalls = []
+    const lastAt = () => sideCalls.filter(item => item.op === 'otterAt').at(-1)
+    shareInsightsClient(() => ({
+      inFlight: () => ['bands'],
+      halted: () => halted,
+      call: async (index, op, args, { timeoutMs } = {}) => {
+        sideCalls.push({ op, args, timeoutMs })
+        if (mode === 'slow') return new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('词典计算超时'), { code: 'OTTER_INSIGHTS_TIMEOUT' })), timeoutMs))
+        return structuredClone(reads.at(index, args))
+      },
+    }))
+    const warned = []
+    const warn = console.warn
+    const info = console.info
+    console.warn = (...args) => warned.push(args.join(' '))
+    console.info = (...args) => warned.push(args.join(' '))
+    const sideContext = { ...phraseContext, otterIndex: sideIndex }
+    const onPaper = async (paperId, selectedText, streamId = 'passage') => {
+      activeSource = { ...phraseSource, paperId }
+      const textOf = streamId === 'passage' ? phraseText : laterText
+      const start = textOf.indexOf(selectedText)
+      const body = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId, sourceRevision: phraseSource.sourceRevision,
+        segments: [{ streamId, start, end: start + selectedText.length, selectedText }] }, sideContext)).parsed
+      activeSource = phraseSource
+      return body
+    }
+    try {
+      const judged = await onPaper(phraseSource.paperId, 'gave')
+      check('side rows: a judged word gives its entry and in-text sense, and the phrase it belongs to',
+        judged.otter?.entryId === 'w:give' && judged.otterSenseId === 'w:give#s1' && judged.lookupSource === 'side-rows'
+        && judged.phrases?.[0]?.entryId === 'w:give-up' && lastAt()?.timeoutMs === 300,
+        JSON.stringify(judged))
+      check('side rows: the worker gets the block locator, hash and code point range, not text',
+        JSON.stringify(lastAt()?.args.spans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(phraseText), from: 4, to: 8 }]))
+      const unjudged = await onPaper(phraseSource.paperId, 'made')
+      check('side rows: an unjudged word still gives its entry, without an in-text sense',
+        unjudged.otter?.entryId === 'w:make' && unjudged.otterSenseId === null && unjudged.lookupSource === 'side-rows', JSON.stringify(unjudged))
+      const phrase = await onPaper(phraseSource.paperId, 'gave it up')
+      check('side rows: an exact judged phrase gives the phrase entry and its sense',
+        phrase.otter?.entryId === 'w:give-up' && phrase.otterSenseId === 'w:give-up#s1' && phrase.lookupSource === 'side-rows', JSON.stringify(phrase))
+      const mind = await onPaper(phraseSource.paperId, 'made up her mind')
+      check('side rows: an exact unjudged phrase gives the phrase entry without a sense',
+        mind.otter?.entryId === 'w:make-up-ones-mind' && mind.otterSenseId === null && mind.lookupSource === 'side-rows', JSON.stringify(mind))
+      const due = await onPaper(phraseSource.paperId, 'Due to', 'later')
+      check('side rows: a phrase in a later sentence is placed by its sentence start',
+        due.otter?.entryId === 'w:due-to' && due.lookupSource === 'side-rows', JSON.stringify(due))
+      const fresh = await onPaper('paper-side-only', 'gave it up')
+      check('side rows: a phrase on a paper the git shards do not have is found with its sense',
+        fresh.otter?.entryId === 'w:give-up' && fresh.otterSenseId === 'w:give-up#s1' && fresh.lookupSource === 'side-rows', JSON.stringify(fresh))
+      const stale = await onPaper('paper-side-stale', 'gave')
+      check('side rows: a block whose hash moved falls back to the word form, says why, and is logged',
+        stale.otter?.entryId === 'w:give' && stale.otterSenseId === null && stale.lookupSource === 'surface'
+        && stale.lookupSideState === 'stale' && warned.some(line => line.includes('stale-block') && line.includes('paper-side-stale')), JSON.stringify(stale))
+      const staffOnly = await onPaper('paper-side-staff', 'made up her mind')
+      check('side rows: a staff-only paper gives a student no rows (literal fallback, says hidden)',
+        lastAt()?.args.staff === false && staffOnly.otter?.entryId === 'w:make-up-ones-mind' && staffOnly.otterSenseId === null
+          && staffOnly.lookupSource === 'literal' && staffOnly.lookupSideState === 'hidden', JSON.stringify(staffOnly))
+      const amb = await onPaper('paper-side-amb', 'gave')
+      check('side rows: one place carrying two entries is not guessed (word form, no sense)',
+        amb.otter?.entryId === 'w:give' && amb.otterSenseId === null && amb.lookupSource === 'surface', JSON.stringify(amb))
+      halted = true
+      const atBefore = sideCalls.filter(item => item.op === 'otterAt').length
+      const stopped = await onPaper(phraseSource.paperId, 'gave')
+      check('side rows: a halted worker is not woken, the git shards answer',
+        sideCalls.filter(item => item.op === 'otterAt').length === atBefore && stopped.lookupSource === 'git-rows', JSON.stringify(stopped))
+      halted = false
+      mode = 'slow'
+      const slow = await onPaper(phraseSource.paperId, 'gave')
+      check('side rows: a worker that does not answer in 300 ms falls back and logs what it was busy with',
+        slow.otter?.entryId === 'w:give' && slow.otterSenseId === null && slow.lookupSideState === 'timeout'
+        && warned.some(line => line.includes('lookup side-rows timeout') && line.includes('"inFlight":["bands"]')), JSON.stringify(slow))
+      mode = 'answer'
+      const gitRuntime = createPaperDictionaryRuntime({ rootDir: temp, loadSource: () => activeSource,
+        env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173', QUESTION_BANK_OTTER_LOOKUP: 'git' } })
+      const callsBefore = sideCalls.filter(item => item.op === 'otterAt').length
+      const rolled = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId: phraseSource.paperId, sourceRevision: phraseSource.sourceRevision,
+        segments: [{ streamId: 'passage', start: 4, end: 8, selectedText: 'gave' }] }, { ...sideContext, paperDictionary: gitRuntime })).parsed
+      check('QUESTION_BANK_OTTER_LOOKUP=git keeps the git shard read for one release cycle',
+        sideCalls.filter(item => item.op === 'otterAt').length === callsBefore && rolled.otterSenseId === 'w:give#s1' && rolled.lookupSource === 'git-rows', JSON.stringify(rolled))
+      gitRuntime.close()
+    } finally {
+      console.warn = warn
+      console.info = info
+      shareInsightsClient(null)
+      activeSource = phraseSource
+      sideIndex.close()
+    }
+  }
   const get = (pathname, params) => {
     const response = createResponse()
     const url = new URL(`http://localhost/api/paper-dictionary/${pathname}?${new URLSearchParams(params)}`)

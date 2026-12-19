@@ -19,7 +19,7 @@ export const occurrenceKey = (...parts) => JSON.stringify(parts)
 export const OTTER_OCCURRENCE_CACHE_SIZE = 40
 export const validOccurrencePaperId = id => typeof id === 'string' && /^paper-[a-zA-Z0-9-]+$/u.test(id)
 
-function leafLocator(leaf) {
+export function leafLocator(leaf) {
   if (leaf.kind === 'option') return leaf.id.replace(/:([^:]+)$/, '#option=$1')
   if (leaf.kind === 'option-bank') return `option-bank:${leaf.id}`
   return leaf.id
@@ -442,6 +442,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     isRedirected: entryId => redirects.has(entryId),
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
+    /** 义项 rehome 后的 id（合并词条、义项搬家后旧义项给新义项；卷面点词读底座的行用）。 */
+    keptSenseId: senseId => redirectTables.sense(senseId).senseId,
     findId,
     paperRows,
     search: (surface, db) => search(surface, db, findId),

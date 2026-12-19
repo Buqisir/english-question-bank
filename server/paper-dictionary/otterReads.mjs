@@ -79,6 +79,12 @@ export function createOtterReads({ rootDir, levels = null, now = () => Date.now(
         ...(table.generation !== index.generation ? { asOfGeneration: table.generation } : {}) }
     },
 
+    /** 卷面点词、划选：这几块各取一段的出现行（见 otterIndex.occurrencesAt）；底座没就绪 notReady。 */
+    at(index, { paperId, spans = [], staff = false } = {}) {
+      if (notReady(index)) return { state: 'notReady', spans: [] }
+      return index.occurrencesAt(String(paperId), spans.slice(0, 8), { viewer: viewerOf({ staff }) })
+    },
+
     /** 按词找篇章：前一页题组和每组几句，加分面、计数；出处名等由主线程补。 */
     passages(index, { entryId, source = 'all', type = null, senseId = null, staff = false } = {}) {
       const viewer = viewerOf({ staff })

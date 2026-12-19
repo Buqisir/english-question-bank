@@ -49,8 +49,12 @@ import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
+import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
+// 卷面点词等底座出现行最多这么久（目标热 < 20 ms、冷 < 200 ms）；超过当没有行。慢于 LOOKUP_SLOW_MS 记一笔。
+const LOOKUP_WAIT_MS = 300
+const LOOKUP_SLOW_MS = 100
 
 function serviceError(code, message, status) {
   const error = new Error(message)
@@ -401,10 +405,15 @@ export function createPaperDictionaryRuntime({
     if (!word && slices.length === 1 && !/\S\s+\S/.test(slice.selectedText)) {
       throw serviceError('DICTIONARY_NOT_A_WORD', 'Selection is not one complete English word', 400)
     }
-    const hits = slices.flatMap(({ stream, segment }) => otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
+    // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
+    const side = await sideOccurrences({ body, slices, word, context })
+    const hits = side ? side.hits
+      : slices.flatMap(({ stream, segment }) => otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
     const exact = slices.length === 1 ? hits.filter(hit => hit.exact) : []
     const primary = exact.length === 1 ? exact[0] : null
-    const match = word ? senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface) : null
+    const occurrence = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
+    // 没判义的行（senseId 为 null）照样给词条，只是不给本文义。
+    const match = word && occurrence ? (occurrence.senseId ? senseFitsForm(occurrence, word.surface) : occurrence) : null
     const found = word ? otter?.find(word.surface) : null
     // 选中的就是一个短语本身（in front of、made up her mind），但这一处没有预制的短语出现记录：git 分片里没有这份卷
     // （新卷、软发布卷），或这一行还没判义。按选中的字面走和查词框一样的搜索（词形、物主代词、拼写变体），
@@ -415,6 +424,10 @@ export function createPaperDictionaryRuntime({
       ? otter?.searchId?.(literalText, dictionary().db) ?? null : null
     const entry = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
       ?? (literalId ? otter.entryById(literalId) : null)
+    // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形。
+    const lookupSource = !entry ? null
+      : primary || match?.entry === entry ? (side ? 'side-rows' : 'git-rows')
+        : literalId && entry.entryId === literalId && !word ? 'literal' : 'surface'
     // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
     const nearby = word && entry && !hits.length ? otter?.nearbyPhrases?.(slice.stream, word, entry) ?? [] : []
     const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh }) => [
@@ -441,9 +454,49 @@ export function createPaperDictionaryRuntime({
       truncated: false,
       attribution: lexical.attribution,
       otter: await withRelatedPhrases(entry, { context }),
-      otterSenseId: primary?.sense.senseId ?? match?.senseId ?? null,
+      otterSenseId: (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null,
       ...(phrases.length ? { phrases } : {}),
+      ...(lookupSource ? { lookupSource } : {}),
+      ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     })
+  }
+
+  // 卷面点词、划选读底座的出现行（规划线程 12-19）。worker 在跑长任务时小请求要排队，等不过 LOOKUP_WAIT_MS 就当这一处
+  // 没有行（退到按字面、按词形查词条），并记一笔：超时次数和 worker 当时手上的方法，上线一周后报超时占比。
+  // 块哈希对不上（卷返修后底座还没重建）也记一笔，数量说明对账延迟。返回 null = 不读底座（开关 git、没有底座或 worker）。
+  async function sideOccurrences({ body, slices, word, context }) {
+    if (lookupFrom !== 'index') return null
+    const side = sideReads(context)
+    // worker 多次内存超限停用后（halted）不再拉起它，这一处读 git 分片（分片还在，留着的这一个周期里）。
+    if (!side || !otter?.available || side.client.halted?.()) return null
+    const spans = selectionSpans(slices)
+    const empty = state => ({ state, match: null, hits: [] })
+    if (!spans.length) return empty('noBlock')
+    const started = performance.now()
+    let answer
+    try {
+      answer = await side.client.call(side.index, 'otterAt', { paperId: body.paperId, spans: spanArgs(spans), staff: side.staff },
+        { timeoutMs: LOOKUP_WAIT_MS })
+    } catch (error) {
+      const timeout = error.code === 'OTTER_INSIGHTS_TIMEOUT'
+      console.warn(`[paper-dictionary] lookup side-rows ${timeout ? 'timeout' : 'error'} ${JSON.stringify({
+        paperId: body.paperId, waitedMs: Math.round(performance.now() - started), code: error.code ?? null,
+        inFlight: side.client.inFlight?.() ?? null })}`)
+      // 计算线程挂了（重启中）：这一处读 git 分片；超时和其他错误当没有行。
+      if (error.code === 'OTTER_INSIGHTS_DOWN') return null
+      return empty(timeout ? 'timeout' : 'error')
+    }
+    const tookMs = Math.round((performance.now() - started) * 10) / 10
+    const states = answer.state === 'ok' ? answer.spans.map(item => item.state) : [answer.state]
+    if (states.includes('stale')) {
+      console.info(`[paper-dictionary] lookup side-rows stale-block ${JSON.stringify({ paperId: body.paperId,
+        locators: spans.filter((_, at) => answer.spans[at]?.state === 'stale').map(span => span.locator) })}`)
+    }
+    if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
+    if (answer.state !== 'ok') return empty(answer.state)
+    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter, senseOf: otter.keptSenseId })
+    const state = states.every(item => item === 'ok') ? 'ok' : states.find(item => item !== 'ok')
+    return { state, match, hits }
   }
 
   function admitEntry(context, userId) {
@@ -511,6 +564,8 @@ export function createPaperDictionaryRuntime({
   // QUESTION_BANK_OTTER_READS=git 退回旧的 git 数据读法（留一个发布周期，回滚办法见上线说明）。
   // 没有底座或 worker 的环境（脚本、只开词条接口的测试）照旧读 git 数据。
   const readsFrom = String(env.QUESTION_BANK_OTTER_READS ?? 'index').trim() === 'git' ? 'git' : 'index'
+  // 卷面点词、划选的出现行另有一个开关（规划线程 12-19，留一个发版周期）：QUESTION_BANK_OTTER_LOOKUP=git 只把这一处退回 git 分片。
+  const lookupFrom = readsFrom === 'git' || String(env.QUESTION_BANK_OTTER_LOOKUP ?? 'index').trim() === 'git' ? 'git' : 'index'
   function sideReads(context) {
     if (readsFrom !== 'index') return null
     const index = context?.otterIndex

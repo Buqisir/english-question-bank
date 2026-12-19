@@ -119,6 +119,7 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'stats') value = heapStats()
     else if (op === 'senseQueuePaper') value = senseQueuePaper(args)
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
+    else if (op === 'otterAt') value = reads.at(indexNow(), args)
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
     else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)
