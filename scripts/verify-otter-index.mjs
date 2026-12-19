@@ -104,6 +104,13 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       // 完形、七选五不走这条规则：含空的句子一字不变（空本来就不是词，括号里的词照常算）。
       const cloze = run('group:p:cloze', 'We look forward to __61__ (see) you.')
       assert(cloze.includes('w:see:see'), 'cloze is unchanged: words in brackets still count there')
+      // 完形、七选五和阅读一样走老路：含空、带括号、带题号的句子，三种题组逐行相同（规则只对语法填空生效）。
+      for (const raw of ['We look forward to __61__ (see) you.', 'Too much fat stops it from 57._____(absorb) by the body.',
+        'They took 56 ____ (active) part in it.', '__41__ It was the first time she had taken part in such a race.']) {
+        const reading = run('group:p:reading-a', raw)
+        assert.deepEqual(run('group:p:cloze', raw), reading, `cloze rows unchanged for ${raw}`)
+        assert.deepEqual(run('group:p:seven-choices', raw), reading, `seven-choices rows unchanged for ${raw}`)
+      }
     }
     // BUB-518 升词条（Owner 12-16）：anymore 是短语 any more 的写法变体，单 token 也计进短语；cannot 挂 can 的否定形。
     assert(phrasesIn("She doesn't live here anymore.").includes('w:any-more=anymore'))
