@@ -11,7 +11,9 @@ export type HandoutHeadingBlock = { id: string; type: 'heading'; level: 1 | 2; t
 export type HandoutTextBlock = { id: string; type: 'text'; text: HandoutRun[]; list?: 'bullet' | 'number'; space?: HandoutSpace; pageBreak?: boolean }
 export type HandoutBoxBlock = HandoutLook & { id: string; type: 'box'; variant: HandoutBoxVariant; title: HandoutRun[]; body: HandoutParas }
 /** 例题卡从题库选的题：留着出处引用，以后联动和「换」用（现在只有单句语法填空）。 */
-export type HandoutExampleRef = { kind: 'blank'; ids: string[]; facets?: string[] }
+export type HandoutExampleRef =
+  | { kind: 'blank'; ids: string[]; facets?: string[] }
+  | { kind: 'question'; ids: string[]; paperId: string; groupId: string; groupType: 'reading' | 'cloze'; facets?: string[]; anchor?: string; origin?: string }
 export type HandoutExampleBlock = HandoutLook & { id: string; type: 'example'; label: HandoutRun[]; source: HandoutRun[]; stem: HandoutParas; analysis: HandoutParas; ref?: HandoutExampleRef }
 export type HandoutTableBlock = HandoutLook & { id: string; type: 'table'; rows: HandoutParas[][] }
 export type HandoutWritingBlock = HandoutLook & { id: string; type: 'writing'; lines: number }
@@ -80,6 +82,6 @@ export function handoutExampleFromBlank(input: {
   reason?: string
   facetLabel?: string
   sourceLine?: string
-}): { stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]; ref: HandoutExampleRef }
+}): { stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]; ref: Extract<HandoutExampleRef, { kind: 'blank' }> }
 
 export function handoutRotatePick(order: string[], current: Iterable<string>, count?: number): string[]

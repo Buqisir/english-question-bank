@@ -336,6 +336,8 @@
 .handout-res-item .eqb-checkbox { align-items: flex-start; }
 .handout-res-text { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
 .handout-res-item > .eqb-button { flex: none; white-space: nowrap; }
+.handout-res-back { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.handout-res-back .handout-res-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .handout-res-name { font-weight: 600; overflow-wrap: anywhere; }
 .handout-res-stem { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .handout-res-meta { color: var(--eqb-color-text-muted); font-size: 12px; line-height: 1.4; }

@@ -1,6 +1,7 @@
 // 讲义台右侧「站内资源」（BUB-535 第 3 步）：题组、单句语法填空、本篇生词，点一下插到选中块后面。
 // 插进去的是资源块：原题引用 + 文本快照（handoutResources.ts）。
 import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { ChipToggle } from '../../shared-ui/Chip.tsx'
@@ -10,11 +11,16 @@ import { grammarSourceLine } from '../../../../shared/grammar-single-blank/sourc
 import { handoutSnapHash, type HandoutResBlock } from '../../../../shared/handout/handoutRecipe.mjs'
 import { fetchGrammarFacets, fetchGrammarItemsOfFacet, type GrammarBlankItem, type GrammarFacetCount } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
-import { buildBlankBlock, paperShortName, wordGloss, wordsSnap } from './handoutResources'
+import { buildBlankBlock, fetchExampleItems, paperShortName, wordGloss, wordsSnap, type ExampleQuestion, type ExampleQuestionGroup } from './handoutResources'
 import { groupName, usePublishedPapers, type HandoutPaperRef } from './handoutPapers'
 import type { SiteKey } from './handoutCatalog.ts'
 
-type Tab = SiteKey
+type Tab = SiteKey | 'questions'
+
+/** 给例题卡选的题：单句语法填空一道，或题组里的一道小题（阅读、完形）。 */
+export type ExamplePick =
+  | { kind: 'blank'; item: GrammarBlankItem }
+  | { kind: 'question'; paperId: string; group: ExampleQuestionGroup; item: ExampleQuestion }
 
 const SECTION_SHORT: Record<string, string> = {
   reading: '阅读', seven_choices: '七选五', cloze: '完形', grammar_cloze: '语法填空', writing: '写作', listening: '听力',
@@ -27,22 +33,24 @@ export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertG
   /** 插题组：外壳按清单把答案、解析、导读、生词一起带进来（加一道站内的题带一串）。 */
   onInsertGroup: (groupId: string) => Promise<void>
   onError: (message: string) => void
-  /** 给例题卡选题：单句语法填空那一栏每行的按钮变成「放进例题」，点了一道放进那张卡。 */
-  onPickExample?: (item: GrammarBlankItem) => Promise<void>
+  /** 给例题卡选题：只留「单句语法填空」「题组里的小题」两栏，每行的按钮是「放进例题」，点了一道放进那张卡。 */
+  onPickExample?: (pick: ExamplePick) => Promise<void>
 }) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const { papers, loading, failed } = usePublishedPapers()
   return (
     <div className="handout-res">
       <div className="handout-kind-chips" role="group" aria-label="资源种类">
-        <ChipToggle pressed={tab === 'group'} onClick={() => setTab('group')}>题组</ChipToggle>
+        {!onPickExample && <ChipToggle pressed={tab === 'group'} onClick={() => setTab('group')}>题组</ChipToggle>}
         <ChipToggle pressed={tab === 'blank'} onClick={() => setTab('blank')}>单句语法填空</ChipToggle>
-        <ChipToggle pressed={tab === 'words'} onClick={() => setTab('words')}>本篇生词</ChipToggle>
+        {onPickExample && <ChipToggle pressed={tab === 'questions'} onClick={() => setTab('questions')}>题组里的小题</ChipToggle>}
+        {!onPickExample && <ChipToggle pressed={tab === 'words'} onClick={() => setTab('words')}>本篇生词</ChipToggle>}
       </div>
       {failed && <p className="handout-res-note">站内资源没取到，请检查网络后再打开。</p>}
       {loading && <p className="handout-res-note">正在取站内资源…</p>}
       {!loading && !failed && tab === 'group' && <GroupTab papers={papers} onInsertGroup={onInsertGroup} onError={onError} />}
-      {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} onPick={onPickExample} />}
+      {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} onPick={onPickExample && (item => onPickExample({ kind: 'blank', item }))} />}
+      {!loading && !failed && tab === 'questions' && onPickExample && <QuestionsTab papers={papers} onPick={onPickExample} onError={onError} />}
       {!loading && !failed && tab === 'words' && <WordsTab papers={papers} onInsert={onInsert} onError={onError} />}
     </div>
   )
@@ -72,6 +80,73 @@ function GroupTab({ papers, onInsertGroup, onError }: { papers: HandoutPaperRef[
               <span className="handout-res-meta">{`${paperShortName(paper.paperId, paper.title)} · ${SECTION_SHORT[card.groupType] ?? card.section} ${card.questionCount ? ` · ${card.questionCount} 题` : ''}`}</span>
             </div>
             <Button tone="subtle" size="sm" busy={busy === card.id} disabled={!!busy} onClick={() => void insert(card.id)}>插入</Button>
+          </li>
+        ))}
+        {!rows.length && <li className="handout-res-note">没有对得上的题组。</li>}
+      </ul>
+    </>
+  )
+}
+
+/** 例题卡第二步：先点一组阅读或完形，再点组里的小题放进例题卡。做不成卡的小题（取不到定位段、要看全文的）不出现。 */
+function QuestionsTab({ papers, onPick, onError }: { papers: HandoutPaperRef[]; onPick: (pick: ExamplePick) => Promise<void>; onError: (message: string) => void }) {
+  const [paperId, setPaperId] = useState('')
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<{ paperId: string; groupId: string; name: string } | null>(null)
+  const [group, setGroup] = useState<ExampleQuestionGroup | null | 'loading'>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const q = query.trim().toLowerCase()
+  const rows = papers.filter(paper => !paperId || paper.paperId === paperId)
+    .flatMap(paper => paper.groups.filter(card => card.groupType === 'reading' || card.groupType === 'cloze').map(card => ({ paper, card })))
+    .filter(({ card }) => !q || [groupName(card), card.summary, card.section, ...(card.tags ?? [])].some(text => (text ?? '').toLowerCase().includes(q)))
+  const show = (paper: HandoutPaperRef, groupId: string, name: string) => {
+    setOpen({ paperId: paper.paperId, groupId, name })
+    setGroup('loading')
+    fetchExampleItems(paper.paperId).then((got) => {
+      setGroup(got?.groups.find(entry => entry.groupId === groupId) ?? null)
+      if (!got) onError('这组题没取到，请稍后再试')
+    })
+  }
+  if (open) {
+    const items = group && group !== 'loading' ? group.items : []
+    return (
+      <>
+        <div className="handout-res-back">
+          <Button tone="subtle" size="sm" icon={<ArrowLeft size={14} aria-hidden="true" />} onClick={() => { setOpen(null); setGroup(null) }}>换一组</Button>
+          <span className="handout-res-name">{open.name}</span>
+        </div>
+        <ul className="handout-res-list" aria-label="小题">
+          {group === 'loading' && <li className="handout-res-note">正在取小题…</li>}
+          {group !== 'loading' && !items.length && <li className="handout-res-note">这一组没有能做成例题卡的小题。</li>}
+          {group && group !== 'loading' && items.map(item => (
+            <li key={item.questionId} className="handout-res-item">
+              <span className="handout-res-text">
+                <span className="handout-res-stem">{group.groupType === 'reading' ? `${item.no}. ${item.preview}` : item.preview}</span>
+                <span className="handout-res-meta">{[`第 ${item.no} 题`, item.kindLabel].filter(Boolean).join(' · ')}</span>
+              </span>
+              <Button tone="subtle" size="sm" busy={busy === item.questionId} disabled={!!busy} onClick={() => {
+                setBusy(item.questionId)
+                onPick({ kind: 'question', paperId: open.paperId, group, item }).catch(() => onError('题没取到，请稍后再试')).finally(() => setBusy(null))
+              }}>放进例题</Button>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  return (
+    <>
+      <SelectField label="卷子" size="sm" value={paperId} onChange={event => setPaperId(event.target.value)}
+        options={[{ value: '', label: `全部（${papers.length} 份）` }, ...papers.map(paper => ({ value: paper.paperId, label: paperShortName(paper.paperId, paper.title) }))]} />
+      <TextField label="找题组" hideLabel size="sm" placeholder="篇名、话题" value={query} onChange={event => setQuery(event.target.value)} />
+      <ul className="handout-res-list" aria-label="阅读和完形题组">
+        {rows.map(({ paper, card }) => (
+          <li key={card.id} className="handout-res-item">
+            <div className="handout-res-text">
+              <span className="handout-res-name">{groupName(card)}</span>
+              <span className="handout-res-meta">{`${paperShortName(paper.paperId, paper.title)} · ${SECTION_SHORT[card.groupType] ?? card.section}${card.questionCount ? ` · ${card.questionCount} 题` : ''}`}</span>
+            </div>
+            <Button tone="subtle" size="sm" onClick={() => show(paper, card.id, groupName(card))}>看小题</Button>
           </li>
         ))}
         {!rows.length && <li className="handout-res-note">没有对得上的题组。</li>}

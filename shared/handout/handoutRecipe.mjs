@@ -434,16 +434,25 @@ function validateBlock(raw, path, errors, ids) {
 
 const REF_ID = /^[A-Za-z0-9._:-]{1,160}$/
 
-/** 例题卡从题库选的题（单句语法填空）：{ kind: 'blank', ids: [一道], facets }。没有就是老师自己写的卡。 */
+/**
+ * 例题卡从题库选的题：没有就是老师自己写的卡。
+ *   单句语法填空 { kind: 'blank', ids: [一道], facets: [考点] }
+ *   题组里的小题 { kind: 'question', ids: [一道], paperId, groupId, groupType, facets: [考查类型], anchor: 第一次选的题组, origin: 第一次选的那道 }
+ */
+const EXAMPLE_GROUP_TYPES = ['reading', 'cloze']
 function exampleRef(raw, path, errors) {
   if (raw === undefined) return {}
-  const ids = raw && typeof raw === 'object' && Array.isArray(raw.ids) ? raw.ids.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, 1) : []
-  if (!raw || raw.kind !== 'blank' || !ids.length) {
+  const ok = id => typeof id === 'string' && REF_ID.test(id)
+  const ids = raw && typeof raw === 'object' && Array.isArray(raw.ids) ? raw.ids.filter(ok).slice(0, 1) : []
+  const question = raw?.kind === 'question'
+  if (!raw || !['blank', 'question'].includes(raw.kind) || !ids.length
+    || (question && (!ok(raw.paperId) || !ok(raw.groupId) || !EXAMPLE_GROUP_TYPES.includes(raw.groupType)))) {
     fail(errors, `${path}.ref`, '例题出处引用无效')
     return {}
   }
-  const facets = Array.isArray(raw.facets) ? raw.facets.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, 5) : []
-  return { ref: { kind: 'blank', ids, ...(facets.length ? { facets } : {}) } }
+  const facets = Array.isArray(raw.facets) ? raw.facets.filter(ok).slice(0, 5) : []
+  const extra = question ? { paperId: raw.paperId, groupId: raw.groupId, groupType: raw.groupType, ...(ok(raw.anchor) ? { anchor: raw.anchor } : {}), ...(ok(raw.origin) ? { origin: raw.origin } : {}) } : {}
+  return { ref: { kind: raw.kind, ids, ...extra, ...(facets.length ? { facets } : {}) } }
 }
 
 function validateRes(raw, path, errors, pageBreak) {

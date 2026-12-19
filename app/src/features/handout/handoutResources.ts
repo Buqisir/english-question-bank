@@ -461,6 +461,78 @@ export async function swapExampleItem(ref: HandoutExampleRef, exclude: Iterable<
   return null
 }
 
+// ---------- 例题卡第二步：题组里的小题（阅读、完形；规划 12-19 定） ----------
+
+export type ExampleQuestion = {
+  questionId: string; no: number; kind: string; kindLabel: string; preview: string
+  stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]
+}
+export type ExampleQuestionGroup = { groupId: string; groupType: 'reading' | 'cloze'; title: string; items: ExampleQuestion[] }
+type ExampleItemsResponse = { paperId: string; paperName: string; groups: ExampleQuestionGroup[] }
+
+// 一份卷一次（同一页里选题、换题反复用）。
+const exampleItemsCache = new Map<string, Promise<ExampleItemsResponse | null>>()
+export function fetchExampleItems(paperId: string): Promise<ExampleItemsResponse | null> {
+  let hit = exampleItemsCache.get(paperId)
+  if (!hit) {
+    hit = apiFetch(apiPath(`/api/workshop/example-items?${new URLSearchParams({ paperId })}`))
+      .then(response => (response.ok ? response.json() as Promise<ExampleItemsResponse> : null))
+      .catch(() => null)
+    hit.then((value) => { if (!value) exampleItemsCache.delete(paperId) })
+    exampleItemsCache.set(paperId, hit)
+  }
+  return hit
+}
+
+export function exampleFromQuestion(paperId: string, group: ExampleQuestionGroup, item: ExampleQuestion, from?: { anchor?: string; origin?: string }): ExampleFill {
+  return {
+    stem: item.stem, analysis: item.analysis, source: item.source,
+    ref: {
+      kind: 'question', ids: [item.questionId], paperId, groupId: group.groupId, groupType: group.groupType, facets: [item.kind],
+      anchor: from?.anchor ?? group.groupId, origin: from?.origin ?? item.questionId,
+    },
+  }
+}
+
+/**
+ * 题组小题例题卡的「换」：同题型、同考查类型、别的篇章里的题。候选篇章是第一次选的那组（anchor）的相似篇章（同题型），
+ * 顺序固定，按 handoutRotatePick 轮着走。exclude 是讲义里别处已有的小题。没有可换的返回 null。
+ */
+export async function swapQuestionExample(
+  ref: Extract<HandoutExampleRef, { kind: 'question' }>,
+  exclude: { ids: Iterable<string>; groups: Iterable<string> },
+): Promise<ExampleFill | null> {
+  const anchor = ref.anchor ?? ref.groupId
+  const origin = ref.origin ?? ref.ids[0]
+  const kind = ref.facets?.[0]
+  const { fetchSimilarPassages } = await import('../../services/similarQuestions')
+  const similar = await fetchSimilarPassages(anchor, 6).then(response => response.results).catch(() => [])
+  // 第一次选的那道打头，后面是相似篇章（同题型）里同考查类型的题，再后面是同一份卷里同题型的别的篇章；
+  // 讲义里别处已有的题和篇章不出。
+  const places: { paperId: string; groupId: string }[] = [{ paperId: ref.paperId, groupId: anchor }]
+  for (const result of similar) if (result.paperId && result.groupId !== anchor) places.push({ paperId: result.paperId, groupId: result.groupId })
+  const home = await fetchExampleItems(ref.paperId)
+  for (const group of home?.groups ?? []) if (group.groupType === ref.groupType && !places.some(place => place.groupId === group.groupId)) places.push({ paperId: ref.paperId, groupId: group.groupId })
+  const blockedIds = new Set(exclude.ids)
+  const blockedGroups = new Set(exclude.groups)
+  const pool = new Map<string, { paperId: string; group: ExampleQuestionGroup; item: ExampleQuestion }>()
+  for (const place of places) {
+    if (place.groupId !== anchor && blockedGroups.has(place.groupId)) continue
+    const got = await fetchExampleItems(place.paperId)
+    const group = got?.groups.find(entry => entry.groupId === place.groupId)
+    if (!group || group.groupType !== ref.groupType) continue
+    for (const item of group.items) {
+      const mine = ref.ids.includes(item.questionId) || item.questionId === origin
+      if (!mine && (group.groupId === anchor || (kind && item.kind !== kind) || blockedIds.has(item.questionId))) continue
+      pool.set(item.questionId, { paperId: place.paperId, group, item })
+    }
+  }
+  const order = [...new Set([...ref.ids.filter(id => !pool.has(id)), ...pool.keys()])]
+  const [next] = handoutRotatePick(order, ref.ids, 1)
+  const hit = next ? pool.get(next) : null
+  return hit ? exampleFromQuestion(hit.paperId, hit.group, hit.item, { anchor, origin }) : null
+}
+
 /** 单句语法填空块「做成例题卡」：块里的每道题按原顺序取回来。取不全返回 null。 */
 export async function blankItemsOf(block: HandoutResBlock): Promise<GrammarBlankItem[] | null> {
   const byId = new Map<string, GrammarBlankItem>()

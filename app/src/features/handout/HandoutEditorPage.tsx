@@ -41,10 +41,9 @@ import {
   HandoutEngine, type HandoutEngineState, type HandoutSlash, type HandoutSlashKey, type HandoutTextSel,
 } from './handoutEngine.ts'
 import { HandoutOverlay } from './HandoutOverlay.tsx'
-import { HandoutResourcePanel } from './HandoutResourcePanel.tsx'
+import { HandoutResourcePanel, type ExamplePick } from './HandoutResourcePanel.tsx'
 import { usePublishedPapers } from './handoutPapers.ts'
-import type { GrammarBlankItem } from '../../services/grammarSingleBlank'
-import { blankItemsOf, buildGroupBundle, exampleFromBlank, type ExampleFill, type FreshMemo, freshSnap, swapExampleItem, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
+import { blankItemsOf, buildGroupBundle, exampleFromBlank, exampleFromQuestion, swapQuestionExample, type ExampleFill, type FreshMemo, freshSnap, swapExampleItem, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -562,9 +561,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     engine.replaceBundle(id, [{ ...current, ...fill }])
     return true
   }
-  const pickIntoExample = async (item: GrammarBlankItem) => {
+  const pickIntoExample = async (pick: ExamplePick) => {
     if (!exampleTarget) return
-    const fill = await exampleFromBlank(item)
+    const fill = pick.kind === 'blank' ? await exampleFromBlank(pick.item) : exampleFromQuestion(pick.paperId, pick.group, pick.item)
     if (fillExample(exampleTarget, fill)) {
       say('已放进例题卡，按撤销可以换回来', 'success')
       if (narrow) { setExampleTarget(null); setTab('paper') }
@@ -573,15 +572,24 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   }
   const [exampleBusy, setExampleBusy] = useState(false)
   // 讲义里已有的题（单空块和例题卡里的），换题时不再出。
-  const usedBlankIds = () => (engine?.recipe().blocks ?? []).flatMap(block => (block.type === 'res' && block.kind === 'blank') || (block.type === 'example' && block.ref) ? block.ref!.ids : [])
+  const usedBlankIds = () => (engine?.recipe().blocks ?? []).flatMap(block => (block.type === 'res' && block.kind === 'blank') || (block.type === 'example' && block.ref?.kind === 'blank') ? block.ref!.ids : [])
   const swapExample = async (id: string) => {
     const ref = exampleOf(id)?.ref
     if (!ref) return
     setExampleBusy(true)
     try {
-      const next = await swapExampleItem(ref, usedBlankIds())
-      if (!next) { showError('这个考点没有别的题可换了'); return }
-      if (fillExample(id, await exampleFromBlank(next))) say('换好了，按撤销可以换回来', 'success')
+      let fill: ExampleFill | null = null
+      if (ref.kind === 'blank') {
+        const next = await swapExampleItem(ref, usedBlankIds())
+        fill = next ? await exampleFromBlank(next) : null
+      } else {
+        const blocks = engine?.recipe().blocks ?? []
+        const ids = blocks.flatMap(block => (block.type === 'example' && block.id !== id && block.ref?.kind === 'question' ? block.ref.ids : []))
+        const groups = blocks.flatMap(block => (block.type === 'res' && block.kind === 'group' ? block.ref.ids : []))
+        fill = await swapQuestionExample(ref, { ids, groups })
+      }
+      if (!fill) { showError(ref.kind === 'blank' ? '这个考点没有别的题可换了' : '没有同题型、同考查类型的别的题可换了'); return }
+      if (fillExample(id, fill)) say('换好了，按撤销可以换回来', 'success')
     } catch {
       showError('没换成，请稍后再试')
     } finally {

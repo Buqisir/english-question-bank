@@ -28,7 +28,7 @@ import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutExampleFromBlank, handoutRotatePick, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
-import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
+import { lectureExampleItemsFromFiles, loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 import { handoutLooseBreaks, markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
@@ -416,6 +416,65 @@ async function call(method, pathname, { userId = 'user-a', body, headers = {} } 
 }
 
 {
+  // 例题卡第二步：阅读、完形小题做成例题卡（规划 12-19 定）。
+  const long = 'One two three four five six seven eight nine ten. '.repeat(16).trim()
+  const asset = {
+    paper: { paperId: 'paper-mock-gd-2026-m1', title: '2026 广东一模' },
+    content: {
+      groups: {
+        r: { groupId: 'r', groupType: 'reading', questionIds: ['q21', 'q22', 'q23', 'q24'], passage: { paragraphs: [
+          { paperId: 'x', paragraphId: 'p1', text: 'Tom ran a shop. He gave it away. Then he left town.' },
+          { paragraphId: 'p2', text: `${long} The key line is here. ${long}` },
+        ] } },
+        c: { groupId: 'c', groupType: 'cloze', questionIds: ['q41', 'q42'], passage: { paragraphs: [
+          { paragraphId: 'c1', text: 'I had one __41__: to join them. I __42__ other offers.' },
+        ] } },
+      },
+      questions: {
+        q21: { questionId: 'q21', questionNo: 21, stem: 'What did Tom do?', options: [{ label: 'A', text: 'Sold it.' }, { label: 'B', text: 'Gave it away.' }] },
+        q22: { questionId: 'q22', questionNo: 22, stem: 'Long one?', options: [{ label: 'A', text: 'x' }, { label: 'B', text: 'y' }] },
+        q23: { questionId: 'q23', questionNo: 23, stem: 'Best title?', options: [{ label: 'A', text: 'x' }] },
+        q24: { questionId: 'q24', questionNo: 24, stem: 'No evidence?', options: [{ label: 'A', text: 'x' }] },
+        q41: { questionId: 'q41', questionNo: 41, options: [{ label: 'A', text: 'option' }, { label: 'D', text: 'dream' }] },
+        q42: { questionId: 'q42', questionNo: 42, options: [{ label: 'B', text: 'dismissed' }, { label: 'C', text: 'took' }] },
+      },
+    },
+    answerKey: { answers: { q21: { answer: 'B' }, q22: { answer: 'A' }, q23: { answer: 'A' }, q24: { answer: 'A' }, q41: { answer: 'D' }, q42: { answer: 'B' } } },
+  }
+  const reading = { paperId: 'paper-ex', questions: {
+    q21: { skill: { primary: 'detail' }, optionAnalysis: [
+      { label: 'A', status: 'wrong', optionTranslationZh: '卖了', trap: { explanation: '原文是送掉，属于无中生有。' } },
+      { label: 'B', status: 'correct', evidence: [{ paragraphId: 'p1', quote: 'He gave it away.' }] }] },
+    q22: { skill: { primary: 'inference' }, optionAnalysis: [{ label: 'A', status: 'correct', evidence: [{ paragraphId: 'p2', quote: 'The key line is here.' }] }] },
+    q23: { skill: { primary: 'title' }, optionAnalysis: [{ label: 'A', status: 'correct', evidence: [{ paragraphId: 'p1', quote: 'Tom ran a shop.' }] }] },
+    q24: { skill: { primary: 'detail' }, optionAnalysis: [{ label: 'A', status: 'correct', evidence: [] }] },
+  } }
+  const cloze = { paperId: 'paper-ex', blanks: {
+    q41: { pos: 'noun', correctFit: { reason: '后文说志向。' }, evidence: [{ signalText: 'to join them' }] },
+    q42: { pos: 'verb', correctFit: { reason: '放弃别的机会。' }, evidence: [{ signalText: 'other offers' }] },
+  } }
+  const got = lectureExampleItemsFromFiles({ asset, analyses: { reading, cloze } })
+  const items = Object.fromEntries(got.groups.flatMap(group => group.items.map(item => [item.no, item])))
+  const flat = rows => rows.map(row => row.map(run => (run.m?.includes('u') ? `[${run.t}]` : run.t)).join('')).join('\n')
+  check('example items: a reading question gives its located paragraph with the quote underlined, stem and options',
+    flat(items[21].stem).startsWith('（第 1 段）Tom ran a shop. [He gave it away.] Then he left town.') && flat(items[21].stem).includes('21. What did Tom do?')
+    && flat(items[21].stem).includes('B. Gave it away.') && flat([items[21].source]) === '2026 广东一模 第 21 题', flat(items[21].stem))
+  check('example items: analysis reads like the lecture, without trap type names',
+    flat(items[21].analysis).startsWith('答案：B\u3000细节理解') && flat(items[21].analysis).includes('A 项（卖了）错在：') && !/无中生有/u.test(flat(items[21].analysis)), flat(items[21].analysis))
+  check('example items: a located paragraph over 150 words keeps one sentence each side of the quote, with ……',
+    /^（第 2 段）……One two .* ten\. \[The key line is here\.\] One two .* ten\.……$/u.test(flat(items[22].stem).split('\n')[0]) && flat(items[22].stem).split('\n')[0].split(/\s+/u).length < 40, flat(items[22].stem).split('\n')[0])
+  check('example items: whole-text questions and ones without a located paragraph are left out', !items[23] && !items[24])
+  check('example items: a cloze blank keeps its number, the other blanks show their answers',
+    flat(items[41].stem).startsWith('I had one [\u2002\u200241\u2002\u2002]: to join them. I dismissed other offers.') && flat(items[41].stem).includes('41. A. option\u3000D. dream')
+    && flat(items[41].analysis).startsWith('答案：D dream\u3000名词') && items[41].kind === 'noun', flat(items[41].stem))
+  const qref = { kind: 'question', ids: ['q21'], paperId: 'paper-ex', groupId: 'r', groupType: 'reading', facets: ['detail'], anchor: 'r' }
+  const qCard = { ...createHandoutBlock('example', { label: textRuns('例 1') }), stem: items[21].stem, analysis: items[21].analysis, source: items[21].source, ref: qref }
+  const qChecked = validateHandoutRecipe({ ...defaultHandoutRecipe('例题'), blocks: [qCard] })
+  check('an example card from a group question keeps its reference', qChecked.ok && qChecked.recipe.blocks[0].ref.groupId === 'r' && qChecked.recipe.blocks[0].ref.anchor === 'r', JSON.stringify(qChecked.errors ?? ''))
+  check('an example card question reference needs its paper, group and group type',
+    !validateHandoutRecipe({ ...defaultHandoutRecipe('例题'), blocks: [{ ...qCard, ref: { ...qref, groupType: 'writing' } }] }).ok)
+}
+{
   // lecture-source 路由：没有登录的请求、没有出版读者（看不见这份卷）的请求都拿不到答案和解析。
   const signedOut = await call('GET', '/api/workshop/lecture-source?paperId=paper-1', { userId: null })
   check('lecture-source: a request without a session gets no answers or analysis',
@@ -423,6 +482,12 @@ async function call(method, pathname, { userId = 'user-a', body, headers = {} } 
   const unseen = await call('GET', '/api/workshop/lecture-source?paperId=paper-1')
   check('lecture-source: no readable paper is a 404 with nothing in it',
     unseen.status === 404 && unseen.json?.code === 'lecture_source_not_found' && !/groups|items/u.test(unseen.payload), `${unseen.status} ${unseen.payload}`)
+}
+{
+  const signedOut = await call('GET', '/api/workshop/example-items?paperId=paper-1', { userId: null })
+  const unseen = await call('GET', '/api/workshop/example-items?paperId=paper-1')
+  check('example-items: signed out or unreadable paper gets nothing',
+    signedOut.status !== 200 && unseen.status === 404 && !/groups|items/u.test(signedOut.payload + unseen.payload), `${signedOut.status} ${unseen.status}`)
 }
 const created = await call('POST', '/api/workshop/documents', { body: { tool: 'copybook', title: '路由测试', recipe: recipe() } })
 check('POST creates (201)', created.status === 201 && created.json.document.revision === 1, JSON.stringify(created.json))

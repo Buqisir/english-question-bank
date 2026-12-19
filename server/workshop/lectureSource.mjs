@@ -19,6 +19,7 @@ import { readingDistractors } from '../exports/companion-analysis/reading.mjs'
 import { grammarTopic } from '../exports/companion-analysis/grammarTopic.mjs'
 import { stripTrapName } from '../paper-import/trapNameTail.mjs'
 import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 
 export const LECTURE_ANALYSIS_FILES = Object.freeze({
   reading: 'reading-choice-analysis-v1.json',
@@ -321,4 +322,164 @@ export function lectureSourceFromFiles({ asset, analyses }) {
     }
   }
   return { paperId: asset.paper?.paperId, groups }
+}
+
+// ---------- 例题卡：题组里的小题（阅读、完形；规划 12-19 定） ----------
+//
+//   GET /api/workshop/example-items?paperId=&groupId=
+//
+// 一次一份卷（同 lecture-source 的读法和可见性）。每道能做成例题卡的小题给好卡里的字：
+//   题面：定位段（正确项依据所在段，依据句下划线）+ 题干 + 选项；完形是本空所在段（线索在相邻段时两段都放），
+//         同段别的空填成答案、本空留空带题号。阅读定位段合计超 150 词时，每段截成依据句前后各一句，省掉处写「……」。
+//   解析：同讲评（第一行改成「答案：X　题型」），不印陷阱类型名。
+// 取不到定位段的、要看全文的小题（主旨、标题、写作目的、篇章结构）不给，列表里就不出现。
+
+const EXAMPLE_MAX_WORDS = 150
+const WHOLE_TEXT_SKILLS = new Set(['mainIdea', 'authorPurpose', 'title', 'structure'])
+const POS_LABELS = { noun: '名词', verb: '动词', adjective: '形容词', adverb: '副词', preposition: '介词', conjunction: '连词', pronoun: '代词', phrase: '短语' }
+const loose = text => String(text || '').toLowerCase().replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"').replace(/\s+/gu, ' ').trim()
+const wordCount = text => String(text || '').split(/\s+/u).filter(Boolean).length
+
+function examplePaperName(asset) {
+  const paperId = str(asset.paper?.paperId)
+  const title = str(asset.paper?.title) || paperId
+  let short = title
+  try { short = shortPaperTitle(paperId, title) || title } catch { /* 用原名 */ }
+  return short.replace(/^(20(\d\d)) \2\.\d{1,2}\s*/u, '$1 ')
+}
+
+/** 依据句在段里的位置（找不到返回 null）。 */
+function quoteAt(text, quote) {
+  if (!quote) return null
+  let at = text.indexOf(quote)
+  if (at < 0) {
+    // 引号、空白写法不同时按宽松写法找一次，再映射回原文长度相同的位置。
+    const hay = loose(text), needle = loose(quote)
+    if (hay.length !== text.length || !hay.includes(needle)) return null
+    at = hay.indexOf(needle)
+  }
+  return { start: at, end: at + quote.length }
+}
+
+/** 截成依据句前后各一句；省掉的地方用「……」。 */
+function trimAround(text, span) {
+  const sentences = []
+  const re = /[^.!?]+(?:[.!?]+["”’)]*|$)\s*/gu
+  let match
+  while ((match = re.exec(text)) && match[0]) sentences.push({ start: match.index, end: match.index + match[0].length })
+  const first = sentences.findIndex(item => item.end > span.start)
+  const last = sentences.findIndex(item => item.end >= span.end)
+  if (first < 0 || last < 0) return { text, span }
+  const from = sentences[Math.max(0, first - 1)].start
+  const to = sentences[Math.min(sentences.length - 1, last + 1)].end
+  const head = from > 0 ? '……' : ''
+  const tail = to < text.length ? '……' : ''
+  const body = text.slice(from, to).trim()
+  const shift = head.length - from - (text.slice(from, to).length - text.slice(from, to).trimStart().length)
+  return { text: `${head}${body}${tail}`, span: { start: span.start + shift, end: span.end + shift } }
+}
+
+function optionRows(question) {
+  const options = array(question.options).map(option => `${str(option.label)}. ${str(option.text)}`)
+  return options.every(item => item.length <= 32) ? [para(r(options.join('\u3000')))] : options.map(item => para(r(item)))
+}
+
+function readingExamples(asset, group, analysis) {
+  const built = readingGroup(asset, group, analysis).items
+  const paragraphs = array(group.passage?.paragraphs)
+  return questionsOf(asset, group).flatMap((question) => {
+    const a = analysis?.questions?.[question.questionId]
+    const answer = answerOf(asset, question.questionId)
+    if (!a || !answer || WHOLE_TEXT_SKILLS.has(a.skill?.primary)) return []
+    const correct = array(a.optionAnalysis).find(option => option?.status === 'correct')
+    if (!correct || str(correct.label) !== answer) return []
+    const evidence = array(correct.evidence).filter(item => str(item?.paragraphId) && str(item?.quote))
+    if (!evidence.length) return []
+    const order = paragraphs.map(item => item?.paragraphId)
+    const ids = [...new Set(evidence.map(item => item.paragraphId))].sort((x, y) => order.indexOf(x) - order.indexOf(y))
+    const pieces = []
+    for (const id of ids) {
+      const text = str(paragraphs.find(item => item?.paragraphId === id)?.text)
+      const span = quoteAt(text, str(evidence.find(item => item.paragraphId === id).quote))
+      if (!text || !span) return []
+      pieces.push({ id, text, span })
+    }
+    const long = pieces.reduce((sum, piece) => sum + wordCount(piece.text), 0) > EXAMPLE_MAX_WORDS
+    const stem = pieces.map((piece) => {
+      const { text, span } = long ? trimAround(piece.text, piece.span) : piece
+      const place = passagePlace(group, piece.id)
+      return para(place ? b(`（${place}）`) : null, r(text.slice(0, span.start)), { t: text.slice(span.start, span.end), m: ['u'] }, r(text.slice(span.end)))
+    })
+    stem.push(para(r(`${question.questionNo}. ${str(question.stem)}`)), ...optionRows(question))
+    const skill = str(a.skill?.primary)
+    const item = built.find(entry => entry.no === question.questionNo)
+    const analysisParas = [para(b(`答案：${answer}`), r(SKILL_LABELS[skill] ? `\u3000${SKILL_LABELS[skill]}` : '')), ...(item?.paras.slice(1) ?? [])]
+    return [{ questionId: question.questionId, no: question.questionNo, kind: skill, kindLabel: SKILL_LABELS[skill] ?? '', preview: str(question.stem), stem, analysis: analysisParas }]
+  })
+}
+
+const BLANK_MARK = /__\s*(\d{1,3})\s*__|\(\s*(\d{1,3})\s*\)|\b(\d{1,3})\s*_{2,}/gu
+
+function clozeExamples(asset, group, analysis) {
+  const built = clozeGroup(asset, group, analysis).items
+  const paragraphs = array(group.passage?.paragraphs)
+  const questions = questionsOf(asset, group)
+  const byNo = new Map(questions.map(question => [question.questionNo, question]))
+  const filled = no => {
+    const question = byNo.get(no)
+    const answer = question ? answerOf(asset, question.questionId) : ''
+    return optionText(question, answer) || answer
+  }
+  const marksIn = text => [...text.matchAll(BLANK_MARK)].map(match => Number(match[1] ?? match[2] ?? match[3])).filter(no => byNo.has(no))
+  return questions.flatMap((question) => {
+    const a = isObject(analysis?.blanks?.[question.questionId]) ? analysis.blanks[question.questionId] : null
+    const answer = answerOf(asset, question.questionId)
+    if (!a || !answer) return []
+    const own = paragraphs.findIndex(item => marksIn(str(item?.text)).includes(question.questionNo))
+    if (own < 0) return []
+    const at = new Set([own])
+    for (const signal of array(a.evidence).map(item => str(item?.signalText)).filter(Boolean)) {
+      const index = paragraphs.findIndex(item => loose(item?.text).includes(loose(signal)))
+      if (index < 0) return []
+      at.add(index)
+    }
+    const stem = [...at].sort((x, y) => x - y).map((index) => {
+      const runs = []
+      let last = 0
+      const text = str(paragraphs[index].text)
+      for (const match of text.matchAll(BLANK_MARK)) {
+        const no = Number(match[1] ?? match[2] ?? match[3])
+        if (!byNo.has(no)) continue
+        runs.push(r(text.slice(last, match.index)))
+        runs.push(no === question.questionNo ? { t: `\u2002\u2002${no}\u2002\u2002`, m: ['u'] } : r(filled(no)))
+        last = match.index + match[0].length
+      }
+      runs.push(r(text.slice(last)))
+      return para(...runs)
+    })
+    stem.push(para(r(`${question.questionNo}. ${array(question.options).map(option => `${str(option.label)}. ${str(option.text)}`).join('\u3000')}`)))
+    const pos = str(a.pos)
+    const item = built.find(entry => entry.no === question.questionNo)
+    const word = optionText(question, answer)
+    const analysisParas = [para(b(`答案：${answer}${word ? ` ${word}` : ''}`), r(POS_LABELS[pos] ? `\u3000${POS_LABELS[pos]}` : '')), ...(item?.paras.slice(1) ?? [])]
+    return [{ questionId: question.questionId, no: question.questionNo, kind: pos || 'cloze', kindLabel: POS_LABELS[pos] ?? '', preview: `${question.questionNo}. ${array(question.options).map(option => str(option.text)).join(' / ')}`, stem, analysis: analysisParas }]
+  })
+}
+
+/** 一份卷里能做成例题卡的小题（纯函数；groupId 给了就只要那一组）。 */
+export function lectureExampleItemsFromFiles({ asset, analyses }, { groupId = null } = {}) {
+  const paperId = str(asset.paper?.paperId)
+  const name = examplePaperName(asset)
+  const groups = []
+  for (const group of Object.values(asset.content.groups)) {
+    if (!group?.groupId || (groupId && group.groupId !== groupId)) continue
+    const items = group.groupType === 'reading' ? readingExamples(asset, group, analyses.reading)
+      : group.groupType === 'cloze' ? clozeExamples(asset, group, analyses.cloze) : null
+    if (!items) continue
+    groups.push({
+      groupId: group.groupId, groupType: group.groupType, title: str(group.title),
+      items: items.map(item => ({ ...item, source: [r(`${name} 第 ${item.no} 题`)] })),
+    })
+  }
+  return { paperId, paperName: name, groups }
 }
