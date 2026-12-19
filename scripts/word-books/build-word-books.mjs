@@ -57,7 +57,7 @@ const teachingCardsOf = new Map()
 for (const row of teachingPlan.teachingCards.filter((r) => !r.held)) teachingCardsOf.set(row.gaokaoEntryId, [...(teachingCardsOf.get(row.gaokaoEntryId) || []), row.senseId])
 // 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
 // 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
-const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v1.json')
+const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v2.json')
 const imageOfWord = new Map()
 const formOfSense = new Map()
 for (const row of senseAssets.rows) {
@@ -98,6 +98,14 @@ for (const row of senseAssets.rows) {
     batch: image.batch,
     ...(image.library?.weak ? { weak: true } : {}),
     ...(image.conceptFrom ? { conceptFrom: image.conceptFrom } : {}),
+    // 一义多图（资产表第二版，BUB-545）：轮换图跟主图同挂这张卡，背词按复习次数轮换、看图选词用（BUB-405）。
+    ...(row.rotation?.length ? {
+      rotation: row.rotation.map((extra) => ({
+        file: extra.file, set: extra.set, mode: extra.mode, alt: extra.alt, width: extra.width, height: extra.height,
+        people: extra.people, scene: extra.scene, batch: extra.batch,
+        boundExample: { exampleId: extra.caption.exampleId || null, english: extra.caption.english, chinese: extra.caption.chinese, highlight: extra.caption.highlight, source: extra.caption.source },
+      })),
+    } : {}),
   })
 }
 // Owner 改教常用义项的词（第 002 批 replacedSense，12-15 PT）：主卡换成新义项，不再按真题次数选。
