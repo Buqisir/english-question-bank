@@ -175,7 +175,7 @@ function readGeometry() {
         const rect = node.getBoundingClientRect()
         const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
         const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
-        return { top: rect.top - box.top, bottom: rect.bottom - box.top, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40), bold: allBold(node) }
+        return { top: rect.top - box.top, bottom: rect.bottom - box.top, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 80), bold: allBold(node), passage: node.classList.contains('hd-res-p') }
       })
     }
     return { height: box.height, top: box.top, rects, units }

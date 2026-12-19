@@ -66,7 +66,7 @@ export function textUnits(textEl, originTop) {
     const rect = node.getBoundingClientRect()
     const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
     const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
-    return { top: rect.top - originTop, bottom: rect.bottom - originTop, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40), bold: allBold(node) }
+    return { top: rect.top - originTop, bottom: rect.bottom - originTop, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 80), bold: allBold(node), passage: node.classList.contains('hd-res-p') }
   })
 }
 
@@ -85,6 +85,9 @@ function allBold(node) {
 /** 标签行：只有一行、不超过这么多字（「参考范文」「32. C 细节理解」「Dear Tom,」「Best regards,」）。 */
 const LABEL_CHARS = 24
 /** 书信结尾的落款客套语：不单独去下一页开头，和上一段连着。 */
+/** 原文段内小标题最多这么多字；句末标点（含紧跟的引号）收尾的不算小标题。 */
+const PASSAGE_HEAD_CHARS = 60
+const SENTENCE_END = /[.?!。？！]["'”’」』）)]*$/u
 /** 七选五备选项：字母开头（A. / B．）。 */
 const LETTER_OPTION = /^[A-G]\s*[.．]/
 /** 解析框里的题号行：「41. B」「32. C 细节理解」。 */
@@ -121,7 +124,9 @@ export function markLineGlue(lines, units) {
     const n = count(unit)
     const short = n === 1 && (unit.title || unit.chars <= LABEL_CHARS)
     // 标签行：块名、框标题，或一行短段且像标题（整行加粗、冒号收尾、Dear 开头）。只是短的正文行（「线索：…」）不算。
-    const heading = unit.title || (short && (unit.bold || /[:：]$/u.test(unit.text || '') || /^dear\b/i.test(unit.text || '')))
+    // 资源块原文里的段内小标题（「Contest Rules」「Awards」「比赛规则」）：单独一行、不超过 PASSAGE_HEAD_CHARS 字、没有句末标点。
+    const passageHead = unit.passage && n === 1 && unit.chars <= PASSAGE_HEAD_CHARS && !SENTENCE_END.test(unit.text || '')
+    const heading = unit.title || passageHead || (short && (unit.bold || /[:：]$/u.test(unit.text || '') || /^dear\b/i.test(unit.text || '')))
     groups.push({ top: unit.top, bottom: unit.bottom, keep: false, short, heading, number: heading && QUESTION_NO.test(unit.text || ''), signOff: short && SIGN_OFF.test(unit.text || '') })
   }
   // 解析框里一道题（题号行加下面几行）是一个单位，题与题之间能拆；超过 QUESTION_UNIT_LINES 行就不强求。

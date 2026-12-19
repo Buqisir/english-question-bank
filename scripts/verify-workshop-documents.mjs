@@ -159,6 +159,13 @@ check('unknown tool and empty title are refused',
     markLineGlue(ana, anaUnits)
     const cuts = ana.map((line, i) => line.glue ? null : i).filter(i => i !== null && i < 23)
     check('an analysis box splits between questions, never inside one', JSON.stringify(cuts) === JSON.stringify([3, 7, 11, 15, 19]), JSON.stringify(cuts))
+    // 原文段内小标题（资源块 .hd-res-p，一行、≤60 字、无句末标点）后面至少带两行；有句末标点的一行短句不算。
+    const sub = L(0, 8)
+    markLineGlue(sub, [U(0, 3, 'p', { passage: true }), U(3, 1, 'p', { passage: true, chars: 13, text: 'Contest Rules' }), U(4, 4, 'p', { passage: true })])
+    check('a passage subheading never ends a page', sub[2].glue !== true && sub[3].glue === true && sub[4].glue === true, JSON.stringify(sub))
+    const said = L(0, 8)
+    markLineGlue(said, [U(0, 3, 'p', { passage: true }), U(3, 1, 'p', { passage: true, chars: 9, text: 'He left.' }), U(4, 4, 'p', { passage: true })])
+    check('a one-line sentence in a passage is not a subheading', said[3].glue !== true, JSON.stringify(said))
     // 通用检查：能放下的单位不许挪到下一页（handoutLooseBreaks）。
     const items = [{ id: 'fill', height: 700, lines: null }, { id: 'ana', height: 24 * 20, lines: ana, framed: true }]
     const laid = paginateHandout(items, 1000)

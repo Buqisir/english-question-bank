@@ -1,5 +1,5 @@
 export type HandoutLine = { top: number; bottom: number; glue?: boolean }
-export type HandoutUnit = { top: number; bottom: number; kind: 'p' | 'q' | 'o' | 'cell'; title: boolean; chars: number; text?: string; bold?: boolean }
+export type HandoutUnit = { top: number; bottom: number; kind: 'p' | 'q' | 'o' | 'cell'; title: boolean; chars: number; text?: string; bold?: boolean; passage?: boolean }
 export type HandoutMeasured = { height: number; lines: HandoutLine[] | null }
 export type HandoutPaginateItem = HandoutMeasured & { id: string; keepWithNext?: boolean; pageBreak?: boolean; half?: boolean; framed?: boolean }
 export type HandoutFrag = { id: string; page: number; y: number; fromY: number; toY: number; col?: 0 | 1 }
