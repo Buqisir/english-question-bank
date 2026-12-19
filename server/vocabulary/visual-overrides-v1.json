@@ -4,19 +4,12 @@
  "stats": {
   "words": 3000,
   "withOwnExample": 1204,
-  "withBoundExample": 1791,
+  "withBoundExample": 1792,
   "unchanged": 1053,
   "sceneSkipped": 0,
-  "missing": 5
+  "missing": 4
  },
  "missing": [
-  {
-   "id": "gaokao-frequency-2048-faith",
-   "book": "core",
-   "headword": "faith",
-   "set": "koboyo-full-v1",
-   "review": "other-word"
-  },
   {
    "id": "gaokao-frequency-2578-republic",
    "book": "core",
@@ -12743,6 +12736,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-2048-faith": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2048-faith--s1--b005--v3.svg",
+   "alt": "配图：团队非常信任他们的教练。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "c",
+    "english": "The team has great faith in their coach.",
+    "chinese": "团队非常信任他们的教练。",
+    "highlight": "faith"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-c",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2524-contrary": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-2524-contrary.svg",
    "alt": "天气预报栏画着雨云和雨滴，实况栏标出太阳从早到晚的位置。",
@@ -24644,18 +24653,18 @@
    }
   },
   "gaokao-frequency-1022-fine": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1022-fine--b004--v3.svg",
-   "alt": "配图：我很好，谢谢。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1022-fine--s8--b005--v3.svg",
+   "alt": "配图：今天是野餐的好天气。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "a",
-    "english": "I'm fine, thank you.",
-    "chinese": "我很好，谢谢。",
+    "candidateId": "b",
+    "english": "It's a fine day for a picnic.",
+    "chinese": "今天是野餐的好天气。",
     "highlight": "fine"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
+    "sentenceId": "candidate-b",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -29119,18 +29128,18 @@
    }
   },
   "gaokao-frequency-1848-lock": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-1848-lock--padlock-door.svg",
-   "alt": "一扇门上有醒目的挂锁。",
-   "version": "word-books-koboyo-full-v1",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1848-lock--s1--b005--v3.svg",
+   "alt": "配图：行李箱上的锁坏了。",
+   "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "a",
-    "english": "Remember to lock the door when you leave.",
-    "chinese": "离开时记得锁门。",
+    "candidateId": "b",
+    "english": "The lock on the suitcase is broken.",
+    "chinese": "行李箱上的锁坏了。",
     "highlight": "lock"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
+    "sentenceId": "candidate-b",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -29615,7 +29624,7 @@
    }
   },
   "gaokao-frequency-1214-oil": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1214-oil--b004--v3.svg",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1214-oil--s7--b005--v3.svg",
    "alt": "配图：往锅里加一点油。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {

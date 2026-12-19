@@ -65,12 +65,12 @@
  "images": {
   "gaokaoCore": {
    "cards": 2469,
-   "cardsWithImage": 1910,
-   "cardsWithDisplayableImage": 1764,
+   "cardsWithImage": 1925,
+   "cardsWithDisplayableImage": 1849,
    "primaryCards": 1499,
    "primaryWithImage": 1494,
    "primaryWithDisplayableImage": 1494,
-   "cardsWithBorrowedImage": 18,
+   "cardsWithBorrowedImage": 17,
    "primaryWithBorrowedImage": 3,
    "primaryWithBorrowedDisplayableImage": 3,
    "wordsWithImage": 1494,
@@ -481,8 +481,8 @@
   },
   "juniorScreen": {
    "cards": 3830,
-   "cardsWithImage": 1561,
-   "cardsWithDisplayableImage": 1493,
+   "cardsWithImage": 1569,
+   "cardsWithDisplayableImage": 1504,
    "primaryCards": 1501,
    "primaryWithImage": 1214,
    "primaryWithDisplayableImage": 1211,
