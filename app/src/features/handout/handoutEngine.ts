@@ -1654,7 +1654,7 @@ export class HandoutEngine {
     this.layout()
   }
 
-  private created(key: InsertKey): EngineBlock[] {
+  private created(key: InsertKey, at = this.blocks.length): EngineBlock[] {
     if (key === 'pair') {
       return [
         blockFromRecipe(createHandoutBlock('box', { variant: 'kbox', width: 'half' })),
@@ -1664,6 +1664,8 @@ export class HandoutEngine {
     if (key === 'float') return []
     if (TEXT_KINDS.includes(key as HandoutKind)) return [this.withKind(this.emptyText(), key)]
     if (key === 'kbox' || key === 'caution' || key === 'panel') return [blockFromRecipe(createHandoutBlock('box', { variant: key }))]
+    // 新例题卡按前面已有几张接着编号（例 1、例 2……），老师可以改。
+    if (key === 'example') return [blockFromRecipe(createHandoutBlock('example', { label: [{ t: `例 ${this.blocks.slice(0, at).filter(each => each.type === 'example').length + 1}` }] }))]
     return [blockFromRecipe(createHandoutBlock(key as HandoutBlockType))]
   }
 
@@ -1692,7 +1694,7 @@ export class HandoutEngine {
       this.addFloat(page)
       return
     }
-    const made = this.created(key)
+    const made = this.created(key, index)
     if (TEXT_KINDS.includes(key as HandoutKind)) made[0] = { ...made[0], id }
     this.record('slash', id)
     this.blocks = [...this.blocks.slice(0, index), ...made, ...this.blocks.slice(index + 1)]
@@ -1713,7 +1715,7 @@ export class HandoutEngine {
       this.addFloat(page)
       return
     }
-    const made = this.created(key)
+    const made = this.created(key, index + 1)
     this.record('insert', null)
     this.blocks = [...this.blocks.slice(0, index + 1), ...made, ...this.blocks.slice(index + 1)]
     this.bump()
