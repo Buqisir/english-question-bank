@@ -31,7 +31,7 @@ import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX } from '../../../../shared/handout/handoutStyles.mjs'
 import {
   HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
-  HANDOUT_WRITING_LINES, createHandoutBlock, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutExampleBlock, type HandoutLevel, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
+  HANDOUT_WRITING_LINES, createHandoutBlock, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutBlock, type HandoutExampleBlock, type HandoutLevel, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
   HandoutConflictError, createHandoutDocument, downloadHandoutPdf, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
@@ -42,7 +42,7 @@ import {
 } from './handoutEngine.ts'
 import { HandoutOverlay } from './HandoutOverlay.tsx'
 import { HandoutResourcePanel, type ExamplePick } from './HandoutResourcePanel.tsx'
-import { usePublishedPapers } from './handoutPapers.ts'
+import { byCoverage, coverageTag, useAnalysisCoverage, usePublishedPapers } from './handoutPapers.ts'
 import { blankItemsOf, buildGroupBundle, exampleFromBlank, exampleFromQuestion, swapQuestionExample, type ExampleFill, type FreshMemo, freshSnap, swapExampleItem, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
@@ -144,7 +144,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     // 提示显示期间每 200 ms 量一次：手机挑完题会切回纸面，操作条是在提示出来以后才出现的。
     const measure = () => {
       let reach = 0
-      for (const bar of document.querySelectorAll<HTMLElement>('.eqb-bottom-tabs, .handout-band')) {
+      for (const bar of document.querySelectorAll<HTMLElement>('.eqb-bottom-tabs, .handout-band, .handout-mobile-actions')) {
         const box = bar.getBoundingClientRect()
         if (box.height > 0 && box.bottom > window.innerHeight - 100) reach = Math.max(reach, window.innerHeight - box.top)
       }
@@ -541,11 +541,14 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   }
   const showError = (message: string) => say(message, 'error')
   const { papers } = usePublishedPapers()
+  // 选卷处有解析的排前面，没解析的卷名后带短标（规划 12-19）。
+  const coverage = useAnalysisCoverage(papers)
+  const lecturePapers = useMemo(() => byCoverage(papers, coverage), [papers, coverage])
   // 对话框开着、选了哪份卷就先取那份的讲评内容和字体。
-  const draftPick = draftPaper || papers[0]?.paperId || ''
+  const draftPick = draftPaper || lecturePapers[0]?.paperId || ''
   useEffect(() => { if (draftOpen && draftPick) prefetchLecture(draftPick) }, [draftOpen, draftPick])
   const makeLecture = async () => {
-    const paper = papers.find(item => item.paperId === (draftPaper || papers[0]?.paperId))
+    const paper = papers.find(item => item.paperId === draftPick)
     if (!paper) return
     setDraftBusy('正在拼讲评初稿…')
     try {
@@ -799,6 +802,25 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   })()
   const checkedItems = (prefix: string, value: string, levels: readonly HandoutLevel[], onPick: (key: string) => void): MenuEntry[] =>
     levels.map(level => ({ key: `${prefix}-${level.key}`, label: level.label, checked: level.key === value, onSelect: () => onPick(level.key) }))
+  // 原题后面跟着的那一串（答案、解析、导读、生词……，到下一道原题或没标清单项的块为止）。
+  const bundleAfter = (id: string) => {
+    const blocks = engine?.recipe().blocks ?? []
+    const index = blocks.findIndex(block => block.id === id)
+    const out: typeof blocks = []
+    for (let i = index + 1; index >= 0 && i < blocks.length && blocks[i].part && blocks[i].part !== 'original'; i += 1) out.push(blocks[i])
+    return out
+  }
+  const analysisAfter = (id: string) => bundleAfter(id).some(block => block.part === 'analysis')
+  // 没解析的卷：老师自己写解析时，在原题（有答案就在答案）后面放一个空的解析框，只印老师版（规划 12-19）。
+  const addAnalysisBox = (id: string) => {
+    if (!engine) return
+    const after = bundleAfter(id).filter(block => block.part === 'answers').at(-1)?.id ?? id
+    const box = { ...createHandoutBlock('box', { variant: 'kbox', title: [{ t: '解析' }] }), style: 'line', color: 'mint', part: 'analysis', teacher: true } as HandoutBlock
+    const contents = engine.recipe().page.contents
+    const page = contents ? { contents: { ...contents, has: [...new Set([...contents.has, 'analysis' as const])], off: contents.off.filter(key => key !== 'analysis') } } : undefined
+    engine.insertRes([box], after, page)
+    say('加好了，解析框只印老师版', 'success')
+  }
   const contentItems: MenuEntry[] = (() => {
     if (!one1 || !engine) return []
     const { id, kind, attrs } = one1
@@ -820,6 +842,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       return [
         ...(stale.has(id) ? [{ key: 'refresh', label: '换成新版', onSelect: () => refreshRes(id) }] : []),
         ...(attrs.kind === 'blank' ? [{ key: 'examples', label: '做成例题卡', onSelect: () => { void makeExamples(id) } }] : []),
+        ...(attrs.kind === 'group' && !analysisAfter(id) ? [{ key: 'addAnalysis', label: '在后面加解析框', onSelect: () => addAnalysisBox(id) }] : []),
         ...(attrs.kind === 'words' ? checkedItems('cols', String(attrs.cols === 1 ? 1 : 2), [{ key: '1', label: '一栏' }, { key: '2', label: '两栏' }], setAttrOf('cols')) : []),
       ]
     }
@@ -1281,8 +1304,11 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
         confirm={{ label: draftBusy ?? '做初稿', type: 'submit', busy: !!draftBusy, disabled: !papers.length }}
         onSubmit={(event) => { event.preventDefault(); void makeLecture() }}
       >
-        <SelectField label="卷子" value={draftPaper || papers[0]?.paperId || ''} onChange={event => setDraftPaper(event.target.value)}
-          options={papers.map(paper => ({ value: paper.paperId, label: `${paperShortName(paper.paperId, paper.title)}（${paper.groups.length} 组题）` }))} />
+        <SelectField label="卷子" value={draftPick} onChange={event => setDraftPaper(event.target.value)}
+          options={lecturePapers.map((paper) => {
+            const tag = coverageTag(coverage.get(paper.paperId))
+            return { value: paper.paperId, label: `${paperShortName(paper.paperId, paper.title)}（${paper.groups.length} 组题）${tag ? `\u3000${tag}` : ''}` }
+          })} />
       </Dialog>
       {toast && <Toast message={toast.message} token={toast.token} kind={toast.kind} duration={4000} onClose={() => setToast(null)} />}
       {focusEdit && engine && (engine.blockOf(focusEdit)?.doc ? (

@@ -27,7 +27,7 @@ import {
   printCopybookHtml,
 } from './copybookPdf.mjs'
 import { handoutPdfFileName, printHandoutPdf } from './handoutPdf.mjs'
-import { lectureExampleItemsFromFiles, lectureSourceFromFiles, loadLectureFiles } from './lectureSource.mjs'
+import { lectureCoverage, lectureExampleItemsFromFiles, lectureSourceFromFiles, loadLectureFiles } from './lectureSource.mjs'
 
 // Teacher toolbox documents and 字帖 PDF (handwriting editor phase 1 B).
 //   GET    /api/workshop/documents?tool=copybook
@@ -38,6 +38,7 @@ import { lectureExampleItemsFromFiles, lectureSourceFromFiles, loadLectureFiles 
 //   POST   /api/workshop/pdf                  { documentId | recipe, studentIds? }
 //   GET    /api/workshop/lecture-source?paperId=   讲义讲评初稿的内容（一次一份卷，按这次请求的出版可见性读）
 //   GET    /api/workshop/example-items?paperId=&groupId=   能做成例题卡的阅读、完形小题（同上读法，一次一份卷）
+//   POST   /api/workshop/lecture-coverage {paperIds}     这些卷各有哪些题型的分析（只看文件在不在，选卷处标「无解析」用）
 
 const VALIDATORS = Object.freeze({ copybook: validateCopybookRecipe, handout: validateHandoutRecipe, 'handout-template': validateHandoutRecipe })
 const BODY_LIMIT = WORKSHOP_RECIPE_MAX_BYTES + 32 * 1024
@@ -211,6 +212,17 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf, buildHandout
           send(response, 400, { error: error.message, code: error.code, requestId })
           return
         }
+        sendError(response, error, requestId)
+      }
+    }),
+    defineRoute('POST', /^\/api\/workshop\/lecture-coverage$/, async ({ request, response, context }) => {
+      const requestId = randomUUID()
+      try {
+        const body = await readWriteBody(request, context)
+        userIdFrom(context)
+        const root = paperAssetsDir || context.paperAssetsDir
+        send(response, 200, root ? lectureCoverage({ paperAssetsDir: root, paperIds: body?.paperIds }) : { papers: {} })
+      } catch (error) {
         sendError(response, error, requestId)
       }
     }),

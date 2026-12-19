@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { QuestionGroupCard } from '../../domain/questionBank'
 import { fetchQuestionGroups } from '../../services/questionGroups'
+import { apiFetch, apiPath } from '../../services/httpClient'
 
 export type HandoutPaperRef = { paperId: string; title: string; groups: QuestionGroupCard[] }
 
@@ -31,3 +32,58 @@ export function usePublishedPapers() {
   return { papers, loading: cards === null && !failed, failed }
 }
 
+
+// ---------- 有没有解析（规划 12-19：大多数卷没有阅读等题型的解析，Owner 选了不补） ----------
+// full：卷里每种题型都有分析；partial：只有部分题型有（多半只有听力）；none：都没有。还没取到时不在表里。
+export type AnalysisCoverage = 'full' | 'partial' | 'none'
+type CoverageEntry = { has: string[]; needs: string[]; examples?: Record<string, number> }
+
+let coverageRequest: { key: string; promise: Promise<Record<string, CoverageEntry>> } | null = null
+
+function fetchCoverage(paperIds: string[]) {
+  const key = [...paperIds].sort().join(',')
+  if (coverageRequest?.key !== key) {
+    const promise = apiFetch(apiPath('/api/workshop/lecture-coverage'), {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paperIds }),
+    }).then(response => (response.ok ? response.json() : { papers: {} })).then(body => (body?.papers ?? {}) as Record<string, CoverageEntry>)
+      .catch(() => ({}))
+    coverageRequest = { key, promise }
+  }
+  return coverageRequest.promise
+}
+
+export function useAnalysisCoverage(papers: HandoutPaperRef[]) {
+  return usePaperCoverage(papers).coverage
+}
+
+/** 每份卷有没有解析，和阅读、完形题组各有几道能做成例题卡的小题（groupId → 数；没取到时不在表里）。 */
+export function usePaperCoverage(papers: HandoutPaperRef[]) {
+  const ids = useMemo(() => papers.map(paper => paper.paperId), [papers])
+  const [state, setState] = useState<{ coverage: Map<string, AnalysisCoverage>; examples: Map<string, number> }>(() => ({ coverage: new Map(), examples: new Map() }))
+  useEffect(() => {
+    if (!ids.length) return
+    let live = true
+    fetchCoverage(ids).then((result) => {
+      if (!live) return
+      const entries = Object.entries(result)
+      setState({
+        coverage: new Map(entries.map(([paperId, entry]) => [paperId,
+          !entry.has.length ? 'none' : entry.needs.every(name => entry.has.includes(name)) ? 'full' : 'partial'])),
+        examples: new Map(entries.flatMap(([, entry]) => Object.entries(entry.examples ?? {}))),
+      })
+    })
+    return () => { live = false }
+  }, [ids])
+  return state
+}
+
+/** 卷名后面的短标：没解析写「无解析」，只有部分题型有写「部分解析」。 */
+export function coverageTag(coverage: AnalysisCoverage | undefined) {
+  return coverage === 'none' ? '无解析' : coverage === 'partial' ? '部分解析' : ''
+}
+
+/** 有解析的卷排前面（全有 → 部分 → 没有），同档保持原顺序。 */
+export function byCoverage<T extends { paperId: string }>(list: T[], coverage: Map<string, AnalysisCoverage>) {
+  const rank = (id: string) => ({ full: 0, partial: 1, none: 2 } as const)[coverage.get(id) ?? 'full']
+  return list.map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.paperId) - rank(b.item.paperId) || a.index - b.index).map(entry => entry.item)
+}

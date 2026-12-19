@@ -4,7 +4,9 @@
 // writes, 404 for another user's id, roster skips other teachers' students,
 // limits refuse before rendering. With --pdf (and in CI) one real Chromium
 // print: JavaScript off, outside requests aborted, page count and fonts.
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -28,7 +30,7 @@ import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutExampleFromBlank, handoutRotatePick, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
-import { lectureExampleItemsFromFiles, loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
+import { lectureCoverage, lectureExampleItemsFromFiles, loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 import { handoutLooseBreaks, markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
@@ -473,6 +475,28 @@ async function call(method, pathname, { userId = 'user-a', body, headers = {} } 
   check('an example card from a group question keeps its reference', qChecked.ok && qChecked.recipe.blocks[0].ref.groupId === 'r' && qChecked.recipe.blocks[0].ref.anchor === 'r', JSON.stringify(qChecked.errors ?? ''))
   check('an example card question reference needs its paper, group and group type',
     !validateHandoutRecipe({ ...defaultHandoutRecipe('例题'), blocks: [{ ...qCard, ref: { ...qref, groupType: 'writing' } }] }).ok)
+  // 选卷处分清有没有解析：只看读得到的出版版本；没解析的阅读、完形题组可放的小题数是 0。
+  const root = mkdtempSync(join(tmpdir(), 'eqb-coverage-'))
+  try {
+    const put = (paperId, files) => {
+      const dir = join(root, paperId, 'versions', 'v1')
+      mkdirSync(join(dir, 'analyses'), { recursive: true })
+      writeFileSync(join(dir, 'paper-asset.json'), JSON.stringify({ ...asset, paper: { ...asset.paper, paperId } }))
+      for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, 'analyses', name), JSON.stringify({ ...body, paperId }))
+    }
+    put('paper-full', { 'reading-choice-analysis-v1.json': reading, 'cloze-analysis-v1.json': cloze })
+    put('paper-bare', {})
+    put('paper-hidden', { 'reading-choice-analysis-v1.json': reading })
+    const reader = { assetPublication: id => (id === 'paper-hidden' ? null : { version_name: 'v1', publication_digest: 'd' }) }
+    const got2 = lectureCoverage({ paperAssetsDir: root, paperIds: ['paper-full', 'paper-bare', 'paper-hidden', '../x'], reader }).papers
+    check('coverage: a paper with reading and cloze analyses has both, with its placeable questions counted per group',
+      got2['paper-full']?.has.join() === 'reading,cloze' && got2['paper-full'].examples.r === 2 && got2['paper-full'].examples.c === 2, JSON.stringify(got2['paper-full']))
+    check('coverage: a paper without analyses has none, and every reading and cloze group counts 0',
+      got2['paper-bare']?.has.length === 0 && got2['paper-bare'].needs.length === 2 && got2['paper-bare'].examples.r === 0 && got2['paper-bare'].examples.c === 0, JSON.stringify(got2['paper-bare']))
+    check('coverage: a paper the reader cannot see and a path-like id are left out', !('paper-hidden' in got2) && Object.keys(got2).length === 2)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 }
 {
   // lecture-source 路由：没有登录的请求、没有出版读者（看不见这份卷）的请求都拿不到答案和解析。

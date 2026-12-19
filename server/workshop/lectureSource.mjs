@@ -18,7 +18,9 @@ import { GRAMMAR_POINT_LABELS, SKILL_LABELS } from '../../shared/deck/labels.mjs
 import { readingDistractors } from '../exports/companion-analysis/reading.mjs'
 import { grammarTopic } from '../exports/companion-analysis/grammarTopic.mjs'
 import { stripTrapName } from '../paper-import/trapNameTail.mjs'
-import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { committedAssetPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 
 export const LECTURE_ANALYSIS_FILES = Object.freeze({
@@ -482,4 +484,48 @@ export function lectureExampleItemsFromFiles({ asset, analyses }, { groupId = nu
     })
   }
   return { paperId, paperName: name, groups }
+}
+
+// ---------- 选卷处分清有没有解析（规划 12-19：大多数卷没有阅读等题型的解析，Owner 选了不补） ----------
+//
+//   POST /api/workshop/lecture-coverage { paperIds: [...] }  →  { papers: { [paperId]: { has: [分析键], needs: [分析键], examples: { [groupId]: 小题数 } } } }
+//
+// 只看这次请求能读到的出版版本目录里有没有各类分析文件；有阅读或完形分析的卷再数一遍能做成例题卡的小题。看不见的卷不出现在结果里。
+// needs 是这份卷有的题型对应的分析键（写作、听力……），has 是其中有文件的；按版本缓存。
+
+const GROUP_ANALYSIS_KEY = { reading: 'reading', cloze: 'cloze', grammarFill: 'grammarFill', sevenChoices: 'sevenChoices', writing: 'writing', listening: 'listening' }
+const coverageCache = new Map()
+const COVERAGE_MAX_PAPERS = 600
+
+export function lectureCoverage({ paperAssetsDir, paperIds, reader = requestPublicationReader() }) {
+  const ids = [...new Set(array(paperIds).filter(id => typeof id === 'string' && PAPER_ID.test(id) && !id.includes('..')))].slice(0, COVERAGE_MAX_PAPERS)
+  const papers = {}
+  for (const paperId of ids) {
+    const row = reader?.assetPublication(paperId)
+    if (!row) continue
+    const key = `${paperId}\u0000${row.version_name}\u0000${row.publication_digest ?? row.sourceHash ?? ''}`
+    if (!coverageCache.has(key)) {
+      const paths = committedAssetPaths(paperAssetsDir, paperId, row, false)
+      if (!paths) continue
+      let groups = null
+      try { groups = readCommittedAssetJson(paperAssetsDir, paperId, row, 'paper-asset.json', { preferLatest: false })?.content?.groups } catch { groups = null }
+      if (!isObject(groups)) continue
+      const needs = [...new Set(Object.values(groups).map(group => GROUP_ANALYSIS_KEY[group?.groupType]).filter(Boolean))]
+      const has = needs.filter(name => existsSync(join(paths.baseDir, 'analyses', LECTURE_ANALYSIS_FILES[name])))
+      // 每个阅读、完形题组能做成例题卡的小题数（0 就在「题组里的小题」里置灰）。没这两类分析的卷不读内容。
+      const examples = {}
+      for (const group of Object.values(groups)) {
+        if (group?.groupId && (group.groupType === 'reading' || group.groupType === 'cloze')) examples[group.groupId] = 0
+      }
+      if (has.includes('reading') || has.includes('cloze')) {
+        let files = null
+        try { files = loadLectureFiles({ paperAssetsDir, paperId, reader }) } catch { files = null }
+        for (const group of files ? lectureExampleItemsFromFiles(files).groups : []) examples[group.groupId] = group.items.length
+      }
+      if (coverageCache.size > 2000) coverageCache.clear()
+      coverageCache.set(key, { has, needs, examples })
+    }
+    papers[paperId] = coverageCache.get(key)
+  }
+  return { papers }
 }

@@ -12,7 +12,7 @@ import { handoutSnapHash, type HandoutResBlock } from '../../../../shared/handou
 import { fetchGrammarFacets, fetchGrammarItemsOfFacet, type GrammarBlankItem, type GrammarFacetCount } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
 import { buildBlankBlock, fetchExampleItems, paperShortName, wordGloss, wordsSnap, type ExampleQuestion, type ExampleQuestionGroup } from './handoutResources'
-import { groupName, usePublishedPapers, type HandoutPaperRef } from './handoutPapers'
+import { byCoverage, coverageTag, groupName, usePaperCoverage, usePublishedPapers, type AnalysisCoverage, type HandoutPaperRef } from './handoutPapers'
 import type { SiteKey } from './handoutCatalog.ts'
 
 type Tab = SiteKey | 'questions'
@@ -37,7 +37,10 @@ export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertG
   onPickExample?: (pick: ExamplePick) => Promise<void>
 }) {
   const [tab, setTab] = useState<Tab>(initialTab)
-  const { papers, loading, failed } = usePublishedPapers()
+  const { papers: listed, loading, failed } = usePublishedPapers()
+  // 卷子筛选里有解析的排前面，没解析的带短标（规划 12-19）。
+  const { coverage, examples } = usePaperCoverage(listed)
+  const papers = useMemo(() => byCoverage(listed, coverage), [listed, coverage])
   return (
     <div className="handout-res">
       <div className="handout-kind-chips" role="group" aria-label="资源种类">
@@ -48,15 +51,20 @@ export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertG
       </div>
       {failed && <p className="handout-res-note">站内资源没取到，请检查网络后再打开。</p>}
       {loading && <p className="handout-res-note">正在取站内资源…</p>}
-      {!loading && !failed && tab === 'group' && <GroupTab papers={papers} onInsertGroup={onInsertGroup} onError={onError} />}
+      {!loading && !failed && tab === 'group' && <GroupTab papers={papers} coverage={coverage} onInsertGroup={onInsertGroup} onError={onError} />}
       {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} onPick={onPickExample && (item => onPickExample({ kind: 'blank', item }))} />}
-      {!loading && !failed && tab === 'questions' && onPickExample && <QuestionsTab papers={papers} onPick={onPickExample} onError={onError} />}
-      {!loading && !failed && tab === 'words' && <WordsTab papers={papers} onInsert={onInsert} onError={onError} />}
+      {!loading && !failed && tab === 'questions' && onPickExample && <QuestionsTab papers={papers} coverage={coverage} examples={examples} onPick={onPickExample} onError={onError} />}
+      {!loading && !failed && tab === 'words' && <WordsTab papers={papers} coverage={coverage} onInsert={onInsert} onError={onError} />}
     </div>
   )
 }
 
-function GroupTab({ papers, onInsertGroup, onError }: { papers: HandoutPaperRef[]; onInsertGroup: (groupId: string) => Promise<void>; onError: (message: string) => void }) {
+function paperOption(paper: HandoutPaperRef, coverage: AnalysisCoverage | undefined) {
+  const tag = coverageTag(coverage)
+  return `${paperShortName(paper.paperId, paper.title)}${tag ? `\u3000${tag}` : ''}`
+}
+
+function GroupTab({ papers, onInsertGroup, onError, coverage }: { papers: HandoutPaperRef[]; coverage: Map<string, AnalysisCoverage>; onInsertGroup: (groupId: string) => Promise<void>; onError: (message: string) => void }) {
   const [paperId, setPaperId] = useState('')
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -70,7 +78,7 @@ function GroupTab({ papers, onInsertGroup, onError }: { papers: HandoutPaperRef[
   return (
     <>
       <SelectField label="卷子" size="sm" value={paperId} onChange={event => setPaperId(event.target.value)}
-        options={[{ value: '', label: `全部（${papers.length} 份）` }, ...papers.map(paper => ({ value: paper.paperId, label: paperShortName(paper.paperId, paper.title) }))]} />
+        options={[{ value: '', label: `全部（${papers.length} 份）` }, ...papers.map(paper => ({ value: paper.paperId, label: paperOption(paper, coverage.get(paper.paperId)) }))]} />
       <TextField label="找题组" hideLabel size="sm" placeholder="篇名、话题、题型" value={query} onChange={event => setQuery(event.target.value)} />
       <ul className="handout-res-list" aria-label="题组">
         {rows.map(({ paper, card }) => (
@@ -89,7 +97,7 @@ function GroupTab({ papers, onInsertGroup, onError }: { papers: HandoutPaperRef[
 }
 
 /** 例题卡第二步：先点一组阅读或完形，再点组里的小题放进例题卡。做不成卡的小题（取不到定位段、要看全文的）不出现。 */
-function QuestionsTab({ papers, onPick, onError }: { papers: HandoutPaperRef[]; onPick: (pick: ExamplePick) => Promise<void>; onError: (message: string) => void }) {
+function QuestionsTab({ papers, coverage, examples, onPick, onError }: { papers: HandoutPaperRef[]; coverage: Map<string, AnalysisCoverage>; examples: Map<string, number>; onPick: (pick: ExamplePick) => Promise<void>; onError: (message: string) => void }) {
   const [paperId, setPaperId] = useState('')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<{ paperId: string; groupId: string; name: string } | null>(null)
@@ -137,18 +145,24 @@ function QuestionsTab({ papers, onPick, onError }: { papers: HandoutPaperRef[]; 
   return (
     <>
       <SelectField label="卷子" size="sm" value={paperId} onChange={event => setPaperId(event.target.value)}
-        options={[{ value: '', label: `全部（${papers.length} 份）` }, ...papers.map(paper => ({ value: paper.paperId, label: paperShortName(paper.paperId, paper.title) }))]} />
+        options={[{ value: '', label: `全部（${papers.length} 份）` }, ...papers.map(paper => ({ value: paper.paperId, label: paperOption(paper, coverage.get(paper.paperId)) }))]} />
       <TextField label="找题组" hideLabel size="sm" placeholder="篇名、话题" value={query} onChange={event => setQuery(event.target.value)} />
       <ul className="handout-res-list" aria-label="阅读和完形题组">
-        {rows.map(({ paper, card }) => (
-          <li key={card.id} className="handout-res-item">
-            <div className="handout-res-text">
-              <span className="handout-res-name">{groupName(card)}</span>
-              <span className="handout-res-meta">{`${paperShortName(paper.paperId, paper.title)} · ${SECTION_SHORT[card.groupType] ?? card.section}${card.questionCount ? ` · ${card.questionCount} 题` : ''}`}</span>
-            </div>
-            <Button tone="subtle" size="sm" onClick={() => show(paper, card.id, groupName(card))}>看小题</Button>
-          </li>
-        ))}
+        {rows.map(({ paper, card }) => {
+          // 一道能放的题都没有（多半是这份卷没解析）：置灰、不能点开，行尾写「无解析」。
+          const empty = examples.get(card.id) === 0
+          return (
+            <li key={card.id} className="handout-res-item" data-empty={empty || undefined} aria-disabled={empty || undefined}>
+              <div className="handout-res-text">
+                <span className="handout-res-name">{groupName(card)}</span>
+                <span className="handout-res-meta">{`${paperShortName(paper.paperId, paper.title)} · ${SECTION_SHORT[card.groupType] ?? card.section}${card.questionCount ? ` · ${card.questionCount} 题` : ''}`}</span>
+              </div>
+              {empty
+                ? <span className="handout-res-tag">无解析</span>
+                : <Button tone="subtle" size="sm" onClick={() => show(paper, card.id, groupName(card))}>看小题</Button>}
+            </li>
+          )
+        })}
         {!rows.length && <li className="handout-res-note">没有对得上的题组。</li>}
       </ul>
     </>
@@ -247,7 +261,7 @@ function defaultPicks(items: PaperVocabularyItem[], groupId: string) {
   return new Set(visibleWords(items, groupId).filter(item => item.defaultSelected && wordGloss(item)).slice(0, 30).map(item => item.entryId))
 }
 
-function WordsTab({ papers, onInsert }: { papers: HandoutPaperRef[]; onInsert: (blocks: HandoutResBlock[]) => void; onError: (message: string) => void }) {
+function WordsTab({ papers, coverage, onInsert }: { papers: HandoutPaperRef[]; coverage: Map<string, AnalysisCoverage>; onInsert: (blocks: HandoutResBlock[]) => void; onError: (message: string) => void }) {
   const [paperId, setPaperId] = useState(papers[0]?.paperId ?? '')
   const [groupId, setGroupId] = useState('')
   const [items, setItems] = useState<PaperVocabularyItem[] | null>(null)
@@ -277,7 +291,7 @@ function WordsTab({ papers, onInsert }: { papers: HandoutPaperRef[]; onInsert: (
   return (
     <>
       <SelectField label="卷子" size="sm" value={paperId} onChange={(event) => { setItems(null); setGroupId(''); setPaperId(event.target.value) }}
-        options={papers.map(entry => ({ value: entry.paperId, label: paperShortName(entry.paperId, entry.title) }))} />
+        options={papers.map(entry => ({ value: entry.paperId, label: paperOption(entry, coverage.get(entry.paperId)) }))} />
       <SelectField label="范围" size="sm" value={groupId} onChange={(event) => { setGroupId(event.target.value); setPicked(defaultPicks(items ?? [], event.target.value)) }}
         options={[{ value: '', label: '全卷' }, ...(paper?.groups ?? []).map(card => ({ value: card.id, label: groupName(card) }))]} />
       <ul className="handout-res-list" aria-label="生词">
