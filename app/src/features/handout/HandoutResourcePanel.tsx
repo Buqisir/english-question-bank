@@ -20,13 +20,15 @@ const SECTION_SHORT: Record<string, string> = {
   reading: '阅读', seven_choices: '七选五', cloze: '完形', grammar_cloze: '语法填空', writing: '写作', listening: '听力',
 }
 
-export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertGroup, onError }: {
+export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertGroup, onError, onPickExample }: {
   /** 从「加」或斜杠菜单点进来时先开哪一栏（外壳换 key 重开）。 */
   initialTab?: Tab
   onInsert: (blocks: HandoutResBlock[]) => void
   /** 插题组：外壳按清单把答案、解析、导读、生词一起带进来（加一道站内的题带一串）。 */
   onInsertGroup: (groupId: string) => Promise<void>
   onError: (message: string) => void
+  /** 给例题卡选题：单句语法填空那一栏每行的按钮变成「放进例题」，点了一道放进那张卡。 */
+  onPickExample?: (item: GrammarBlankItem) => Promise<void>
 }) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const { papers, loading, failed } = usePublishedPapers()
@@ -40,7 +42,7 @@ export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertG
       {failed && <p className="handout-res-note">站内资源没取到，请检查网络后再打开。</p>}
       {loading && <p className="handout-res-note">正在取站内资源…</p>}
       {!loading && !failed && tab === 'group' && <GroupTab papers={papers} onInsertGroup={onInsertGroup} onError={onError} />}
-      {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} />}
+      {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} onPick={onPickExample} />}
       {!loading && !failed && tab === 'words' && <WordsTab papers={papers} onInsert={onInsert} onError={onError} />}
     </div>
   )
@@ -82,7 +84,8 @@ function stemText(item: GrammarBlankItem) {
   return `${item.stem.before}____${item.stem.hint ? ` (${item.stem.hint})` : ''}${item.stem.after}`.trim()
 }
 
-function BlankTab({ onInsert, onError }: { onInsert: (blocks: HandoutResBlock[]) => void; onError: (message: string) => void }) {
+function BlankTab({ onInsert, onError, onPick }: { onInsert: (blocks: HandoutResBlock[]) => void; onError: (message: string) => void; onPick?: (item: GrammarBlankItem) => Promise<void> }) {
+  const [pickBusy, setPickBusy] = useState<string | null>(null)
   const [facets, setFacets] = useState<GrammarFacetCount[] | null>(null)
   const [facet, setFacet] = useState('')
   const [items, setItems] = useState<GrammarBlankItem[] | null>(null)
@@ -123,7 +126,19 @@ function BlankTab({ onInsert, onError }: { onInsert: (blocks: HandoutResBlock[])
         options={facets.map(entry => ({ value: entry.facetKey, label: `${grammarFacetLabel(entry.facetKey)}（${entry.count}）` }))} />
       <ul className="handout-res-list" aria-label="单句语法填空">
         {items === null && <li className="handout-res-note">正在取题…</li>}
-        {(items ?? []).map(item => (
+        {onPick && (items ?? []).map(item => (
+          <li key={item.itemId} className="handout-res-item">
+            <span className="handout-res-text">
+              <span className="handout-res-stem">{stemText(item)}</span>
+              <span className="handout-res-meta">{grammarSourceLine(item.sources)}</span>
+            </span>
+            <Button tone="subtle" size="sm" busy={pickBusy === item.itemId} disabled={!!pickBusy} onClick={() => {
+              setPickBusy(item.itemId)
+              onPick(item).catch(() => onError('题没取到，请稍后再试')).finally(() => setPickBusy(null))
+            }}>放进例题</Button>
+          </li>
+        ))}
+        {!onPick && (items ?? []).map(item => (
           <li key={item.itemId} className="handout-res-item">
             <Checkbox checked={picked.has(item.itemId)} onChange={() => setPicked((current) => {
               const next = new Set(current)
@@ -139,11 +154,11 @@ function BlankTab({ onInsert, onError }: { onInsert: (blocks: HandoutResBlock[])
           </li>
         ))}
       </ul>
-      <div className="handout-res-foot">
+      {!onPick && <div className="handout-res-foot">
         <Button tone="strong" size="sm" disabled={!chosen.length} busy={busy} onClick={() => void insert()}>
           {chosen.length ? `插入所选 ${chosen.length} 道` : '勾选要插的题'}
         </Button>
-      </div>
+      </div>}
     </>
   )
 }

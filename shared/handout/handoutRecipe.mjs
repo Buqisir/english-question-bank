@@ -179,6 +179,23 @@ function sameMarks(a, b) {
   return a.length === b.length && a.every((mark, index) => mark === b[index])
 }
 
+/**
+ * 单句语法填空一道题做成例题卡的内容（题面、解析、出处、ref）。全是普通文字，老师随便改。
+ * 题面：句子带提示词，空处一段下划线；解析同讲评：第一行加粗「答案：…」后跟考点，下一段理由。不印陷阱名。
+ */
+export function handoutExampleFromBlank({ itemId, stem, facetKey, answers = [], reason = '', facetLabel = '', sourceLine = '' }) {
+  const hint = stem.hint ? ` (${stem.hint})` : ''
+  const answer = answers.filter(Boolean).join(' / ') || '—'
+  const analysis = [[{ t: `答案：${answer}`, m: ['b'] }, ...(facetLabel ? [{ t: `\u3000${facetLabel}` }] : [])]]
+  if (reason) analysis.push(textRuns(reason))
+  return {
+    stem: [normalizeRuns([{ t: (stem.before || '').trimStart() }, { t: '\u2002'.repeat(8), m: ['u'] }, { t: `${hint}${stem.after || ''}`.replace(/\s+$/, '') }])],
+    analysis,
+    source: textRuns(sourceLine),
+    ref: { kind: 'blank', ids: [itemId], ...(facetKey ? { facets: [facetKey] } : {}) },
+  }
+}
+
 export function textRuns(text) {
   return text ? [{ t: text }] : []
 }
@@ -366,6 +383,7 @@ function validateBlock(raw, path, errors, ids) {
       stem: validateParas(raw.stem, `${path}.stem`, errors),
       analysis: validateParas(raw.analysis, `${path}.analysis`, errors),
       ...validateLook(raw, 'example', path, errors, { half: true }),
+      ...exampleRef(raw.ref, path, errors),
       ...pageBreak,
     }
   } else if (raw.type === 'table') {
@@ -398,6 +416,18 @@ function validateBlock(raw, path, errors, ids) {
 }
 
 const REF_ID = /^[A-Za-z0-9._:-]{1,160}$/
+
+/** 例题卡从题库选的题（单句语法填空）：{ kind: 'blank', ids: [一道], facets }。没有就是老师自己写的卡。 */
+function exampleRef(raw, path, errors) {
+  if (raw === undefined) return {}
+  const ids = raw && typeof raw === 'object' && Array.isArray(raw.ids) ? raw.ids.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, 1) : []
+  if (!raw || raw.kind !== 'blank' || !ids.length) {
+    fail(errors, `${path}.ref`, '例题出处引用无效')
+    return {}
+  }
+  const facets = Array.isArray(raw.facets) ? raw.facets.filter(id => typeof id === 'string' && REF_ID.test(id)).slice(0, 5) : []
+  return { ref: { kind: 'blank', ids, ...(facets.length ? { facets } : {}) } }
+}
 
 function validateRes(raw, path, errors, pageBreak) {
   const kind = HANDOUT_RES_KINDS.includes(raw.kind) ? raw.kind : 'group'

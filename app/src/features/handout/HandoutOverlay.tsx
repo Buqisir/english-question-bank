@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors, type DragMoveEvent, type DragStartEvent } from '@dnd-kit/core'
-import { Move } from '../../icons'
+import { Move, QuestionBank } from '../../icons'
 import { BlockDragHandle } from '../../shared-ui/BlockDragHandle.tsx'
 import { ResizeHandle } from '../../shared-ui/ResizeHandle.tsx'
 import { HANDOUT_COL2_X_PX, HANDOUT_PAGE, MM_TO_PX } from '../../../../shared/handout/handoutStyles.mjs'
@@ -32,7 +32,7 @@ function DraggableHandle({ id, top, left, label, dragging }: { id: string; top: 
   )
 }
 
-export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onRefresh }: {
+export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onRefresh, onPickExample }: {
   engine: HandoutEngine
   state: HandoutEngineState
   scale: number
@@ -41,6 +41,8 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onR
   /** 原题有新版的资源块：块右上角放「换成新版」。 */
   stale?: ReadonlySet<string>
   onRefresh?: (id: string) => void
+  /** 空的例题卡：题面占位处放「从题库选题」（卡里一有字就不放）。 */
+  onPickExample?: (id: string) => void
 }) {
   const stride = PAGE_H + gap
   const [hover, setHover] = useState<HandoutFragGeom | null>(null)
@@ -177,6 +179,40 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onR
     if (item) engine.setFloatGeom(item.id, { page: item.page, x: item.x, y: item.y, w: item.w + dir * (big ? 10 : 2) }, true)
   }
 
+  // 空例题卡的题面占位处：量出题面那一栏在纸上的位置，挂一个「从题库选题」。
+  const [pickAt, setPickAt] = useState<{ id: string; x: number; y: number }[]>([])
+  useEffect(() => {
+    if (!onPickExample) return
+    // 引擎排完版才有新位置，下一帧再量。
+    const frame = requestAnimationFrame(() => {
+      const root = pagesRef.current
+      const rect = root?.getBoundingClientRect()
+      if (!root || !rect) return
+      const blank = (rows: { t: string }[][]) => rows.every(row => row.every(run => !run.t.trim()))
+      const empty = engine.recipe().blocks.filter(block => block.type === 'example' && !block.ref && blank(block.stem) && blank(block.analysis) && blank([block.source]))
+      const next = empty.flatMap((block) => {
+        const field = root.querySelector<HTMLElement>(`.hd-frag[data-bid="${block.id}"] [data-field="stem"]`)
+        if (!field) return []
+        const box = field.getBoundingClientRect()
+        return [{ id: block.id, x: (box.right - rect.left) / scale, y: (box.top - rect.top) / scale }]
+      })
+      setPickAt(prev => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engine, state, scale, onPickExample, pagesRef])
+  const pickChips = onPickExample ? pickAt.map(item => (
+    <button
+      key={`pick-${item.id}`}
+      type="button"
+      className="handout-ex-pick"
+      style={{ top: item.y, left: item.x }}
+      onPointerDown={event => event.stopPropagation()}
+      onClick={() => onPickExample(item.id)}
+    >
+      <QuestionBank size={14} aria-hidden="true" />从题库选题
+    </button>
+  )) : null
+
   const staleChips = stale && onRefresh ? [...stale].map((id) => {
     const frag = state.frags.find(item => item.id === id)
     if (!frag) return null
@@ -197,6 +233,7 @@ export function HandoutOverlay({ engine, state, scale, gap, pagesRef, stale, onR
   return (
     <div className="handout-overlay">
       {staleChips}
+      {pickChips}
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
         {handleFrag && !floatGeom && (
           <DraggableHandle

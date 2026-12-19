@@ -10,7 +10,9 @@ export type HandoutLook = { style?: string; color?: HandoutColor; width?: Handou
 export type HandoutHeadingBlock = { id: string; type: 'heading'; level: 1 | 2; text: HandoutRun[]; pageBreak?: boolean }
 export type HandoutTextBlock = { id: string; type: 'text'; text: HandoutRun[]; list?: 'bullet' | 'number'; space?: HandoutSpace; pageBreak?: boolean }
 export type HandoutBoxBlock = HandoutLook & { id: string; type: 'box'; variant: HandoutBoxVariant; title: HandoutRun[]; body: HandoutParas }
-export type HandoutExampleBlock = HandoutLook & { id: string; type: 'example'; label: HandoutRun[]; source: HandoutRun[]; stem: HandoutParas; analysis: HandoutParas }
+/** 例题卡从题库选的题：留着出处引用，以后联动和「换」用（现在只有单句语法填空）。 */
+export type HandoutExampleRef = { kind: 'blank'; ids: string[]; facets?: string[] }
+export type HandoutExampleBlock = HandoutLook & { id: string; type: 'example'; label: HandoutRun[]; source: HandoutRun[]; stem: HandoutParas; analysis: HandoutParas; ref?: HandoutExampleRef }
 export type HandoutTableBlock = HandoutLook & { id: string; type: 'table'; rows: HandoutParas[][] }
 export type HandoutWritingBlock = HandoutLook & { id: string; type: 'writing'; lines: number }
 export type HandoutResKind = 'group' | 'blank' | 'words'
@@ -69,3 +71,13 @@ export declare const HANDOUT_RES_KINDS: readonly HandoutResKind[]
 export declare const HANDOUT_RES_ROLES: readonly HandoutResRole[]
 export declare function handoutAnswerBlock(recipe: Pick<HandoutRecipe, 'blocks'> & { page?: HandoutPage }): HandoutResBlock | null
 export declare function handoutSnapHash(snap: HandoutResSnap): string
+
+export function handoutExampleFromBlank(input: {
+  itemId: string
+  stem: { before: string; hint?: string | null; after: string }
+  facetKey?: string
+  answers?: string[]
+  reason?: string
+  facetLabel?: string
+  sourceLine?: string
+}): { stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]; ref: HandoutExampleRef }

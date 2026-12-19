@@ -1,7 +1,7 @@
 // 讲义台「站内资源」（BUB-535 第 3 步）：把站内的题组、语法单空题、本卷生词拼成资源块的快照。
 // 快照只在插入和「换成新版」时拼一次；块里存原题引用（ids）+ 快照 + 快照指纹，打开讲义时重新拼一份比指纹，
 // 不一样就说明原题改过了。运行时不调模型。
-import { HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutExampleFromBlank, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutExampleRef, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
 import { grammarFacetLabel } from '../../../../shared/grammar-single-blank/labels.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
@@ -428,6 +428,40 @@ export async function swapBlankBlock(block: HandoutResBlock, exclude: { papers: 
   const chosen = pool.slice(0, count)
   const made = await buildBlankBlock(chosen)
   return { ...made, id: block.id, snap: { ...made.snap, title: block.snap.title } }
+}
+
+// ---------- 例题卡从题库选题（Owner 12-18，第一步：单句语法填空） ----------
+
+/** 例题卡里能改的那几栏：题面（句子加提示词）、解析（答案、考点、理由，同讲评写法）、出处，和引用。 */
+export type ExampleFill = { stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]; ref: HandoutExampleRef }
+
+export async function exampleFromBlank(item: GrammarBlankItem): Promise<ExampleFill> {
+  const { items } = await fetchGrammarBlankAnswers([item.itemId])
+  const feedback = items.find(entry => entry.itemId === item.itemId)
+  return handoutExampleFromBlank({
+    itemId: item.itemId, stem: item.stem, facetKey: item.facetKey,
+    answers: feedback?.answers ?? [], reason: feedback?.reason ?? '',
+    facetLabel: grammarFacetLabel(item.facetKey) ?? '', sourceLine: grammarSourceLine(item.sources),
+  })
+}
+
+/** 例题卡「换」：同考点换另一道，排除讲义里已有的题（单空块和别的例题卡里的）。没有可换的返回 null。 */
+export async function swapExampleItem(ref: HandoutExampleRef, exclude: Iterable<string>): Promise<GrammarBlankItem | null> {
+  const have = new Set([...ref.ids, ...exclude])
+  for (const facet of ref.facets ?? []) {
+    const items = await fetchGrammarItemsOfFacet(facet)
+    const next = items.find(item => !have.has(item.itemId))
+    if (next) return next
+  }
+  return null
+}
+
+/** 单句语法填空块「做成例题卡」：块里的每道题按原顺序取回来。取不全返回 null。 */
+export async function blankItemsOf(block: HandoutResBlock): Promise<GrammarBlankItem[] | null> {
+  const byId = new Map<string, GrammarBlankItem>()
+  for (const facet of block.ref.facets ?? []) for (const item of await fetchGrammarItemsOfFacet(facet)) byId.set(item.itemId, item)
+  const items = block.ref.ids.map(id => byId.get(id)).filter((item): item is GrammarBlankItem => !!item)
+  return items.length === block.ref.ids.length ? items : null
 }
 
 /** 题组块「换」的候选：相似篇章接口给的同题型候选（硬池就是同题型）。exclude 是已经看过的，换一批用。 */

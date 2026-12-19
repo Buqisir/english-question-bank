@@ -26,7 +26,7 @@ import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookP
 import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
-import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
+import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutExampleFromBlank, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
 import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
@@ -97,6 +97,26 @@ check('unknown tool and empty title are refused',
     savedRes?.ref.ids[0] === 'group-1' && savedRes.ref.hash === handoutSnapHash(snap) && savedRes.snap.answers[0].a === 'C')
   check('a handout res block with a bad reference id is refused',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout', title: 'x', recipe: { ...withRes, blocks: [{ ...withRes.blocks.at(-1), ref: { ids: ['bad id/'], hash: 'a' } }] } }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
+  // 例题卡从题库选题（单句语法填空）：内容是普通文字，带 ref 供「换」；ref 不对就拒存。
+  const fill = handoutExampleFromBlank({
+    itemId: 'gsb-paper-1-57', stem: { before: 'With cameras, he captures people, ', hint: 'reveal', after: ' a China that is raw.' }, facetKey: 'nonfinite',
+    answers: ['revealing'], reason: 'captures 已是谓语，空处作伴随状语，用现在分词 revealing。', facetLabel: '非谓语动词', sourceLine: '2026 广东一模 第 57 题',
+  })
+  const flat = rows => rows.map(row => row.map(item => item.t).join('')).join('\n')
+  check('a bank item becomes example-card text: stem with hint, bold answer, facet, reason, source',
+    /people, \u2002{8} \(reveal\) a China that is raw\.$/.test(flat(fill.stem)) && fill.stem[0][1].m?.includes('u')
+    && fill.analysis[0][0].t === '答案：revealing' && fill.analysis[0][0].m?.includes('b') && fill.analysis[0][1].t.includes('非谓语动词')
+    && flat(fill.analysis).includes('伴随状语') && fill.source[0].t === '2026 广东一模 第 57 题'
+    && fill.ref.kind === 'blank' && fill.ref.ids[0] === 'gsb-paper-1-57', JSON.stringify(fill))
+  const card = { ...createHandoutBlock('example', { label: textRuns('例 1') }), ...fill }
+  const exDoc = createWorkshopDocument(db, 'user-t', { tool: 'handout', title: '例题', recipe: { ...defaultHandoutRecipe('例题'), blocks: [card] } }, { validateRecipe: validateHandoutRecipe })
+  const savedEx = exDoc.recipe.blocks[0]
+  check('an example card keeps its bank reference and editable text',
+    savedEx.ref?.kind === 'blank' && savedEx.ref.ids[0] === 'gsb-paper-1-57' && savedEx.ref.facets?.[0] === 'nonfinite' && flat(savedEx.analysis).includes('revealing'))
+  check('an example card with a bad bank reference is refused',
+    throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout', title: 'x', recipe: { ...defaultHandoutRecipe('x'), blocks: [{ ...card, ref: { kind: 'group', ids: ['bad id/'] } }] } }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
+  check('an example card made from a trap-free item prints no trap names',
+    !/陷阱|干扰项类型/.test(flat(fill.analysis)))
   const answerPage = handoutAnswerBlock(resDoc.recipe)
   check('the answer page gathers each res block answers',
     answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => /24\u00a0C/.test(item.t))))

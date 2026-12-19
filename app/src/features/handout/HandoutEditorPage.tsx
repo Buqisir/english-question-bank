@@ -12,7 +12,7 @@ import { baseKeymap, toggleMark } from 'prosemirror-commands'
 import type { Node as PMNode } from 'prosemirror-model'
 import 'prosemirror-view/style/prosemirror.css'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, RotateCcw, Settings, Shuffle, Trash } from '../../icons'
+import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, QuestionBank, RotateCcw, Settings, Shuffle, Trash } from '../../icons'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
@@ -31,7 +31,7 @@ import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX } from '../../../../shared/handout/handoutStyles.mjs'
 import {
   HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
-  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
+  HANDOUT_WRITING_LINES, createHandoutBlock, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutExampleBlock, type HandoutLevel, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
   HandoutConflictError, createHandoutDocument, downloadHandoutPdf, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
@@ -43,7 +43,8 @@ import {
 import { HandoutOverlay } from './HandoutOverlay.tsx'
 import { HandoutResourcePanel } from './HandoutResourcePanel.tsx'
 import { usePublishedPapers } from './handoutPapers.ts'
-import { buildGroupBundle, type FreshMemo, freshSnap, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
+import type { GrammarBlankItem } from '../../services/grammarSingleBlank'
+import { blankItemsOf, buildGroupBundle, exampleFromBlank, type ExampleFill, type FreshMemo, freshSnap, swapExampleItem, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -142,6 +143,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const settingsOpen = rightPanel === 'settings'
   // 「加」里点站内的题：右边站内资源先开那一栏。手机上「外观」在底部操作区里换出来。
   const [resTab, setResTab] = useState<SiteKey>('group')
+  // 例题卡选题：右边（手机「资源」页）单空那一栏这时是给这张卡挑题。
+  const [exampleTarget, setExampleTarget] = useState<string | null>(null)
   const [lookOpen, setLookOpen] = useState(false)
   const [insertAll, setInsertAll] = useState(false)
   const insertReopen = useRef(false)
@@ -551,7 +554,61 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       ]}
     />
   )
-  const resourcePanel = <HandoutResourcePanel key={resTab} initialTab={resTab} onInsert={insertRes} onInsertGroup={insertGroup} onError={showError} />
+  // ---------- 例题卡从题库选题（第一步：单句语法填空） ----------
+  const exampleOf = (id: string) => engine?.recipe().blocks.find((block): block is HandoutExampleBlock => block.id === id && block.type === 'example') ?? null
+  const fillExample = (id: string, fill: ExampleFill) => {
+    const current = exampleOf(id)
+    if (!engine || !current) return false
+    engine.replaceBundle(id, [{ ...current, ...fill }])
+    return true
+  }
+  const pickIntoExample = async (item: GrammarBlankItem) => {
+    if (!exampleTarget) return
+    const fill = await exampleFromBlank(item)
+    if (fillExample(exampleTarget, fill)) {
+      say('已放进例题卡，按撤销可以换回来', 'success')
+      if (narrow) { setExampleTarget(null); setTab('paper') }
+    }
+    else showError('那张例题卡不在了')
+  }
+  const [exampleBusy, setExampleBusy] = useState(false)
+  // 讲义里已有的题（单空块和例题卡里的），换题时不再出。
+  const usedBlankIds = () => (engine?.recipe().blocks ?? []).flatMap(block => (block.type === 'res' && block.kind === 'blank') || (block.type === 'example' && block.ref) ? block.ref!.ids : [])
+  const swapExample = async (id: string) => {
+    const ref = exampleOf(id)?.ref
+    if (!ref) return
+    setExampleBusy(true)
+    try {
+      const next = await swapExampleItem(ref, usedBlankIds())
+      if (!next) { showError('这个考点没有别的题可换了'); return }
+      if (fillExample(id, await exampleFromBlank(next))) say('换好了，按撤销可以换回来', 'success')
+    } catch {
+      showError('没换成，请稍后再试')
+    } finally {
+      setExampleBusy(false)
+    }
+  }
+  // 单句语法填空块「做成例题卡」：一块里几道就出几张卡（换掉这一块，能撤销）。
+  const makeExamples = async (id: string) => {
+    const block = engine?.resBlocks().find(item => item.id === id)
+    if (!engine || !block) return
+    try {
+      const items = await blankItemsOf(block)
+      if (!items) { showError('有的题取不到了，没做成'); return }
+      const fills = await Promise.all(items.map(exampleFromBlank))
+      const before = engine.recipe().blocks.findIndex(item => item.id === id)
+      const numbered = engine.recipe().blocks.slice(0, before).filter(item => item.type === 'example').length
+      const whole = engine.recipe().blocks.find(item => item.id === id)
+      const keep = { ...(whole?.part ? { part: whole.part } : {}), ...(whole?.teacher ? { teacher: true } : {}) }
+      const cards = fills.map((fill, index) => ({ ...(createHandoutBlock('example', { label: [{ t: `例 ${numbered + index + 1}` }] }) as HandoutExampleBlock), ...fill, ...keep }))
+      engine.replaceBundle(id, cards)
+      say(`做成了 ${cards.length} 张例题卡，按撤销可以换回来`, 'success')
+    } catch {
+      showError('没做成，请稍后再试')
+    }
+  }
+  const resourcePanel = <HandoutResourcePanel key={`${resTab}-${exampleTarget ?? ''}`} initialTab={resTab} onInsert={insertRes} onInsertGroup={insertGroup} onError={showError}
+    onPickExample={exampleTarget ? pickIntoExample : undefined} />
 
   const templateMenu = (
     <Menu
@@ -594,7 +651,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     key: `insert-${item.key}`, label: item.label, description: item.hint, restoreFocus: false, onSelect: () => engine?.insert(item.key as InsertKey, afterId),
   }))
   // 站内的题：开右边站内资源的那一栏（手机开「资源」页）。
-  const openSite = (tab: SiteKey) => {
+  const openSite = (tab: SiteKey, target: string | null = null) => {
+    setExampleTarget(target)
     setResTab(tab)
     if (narrow) setTab('res')
     else setRightPanel('res')
@@ -735,6 +793,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     if (kind === 'res') {
       return [
         ...(stale.has(id) ? [{ key: 'refresh', label: '换成新版', onSelect: () => refreshRes(id) }] : []),
+        ...(attrs.kind === 'blank' ? [{ key: 'examples', label: '做成例题卡', onSelect: () => { void makeExamples(id) } }] : []),
         ...(attrs.kind === 'words' ? checkedItems('cols', String(attrs.cols === 1 ? 1 : 2), [{ key: '1', label: '一栏' }, { key: '2', label: '两栏' }], setAttrOf('cols')) : []),
       ]
     }
@@ -759,6 +818,12 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   })()
   // 真题块的「换」：单空同考点换一批；题组换同题型（讲评讲义的原题不出「换」）。
   const swapControl = (() => {
+    // 例题卡：没选过题是「选题」（开站内资源单空那一栏），选过是「换」（同考点换一道）。
+    if (one1 && one1.kind === 'example') {
+      return one1.attrs.ref
+        ? <Button tone="subtle" size="sm" icon={<Shuffle size={14} aria-hidden="true" />} busy={exampleBusy} onClick={() => void swapExample(one1.id)}>换</Button>
+        : <Button tone="subtle" size="sm" icon={<QuestionBank size={14} aria-hidden="true" />} onClick={() => openSite('blank', one1.id)}>选题</Button>
+    }
     if (!one1 || one1.kind !== 'res') return null
     const { id, attrs } = one1
     const lecture = !!engineState.page.contents?.paperId
@@ -1085,7 +1150,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             >
               <div className="handout-pages" ref={pagesRef} />
               {!narrow && engine && loadState === 'ready' && (
-                <HandoutOverlay engine={engine} state={engineState} scale={scale} gap={PAGE_GAP} pagesRef={pagesRef} stale={stale} onRefresh={refreshRes} />
+                <HandoutOverlay engine={engine} state={engineState} scale={scale} gap={PAGE_GAP} pagesRef={pagesRef} stale={stale} onRefresh={refreshRes} onPickExample={id => openSite('blank', id)} />
               )}
             </div>
           </div>
@@ -1111,7 +1176,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             open={rightPanel !== null && (rightPanel !== 'look' || !!lookPanel)}
             width={RIGHT_PANEL_W}
             title={settingsOpen ? '讲义设置' : rightPanel === 'look' ? `外观 · ${bandName}` : '站内资源'}
-            onClose={() => setRightPanel(null)}
+            onClose={() => { setExampleTarget(null); setRightPanel(null) }}
             closeLabel={settingsOpen ? '收起讲义设置' : rightPanel === 'look' ? '收起外观' : '收起站内资源'}
             stickyTop={12}
             className={`handout-res-panel${panelCover.right ? ' is-covering' : ''}`}
@@ -1158,7 +1223,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             label="讲义台"
             className="handout-tabs"
             value={tab}
-            onChange={value => setTab(value as typeof tab)}
+            onChange={(value) => { setExampleTarget(null); setTab(value as typeof tab) }}
             items={[
               { value: 'outline', label: '结构', icon: List },
               { value: 'paper', label: '纸面', icon: Document },

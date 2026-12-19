@@ -335,6 +335,7 @@
 .handout-res-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--eqb-color-border); }
 .handout-res-item .eqb-checkbox { align-items: flex-start; }
 .handout-res-text { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
+.handout-res-item > .eqb-button { flex: none; white-space: nowrap; }
 .handout-res-name { font-weight: 600; overflow-wrap: anywhere; }
 .handout-res-stem { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .handout-res-meta { color: var(--eqb-color-text-muted); font-size: 12px; line-height: 1.4; }
@@ -356,6 +357,26 @@
 .handout-res-stale:hover { background: var(--eqb-color-warning-soft); }
 .handout-res-stale:focus-visible { outline: 2px solid rgb(var(--eqb-select-ink)); outline-offset: 2px; }
 .hd-frag--derived { cursor: default; }
+/* 空例题卡题面占位处的「从题库选题」：挨着题面那一栏右端，卡里一有字就不放。 */
+.handout-ex-pick {
+  position: absolute;
+  transform: translate(-100%, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px;
+  border: 1px solid var(--eqb-color-border-strong);
+  border-radius: var(--eqb-radius-pill, 999px);
+  background: var(--eqb-color-paper);
+  color: var(--eqb-color-text-secondary);
+  font: 600 12px/20px var(--eqb-font-sans, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.handout-ex-pick:hover { border-color: var(--eqb-color-accent); color: var(--eqb-color-text); }
+.handout-ex-pick svg { color: var(--eqb-color-accent); }
+.handout-ex-pick:focus-visible { outline: 2px solid rgb(var(--eqb-select-ink)); outline-offset: 2px; }
 /* 第二批 B：讲义设置「版式」收起成一行，右边写当前主题。 */
 .handout-settings-fold { margin-top: 16px; }
 .handout-settings-fold-summary { display: flex; width: 100%; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
