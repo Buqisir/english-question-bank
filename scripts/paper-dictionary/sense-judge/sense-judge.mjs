@@ -7,7 +7,8 @@
 //   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
 //   sense-judge.mjs review [--count 50] [--minority N] [--source neighbor|single-sense]  抽近邻（或单义项直判）判过的处出复核题包（不给出答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
-//   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
+//   sense-judge.mjs review-settle <work>                       按裁决算错误率，只记账，不停用也不启用
+//   sense-judge.mjs review-decide [--reenable]                 当天所有复核结算完后跑一次：按 7 天滚动决定近邻/Agent 停不停；--reenable 达标时重新启用
 //   sense-judge.mjs agent-pack <work...> [--max-rows 1500]     把当天 daily 出的真题 Agent 题包并成一包：跳过虚词名单，同词条合组、义项只列一次
 //   sense-judge.mjs agent-review [--count 30] [--since ISO]    抽 Agent 写回的处出盲审题包（作答交新起的子代理），再走 review-apply / review-settle
 //
@@ -370,7 +371,10 @@ export function autoBudget(maxRows, agentUsed, latest) {
 const latestReview = () => {
   const manifestPath = path.join(LIBRARY, 'manifest.json')
   if (!existsSync(manifestPath) || readJson(manifestPath).disabled) return null
-  const last = readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === REVIEW_RULE).at(-1)
+  // 12-19 起停用判断在 review-decide 里算（review-decisions.ndjson）；之前的结算行自带 decision，兜底用。
+  const decisionsPath = path.join(LIBRARY, 'review-decisions.ndjson')
+  const decided = existsSync(decisionsPath) ? readLines(decisionsPath).filter(row => row.rule === REVIEW_RULE && row.decision).at(-1) : null
+  const last = decided ?? readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === REVIEW_RULE && row.decision).at(-1)
   return last && Date.now() - Date.parse(last.at) <= 2 * 86400_000 ? last : null
 }
 
@@ -749,6 +753,10 @@ const REVIEW_RULE = 'review-2'
 // Agent 单词判义的盲审（规划线程 12-16 定）：每天随机抽 30 处，作答交新起的子代理，不一致再交另一个子代理盲裁；
 // 和近邻 review-2 分开记、分开报；7 天滚动 < 95% 或单日 < 85% 停用 Agent 写回（manifest.agentDisabled）。
 export const AGENT_REVIEW_RULE = 'agent-review-1'
+// 单义项直判复核（规划线程 12-19 定）：单独一本账、单独报，不进 review-2 的滚动窗口（review-2 只衡量近邻）；
+// 真题放行名单前三天错 1 处就停（清空 single-sense-gaokao-allow.json 再部署），review-decide 不替它停。
+export const SINGLE_REVIEW_RULE = 'single-sense-review-1'
+export const reviewRuleOf = source => ({ agent: AGENT_REVIEW_RULE, 'single-sense': SINGLE_REVIEW_RULE }[source] ?? REVIEW_RULE)
 const REVIEW_DAILY_FLOOR = 0.85
 const REVIEW_WINDOW_DAYS = 7
 
@@ -775,7 +783,7 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
   const sample = [...open.filter(row => picked.has(JSON.stringify(row.anchor))),
     ...open.filter(row => !picked.has(JSON.stringify(row.anchor))).slice(0, Math.max(0, count - picked.size))]
   const dir = mkdtempSync(path.join(tmpdir(), source === 'agent' ? 'otter-sense-agent-review-' : 'otter-sense-review-'))
-  writeFileSync(path.join(dir, 'review-meta.json'), JSON.stringify({ rule: source === 'agent' ? AGENT_REVIEW_RULE : REVIEW_RULE }))
+  writeFileSync(path.join(dir, 'review-meta.json'), JSON.stringify({ rule: reviewRuleOf(source) }))
   const catalog = senseCatalog()
   const sensesOf = entryId => judgeSenses(catalog.get(entryId)?.senses)
   writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
@@ -865,7 +873,9 @@ export function rollingDecision(history, today) {
   return { window: sum, agreement, minorityAgreement, todayAgreement, stop: fail || collapse, collapse }
 }
 
-function reviewSettle(dir, { reenable = false } = {}) {
+// 结算只记账：停用判断一天只算一次，放在当天所有复核结算完之后（review-decide，规划线程 12-19 定）。
+// 12-19 的教训：单义复核 10 处先结算，那一刻旧样本刚滚出窗口、当天 50 处还没进来，少数义只剩 38 处就触发了停用。
+function reviewSettle(dir) {
   const key = readLines(path.join(dir, 'review-key.ndjson'))
   const answers = new Map(readLines(path.join(dir, 'answers.ndjson')).map(answer => [answer.idx, answer.pick]))
   const sides = new Map(readLines(path.join(dir, 'adjudicate-key.ndjson')).map(row => [row.idx, row.neighborSide]))
@@ -873,49 +883,76 @@ function reviewSettle(dir, { reenable = false } = {}) {
     .map(row => [row.idx, { verdict: row.verdict, neighborSide: sides.get(row.idx) }]))
   const metaPath = path.join(dir, 'review-meta.json')
   const rule = existsSync(metaPath) ? readJson(metaPath).rule : REVIEW_RULE
-  const agent = rule === AGENT_REVIEW_RULE
   const { rows, ...verdict } = reviewVerdict(key, answers, adjudications, rule)
   if (verdict.pending) throw new Error(`还有 ${verdict.pending} 处不一致没裁决（${path.join(dir, 'adjudicate.ndjson')}）`)
   const now = new Date().toISOString()
-  const since = new Date(Date.now() - REVIEW_WINDOW_DAYS * 86400_000).toISOString()
-  const history = readLines(path.join(LIBRARY, 'review-results.ndjson')).filter(row => row.rule === rule && row.at >= since)
-  const decision = rollingDecision([...history, verdict], verdict)
   appendFileSync(path.join(LIBRARY, 'review-ledger.ndjson'), rows.map(row => JSON.stringify({ at: now, anchor: row.anchor,
     source: row.source, picked: row.senseId, reviewed: answers.get(row.idx) ?? null, outcome: row.outcome })).join('\n') + (rows.length ? '\n' : ''))
-  appendFileSync(path.join(LIBRARY, 'review-results.ndjson'), JSON.stringify({ at: now, ...verdict, decision }) + '\n')
-  const manifestPath = path.join(LIBRARY, 'manifest.json')
-  const manifest = readJson(manifestPath)
-  if (agent) {
-    if (decision.stop && !manifest.agentDisabled) {
-      manifest.agentDisabled = true
-      manifest.agentDisabledReason = `${rule}：7 天合计一致率 ${decision.agreement}，当日 ${decision.todayAgreement}（${now}）`
-      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
-      say(`Agent 单词判义已停用：${manifest.agentDisabledReason}。请告诉规划线程「规划并验收獭獭词典联动」。`)
-    } else if (reenable && manifest.agentDisabled && !decision.stop && verdict.n && (verdict.n - verdict.wrong) / verdict.n >= REVIEW_MIN_AGREEMENT) {
-      manifest.agentDisabled = false
-      delete manifest.agentDisabledReason
-      writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
-      say(`Agent 单词判义已重新启用：补抽 ${verdict.n} 处，错 ${verdict.wrong}`)
-    }
-    console.log(JSON.stringify({ ...verdict, decision, agentDisabled: Boolean(manifest.agentDisabled) }, null, 2))
-    return verdict
-  }
-  if (decision.stop && !manifest.disabled) {
-    manifest.disabled = true
-    manifest.disabledReason = `${REVIEW_RULE}：7 天合计一致率 ${decision.agreement}，少数义项 ${decision.minorityAgreement}，当日 ${decision.todayAgreement}（${now}）`
-    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
-    say(`近邻已停用：${manifest.disabledReason}。请告诉规划线程「规划并验收獭獭词典联动」。`)
-  } else if (reenable && manifest.disabled && !decision.stop
-    && (verdict.n - verdict.wrong) / verdict.n >= REVIEW_MIN_AGREEMENT
-    && (verdict.minorityN < 10 || (verdict.minorityN - verdict.minorityWrong) / verdict.minorityN >= REVIEW_MIN_MINORITY_AGREEMENT)) {
-    manifest.disabled = false
-    manifest.enabledReason = `${REVIEW_RULE} 补抽 ${verdict.n} 处，错 ${verdict.wrong}，少数义项 ${verdict.minorityN} 处错 ${verdict.minorityWrong}（${now}）`
-    delete manifest.disabledReason
-    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
-    say(`近邻已重新启用：${manifest.enabledReason}`)
-  }
-  console.log(JSON.stringify({ ...verdict, decision, disabled: manifest.disabled }, null, 2))
+  appendFileSync(path.join(LIBRARY, 'review-results.ndjson'), JSON.stringify({ at: now, ...verdict }) + '\n')
+  if (rule === SINGLE_REVIEW_RULE && verdict.wrong) {
+    say(`单义项直判复核错 ${verdict.wrong}/${verdict.n}：按规划线程定，清空 single-sense-gaokao-allow.json 的 entryIds、排部署，生效前 daily 不跑；报规划线程`)
+  } else say(`已记账（${rule}）；当天复核都结算完后跑一次 review-decide`)
+  console.log(JSON.stringify(verdict, null, 2))
   return verdict
+}
+
+// 停用判断（一天一次）：review-2（只近邻）和 agent-review-1 各按 7 天滚动合计（含今天）算；今天 = PT 当日结算的全部批次合起来。
+// 同一 PT 日同一规则只判一次；--reenable 是规划线程点头后的手动重启，要求今天合计和 7 天滚动都达标。纯函数，便于测试。
+const DECIDED_RULES = [REVIEW_RULE, AGENT_REVIEW_RULE]
+export function decideReviews(results, decisions, manifest, { now = new Date(), reenable = false } = {}) {
+  const day = ptDay(now)
+  const since = new Date(now.getTime() - REVIEW_WINDOW_DAYS * 86400_000).toISOString()
+  const next = { ...manifest }
+  const records = []
+  const sum = rows => rows.reduce((acc, row) => ({ n: acc.n + row.n, wrong: acc.wrong + row.wrong,
+    minorityN: acc.minorityN + row.minorityN, minorityWrong: acc.minorityWrong + row.minorityWrong }),
+  { n: 0, wrong: 0, minorityN: 0, minorityWrong: 0 })
+  for (const rule of DECIDED_RULES) {
+    const flag = rule === AGENT_REVIEW_RULE ? 'agentDisabled' : 'disabled'
+    const reasonKey = rule === AGENT_REVIEW_RULE ? 'agentDisabledReason' : 'disabledReason'
+    const history = results.filter(row => row.rule === rule && row.at >= since)
+    const todayRows = history.filter(row => ptDay(new Date(row.at)) === day)
+    if (!todayRows.length) { records.push({ rule, day, action: 'no-review-today' }); continue }
+    const today = sum(todayRows)
+    const decision = rollingDecision(history, today)
+    const decided = decisions.some(row => row.rule === rule && row.day === day && row.action !== 'no-review-today')
+    const at = now.toISOString()
+    const minorityOk = today.minorityN < 10 || (today.minorityN - today.minorityWrong) / today.minorityN >= REVIEW_MIN_MINORITY_AGREEMENT
+    let action = 'keep'
+    if (reenable) {
+      if (next[flag] && !decision.stop && (today.n - today.wrong) / today.n >= REVIEW_MIN_AGREEMENT && minorityOk) {
+        next[flag] = false
+        delete next[reasonKey]
+        if (flag === 'disabled') next.enabledReason = `${rule} 当天 ${today.n} 处错 ${today.wrong}，少数义项 ${today.minorityN} 处错 ${today.minorityWrong}（${at}）`
+        action = 'reenable'
+      } else action = next[flag] ? 'reenable-refused' : 'keep'
+    } else if (decided) action = 'already-decided'
+    else if (decision.stop && !next[flag]) {
+      next[flag] = true
+      next[reasonKey] = `${rule}：7 天合计一致率 ${decision.agreement}，少数义项 ${decision.minorityAgreement}，当日 ${decision.todayAgreement}（${at}）`
+      action = 'stop'
+    }
+    records.push({ at, day, rule, today, decision, action })
+  }
+  return { manifest: next, records }
+}
+
+function reviewDecide({ reenable = false } = {}) {
+  const manifestPath = path.join(LIBRARY, 'manifest.json')
+  const decisionsPath = path.join(LIBRARY, 'review-decisions.ndjson')
+  const decisions = existsSync(decisionsPath) ? readLines(decisionsPath) : []
+  const { manifest, records } = decideReviews(readLines(path.join(LIBRARY, 'review-results.ndjson')), decisions, readJson(manifestPath), { reenable })
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  const kept = records.filter(row => row.action !== 'already-decided' && row.action !== 'no-review-today')
+  if (kept.length) appendFileSync(decisionsPath, kept.map(row => JSON.stringify(row)).join('\n') + '\n')
+  for (const row of records) {
+    if (row.action === 'stop') say(`${row.rule === AGENT_REVIEW_RULE ? 'Agent 单词判义' : '近邻'}已停用：${manifest[row.rule === AGENT_REVIEW_RULE ? 'agentDisabledReason' : 'disabledReason']}。请告诉规划线程「规划并验收獭獭词典联动」。`)
+    if (row.action === 'reenable') say(`${row.rule} 已重新启用`)
+    if (row.action === 'reenable-refused') say(`${row.rule} 没达标，不重新启用`)
+    if (row.action === 'already-decided') say(`${row.rule} 今天（PT ${row.day}）已经判过一次，不再判`)
+  }
+  console.log(JSON.stringify({ records, disabled: Boolean(manifest.disabled), agentDisabled: Boolean(manifest.agentDisabled) }, null, 2))
+  return records
 }
 
 const option = (args, name, fallback) => {
@@ -935,17 +972,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       fill: args.includes('--fill'), dryRun }),
     phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_DEFAULT_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
       work: option(args, '--work') }),
-    // --source single-sense：抽单义项直判写回的处（规划 12-19：真题放行名单前三天每天 ≥10 处，计入 review-2、日报单列）。
+    // --source single-sense：抽单义项直判写回的处（规划 12-19：真题放行名单前三天每天 ≥10 处，单独记账 single-sense-review-1，不进 review-2、日报单列）。
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
       since: option(args, '--since', null), source: reviewSource(option(args, '--source', 'neighbor')) }),
     'review-apply': () => reviewApply(target),
-    'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
+    'review-settle': () => reviewSettle(target),
+    'review-decide': () => reviewDecide({ reenable: [command, ...args].includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
       { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null) }),
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
