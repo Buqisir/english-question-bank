@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { listQueuePapers, pendingForPaper, queuePage, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { listQueuePapers, pendingForPaper, queuePage, readGaokaoSingleSenseAllow, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
 import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
@@ -71,6 +71,25 @@ try {
   assert(gaokao.items.every(item => item.inBudget), 'gaokao: everything goes to the Agent')
   assert(gaokao.items.every(item => item.singleSense === null), 'gaokao never takes the single-sense shortcut')
   assert.equal(singleSenseOf(senseEntries.get('w:sky'), 'gaokao'), null)
+  // 规划 12-19：真题单义项直判只放行名单里的词条（single-sense-gaokao-allow.json）；名单外、多义项、歧义组照旧不直判。
+  const allowed = pendingForPaper(index, senseEntries, 'paper-gaokao-2026-queue', { gaokaoSingle: new Set(['w:sky', 'w:address']) })
+  const pickOf = (result, surface) => result.items.find(item => item.surface === surface)?.singleSense
+  assert.equal(pickOf(allowed, 'sky'), 'w:sky#s1', 'gaokao: an allow-listed single-sense entry takes the shortcut')
+  assert(allowed.items.filter(item => item.candidates.includes('w:address')).every(item => item.singleSense === null),
+    'gaokao: an allow-listed entry with several senses does not')
+  assert(allowed.items.filter(item => item.ambiguous).every(item => item.singleSense === null), 'gaokao: ambiguous groups never do')
+  assert(allowed.items.filter(item => !item.candidates.some(id => id === 'w:sky')).every(item => item.singleSense === null),
+    'gaokao: entries off the allow list stay with the Agent')
+  assert(allowed.items.every(item => item.inBudget), 'gaokao: the allow list does not change the budget')
+  assert.equal(singleSenseOf(senseEntries.get('w:sky'), 'mock', new Set()), 'w:sky#s1', 'the allow list does not touch mock papers')
+  assert.deepEqual([...readGaokaoSingleSenseAllow(path.join(tmpdir(), 'no-such-root'))], [], 'a missing list is an empty list')
+  const brokenRoot = mkdtempSync(path.join(tmpdir(), 'otter-allow-'))
+  mkdirSync(path.join(brokenRoot, 'scripts', 'paper-dictionary', 'sense-judge'), { recursive: true })
+  writeFileSync(path.join(brokenRoot, 'scripts', 'paper-dictionary', 'sense-judge', 'single-sense-gaokao-allow.json'), '{oops')
+  assert.deepEqual([...readGaokaoSingleSenseAllow(brokenRoot)], [], 'a broken list is an empty list')
+  rmSync(brokenRoot, { recursive: true, force: true })
+  const repoAllow = readGaokaoSingleSenseAllow(root)
+  assert(repoAllow.size > 0 && !repoAllow.has('w:poppy') && !repoAllow.has('w:turner'), 'the repo allow list reads and leaves out name-like entries')
   const withFolded = { entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: false }, { senseId: 'w:sky#s2', folded: true }] }
   assert.equal(singleSenseOf(withFolded, 'mock'), null, 'a folded sense still counts: one open sense plus folded ones is not single-sense')
   assert.equal(singleSenseOf({ entryId: 'w:sky', senses: [{ senseId: 'w:sky#s1', folded: true }] }, 'mock'), 'w:sky#s1')
@@ -625,6 +644,9 @@ try {
     { sentenceText: 'Poppy said she would come.', start: 0, end: 5, candidates: ['w:poppy'], singleSense: 'w:poppy#s1' }] }
   assert.equal(dropSingle(nq).items[0].singleSense, null, 'name-like entries (single-sense-skip-entries.json) lose the shortcut even at sentence start')
   assert.equal(dropSingle(nq, new Set()).items[0].singleSense, 'w:poppy#s1', 'off the list, a sentence-initial capital keeps the shortcut')
+  const { reviewSource } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.equal(reviewSource('single-sense'), 'single-sense')
+  assert.throws(() => reviewSource('agent'), /agent-review/, 'review --source takes only neighbor or single-sense')
   console.log('ok single sense: no shortcut for capitalized words mid-sentence, name-like entries or bare option words')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }

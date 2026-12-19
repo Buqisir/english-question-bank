@@ -7,7 +7,7 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
-import { pendingForPaper, queuePage, readSensePriority } from './senseQueue.mjs'
+import { pendingForPaper, queuePage, readGaokaoSingleSenseAllow, readSensePriority } from './senseQueue.mjs'
 import { createOtterReads } from './otterReads.mjs'
 
 const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null, metaFromMain = false } = workerData
@@ -79,12 +79,14 @@ async function profiled(work) {
 // JSON 字节，transfer 回主线程，主线程只转发。每次送来的投影都换上（词典重载时主线程会再送一份）。
 let senses = null
 let sensePriority = null
+let gaokaoSingle = null
 function senseQueuePaper(args) {
   if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
   sensePriority ??= readSensePriority(rootDir)
+  gaokaoSingle ??= readGaokaoSingleSenseAllow(rootDir)
   const opened = indexNow()
   if (!opened.ready || !opened.db) throw Object.assign(new Error('獭獭词典出现索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' })
-  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority, strays: args.strays === true }), args)
+  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority, strays: args.strays === true, gaokaoSingle }), args)
   if (!result) return { status: 404, body: null }
   const bytes = Buffer.from(JSON.stringify(result), 'utf8')
   // 独占一块 ArrayBuffer 才能 transfer（小 Buffer 可能在共享池里）。

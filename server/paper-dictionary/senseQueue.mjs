@@ -41,10 +41,24 @@ export function readSensePriority(rootDir) {
   }
 }
 
-// 真题 single-sense 捷径不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）。
+// 真题单义项直判放行名单（规划 12-19 PT：BUB-518 这一批单义项词条重抽 50 处 50/50 后放开，只这一批）。
+// 名单只有一份，在判义脚本旁边。缺失或读坏都当空名单：真题一律不直判，是安全的方向。调用方读一次后缓存。
+export const GAOKAO_SINGLE_SENSE_FILE = path.join('scripts', 'paper-dictionary', 'sense-judge', 'single-sense-gaokao-allow.json')
+export function readGaokaoSingleSenseAllow(rootDir) {
+  try {
+    const { entryIds } = JSON.parse(readFileSync(path.join(rootDir, GAOKAO_SINGLE_SENSE_FILE), 'utf8'))
+    return Array.isArray(entryIds) ? new Set(entryIds.filter(id => typeof id === 'string' && id)) : new Set()
+  } catch {
+    return new Set()
+  }
+}
+
+// 真题 single-sense 捷径默认不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）；
+// 只有放行名单里的词条例外（readGaokaoSingleSenseAllow）。
 // 折叠义也算义项（BUB-509）：1 个常见义加几个折叠义的词条不是单义项，否则卷里用的折叠义会被直写成常见义。
-export function singleSenseOf(entry, tier) {
-  if (tier === 'gaokao' || !entry) return null
+export function singleSenseOf(entry, tier, gaokaoAllow = null) {
+  if (!entry) return null
+  if (tier === 'gaokao' && !gaokaoAllow?.has(entry.entryId)) return null
   return entry.senses.length === 1 ? entry.senses[0].senseId : null
 }
 
@@ -110,7 +124,7 @@ function sentenceText(text, list, sentence) {
 
 // 一份卷的待判清单。每一项是卷面上的一处（歧义组合成一处），带原句和各候选词条的义项。
 // inBudget 表示这处在 Agent 判义预算内；近邻和单义项可以判全部，不受预算限制。
-export function pendingForPaper(index, entries, paperId, { priority = new Set(), strays = false } = {}) {
+export function pendingForPaper(index, entries, paperId, { priority = new Set(), strays = false, gaokaoSingle = null } = {}) {
   const db = index.db
   if (!db) return null
   const paper = db.prepare(`SELECT * FROM paper_index WHERE paper_id = ? AND status = 'indexed'`).get(paperId)
@@ -151,7 +165,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
   for (const item of items) {
     const phrase = item.candidates.some(id => entries.get(id)?.kind === 'phrase')
     const own = item.candidates.length === 1 ? entries.get(item.candidates[0]) : null
-    item.singleSense = own ? singleSenseOf(own, paper.tier) : null
+    item.singleSense = own ? singleSenseOf(own, paper.tier, item.ambiguous ? null : gaokaoSingle) : null
     if (paper.tier === 'gaokao' || phrase || item.ambiguous || item.candidates.some(id => priority.has(id))) {
       item.inBudget = true
       continue

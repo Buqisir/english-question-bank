@@ -10,7 +10,7 @@ import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { senseProjectionOf } from './otterEntryProjection.mjs'
 import { createInsightsWorkerClient, otterIndexFilePath, sharedInsightsClient } from './otterInsightsClient.mjs'
-import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
+import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readGaokaoSingleSenseAllow, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
 
 const WRITE_MAX_BYTES = 4_000_000
 const PAPER_ID_PATTERN = /^paper-[a-zA-Z0-9-]{1,160}$/
@@ -31,6 +31,7 @@ const RETRYABLE = new Set(['OTTER_INSIGHTS_DOWN', 'OTTER_INSIGHTS_TIMEOUT', 'OTT
 export function createSenseQueueRoutes({ rootDir, logger = console, insights = null }) {
   let ownEntries = null
   let priority = null
+  let gaokaoSingle = null
   let ownClient = null
   // 义项投影按词典对象（senseEntries）做一次；词典重载了就重做。
   const projections = new WeakMap()
@@ -59,7 +60,8 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
       entries = ownEntries ??= readSenseEntries(rootDir)
     }
     priority ??= readSensePriority(rootDir)
-    return { entries, priority }
+    gaokaoSingle ??= readGaokaoSingleSenseAllow(rootDir)
+    return { entries, priority, gaokaoSingle }
   }
   const guard = handler => async args => {
     const { response, context } = args
@@ -115,8 +117,8 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         else sendBody(response, 200, value.body)
         return
       }
-      const { entries: all, priority: first } = load(context)
-      const result = queuePage(pendingForPaper(index, all, paperId, { priority: first, strays: page.strays }), page)
+      const { entries: all, priority: first, gaokaoSingle } = load(context)
+      const result = queuePage(pendingForPaper(index, all, paperId, { priority: first, strays: page.strays, gaokaoSingle }), page)
       if (!result) context.sendJson(response, 404, { error: '这份卷还没建索引' })
       else context.sendJson(response, 200, result)
     })),
