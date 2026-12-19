@@ -1,0 +1,60 @@
+{
+  "entryId": "w:with-regard-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "with",
+      "regard",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "with",
+        "regard",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "headword": "with regard to",
+  "senses": [
+    {
+      "senseId": "w:with-regard-to#s1",
+      "pos": "短语",
+      "glossZh": "关于；至于",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

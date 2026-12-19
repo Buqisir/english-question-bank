@@ -2,7 +2,9 @@
   "entryId": "w:compared-with",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "compared to"
+  ],
   "pattern": {
     "tokens": [
       "compared",
@@ -13,6 +15,10 @@
       [
         "compared",
         "with"
+      ],
+      [
+        "compared",
+        "to"
       ]
     ]
   },
@@ -26,8 +32,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-19",
   "headword": "compared with",
   "senses": [
     {
