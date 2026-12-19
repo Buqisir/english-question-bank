@@ -44,7 +44,12 @@ export type RateTarget = {
   trigger: HTMLElement | null
 }
 
-type Phase = 'loading' | 'form' | 'thanks' | 'result' | 'error'
+type Phase = 'loading' | 'form' | 'thanks' | 'result' | 'error' | 'unavailable'
+
+/** 服务器只给已公开的卷评价；软发布（只有管理账号看得到）的卷回 404 + 这个码，不算出错。 */
+function isNotPublicYet(reason: unknown) {
+  return (reason as { code?: unknown } | null)?.code === 'COMMUNITY_RATING_UNAVAILABLE'
+}
 
 export function RateDialog({ target, keptInCoveVisible, onClose }: {
   target: RateTarget
@@ -78,6 +83,7 @@ export function RateDialog({ target, keptInCoveVisible, onClose }: {
       setPhase(result.mine ? 'result' : 'form')
     }, reason => {
       if (controller.signal.aborted) return
+      if (isNotPublicYet(reason)) { setPhase('unavailable'); return }
       setError(describeError('读取评价', reason))
       setPhase('error')
     })
@@ -123,6 +129,9 @@ export function RateDialog({ target, keptInCoveVisible, onClose }: {
     <div className="rate-fields" data-phase={phase}>
       {phase === 'loading' && <p className="rate-status">正在读取…</p>}
       {phase === 'error' && <Notice kind="error" danger>{error}</Notice>}
+      {phase === 'unavailable' && <p className="rate-status">
+        {target.kind === 'paper' ? '这份卷' : '这篇所在的卷'}还没对外公开，公开以后才能评价。
+      </p>}
 
       {form && view && !view.eligible && <p className="rate-status">
         {target.kind === 'paper'
