@@ -397,8 +397,14 @@ export function reviewBuildIdentityProvider(options = {}) {
         }
         watchDirectory(root, true)
       }
+      // ~9.8k graph files share a few hundred directories: visit each directory once. Walking
+      // every file up to the root ran on each identity publish and cost 20-30 ms of main-thread
+      // CPU in development (the CI cold-budget flake of 12-19); watches are unchanged.
+      const visited = new Set()
       for (const file of paths) {
         for (let directory = path.dirname(path.join(releaseRoot, file)); directory.startsWith(releaseRoot) && directory !== releaseRoot; directory = path.dirname(directory)) {
+          if (visited.has(directory)) break
+          visited.add(directory)
           if (!inRecursiveRoot(directory)) watchDirectory(directory, false)
         }
       }
