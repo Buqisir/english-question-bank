@@ -5,7 +5,7 @@
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
 //   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
-//   sense-judge.mjs review [--count 50] [--minority N]         抽近邻判过的处出复核题包（不给出近邻的答案；少数义项至少 N 处）
+//   sense-judge.mjs review [--count 50] [--minority N] [--source neighbor|single-sense]  抽近邻（或单义项直判）判过的处出复核题包（不给出答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
 //   sense-judge.mjs review-settle <work> [--reenable]          按裁决算错误率，7 天滚动决定停用；--reenable 达标时重新启用
 //   sense-judge.mjs agent-pack <work...> [--max-rows 1500]     把当天 daily 出的真题 Agent 题包并成一包：跳过虚词名单，同词条合组、义项只列一次
@@ -759,6 +759,11 @@ function shuffled(rows, seed) {
   return rows.map(row => [rnd(), row]).sort((a, b) => a[0] - b[0]).map(([, row]) => row)
 }
 
+export function reviewSource(source) {
+  if (source !== 'neighbor' && source !== 'single-sense') throw new Error('review --source 只能是 neighbor 或 single-sense（Agent 用 agent-review）')
+  return source
+}
+
 function review({ count = 50, minority = 0, since = null, seed = new Date().toISOString().slice(0, 10), source = 'neighbor' } = {}) {
   const ledger = readLines(path.join(LIBRARY, 'picks-ledger.ndjson'))
     .filter(row => row.sentenceText && row.source === source && (!since || row.at >= since))
@@ -778,7 +783,8 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
   writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row,
     minority: majority.has(row.entryId) && row.senseId !== majority.get(row.entryId) })))
   if (source === 'agent') say('Agent 盲审：题包交一个新起的独立子代理作答（只给题，不给背景），不要自己答')
-  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（${source === 'agent' ? 'Agent' : '近邻'} ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
+  if (source === 'single-sense') say('单义项复核：每处只有一个义项可选，词条里没有合适义项时答 NONE（不同意，按 pending 走裁决）')
+  say(`复核题包 ${path.join(dir, 'packet.ndjson')}（${{ agent: 'Agent', 'single-sense': '单义项直判' }[source] ?? '近邻'} ${sample.length} 处，其中少数义项 ${sample.filter(row => picked.has(JSON.stringify(row.anchor))).length}，不含近邻答案）；`
     + `答完写 answers.ndjson（pick: senseId | UNSURE | MATCH 挂错词条），再跑 review-apply ${dir}`)
   return dir
 }
@@ -929,8 +935,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       fill: args.includes('--fill'), dryRun }),
     phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_DEFAULT_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
       work: option(args, '--work') }),
+    // --source single-sense：抽单义项直判写回的处（规划 12-19：真题放行名单前三天每天 ≥10 处，计入 review-2、日报单列）。
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
-      since: option(args, '--since', null) }),
+      since: option(args, '--since', null), source: reviewSource(option(args, '--source', 'neighbor')) }),
     'review-apply': () => reviewApply(target),
     'review-settle': () => reviewSettle(target, { reenable: args.includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
@@ -938,7 +945,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
