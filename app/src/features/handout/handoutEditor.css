@@ -143,6 +143,10 @@
 .handout-settings .handout-settings-label:not(:first-child) { margin-top: 16px; }
 .handout-settings .handout-settings-note { margin: 6px 0 0; }
 .handout-settings-checks { display: flex; flex-direction: column; gap: 8px; }
+.handout-contents-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 6px; }
+.handout-contents-row > :first-child { flex: 1 1 auto; }
+.handout-contents-pages { color: var(--eqb-color-text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.handout-contents-level { flex-basis: 100%; padding-left: 28px; }
 .handout-settings-pad { padding: 0 var(--eqb-space-4) var(--eqb-space-3); }
 .handout-settings-pad > .handout-settings { padding-top: 0; }
 .handout-outline-tag { flex: none; padding: 0 4px; color: var(--eqb-color-text-muted); font-size: 11px; white-space: nowrap; }

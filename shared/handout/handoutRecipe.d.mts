@@ -18,10 +18,16 @@ export type HandoutResRole = 'p' | 'q' | 'o' | 'w' | 'h' | 'a'
 export type HandoutResRef = { ids: string[]; paperId?: string; facets?: string[]; hash: string; at?: string }
 export type HandoutResSnap = { title: HandoutRun[]; source: HandoutRun[]; body: { k: HandoutResRole; t: HandoutRun[] }[]; answers: { q: string; a: string }[] }
 export type HandoutResBlock = { id: string; type: 'res'; kind: HandoutResKind | 'answers'; cols?: 1 | 2; ref: HandoutResRef; snap: HandoutResSnap; pageBreak?: boolean }
-export type HandoutBlock = (HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock | HandoutResBlock) & { teacher?: boolean }
+export type HandoutBlock = (HandoutHeadingBlock | HandoutTextBlock | HandoutBoxBlock | HandoutExampleBlock | HandoutTableBlock | HandoutWritingBlock | HandoutResBlock) & { teacher?: boolean; part?: HandoutPartKey }
 export type HandoutBlockType = HandoutBlock['type']
 export type HandoutFloat = { id: string; page: number; x: number; y: number; w: number; body: HandoutParas; style: 'note' | 'plain' }
-export type HandoutPage = { folio: boolean; nameLine: boolean; header: boolean; footer: boolean; footerText: string; answers: boolean; edition: 'student' | 'teacher'; headFont: 'serif' | 'sans' }
+export type HandoutPartKey = 'original' | 'answers' | 'analysis' | 'guide' | 'sentences' | 'words' | 'listening' | 'writing' | 'drill' | 'translation'
+/** 讲评讲义的内容清单：has 这份卷有数据的项；off 关着的项；pending 默认关、还没生成的项；answersAt 答案跟在每题后面 / 汇到文末。 */
+export type HandoutContents = { has: HandoutPartKey[]; off: HandoutPartKey[]; answersAt: 'inline' | 'end'; paperId?: string; pending?: HandoutPartKey[] }
+export type HandoutPage = { folio: boolean; nameLine: boolean; header: boolean; footer: boolean; footerText: string; answers: boolean; edition: 'student' | 'teacher'; headFont: 'serif' | 'sans'; contents?: HandoutContents }
+export declare const HANDOUT_PARTS: readonly { key: HandoutPartKey; label: string; on: boolean; teacher?: boolean }[]
+export declare function handoutAnswerPageOn(page: HandoutPage | null | undefined): boolean
+export declare function handoutBlockShown(block: { teacher?: boolean; part?: HandoutPartKey } | null | undefined, page: HandoutPage | null | undefined): boolean
 export declare const HANDOUT_PAGE_DEFAULTS: Readonly<HandoutPage>
 export type HandoutRecipe = {
   schemaVersion: 1
@@ -61,5 +67,5 @@ export declare function defaultHandoutRecipe(title?: string): HandoutRecipe
 export declare function validateHandoutRecipe(raw: unknown): { ok: boolean; recipe: HandoutRecipe | null; errors: { path: string; message: string }[] }
 export declare const HANDOUT_RES_KINDS: readonly HandoutResKind[]
 export declare const HANDOUT_RES_ROLES: readonly HandoutResRole[]
-export declare function handoutAnswerBlock(recipe: Pick<HandoutRecipe, 'blocks'>): HandoutResBlock | null
+export declare function handoutAnswerBlock(recipe: Pick<HandoutRecipe, 'blocks'> & { page?: HandoutPage }): HandoutResBlock | null
 export declare function handoutSnapHash(snap: HandoutResSnap): string

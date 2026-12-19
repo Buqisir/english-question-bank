@@ -29,8 +29,8 @@ import { ViewDock } from '../../shared-ui/ViewDock.tsx'
 import '../../shared-ui/selection.css'
 import { HANDOUT_CSS, HANDOUT_PAGE, MM_TO_PX } from '../../../../shared/handout/handoutStyles.mjs'
 import {
-  HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
-  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
+  HANDOUT_COLORABLE, HANDOUT_COLOR_LEVELS, HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, HANDOUT_SPACE_LEVELS, HANDOUT_STYLE_LEVELS, HANDOUT_WIDTH_LEVELS,
+  HANDOUT_WRITING_LINES, defaultHandoutRecipe, newHandoutBlockId, validateHandoutRecipe, type HandoutLevel, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import {
   HandoutConflictError, createHandoutDocument, downloadHandoutPdf, fetchHandoutDocument, fetchHandoutTemplate, listHandoutTemplates, saveHandoutDocument, saveHandoutTemplate,
@@ -42,7 +42,7 @@ import {
 import { HandoutOverlay } from './HandoutOverlay.tsx'
 import { HandoutResourcePanel } from './HandoutResourcePanel.tsx'
 import { usePublishedPapers } from './handoutPapers.ts'
-import { freshSnap, lectureRecipe, paperShortName } from './handoutResources.ts'
+import { buildGroupBundle, freshSnap, lectureExtraBlocks, lectureRecipe, paperShortName, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -90,7 +90,7 @@ function useNarrow() {
 
 const RIGHT_PANEL_W = 296
 
-const EMPTY_STATE: HandoutEngineState = {
+const EMPTY_STATE: HandoutEngineState = { partPages: {},
   outline: [], pageCount: 1, theme: 'mist', page: { ...HANDOUT_PAGE_DEFAULTS }, selectedId: null, selectedIds: [], selected: null, selectedFloat: null, frags: [], floats: [], canUndo: false, canRedo: false, revision: 0,
 }
 
@@ -156,11 +156,13 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   const [tplName, setTplName] = useState('')
   const [tplBusy, setTplBusy] = useState(false)
   const [toast, setToast] = useState<{ message: string; token: number; kind: 'success' | 'error' } | null>(null)
-  const toastSeq = useRef(0)
+  // 提示的号每次加一，同一句话再出现也会重新弹出。
+  const say = (message: string, kind: 'success' | 'error') => setToast(prev => ({ message, kind, token: (prev?.token ?? 0) + 1 }))
   // 右边一次只开一样：站内资源或讲义设置（和草稿卷的右栏一样）。
   const [rightPanel, setRightPanel] = useState<'res' | 'settings' | null>(null)
   const settingsOpen = rightPanel === 'settings'
   const [exporting, setExporting] = useState(false)
+  const [partBusy, setPartBusy] = useState<HandoutPartKey | null>(null)
   // 页脚的字边打边存会每个字记一格撤销：先放在草稿里，离开输入框或回车时才写进讲义。
   const [footerDraft, setFooterDraft] = useState('')
   const [footerSeen, setFooterSeen] = useState('')
@@ -400,9 +402,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       await saveHandoutTemplate(name.slice(0, HANDOUT_LIMITS.title), engine.recipe())
       setTemplates(await listHandoutTemplates().catch(() => templates))
       setTplDialog(false)
-      setToast({ message: `已存为模板「${name}」`, token: ++toastSeq.current, kind: 'success' })
+      say(`已存为模板「${name}」`, 'success')
     } catch {
-      setToast({ message: '模板没存上，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+      say('模板没存上，请稍后再试', 'error')
     } finally {
       setTplBusy(false)
     }
@@ -421,7 +423,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       const created = await createHandoutDocument(fresh)
       onOpenDocument(created.id)
     } catch {
-      setToast({ message: '没能从模板新建，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+      say('没能从模板新建，请稍后再试', 'error')
     }
   }
   // ---------- 站内资源 ----------
@@ -453,14 +455,79 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     const now = fresh.get(id)
     if (!engine || !now) return
     engine.replaceRes(id, now.snap, { ...now.ref, at: new Date().toISOString() })
-    setToast({ message: '已换成原题现在的样子，按撤销可以换回来', token: ++toastSeq.current, kind: 'success' })
+    say('已换成原题现在的样子，按撤销可以换回来', 'success')
   }
   const insertRes = (blocks: HandoutResBlock[]) => {
     if (!engine) return
     engine.insertRes(blocks.map(block => ({ ...block, id: newHandoutBlockId() })), engineState.selectedId)
-    setToast({ message: '已插入，答案汇到最后的答案页', token: ++toastSeq.current, kind: 'success' })
+    say('已插入，答案汇到最后的答案页', 'success')
   }
-  const showError = (message: string) => setToast({ message, token: ++toastSeq.current, kind: 'error' })
+  // 「换」：单句语法填空同考点换一批；题组换一篇同题型的（相似篇章接口的同题型候选），答案、解析、生词跟着换。
+  const [swapBusy, setSwapBusy] = useState(false)
+  const [swap, setSwap] = useState<{ id: string; loading: boolean; results: { groupId: string; title: string; sourceLabel: string }[]; seen: string[]; notice: string | null } | null>(null)
+  const swapBlank = async (id: string) => {
+    if (!engine) return
+    const block = engine.resBlocks().find(item => item.id === id)
+    if (!block) return
+    setSwapBusy(true)
+    try {
+      const next = await swapBlankBlock(block)
+      if (!next) { showError('这个考点没有别的题可换了'); return }
+      engine.replaceBundle(id, [next])
+      say('换好了，按撤销可以换回来', 'success')
+    } catch {
+      showError('没换成，请稍后再试')
+    } finally {
+      setSwapBusy(false)
+    }
+  }
+  const loadSwap = async (id: string, more = false) => {
+    const block = engine?.resBlocks().find(item => item.id === id)
+    const groupId = block?.ref.ids[0]
+    if (!groupId) return
+    const seen = more && swap?.id === id ? [...swap.seen, ...swap.results.map(item => item.groupId)] : []
+    setSwap({ id, loading: true, results: [], seen, notice: null })
+    try {
+      const { results, notice } = await swapGroupCandidates(groupId, seen)
+      setSwap({ id, loading: false, results, seen, notice })
+    } catch {
+      setSwap({ id, loading: false, results: [], seen, notice: '没找到可换的篇章' })
+    }
+  }
+  const pickSwap = async (id: string, groupId: string) => {
+    if (!engine) return
+    try {
+      const { blocks } = await buildGroupBundle(groupId, engine.recipe().page.contents)
+      engine.replaceBundle(id, blocks.map(block => ({ ...block, id: newHandoutBlockId() })))
+      say('换好了，按撤销可以换回来', 'success')
+    } catch {
+      say('没换成，请稍后再试', 'error')
+    }
+  }
+  const swapItems = (id: string): MenuEntry[] => {
+    if (!swap || swap.id !== id || swap.loading) return [{ key: 'loading', label: '正在找同题型的篇章…', disabled: true }]
+    if (!swap.results.length) return [{ key: 'none', label: swap.notice || '没找到可换的篇章', disabled: true }]
+    return [
+      ...swap.results.map(item => ({
+        key: item.groupId, label: item.title, description: item.sourceLabel,
+        onSelect: () => { void pickSwap(id, item.groupId) },
+      })),
+      { key: 'sep', separator: true as const },
+      { key: 'more', label: '换一批', restoreFocus: false, onSelect: () => { void loadSwap(id, true) } },
+    ]
+  }
+  // 加一道站内的题：按清单带上答案、解析、导读、生词；讲义还没有清单时，带进来的项成了它的清单。
+  const insertGroup = async (groupId: string) => {
+    if (!engine) return
+    const contents = engine.recipe().page.contents
+    const { blocks, has } = await buildGroupBundle(groupId, contents)
+    const merged = contents
+      ? { ...contents, has: [...new Set([...contents.has, ...has])] }
+      : { has, off: HANDOUT_PARTS.filter(part => !part.on).map(part => part.key), answersAt: 'inline' as const }
+    engine.insertRes(blocks.map(block => ({ ...block, id: newHandoutBlockId() })), engineState.selectedId, { contents: merged })
+    say(has.length > 1 ? '已加入，答案、解析一起带上了' : '已加入', 'success')
+  }
+  const showError = (message: string) => say(message, 'error')
   const { papers } = usePublishedPapers()
   const makeLecture = async () => {
     const paper = papers.find(item => item.paperId === (draftPaper || papers[0]?.paperId))
@@ -492,7 +559,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       ]}
     />
   )
-  const resourcePanel = <HandoutResourcePanel onInsert={insertRes} onError={showError} />
+  const resourcePanel = <HandoutResourcePanel onInsert={insertRes} onInsertGroup={insertGroup} onError={showError} />
 
   const templateMenu = (
     <Menu
@@ -603,8 +670,25 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       )
     }
     if (kind === 'res') {
+      const lecture = !!engineState.page.contents?.paperId
+      const canSwap = attrs.kind === 'blank' || (attrs.kind === 'group' && !lecture)
       return (
         <>
+          {canSwap && (attrs.kind === 'blank'
+            ? <Button tone="subtle" size="sm" busy={swapBusy} onClick={() => void swapBlank(id)}>换</Button>
+            : (
+              <Menu
+                label="换一篇同题型的"
+                triggerText="换"
+                triggerClassName="handout-level"
+                align="start"
+                gapClick={false}
+                renderTrigger={trigger => (
+                  <Button tone="subtle" size="sm" {...trigger} onClick={(event) => { trigger.onClick(event); void loadSwap(id) }}>换</Button>
+                )}
+                items={swapItems(id)}
+              />
+            ))}
           {attrs.kind === 'words' && (
             <LevelMenu name="栏数" value={String(attrs.cols === 1 ? 1 : 2)} levels={[{ key: '1', label: '一栏' }, { key: '2', label: '两栏' }]} onPick={set('cols')} />
           )}
@@ -701,15 +785,60 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     setExporting(true)
     try {
       const { pageCount: printed } = await downloadHandoutPdf(engine.recipe())
-      setToast({ message: `PDF 已生成，共 ${printed} 页`, token: ++toastSeq.current, kind: 'success' })
+      say(`PDF 已生成，共 ${printed} 页`, 'success')
     } catch {
-      setToast({ message: 'PDF 没生成出来，请稍后再试', token: ++toastSeq.current, kind: 'error' })
+      say('PDF 没生成出来，请稍后再试', 'error')
     } finally {
       setExporting(false)
     }
   }
+  // 内容清单（讲评讲义才有）：开关只管显隐；默认关的两项第一次打开时现生成。
+  const contents = look.contents
+  const togglePart = async (part: HandoutPartKey, on: boolean) => {
+    if (!engine || !contents) return
+    if (on && contents.pending?.includes(part) && (part === 'translation' || part === 'drill') && contents.paperId) {
+      setPartBusy(part)
+      try {
+        const inserts = await lectureExtraBlocks(part, contents.paperId, engine.recipe().blocks)
+        engine.setPart(part, true, inserts)
+      } catch {
+        showError('没取到内容，请稍后再试')
+      } finally {
+        setPartBusy(null)
+      }
+      return
+    }
+    engine.setPart(part, on)
+  }
+  const contentsGroup = contents ? (
+    <>
+      <p className="handout-settings-label">内容</p>
+      <div className="handout-settings-checks handout-contents">
+        {HANDOUT_PARTS.map((part) => {
+          const has = contents.has.includes(part.key)
+          const on = has && !contents.off.includes(part.key)
+          const pages = on ? engineState.partPages[part.key] : undefined
+          return (
+            <div key={part.key} className="handout-contents-row">
+              <Checkbox checked={on} disabled={!has || partBusy === part.key} onChange={event => void togglePart(part.key, event.target.checked)}>
+                {part.label}
+              </Checkbox>
+              {partBusy === part.key ? <span className="handout-contents-pages">正在生成…</span> : pages ? <span className="handout-contents-pages">约 {pages} 页</span> : null}
+              {part.key === 'answers' && on && (
+                <div className="handout-kind-chips handout-contents-level" role="group" aria-label="答案放在哪">
+                  <ChipToggle pressed={contents.answersAt === 'inline'} onClick={() => setPage({ contents: { ...contents, answersAt: 'inline' } })}>跟在每题后面</ChipToggle>
+                  <ChipToggle pressed={contents.answersAt === 'end'} onClick={() => setPage({ contents: { ...contents, answersAt: 'end' } })}>汇到文末</ChipToggle>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </>
+  ) : null
   const pageSettings = (
     <div className="handout-settings">
+      {contentsGroup}
       <p className="handout-settings-label">主题</p>
       <div className="handout-kind-chips" role="group" aria-label="主题">
         {([['mist', '雾薄荷'], ['mono', '黑白复印'], ['large', '大字版']] as const).map(([key, label]) => (
@@ -738,7 +867,7 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
             onChange={event => setFooterDraft(event.target.value)} onBlur={() => setPage({ footerText: footerDraft.trim() })}
             onKeyDown={(event) => { if (event.key === 'Enter') setPage({ footerText: footerDraft.trim() }) }} />
         )}
-        <Checkbox checked={look.answers} disabled={look.edition === 'student'} onChange={event => setPage({ answers: event.target.checked })}>文末答案页</Checkbox>
+        {!contents && <Checkbox checked={look.answers} disabled={look.edition === 'student'} onChange={event => setPage({ answers: event.target.checked })}>文末答案页</Checkbox>}
       </div>
       <p className="handout-settings-label">导出</p>
       <Button tone="primary" size="sm" busy={exporting} onClick={() => void exportPdf()}>导出 PDF</Button>

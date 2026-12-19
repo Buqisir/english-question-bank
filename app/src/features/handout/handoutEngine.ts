@@ -18,8 +18,8 @@ import { handoutBlockClass, handoutBlockHtml, handoutBlockInnerHtml, handoutFloa
 import { measureHandoutBlock, paginateHandout, type HandoutFrag, type HandoutMeasured } from '../../../../shared/handout/handoutPaginate.mjs'
 import { HANDOUT_BODY_HEIGHT_PX, HANDOUT_COL2_X_PX, HANDOUT_HALF_WIDTH_PX, HANDOUT_PAGE } from '../../../../shared/handout/handoutStyles.mjs'
 import {
-  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutAnswerBlock, handoutBlockFields, newHandoutBlockId,
-  type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutRecipe, type HandoutResBlock,
+  HANDOUT_HALFABLE, HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_SCHEMA_VERSION, HANDOUT_TOOL, createHandoutBlock, createHandoutFloat, handoutAnswerBlock, handoutAnswerPageOn, handoutBlockShown, handoutBlockFields, newHandoutBlockId,
+  type HandoutBlock, type HandoutBlockType, type HandoutFloat, type HandoutMark, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock,
 } from '../../../../shared/handout/handoutRecipe.mjs'
 import { ensurePaperFonts, paperFontsReady, requiredPaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { TEXT_KINDS, TEXT_PLACEHOLDER, fieldPlaceholder, type HandoutKind, type InsertKey } from './handoutCatalog'
@@ -61,6 +61,8 @@ export type HandoutEngineState = {
   floats: HandoutFloatGeom[]
   canUndo: boolean
   canRedo: boolean
+  /** 内容清单每项现在占多少页（这一项排出来的块高度合计 ÷ 版心高，取到半页）；关着的项没有。 */
+  partPages: Partial<Record<HandoutPartKey, number>>
   /** 每次改动加一；外壳用它决定要不要存。 */
   revision: number
 }
@@ -158,7 +160,7 @@ export function engineBlockToRecipe(block: EngineBlock): HandoutBlock {
   let out: HandoutBlock
   if (block.type === 'heading') {
     const node = block.doc!.firstChild!
-    out = { id: block.id, type: 'heading', level: node.attrs.level === 1 ? 1 : 2, text: fragmentToRuns(node.content), ...(attrs.pageBreak ? { pageBreak: true } : {}), ...(attrs.teacher ? { teacher: true } : {}) }
+    out = { id: block.id, type: 'heading', level: node.attrs.level === 1 ? 1 : 2, text: fragmentToRuns(node.content), ...(attrs.pageBreak ? { pageBreak: true } : {}), ...(attrs.teacher ? { teacher: true } : {}), ...(attrs.part ? { part: attrs.part as HandoutPartKey } : {}) }
   } else if (block.type === 'text') {
     out = { id: block.id, type: 'text', text: fragmentToRuns(block.doc!.firstChild!.content), ...attrs } as HandoutBlock
   } else {
@@ -407,7 +409,7 @@ export class HandoutEngine {
   private answerBlock: EngineBlock | null = null
   private answerKey = ''
   private deriveAnswers(): EngineBlock | null {
-    const made = handoutAnswerBlock({ blocks: this.blocks.filter(block => block.type === 'res').map(engineBlockToRecipe) })
+    const made = handoutAnswerBlock({ blocks: this.blocks.filter(block => block.type === 'res').map(engineBlockToRecipe), page: this.page })
     if (!made) { this.answerKey = ''; return null }
     const key = JSON.stringify(made.snap.body)
     if (this.answerBlock && key === this.answerKey) return this.answerBlock
@@ -415,11 +417,15 @@ export class HandoutEngine {
     return blockFromRecipe({ ...made, id: ANSWER_BLOCK_ID })
   }
 
-  /** 学生版：「只印在老师版」的块不排；答案页只在老师版、且页面设置开着时排。 */
+  /** 这块排不排（学生版、内容清单），和服务端 PDF 同一判断。 */
+  private shown(block: EngineBlock) {
+    return handoutBlockShown({ teacher: !!block.attrs.teacher, part: block.attrs.part as HandoutPartKey | undefined }, this.page)
+  }
+
+  /** 学生版：「只印在老师版」的块不排；清单里关掉的项不排；答案页看 handoutAnswerPageOn。 */
   private laidBlocks() {
-    const student = this.page.edition === 'student'
-    const blocks = student ? this.blocks.filter(block => !block.attrs.teacher) : this.blocks
-    return this.answerBlock && this.page.answers && !student ? [...blocks, this.answerBlock] : blocks
+    const blocks = this.blocks.filter(block => this.shown(block))
+    return this.answerBlock && handoutAnswerPageOn(this.page) ? [...blocks, this.answerBlock] : blocks
   }
 
   /** 主题、学生版、标题字挂在纸面容器上（屏幕纸面和量高度的容器同一套），CSS 按它换样子。 */
@@ -1592,7 +1598,7 @@ export class HandoutEngine {
 
   private withKind(block: EngineBlock, kind: HandoutKind): EngineBlock {
     const content = block.doc!.firstChild!.content
-    const pageBreak = { ...(block.attrs.pageBreak ? { pageBreak: true } : {}), ...(block.attrs.teacher ? { teacher: true } : {}) }
+    const pageBreak = { ...(block.attrs.pageBreak ? { pageBreak: true } : {}), ...(block.attrs.teacher ? { teacher: true } : {}), ...(block.attrs.part ? { part: block.attrs.part as HandoutPartKey } : {}) }
     if (kind === 'h1' || kind === 'h2') {
       return { id: block.id, type: 'heading', doc: handoutSchema.nodes.doc.create(null, handoutSchema.nodes.heading.create({ level: kind === 'h1' ? 1 : 2 }, content)), attrs: pageBreak }
     }
@@ -1694,8 +1700,11 @@ export class HandoutEngine {
 
   // ---------- 站内资源 ----------
 
-  /** 插入站内资源块（一次可以几块，比如一键成稿）：放在 afterId 后面，没有就放最后。 */
-  insertRes(blocks: HandoutResBlock[], afterId: string | null) {
+  /**
+   * 插入站内资源块（一次可以几块，比如一键成稿、加题带一串）：放在 afterId 后面，没有就放最后。
+   * page：同一格撤销里一起改的页面设置（带一串时补内容清单）。
+   */
+  insertRes(blocks: HandoutBlock[], afterId: string | null, page?: Partial<HandoutRecipe['page']>) {
     if (!blocks.length) return
     const found = afterId ? this.indexOf(afterId) : -1
     let index = found >= 0 ? found : this.blocks.length - 1
@@ -1704,12 +1713,35 @@ export class HandoutEngine {
     const made = blocks.map(block => blockFromRecipe({ ...block, id: block.id || newHandoutBlockId() }))
     this.record('insert', null)
     this.blocks = [...this.blocks.slice(0, index + 1), ...made, ...this.blocks.slice(index + 1)]
-    this.selectedIds = [made[made.length - 1].id]
+    if (page) this.page = { ...this.page, ...page }
+    this.selectedIds = [made[0].id]
     this.anchorId = made[0].id
-    this.primaryId = made[made.length - 1].id
+    this.primaryId = made[0].id
     this.bump()
     this.layout()
     this.fragViews.get(made[0].id)?.[0]?.frag.scrollIntoView({ block: 'nearest' })
+  }
+
+  /**
+   * 「换」：把 id 这块连同它后面带着的那一串（有 part、不是下一道原题的块）换成新的一串，一格撤销换回来。
+   * 返回换下去的块数。
+   */
+  replaceBundle(id: string, blocks: HandoutBlock[]) {
+    const index = this.indexOf(id)
+    if (index < 0 || !blocks.length) return 0
+    let end = index + 1
+    if (this.blocks[index].attrs.part === 'original') {
+      while (end < this.blocks.length && this.blocks[end].attrs.part && this.blocks[end].attrs.part !== 'original') end += 1
+    }
+    const made = blocks.map(block => blockFromRecipe({ ...block, id: block.id || newHandoutBlockId() }))
+    this.record('res', null)
+    this.blocks = [...this.blocks.slice(0, index), ...made, ...this.blocks.slice(end)]
+    this.selectedIds = [made[0].id]
+    this.anchorId = made[0].id
+    this.primaryId = made[0].id
+    this.bump()
+    this.layout()
+    return end - index
   }
 
   /** 「换成新版」：整块快照换成原题现在的样子（能撤销）。 */
@@ -1719,6 +1751,47 @@ export class HandoutEngine {
     if (!block || block.type !== 'res') return
     this.record('res', null)
     this.blocks = this.blocks.map((item, i) => (i === index ? { ...item, attrs: { ...item.attrs, snap, ref } } : item))
+    this.bump()
+    this.layout()
+  }
+
+  private partPages() {
+    const partOf = new Map<string, HandoutPartKey>()
+    for (const block of this.blocks) if (block.attrs.part) partOf.set(block.id, block.attrs.part as HandoutPartKey)
+    const height: Partial<Record<HandoutPartKey, number>> = {}
+    for (const frag of this.frags) {
+      const part = partOf.get(frag.id)
+      if (part) height[part] = (height[part] ?? 0) + (frag.toY - frag.fromY)
+    }
+    const out: Partial<Record<HandoutPartKey, number>> = {}
+    for (const [part, h] of Object.entries(height) as [HandoutPartKey, number][]) out[part] = Math.max(0.5, Math.round((h / HANDOUT_BODY_HEIGHT_PX) * 2) / 2)
+    return out
+  }
+
+  /**
+   * 内容清单开一项、关一项（记一格撤销，和页面设置同一格）。
+   * 默认关、还没生成过的项第一次打开时连同生成出来的块一起放进去：inserts 是「放在哪块后面、放哪些块」。
+   */
+  setPart(part: HandoutPartKey, on: boolean, inserts: { afterId: string | null; blocks: HandoutBlock[] }[] = []) {
+    const contents = this.page.contents
+    if (!contents) return
+    const off = on ? contents.off.filter(key => key !== part) : [...new Set([...contents.off, part])]
+    const pending = (contents.pending ?? []).filter(key => !(on && key === part))
+    this.record('look', null)
+    if (inserts.length) {
+      let blocks = this.blocks
+      for (const { afterId, blocks: add } of inserts) {
+        const made = add.map(block => blockFromRecipe({ ...block, id: block.id || newHandoutBlockId() }))
+        const index = afterId ? blocks.findIndex(block => block.id === afterId) : blocks.length - 1
+        const at = index >= 0 ? index + 1 : blocks.length
+        blocks = [...blocks.slice(0, at), ...made, ...blocks.slice(at)]
+      }
+      this.blocks = blocks
+    }
+    const next = { ...contents, off }
+    if (pending.length) next.pending = pending
+    else delete next.pending
+    this.page = { ...this.page, contents: next }
     this.bump()
     this.layout()
   }
@@ -1742,9 +1815,10 @@ export class HandoutEngine {
         page: pageOf.get(block.id) ?? 1,
         pageBreak: !!block.attrs.pageBreak,
         teacher: !!block.attrs.teacher,
-        hidden: !!block.attrs.teacher && this.page.edition === 'student',
+        hidden: !this.shown(block),
       })),
       pageCount: this.pageCount,
+      partPages: this.partPages(),
       theme: this.theme,
       page: this.page,
       selectedId: primary ? primary.id : null,

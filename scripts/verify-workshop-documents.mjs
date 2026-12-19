@@ -4,6 +4,7 @@
 // writes, 404 for another user's id, roster skips other teachers' students,
 // limits refuse before rendering. With --pdf (and in CI) one real Chromium
 // print: JavaScript off, outside requests aborted, page count and fonts.
+import { readFileSync } from 'node:fs'
 import { Readable } from 'node:stream'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -25,7 +26,9 @@ import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookP
 import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
-import { defaultHandoutRecipe, handoutAnswerBlock, handoutSnapHash, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
+import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
+import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
+import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 import { paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
@@ -114,6 +117,106 @@ check('unknown tool and empty title are refused',
   const split = paginateHandout([{ id: 'fill', height: 900, lines: null }, { id: 'h', height: 40, lines: null, keepWithNext: true }, { id: 'res', height: 400, lines: lines(20) }], 1000).frags
   check('a heading followed by a long res block stays when two lines fit after it',
     split.find(f => f.id === 'h').page === 0 && split.filter(f => f.id === 'res').length === 2, JSON.stringify(split))
+}
+{
+  // 讲评内容清单（BUB-535 第二批 A）：关掉的项不排版、不导出；关是收起不是删，再打开改过的字还在。
+  const snap = { title: [{ t: 'Reading B' }], body: [{ k: 'q', t: [{ t: '24. Why?' }] }], answers: [{ q: '24', a: 'C' }] }
+  const base = defaultHandoutRecipe('讲评')
+  const blocks = [
+    ...base.blocks,
+    { id: 'orig', type: 'res', kind: 'group', part: 'original', ref: { ids: ['group-1'], paperId: 'paper-1', hash: handoutSnapHash(snap) }, snap },
+    { ...createHandoutBlock('text', { text: textRuns('答案：24. C') }), id: 'ans', part: 'answers' },
+    { ...createHandoutBlock('kbox', { title: textRuns('解析'), text: textRuns('老师改过的解析') }), id: 'ana', part: 'analysis', teacher: true },
+    { ...createHandoutBlock('kbox', { title: textRuns('篇章导读'), text: textRuns('第 1 段　导读') }), id: 'gd', part: 'guide' },
+    { ...createHandoutBlock('text', { text: textRuns('老师自己加的') }), id: 'mine' },
+  ]
+  const contents = off => ({ has: ['original', 'answers', 'analysis', 'guide'], off, answersAt: 'inline', paperId: 'paper-1' })
+  const recipeWith = (off, page = {}) => {
+    const checked = validateHandoutRecipe({ ...base, page: { ...base.page, contents: contents(off), ...page }, blocks })
+    if (!checked.ok) throw new Error(JSON.stringify(checked.errors))
+    return checked.recipe
+  }
+  const laidIds = recipe => handoutLaidBlocks(recipe).map(block => block.id)
+  const offGuide = recipeWith(['guide'])
+  check('a content item that is off is not laid out or exported, and hand-added blocks stay',
+    !laidIds(offGuide).includes('gd') && laidIds(offGuide).includes('mine') && laidIds(offGuide).includes('orig'), laidIds(offGuide).join(','))
+  check('turning an item off keeps its blocks (and edits) in the saved recipe',
+    offGuide.blocks.some(block => block.id === 'gd' && block.part === 'guide'))
+  const onAgain = recipeWith([])
+  const back = handoutLaidBlocks(onAgain).find(block => block.id === 'ana')
+  check('after turning it on again the edited text is back', JSON.stringify(back?.text ?? back).includes('老师改过的解析'))
+  check('teacher edition shows analysis instead of the separate answer line',
+    laidIds(onAgain).includes('ana') && !laidIds(onAgain).includes('ans'))
+  const student = recipeWith([], { edition: 'student' })
+  check('student edition hides analysis and keeps the answer line',
+    !laidIds(student).includes('ana') && laidIds(student).includes('ans'))
+  const atEnd = { ...onAgain, page: { ...onAgain.page, contents: { ...onAgain.page.contents, answersAt: 'end' } } }
+  check('answers gathered at the end: no inline answer line, one answer page',
+    !laidIds(atEnd).includes('ans') && laidIds(atEnd).at(-1) === 'hd-answers')
+  const answersOff = { ...atEnd, page: { ...atEnd.page, contents: { ...atEnd.page.contents, off: ['answers'] } } }
+  check('answers off: no answer page either', !laidIds(answersOff).includes('hd-answers'))
+}
+{
+  // 讲评数据（lecture-source）：口径和配套解析一致。悬置为 row 的错项整行不出，不印陷阱类型名；
+  // 听力原文、全文翻译、长难句样卷里没有，用夹具测。
+  const asset = {
+    paper: { paperId: 'paper-fx' },
+    content: {
+      groups: {
+        r: { groupId: 'r', groupType: 'reading', questionIds: ['q1'], paragraphs: [{ paragraphId: 'p1', role: 'body' }] },
+        l: { groupId: 'l', groupType: 'listening', questionIds: ['q2', 'q3'] },
+      },
+      questions: { q1: { questionId: 'q1', questionNo: 21 }, q2: { questionId: 'q2', questionNo: 1 }, q3: { questionId: 'q3', questionNo: 2 } },
+    },
+    answerKey: { answers: { q1: { answer: 'B' }, q2: { answer: 'A' }, q3: { answer: 'C' } } },
+  }
+  const reading = {
+    paperId: 'paper-fx',
+    questions: {
+      q1: {
+        skill: { primary: 'detail' },
+        optionAnalysis: [
+          { label: 'A', status: 'wrong', optionTranslationZh: '他很富有。', trap: { explanation: '文中没说他有钱，属于无中生有。' } },
+          { label: 'B', status: 'correct', evidence: [{ quote: 'He gave it away.' }] },
+          { label: 'C', status: 'wrong', optionTranslationZh: '悬置项', trap: { explanation: '这一行被悬置了', suspension: { level: 'row' } } },
+          { label: 'D', status: 'wrong', optionTranslationZh: '他走了', trap: { explanation: '时间对不上，张冠李戴。' } },
+        ],
+      },
+    },
+    groups: {
+      r: {
+        selectedLongSentences: [{ displayText: 'What he left behind mattered more.', translationZh: '他留下的更重要。', analysisZh: '主语从句。' }],
+        fullTranslationZh: '第一段译文。\n第二段译文。',
+      },
+    },
+  }
+  const listening = {
+    paperId: 'paper-fx',
+    questions: { q2: { evidence: { quote: 'at six' }, reasonZh: '原文说六点。' } },
+    materials: { m1: { questionIds: ['q2', 'q3'], transcript: 'W: When?\nM: At six.', translationZh: '女：几点？\n男：六点。' } },
+  }
+  const source = lectureSourceFromFiles({ asset, analyses: { reading, listening } })
+  const text = paras => paras.map(runs => runs.map(run => run.t).join('')).join('\n')
+  const readingText = text(source.groups.r.items[0].paras)
+  check('lecture source: a row-suspended wrong option does not appear', !readingText.includes('悬置') && !readingText.includes('C 项'), readingText)
+  check('lecture source: wrong options print as 「A 项（译文）错在：」 without trap type names',
+    readingText.includes('A 项（他很富有）错在：') && !/无中生有|张冠李戴/u.test(readingText), readingText)
+  check('lecture source: the skill name is bold on the first line',
+    source.groups.r.items[0].paras[0].some(run => run.m?.includes('b') && run.t.includes('细节理解')), JSON.stringify(source.groups.r.items[0].paras[0]))
+  check('lecture source: long sentences and full translation come through',
+    text(source.groups.r.sentences).includes('主语从句') && source.groups.r.translation.length === 2)
+  check('lecture source: listening transcript with question range, and listening analysis',
+    text(source.groups.l.listening).includes('第 1 段材料（第 1–2 题）') && text(source.groups.l.listening).includes('M: At six.')
+    && text(source.groups.l.items[0].paras).includes('原文说六点'))
+  // 没有权限：出版读者看不见这份卷（或者不在请求里）就读不到，答案和解析都拿不到。
+  const hiddenReader = { assetPublication: () => null }
+  check('lecture source: a reader that cannot see the paper gets nothing', loadLectureFiles({ paperAssetsDir: '/nonexistent', paperId: 'paper-fx', reader: hiddenReader }) === null)
+  check('lecture source: outside a request there is no reader and nothing is read', loadLectureFiles({ paperAssetsDir: '/nonexistent', paperId: 'paper-fx' }) === null)
+  check('lecture source: a path-like paper id is refused', throwsCode(() => loadLectureFiles({ paperAssetsDir: '/x', paperId: '../x', reader: hiddenReader }), 'lecture_source_invalid'))
+  const apiSource = readFileSync(new URL('../server/api.mjs', import.meta.url), 'utf8')
+  const publicRoutes = apiSource.slice(apiSource.indexOf('const AUTH_PUBLIC_ROUTES = ['), apiSource.indexOf(']', apiSource.indexOf('const AUTH_PUBLIC_ROUTES = [')) + 1)
+  check('lecture source is not on the login-free route list (signed-out requests get 401 from the auth gate)',
+    publicRoutes.length > 40 && !/workshop|lecture/u.test(publicRoutes))
 }
 check('an invalid recipe is refused with details',
   (() => { try { createWorkshopDocument(db, 'user-a', { tool: 'copybook', title: 't', recipe: { tool: 'copybook' } }, { validateRecipe }); return false } catch (error) { return error.code === 'workshop_recipe_invalid' && Array.isArray(error.details) } })())
@@ -217,6 +320,15 @@ async function call(method, pathname, { userId = 'user-a', body, headers = {} } 
   return { status, headers: responseHeaders, json, payload }
 }
 
+{
+  // lecture-source 路由：没有登录的请求、没有出版读者（看不见这份卷）的请求都拿不到答案和解析。
+  const signedOut = await call('GET', '/api/workshop/lecture-source?paperId=paper-1', { userId: null })
+  check('lecture-source: a request without a session gets no answers or analysis',
+    signedOut.status !== 200 && !/groups|items/u.test(signedOut.payload), `${signedOut.status} ${signedOut.payload}`)
+  const unseen = await call('GET', '/api/workshop/lecture-source?paperId=paper-1')
+  check('lecture-source: no readable paper is a 404 with nothing in it',
+    unseen.status === 404 && unseen.json?.code === 'lecture_source_not_found' && !/groups|items/u.test(unseen.payload), `${unseen.status} ${unseen.payload}`)
+}
 const created = await call('POST', '/api/workshop/documents', { body: { tool: 'copybook', title: '路由测试', recipe: recipe() } })
 check('POST creates (201)', created.status === 201 && created.json.document.revision === 1, JSON.stringify(created.json))
 const id = created.json.document.id

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 
-import { HANDOUT_HALFABLE, handoutAnswerBlock } from '../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_HALFABLE, handoutAnswerBlock, handoutAnswerPageOn, handoutBlockShown } from '../../shared/handout/handoutRecipe.mjs'
 import {
   escapeHandoutHtml,
   handoutBlockClass,
@@ -50,11 +50,10 @@ function withTimeout(promise, label) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-/** 排哪些块：和编辑器的 laidBlocks 一样（学生版去掉「只印在老师版」的块；答案页只在老师版且开着时）。 */
+/** 排哪些块：和编辑器的 laidBlocks 一样（handoutBlockShown：学生版、内容清单；答案页看 handoutAnswerPageOn）。 */
 export function handoutLaidBlocks(recipe) {
-  const student = recipe.page?.edition === 'student'
-  const blocks = student ? recipe.blocks.filter(block => !block.teacher) : recipe.blocks
-  const answers = recipe.page?.answers !== false && !student ? handoutAnswerBlock({ blocks: recipe.blocks.filter(block => block.type === 'res') }) : null
+  const blocks = recipe.blocks.filter(block => handoutBlockShown(block, recipe.page))
+  const answers = handoutAnswerPageOn(recipe.page) ? handoutAnswerBlock({ blocks: recipe.blocks.filter(block => block.type === 'res'), page: recipe.page }) : null
   return answers ? [...blocks, { ...answers, id: 'hd-answers' }] : blocks
 }
 

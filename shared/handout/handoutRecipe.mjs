@@ -34,6 +34,66 @@ export const HANDOUT_THEMES = Object.freeze(['mist', 'mono', 'large'])
 export const HANDOUT_PAGE_DEFAULTS = Object.freeze({ folio: true, nameLine: true, header: false, footer: false, footerText: '', answers: true, edition: 'teacher', headFont: 'serif' })
 
 // 档位。每种构件能选哪些样式见 HANDOUT_STYLE_LEVELS；颜色、宽度、间距各构件共用。
+/**
+ * 讲评讲义的内容清单（第二批 A）：成稿时给块打上所属项 part，清单开关只管显隐（关是收起，不是删）。
+ * 老师自己加的块没有 part，不受开关影响。默认关的两项（同考点补练、全文翻译）第一次打开时才生成。
+ */
+export const HANDOUT_PARTS = Object.freeze([
+  { key: 'original', label: '原题', on: true },
+  { key: 'answers', label: '答案', on: true },
+  { key: 'analysis', label: '解析', on: true, teacher: true },
+  { key: 'guide', label: '篇章导读', on: true },
+  { key: 'sentences', label: '长难句', on: true },
+  { key: 'words', label: '本篇生词', on: true },
+  { key: 'listening', label: '听力原文', on: true, teacher: true },
+  { key: 'writing', label: '写作范文', on: true },
+  { key: 'drill', label: '同考点补练', on: false },
+  { key: 'translation', label: '全文翻译', on: false, teacher: true },
+])
+const PART_KEYS = new Set(HANDOUT_PARTS.map(part => part.key))
+
+/**
+ * 这一块现在排不排（屏幕、分页、导出同一判断）：
+ * 学生版不排「只印在老师版」的块；清单里关掉的项不排；
+ * 「答案」行：汇到文末时不排（答案在答案页），老师版开着解析时也不排（解析每题第一行就是答案）。
+ */
+export function handoutBlockShown(block, page) {
+  const student = page?.edition === 'student'
+  if (block?.teacher && student) return false
+  const contents = page?.contents
+  const part = block?.part
+  if (!contents || !part) return true
+  if (contents.off.includes(part)) return false
+  if (part === 'answers') {
+    if (contents.answersAt === 'end') return false
+    if (!student && contents.has.includes('analysis') && !contents.off.includes('analysis')) return false
+  }
+  return true
+}
+
+/** 文末答案页排不排：讲评讲义看清单的「答案」那一行（汇到文末，两版都排）；其余讲义照旧（页面设置开着、只在老师版）。 */
+export function handoutAnswerPageOn(page) {
+  const contents = page?.contents
+  if (contents) return contents.answersAt === 'end' && !contents.off.includes('answers')
+  return page?.answers !== false && page?.edition !== 'student'
+}
+
+function validateContents(raw, path, errors) {
+  if (raw === undefined || raw === null) return null
+  if (typeof raw !== 'object' || Array.isArray(raw)) { fail(errors, path, '内容清单格式不对'); return null }
+  const keys = value => (Array.isArray(value) ? [...new Set(value.filter(key => PART_KEYS.has(key)))] : [])
+  const contents = {
+    has: keys(raw.has),
+    off: keys(raw.off),
+    answersAt: raw.answersAt === 'end' ? 'end' : 'inline',
+  }
+  if (typeof raw.paperId === 'string' && /^[A-Za-z0-9._:-]{1,160}$/.test(raw.paperId)) contents.paperId = raw.paperId
+  // 默认关、还没生成过的项（第一次打开时生成）。
+  const pending = keys(raw.pending)
+  if (pending.length) contents.pending = pending
+  return contents
+}
+
 export const HANDOUT_COLOR_LEVELS = Object.freeze([
   { key: 'mint', label: '薄荷' }, { key: 'amber', label: '琥珀' }, { key: 'coral', label: '珊瑚' },
   { key: 'slate', label: '石青' }, { key: 'gray', label: '灰' },
@@ -65,7 +125,8 @@ export const HANDOUT_LIMITS = Object.freeze({
   totalText: 80000,
   footerText: 40,
   runs: 400,
-  paragraphs: 60,
+  // 讲评初稿给满后一组的解析框能有 15 题 × 4 段。
+  paragraphs: 120,
   tableRows: 20,
   tableCols: 6,
   floats: 40,
@@ -332,6 +393,7 @@ function validateBlock(raw, path, errors, ids) {
   if ([...handoutBlockText(block)].length > limit) fail(errors, path, `一块最多 ${limit} 个字`)
   // 「只印在老师版」：学生版不排这一块（讲评的答案与解析、讲法提示）。
   if (raw.teacher === true) block.teacher = true
+  if (PART_KEYS.has(raw.part)) block.part = raw.part
   return block
 }
 
@@ -383,6 +445,7 @@ export function handoutAnswerBlock(recipe) {
   const body = []
   for (const block of recipe.blocks || []) {
     if (block.type !== 'res' || !block.snap?.answers?.length) continue
+    if (recipe.page && !handoutBlockShown(block, recipe.page)) continue
     const name = runsText(block.snap.title) || '题目'
     body.push({ k: 'h', t: [{ t: name }] })
     const line = block.snap.answers.map(item => `${item.q}${item.q ? ' ' : ''}${item.a}`)
@@ -441,6 +504,8 @@ export function validateHandoutRecipe(raw) {
     edition: rawPage.edition === 'student' ? 'student' : 'teacher',
     headFont: rawPage.headFont === 'sans' ? 'sans' : 'serif',
   }
+  const contents = validateContents(rawPage.contents, 'page.contents', errors)
+  if (contents) page.contents = contents
   const blocks = []
   const ids = new Set()
   if (!Array.isArray(raw.blocks)) fail(errors, 'blocks', '块列表要是数组')

@@ -27,6 +27,7 @@ import {
   printCopybookHtml,
 } from './copybookPdf.mjs'
 import { handoutPdfFileName, printHandoutPdf } from './handoutPdf.mjs'
+import { lectureSourceFromFiles, loadLectureFiles } from './lectureSource.mjs'
 
 // Teacher toolbox documents and 字帖 PDF (handwriting editor phase 1 B).
 //   GET    /api/workshop/documents?tool=copybook
@@ -35,6 +36,7 @@ import { handoutPdfFileName, printHandoutPdf } from './handoutPdf.mjs'
 //   PUT    /api/workshop/documents/:id        { title?, recipe?, baseRevision }
 //   DELETE /api/workshop/documents/:id
 //   POST   /api/workshop/pdf                  { documentId | recipe, studentIds? }
+//   GET    /api/workshop/lecture-source?paperId=   讲义讲评初稿的内容（一次一份卷，按这次请求的出版可见性读）
 
 const VALIDATORS = Object.freeze({ copybook: validateCopybookRecipe, handout: validateHandoutRecipe, 'handout-template': validateHandoutRecipe })
 const BODY_LIMIT = WORKSHOP_RECIPE_MAX_BYTES + 32 * 1024
@@ -168,8 +170,28 @@ export async function buildHandoutPdf({ recipe, printPdf = printHandoutPdf }) {
   return printPdf(recipe)
 }
 
-export function createWorkshopRoutes({ buildPdf = buildCopybookPdf, buildHandout = buildHandoutPdf } = {}) {
+export function createWorkshopRoutes({ buildPdf = buildCopybookPdf, buildHandout = buildHandoutPdf, paperAssetsDir = null } = {}) {
   return [
+    defineRoute('GET', /^\/api\/workshop\/lecture-source$/, ({ request, response, context }) => {
+      const requestId = randomUUID()
+      try {
+        userIdFrom(context)
+        const url = new URL(request.url, 'http://localhost')
+        const root = paperAssetsDir || context.paperAssetsDir
+        const files = root ? loadLectureFiles({ paperAssetsDir: root, paperId: url.searchParams.get('paperId') }) : null
+        if (!files) {
+          send(response, 404, { error: '找不到这份卷的讲评内容。', code: 'lecture_source_not_found', requestId })
+          return
+        }
+        send(response, 200, lectureSourceFromFiles(files))
+      } catch (error) {
+        if (error?.code === 'lecture_source_invalid') {
+          send(response, 400, { error: error.message, code: error.code, requestId })
+          return
+        }
+        sendError(response, error, requestId)
+      }
+    }),
     defineRoute('GET', /^\/api\/workshop\/documents$/, ({ request, response, context }) => {
       const requestId = randomUUID()
       try {

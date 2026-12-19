@@ -1,7 +1,8 @@
 // 讲义台「站内资源」（BUB-535 第 3 步）：把站内的题组、语法单空题、本卷生词拼成资源块的快照。
 // 快照只在插入和「换成新版」时拼一次；块里存原题引用（ids）+ 快照 + 快照指纹，打开讲义时重新拼一份比指纹，
 // 不一样就说明原题改过了。运行时不调模型。
-import { HANDOUT_PAGE_DEFAULTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { grammarFacetLabel } from '../../../../shared/grammar-single-blank/labels.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { grammarSourceLine } from '../../../../shared/grammar-single-blank/sourceLine.mjs'
@@ -195,105 +196,269 @@ export async function freshSnap(block: HandoutResBlock): Promise<HandoutResBlock
   return null
 }
 
-// ---------- 一键成稿：讲评 ----------
+// ---------- 一键成稿：讲评（第二批 A：初稿给满 + 内容清单） ----------
 
-type ReadingAnalysis = { questions?: Record<string, { questionFocus?: string; optionAnalysis?: { label: string; status: string; evidence?: { quote?: string }[] }[] }> }
+type LecturePara = HandoutRun[]
+export type LectureGroupSource = {
+  kind: string
+  items: { no: number; answer: string; paras: LecturePara[]; facet?: string | null }[]
+  guide: LecturePara[]
+  sentences: LecturePara[]
+  translation: LecturePara[]
+  listening: LecturePara[]
+  writing: LecturePara[]
+  facets: string[]
+}
+export type LectureSource = { paperId: string; groups: Record<string, LectureGroupSource> }
 
-/** 阅读、七选五的预制解析（卷子切片接口带的 analyses）。取不到就不写解析，只写答案。 */
-async function readingAnalysisOf(paperId: string, groupIds: string[]): Promise<ReadingAnalysis | null> {
+/** 一份卷的讲评内容（GET /api/workshop/lecture-source，一次一份卷）。取不到返回 null，初稿就只有原题和答案。 */
+export async function fetchLectureSource(paperId: string): Promise<LectureSource | null> {
   try {
-    const params = new URLSearchParams({ paperId })
-    for (const id of groupIds) params.append('groupId', id)
-    const response = await apiFetch(apiPath(`/api/paper-browse/slice?${params}`))
+    const response = await apiFetch(apiPath(`/api/workshop/lecture-source?${new URLSearchParams({ paperId })}`))
     if (!response.ok) return null
-    const { decodePaperBrowseOpen } = await import('../../../../shared/paper-browse/mediaTransport.mjs')
-    const { payload } = await decodePaperBrowseOpen(response, { paperId })
-    return ((payload as { legacyAnalysis?: Record<string, unknown> }).legacyAnalysis?.['reading-choice-analysis-v1.json'] as ReadingAnalysis | undefined) ?? null
+    return await response.json() as LectureSource
   } catch {
     return null
   }
 }
 
-async function grammarReason(paperId: string, questionId: string): Promise<{ answers: string[]; reason: string | null } | null> {
-  try {
-    const params = new URLSearchParams({ paperId, questionId })
-    const response = await apiFetch(apiPath(`/api/grammar-single-blank/by-question?${params}`))
-    if (!response.ok) return null
-    const { item } = await response.json() as { item: { itemId: string } }
-    const { items } = await fetchGrammarBlankAnswers([item.itemId])
-    return items[0] ? { answers: items[0].answers, reason: items[0].reason } : null
-  } catch {
-    return null
-  }
-}
-
-const textBlock = (text: string, bold = '') => ({
-  id: newHandoutBlockId(), type: 'text' as const,
-  text: [...(bold ? [{ t: bold, m: ['b' as const] }] : []), ...(text ? [{ t: text }] : [])],
+const textBlock = (text: LecturePara, part?: HandoutPartKey): HandoutBlock => ({
+  id: newHandoutBlockId(), type: 'text', text: text.length ? text : [], ...(part ? { part } : {}),
 })
 
+/** 一个内容框（知识框做法：标题 + 一段一段能改的字）。teacher：只印老师版。 */
+function partBox(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock {
+  return {
+    id: newHandoutBlockId(), type: 'box', variant: 'kbox', title: [run(title)], body: body.length ? body : [[]],
+    style: 'soft', color: 'mint', width: 'full', space: 'normal', part, ...(teacher ? { teacher: true } : {}),
+  }
+}
+
+// 构件整块不跨页：一页放不下的讲评内容拆成几个框，第二个起标题写「（续）」。
+// 按字估行（中文一格、西文约半格，一行约 42 格），每个框不超过约半页，换框只在一题开头（加重的题号）处。
+const BOX_LINE_UNITS = 42
+const BOX_MAX_LINES = 18
+function paraLines(para: LecturePara) {
+  let units = 0
+  for (const item of para) for (const ch of item.t) units += /[\u2E80-\uFFEF]/u.test(ch) ? 1 : 0.55
+  return Math.max(1, Math.ceil(units / BOX_LINE_UNITS))
+}
+const startsItem = (para: LecturePara) => !!para[0]?.m?.includes('b') && /^\d+\.\s/u.test(para[0].t)
+function partBoxes(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock[] {
+  const chunks: LecturePara[][] = []
+  let current: LecturePara[] = []
+  let lines = 0
+  for (const para of body) {
+    const n = paraLines(para)
+    const canBreak = part === 'analysis' ? startsItem(para) : true
+    if (current.length && canBreak && lines + n > BOX_MAX_LINES) { chunks.push(current); current = []; lines = 0 }
+    current.push(para)
+    lines += n
+  }
+  if (current.length || !chunks.length) chunks.push(current)
+  return chunks.map((chunk, index) => partBox(part, index ? `${title}（续）` : title, chunk, teacher))
+}
+
+/** 答案行：五个一行。 */
+function answerLines(items: { no: number; answer: string }[]): LecturePara[] {
+  const heads = items.map(item => `${item.no}. ${item.answer}`)
+  return Array.from({ length: Math.ceil(heads.length / 5) }, (_, i) => [run(heads.slice(i * 5, i * 5 + 5).join('\u3000\u3000'), ['b'])])
+}
+
+function wordMarks(item: PaperVocabularyItem): HandoutRun[] {
+  const marks: string[] = []
+  if (item.newSense) marks.push('熟词生义')
+  if (item.categories.includes('cloze') || item.categories.includes('grammar')) marks.push('考点词')
+  return marks.length ? [run(`\u2002${marks.join('·')}`, ['b'])] : []
+}
+
+const PART_LABEL = Object.fromEntries(HANDOUT_PARTS.map(part => [part.key, part.label])) as Record<HandoutPartKey, string>
+
+/** 一组题在讲评里的全部块（按清单的项打标记；默认关的两项不在这里生成）。 */
+function lectureGroupBlocks(card: { id: string; groupType: string; section: string }, detail: QuestionGroupDetail, paperId: string, source: LectureGroupSource | null, words: PaperVocabularyItem[], short: string): HandoutBlock[] {
+  const snap = groupSnap(detail)
+  const sectionName = SECTION_NAMES[card.groupType] ?? card.section
+  const groupTitle = snap.title.map(item => item.t).join('')
+  const blocks: HandoutBlock[] = [
+    { id: newHandoutBlockId(), type: 'heading', level: 2, text: [run(groupTitle === sectionName ? sectionName : `${sectionName} · ${groupTitle}`)] },
+    { id: newHandoutBlockId(), type: 'res', kind: 'group', ref: { ids: [card.id], paperId, hash: handoutSnapHash(snap) }, snap, part: 'original' },
+  ]
+  if (source?.guide.length) blocks.push(...partBoxes('guide', PART_LABEL.guide, source.guide))
+  if (source?.sentences.length) blocks.push(...partBoxes('sentences', PART_LABEL.sentences, source.sentences))
+  if (source?.listening.length) blocks.push(...partBoxes('listening', PART_LABEL.listening, source.listening, true))
+  if (source?.writing.length) blocks.push(...partBoxes('writing', PART_LABEL.writing, source.writing))
+  // 答案：讲评里有的用讲评的（和答案页同一份），没有就用题目自带的。
+  const items = source?.items.length
+    ? source.items
+    : (detail.questions ?? []).map(question => ({ no: Number(question.questionNo) || 0, answer: String(question.answer ?? '').trim(), paras: [] as LecturePara[] }))
+        .filter(item => item.answer)
+  if (items.length && card.groupType !== 'writing') {
+    blocks.push({ ...textBlock([run('答案：', ['b']), ...answerLines(items).flatMap((line, i) => (i ? [run('\u3000\u3000'), ...line] : line))], 'answers') })
+    // 解析：每题一段起头（题号答案加重），没有预制解析时退回题目自带的解析。
+    const body: LecturePara[] = []
+    for (const item of items) {
+      if (item.paras.length > 1) { body.push(...item.paras); continue }
+      const question = (detail.questions ?? []).find(entry => Number(entry.questionNo) === item.no)
+      const fallback = String(question?.explanation ?? '').trim()
+      body.push(item.paras[0] ?? [run(`${item.no}. ${item.answer}`, ['b'])])
+      if (fallback) body.push([run(fallback)])
+    }
+    if (source?.items.some(item => item.paras.length > 1) || body.length > items.length) blocks.push(...partBoxes('analysis', PART_LABEL.analysis, body, true))
+  }
+  const own = words.filter(item => item.example?.groupId === card.id).slice(0, 30)
+  if (own.length) {
+    const wordSnap = wordsSnap(own, PART_LABEL.words, short)
+    wordSnap.body = wordSnap.body.map((para, index) => ({ ...para, t: [...para.t, ...wordMarks(own[index])] }))
+    blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'words', ref: { ids: own.map(item => item.entryId).filter(id => /^[A-Za-z0-9._:-]{1,160}$/.test(id)), paperId, hash: handoutSnapHash(wordSnap) }, snap: wordSnap, part: 'words' })
+  }
+  return blocks
+}
+
 /**
- * 讲评初稿：每组题一个小标题 + 原题资源块 + 每题一段能改的解析（预制解析有就写进去，没有只写答案），
- * 最后是本卷生词。答案页照常自动汇在最后。
+ * 讲评初稿：每组题 小标题 + 原题 + 导读 + 长难句 + 听力原文 / 写作范文 + 答案 + 解析 + 本篇生词，
+ * 每块打上清单的项。默认关的同考点补练、全文翻译第一次打开时才生成（lectureExtraBlocks）。
+ * 讲评内容一次请求整卷拿到；题组按卷面顺序几组一起取，onProgress 报进度。
  */
 export async function lectureRecipe(paper: { paperId: string; title: string; groups: { id: string; groupType: string; section: string; passageTitle?: string; title?: string }[] }, onProgress?: (done: number, total: number) => void): Promise<HandoutRecipe> {
   const short = paperShortName(paper.paperId, paper.title)
-  const blocks: HandoutBlock[] = [
-    { id: newHandoutBlockId(), type: 'heading', level: 1, text: [{ t: `${short} 讲评` }] },
-    textBlock(''),
-  ]
-  const groups = paper.groups.filter(card => card.groupType !== 'listening')
-  const reading = await readingAnalysisOf(paper.paperId, groups.filter(card => card.groupType === 'reading').map(card => card.id))
-  let done = 0
-  for (const card of groups) {
-    const detail = await fetchQuestionGroupDetail(card.id)
-    const snap = groupSnap(detail)
-    const sectionName = SECTION_NAMES[card.groupType] ?? card.section
-    const groupTitle = snap.title.map(item => item.t).join('')
-    blocks.push({ id: newHandoutBlockId(), type: 'heading', level: 2, text: [{ t: groupTitle === sectionName ? sectionName : `${sectionName} · ${groupTitle}` }] })
-    blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'group', ref: { ids: [card.id], paperId: paper.paperId, hash: handoutSnapHash(snap) }, snap })
-    const questions = detail.questions ?? []
-    if (card.groupType === 'writing' || !questions.length) {
-      blocks.push(textBlock('', '写作思路：'))
-    } else {
-      // 讲评初稿的答案与解析默认只印在老师版；讲评自己每题都有答案，所以文末答案页默认关（页面设置里能开）。
-      blocks.push({ id: newHandoutBlockId(), type: 'box', variant: 'kbox', title: [{ t: '答案与解析' }], body: [[]], style: 'soft', color: 'mint', width: 'full', space: 'normal', teacher: true })
-      const lines: { head: string; note: string }[] = []
-      for (const question of questions) {
-        const no = String(question.questionNo ?? '').trim()
-        const answer = String(question.answer ?? '').trim()
-        let note = ''
-        if (card.groupType === 'reading') {
-          const analysis = reading?.questions?.[question.id]
-          const correct = analysis?.optionAnalysis?.find(option => option.status === 'correct')
-          const quote = correct?.evidence?.[0]?.quote
-          note = [analysis?.questionFocus, quote ? `依据：“${quote}”` : ''].filter(Boolean).join(' ')
-        } else if (card.groupType === 'grammar_cloze') {
-          const found = await grammarReason(paper.paperId, question.id)
-          if (found?.reason) note = found.reason
-        }
-        if (!note) note = String(question.explanation ?? '').trim()
-        lines.push({ head: `${no}. ${answer}`, note })
-      }
-      // 有解析一题一段；一题解析都没有时和答案页一样五个一行（完形 15 题排成 3 行）。
-      const body: HandoutRun[][] = lines.some(line => line.note)
-        ? lines.map(line => [run(line.head, ['b']), ...(line.note ? [run(`\u2002${line.note}`)] : [])])
-        : Array.from({ length: Math.ceil(lines.length / 5) }, (_, i) => [run(lines.slice(i * 5, i * 5 + 5).map(line => line.head).join('\u3000\u3000'), ['b'])])
-      const box = blocks[blocks.length - 1]
-      if (box.type === 'box') box.body = body.length ? body : [[]]
-    }
+  const total = paper.groups.length + 1
+  const [source, vocabulary] = await Promise.all([
+    fetchLectureSource(paper.paperId),
+    fetchPaperVocabulary(paper.paperId, null, new AbortController().signal).catch(() => null),
+  ])
+  const words = (vocabulary?.items ?? []).filter(item => item.defaultSelected && !item.functionWord && !item.stray && wordGloss(item))
+  let done = 1
+  onProgress?.(done, total)
+  const details = await Promise.all(paper.groups.map(card => fetchQuestionGroupDetail(card.id).then((detail) => {
     done += 1
-    onProgress?.(done, groups.length + 1)
+    onProgress?.(done, total)
+    return detail
+  })))
+  const blocks: HandoutBlock[] = [
+    { id: newHandoutBlockId(), type: 'heading', level: 1, text: [run(`${short} 讲评`)] },
+    textBlock([]),
+  ]
+  paper.groups.forEach((card, index) => {
+    blocks.push(...lectureGroupBlocks(card, details[index], paper.paperId, source?.groups[card.id] ?? null, words, short))
+  })
+  const has = new Set<HandoutPartKey>(blocks.map(block => block.part).filter((part): part is HandoutPartKey => !!part))
+  const groups = Object.values(source?.groups ?? {})
+  if (groups.some(group => group.translation.length)) has.add('translation')
+  if (groups.some(group => group.facets.length)) has.add('drill')
+  const pending = HANDOUT_PARTS.filter(part => !part.on && has.has(part.key)).map(part => part.key)
+  return {
+    schemaVersion: 1, tool: 'handout', title: `${short} 讲评`.slice(0, 80), theme: 'mist',
+    page: {
+      ...HANDOUT_PAGE_DEFAULTS, answers: false,
+      contents: { paperId: paper.paperId, has: [...has], off: HANDOUT_PARTS.filter(part => !part.on).map(part => part.key), answersAt: 'inline', ...(pending.length ? { pending } : {}) },
+    },
+    blocks, floats: [],
   }
-  const vocabulary = await fetchPaperVocabulary(paper.paperId, null, new AbortController().signal).catch(() => null)
-  const words = (vocabulary?.items ?? []).filter(item => item.defaultSelected && !item.functionWord && wordGloss(item)).slice(0, 40)
-  if (words.length) {
-    const snap = wordsSnap(words, '本卷生词', short)
-    blocks.push({ id: newHandoutBlockId(), type: 'heading', level: 2, text: [{ t: '本卷生词' }], pageBreak: true })
-    blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'words', ref: { ids: words.map(item => item.entryId).filter(id => /^[A-Za-z0-9._:-]{1,160}$/.test(id)), paperId: paper.paperId, hash: handoutSnapHash(snap) }, snap })
+}
+
+/**
+ * 加一道站内的题（资源面板插题组）带一串：按清单当前的开关，把这道题的答案、解析、导读、生词等一起带进来
+ * （和讲评初稿同一套块；关着的项照样生成、收起）。讲义还没有清单时，带进来的项就成了它的清单。
+ */
+export async function buildGroupBundle(groupId: string, contents: HandoutContents | undefined): Promise<{ blocks: HandoutBlock[]; has: HandoutPartKey[] }> {
+  const detail = await fetchQuestionGroupDetail(groupId)
+  const paperId = detail.canonicalPaperId
+  if (!paperId) {
+    const snap = groupSnap(detail)
+    return { blocks: [{ id: '', type: 'res', kind: 'group', ref: { ids: [groupId], hash: handoutSnapHash(snap) }, snap, part: 'original' }], has: ['original'] }
   }
-  onProgress?.(groups.length + 1, groups.length + 1)
-  return { schemaVersion: 1, tool: 'handout', title: `${short} 讲评`.slice(0, 80), theme: 'mist', page: { ...HANDOUT_PAGE_DEFAULTS, answers: false }, blocks, floats: [] }
+  const [source, vocabulary] = await Promise.all([
+    fetchLectureSource(paperId),
+    fetchPaperVocabulary(paperId, null, new AbortController().signal).catch(() => null),
+  ])
+  const words = (vocabulary?.items ?? []).filter(item => item.defaultSelected && !item.functionWord && !item.stray && wordGloss(item))
+  const group = source?.groups[groupId] ?? null
+  const blocks = lectureGroupBlocks({ id: groupId, groupType: detail.groupType, section: detail.section }, detail, paperId, group, words, paperShortName(paperId, detail.paperName || '')).slice(1)
+  const translationOn = !!group?.translation.length && !!contents && !contents.off.includes('translation') && !contents.pending?.includes('translation')
+  if (translationOn) blocks.splice(1, 0, ...partBoxes('translation', PART_LABEL.translation, group!.translation, true))
+  const has = [...new Set(blocks.map(block => block.part).filter((part): part is HandoutPartKey => !!part))]
+  return { blocks, has }
+}
+
+// ---------- 换（真题块操作带上的「换」） ----------
+
+/** 单句语法填空块：同考点换一批（不出现这块里已有的题），题数不变。换不出来返回 null。 */
+export async function swapBlankBlock(block: HandoutResBlock): Promise<HandoutResBlock | null> {
+  const facets = block.ref.facets?.length ? block.ref.facets : []
+  if (!facets.length) return null
+  const have = new Set(block.ref.ids)
+  const pool: GrammarBlankItem[] = []
+  for (const facet of facets) {
+    const params = new URLSearchParams({ facet, limit: '50' })
+    const response = await apiFetch(apiPath(`/api/grammar-single-blank/items?${params}`))
+    if (!response.ok) continue
+    const { items } = await response.json() as { items: GrammarBlankItem[] }
+    pool.push(...items.filter(item => !have.has(item.itemId)))
+  }
+  const count = Math.max(1, block.ref.ids.length)
+  if (!pool.length) return null
+  // 每次从剩下的里按顺序往后取，换几次能把这个考点的题都轮一遍。
+  const chosen = pool.slice(0, count)
+  const made = await buildBlankBlock(chosen)
+  return { ...made, id: block.id, snap: { ...made.snap, title: block.snap.title } }
+}
+
+/** 题组块「换」的候选：相似篇章接口给的同题型候选（硬池就是同题型）。exclude 是已经看过的，换一批用。 */
+export async function swapGroupCandidates(groupId: string, exclude: string[] = []) {
+  const { fetchSimilarPassages } = await import('../../services/similarQuestions')
+  const response = await fetchSimilarPassages(groupId, 6, undefined, exclude)
+  return { results: response.results, notice: response.notice, engine: response.engine ?? 'rules' }
+}
+
+/** 同考点补练这一页取几道：每个考点三道，不取本卷自己的空。 */
+const DRILL_PER_FACET = 3
+
+async function drillItems(facet: string, paperId: string): Promise<GrammarBlankItem[]> {
+  const params = new URLSearchParams({ facet, limit: '50' })
+  const response = await apiFetch(apiPath(`/api/grammar-single-blank/items?${params}`))
+  if (!response.ok) return []
+  const { items } = await response.json() as { items: GrammarBlankItem[] }
+  return items.filter(item => !item.sources.some(source => source.paperId === paperId)).slice(0, DRILL_PER_FACET)
+}
+
+/**
+ * 默认关的两项第一次打开时生成的块，和「放在哪块后面」：
+ * 全文翻译放在这组原题后面（只印老师版）；同考点补练放在语法填空那组的解析后面（每个考点一块，答案进答案页）。
+ */
+export async function lectureExtraBlocks(part: 'translation' | 'drill', paperId: string, blocks: { id: string; part?: HandoutPartKey; ref?: { ids: string[] } }[]): Promise<{ afterId: string | null; blocks: HandoutBlock[] }[]> {
+  const source = await fetchLectureSource(paperId)
+  if (!source) return []
+  const out: { afterId: string | null; blocks: HandoutBlock[] }[] = []
+  blocks.forEach((block, index) => {
+    if (block.part !== 'original' || !block.ref) return
+    const group = source.groups[block.ref.ids[0]]
+    if (!group) return
+    if (part === 'translation' && group.translation.length) {
+      out.push({ afterId: block.id, blocks: partBoxes('translation', PART_LABEL.translation, group.translation, true) })
+    }
+    if (part === 'drill' && group.facets.length) {
+      // 这组的解析块（没有就答案行，再没有就原题）后面。
+      let after = block.id
+      for (let i = index + 1; i < blocks.length && blocks[i].part !== 'original'; i += 1) {
+        if (blocks[i].part === 'analysis' || blocks[i].part === 'answers') after = blocks[i].id
+      }
+      out.push({ afterId: after, blocks: group.facets.map(facet => ({ id: '', facet }) as unknown as HandoutBlock) })
+    }
+  })
+  if (part === 'drill') {
+    for (const entry of out) {
+      const made: HandoutBlock[] = []
+      for (const placeholder of entry.blocks as unknown as { facet: string }[]) {
+        const items = await drillItems(placeholder.facet, paperId).catch(() => [])
+        if (!items.length) continue
+        const block = await buildBlankBlock(items)
+        const label = grammarFacetLabel(placeholder.facet) || '同考点'
+        made.push({ ...block, id: newHandoutBlockId(), snap: { ...block.snap, title: [run(`同考点补练 · ${label}`)] }, part: 'drill' })
+      }
+      entry.blocks = made
+    }
+  }
+  return out.filter(entry => entry.blocks.length)
 }
 
 const SECTION_NAMES: Record<string, string> = {

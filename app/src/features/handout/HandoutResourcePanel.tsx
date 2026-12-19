@@ -10,7 +10,7 @@ import { grammarSourceLine } from '../../../../shared/grammar-single-blank/sourc
 import { handoutSnapHash, type HandoutResBlock } from '../../../../shared/handout/handoutRecipe.mjs'
 import { fetchGrammarFacets, fetchGrammarItemsOfFacet, type GrammarBlankItem, type GrammarFacetCount } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
-import { buildBlankBlock, buildGroupBlock, paperShortName, wordGloss, wordsSnap } from './handoutResources'
+import { buildBlankBlock, paperShortName, wordGloss, wordsSnap } from './handoutResources'
 import { groupName, usePublishedPapers, type HandoutPaperRef } from './handoutPapers'
 
 type Tab = 'group' | 'blank' | 'words'
@@ -19,8 +19,10 @@ const SECTION_SHORT: Record<string, string> = {
   reading: '阅读', seven_choices: '七选五', cloze: '完形', grammar_cloze: '语法填空', writing: '写作', listening: '听力',
 }
 
-export function HandoutResourcePanel({ onInsert, onError }: {
+export function HandoutResourcePanel({ onInsert, onInsertGroup, onError }: {
   onInsert: (blocks: HandoutResBlock[]) => void
+  /** 插题组：外壳按清单把答案、解析、导读、生词一起带进来（加一道站内的题带一串）。 */
+  onInsertGroup: (groupId: string) => Promise<void>
   onError: (message: string) => void
 }) {
   const [tab, setTab] = useState<Tab>('group')
@@ -34,14 +36,14 @@ export function HandoutResourcePanel({ onInsert, onError }: {
       </div>
       {failed && <p className="handout-res-note">站内资源没取到，请检查网络后再打开。</p>}
       {loading && <p className="handout-res-note">正在取站内资源…</p>}
-      {!loading && !failed && tab === 'group' && <GroupTab papers={papers} onInsert={onInsert} onError={onError} />}
+      {!loading && !failed && tab === 'group' && <GroupTab papers={papers} onInsertGroup={onInsertGroup} onError={onError} />}
       {!loading && !failed && tab === 'blank' && <BlankTab onInsert={onInsert} onError={onError} />}
       {!loading && !failed && tab === 'words' && <WordsTab papers={papers} onInsert={onInsert} onError={onError} />}
     </div>
   )
 }
 
-function GroupTab({ papers, onInsert, onError }: { papers: HandoutPaperRef[]; onInsert: (blocks: HandoutResBlock[]) => void; onError: (message: string) => void }) {
+function GroupTab({ papers, onInsertGroup, onError }: { papers: HandoutPaperRef[]; onInsertGroup: (groupId: string) => Promise<void>; onError: (message: string) => void }) {
   const [paperId, setPaperId] = useState('')
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -50,7 +52,7 @@ function GroupTab({ papers, onInsert, onError }: { papers: HandoutPaperRef[]; on
     .filter(({ card }) => !q || [groupName(card), card.summary, card.section, ...(card.tags ?? [])].some(text => (text ?? '').toLowerCase().includes(q)))
   const insert = async (groupId: string) => {
     setBusy(groupId)
-    try { onInsert([await buildGroupBlock(groupId)]) } catch { onError('这组题没取到，请稍后再试') } finally { setBusy(null) }
+    try { await onInsertGroup(groupId) } catch { onError('这组题没取到，请稍后再试') } finally { setBusy(null) }
   }
   return (
     <>
