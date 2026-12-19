@@ -210,8 +210,22 @@ test('routes: a build waits for memory first; a refusal is a retryable 503 and f
 test('the pack planner renders PDF-only: no serialized HTML, other options kept', async () => {
   const { pdfOnlyRender } = await import('./pdfUpgradePack.mjs')
   const seen = []
-  const render = pdfOnlyRender(async (html, options) => { seen.push([html, options]); return { pageCount: 1 } })
+  let collected = 0
+  const render = pdfOnlyRender(async (html, options) => {
+    seen.push([html, options])
+    if (html === 'fail') throw new Error('render failed')
+    return { pageCount: 1 }
+  }, { collect: () => { collected += 1 } })
   await render('<p>x</p>', { generatePdf: false, inspect: null })
   await render('<p>y</p>')
   assert.deepEqual(seen, [['<p>x</p>', { generatePdf: false, inspect: null, serializeHtml: false }], ['<p>y</p>', { serializeHtml: false }]])
+  // Every try is followed by a full GC, a failed one too.
+  await assert.rejects(render('fail'), /render failed/)
+  assert.equal(collected, 3)
+})
+
+test('collectGarbage runs a full GC without --expose-gc', async () => {
+  const { collectGarbage } = await import('./pdfUpgradePack.mjs')
+  collectGarbage()
+  collectGarbage()
 })

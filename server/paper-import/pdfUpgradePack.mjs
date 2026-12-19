@@ -7,6 +7,8 @@
 // Serving is off unless EQB_BLOCK_PDF_PRODUCTS=1; a pack whose status is
 // 'disabled' is never served, so the old products come back for that paper.
 // Packs never replace or rewrite the reviewed products.
+import v8 from 'node:v8'
+import vm from 'node:vm'
 import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { BLOCK_PDF_EDITIONS, BLOCK_PDF_PRODUCTS } from '../../shared/paperPdfProducts.mjs'
 import { BLOCK_PLANNER_VERSION, planBlockStudentPdf, validateBlockPlan } from '../draft-paper/blockStudentPdf.mjs'
@@ -46,8 +48,29 @@ const listeningGroups = html => (html.match(/<section class="question-group"[^>]
 // studentHtml(includeListening) is the reviewed student print HTML of
 // source.revisionId. Papers without listening get 无听力大字 only.
 // BUB-542: the planner only needs the PDF and page count; skipping the serialized
-// HTML (page.content() plus embedded fonts) saves ~125 MB of strings per render.
-export const pdfOnlyRender = render => (html, options = {}) => render(html, { ...options, serializeHtml: false })
+// HTML (page.content() plus embedded fonts) saves the serialized copy. Each try
+// still sends the ~30 MB print HTML through the DevTools protocol, and V8 left
+// those large strings for later: one dry run of ~30 tries grew the main
+// process by 1.4 GB and OOM'd eqb (12-18). A full GC after every try keeps the
+// peak to one try's worth (local 2024 I listening8: peak RSS 1933 -> 867 MB,
+// time +6%).
+export const pdfOnlyRender = (render, { collect = collectGarbage } = {}) => async (html, options = {}) => {
+  try {
+    return await render(html, { ...options, serializeHtml: false })
+  } finally {
+    collect()
+  }
+}
+
+let exposedGc = null
+export function collectGarbage() {
+  if (!exposedGc) {
+    // Same call as node --expose-gc, without changing the service's command line.
+    v8.setFlagsFromString('--expose-gc')
+    exposedGc = vm.runInNewContext('gc')
+  }
+  exposedGc()
+}
 
 export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {} }) {
   const plain = String(await studentHtml(false))
