@@ -67,6 +67,7 @@ import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
+import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -2733,6 +2734,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 「卷面显影原则」）；七选五"混血"用衔接句高亮（下方另一处修复），同样
   // 不做阅读式动线。
   const lastScrolledSelectionRef = useRef<typeof lectureSelection>(null)
+  // 电脑上单击题目立刻换讲评（immediate），可那一下也可能是双击查词的第一下：卷面往依据滚要等双击窗口过了再滚，
+  // 第二下来了（题干里选中了词）就不滚，不然第二下点到的已经是滚过之后的别处（BUB-522 跟进审查）。
+  const pointerFocusAtRef = useRef(0)
+  const doubleClickWaitMs = paperSelection.lectureFocusGate.doubleClickWaitMs
   const selectionAnswerHidden = answerHidden(lectureSelection?.questionId)
   useEffect(() => {
     if (!lectureOpen) return
@@ -2744,14 +2749,29 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     if (lastScrolledSelectionRef.current === lectureSelection) return
     const scroller = scrollerRef.current
     if (!scroller) return
-    const target = scroller.querySelector<HTMLElement>(
-      `[data-paper-evidence-id="${cssAttr(lectureSelection.evidenceId)}"]`,
-    )
-    if (!target) return
-    lastScrolledSelectionRef.current = lectureSelection
-    suppressScrollspyClear()
-    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
-  }, [lectureOpen, lectureSelection, groupModels, selectionAnswerHidden])
+    const selector = `[data-paper-evidence-id="${cssAttr(lectureSelection.evidenceId)}"]`
+    if (!scroller.querySelector(selector)) return
+    const selection = lectureSelection
+    const scroll = (afterDoubleClickWindow: boolean): void => {
+      // 等过双击窗口的：卷面重画可能换了节点，重新找；这期间在卷面里选中了词（双击查词）就不滚，留在原处。
+      const target = scroller.querySelector<HTMLElement>(selector)
+      lastScrolledSelectionRef.current = selection
+      if (!target) return
+      if (afterDoubleClickWindow) {
+        const picked = window.getSelection()
+        if (picked && !picked.isCollapsed && picked.anchorNode && scroller.contains(picked.anchorNode)) return
+      }
+      suppressScrollspyClear()
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' })
+    }
+    const wait = doubleClickWaitMs - (performance.now() - pointerFocusAtRef.current)
+    if (wait <= 0) {
+      scroll(false)
+      return
+    }
+    const timer = window.setTimeout(() => scroll(true), wait)
+    return () => window.clearTimeout(timer)
+  }, [lectureOpen, lectureSelection, groupModels, selectionAnswerHidden, doubleClickWaitMs])
 
   // rail-panel（owner 拍板 2026-07-15，原型 B「分段面板」胜出——四变体实拍
   // 对比后选定）：目录 rail 两级化，节层并入部分。sectionHeading 不再进
@@ -3084,8 +3104,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // 就一下子回到分段条（下面紧跟新题题干），不留在上一题讲解的半中间。只看换题，换选项、点依据不动；
   // 本来就在栏顶附近的不动。
   const lectureQuestionKey = lectureSelection ? `${lectureSelection.groupId}:${lectureSelection.questionId}` : null
-  useLayoutEffect(() => {
-    if (!lectureQuestionKey) return
+  // 换题时讲解区走 ContentSwap，回滚放在它换上去的那一帧（onSwap），旧内容的替身按滚动差补回去，屏上看不出滚了；
+  // 这个 layout effect 兜不走 ContentSwap 的路（第一次挂上等），重复调用无副作用。
+  const scrollLectureBackToSwitch = useCallback((): void => {
     const panel = rightPanelRef.current
     const bar = panel?.querySelector<HTMLElement>('.paper-browse-reading-switch')
     if (!panel || !bar) return
@@ -3093,7 +3114,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const zoom = (panel as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1
     const target = panel.scrollTop + (bar.getBoundingClientRect().top - panel.getBoundingClientRect().top) / zoom - 8
     if (panel.scrollTop > target + 1) panel.scrollTop = Math.max(0, target)
-  }, [lectureQuestionKey])
+  }, [])
+  const lectureQuestionKeyRef = useRef(lectureQuestionKey)
+  useLayoutEffect(() => {
+    if (!lectureQuestionKey) return
+    scrollLectureBackToSwitch()
+    lectureQuestionKeyRef.current = lectureQuestionKey
+  }, [lectureQuestionKey, scrollLectureBackToSwitch])
 
   // 刀 2: 当前显式选中题的 lectureFocus —— 只喂给 panelGroupId 对应那组的
   // PaperSurface 挂载，其余题组永远拿 null（讲评开着也不跨组高亮）。
@@ -3378,9 +3405,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       suppressScrollspyClear,
       activateGroup: setActiveAnchor,
       selectLectureQuestion,
-      arbitrateLectureFocus: () => paperSelection.lectureFocusGate.arbitrateLectureFocus({
-        source: paperSelection.lastInputSource(),
-      }),
+      arbitrateLectureFocus: () => {
+        const source = paperSelection.lastInputSource()
+        pointerFocusAtRef.current = source === 'keyboard' ? 0 : performance.now()
+        // 电脑上（停靠栏或抽屉）单击立刻换讲评，不再空等 500ms 双击窗口（Owner 2026-12-17「点题比较跳」）；
+        // 卷面往依据滚留到双击窗口之后（见上面阅读依据滚动那条 effect）。
+        return paperSelection.lectureFocusGate.arbitrateLectureFocus({ source, immediate: !lectureSheetViewport })
+      },
       scheduleDeferredLectureFocus: (_waitMs, apply) => {
         paperSelection.lectureFocusGate.scheduleDeferred(apply)
       },
@@ -4586,7 +4617,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             {answerRow && <p className="paper-browse-answer-row">{answerRow}</p>}
           </>
         )}
-        <div className="paper-browse-lecture-analysis">
+        <ContentSwap
+          className="paper-browse-lecture-analysis"
+          swapKey={`${groupId}:${readingWhole ? 'whole' : activeQuestionId ?? 'none'}`}
+          onSwap={() => {
+            // 只有换题才回滚（换「整篇」不动），和原来 lectureQuestionKey 的口径一样。
+            if (lectureQuestionKeyRef.current !== lectureQuestionKey) {
+              lectureQuestionKeyRef.current = lectureQuestionKey
+              scrollLectureBackToSwitch()
+            }
+          }}
+        >
           {/* 讲解区整块在等（完形 / 语法填空 / 写作的解析按需补拉）：照解析面板画灰块，走门槛；读屏念「解析加载中」
               （DESIGN.md §5 Waiting，2026-11-15 第二轮，原来是一行「解析加载中…」）。 */}
           <SkeletonGate
@@ -4623,7 +4664,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               </>
             )}
           </SkeletonGate>
-        </div>
+        </ContentSwap>
         {/* similar-rail (E2/E6), 已拍板设计 1: 当前选中题的解析下方「配相似」
             /「相似篇章」CTA——无选中题不渲染；只对 v2 引擎支持的四个题型
             (program.md Q5) 渲染，写作/听力题组即便被选中也不出现这个按钮。
