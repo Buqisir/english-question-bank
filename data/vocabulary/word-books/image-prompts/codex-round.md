@@ -9,7 +9,7 @@
 画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
 
 1. 文件名用 draw.outputFile，以 --b006--v3.svg 结尾，带义项号（otter-<词>--s<N>--b006--v3.svg）。同一个词有好几张的（不同义项），画面一定要互相分得开：先看这个词在本批里的其他条目，别画成同一个场景。
-2. 这批无人或只画手 203 张（30.5%）：people 是 none 的 127 张整张不画人，hands 的 76 张只画手；person 是一个人，people 是多人。draw.sceneCategory 是场景类别，照 scene 画就自然符合，不用另外处理。
+2. 这批无人或只画手 202 张（30.3%）：people 是 none 的 126 张整张不画人，hands 的 76 张只画手；person 是一个人，people 是多人。draw.sceneCategory 是场景类别，照 scene 画就自然符合，不用另外处理。
 3. 这批很多是抽象义（C 档 360 个里能画的部分），画面是「一句话里的一个现实场景」，图注会显示例句；照 scene 画即可，不要为了表达抽象意思加符号、箭头、对比格。
 4. 记录：batch-006-done.json 追加 {"seq", "outputFile", "note"}；每画满 100 张拼一张联系表 review/batch-006-NN.png（每格写 seq 和单词），提交一次，提交信息「词图第 006 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
 5. 画完回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
