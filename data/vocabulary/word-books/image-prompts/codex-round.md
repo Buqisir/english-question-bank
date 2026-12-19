@@ -2,7 +2,9 @@
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
 
-**任务：** 按 data/vocabulary/word-books/image-prompts/batch-006.json 里 items 的顺序（seq 1–543）一口气画完，不用停下来等 Owner。中断后从 batch-006-done.json 里还没记的第一个接着画。
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-006.json 里 items 的顺序（seq 从 1 起）一口气画完，不用停下来等 Owner。中断后从 batch-006-done.json 里还没记的第一个接着画。
+
+**这批文件还会更新：** 每画满 100 张提交后先 git pull，再按最新的 batch-006.json 接着画。会有的更新：seq 543 后面追加约 120 条；个别条目的例句或画面被改（只要还没画，就照新的画；已经画过的条目，如果 batch-006.json 里它的 draw.redraw 是 true，画完全部后再回头重画）。
 
 画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
 
