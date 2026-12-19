@@ -513,6 +513,18 @@ export async function swapQuestionExample(
   for (const result of similar) if (result.paperId && result.groupId !== anchor) places.push({ paperId: result.paperId, groupId: result.groupId })
   const home = await fetchExampleItems(ref.paperId)
   for (const group of home?.groups ?? []) if (group.groupType === ref.groupType && !places.some(place => place.groupId === group.groupId)) places.push({ paperId: ref.paperId, groupId: group.groupId })
+  // 相似篇章取不到时（没有相似索引的库），退到题库列表里别的卷同题型的篇章，最多再看 4 份卷。
+  if (!similar.length) {
+    const { fetchQuestionGroups } = await import('../../services/questionGroups')
+    const cards = await fetchQuestionGroups().catch(() => [])
+    const others: string[] = []
+    for (const card of cards) {
+      const paperId = card.canonicalPaperId
+      if (!paperId || paperId === ref.paperId || card.groupType !== ref.groupType) continue
+      if (!others.includes(paperId)) { if (others.length >= 4) continue; others.push(paperId) }
+      if (!places.some(place => place.groupId === card.id)) places.push({ paperId, groupId: card.id })
+    }
+  }
   const blockedIds = new Set(exclude.ids)
   const blockedGroups = new Set(exclude.groups)
   const pool = new Map<string, { paperId: string; group: ExampleQuestionGroup; item: ExampleQuestion }>()
