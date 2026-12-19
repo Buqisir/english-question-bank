@@ -295,8 +295,8 @@ check('unknown tool and empty title are refused',
   }
   const listening = {
     paperId: 'paper-fx',
-    questions: { q2: { evidence: { quote: 'at six' }, reasonZh: '原文说六点。' } },
-    materials: { m1: { questionIds: ['q2', 'q3'], transcript: 'W: When?\nM: At six.', translationZh: '女：几点？\n男：六点。' } },
+    questions: { q2: { evidence: { quote: 'at six' }, reasonZh: '原文说六点。', optionTranslationsZh: { B: '七点。' }, distractors: [{ label: 'B', explanationZh: '七点是火车开的时间。' }] } },
+    materials: { m1: { segmentId: 'listening-text-6', questionIds: ['q2', 'q3'], transcript: 'W: When?\nM: At six.', translationZh: '女：几点？\n男：六点。' } },
   }
   const source = lectureSourceFromFiles({ asset, analyses: { reading, listening } })
   const text = paras => paras.map(runs => runs.map(run => run.t).join('')).join('\n')
@@ -309,8 +309,9 @@ check('unknown tool and empty title are refused',
   check('lecture source: long sentences and full translation come through',
     text(source.groups.r.sentences).includes('主语从句') && source.groups.r.translation.length === 2)
   check('lecture source: listening transcript with question range, and listening analysis',
-    text(source.groups.l.listening).includes('第 1 段材料（第 1–2 题）') && text(source.groups.l.listening).includes('M: At six.')
-    && text(source.groups.l.items[0].paras).includes('原文说六点'))
+    text(source.groups.l.listening).includes('第 6 段材料（第 1–2 题）') && text(source.groups.l.listening).includes('M: At six.')
+    && text(source.groups.l.items[0].paras).includes('原文说六点') && text(source.groups.l.items[0].paras).includes('B 项（七点）错在：七点是火车开的时间。'),
+    text(source.groups.l.listening) + text(source.groups.l.items[0].paras))
   // 写作范文只印一篇（第二批收尾 2）：有卷子自带的官方范文只印它，没有才印站内 AI 那篇。
   const writingAsset = { paper: { paperId: 'paper-fx' }, content: { groups: { w: { groupId: 'w', groupType: 'writing', questionIds: [] } }, questions: {} }, answerKey: { answers: {} } }
   const essays = w => text(lectureSourceFromFiles({ asset: writingAsset, analyses: { writing: { groups: { w: { writing: w } } } } }).groups.w.writing)

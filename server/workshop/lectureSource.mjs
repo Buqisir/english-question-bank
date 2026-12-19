@@ -236,6 +236,13 @@ function listeningGroup(asset, group, analysis) {
     const paras = [head(question.questionNo, answer)]
     if (str(a?.evidence?.quote)) paras.push(para(b('依据：'), r(`“${str(a.evidence.quote)}”`)))
     if (str(a?.reasonZh)) paras.push(para(r(str(a.reasonZh))))
+    // 干扰项：和阅读同一写法「B 项（译文）错在：」，不印陷阱名（Owner 11-22）。
+    for (const option of array(a?.distractors)) {
+      const label = str(option?.label), note = str(option?.explanationZh)
+      if (!label || !note) continue
+      const zh = str(a?.optionTranslationsZh?.[label]).replace(/[。.]$/u, '')
+      paras.push(para(b(`${label} 项`), r(`${zh ? `（${zh}）` : ''}错在：${note}`)))
+    }
     return { no: question.questionNo, answer, paras }
   }).filter(Boolean)
   const listening = []
@@ -246,7 +253,9 @@ function listeningGroup(asset, group, analysis) {
   materials.forEach((material, index) => {
     const numbers = array(material.questionIds).map(no).filter(Number.isFinite).sort((x, y) => x - y)
     const range = numbers.length > 1 ? `第 ${numbers[0]}–${numbers.at(-1)} 题` : numbers.length ? `第 ${numbers[0]} 题` : ''
-    listening.push(para(b(`第 ${index + 1} 段材料${range ? `（${range}）` : ''}`)))
+    // 段号按整卷听力的段（listening-text-6 是第 6 段），第二节不从 1 重数；认不出来才按组内顺序。
+    const segment = Number(/(\d+)$/u.exec(str(material.segmentId))?.[1]) || index + 1
+    listening.push(para(b(`第 ${segment} 段材料${range ? `（${range}）` : ''}`)))
     for (const text of lines(material.transcript)) listening.push(para(r(text)))
     const zh = lines(material.translationZh)
     if (zh.length) listening.push(para(b('译文：'), r(zh.join(' '))))

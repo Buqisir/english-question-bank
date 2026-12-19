@@ -52,6 +52,24 @@ function optionParas(prefix: string, options: { label: string; content: string }
   return lines
 }
 
+// 有的卷导题时题组标题只写了内部键（如 listening.long-form、grammar-fill），或「卷名 + 内部键」，不能印到纸上：
+// 认得的键换成纸上的叫法，认不得的跳过，退到题型名。
+const SLUG_TITLE = /^[a-z0-9]+(?:[.\-_][a-z0-9]+)+$/
+const SLUG_TAIL = /\s+([a-z0-9]+(?:[.\-_][a-z0-9]+)*)$/
+const SLUG_NAMES: Record<string, string> = {
+  'listening.short-dialogue': '短对话', 'listening.long-form': '长对话和独白', 'seven-choices': '七选五', cloze: '完形填空',
+  'grammar-fill': '语法填空', 'writing.application': '应用文写作', 'writing.continuation': '读后续写',
+}
+function printableTitle(text: string | null | undefined): string {
+  const raw = String(text ?? '').trim()
+  if (!raw) return ''
+  const tail = SLUG_TAIL.exec(raw)?.[1]
+  const key = SLUG_TITLE.test(raw) || SLUG_NAMES[raw] ? raw : tail && /试题|试卷|考试/u.test(raw) ? tail : null
+  if (!key) return raw
+  const reading = /^reading[.\-_]([a-z])$/.exec(key)
+  return reading ? `Reading ${reading[1].toUpperCase()}` : SLUG_NAMES[key] ?? ''
+}
+
 export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
   const body: Para[] = []
   const material = (detail.passage?.materialText ?? '').trim()
@@ -93,7 +111,7 @@ export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
   }
   const paperId = detail.canonicalPaperId ?? null
   return {
-    title: [run(detail.passage?.title || detail.passageTitle || detail.title || detail.section || '题组')],
+    title: [run([detail.passage?.title, detail.passageTitle, detail.title].map(printableTitle).find(Boolean) || printableTitle(detail.section) || '题组')],
     source: [run(paperShortName(paperId, detail.paperName || detail.source || ''))],
     body,
     answers,
@@ -275,8 +293,16 @@ function partBox(part: HandoutPartKey, title: string, body: LecturePara[], teach
 
 // 一组题一个框（知识框能跨页）；只有超过配方每栏段数上限时才拆，第二个起标题写「（续）」。
 function partBoxes(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock[] {
-  const max = HANDOUT_LIMITS.paragraphs
-  const chunks = body.length > max ? Array.from({ length: Math.ceil(body.length / max) }, (_, i) => body.slice(i * max, i * max + max)) : [body]
+  // 段数和字数（一块最多 HANDOUT_LIMITS.blockText 字，留出标题）都不超：长听力原文、长解析拆成几框。
+  const maxParas = HANDOUT_LIMITS.paragraphs
+  const maxChars = HANDOUT_LIMITS.blockText - 200
+  const chunks: LecturePara[][] = [[]]
+  let chars = 0
+  for (const para of body) {
+    const size = [...para.map(item => item.t).join('')].length
+    const last = chunks[chunks.length - 1]
+    if (last.length && (last.length >= maxParas || chars + size > maxChars)) { chunks.push([para]); chars = size } else { last.push(para); chars += size }
+  }
   return chunks.map((chunk, index) => partBox(part, index ? `${title}（续）` : title, chunk, teacher))
 }
 
