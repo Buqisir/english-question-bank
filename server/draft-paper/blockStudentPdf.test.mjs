@@ -150,3 +150,11 @@ test('validateBlockPlan: 有听力小字 continuous may fill page 8 up to 18pt w
   assert.deepEqual(validateBlockPlan(plan, 'listening8'), plan)
   assert.throws(() => validateBlockPlan({ ...plan, blocks: plan.blocks.map(block => ({ ...block, lineHeightPt: 18.25 })) }, 'listening8'), /分块分页计划无效/)
 })
+
+test('validateBlockPlan: lowStartAccepted is an optional note and only ever true', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'strict', fontSizePt: 12, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 65, continuation: 57 }, lowStartAccepted: true,
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 17 }] }
+  assert.deepEqual(validateBlockPlan(plan, 'noListening8'), plan)
+  assert.throws(() => validateBlockPlan({ ...plan, lowStartAccepted: false }, 'noListening8'), /分块分页计划无效/)
+})

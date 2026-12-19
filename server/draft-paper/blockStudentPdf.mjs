@@ -210,16 +210,22 @@ async function measureOpening(parts, lh, render) {
 
 export async function measureBlockModel(parts, { render, at = LARGE.measure }) {
   const [low, high] = at
-  const [a, b, opening] = await Promise.all([
-    measureUnits(parts, low, render), measureUnits(parts, high, render), measureOpening(parts, low, render)])
+  const under = low - 2
+  const [a, b, c, opening] = await Promise.all([
+    measureUnits(parts, low, render), measureUnits(parts, high, render), measureUnits(parts, under, render), measureOpening(parts, low, render)])
+  const areaPt = a.area / PX_PER_PT
   return {
-    areaPt: a.area / PX_PER_PT,
+    areaPt,
     openingPt: opening / PX_PER_PT,
     units: parts.units.map((unit, index) => {
       const hLow = (a.heights[index] || 0) / PX_PER_PT
       const hHigh = (b.heights[index] || 0) / PX_PER_PT
-      const slope = (hHigh - hLow) / (high - low)
-      return { id: unit.id, fixedPt: hLow - low * slope, perLeadingPt: slope }
+      // A unit that breaks across pages at the high leading picks up the
+      // break's waste there (南开六质: a 400-word continuation read 20pt too
+      // tall at 14pt); near one page its slope comes from the two low points.
+      const [x0, h0, x1, h1] = hHigh > areaPt * 0.95 ? [under, (c.heights[index] || 0) / PX_PER_PT, low, hLow] : [low, hLow, high, hHigh]
+      const slope = (h1 - h0) / (x1 - x0)
+      return { id: unit.id, fixedPt: h1 - x1 * slope, perLeadingPt: slope }
     }),
   }
 }
@@ -360,6 +366,26 @@ export function findSpill(plan, units, result) {
     page = Math.max(...pages) + 1
   }
   return null
+}
+
+// Units whose writing prompt and box landed on different pages.
+function splitWriting(result, units) {
+  const split = []
+  for (const group of result.inspection) {
+    const index = units.findIndex(unit => unit.id === group.id)
+    if (index < 0) continue
+    if (group.applicationPresent && !(group.applicationPromptPages?.length === 1 && group.applicationAnswerPages?.length === 1
+      && group.applicationPromptPage === group.applicationAnswerPage)) split.push(index)
+    if (group.continuationAnswerPages && !(group.continuationAnswerPages.length === 1 && group.continuationMaterialPages?.length === 1
+      && group.continuationMaterialPages[0] === group.continuationAnswerPages[0])) split.push(index)
+  }
+  return split
+}
+
+// For the planning log: where each writing family's parts landed.
+function writingSplits(result) {
+  return result.inspection.filter(group => group.applicationPresent || group.continuationAnswerPages || (group.optionBankPages?.length ?? 0) > 1)
+    .map(group => ({ id: group.id, prompt: group.applicationPromptPages ?? group.continuationMaterialPages, answer: group.applicationAnswerPages ?? group.continuationAnswerPages, bank: group.optionBankPages }))
 }
 
 function writingIntact(result, units) {
@@ -553,6 +579,7 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
   const options = { ...tier, comfort: profile.comfort, max: profile.max, floor: tier.floor ?? floorFor(html, profile.fontSizePt) }
   const calibrated = structuredClone(model)
   let solution = solveBlockPlan(calibrated, units, options)
+  if (!solution) log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, unsolvable: true })
   for (let round = 0; solution && round < MAX_VERIFY_ROUNDS; round += 1) {
     let result
     try {
@@ -576,15 +603,26 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
     const blank = blankPages(result)
     const intact = writingIntact(result, units)
     const low = spill ? [] : lowStarts(solution.plan, result, model.areaPt, tier.startRule ?? START_RULE.flex)
-    log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, round, pages: result.pageCount,
-      spill: spill ? units[solution.plan[spill.index].from].id : null, blank, lowStart: low.map(index => units[index].id) })
+    log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, ...(tier.lowStartAccepted ? { lowStartOk: true } : {}), round, pages: result.pageCount,
+      spill: spill ? units[solution.plan[spill.index].from].id : null, blank, lowStart: low.map(index => units[index].id), ...(intact ? {} : { writingSplit: writingSplits(result) }) })
     if (low.length) {
       options.starts = new Set([...(options.starts ?? []), ...low])
       solution = solveBlockPlan(calibrated, units, options)
       continue
     }
     if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
-      return { solution, result, rounds: round + 1 }
+      return { solution, result, rounds: round + 1,
+        lowStartAccepted: Boolean(tier.lowStartAccepted) && lowStarts(solution.plan, result, model.areaPt, START_RULE.strict).length > 0 }
+    }
+    // Fable 12-18 (D): a writing prompt that left its box's page moves into a
+    // one-page block of its own, where its box may yield to fit it.
+    const split = spill || blank.length || intact ? [] : splitWriting(result, units)
+      .filter(index => !(options.starts?.has(index) && options.single?.has(index)))
+    if (split.length) {
+      options.starts = new Set([...(options.starts ?? []), ...split])
+      options.single = new Set([...(options.single ?? []), ...split])
+      solution = solveBlockPlan(calibrated, units, options)
+      continue
     }
     if (!spill) return null
     calibrated.units[solution.plan[spill.index].to].fixedPt += spill.overPt + PAGE_SLACK_PT
@@ -622,12 +660,18 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
   // Leading tier first (Fable 12-18): inside each tier the writing rule, then
   // the application alone, then unconstrained; only then the next tier.
   const layouts = writingLayouts(parts.units)
-  const attempts = tiers.flatMap(tier => clozeLayouts(tier, layouts, parts.units).map(layout => [tier, layout]))
+  // Fable 12-19 (B): in strict and comfort12 a group starting below 80% of a
+  // page is a preference inside the tier, never a reason to drop a tier: for
+  // each layout the 20% rule first, then the flex floor (≥3 body lines or one
+  // option line), recorded as lowStartAccepted.
+  const attempts = tiers.flatMap(tier => clozeLayouts(tier, layouts, parts.units).flatMap(layout => tier.startRule === START_RULE.strict
+    ? [[tier, layout], [{ ...tier, startRule: START_RULE.flex, lowStartAccepted: true }, layout]]
+    : [[tier, layout]]))
   for (const [tier, layout] of attempts) {
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
       writing: layout.writing, plan: { ...planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds),
-        ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}) }, log }
+        ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}), ...(fit.lowStartAccepted ? { lowStartAccepted: true } : {}) }, log }
   }
   throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
 }
@@ -858,8 +902,9 @@ export function validateBlockPlan(plan, edition) {
   const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
   const scales = plan?.figureScales
-  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible'].includes(key)).sort().join() !== [...keys].sort().join()
+  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible', 'lowStartAccepted'].includes(key)).sort().join() !== [...keys].sort().join()
     || (plan.clozeStartInfeasible !== undefined && plan.clozeStartInfeasible !== true)
+    || (plan.lowStartAccepted !== undefined && plan.lowStartAccepted !== true)
     || (scales !== undefined && (!scales || typeof scales !== 'object' || Array.isArray(scales) || !Object.keys(scales).length
       || Object.values(scales).some(scale => typeof scale !== 'number' || scale < FIGURE_MIN_SCALE || scale >= 1)))
     || plan.planner !== BLOCK_PLANNER_VERSION || plan.edition !== edition || !tiers.includes(plan.tier)
