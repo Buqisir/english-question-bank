@@ -12,7 +12,7 @@ import { baseKeymap, toggleMark } from 'prosemirror-commands'
 import type { Node as PMNode } from 'prosemirror-model'
 import 'prosemirror-view/style/prosemirror.css'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, RotateCcw, Settings, Trash } from '../../icons'
+import { ArrowDown, ArrowUp, Bold, BookOpen, ChevronDown, Document, List, Plus, RotateCcw, Settings, Shuffle, Trash } from '../../icons'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
@@ -43,7 +43,7 @@ import {
 import { HandoutOverlay } from './HandoutOverlay.tsx'
 import { HandoutResourcePanel } from './HandoutResourcePanel.tsx'
 import { usePublishedPapers } from './handoutPapers.ts'
-import { buildGroupBundle, freshSnap, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
+import { buildGroupBundle, type FreshMemo, freshSnap, lectureExtraBlocks, lectureRecipe, paperShortName, prefetchLecture, swapBlankBlock, swapGroupCandidates } from './handoutResources.ts'
 import { handoutSchema } from './handoutSchema.ts'
 import './handoutEditor.css'
 
@@ -420,8 +420,9 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     let live = true
     void (async () => {
       const next = new Map<string, HandoutResBlock>()
+      const memo: FreshMemo = new Map()
       for (const block of engine.resBlocks()) {
-        const now = await freshSnap(block)
+        const now = await freshSnap(block, memo)
         if (now) next.set(block.id, now)
       }
       if (live) setFresh(next)
@@ -458,7 +459,11 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     if (!block) return
     setSwapBusy(true)
     try {
-      const next = await swapBlankBlock(block)
+      // 不出这份讲义里已有的卷和题（同考点补练不能拿本卷凑，第二批验收 4）。
+      const all = engine.resBlocks()
+      const papers = all.map(item => item.ref.paperId).filter((paper): paper is string => !!paper)
+      const ids = all.filter(item => item.kind === 'blank').flatMap(item => item.ref.ids)
+      const next = await swapBlankBlock(block, { papers, ids })
       if (!next) { showError('这个考点没有别的题可换了'); return }
       engine.replaceBundle(id, [next])
       say('换好了，按撤销可以换回来', 'success')
@@ -757,7 +762,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
     if (!one1 || one1.kind !== 'res') return null
     const { id, attrs } = one1
     const lecture = !!engineState.page.contents?.paperId
-    if (attrs.kind === 'blank') return <Button tone="subtle" size="sm" busy={swapBusy} onClick={() => void swapBlank(id)}>换</Button>
+    // 带图标：换的时候所以点只替图标，「换」字留着，不和旁边「更多」的三个点撞（第二批验收 6）。
+    if (attrs.kind === 'blank') return <Button tone="subtle" size="sm" icon={<Shuffle size={14} aria-hidden="true" />} busy={swapBusy} onClick={() => void swapBlank(id)}>换</Button>
     if (attrs.kind !== 'group' || lecture) return null
     return (
       <Menu

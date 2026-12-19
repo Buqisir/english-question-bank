@@ -136,13 +136,19 @@ function readGeometry() {
       : (el.classList.contains('hd-block--box') && !el.classList.contains('hd-half')) ? el.querySelector('.hd-box')
         : (el.classList.contains('hd-block--text') || el.classList.contains('hd-block--h1') || el.classList.contains('hd-block--h2')) ? el.querySelector('.hd-pm > *') : null
     let rects = null
-    if (textEl && textEl.classList.contains('hd-box')) {
-      // 构件只取字的行盒（同 shared/handout/handoutPaginate.mjs textLineRects）。
+    if (textEl && (textEl.classList.contains('hd-box') || textEl.classList.contains('hd-res'))) {
+      // 构件和资源块只取字的行盒（同 shared/handout/handoutPaginate.mjs textLineRects；两栏生词的网格框会并成一大行）。
       const range = document.createRange()
       const walker = document.createTreeWalker(textEl, 4)
       rects = []
+      const cells = new Set()
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!node.textContent.trim()) continue
+        const cell = node.parentElement && node.parentElement.closest('.hd-res-wgrid > *')
+        if (cell) {
+          if (!cells.has(cell)) { cells.add(cell); const rect = cell.getBoundingClientRect(); rects.push({ top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height }) }
+          continue
+        }
         range.selectNodeContents(node)
         for (const rect of range.getClientRects()) rects.push({ top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height })
       }
@@ -167,6 +173,7 @@ export function paginateFromGeometry(laid, geometry) {
       keepWithNext: block.type === 'heading',
       pageBreak: !!block.pageBreak,
       half: block.width === 'half' && HANDOUT_HALFABLE.includes(blockKind(block)),
+      framed: block.type === 'box' || block.type === 'res',
     }
   })
   const { frags, pageCount } = paginateHandout(items, HANDOUT_BODY_HEIGHT_PX)

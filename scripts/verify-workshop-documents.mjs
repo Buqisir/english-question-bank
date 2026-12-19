@@ -99,7 +99,7 @@ check('unknown tool and empty title are refused',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout', title: 'x', recipe: { ...withRes, blocks: [{ ...withRes.blocks.at(-1), ref: { ids: ['bad id/'], hash: 'a' } }] } }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
   const answerPage = handoutAnswerBlock(resDoc.recipe)
   check('the answer page gathers each res block answers',
-    answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => item.t.includes('24 C'))))
+    answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => /24\u00a0C/.test(item.t))))
   check('a handout template still refuses a copybook recipe',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout-template', title: 't', recipe: recipe() }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
 }
@@ -120,6 +120,12 @@ check('unknown tool and empty title are refused',
   // 知识框按行跨页（第二批修 1）：长解析框和正文一样按行截成几段，不溢出一页。
   const box = paginateHandout([{ id: 'fill', height: 500, lines: null }, { id: 'box', height: 1300, lines: lines(64) }], 1000).frags.filter(f => f.id === 'box')
   check('a long box splits by lines across pages', box.length >= 2 && box.every(f => f.toY - f.fromY <= 1000), JSON.stringify(box))
+  // 第二批验收 3：段间距大的框，切口不许落到版心外；带框的块底边也不伸出版心。
+  const gappy = Array.from({ length: 30 }, (_, i) => ({ top: i * 60, bottom: i * 60 + 18 }))
+  const gapped = paginateHandout([{ id: 'fill', height: 100, lines: null }, { id: 'box', height: 1800, lines: gappy, framed: true }], 1000).frags.filter(f => f.id === 'box')
+  check('a split box never runs past the page bottom', gapped.length >= 2 && gapped.every(f => f.y + f.toY - f.fromY <= 1000 + 0.5), JSON.stringify(gapped))
+  const tail = paginateHandout([{ id: 'fill', height: 500, lines: null }, { id: 'box', height: 520, lines: lines(24), framed: true }], 1000).frags.filter(f => f.id === 'box')
+  check('a framed block whose bottom padding would overflow splits instead', tail.length === 2 && tail[0].y + tail[0].toY - tail[0].fromY <= 1000.5, JSON.stringify(tail))
   let lone = null
   try { lone = paginateHandout([{ id: 'fill', height: 980, lines: null }, { id: 'box', height: 1200, lines: lines(1) }], 1000).frags } catch (error) { lone = String(error) }
   check('a box with too few line rects is placed whole instead of crashing', Array.isArray(lone) && lone.filter(f => f.id === 'box').length === 1, JSON.stringify(lone))

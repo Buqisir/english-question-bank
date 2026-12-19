@@ -18,7 +18,7 @@ const MIN_LINES = 2
 /** 把一串矩形按竖直方向并成行：返回 [{ top, bottom }]，按从上到下排。 */
 export function groupLineRects(rects, originTop) {
   const lines = []
-  const sorted = [...rects].filter(rect => rect.height > 0 || rect.width > 0).sort((a, b) => a.top - b.top)
+  const sorted = [...rects].filter(rect => rect.height > 0 || rect.width > 0).sort((a, b) => a.top - b.top || b.bottom - a.bottom)
   for (const rect of sorted) {
     const top = rect.top - originTop
     const bottom = rect.bottom - originTop
@@ -63,8 +63,16 @@ export function textLineRects(textEl) {
   const range = doc.createRange()
   const walker = doc.createTreeWalker(textEl, 4 /* NodeFilter.SHOW_TEXT */)
   const out = []
+  const cells = new Set()
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!node.textContent.trim()) continue
+    // 两栏生词的一个词条整格算一行：左右两栏折行不一样时，不把一个词条从中间截开
+    // （屏幕和 PDF 字宽差一点点时折行会差一个字，按格截两边截得一样）。
+    const cell = node.parentElement?.closest('.hd-res-wgrid > *')
+    if (cell) {
+      if (!cells.has(cell)) { cells.add(cell); out.push(cell.getBoundingClientRect()) }
+      continue
+    }
     range.selectNodeContents(node)
     out.push(...Array.from(range.getClientRects()))
   }
@@ -84,7 +92,8 @@ function leadHeight(item) {
 }
 
 /**
- * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak?, half? }]，bodyHeight: 版心高（px）。
+ * 摆。items: [{ id, height, lines, keepWithNext?, pageBreak?, half?, framed? }]，bodyHeight: 版心高（px）。
+ * framed：带框的块（构件、资源块），块底的框不能伸出版心。
  * 返回 { frags, pageCount }。
  */
 export function paginateHandout(items, bodyHeight) {
@@ -134,12 +143,14 @@ export function paginateHandout(items, bodyHeight) {
         if (rest[i].bottom - fromY <= avail + EPS) fit = i
         else break
       }
-      if (fit === rest.length - 1) {
+      if (fit === rest.length - 1 && !item.framed) {
         // 字全放得下，只有块底的留白超出版心：整块留在这一页，不在下一页留一截空的续段（补测 B2）。
         frags.push({ id: item.id, page, y, fromY, toY: item.height })
         y = Math.min(bodyHeight, y + remaining)
         return
       }
+      // 带框的块（构件、资源块）底下是边框和内边距，看得见，不许伸出版心：少放一行，拆到下一页。
+      if (fit === rest.length - 1) fit = rest.length - 2
       // 拆开时每边至少两行（规划验收 2026-12-18）：下一页只会剩一行就少放一行；这一页放不下两行就整段挪。
       if (fit >= 0 && rest.length - (fit + 1) < MIN_LINES) fit = Math.min(fit, rest.length - 1 - MIN_LINES)
       if (fit < MIN_LINES - 1) {
@@ -153,7 +164,8 @@ export function paginateHandout(items, bodyHeight) {
         y = Math.min(bodyHeight, y + remaining)
         return
       }
-      const cut = (rest[fit].bottom + rest[fit + 1].top) / 2
+      // 切口在两行正中，但不超过版心底（段间距大时正中会落到版心外，第二批验收 3）。
+      const cut = Math.min((rest[fit].bottom + rest[fit + 1].top) / 2, fromY + avail)
       frags.push({ id: item.id, page, y, fromY, toY: cut })
       fromY = cut
       newPage()

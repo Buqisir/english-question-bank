@@ -11,7 +11,7 @@ import { fetchQuestionGroupDetail } from '../../services/questionGroups'
 import { apiFetch, apiPath } from '../../services/httpClient'
 import { fetchGrammarBlankAnswers, fetchGrammarItemsOfFacet, type GrammarBlankItem } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
-import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
+import { preloadPaperFontsQueued } from '../../shared-ui/papersurface/paperFontLoader'
 
 type Para = HandoutResSnap['body'][number]
 const run = (t: string, m?: HandoutRun['m']): HandoutRun => (m ? { t, m } : { t })
@@ -100,8 +100,8 @@ export function groupSnap(detail: QuestionGroupDetail): HandoutResSnap {
   }
 }
 
-export async function buildGroupBlock(groupId: string): Promise<HandoutResBlock> {
-  const detail = await fetchQuestionGroupDetail(groupId)
+export async function buildGroupBlock(groupId: string, memo?: FreshMemo): Promise<HandoutResBlock> {
+  const detail = await memoized(memo, `group:${groupId}`, () => fetchQuestionGroupDetail(groupId))
   const snap = groupSnap(detail)
   return { id: '', type: 'res', kind: 'group', ref: { ids: [groupId], ...(detail.canonicalPaperId ? { paperId: detail.canonicalPaperId } : {}), hash: handoutSnapHash(snap) }, snap }
 }
@@ -164,8 +164,17 @@ export function wordsSnap(items: PaperVocabularyItem[], title: string, source: s
   }
 }
 
-export async function buildWordsBlock(paperId: string, paperTitle: string, entryIds: string[], groupId: string | null, title: string): Promise<HandoutResBlock> {
-  const vocabulary = await fetchPaperVocabulary(paperId, null, new AbortController().signal)
+type Vocabulary = Awaited<ReturnType<typeof fetchPaperVocabulary>>
+/** 一轮查新版里共用的请求（同一份卷的词表、同一组题只取一次）。 */
+export type FreshMemo = Map<string, Promise<unknown>>
+function memoized<T>(memo: FreshMemo | undefined, key: string, load: () => Promise<T>): Promise<T> {
+  if (!memo) return load()
+  if (!memo.has(key)) memo.set(key, load())
+  return memo.get(key) as Promise<T>
+}
+
+export async function buildWordsBlock(paperId: string, paperTitle: string, entryIds: string[], groupId: string | null, title: string, memo?: FreshMemo): Promise<HandoutResBlock> {
+  const vocabulary = await memoized<Vocabulary>(memo, `vocab:${paperId}`, () => fetchPaperVocabulary(paperId, null, new AbortController().signal))
   const wanted = new Set(entryIds)
   const items = (vocabulary?.items ?? []).filter(item => wanted.has(item.entryId))
   const snap = wordsSnap(items, title, paperShortName(paperId, paperTitle))
@@ -174,9 +183,9 @@ export async function buildWordsBlock(paperId: string, paperTitle: string, entry
 }
 
 /** 原题现在的快照（查新版用）。拼不出来（下线了、断网）返回 null，不提示。 */
-export async function freshSnap(block: HandoutResBlock): Promise<HandoutResBlock | null> {
+export async function freshSnap(block: HandoutResBlock, memo?: FreshMemo): Promise<HandoutResBlock | null> {
   try {
-    if (block.kind === 'group') return { ...await buildGroupBlock(block.ref.ids[0]), id: block.id }
+    if (block.kind === 'group') return { ...await buildGroupBlock(block.ref.ids[0], memo), id: block.id }
     if (block.kind === 'blank') {
       const byId = new Map<string, GrammarBlankItem>()
       for (const facet of block.ref.facets ?? []) for (const item of await fetchGrammarItemsOfFacet(facet)) byId.set(item.itemId, item)
@@ -187,7 +196,7 @@ export async function freshSnap(block: HandoutResBlock): Promise<HandoutResBlock
     if (block.kind === 'words' && block.ref.paperId) {
       const title = block.snap.title.map(item => item.t).join('')
       const paperTitle = block.snap.source.map(item => item.t).join('')
-      const made = await buildWordsBlock(block.ref.paperId, paperTitle, block.ref.ids, block.ref.facets?.[0] ?? null, title)
+      const made = await buildWordsBlock(block.ref.paperId, paperTitle, block.ref.ids, block.ref.facets?.[0] ?? null, title, memo)
       // 生词块的出处是拼快照时的短名：原样保留，只比较词条本身。
       return { ...made, id: block.id, snap: { ...made.snap, source: block.snap.source }, ref: { ...made.ref, hash: handoutSnapHash({ ...made.snap, source: block.snap.source }) } }
     }
@@ -218,7 +227,8 @@ const prefetched = new Map<string, Promise<LectureSource | null>>()
 
 /**
  * 一键成稿对话框里选卷时先把这份卷的讲评内容取上、把纸面要用的字体分片下好：
- * 全新浏览器第一次做初稿时，大头是一百多个中文字体分片（实测 8089 上 13 MB、约 6 秒），藏在选卷的时间里。
+ * 全新浏览器第一次做初稿时，大头是一百多个中文字体分片（实测 8089 上约 13 MB），藏在选卷的时间里。
+ * 一次只下 3 个分片：网慢时一百多个并发会把接口请求挤到后面（12 Mbps 实测接口 8 秒才回）。
  */
 export function prefetchLecture(paperId: string) {
   if (!paperId || prefetched.has(paperId)) return
@@ -226,7 +236,7 @@ export function prefetchLecture(paperId: string) {
   prefetched.set(paperId, source)
   void source.then((value) => {
     if (!value) { prefetched.delete(paperId); return }
-    return ensurePaperFonts(value.groups)
+    return preloadPaperFontsQueued(value.groups, 3)
   }).catch(() => {})
 }
 
@@ -272,7 +282,7 @@ function partBoxes(part: HandoutPartKey, title: string, body: LecturePara[], tea
 
 /** 答案行：五个一行。 */
 function answerLines(items: { no: number; answer: string }[]): LecturePara[] {
-  const heads = items.map(item => `${item.no}. ${item.answer}`)
+  const heads = items.map(item => `${item.no}.\u00a0${item.answer}`) // 题号和答案不断开
   return Array.from({ length: Math.ceil(heads.length / 5) }, (_, i) => [run(heads.slice(i * 5, i * 5 + 5).join('\u3000\u3000'), ['b'])])
 }
 
@@ -395,18 +405,22 @@ export async function buildGroupBundle(groupId: string, contents: HandoutContent
 
 // ---------- 换（真题块操作带上的「换」） ----------
 
-/** 单句语法填空块：同考点换一批（不出现这块里已有的题），题数不变。换不出来返回 null。 */
-export async function swapBlankBlock(block: HandoutResBlock): Promise<HandoutResBlock | null> {
+/**
+ * 单句语法填空块：同考点换一批，题数不变；候选不够就少出。换不出来返回 null。
+ * exclude：这份讲义里已有的卷（原题出自这些卷的空不要）和已有的空（别的块里用过的也不要）。
+ */
+export async function swapBlankBlock(block: HandoutResBlock, exclude: { papers: Iterable<string>; ids: Iterable<string> } = { papers: [], ids: [] }): Promise<HandoutResBlock | null> {
   const facets = block.ref.facets?.length ? block.ref.facets : []
   if (!facets.length) return null
-  const have = new Set(block.ref.ids)
+  const have = new Set([...block.ref.ids, ...exclude.ids])
+  const papers = new Set(exclude.papers)
   const pool: GrammarBlankItem[] = []
   for (const facet of facets) {
     const params = new URLSearchParams({ facet, limit: '50' })
     const response = await apiFetch(apiPath(`/api/grammar-single-blank/items?${params}`))
     if (!response.ok) continue
     const { items } = await response.json() as { items: GrammarBlankItem[] }
-    pool.push(...items.filter(item => !have.has(item.itemId)))
+    pool.push(...items.filter(item => !have.has(item.itemId) && !item.sources.some(source => papers.has(source.paperId))))
   }
   const count = Math.max(1, block.ref.ids.length)
   if (!pool.length) return null

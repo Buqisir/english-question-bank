@@ -133,6 +133,19 @@ export async function ensurePaperFonts(content: unknown): Promise<void> {
   await Promise.all(requiredPaperFonts(content).map(asset => loadFont(asset)))
 }
 
+/**
+ * 后台预取：一次只下 concurrency 个分片，不把接口请求挤在后面（讲义台选卷时用）。
+ * 缺字不抛错，真要用时 ensurePaperFonts 会再报。
+ */
+export async function preloadPaperFontsQueued(content: unknown, concurrency = 3): Promise<void> {
+  let queue: PaperFontAsset[]
+  try { queue = requiredPaperFonts(content).filter(asset => !isPaperFontRegistered(asset)) } catch { return }
+  const worker = async () => {
+    for (let asset = queue.shift(); asset; asset = queue.shift()) await loadFont(asset).catch(() => {})
+  }
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker))
+}
+
 export async function ensurePaperFontRuns(
   runs: Iterable<PaperFontRun>,
   onRequired?: (assets: PaperFontAsset[]) => void,

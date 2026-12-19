@@ -448,7 +448,7 @@ export function handoutAnswerBlock(recipe) {
     if (recipe.page && !handoutBlockShown(block, recipe.page)) continue
     const name = runsText(block.snap.title) || '题目'
     body.push({ k: 'h', t: [{ t: name }] })
-    const line = block.snap.answers.map(item => `${item.q}${item.q ? ' ' : ''}${item.a}`)
+    const line = block.snap.answers.map(item => `${item.q}${item.q ? '\u00a0' : ''}${item.a}`) // 不换行空格：题号和答案不断开
     // 短答案（选择题字母、一两个词）一行放几个，长的各占一行。
     const short = line.every(text => [...text].length <= 16)
     if (short) {

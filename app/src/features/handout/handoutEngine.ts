@@ -192,6 +192,10 @@ export function blockKind(block: EngineBlock): HandoutKind {
   return block.type
 }
 
+// 打开时先等头几块的字体，最多等这么久就先排。
+const FIRST_FONT_BLOCKS = 12
+const FIRST_FONT_WAIT = 1500
+
 function blockText(block: EngineBlock) {
   if (block.doc) return block.doc.textContent
   if (block.type === 'res') {
@@ -298,10 +302,21 @@ export class HandoutEngine {
     this.floats = (recipe.floats ?? []).map(floatFromRecipe)
     this.undoStack = []
     this.redoStack = []
-    await ensurePaperFonts(this.allText())
+    // 先保头几块要的字体（最多等 FIRST_FONT_WAIT），就排第一版；全部字体到了再量一次。
+    // 网慢的全新浏览器一份讲评要下一百多个分片，整份等齐要 8–10 秒（BUB-535 冷启动）。
+    const all = this.allText()
+    const head = this.blocks.slice(0, FIRST_FONT_BLOCKS).map(blockText).join('\n')
+    await Promise.race([ensurePaperFonts(head), new Promise(resolve => setTimeout(resolve, FIRST_FONT_WAIT))])
     if (this.destroyed) return
     this.measureCache.clear()
     this.layout()
+    if (!paperFontsReady(requiredPaperFonts(all))) {
+      void ensurePaperFonts(all).then(() => {
+        if (this.destroyed) return
+        this.measureCache.clear()
+        this.layout()
+      }).catch(() => {})
+    }
   }
 
   recipe(): HandoutRecipe {
@@ -353,7 +368,7 @@ export class HandoutEngine {
     // 文字块、站内资源块、通栏的知识框类构件按行拆页（资源块、构件量整块里的每一行）；半宽构件和例题卡等整块不拆。
     const textEl = isText(block) ? el.querySelector('.hd-pm > *') : block.type === 'res' ? el.querySelector('.hd-res')
       : block.type === 'box' && block.attrs.width !== 'half' ? el.querySelector('.hd-box') : null
-    const m = measureHandoutBlock(el, textEl, { textOnly: block.type === 'box' })
+    const m = measureHandoutBlock(el, textEl, { textOnly: block.type === 'box' || block.type === 'res' })
     this.measureCache.set(block.id, { block, n, el: host, m })
     return m
   }
@@ -395,7 +410,7 @@ export class HandoutEngine {
     this.answerBlock = this.deriveAnswers()
     const items = this.laidBlocks().map((block) => {
       const m = this.measureBlock(block, numbers.get(block.id) ?? 0)
-      return { id: block.id, ...m, keepWithNext: block.type === 'heading', pageBreak: !!block.attrs.pageBreak, half: this.isHalf(block) }
+      return { id: block.id, ...m, keepWithNext: block.type === 'heading', pageBreak: !!block.attrs.pageBreak, half: this.isHalf(block), framed: block.type === 'box' || block.type === 'res' }
     })
     const { frags, pageCount } = paginateHandout(items, HANDOUT_BODY_HEIGHT_PX)
     this.frags = frags
