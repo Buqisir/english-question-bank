@@ -141,7 +141,8 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
   useEffect(() => {
     if (!toast) return
     const root = document.documentElement
-    const frame = requestAnimationFrame(() => {
+    // 提示显示期间每 200 ms 量一次：手机挑完题会切回纸面，操作条是在提示出来以后才出现的。
+    const measure = () => {
       let reach = 0
       for (const bar of document.querySelectorAll<HTMLElement>('.eqb-bottom-tabs, .handout-band')) {
         const box = bar.getBoundingClientRect()
@@ -149,8 +150,10 @@ export function HandoutEditorPage({ documentId, shellNav, onBack, onDocumentCrea
       }
       const base = window.matchMedia('(max-width: 640px)').matches ? 16 : 24
       root.style.setProperty('--eqb-toast-clearance', `${Math.max(0, Math.ceil(reach + 12 - base))}px`)
-    })
-    return () => { cancelAnimationFrame(frame); root.style.removeProperty('--eqb-toast-clearance') }
+    }
+    measure()
+    const timer = window.setInterval(measure, 200)
+    return () => { window.clearInterval(timer); root.style.removeProperty('--eqb-toast-clearance') }
   }, [toast])
   // 右边一次只开一样：站内资源或讲义设置（和草稿卷的右栏一样）。
   const [rightPanel, setRightPanel] = useState<'res' | 'settings' | 'look' | null>(null)
