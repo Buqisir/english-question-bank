@@ -3,7 +3,7 @@
   "batch": 6,
   "createdAt": "2026-12-19",
   "styleGuide": "style-guide-v2.md",
-  "note": "第 006 批 = 「画满所有义项」圈一第一批（规划线程「规划拓宽词图并打通背词」，Owner 12-19 PT「直接开做」，工单 BUB-544）：next-queue 里课标高中词（必修、选必）真题考过、还没有可显示图的义项 713 个，按「在高中书卡上 > 真题次数」排，逐条判能不能画：A 91 / B 96 / C 479 / N 47（N 只留给虚词、话语标记、纯关系义和不宜给学生画的，写进 sense-drawability-v1.json）。能画的 666 个都在这批（seq 544 起是规划 12-19 退回 N 后重判能画的）。例句先从这个义项的真题原句里挑短而好画的完整句（type exam-sentence，带 exampleId 和 source）；已有批准例句的沿用（approved）；都不合适才新写（new-pending-owner，等 Owner 整批批，批了改 new-owner-approved，批之前图注不显示这句）。图挂义项 otterSenseId（gaokaoEntryId 为空的按义项资产表登记）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 的 imageTags 取值，画的时候不要给 none/hands 加人；draw.redraw=true 的是画面改过的，已画的要重画。",
+  "note": "第 006 批 = 「画满所有义项」圈一第一批（规划线程「规划拓宽词图并打通背词」，Owner 12-19 PT「直接开做」，工单 BUB-544）：next-queue 里课标高中词（必修、选必）真题考过、还没有可显示图的义项 713 个，按「在高中书卡上 > 真题次数」排，逐条判能不能画：A 91 / B 96 / C 479 / N 47（N 只留给虚词、话语标记、纯关系义和不宜给学生画的，写进 sense-drawability-v1.json）。能画的 666 个都在这批（seq 544 起是规划 12-19 退回 N 后重判能画的）。例句先从这个义项的真题原句里挑短而好画的完整句（type exam-sentence，带 exampleId 和 source）；已有批准例句的沿用（approved）；都不合适才新写（Owner 12-19 03:47 PT 卡片整批批准 484 句，type new-owner-approved）。图挂义项 otterSenseId（gaokaoEntryId 为空的按义项资产表登记）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 的 imageTags 取值，画的时候不要给 none/hands 加人；draw.redraw=true 的是画面改过的，已画的要重画。",
   "promptPrefix": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. ",
   "stats": {
     "items": 666,
@@ -15,7 +15,7 @@
     "people": 326,
     "noPeopleShare": 0.305,
     "sentenceTypes": {
-      "new-pending-owner": 484,
+      "new-owner-approved": 484,
       "exam-sentence": 126,
       "approved": 56
     },
@@ -715,7 +715,7 @@
         "english": "The cakes in the bakery window look very appealing.",
         "chinese": "面包店橱窗里的蛋糕看起来很诱人。",
         "highlight": "appealing",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -780,7 +780,7 @@
         "english": "Our daily water consumption goes up in summer.",
         "chinese": "夏天我们每天的饮水量会增加。",
         "highlight": "consumption",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -810,7 +810,7 @@
         "english": "The painter and his contemporaries often met in this café.",
         "chinese": "这位画家和同时代的人常在这家咖啡馆聚会。",
         "highlight": "contemporaries",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -840,7 +840,7 @@
         "english": "The restaurant's new dish began as an experiment.",
         "chinese": "餐厅的这道新菜起初只是一次尝试。",
         "highlight": "experiment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -870,7 +870,7 @@
         "english": "She is a graduate student in biology.",
         "chinese": "她是生物学专业的研究生。",
         "highlight": "graduate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -900,7 +900,7 @@
         "english": "My handwriting has improved since I started practising every day.",
         "chinese": "自从我开始每天练字，我的字进步了。",
         "highlight": "improved",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -930,7 +930,7 @@
         "english": "Children need more interaction with nature.",
         "chinese": "孩子们需要多接触大自然。",
         "highlight": "interaction",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -960,7 +960,7 @@
         "english": "The farm is short of labour at harvest time.",
         "chinese": "农场在收获季节缺劳动力。",
         "highlight": "labour",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -990,7 +990,7 @@
         "english": "The length of the essay must not exceed two pages.",
         "chinese": "文章篇幅不能超过两页。",
         "highlight": "length",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1020,7 +1020,7 @@
         "english": "He is the team's official photographer.",
         "chinese": "他是球队的官方摄影师。",
         "highlight": "official",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1085,7 +1085,7 @@
         "english": "She never forgot her small-town roots.",
         "chinese": "她从未忘记自己小镇出身的根。",
         "highlight": "roots",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1115,7 +1115,7 @@
         "english": "My grandfather is ninety, but his mind is still sharp.",
         "chinese": "我爷爷九十岁了，头脑依然很敏锐。",
         "highlight": "sharp",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1145,7 +1145,7 @@
         "english": "Tall people in front blocked my view of the stage.",
         "chinese": "前面的高个子挡住了我看舞台的视线。",
         "highlight": "view",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1175,7 +1175,7 @@
         "english": "Children absorb new words very quickly.",
         "chinese": "孩子学新词很快。",
         "highlight": "absorb",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1205,7 +1205,7 @@
         "english": "He was so absorbed in his book that he missed his stop.",
         "chinese": "他看书看得太入迷，坐过了站。",
         "highlight": "absorbed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1235,7 +1235,7 @@
         "english": "There is a large abstract painting above the sofa.",
         "chinese": "沙发上方挂着一幅大型抽象画。",
         "highlight": "abstract",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1265,7 +1265,7 @@
         "english": "She puts her academics before sports.",
         "chinese": "她把学业放在运动前面。",
         "highlight": "academics",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1326,7 +1326,7 @@
         "english": "Her achievement in school has made her parents proud.",
         "chinese": "她在学校的好成绩让父母很骄傲。",
         "highlight": "achievement",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1356,7 +1356,7 @@
         "english": "It took me a month to adjust to my new school.",
         "chinese": "我花了一个月才适应新学校。",
         "highlight": "adjust",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1386,7 +1386,7 @@
         "english": "My grandfather was admitted to hospital last night.",
         "chinese": "爷爷昨晚住进了医院。",
         "highlight": "admitted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1416,7 +1416,7 @@
         "english": "She went back to college to advance her career.",
         "chinese": "她回到大学进修，以推动自己的事业发展。",
         "highlight": "advance",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1446,7 +1446,7 @@
         "english": "Advances in solar technology have made panels cheaper.",
         "chinese": "太阳能技术的进步让太阳能板更便宜了。",
         "highlight": "Advances",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1476,7 +1476,7 @@
         "english": "The old town's narrow streets have a special appeal.",
         "chinese": "古镇的窄街巷别有一番魅力。",
         "highlight": "appeal",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1506,7 +1506,7 @@
         "english": "The same rule applies to everyone in the pool.",
         "chinese": "同样的规定适用于泳池里的每个人。",
         "highlight": "applies",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1536,7 +1536,7 @@
         "english": "She approached the problem in a new way.",
         "chinese": "她用新的思路处理这个问题。",
         "highlight": "approached",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1566,7 +1566,7 @@
         "english": "He works as an assistant coach for the school team.",
         "chinese": "他担任校队的助理教练。",
         "highlight": "assistant",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1596,7 +1596,7 @@
         "english": "The boy attempted to climb the tree.",
         "chinese": "男孩试着爬那棵树。",
         "highlight": "attempted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1626,7 +1626,7 @@
         "english": "It looks like an average house from the outside.",
         "chinese": "从外面看，这只是一栋普通的房子。",
         "highlight": "average",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1656,7 +1656,7 @@
         "english": "She tied her hair back with a rubber band.",
         "chinese": "她用橡皮筋把头发扎在后面。",
         "highlight": "band",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1686,7 +1686,7 @@
         "english": "The bags came out on a moving belt.",
         "chinese": "行李从传送带上转出来。",
         "highlight": "belt",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1751,7 +1751,7 @@
         "english": "Tourism gave the small town's economy a boost.",
         "chinese": "旅游业推动了小镇的经济。",
         "highlight": "boost",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1781,7 +1781,7 @@
         "english": "Diamonds and pencil lead are both made of carbon.",
         "chinese": "钻石和铅笔芯都是由碳构成的。",
         "highlight": "carbon",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1811,7 +1811,7 @@
         "english": "The police are investigating the case.",
         "chinese": "警方正在调查这起案件。",
         "highlight": "case",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1841,7 +1841,7 @@
         "english": "She joined a thirty-day running challenge.",
         "chinese": "她参加了一项为期三十天的跑步挑战。",
         "highlight": "challenge",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1871,7 +1871,7 @@
         "english": "The museum doesn't charge for children.",
         "chinese": "博物馆对儿童不收费。",
         "highlight": "charge",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1901,7 +1901,7 @@
         "english": "Two old friends chatted over tea.",
         "chinese": "两个老朋友边喝茶边聊天。",
         "highlight": "chatted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1931,7 +1931,7 @@
         "english": "The wooden chest is full of old toys.",
         "chinese": "木箱里装满了旧玩具。",
         "highlight": "chest",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -1961,7 +1961,7 @@
         "english": "Chariots raced around the circus in ancient Rome.",
         "chinese": "古罗马时期，战车在环形赛场上飞驰。",
         "highlight": "circus",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2026,7 +2026,7 @@
         "english": "We watched a comedy and laughed all night.",
         "chinese": "我们看了一部喜剧，笑了一整晚。",
         "highlight": "comedy",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2056,7 +2056,7 @@
         "english": "Her comment made everyone at the table laugh.",
         "chinese": "她的一句评论让满桌人都笑了。",
         "highlight": "comment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2086,7 +2086,7 @@
         "english": "The concert concluded with fireworks.",
         "chinese": "音乐会在烟花中结束。",
         "highlight": "concluded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2116,7 +2116,7 @@
         "english": "Teenagers consume a lot of news on their phones.",
         "chinese": "青少年通过手机获取大量新闻。",
         "highlight": "consume",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2146,7 +2146,7 @@
         "english": "The program brings children into direct contact with artists.",
         "chinese": "这个项目让孩子们与艺术家直接接触。",
         "highlight": "contact",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2176,7 +2176,7 @@
         "english": "Firefighters worked all night to contain the fire.",
         "chinese": "消防员整夜奋战，控制住了火势。",
         "highlight": "contain",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2206,7 +2206,7 @@
         "english": "The cat lay content in the sun.",
         "chinese": "猫心满意足地躺在阳光下。",
         "highlight": "content",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2341,7 +2341,7 @@
         "english": "Sleep is critical for students' health.",
         "chinese": "睡眠对学生的健康至关重要。",
         "highlight": "critical",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2371,7 +2371,7 @@
         "english": "The club organizes free cycle tours around the lake.",
         "chinese": "这个俱乐部组织免费的环湖骑行游。",
         "highlight": "cycle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2401,7 +2401,7 @@
         "english": "She politely declined the invitation.",
         "chinese": "她礼貌地谢绝了邀请。",
         "highlight": "declined",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2431,7 +2431,7 @@
         "english": "The workers went on strike to press their demand for higher pay.",
         "chinese": "工人们罢工，坚持要求加薪。",
         "highlight": "demand",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2461,7 +2461,7 @@
         "english": "She drew a detailed map of the village.",
         "chinese": "她画了一张详细的村庄地图。",
         "highlight": "detailed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2491,7 +2491,7 @@
         "english": "We bought discounted tickets for the afternoon show.",
         "chinese": "我们买了下午场的打折票。",
         "highlight": "discounted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2556,7 +2556,7 @@
         "english": "The students' paintings are on display in the hall.",
         "chinese": "学生们的画作正在大厅里展出。",
         "highlight": "display",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2586,7 +2586,7 @@
         "english": "Each bird has its own distinct song.",
         "chinese": "每种鸟都有自己独特的叫声。",
         "highlight": "distinct",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2651,7 +2651,7 @@
         "english": "We encountered a deer on the mountain path.",
         "chinese": "我们在山路上碰到了一只鹿。",
         "highlight": "encountered",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2712,7 +2712,7 @@
         "english": "The hotel offers live entertainment every evening.",
         "chinese": "酒店每晚都有现场娱乐节目。",
         "highlight": "entertainment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2808,7 +2808,7 @@
         "english": "Please stay on the established trail.",
         "chinese": "请走已有的步道。",
         "highlight": "established",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2838,7 +2838,7 @@
         "english": "The two schools have a student exchange every summer.",
         "chinese": "这两所学校每年夏天都有学生交流活动。",
         "highlight": "exchange",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2868,7 +2868,7 @@
         "english": "She likes to experiment with new recipes.",
         "chinese": "她喜欢尝试新的菜谱。",
         "highlight": "experiment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2898,7 +2898,7 @@
         "english": "We extended our holiday by three days.",
         "chinese": "我们把假期延长了三天。",
         "highlight": "extended",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2928,7 +2928,7 @@
         "english": "The company keeps its goods in a large storage facility.",
         "chinese": "公司把货物存放在一个大型仓储设施里。",
         "highlight": "facility",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2958,7 +2958,7 @@
         "english": "A power failure left the whole street in darkness.",
         "chinese": "停电让整条街陷入一片黑暗。",
         "highlight": "failure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -2988,7 +2988,7 @@
         "english": "I am familiar with every street in this town.",
         "chinese": "我对这个镇的每条街都很熟悉。",
         "highlight": "familiar",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3018,7 +3018,7 @@
         "english": "He is a cheerful fellow who drives a ferry.",
         "chinese": "他是个开渡轮的乐呵呵的小伙子。",
         "highlight": "fellow",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3048,7 +3048,7 @@
         "english": "I figured it would rain, so I took an umbrella.",
         "chinese": "我估计会下雨，所以带了把伞。",
         "highlight": "figured",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3144,7 +3144,7 @@
         "english": "Tourists flood into the old town every weekend.",
         "chinese": "每个周末游客都涌入古镇。",
         "highlight": "flood",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3174,7 +3174,7 @@
         "english": "After the flood, the town slowly moved forward.",
         "chinese": "洪水过后，小镇慢慢恢复向前。",
         "highlight": "forward",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3204,7 +3204,7 @@
         "english": "She froze the dumplings for next week.",
         "chinese": "她把饺子冻起来下周吃。",
         "highlight": "froze",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3234,7 +3234,7 @@
         "english": "Her love of reading fuelled her dream of becoming a writer.",
         "chinese": "对阅读的热爱推动她立志成为作家。",
         "highlight": "fuelled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3265,7 +3265,7 @@
         "english": "The big tent now functions as a hospital.",
         "chinese": "这顶大帐篷现在用作医院。",
         "highlight": "functions",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3295,7 +3295,7 @@
         "english": "The wildlife fund pays for the rangers who protect the rhinos.",
         "chinese": "这家野生动物基金会出钱雇护林员保护犀牛。",
         "highlight": "fund",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3325,7 +3325,7 @@
         "english": "The museum has a gallery of ancient pottery.",
         "chinese": "博物馆里有一间古代陶器展厅。",
         "highlight": "gallery",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3355,7 +3355,7 @@
         "english": "He stopped at a gas station on the way.",
         "chinese": "他在路上停下来加油。",
         "highlight": "gas",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3385,7 +3385,7 @@
         "english": "The new generation of phones is thinner and faster.",
         "chinese": "新一代手机更薄、更快。",
         "highlight": "generation",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3450,7 +3450,7 @@
         "english": "The ship is loaded with goods for export.",
         "chinese": "这艘船装满了出口货物。",
         "highlight": "goods",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3480,7 +3480,7 @@
         "english": "The graduates threw their caps into the air.",
         "chinese": "毕业生们把帽子抛向空中。",
         "highlight": "graduates",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3572,7 +3572,7 @@
         "english": "She illustrated her own children's book.",
         "chinese": "她为自己写的童书画了插图。",
         "highlight": "illustrated",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3602,7 +3602,7 @@
         "english": "I got the impression that he was unhappy.",
         "chinese": "我感觉他不太高兴。",
         "highlight": "impression",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3632,7 +3632,7 @@
         "english": "The chocolates are wrapped in individual papers.",
         "chinese": "巧克力是一颗颗单独包装的。",
         "highlight": "individual",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3662,7 +3662,7 @@
         "english": "Her story of never giving up is truly inspiring.",
         "chinese": "她永不放弃的故事真的很鼓舞人心。",
         "highlight": "inspiring",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3692,7 +3692,7 @@
         "english": "The shop has over a thousand items on its list.",
         "chinese": "这家店的清单上有上千项商品。",
         "highlight": "items",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3722,7 +3722,7 @@
         "english": "On the way home, we were stuck in a traffic jam.",
         "chinese": "回家路上我们被堵在了路上。",
         "highlight": "jam",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3818,7 +3818,7 @@
         "english": "We had loads of fun at the beach.",
         "chinese": "我们在海滩玩得非常开心。",
         "highlight": "loads",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3910,7 +3910,7 @@
         "english": "Radio was the main medium for news in those days.",
         "chinese": "那时广播是新闻的主要传播媒介。",
         "highlight": "medium",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3975,7 +3975,7 @@
         "english": "She returned to her native city after ten years abroad.",
         "chinese": "在国外十年后，她回到了自己出生的城市。",
         "highlight": "native",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4005,7 +4005,7 @@
         "english": "Her native language is Spanish, but she speaks Chinese well.",
         "chinese": "她的母语是西班牙语，但中文说得很好。",
         "highlight": "native",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4035,7 +4035,7 @@
         "english": "The city has a large network of subway lines.",
         "chinese": "这座城市有一个庞大的地铁线路网。",
         "highlight": "network",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4096,7 +4096,7 @@
         "english": "The doctor asked a specialist for a second opinion.",
         "chinese": "医生请一位专家提供专业意见。",
         "highlight": "opinion",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4126,7 +4126,7 @@
         "english": "The children performed an original play they wrote themselves.",
         "chinese": "孩子们表演了一出自己创作的原创剧。",
         "highlight": "original",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4156,7 +4156,7 @@
         "english": "The museum keeps the original painting, not a copy.",
         "chinese": "博物馆收藏的是原画，不是复制品。",
         "highlight": "original",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4221,7 +4221,7 @@
         "english": "Take particular care when crossing this road.",
         "chinese": "过这条马路时要格外小心。",
         "highlight": "particular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4251,7 +4251,7 @@
         "english": "Snow still covers the peaks in early summer.",
         "chinese": "初夏时节，山峰上仍覆盖着积雪。",
         "highlight": "peaks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4281,7 +4281,7 @@
         "english": "Engineers tested the car's performance on ice.",
         "chinese": "工程师们在冰面上测试汽车的性能。",
         "highlight": "performance",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4311,7 +4311,7 @@
         "english": "It was plain bad luck that the bus broke down.",
         "chinese": "公交车抛锚纯粹是运气不好。",
         "highlight": "plain",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4341,7 +4341,7 @@
         "english": "We watched the sunset from a wooden platform on the cliff.",
         "chinese": "我们在悬崖上的木平台看日落。",
         "highlight": "platform",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4371,7 +4371,7 @@
         "english": "The street fair gives young musicians a platform to perform.",
         "chinese": "街头集市为年轻音乐人提供了表演的平台。",
         "highlight": "platform",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4401,7 +4401,7 @@
         "english": "She dropped off two pots of unused paint.",
         "chinese": "她送来两罐没用过的油漆。",
         "highlight": "pots",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4462,7 +4462,7 @@
         "english": "The whole village is powered by wind turbines.",
         "chinese": "整个村子靠风力发电机供电。",
         "highlight": "powered",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4492,7 +4492,7 @@
         "english": "The new king came to power at the age of twenty.",
         "chinese": "新国王二十岁时掌权。",
         "highlight": "power",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4522,7 +4522,7 @@
         "english": "I went to my teacher's office after the award presentation.",
         "chinese": "颁奖仪式结束后，我去了老师的办公室。",
         "highlight": "presentation",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4583,7 +4583,7 @@
         "english": "Too many visitors put pressure on the old bridge.",
         "chinese": "太多游客给老桥带来了负担。",
         "highlight": "pressure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4613,7 +4613,7 @@
         "english": "It took her a while to process the bad news.",
         "chinese": "她过了一会儿才消化这个坏消息。",
         "highlight": "process",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4643,7 +4643,7 @@
         "english": "She got professional advice before opening her shop.",
         "chinese": "开店前她向专业人士咨询了意见。",
         "highlight": "professional",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4704,7 +4704,7 @@
         "english": "The researcher stopped random people in the street to ask questions.",
         "chinese": "研究员在街上随机拦住行人提问。",
         "highlight": "random",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4734,7 +4734,7 @@
         "english": "He jumped into the first taxi on the rank.",
         "chinese": "他跳上了候车点的第一辆出租车。",
         "highlight": "rank",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4795,7 +4795,7 @@
         "english": "The charity recovers unsold food from supermarkets.",
         "chinese": "这家慈善机构从超市回收卖不掉的食物。",
         "highlight": "recovers",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4825,7 +4825,7 @@
         "english": "She often refers to her childhood in her songs.",
         "chinese": "她常在歌里提到自己的童年。",
         "highlight": "refers to",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4886,7 +4886,7 @@
         "english": "He just wants to be treated like a regular kid.",
         "chinese": "他只想被当作一个普通孩子对待。",
         "highlight": "regular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4916,7 +4916,7 @@
         "english": "She took her regular seat by the window.",
         "chinese": "她坐到了窗边她常坐的位置。",
         "highlight": "regular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4946,7 +4946,7 @@
         "english": "Workers reject apples with bruises.",
         "chinese": "工人们把有磕伤的苹果剔除出去。",
         "highlight": "reject",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4976,7 +4976,7 @@
         "english": "The rent was too high for a student.",
         "chinese": "这租金对学生来说太高了。",
         "highlight": "rent",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5041,7 +5041,7 @@
         "english": "Many kinds of birds are represented in this collection.",
         "chinese": "这批藏品里有许多种鸟。",
         "highlight": "represented",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5133,7 +5133,7 @@
         "english": "The library has many resources for language learners.",
         "chinese": "图书馆为语言学习者提供大量学习资料。",
         "highlight": "resources",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5163,7 +5163,7 @@
         "english": "The baby responded to her mother's voice with a smile.",
         "chinese": "宝宝听到妈妈的声音就笑了。",
         "highlight": "responded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5193,7 +5193,7 @@
         "english": "Looking after a pet teaches children responsibility.",
         "chinese": "照顾宠物能培养孩子的责任感。",
         "highlight": "responsibility",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5258,7 +5258,7 @@
         "english": "The rain ruined our picnic.",
         "chinese": "这场雨让我们的野餐泡汤了。",
         "highlight": "ruined",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5288,7 +5288,7 @@
         "english": "The scientist sampled the water from the river.",
         "chinese": "科学家从河里采集水样。",
         "highlight": "sampled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5318,7 +5318,7 @@
         "english": "The police arrived at the scene within minutes.",
         "chinese": "几分钟内警察就赶到了事发现场。",
         "highlight": "scene",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5348,7 +5348,7 @@
         "english": "We need a scientific way to test this idea.",
         "chinese": "我们需要用科学的方法验证这个想法。",
         "highlight": "scientific",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5378,7 +5378,7 @@
         "english": "He cut a section out of the big log.",
         "chinese": "他从大木头上锯下了一截。",
         "highlight": "section",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5439,7 +5439,7 @@
         "english": "The city seeks to plant more trees every year.",
         "chinese": "这座城市力求每年多种树。",
         "highlight": "seeks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5504,7 +5504,7 @@
         "english": "We sheltered from the rain under the bus stop.",
         "chinese": "我们在公交车站下躲雨。",
         "highlight": "sheltered",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5534,7 +5534,7 @@
         "english": "The sight of the sea made the children cheer.",
         "chinese": "看到大海，孩子们欢呼起来。",
         "highlight": "sight",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5564,7 +5564,7 @@
         "english": "The policeman signalled the cars to stop.",
         "chinese": "警察示意车辆停下。",
         "highlight": "signalled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5664,7 +5664,7 @@
         "english": "Each region has its specific way of making noodles.",
         "chinese": "每个地区都有自己特有的做面方法。",
         "highlight": "specific",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5725,7 +5725,7 @@
         "english": "I was struck by how beautiful the lake was.",
         "chinese": "湖的美景让我印象深刻。",
         "highlight": "struck",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5755,7 +5755,7 @@
         "english": "The course is structured around weekly projects.",
         "chinese": "这门课按每周的项目来安排。",
         "highlight": "structured",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5820,7 +5820,7 @@
         "english": "This jacket comes in three different styles.",
         "chinese": "这件夹克有三种不同的款式。",
         "highlight": "styles",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5920,7 +5920,7 @@
         "english": "She put on her diving suit and jumped into the water.",
         "chinese": "她穿上潜水服跳进了水里。",
         "highlight": "suit",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5981,7 +5981,7 @@
         "english": "She bought school supplies for the new term.",
         "chinese": "她为新学期买了学习用品。",
         "highlight": "supplies",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6011,7 +6011,7 @@
         "english": "The small farm sustains a family of five.",
         "chinese": "这个小农场养活了一家五口。",
         "highlight": "sustains",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6072,7 +6072,7 @@
         "english": "The country has a free school system for all children.",
         "chinese": "这个国家实行全民免费的学校教育制度。",
         "highlight": "system",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6102,7 +6102,7 @@
         "english": "The restaurant has a system for sorting its waste.",
         "chinese": "这家餐厅有一套垃圾分类的方法。",
         "highlight": "system",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6132,7 +6132,7 @@
         "english": "The library adds hundreds of new titles every year.",
         "chinese": "图书馆每年新增几百种图书。",
         "highlight": "titles",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6162,7 +6162,7 @@
         "english": "The zoo was criticised for its treatment of the elephants.",
         "chinese": "动物园因对待大象的方式而受到批评。",
         "highlight": "treatment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6192,7 +6192,7 @@
         "english": "The water goes through treatment before it reaches our taps.",
         "chinese": "水经过处理后才流到我们的水龙头。",
         "highlight": "treatment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6222,7 +6222,7 @@
         "english": "The fox used a trick to get the crow's cheese.",
         "chinese": "狐狸耍了个诡计，骗走了乌鸦的奶酪。",
         "highlight": "trick",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6252,7 +6252,7 @@
         "english": "The man tricked the old lady into buying fake medicine.",
         "chinese": "那个人骗老太太买了假药。",
         "highlight": "tricked",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6282,7 +6282,7 @@
         "english": "The news upset her so much that she cried.",
         "chinese": "这个消息让她难过得哭了。",
         "highlight": "upset",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6312,7 +6312,7 @@
         "english": "My parents urged me to stop playing games so late.",
         "chinese": "父母力劝我别再玩游戏玩到那么晚。",
         "highlight": "urged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6342,7 +6342,7 @@
         "english": "Rainforests store vast amounts of carbon.",
         "chinese": "雨林储存着大量的碳。",
         "highlight": "vast",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6403,7 +6403,7 @@
         "english": "My aunt is an academic at a university in Beijing.",
         "chinese": "我姑姑是北京一所大学的学者。",
         "highlight": "academic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6503,7 +6503,7 @@
         "english": "He adapted an old bike to carry his tools.",
         "chinese": "他改装了一辆旧自行车来运工具。",
         "highlight": "adapted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6564,7 +6564,7 @@
         "english": "To her alarm, the boat started to leak.",
         "chinese": "让她惊恐的是，船开始漏水了。",
         "highlight": "alarm",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6594,7 +6594,7 @@
         "english": "Farmers live alongside wild elephants in this region.",
         "chinese": "这一带的农民和野象一起生活。",
         "highlight": "alongside",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6624,7 +6624,7 @@
         "english": "They took an alternative route to avoid the traffic.",
         "chinese": "他们走了另一条路线来避开拥堵。",
         "highlight": "alternative",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6685,7 +6685,7 @@
         "english": "The photographer looked at the temple from a new angle.",
         "chinese": "摄影师从一个新的角度看这座寺庙。",
         "highlight": "angle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6715,7 +6715,7 @@
         "english": "The boy has a great appetite for learning.",
         "chinese": "这个男孩有强烈的求知欲。",
         "highlight": "appetite",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6811,7 +6811,7 @@
         "english": "You only appreciate clean water when it's gone.",
         "chinese": "只有没了干净水，你才会认识到它的重要。",
         "highlight": "appreciate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6872,7 +6872,7 @@
         "english": "Scientists found an association between sleep and memory.",
         "chinese": "科学家发现睡眠和记忆之间存在关联。",
         "highlight": "association",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6902,7 +6902,7 @@
         "english": "The rocket left the Earth's atmosphere.",
         "chinese": "火箭飞出了地球大气层。",
         "highlight": "atmosphere",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6932,7 +6932,7 @@
         "english": "Please fill in the attached form.",
         "chinese": "请填写附上的表格。",
         "highlight": "attached",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6962,7 +6962,7 @@
         "english": "The school awarded her a scholarship.",
         "chinese": "学校授予她一笔奖学金。",
         "highlight": "awarded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6992,7 +6992,7 @@
         "english": "The child lost his balance and fell off the log.",
         "chinese": "孩子失去平衡，从木头上摔了下来。",
         "highlight": "balance",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7022,7 +7022,7 @@
         "english": "The girl was barely three years old.",
         "chinese": "那个女孩才刚满三岁。",
         "highlight": "barely",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7157,7 +7157,7 @@
         "english": "Making friends from all over the world is the beauty of this camp.",
         "chinese": "能交到来自世界各地的朋友，正是这个营地的妙处。",
         "highlight": "beauty",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7187,7 +7187,7 @@
         "english": "People of every belief are welcome in this city.",
         "chinese": "这座城市欢迎各种信仰的人。",
         "highlight": "belief",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7217,7 +7217,7 @@
         "english": "She belongs to the school drama club.",
         "chinese": "她是学校话剧社的成员。",
         "highlight": "belongs",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7247,7 +7247,7 @@
         "english": "Put the cups back where they belong.",
         "chinese": "把杯子放回原处。",
         "highlight": "belong",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7277,7 +7277,7 @@
         "english": "Children need a sense of belonging.",
         "chinese": "孩子们需要归属感。",
         "highlight": "belonging",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7307,7 +7307,7 @@
         "english": "The bus slowed down at the sharp bend.",
         "chinese": "公交车在急弯处减速。",
         "highlight": "bend",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7407,7 +7407,7 @@
         "english": "A thick blanket of snow covered the village.",
         "chinese": "厚厚的一层雪覆盖了村庄。",
         "highlight": "blanket",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7437,7 +7437,7 @@
         "english": "Reading together helped the father bond with his children.",
         "chinese": "一起读书让父亲和孩子们增进了感情。",
         "highlight": "bond",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7467,7 +7467,7 @@
         "english": "With his great bounce, he dunked the ball easily.",
         "chinese": "他弹跳力极好，轻松扣篮。",
         "highlight": "bounce",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7497,7 +7497,7 @@
         "english": "We had a brief rest before climbing on.",
         "chinese": "我们短暂休息了一下，然后继续往上爬。",
         "highlight": "brief",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7527,7 +7527,7 @@
         "english": "Bamboo is a good candidate for replacing plastic.",
         "chinese": "竹子是替代塑料的好选择。",
         "highlight": "candidate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7592,7 +7592,7 @@
         "english": "The tall tree cast a long shadow across the road.",
         "chinese": "高大的树在路上投下一道长长的影子。",
         "highlight": "cast",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7657,7 +7657,7 @@
         "english": "Each old house on the street has its own character.",
         "chinese": "这条街上的每栋老房子都有自己的特色。",
         "highlight": "character",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7722,7 +7722,7 @@
         "english": "The fire chief led his team into the building.",
         "chinese": "消防队长带领队员进入大楼。",
         "highlight": "chief",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7849,7 +7849,7 @@
         "english": "The collapse of the old bridge closed the road for months.",
         "chinese": "旧桥的倒塌使这条路封闭了好几个月。",
         "highlight": "collapse",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7949,7 +7949,7 @@
         "english": "Most shops are concentrated around the station.",
         "chinese": "大多数商店集中在车站周围。",
         "highlight": "concentrated",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7979,7 +7979,7 @@
         "english": "The fireworks marked the conclusion of the festival.",
         "chinese": "烟花标志着节日的结束。",
         "highlight": "conclusion",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8009,7 +8009,7 @@
         "english": "The children drew with chalk on the concrete floor.",
         "chinese": "孩子们用粉笔在水泥地上画画。",
         "highlight": "concrete",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8074,7 +8074,7 @@
         "english": "Tourists consume a lot during the holiday.",
         "chinese": "假期里游客们消费了很多。",
         "highlight": "consume",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8104,7 +8104,7 @@
         "english": "We should cut down our consumption of plastic bags.",
         "chinese": "我们应该减少塑料袋的使用。",
         "highlight": "consumption",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8165,7 +8165,7 @@
         "english": "He threw the apple core into the bin.",
         "chinese": "他把苹果核扔进了垃圾桶。",
         "highlight": "core",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8296,7 +8296,7 @@
         "english": "He took all the credit for our work.",
         "chinese": "他把我们的功劳全揽在自己身上。",
         "highlight": "credit",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8326,7 +8326,7 @@
         "english": "The crew worked on deck during the storm.",
         "chinese": "暴风雨中船员们在甲板上忙碌。",
         "highlight": "crew",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8426,7 +8426,7 @@
         "english": "A small current flows through the wire to light the bulb.",
         "chinese": "一股微弱的电流通过电线点亮了灯泡。",
         "highlight": "current",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8456,7 +8456,7 @@
         "english": "As the curtain fell, I heard Grandma's applause rising above the rest.",
         "chinese": "幕布落下时，我听到奶奶的掌声盖过了所有人。",
         "highlight": "curtain",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8486,7 +8486,7 @@
         "english": "The spider wove a delicate web between the branches.",
         "chinese": "蜘蛛在树枝间织了一张精巧的网。",
         "highlight": "delicate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8582,7 +8582,7 @@
         "english": "The plate has a blue flower design around the edge.",
         "chinese": "盘子边缘有一圈花朵图案。",
         "highlight": "design",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8612,7 +8612,7 @@
         "english": "The climbers were in a desperate situation after the storm.",
         "chinese": "暴风雪过后，登山者陷入了危急的处境。",
         "highlight": "desperate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8708,7 +8708,7 @@
         "english": "A distinguished old man stood at the front of the hall.",
         "chinese": "一位威严的老人站在大厅前面。",
         "highlight": "distinguished",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8738,7 +8738,7 @@
         "english": "They chose a domestic flight instead of going abroad.",
         "chinese": "他们选了国内航班，没有出国。",
         "highlight": "domestic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8768,7 +8768,7 @@
         "english": "A cold draft came in under the door.",
         "chinese": "一股冷风从门底下钻进来。",
         "highlight": "draft",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8798,7 +8798,7 @@
         "english": "There has been a dramatic drop in the number of bees.",
         "chinese": "蜜蜂数量急剧下降。",
         "highlight": "dramatic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8828,7 +8828,7 @@
         "english": "The whole school took part in a fire drill.",
         "chinese": "全校参加了消防演习。",
         "highlight": "drill",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8889,7 +8889,7 @@
         "english": "She eased herself into the hot water.",
         "chinese": "她慢慢地坐进了热水里。",
         "highlight": "eased",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8919,7 +8919,7 @@
         "english": "Pollution has damaged the ecology of the lake.",
         "chinese": "污染破坏了这个湖的生态。",
         "highlight": "ecology",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8949,7 +8949,7 @@
         "english": "The runner edged ahead in the last few metres.",
         "chinese": "最后几米，那名跑者一点点超到了前面。",
         "highlight": "edged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8979,7 +8979,7 @@
         "english": "A seal emerged from the water near our boat.",
         "chinese": "一只海豹从我们船边的水里冒了出来。",
         "highlight": "emerged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9009,7 +9009,7 @@
         "english": "Slowly, the shape of a ship emerged from the fog.",
         "chinese": "一艘船的轮廓慢慢从雾中显露出来。",
         "highlight": "emerged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9039,7 +9039,7 @@
         "english": "Every car should carry an emergency kit.",
         "chinese": "每辆车都应该带一个应急包。",
         "highlight": "emergency",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9069,7 +9069,7 @@
         "english": "The magician employed a simple trick to hide the coin.",
         "chinese": "魔术师用了一个简单的手法把硬币藏起来。",
         "highlight": "employed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9099,7 +9099,7 @@
         "english": "The market has an energetic atmosphere.",
         "chinese": "集市上气氛热烈。",
         "highlight": "energetic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9129,7 +9129,7 @@
         "english": "Her late entrance made everyone turn around.",
         "chinese": "她迟到进门时，所有人都回过头来。",
         "highlight": "entrance",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9190,7 +9190,7 @@
         "english": "She writes a diary entry every night before bed.",
         "chinese": "她每晚睡前都写一篇日记。",
         "highlight": "entry",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9255,7 +9255,7 @@
         "english": "The cabin by the lake was the perfect escape from the city.",
         "chinese": "湖边小屋是逃离城市的绝佳去处。",
         "highlight": "escape",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9285,7 +9285,7 @@
         "english": "Water and a torch are essentials for a camping trip.",
         "chinese": "水和手电筒是露营的必需品。",
         "highlight": "essentials",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9315,7 +9315,7 @@
         "english": "Playing together helps children establish friendships.",
         "chinese": "一起玩帮助孩子们建立友谊。",
         "highlight": "establish",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9345,7 +9345,7 @@
         "english": "The show features both established and young artists.",
         "chinese": "展览既有知名艺术家，也有年轻艺术家的作品。",
         "highlight": "established",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9375,7 +9375,7 @@
         "english": "The two scientists exchanged ideas over coffee.",
         "chinese": "两位科学家边喝咖啡边交流想法。",
         "highlight": "exchanged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9475,7 +9475,7 @@
         "english": "The library staff gave us expert help.",
         "chinese": "图书馆员给了我们专业的帮助。",
         "highlight": "expert",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9571,7 +9571,7 @@
         "english": "The bus service will be extended to the new suburb.",
         "chinese": "公交线路将延伸到新郊区。",
         "highlight": "extended",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9601,7 +9601,7 @@
         "english": "The first test flight was a failure.",
         "chinese": "第一次试飞失败了。",
         "highlight": "failure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9662,7 +9662,7 @@
         "english": "The referee seemed to favour the home team.",
         "chinese": "裁判似乎偏向主队。",
         "highlight": "favour",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9692,7 +9692,7 @@
         "english": "The female bird sits on the eggs.",
         "chinese": "雌鸟坐在蛋上孵蛋。",
         "highlight": "female",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9757,7 +9757,7 @@
         "english": "The teacher was firm: no phones in class.",
         "chinese": "老师态度坚决：上课不许用手机。",
         "highlight": "firm",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9787,7 +9787,7 @@
         "english": "The lights of the ambulance flashed in the rain.",
         "chinese": "救护车的灯在雨中闪烁。",
         "highlight": "flashed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9848,7 +9848,7 @@
         "english": "The land here is flat for miles.",
         "chinese": "这里的地一马平川。",
         "highlight": "flat",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9878,7 +9878,7 @@
         "english": "The street food gives the city its special flavour.",
         "chinese": "街头小吃让这座城市别有特色。",
         "highlight": "flavour",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9908,7 +9908,7 @@
         "english": "My boss is flexible about working hours.",
         "chinese": "我的老板在上班时间上很能变通。",
         "highlight": "flexible",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9938,7 +9938,7 @@
         "english": "We are flooded with information every day.",
         "chinese": "我们每天都被信息淹没。",
         "highlight": "flooded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9968,7 +9968,7 @@
         "english": "The heavy rain flooded the fields along the river.",
         "chinese": "大雨淹没了河边的田地。",
         "highlight": "flooded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9998,7 +9998,7 @@
         "english": "The old man played folk songs on his guitar.",
         "chinese": "老人用吉他弹奏民歌。",
         "highlight": "folk",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10098,7 +10098,7 @@
         "english": "The countryside gave him freedom from city noise.",
         "chinese": "乡下让他摆脱了城市的喧嚣。",
         "highlight": "freedom",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10163,7 +10163,7 @@
         "english": "We shared a large portion of fries after the game.",
         "chinese": "比赛结束后我们一起吃了一大份炸薯条。",
         "highlight": "fries",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10193,7 +10193,7 @@
         "english": "He stopped to fuel his truck before the long drive.",
         "chinese": "长途驾驶前，他停下来给卡车加油。",
         "highlight": "fuel",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10223,7 +10223,7 @@
         "english": "He gained five kilos over the holiday.",
         "chinese": "假期里他胖了五公斤。",
         "highlight": "gained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10253,7 +10253,7 @@
         "english": "Everyone gained something from the trip.",
         "chinese": "每个人都从这次旅行中有所收获。",
         "highlight": "gained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10314,7 +10314,7 @@
         "english": "His absence left a big gap in the team.",
         "chinese": "他的缺席给球队留下了一个大缺口。",
         "highlight": "gap",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10379,7 +10379,7 @@
         "english": "We hosted a small gathering in our new home.",
         "chinese": "我们在新家办了一个小型聚会。",
         "highlight": "gathering",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10444,7 +10444,7 @@
         "english": "My parents thought it was a grand idea.",
         "chinese": "我父母觉得这是个好主意。",
         "highlight": "grand",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10474,7 +10474,7 @@
         "english": "The students had a basketball match in the gym.",
         "chinese": "学生们在体育馆里打篮球赛。",
         "highlight": "gym",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10605,7 +10605,7 @@
         "english": "Farmers had a good harvest of rice this year.",
         "chinese": "今年农民们的稻谷获得了好收成。",
         "highlight": "harvest",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10635,7 +10635,7 @@
         "english": "He won many honours for his rescue work.",
         "chinese": "他因救援工作获得了许多荣誉。",
         "highlight": "honours",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10735,7 +10735,7 @@
         "english": "She won the gold medal in the individual event.",
         "chinese": "她在个人项目中获得了金牌。",
         "highlight": "individual",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10800,7 +10800,7 @@
         "english": "The school instituted a no-phone rule in class.",
         "chinese": "学校设立了课堂上禁用手机的规定。",
         "highlight": "instituted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10830,7 +10830,7 @@
         "english": "The old shoemaker is an institution in our street.",
         "chinese": "老鞋匠是我们这条街上无人不知的人物。",
         "highlight": "institution",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10895,7 +10895,7 @@
         "english": "Heavy rain interrupted the football match.",
         "chinese": "大雨中断了足球比赛。",
         "highlight": "interrupted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10960,7 +10960,7 @@
         "english": "The paper jammed in the printer.",
         "chinese": "纸卡在打印机里了。",
         "highlight": "jammed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10990,7 +10990,7 @@
         "english": "The judges walked slowly past the paintings.",
         "chinese": "评委们慢慢走过一幅幅画作。",
         "highlight": "judges",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11055,7 +11055,7 @@
         "english": "She painted a landscape of the mountains.",
         "chinese": "她画了一幅山景画。",
         "highlight": "landscape",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11085,7 +11085,7 @@
         "english": "The company launched a new phone last month.",
         "chinese": "公司上个月推出了一款新手机。",
         "highlight": "launched",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11115,7 +11115,7 @@
         "english": "People queued all night for the launch of the new phone.",
         "chinese": "人们为新手机的发布排了一整夜的队。",
         "highlight": "launch",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11145,7 +11145,7 @@
         "english": "Fishing is his favourite leisure activity.",
         "chinese": "钓鱼是他最喜欢的休闲活动。",
         "highlight": "leisure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11210,7 +11210,7 @@
         "english": "There are many farms just outside the city limits.",
         "chinese": "城市边界外就有很多农场。",
         "highlight": "limits",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11240,7 +11240,7 @@
         "english": "The garden is full of living things.",
         "chinese": "花园里到处都是生物。",
         "highlight": "living",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11305,7 +11305,7 @@
         "english": "The camels were loaded with silk and spices.",
         "chinese": "骆驼驮满了丝绸和香料。",
         "highlight": "loaded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11401,7 +11401,7 @@
         "english": "The flood caused a great loss to the farmers.",
         "chinese": "洪水给农民们造成了巨大的损失。",
         "highlight": "loss",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11431,7 +11431,7 @@
         "english": "The ship's loss at sea shocked the whole town.",
         "chinese": "这艘船在海上毁损震惊了全镇。",
         "highlight": "loss",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11461,7 +11461,7 @@
         "english": "The male lion has a big mane.",
         "chinese": "雄狮有一大圈鬃毛。",
         "highlight": "male",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11491,7 +11491,7 @@
         "english": "The old man is a master of paper cutting.",
         "chinese": "这位老人是剪纸大师。",
         "highlight": "master",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11521,7 +11521,7 @@
         "english": "The young trees will take years to mature.",
         "chinese": "这些小树要好多年才能长成。",
         "highlight": "mature",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11551,7 +11551,7 @@
         "english": "The lift carries a maximum of eight people.",
         "chinese": "这部电梯最多能载八个人。",
         "highlight": "maximum",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11581,7 +11581,7 @@
         "english": "Clay is her favourite medium.",
         "chinese": "黏土是她最喜欢的创作材料。",
         "highlight": "medium",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11611,7 +11611,7 @@
         "english": "Keep the noise to a minimum in the library.",
         "chinese": "在图书馆里请把声音降到最低。",
         "highlight": "minimum",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11641,7 +11641,7 @@
         "english": "The calm lake mirrors the mountains.",
         "chinese": "平静的湖面映出群山。",
         "highlight": "mirrors",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11706,7 +11706,7 @@
         "english": "The cycling movement is growing in many cities.",
         "chinese": "骑行潮流在很多城市兴起。",
         "highlight": "movement",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11837,7 +11837,7 @@
         "english": "Huge rocks occupy the middle of the river.",
         "chinese": "巨石占据了河道中央。",
         "highlight": "occupy",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11902,7 +11902,7 @@
         "english": "Park officials closed the trail after the storm.",
         "chinese": "风暴过后，公园负责人封闭了步道。",
         "highlight": "officials",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11932,7 +11932,7 @@
         "english": "The restaurant's operations run smoothly even on busy nights.",
         "chinese": "即使在忙碌的夜晚，餐厅的运作也井然有序。",
         "highlight": "operations",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11962,7 +11962,7 @@
         "english": "The organisation of the school trip took weeks.",
         "chinese": "这次学校出游的组织安排花了好几周。",
         "highlight": "organisation",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12023,7 +12023,7 @@
         "english": "She traced the outline of the leaf with a pencil.",
         "chinese": "她用铅笔描出了叶子的轮廓。",
         "highlight": "outline",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12053,7 +12053,7 @@
         "english": "They are planning a trip overseas this summer.",
         "chinese": "他们正在计划今年夏天出国旅行。",
         "highlight": "overseas",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12083,7 +12083,7 @@
         "english": "He carried a heavy pack up the mountain.",
         "chinese": "他背着沉重的背包上山。",
         "highlight": "pack",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12113,7 +12113,7 @@
         "english": "A pack of wolves ran across the snow.",
         "chinese": "一群狼跑过雪地。",
         "highlight": "pack",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12178,7 +12178,7 @@
         "english": "The streets form a neat grid pattern.",
         "chinese": "街道排列成整齐的网格状。",
         "highlight": "pattern",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12243,7 +12243,7 @@
         "english": "I was in a difficult position when both friends asked for help.",
         "chinese": "两个朋友同时求助，我处境很为难。",
         "highlight": "position",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12273,7 +12273,7 @@
         "english": "She has the power to make everyone laugh.",
         "chinese": "她有让每个人都发笑的本事。",
         "highlight": "power",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12303,7 +12303,7 @@
         "english": "He is a practical man who can fix almost anything.",
         "chinese": "他是个实干的人，几乎什么都能修。",
         "highlight": "practical",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12333,7 +12333,7 @@
         "english": "Before the printing press, books were copied by hand.",
         "chinese": "在印刷机出现之前，书都是手抄的。",
         "highlight": "press",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12363,7 +12363,7 @@
         "english": "Grandma pressed some money into my hand.",
         "chinese": "奶奶把一些钱硬塞到我手里。",
         "highlight": "pressed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12393,7 +12393,7 @@
         "english": "The villagers pressured the factory to clean up the river.",
         "chinese": "村民们向工厂施压，要求清理河流。",
         "highlight": "pressured",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12423,7 +12423,7 @@
         "english": "The procedure took two hours.",
         "chinese": "这台手术用了两个小时。",
         "highlight": "procedure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12488,7 +12488,7 @@
         "english": "Workers process fish at the port every morning.",
         "chinese": "每天早上工人们在港口加工鱼。",
         "highlight": "process",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12553,7 +12553,7 @@
         "english": "They got professional help to move the piano.",
         "chinese": "他们请了专业人员来搬钢琴。",
         "highlight": "professional",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12583,7 +12583,7 @@
         "english": "This village keeps its music pure and simple.",
         "chinese": "这个村子保留了原汁原味的音乐。",
         "highlight": "pure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12679,7 +12679,7 @@
         "english": "She moved to Shanghai to pursue a career in design.",
         "chinese": "她搬到上海从事设计工作。",
         "highlight": "pursue",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12744,7 +12744,7 @@
         "english": "She qualified as a doctor last year.",
         "chinese": "她去年取得了医生资格。",
         "highlight": "qualified",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12774,7 +12774,7 @@
         "english": "The shop only sells quality tea.",
         "chinese": "这家店只卖优质茶叶。",
         "highlight": "quality",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12839,7 +12839,7 @@
         "english": "The seats seemed to be arranged in a random way.",
         "chinese": "座位看起来是胡乱摆放的。",
         "highlight": "random",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12904,7 +12904,7 @@
         "english": "We watched a recording of the school concert.",
         "chinese": "我们看了学校音乐会的录像。",
         "highlight": "recording",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12969,7 +12969,7 @@
         "english": "Police recovered the stolen bikes from a warehouse.",
         "chinese": "警方在一个仓库里找回了被偷的自行车。",
         "highlight": "recovered",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13034,7 +13034,7 @@
         "english": "The students hold their old teacher in high regard.",
         "chinese": "学生们非常尊敬他们的老教师。",
         "highlight": "regard",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13064,7 +13064,7 @@
         "english": "The tiles on the floor form a regular pattern.",
         "chinese": "地上的瓷砖组成规整的图案。",
         "highlight": "regular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13094,7 +13094,7 @@
         "english": "The old man is a regular at this teahouse.",
         "chinese": "这位老人是这家茶馆的常客。",
         "highlight": "regular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13124,7 +13124,7 @@
         "english": "Many students can relate to the hero of this story.",
         "chinese": "许多学生都能和这个故事的主人公产生共鸣。",
         "highlight": "relate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13154,7 +13154,7 @@
         "english": "He relates well to young children.",
         "chinese": "他和小孩子相处得很好。",
         "highlight": "relates",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13215,7 +13215,7 @@
         "english": "The singer will release a new album next month.",
         "chinese": "这位歌手下个月将发行新专辑。",
         "highlight": "release",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13311,7 +13311,7 @@
         "english": "They rent rooms to students.",
         "chinese": "他们把房间租给学生。",
         "highlight": "rent",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13341,7 +13341,7 @@
         "english": "Volunteers rescued the old garden from weeds.",
         "chinese": "志愿者们把老花园从杂草中挽救回来。",
         "highlight": "rescued",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13437,7 +13437,7 @@
         "english": "Workers are restoring the old temple.",
         "chinese": "工人们正在修复这座古寺。",
         "highlight": "restoring",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13467,7 +13467,7 @@
         "english": "Her hard work was rewarded with a place on the team.",
         "chinese": "她的努力换来了在队里的一席之地。",
         "highlight": "rewarded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13497,7 +13497,7 @@
         "english": "Thunder rolled across the hills.",
         "chinese": "雷声隆隆滚过山丘。",
         "highlight": "rolled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13527,7 +13527,7 @@
         "english": "Lack of sleep is the root of many problems.",
         "chinese": "缺觉是许多问题的根源。",
         "highlight": "root",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13557,7 +13557,7 @@
         "english": "The doctor gave me a routine check-up.",
         "chinese": "医生给我做了例行检查。",
         "highlight": "routine",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13587,7 +13587,7 @@
         "english": "We walked among the ruins of the old castle.",
         "chinese": "我们在古堡废墟中漫步。",
         "highlight": "ruins",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13617,7 +13617,7 @@
         "english": "The film's opening scene takes place on a train.",
         "chinese": "电影的开场戏发生在一列火车上。",
         "highlight": "scene",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13647,7 +13647,7 @@
         "english": "The town has a lively music scene.",
         "chinese": "这个小镇的音乐圈很热闹。",
         "highlight": "scene",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13677,7 +13677,7 @@
         "english": "The angry customer made a scene in the shop.",
         "chinese": "那个愤怒的顾客在店里大吵大闹。",
         "highlight": "scene",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13707,7 +13707,7 @@
         "english": "The new bridge was finished ahead of schedule.",
         "chinese": "新桥提前完工了。",
         "highlight": "schedule",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13737,7 +13737,7 @@
         "english": "She is studying sculpture at an art school.",
         "chinese": "她在艺术学院学雕塑。",
         "highlight": "sculpture",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13798,7 +13798,7 @@
         "english": "The supermarket's seafood section is always busy.",
         "chinese": "超市的海鲜区总是很热闹。",
         "highlight": "section",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13828,7 +13828,7 @@
         "english": "Airport security checked every bag.",
         "chinese": "机场安检检查了每一个包。",
         "highlight": "security",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13858,7 +13858,7 @@
         "english": "A good teacher is sensitive to students' feelings.",
         "chinese": "好老师能体察学生的感受。",
         "highlight": "sensitive",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13888,7 +13888,7 @@
         "english": "Our family watches a TV series together every evening.",
         "chinese": "我们一家每天晚上一起看电视连续剧。",
         "highlight": "series",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13918,7 +13918,7 @@
         "english": "The setting of the story is a small fishing village.",
         "chinese": "故事的背景是一个小渔村。",
         "highlight": "setting",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13983,7 +13983,7 @@
         "english": "Dust settled on the old furniture.",
         "chinese": "灰尘落在了旧家具上。",
         "highlight": "settled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14048,7 +14048,7 @@
         "english": "There was a sharp disagreement between the two brothers.",
         "chinese": "两兄弟之间发生了激烈的分歧。",
         "highlight": "sharp",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14179,7 +14179,7 @@
         "english": "We adopted a dog from the animal shelter.",
         "chinese": "我们从动物收容所领养了一条狗。",
         "highlight": "shelter",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14240,7 +14240,7 @@
         "english": "When I turned the corner, I stopped in shock.",
         "chinese": "一转过拐角，我就惊呆了。",
         "highlight": "shock",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14270,7 +14270,7 @@
         "english": "The boys spent the afternoon shooting baskets.",
         "chinese": "男孩们整个下午都在投篮。",
         "highlight": "shooting",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14401,7 +14401,7 @@
         "english": "Workers cleared the site for the new school.",
         "chinese": "工人们为新学校清理场地。",
         "highlight": "site",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14431,7 +14431,7 @@
         "english": "Water becomes solid when it freezes.",
         "chinese": "水结冰时会变成固体。",
         "highlight": "solid",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14461,7 +14461,7 @@
         "english": "The eye specialist examined my grandmother's eyes.",
         "chinese": "眼科专科医生检查了我奶奶的眼睛。",
         "highlight": "specialist",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14491,7 +14491,7 @@
         "english": "She got the last spot on the trip to the museum.",
         "chinese": "她拿到了参观博物馆的最后一个名额。",
         "highlight": "spot",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14556,7 +14556,7 @@
         "english": "Coffee stimulates the brain.",
         "chinese": "咖啡能刺激大脑活动。",
         "highlight": "stimulates",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14586,7 +14586,7 @@
         "english": "She gave me a straightforward answer.",
         "chinese": "她直截了当地回答了我。",
         "highlight": "straightforward",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14616,7 +14616,7 @@
         "english": "The general explained his strategy on a big map.",
         "chinese": "将军在一张大地图上讲解他的战略。",
         "highlight": "strategy",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14646,7 +14646,7 @@
         "english": "A stream of people poured out of the station.",
         "chinese": "一股人流从车站涌出来。",
         "highlight": "stream",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14676,7 +14676,7 @@
         "english": "Her strength helped the family through hard times.",
         "chinese": "她的坚强帮全家渡过了难关。",
         "highlight": "strength",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14741,7 +14741,7 @@
         "english": "The machine stretches the hot glass into thin threads.",
         "chinese": "机器把热玻璃拉成细丝。",
         "highlight": "stretches",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14806,7 +14806,7 @@
         "english": "The actors filmed the scene in a studio.",
         "chinese": "演员们在摄影棚里拍了这场戏。",
         "highlight": "studio",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14871,7 +14871,7 @@
         "english": "The wardrobe is stuffed with old clothes.",
         "chinese": "衣柜里塞满了旧衣服。",
         "highlight": "stuffed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14901,7 +14901,7 @@
         "english": "The hairdresser styled her hair for the wedding.",
         "chinese": "发型师为她的婚礼做了发型。",
         "highlight": "styled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15032,7 +15032,7 @@
         "english": "The two players switched sides at half-time.",
         "chinese": "两名选手在中场时交换了场地。",
         "highlight": "switched",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15062,7 +15062,7 @@
         "english": "He tore his trousers on the fence.",
         "chinese": "他的裤子被篱笆扯破了。",
         "highlight": "tore",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15092,7 +15092,7 @@
         "english": "The children tore across the field after the ball.",
         "chinese": "孩子们追着球在场地上飞奔。",
         "highlight": "tore",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15188,7 +15188,7 @@
         "english": "She won the national title last year.",
         "chinese": "她去年赢得了全国冠军头衔。",
         "highlight": "title",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15218,7 +15218,7 @@
         "english": "The teacher does not tolerate cheating.",
         "chinese": "老师不容许作弊。",
         "highlight": "tolerate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15248,7 +15248,7 @@
         "english": "The cheap offer was a trap.",
         "chinese": "那个便宜的优惠是个圈套。",
         "highlight": "trap",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15278,7 +15278,7 @@
         "english": "The hikers were trapped by the flood.",
         "chinese": "徒步者被洪水困住了。",
         "highlight": "trapped",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15343,7 +15343,7 @@
         "english": "The new houses are all uniform in style.",
         "chinese": "新房子风格都一样。",
         "highlight": "uniform",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15373,7 +15373,7 @@
         "english": "The shop sells many varieties of tea.",
         "chinese": "这家店卖很多种茶。",
         "highlight": "varieties",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15403,7 +15403,7 @@
         "english": "This farm grows many varieties of apples.",
         "chinese": "这个农场种了很多品种的苹果。",
         "highlight": "varieties",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15433,7 +15433,7 @@
         "english": "Water is vital for all living things.",
         "chinese": "水对所有生物都至关重要。",
         "highlight": "vital",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15630,7 +15630,7 @@
         "english": "Our team was ahead of the others by a lap.",
         "chinese": "我们队领先其他队一圈。",
         "highlight": "ahead of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15660,7 +15660,7 @@
         "english": "The new park is aimed at young families.",
         "chinese": "新公园面向年轻家庭。",
         "highlight": "aimed at",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15725,7 +15725,7 @@
         "english": "If you apply yourself, you will pass the exam.",
         "chinese": "只要你专心下功夫，就能通过考试。",
         "highlight": "apply yourself",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15755,7 +15755,7 @@
         "english": "The film is based on a true story.",
         "chinese": "这部电影改编自真实故事。",
         "highlight": "based on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15925,7 +15925,7 @@
         "english": "Many students engage in volunteer work at weekends.",
         "chinese": "许多学生周末参加志愿活动。",
         "highlight": "engage in",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15955,7 +15955,7 @@
         "english": "The museum lets children engage with history by touching real objects.",
         "chinese": "博物馆让孩子们通过触摸实物来接触历史。",
         "highlight": "engage with",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -15985,7 +15985,7 @@
         "english": "We bought the train tickets in advance.",
         "chinese": "我们提前买好了火车票。",
         "highlight": "in advance",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16015,7 +16015,7 @@
         "english": "Take an umbrella in case it rains.",
         "chinese": "带把伞，以防下雨。",
         "highlight": "in case",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16045,7 +16045,7 @@
         "english": "She keeps track of her seedlings with small markers.",
         "chinese": "她用小标签记清每棵幼苗。",
         "highlight": "keeps track of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16110,7 +16110,7 @@
         "english": "The old map will be on view until May.",
         "chinese": "这张古地图将展出到五月。",
         "highlight": "on view",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16245,7 +16245,7 @@
         "english": "The kind nurse put the little girl at ease.",
         "chinese": "和蔼的护士让小女孩放松了下来。",
         "highlight": "at ease",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16275,7 +16275,7 @@
         "english": "The dog was barking up the wrong tree.",
         "chinese": "那条狗找错了对象。",
         "highlight": "barking up the wrong tree",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16340,7 +16340,7 @@
         "english": "When he saw it was only a boy, he breathed a sigh of relief.",
         "chinese": "看到只是个男孩，他松了一口气。",
         "highlight": "breathed a sigh of relief",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16440,7 +16440,7 @@
         "english": "The two companies entered into a contract.",
         "chinese": "两家公司签订了合同。",
         "highlight": "entered into a contract",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16470,7 +16470,7 @@
         "english": "He finally figured out how the old clock works.",
         "chinese": "他终于搞明白了这座老钟是怎么运转的。",
         "highlight": "figured out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16500,7 +16500,7 @@
         "english": "Her sons have all flown the nest.",
         "chinese": "她的儿子们都离家独立了。",
         "highlight": "flown the nest",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16530,7 +16530,7 @@
         "english": "He eats a lot but never gains weight.",
         "chinese": "他吃得很多却从不长胖。",
         "highlight": "gains weight",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16595,7 +16595,7 @@
         "english": "He got into a panic when his head got stuck.",
         "chinese": "头卡住时，他慌了。",
         "highlight": "got into a panic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16660,7 +16660,7 @@
         "english": "The cake was gone in a flash.",
         "chinese": "蛋糕一下子就被吃光了。",
         "highlight": "in a flash",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16690,7 +16690,7 @@
         "english": "Mr Li is in charge of the school library.",
         "chinese": "李老师负责学校图书馆。",
         "highlight": "in charge of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16720,7 +16720,7 @@
         "english": "The doctor explained the operation in detail.",
         "chinese": "医生详细地解释了手术过程。",
         "highlight": "in detail",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16785,7 +16785,7 @@
         "english": "The town planted a tree in memory of the old doctor.",
         "chinese": "镇上种了一棵树来纪念那位老医生。",
         "highlight": "in memory of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16850,7 +16850,7 @@
         "english": "The team ironed out the last problems before the launch.",
         "chinese": "团队在发布前解决了最后的小问题。",
         "highlight": "ironed out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16915,7 +16915,7 @@
         "english": "The students led the charge to clean up the beach.",
         "chinese": "学生们带头清理海滩。",
         "highlight": "led the charge",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16945,7 +16945,7 @@
         "english": "He let his garden slide while he was busy.",
         "chinese": "他忙起来就任由花园荒着。",
         "highlight": "let his garden slide",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -16975,7 +16975,7 @@
         "english": "We loaded up the car and drove to the beach.",
         "chinese": "我们把东西装上车，开车去了海滩。",
         "highlight": "loaded up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17040,7 +17040,7 @@
         "english": "After forty years abroad, he returned to his native land.",
         "chinese": "在国外四十年后，他回到了故土。",
         "highlight": "native land",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17105,7 +17105,7 @@
         "english": "The photos show the park from a dog's point of view.",
         "chinese": "这些照片从狗的视角展示了公园。",
         "highlight": "point of view",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17135,7 +17135,7 @@
         "english": "At the meeting, he put forward a new idea.",
         "chinese": "会上，他提出了一个新想法。",
         "highlight": "put forward",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17165,7 +17165,7 @@
         "english": "Her father works in real estate.",
         "chinese": "她父亲从事房地产工作。",
         "highlight": "real estate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17195,7 +17195,7 @@
         "english": "She rolled down her window and waved to the old man.",
         "chinese": "她摇下车窗，向那位老人挥了挥手。",
         "highlight": "rolled down",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17225,7 +17225,7 @@
         "english": "The farmer hung shiny discs to scare away the birds.",
         "chinese": "农民挂了亮闪闪的碟片把鸟吓跑。",
         "highlight": "scare away",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17325,7 +17325,7 @@
         "english": "She sets aside some money every month for travel.",
         "chinese": "她每个月都留出一些钱去旅行。",
         "highlight": "sets aside",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17355,7 +17355,7 @@
         "english": "After years of travel, they settled down in a small town.",
         "chinese": "旅行多年后，他们在一个小镇定居下来。",
         "highlight": "settled down",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17385,7 +17385,7 @@
         "english": "A checklist helps me stay on track with my homework.",
         "chinese": "一张清单帮我按计划完成作业。",
         "highlight": "stay on track",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17415,7 +17415,7 @@
         "english": "The two boys struck a deal: one cooks, one washes up.",
         "chinese": "两个男孩达成协议：一个做饭，一个洗碗。",
         "highlight": "struck a deal",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17445,7 +17445,7 @@
         "english": "She switched on the lamp and opened her book.",
         "chinese": "她打开台灯，翻开书。",
         "highlight": "switched on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17510,7 +17510,7 @@
         "english": "He took responsibility for breaking the window.",
         "chinese": "他为打碎窗户承担了责任。",
         "highlight": "took responsibility",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17540,7 +17540,7 @@
         "english": "He decided to take up the challenge of the high dive.",
         "chinese": "他决定接受跳高台跳水的挑战。",
         "highlight": "take up the challenge",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17605,7 +17605,7 @@
         "english": "The coach weeded out the weaker players.",
         "chinese": "教练把实力较弱的队员筛了出去。",
         "highlight": "weeded out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17635,7 +17635,7 @@
         "english": "I zoned out during the long meeting.",
         "chinese": "漫长的会议中我走神了。",
         "highlight": "zoned out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17665,7 +17665,7 @@
         "english": "I forgot the password to my email account.",
         "chinese": "我忘了我邮箱账号的密码。",
         "highlight": "account",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17695,7 +17695,7 @@
         "english": "The dentist checked my bite.",
         "chinese": "牙医检查了我的咬合。",
         "highlight": "bite",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17725,7 +17725,7 @@
         "english": "She spent her junior year of college studying in Japan.",
         "chinese": "她大学三年级是在日本留学度过的。",
         "highlight": "junior",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17755,7 +17755,7 @@
         "english": "My phone is running out of memory.",
         "chinese": "我的手机内存快满了。",
         "highlight": "memory",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17785,7 +17785,7 @@
         "english": "He shares photos of his meals on a social network.",
         "chinese": "他在社交平台上分享自己的饭菜照片。",
         "highlight": "network",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17815,7 +17815,7 @@
         "english": "All the computers in the library are networked.",
         "chinese": "图书馆里所有的电脑都联网了。",
         "highlight": "networked",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17845,7 +17845,7 @@
         "english": "She processed the photos on her computer before printing them.",
         "chinese": "她在电脑上处理了照片后才打印出来。",
         "highlight": "processed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17875,7 +17875,7 @@
         "english": "The guard made a sweep of the building before locking up.",
         "chinese": "保安锁门前把整栋楼巡查了一遍。",
         "highlight": "sweep",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17905,7 +17905,7 @@
         "english": "The train changed tracks at the switch.",
         "chinese": "火车在道岔处换了轨道。",
         "highlight": "switch",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17935,7 +17935,7 @@
         "english": "She titled her painting after the lake near her home.",
         "chinese": "她用家附近那片湖给自己的画命名。",
         "highlight": "titled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17965,7 +17965,7 @@
         "english": "There are still a few wrinkles in our plan.",
         "chinese": "我们的计划里还有几个小问题。",
         "highlight": "wrinkles",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -17995,7 +17995,7 @@
         "english": "She is a strong advocate of cycling to school.",
         "chinese": "她大力提倡骑车上学。",
         "highlight": "advocate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18025,7 +18025,7 @@
         "english": "Let's put our differences aside and finish the project.",
         "chinese": "我们先把分歧放一边，把项目做完吧。",
         "highlight": "aside",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18055,7 +18055,7 @@
         "english": "We averaged the heights of the three plants.",
         "chinese": "我们算了三株植物高度的平均值。",
         "highlight": "averaged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18085,7 +18085,7 @@
         "english": "The library has books on a broad range of subjects.",
         "chinese": "图书馆有各种各样学科的书。",
         "highlight": "broad",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18115,7 +18115,7 @@
         "english": "My grandpa is a little challenged when it comes to smartphones.",
         "chinese": "我爷爷用智能手机有点吃力。",
         "highlight": "challenged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18145,7 +18145,7 @@
         "english": "She chats online with her cousin every evening.",
         "chinese": "她每天晚上都和表姐在网上聊天。",
         "highlight": "chats",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18175,7 +18175,7 @@
         "english": "Some African languages use click sounds.",
         "chinese": "一些非洲语言里有搭嘴音。",
         "highlight": "click",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18205,7 +18205,7 @@
         "english": "Suddenly the maths problem clicked.",
         "chinese": "那道数学题我一下子就想通了。",
         "highlight": "clicked",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18235,7 +18235,7 @@
         "english": "The chef grilled fish collars for dinner.",
         "chinese": "厨师晚餐烤了鱼颈肉。",
         "highlight": "collars",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18265,7 +18265,7 @@
         "english": "She committed the poem to memory.",
         "chinese": "她把这首诗背下来了。",
         "highlight": "committed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18295,7 +18295,7 @@
         "english": "He felt conflicted about leaving his hometown.",
         "chinese": "要离开家乡，他心里很矛盾。",
         "highlight": "conflicted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18325,7 +18325,7 @@
         "english": "Look at the table of contents first.",
         "chinese": "先看一下目录。",
         "highlight": "contents",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18355,7 +18355,7 @@
         "english": "The plates fell to the floor with a crash.",
         "chinese": "盘子哗啦一声摔到了地上。",
         "highlight": "crash",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18385,7 +18385,7 @@
         "english": "We found a curious old box in the attic.",
         "chinese": "我们在阁楼里发现了一个奇特的旧箱子。",
         "highlight": "curious",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18415,7 +18415,7 @@
         "english": "A new baby makes great demands on your time.",
         "chinese": "新生宝宝会占用你大量的时间。",
         "highlight": "demands",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18445,7 +18445,7 @@
         "english": "Every player desires to win the final.",
         "chinese": "每个队员都渴望赢得决赛。",
         "highlight": "desires",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18475,7 +18475,7 @@
         "english": "He made a desperate run to catch the bus.",
         "chinese": "他拼命跑去追公交车。",
         "highlight": "desperate",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18505,7 +18505,7 @@
         "english": "My grandfather reads a monthly digest of short stories.",
         "chinese": "我爷爷每个月都读一本短篇小说文摘。",
         "highlight": "digest",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18535,7 +18535,7 @@
         "english": "Young people are the engine of the city's creativity.",
         "chinese": "年轻人是这座城市创造力的推动力。",
         "highlight": "engine",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18565,7 +18565,7 @@
         "english": "Type a few words into the search engine.",
         "chinese": "在搜索引擎里输入几个词。",
         "highlight": "engine",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18595,7 +18595,7 @@
         "english": "She marked each entry she looked up in her dictionary.",
         "chinese": "她在词典里查过的每个词条都做了标记。",
         "highlight": "entry",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18625,7 +18625,7 @@
         "english": "She proved equal to the task of leading the team.",
         "chinese": "事实证明她能胜任带领团队的任务。",
         "highlight": "equal",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18655,7 +18655,7 @@
         "english": "The coach treats every player as an equal.",
         "chinese": "教练对每个队员都一视同仁。",
         "highlight": "equal",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18685,7 +18685,7 @@
         "english": "The family established a new home by the sea.",
         "chinese": "这家人在海边安了新家。",
         "highlight": "established",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18715,7 +18715,7 @@
         "english": "His failure to set the alarm made him late for school.",
         "chinese": "他没定闹钟，结果上学迟到了。",
         "highlight": "failure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18745,7 +18745,7 @@
         "english": "The lawyer's fee was higher than we expected.",
         "chinese": "律师的服务费比我们预想的高。",
         "highlight": "fee",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18775,7 +18775,7 @@
         "english": "She is a research fellow at the university.",
         "chinese": "她是这所大学的研究员。",
         "highlight": "fellow",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18805,7 +18805,7 @@
         "english": "The rowing team is made up of eight females.",
         "chinese": "这支赛艇队由八位女性组成。",
         "highlight": "females",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18835,7 +18835,7 @@
         "english": "Her camera froze the moment the wave hit the rock.",
         "chinese": "她的相机定格了浪打在礁石上的那一刻。",
         "highlight": "froze",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18865,7 +18865,7 @@
         "english": "He slowly gained back his strength after the illness.",
         "chinese": "病好之后，他慢慢恢复了体力。",
         "highlight": "gained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18895,7 +18895,7 @@
         "english": "After years of practice, she harvested the rewards at her first concert.",
         "chinese": "多年苦练之后，她在第一场音乐会上收获了回报。",
         "highlight": "harvested",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18925,7 +18925,7 @@
         "english": "A boat trip on the lake highlighted our holiday.",
         "chinese": "湖上泛舟是我们假期的亮点。",
         "highlight": "highlighted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -18955,7 +18955,7 @@
         "english": "On the first day of the sale, the shop was a jungle.",
         "chinese": "打折第一天，店里简直是弱肉强食。",
         "highlight": "jungle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19020,7 +19020,7 @@
         "english": "He clicked the link in the email.",
         "chinese": "他点击了邮件里的链接。",
         "highlight": "link",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19050,7 +19050,7 @@
         "english": "Stay loose and relax your shoulders before the race.",
         "chinese": "赛前保持放松，把肩膀放松。",
         "highlight": "loose",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19080,7 +19080,7 @@
         "english": "My sister is a music major at the university.",
         "chinese": "我姐姐在大学里主修音乐。",
         "highlight": "major",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19110,7 +19110,7 @@
         "english": "A mass of people gathered in the square.",
         "chinese": "大批人聚集在广场上。",
         "highlight": "mass",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19140,7 +19140,7 @@
         "english": "She pushed herself to the maximum in the last lap.",
         "chinese": "最后一圈她拼尽了全力。",
         "highlight": "maximum",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19170,7 +19170,7 @@
         "english": "The whole membership came to the club's annual meeting.",
         "chinese": "全体会员都来参加了俱乐部的年会。",
         "highlight": "membership",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19200,7 +19200,7 @@
         "english": "These mountains are rich in mineral resources.",
         "chinese": "这些山里蕴藏着丰富的矿产资源。",
         "highlight": "mineral",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19230,7 +19230,7 @@
         "english": "Everyone in the reading room observes the rule of silence.",
         "chinese": "阅览室里每个人都遵守保持安静的规定。",
         "highlight": "observes",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19260,7 +19260,7 @@
         "english": "She is proud of her farming origins.",
         "chinese": "她为自己的农家出身感到自豪。",
         "highlight": "origins",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19290,7 +19290,7 @@
         "english": "The study is panelled in dark wood.",
         "chinese": "书房四壁镶着深色木板。",
         "highlight": "panelled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19320,7 +19320,7 @@
         "english": "The mechanic changed the spark plugs in my car.",
         "chinese": "修车师傅给我的车换了火花塞。",
         "highlight": "plugs",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19350,7 +19350,7 @@
         "english": "The teacher posed a difficult question to the class.",
         "chinese": "老师给全班提了一个难题。",
         "highlight": "posed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19380,7 +19380,7 @@
         "english": "She explained her position clearly in the debate.",
         "chinese": "她在辩论中清楚地阐明了自己的立场。",
         "highlight": "position",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19410,7 +19410,7 @@
         "english": "The water pressure is very high deep in the sea.",
         "chinese": "深海里的水压非常大。",
         "highlight": "pressure",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19440,7 +19440,7 @@
         "english": "He refused to copy his friend's answers because it was against his principles.",
         "chinese": "他拒绝抄朋友的答案，因为那违背他的原则。",
         "highlight": "principles",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19470,7 +19470,7 @@
         "english": "He went to a professional school to learn welding.",
         "chinese": "他上了一所职业学校学焊接。",
         "highlight": "professional",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19500,7 +19500,7 @@
         "english": "The weather office publishes rainfall data every month.",
         "chinese": "气象局每月公布降雨数据。",
         "highlight": "publishes",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19530,7 +19530,7 @@
         "english": "The noodle shop ranks among the best in the city.",
         "chinese": "这家面馆位居全城最好的几家之列。",
         "highlight": "ranks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19560,7 +19560,7 @@
         "english": "The library recalled the book I had borrowed.",
         "chinese": "图书馆要求我归还借的那本书。",
         "highlight": "recalled",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19590,7 +19590,7 @@
         "english": "The students took a recall test two days later.",
         "chinese": "两天后学生们参加了一次记忆测试。",
         "highlight": "recall",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19620,7 +19620,7 @@
         "english": "I got a recall notice from the library.",
         "chinese": "我收到了图书馆的催还通知。",
         "highlight": "recall",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19650,7 +19650,7 @@
         "english": "The old bridge was officially recognised as a heritage site.",
         "chinese": "这座古桥被正式认定为文化遗产。",
         "highlight": "recognised",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19680,7 +19680,7 @@
         "english": "The town recognised its 300th birthday with a parade.",
         "chinese": "小镇用一场游行纪念建镇 300 周年。",
         "highlight": "recognised",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19710,7 +19710,7 @@
         "english": "The guests signed the hotel register.",
         "chinese": "客人们在酒店登记簿上签了名。",
         "highlight": "register",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19740,7 +19740,7 @@
         "english": "He is a regular at the corner café.",
         "chinese": "他是街角咖啡馆的常客。",
         "highlight": "regular",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19801,7 +19801,7 @@
         "english": "The painting represents a busy market.",
         "chinese": "这幅画描绘的是一个热闹的集市。",
         "highlight": "represents",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19831,7 +19831,7 @@
         "english": "The book collects the sayings of a wise old doctor.",
         "chinese": "这本书收录了一位睿智老医生的话。",
         "highlight": "sayings",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19861,7 +19861,7 @@
         "english": "I love the sculpture of the old tree's roots.",
         "chinese": "我喜欢那棵老树树根雕塑般的形态。",
         "highlight": "sculpture",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19891,7 +19891,7 @@
         "english": "She seeks a quiet life in the countryside.",
         "chinese": "她追求在乡下过安静的生活。",
         "highlight": "seeks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19921,7 +19921,7 @@
         "english": "Select a song on the screen to play it.",
         "chinese": "在屏幕上点选一首歌来播放。",
         "highlight": "Select",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19951,7 +19951,7 @@
         "english": "In my senior year, I played in the school band.",
         "chinese": "毕业班那年，我在学校乐队里演奏。",
         "highlight": "senior",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -19981,7 +19981,7 @@
         "english": "Birds' nesting areas are sensitive, so visitors keep away.",
         "chinese": "鸟类的筑巢区容易受干扰，所以游客不靠近。",
         "highlight": "sensitive",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20011,7 +20011,7 @@
         "english": "Her sharp comments made the whole meeting go quiet.",
         "chinese": "她犀利的评论让整个会议都安静了下来。",
         "highlight": "sharp",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20041,7 +20041,7 @@
         "english": "The news came as a shock to everyone.",
         "chinese": "这个消息让所有人都很震惊。",
         "highlight": "shock",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20071,7 +20071,7 @@
         "english": "The sailors sighted land at dawn.",
         "chinese": "水手们在黎明时发现了陆地。",
         "highlight": "sighted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20101,7 +20101,7 @@
         "english": "There wasn't a soul on the beach.",
         "chinese": "海滩上一个人都没有。",
         "highlight": "soul",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20162,7 +20162,7 @@
         "english": "She has worked on the stage for thirty years.",
         "chinese": "她在戏剧界工作了三十年。",
         "highlight": "stage",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20192,7 +20192,7 @@
         "english": "The toddler can now string a few words together.",
         "chinese": "这个小娃娃现在能把几个词串起来说了。",
         "highlight": "string",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20222,7 +20222,7 @@
         "english": "The vet eased the dog's suffering.",
         "chinese": "兽医减轻了狗的痛苦。",
         "highlight": "suffering",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20252,7 +20252,7 @@
         "english": "She ran a super, a race twice as long as a marathon.",
         "chinese": "她跑了一场双倍马拉松。",
         "highlight": "super",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20282,7 +20282,7 @@
         "english": "The old car sustained serious damage in the storm.",
         "chinese": "那辆旧车在暴风雨中严重受损。",
         "highlight": "sustained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20312,7 +20312,7 @@
         "english": "We gazed at the wide sweep of the valley.",
         "chinese": "我们凝望着那片延伸开去的山谷。",
         "highlight": "sweep",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20342,7 +20342,7 @@
         "english": "An unlocked bike is an easy target for thieves.",
         "chinese": "没锁的自行车很容易被小偷盯上。",
         "highlight": "target",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20372,7 +20372,7 @@
         "english": "Hours of reading on the screen taxed his eyes.",
         "chinese": "长时间看屏幕让他的眼睛很吃力。",
         "highlight": "taxed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20402,7 +20402,7 @@
         "english": "The old town has a tight pattern of narrow streets.",
         "chinese": "老城区小街小巷密密麻麻。",
         "highlight": "tight",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20432,7 +20432,7 @@
         "english": "The robot uses computer vision to sort the apples.",
         "chinese": "机器人用计算机视觉给苹果分拣。",
         "highlight": "vision",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20462,7 +20462,7 @@
         "english": "Chimps use a vocabulary of hand gestures.",
         "chinese": "黑猩猩用一套手势来交流。",
         "highlight": "vocabulary",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20492,7 +20492,7 @@
         "english": "Our school is fully wired for the internet.",
         "chinese": "我们学校全部接入了网络。",
         "highlight": "wired",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20522,7 +20522,7 @@
         "english": "A small town came into being around the new railway station.",
         "chinese": "一座小镇在新火车站周围形成了。",
         "highlight": "came into being",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20552,7 +20552,7 @@
         "english": "The quiet town struck us as a perfect place to rest.",
         "chinese": "这个安静的小镇让我们觉得是歇脚的好地方。",
         "highlight": "struck us as",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20582,7 +20582,7 @@
         "english": "The doctor ran a battery of tests on my grandmother.",
         "chinese": "医生给我奶奶做了一系列检查。",
         "highlight": "a battery of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20647,7 +20647,7 @@
         "english": "The detective knew she was onto something.",
         "chinese": "侦探知道她找到了重要线索。",
         "highlight": "was onto something",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20677,7 +20677,7 @@
         "english": "These old walls bear witness to the city's long history.",
         "chinese": "这些古城墙见证了这座城市悠久的历史。",
         "highlight": "bear witness to",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20707,7 +20707,7 @@
         "english": "Let's break the problem apart into small steps.",
         "chinese": "我们把这个问题拆成几个小步骤吧。",
         "highlight": "break the problem apart",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20737,7 +20737,7 @@
         "english": "A dog came from nowhere and ran across the road.",
         "chinese": "一条狗不知从哪儿冒出来，冲过了马路。",
         "highlight": "came from nowhere",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20767,7 +20767,7 @@
         "english": "Once a critical mass of neighbours joined, the garden really grew.",
         "chinese": "加入的邻居够多以后，这个菜园才真正发展起来。",
         "highlight": "critical mass",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20797,7 +20797,7 @@
         "english": "The teacher expanded on the last point after class.",
         "chinese": "下课后老师把最后一点又展开讲了讲。",
         "highlight": "expanded on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20897,7 +20897,7 @@
         "english": "Try to put yourself in another's skin before you judge.",
         "chinese": "评判别人之前，先设身处地想一想。",
         "highlight": "in another's skin",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20927,7 +20927,7 @@
         "english": "Keep a torch in the drawer in case of power cuts.",
         "chinese": "在抽屉里放个手电筒以防停电。",
         "highlight": "in case of",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20957,7 +20957,7 @@
         "english": "He logged into the school computer with his password.",
         "chinese": "他用密码登录了学校的电脑。",
         "highlight": "logged into",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -20987,7 +20987,7 @@
         "english": "Looking ahead, she has started saving for college.",
         "chinese": "她着眼未来，已经开始为上大学攒钱了。",
         "highlight": "Looking ahead",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21017,7 +21017,7 @@
         "english": "If you need a quiet place to study, look no further than the library.",
         "chinese": "想找个安静的地方学习，图书馆就是最好的选择。",
         "highlight": "look no further",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21047,7 +21047,7 @@
         "english": "My brother collected the prize on my behalf.",
         "chinese": "我哥哥代我领了奖。",
         "highlight": "on my behalf",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21077,7 +21077,7 @@
         "english": "Firefighters were on the spot within minutes.",
         "chinese": "几分钟内消防员就到了现场。",
         "highlight": "on the spot",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21107,7 +21107,7 @@
         "english": "Her plan to grow tomatoes on the balcony panned out well.",
         "chinese": "她在阳台种番茄的计划结果很成功。",
         "highlight": "panned out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21137,7 +21137,7 @@
         "english": "As summer rolls in, the beach gets crowded.",
         "chinese": "夏天一到，海滩就挤满了人。",
         "highlight": "rolls in",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21167,7 +21167,7 @@
         "english": "The old teddy bear is his security blanket.",
         "chinese": "那只旧泰迪熊是他的安心之物。",
         "highlight": "security blanket",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21197,7 +21197,7 @@
         "english": "Keeping a diary makes sure nothing slips by you.",
         "chinese": "记日记能确保你不会漏掉任何事。",
         "highlight": "slips by",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21227,7 +21227,7 @@
         "english": "Next to the big stadium, our school field is small fry.",
         "chinese": "和大体育场相比，我们学校的操场根本不算什么。",
         "highlight": "small fry",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21257,7 +21257,7 @@
         "english": "The thunder struck fear into the little girl's heart.",
         "chinese": "雷声让小女孩心生恐惧。",
         "highlight": "struck fear into the little girl's heart",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21322,7 +21322,7 @@
         "english": "The city swept aside many old houses to build new towers.",
         "chinese": "这座城市拆掉了许多老房子来建高楼。",
         "highlight": "swept aside",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -21352,7 +21352,7 @@
         "english": "Spring is the sweet spot for hiking here.",
         "chinese": "春天是这里徒步的最佳时节。",
         "highlight": "sweet spot",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
