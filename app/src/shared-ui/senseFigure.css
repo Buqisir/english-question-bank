@@ -38,3 +38,6 @@
 }
 
 .eqb-sense-figure figcaption strong { font-weight: 700; }
+
+/* 图不是这个词自己的（借词根的图）：图注最上面一行小字。 */
+.eqb-sense-figure-source { color: var(--eqb-color-text-muted); }

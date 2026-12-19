@@ -5,7 +5,8 @@
 // - 顺序按背词顺序：第一档 = 高中词书（gaokao-core）卡上的义项，按书里的顺序（bookRank）；第二档其余按分。
 //   书上的卡就算真题次数是 0 也排（圈二要每张卡补到三张图，先得有主图）。
 // - 短语逐条判档（phrase-drawability-v1.json，只看整体意思不看成分词）；能直接画出来的动作短语（action）分 ×1.5 提前。
-// - 没判过的单词按具体度粗估档（word-concreteness-estimate-v1.json，gradeSource=concreteness），画之前批次线程逐条确认。
+// - 没判过的单词按具体度粗估档（word-concreteness-estimate-v1.json，estGrade），只用来排先后，grade 仍是 unrated、不写进 drawability；
+//   真正判档由画图线程每批出批时逐条做（规划线程 12-19 验收）。
 // - 已升正式词条的派生词、合成词、意思跑偏的词（indexTier）义项还没按真题判过次数，按 scope 的真题卷数进队
 //   （countSource=word-papers）；透明派生词借词根图的（derived-borrow-v1.json）已在资产表里有图，不进队，
 //   不借的（带理由）照常排。
@@ -137,7 +138,8 @@ for (const { entry, sense } of senseById.values()) {
   if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId) || inFlight.has(sense.senseId)) continue
   const judged = grades.get(sense.senseId)
   const estimate = !judged && (entry.kind || 'word') === 'word' ? concreteness[entry.headword.toLowerCase()] : null
-  const grade = judged ?? estimate ?? 'unrated'
+  const grade = judged ?? 'unrated'
+  const orderGrade = judged ?? estimate ?? 'unrated'
   const stage = stageOf(entry)
   const instructionFactor = instructionSenses.has(sense.senseId) ? instruction.factor : 1
   const action = actionPhrases.has(sense.senseId)
@@ -150,14 +152,14 @@ for (const { entry, sense } of senseById.values()) {
     gloss: sense.glossZh,
     counts: { gaokao, mock },
     grade,
-    ...(estimate ? { gradeSource: 'concreteness' } : {}),
+    ...(estimate ? { estGrade: estimate } : {}),
     ...(action ? { action: true } : {}),
     stage,
     ...(rank ? { bookRank: rank } : {}),
     ...(countSource ? { countSource, indexTier: entry.indexTier } : {}),
     ...(borrow ? { derivedNoBorrow: `${borrow.code} ${borrow.reason}` } : {}),
     ...(instructionFactor !== 1 ? { instruction: true } : {}),
-    score: grade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[grade] * STAGE[stage] * instructionFactor * (action ? ACTION_BOOST : 1) * 100) / 100,
+    score: orderGrade === 'N' ? 0 : Math.round((gaokao + mock * 0.05) * WEIGHT[orderGrade] * STAGE[stage] * instructionFactor * (action ? ACTION_BOOST : 1) * 100) / 100,
     caption: asset?.caption ? { english: asset.caption.english, source: asset.caption.source } : null,
     hiddenImage: asset?.image ? `${asset.image.set}/${asset.image.file} (${asset.image.displayReason})` : null,
   })
@@ -194,8 +196,11 @@ for (const item of queued) if (item.drawRank && inFlight.has(item.senseId)) prob
 
 const toDraw = queued.filter((item) => item.drawRank)
 
-// 圈二：高中词书每张卡补到三张图（主图 + 两张轮换图），按书里顺序。主图是借来的（概念组、派生）或 Owner 定不配图的不补；
-// 判为 N 的不补；还没主图的先进上面的画图队，这里记 needsPrimary。
+// 圈二：高中词书每张卡补到三张图（主图 + 两张轮换图），按书里顺序；轮换图一律 v3（规划线程 12-19 验收）。
+// 主图是借来的（概念组、派生）或 Owner 定不配图的不补；判为 N 的不补。
+// 主图是 Koboyo 图标的：图标不算数、也不进轮换，要画 3 张 v3，第一张画好后升为主图（replacesPrimary）。
+// 主图是原装 eqb-v1/v2 或 v3 的：主图算 1 张，补到 3 张；主图已是 v3 的不重画。
+// 还没主图的：主图在上面的画图队里，这里只记 2 张轮换图（needsPrimary）。
 const ROTATION_TARGET = 3
 const rotationQueue = []
 for (const [senseId, rank] of [...bookRank].sort((a, b) => a[1] - b[1])) {
@@ -203,14 +208,17 @@ for (const [senseId, rank] of [...bookRank].sort((a, b) => a[1] - b[1])) {
   if (asset?.noImage || grades.get(senseId) === 'N') continue
   const image = asset?.image?.display ? asset.image : null
   if (image && (image.conceptFrom || image.derivedFrom)) continue
-  const have = (image ? 1 : 0) + (asset?.rotation?.length ?? 0)
-  if (have >= ROTATION_TARGET) continue
+  const rotation = asset?.rotation?.length ?? 0
+  const koboyo = image?.style === 'koboyo-icon'
+  const need = !image ? ROTATION_TARGET - 1 - rotation : koboyo ? ROTATION_TARGET - rotation : ROTATION_TARGET - 1 - rotation
+  if (need <= 0) continue
   const { entry, sense } = senseById.get(senseId)
-  rotationQueue.push({ bookRank: rank, senseId, headword: entry.headword, gloss: sense.glossZh, need: ROTATION_TARGET - have, ...(image ? { primaryScene: image.scene ?? null, primaryPeople: image.people ?? null, primaryStyle: image.style } : { needsPrimary: true }) })
+  rotationQueue.push({ bookRank: rank, senseId, headword: entry.headword, gloss: sense.glossZh, need,
+    ...(!image ? { needsPrimary: true } : koboyo ? { replacesPrimary: true } : { primaryScene: image.scene ?? null, primaryPeople: image.people ?? null, primaryStyle: image.style }) })
 }
 const stats = {
   candidates: items.length,
-  judged: items.filter((item) => item.grade !== 'unrated' && !item.gradeSource).length,
+  judged: items.filter((item) => item.grade !== 'unrated').length,
   byGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.grade === g).length])),
   byStage: Object.fromEntries(Object.keys(STAGE).map((s) => [s, items.filter((item) => item.stage === s).length])),
   stageInFirst200: Object.fromEntries(Object.keys(STAGE).map((s) => [s, toDraw.slice(0, 200).filter((item) => item.stage === s).length])),
@@ -219,11 +227,13 @@ const stats = {
   phraseCandidates: items.filter((item) => item.kind === 'phrase').length,
   phrasesByGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.kind === 'phrase' && item.grade === g).length])),
   actionPhrasesToDraw: toDraw.filter((item) => item.action).length,
-  gradeFromConcreteness: items.filter((item) => item.gradeSource === 'concreteness').length,
+  orderedByConcreteness: items.filter((item) => item.estGrade).length,
   promotedWordsFromPapers: items.filter((item) => item.countSource === 'word-papers').length,
   derivedNotBorrowedQueued: items.filter((item) => item.derivedNoBorrow).length,
   rotationNeeded: rotationQueue.reduce((n, row) => n + row.need, 0),
   rotationCards: rotationQueue.length,
+  rotationReplacesKoboyo: rotationQueue.filter((row) => row.replacesPrimary).length,
+  rotationNeedsPrimaryFirst: rotationQueue.filter((row) => row.needsPrimary).length,
   noImage: noImage.length,
   toDraw: toDraw.length,
   conceptReuseExistingImage: reused,
@@ -238,7 +248,7 @@ const stats = {
 
 const head = {
   schemaVersion: 'next-image-queue-v2',
-  note: '词图排队（第二版）。queue 先按 tier（1=高中词书卡上的义项，按书里顺序 bookRank），再按分排，drawRank 是画图顺序；grade 是判过的档，gradeSource=concreteness 是按单词具体度粗估的、画前确认；action 是动作短语（分 ×1.5）；countSource=word-papers 是升正式词条的派生/合成词按卷数进队；derivedNoBorrow 是不借词根图的理由。rotationQueue 是高中词书每张卡补到三张图还差几张（圈二），primaryScene/primaryPeople 是主图的场景和有没有人，轮换图要和它不同（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
+  note: '词图排队（第二版）。queue 先按 tier（1=高中词书卡上的义项，按书里顺序 bookRank），再按分排，drawRank 是画图顺序；grade 是判过的档，estGrade 是没判过的单词按具体度粗估的档、只用来排先后（画图线程出批时逐条判）；action 是动作短语（分 ×1.5）；countSource=word-papers 是升正式词条的派生/合成词按卷数进队；derivedNoBorrow 是不借词根图的理由。rotationQueue 是高中词书每张卡补到三张图还差几张（圈二，轮换图一律 v3），primaryScene/primaryPeople 是主图的场景和有没有人，轮换图要和它不同；replacesPrimary 是主图为 Koboyo 图标的卡，第一张 v3 画好升主图、图标不再显示；needsPrimary 是还没主图的卡（主图在 queue 里，这里只算两张轮换）（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
   weights: WEIGHT,
   stageWeights: STAGE,
   instructionFactor: instruction.factor,

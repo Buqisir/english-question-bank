@@ -23,6 +23,11 @@ const RELATED_PHRASE_LIMIT = 12
 /** 一个词条最多替几个没例句的义项去生产词典里补一句（规划线程 2026-12-11，BUB-479）。 */
 const FILL_SENSE_LIMIT = 5
 
+/** 派生词借词根的图（BUB-545）：「词根 produce + -er」。 */
+function borrowedNote({ root, affixes }: { root: string; affixes: string[] }) {
+  return `词根 ${root}${affixes.length ? ` + ${affixes.map(affix => `-${affix}`).join(' ')}` : ''}`
+}
+
 type EntryProps = {
   senseId?: string | null
   onClose?: () => void
@@ -239,7 +244,8 @@ export function DictionaryEntry(props: EntryProps) {
                 {sense.asset ? <div className="otter-sense--figure">
                   <div className="otter-sense-text">{body}</div>
                   <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
-                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption} />
+                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption}
+                    sourceNote={sense.asset.borrowed ? borrowedNote(sense.asset.borrowed) : null} />
                 </div> : body}
               </li>
             })}

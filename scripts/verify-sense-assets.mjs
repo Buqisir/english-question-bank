@@ -55,16 +55,23 @@ const lent = { image: { src: '/v/s/e.svg', conceptFrom: 'w:e#s1' }, caption: nul
 assert.deepEqual(dedupeEntryAssets([{ senseId: 'w:e#s2', asset: lent }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }]),
   [{ senseId: 'w:e#s2' }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }], '同词条借来的那份去掉')
 
-// 第二版（BUB-545）：词典只出主图，轮换图不进词条接口；派生词借词根的图不带图注。
+// 第二版（BUB-545）：词典只出主图，轮换图不进词条接口；派生词借词根的图标明是词根的，
+// sentence-scene 连词根那句例句出，direct-sense 只出图（规划线程 12-19 验收）。
 const v2 = compactSenseAssets({ imageBasePath: '/v', rows: [
   { senseId: 'w:f#s1', image: { display: true, set: 's', file: 'f.svg', mode: 'direct-sense', style: 'eqb-v3', people: 'none', scene: 'home' },
     caption: { english: 'An f.', chinese: '一个己。', source: 'owner-approved-new' },
     rotation: [{ display: true, set: 's', file: 'f2.svg', mode: 'sentence-scene', style: 'eqb-v3', people: 'hands', scene: 'close-up', caption: { english: 'Another f.', chinese: '另一个己。' } }] },
-  { senseId: 'w:fly#s1', image: { display: true, set: 's', file: 'f.svg', mode: 'sentence-scene', derivedFrom: 'w:f#s1' }, caption: null },
+  { senseId: 'w:fly#s1', image: { display: true, set: 's', file: 'f.svg', mode: 'sentence-scene', derivedFrom: 'w:f#s1', derivedAffixes: ['ly'] }, caption: null },
+  { senseId: 'w:g#s1', headword: 'g', image: { display: true, set: 's', file: 'g.svg', mode: 'direct-sense' }, caption: { english: 'A g.', chinese: '一个 g。' } },
+  { senseId: 'w:gish#s1', image: { display: true, set: 's', file: 'g.svg', mode: 'direct-sense', derivedFrom: 'w:g#s1', derivedAffixes: ['ish'] }, caption: null },
 ] })
 assert.deepEqual(v2.get('w:f#s1').image, { src: '/v/s/f.svg', width: null, height: null, mode: 'direct-sense', alt: null }, '词典只出主图，不带轮换图')
-assert.equal(v2.get('w:fly#s1').caption, null, '派生词借来的图不带图注')
+assert.deepEqual(v2.get('w:fly#s1').caption, { english: 'An f.', chinese: '一个己。', highlight: null }, 'sentence-scene 借图连词根那句例句出')
+assert.deepEqual(v2.get('w:fly#s1').borrowed, { root: 'f', affixes: ['ly'] })
 assert.equal(v2.get('w:fly#s1').image.derivedFrom, 'w:f#s1')
+assert.equal(v2.get('w:gish#s1').caption, null, 'direct-sense 借图只出图')
+assert.deepEqual(v2.get('w:gish#s1').borrowed, { root: 'g', affixes: ['ish'] })
+assert.equal(v2.get('w:g#s1').borrowed, undefined, '自己的图不标词根')
 
 // 真表：conceptFrom 指向能显示的、自己的图（同文件、同词性），并且组里逐张写了 borrowable（direct-sense 只进候选）。
 const real = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8'))
@@ -99,7 +106,9 @@ for (const row of real.rows) {
   const item = derived.get(row.senseId)
   assert.ok(item?.decision === 'borrow' && item.from === row.image.derivedFrom && item.reason, `${row.senseId} 借图要在 derived-borrow-v1.json 里写 borrow 和理由`)
   assert.equal(rowById.get(item.from)?.image?.file, row.image.file, `${row.senseId} 和词根 ${item.from} 是同一张图`)
-  assert.equal(row.caption, null, `${row.senseId} 借来的图不带图注`)
+  assert.equal(row.caption, null, `${row.senseId} 借来的图本行不带图注（词典读侧连词根例句出）`)
+  assert.deepEqual(row.image.derivedAffixes, item.affix.split('+'), `${row.senseId} 要记词缀`)
+  if (row.image.mode === 'sentence-scene') assert.ok(rowById.get(item.from)?.caption, `${row.senseId} 借的 sentence-scene 图，词根 ${item.from} 要有例句`)
 }
 for (const item of derived.values()) {
   if (item.code === 'NEG') assert.equal(item.decision, 'no', `${item.senseId} 否定或反向词缀不借图`)

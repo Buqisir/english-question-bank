@@ -125,6 +125,8 @@ export type OtterSense = {
 export type OtterSenseAsset = {
   image: { src: string; width: number | null; height: number | null; mode: string; alt: string | null }
   caption: { english: string; chinese: string; highlight: string | null } | null
+  /** 派生词借的词根的图（BUB-545）：图和图注例句都是词根的，页面要标「词根 X + -后缀」。 */
+  borrowed?: { root: string; affixes: string[] }
 }
 
 export type OtterEntry = {

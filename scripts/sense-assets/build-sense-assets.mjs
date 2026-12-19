@@ -261,6 +261,21 @@ for (const row of rows.values()) {
   row.caption = noImageCaption.get(row.senseId) ?? row.caption
 }
 
+// 主图是 Koboyo 图标的：第一张 v3 轮换图画好后升为主图，图标退进 otherImages 不显示、也不进轮换（画风差太多，规划线程 12-19 验收）。
+// 主图是原装 eqb-v1/v2 的保留为主图，照常补轮换图。
+let koboyoReplaced = 0
+for (const row of rows.values()) {
+  if (row.image?.style !== 'koboyo-icon' || !row.rotation?.length) continue
+  const [first, ...others] = row.rotation
+  const { caption: firstCaption, ...firstImage } = first
+  row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: 'koboyo-replaced-by-v3' })
+  row.image = { ...firstImage, displayReason: 'rotation-promoted' }
+  row.caption = firstCaption
+  if (others.length) row.rotation = others
+  else delete row.rotation
+  koboyoReplaced++
+}
+
 // ---------- 概念组借图（规划线程 12-16 PT）----------
 // sense-concepts-v1.json 同组义项可以共用一张图：组员自己没有能显示的图时，借组里另一个义项能显示的图，记 conceptFrom。
 // 只在组里逐张写了 borrowable（被借的义项、借给谁、理由）才借。sentence-scene 的图离开自己的例句看不懂，默认不借；
@@ -302,7 +317,8 @@ for (const group of conceptGroups.values()) {
 
 // ---------- 派生词借词根的图（第二版，规划线程 12-19 方案 4.4）----------
 // derived-borrow-v1.json 逐条判过（带理由）的透明派生词：借词根那个义项自己的、能显示的图，记 derivedFrom。
-// 否定和反向词缀一律不借（表里 decision=no）。借来的图在词典里不带图注（图注例句里是词根，不是这个词）。
+// 否定和反向词缀一律不借（表里 decision=no）。借来的图本行不带图注（图注例句里是词根，不是这个词）；
+// 词典读侧标「词根 X + 词缀」，sentence-scene 的图连词根那句例句一起出（规划线程 12-19 验收）。
 const derivedBorrows = []
 const derivedTable = readJson(`${PROMPTS}/derived-borrow-v1.json`)
 for (const item of derivedTable.rows) {
@@ -318,7 +334,7 @@ for (const item of derivedTable.rows) {
   if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
   const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
   const alt = rest.alt && !new RegExp(`\\b${source.headword}\\b`, 'i').test(rest.alt) && !/^配图：/.test(rest.alt) ? rest.alt : null
-  row.image = { ...rest, alt, wordBooks: false, derivedFrom: item.from, displayReason: 'derived-borrow' }
+  row.image = { ...rest, alt, wordBooks: false, derivedFrom: item.from, derivedAffixes: item.affix.split('+'), displayReason: 'derived-borrow' }
   row.caption = null
   derivedBorrows.push(item.senseId)
 }
@@ -441,6 +457,7 @@ const stats = {
   tagsFromBatch: allImages.filter((image) => image.tagSource === 'batch').length,
   conceptBorrowed: conceptBorrows.length,
   derivedBorrowed: derivedBorrows.length,
+  koboyoReplacedByV3: koboyoReplaced,
   conceptBorrowCandidates: conceptBorrowCandidates.length,
   problems: problems.length,
 }
