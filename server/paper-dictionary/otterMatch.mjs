@@ -17,7 +17,7 @@ const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 // 其余词照常匹配，偏移仍按原文；断点不是词，短语和 sb/sth 空位都不跨过它。只管语法填空：完形、七选五的空
 // 本来就不是词，照旧。改这里的行为要升 GRAMMAR_FILL_GAP_RULE（服务端只重建含语法填空题组的卷）。
 export const GRAMMAR_FILL_GAP_RULE = 'gap-tokens-1'
-const gapSpan = /(?:\d+\s*\.\s*)?(?:__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,})/gu
+const gapSpan = /(?:\d+\s*\.?\s*)?(?:__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,})/gu
 const hintSpan = /[(（]\s*[a-z][a-z' -]*\s*[)）]/gu
 const GAP_BREAK = '\u0000'
 // items 的 start/end 是块内偏移，text 从块内 origin 开始。落在空或提示词里的词合成一个断点。

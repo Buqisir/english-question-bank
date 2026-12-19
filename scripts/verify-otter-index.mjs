@@ -85,7 +85,18 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       const lookForward = run(fill, 'We look forward to __61__ (see) you.')
       assert(lookForward.includes('w:look-forward-to:look forward to'), 'a phrase before the gap still matches')
       assert(!lookForward.some(row => row.endsWith(':see')), 'the hint (see) is not a row')
-      assert(!run(fill, 'They take __62__ part in it.').some(row => row.startsWith('w:take-part-in')), 'a phrase does not match across the gap')
+      // 没有一行（单词或短语的任何一段）落在空、题号或提示词上；短语不跨空。
+      for (const raw of ['They take __62__ part in it.', 'They took 56 ____ (active) part in it.', 'It 57.____ (be) a 3 __ (wonder) day, look ___ (forward) to it.']) {
+        const rows = match('p', { raw, groupId: fill, kind: 'paragraph', id: 'x', hash: hashPhraseBlock(raw) })
+        const holes = [...raw.matchAll(/\d*\s*\.?\s*_+\s*\d*\s*_*|\([a-z ]+\)/gu)].map(hole => [hole.index, hole.index + hole[0].length])
+        for (const row of rows) {
+          for (const [from, to] of row.parts ?? [[row.start, row.end]]) {
+            assert(!holes.some(([a, b]) => from < b && a < to), `row ${row.entryId} at ${from}-${to} sits on a gap or hint in ${raw}`)
+          }
+          if (match.phraseIds.has(row.entryId)) assert(!holes.some(([a, b]) => a >= row.start && b <= row.end), `phrase ${row.entryId} crosses a gap in ${raw}`)
+        }
+        assert(rows.some(row => row.entryId === 'w:it'), `words after the gap still count in ${raw}`)
+      }
       const numbered = run(fill, 'Too much fat stops it from 57._____(absorb) by the body.')
       assert(!numbered.some(row => /:(?:57|absorb)$/.test(row)), 'a numbered gap (57._____) and a hint right after it are not rows')
       assert(numbered.includes('w:body:body'))
