@@ -81,3 +81,5 @@ export function handoutExampleFromBlank(input: {
   facetLabel?: string
   sourceLine?: string
 }): { stem: HandoutRun[][]; analysis: HandoutRun[][]; source: HandoutRun[]; ref: HandoutExampleRef }
+
+export function handoutRotatePick(order: string[], current: Iterable<string>, count?: number): string[]

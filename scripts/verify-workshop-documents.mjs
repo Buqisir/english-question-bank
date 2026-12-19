@@ -26,7 +26,7 @@ import { printCopybookHtml, planCopybookPdf } from '../server/workshop/copybookP
 import { buildCopybookPdf, createWorkshopRoutes, pdfFileName, resolveCopybookStudents } from '../server/workshop/workshopRoutes.mjs'
 import { runRoutes } from '../server/router/index.mjs'
 import { validateCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
-import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutExampleFromBlank, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
+import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutExampleFromBlank, handoutRotatePick, handoutSnapHash, textRuns, validateHandoutRecipe } from '../shared/handout/handoutRecipe.mjs'
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
 import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
@@ -117,6 +117,13 @@ check('unknown tool and empty title are refused',
     throwsCode(() => createWorkshopDocument(db, 'user-t', { tool: 'handout', title: 'x', recipe: { ...defaultHandoutRecipe('x'), blocks: [{ ...card, ref: { kind: 'group', ids: ['bad id/'] } }] } }, { validateRecipe: validateHandoutRecipe }), 'workshop_recipe_invalid'))
   check('an example card made from a trap-free item prints no trap names',
     !/陷阱|干扰项类型/.test(flat(fill.analysis)))
+  // 「换」按固定顺序轮转：连换 N 次把 N 道候选都走一遍再回头（规划验收 12-19：原来在两道之间来回）。
+  const walk = []; let now = ['g59']
+  for (let i = 0; i < 4; i += 1) { now = handoutRotatePick(['g59', 'g57', 's64', 's57'], now, 1); walk.push(now[0]) }
+  const batch1 = handoutRotatePick(['a', 'b', 'c', 'd', 'e', 'f'], ['a', 'b', 'c'], 3)
+  const batch2 = handoutRotatePick(['a', 'b', 'c', 'd', 'e', 'f'], batch1, 3)
+  check('swap walks every candidate in a fixed order before coming back',
+    walk.join() === 'g57,s64,s57,g59' && batch1.join() === 'd,e,f' && batch2.join() === 'a,b,c' && handoutRotatePick(['a'], ['a'], 1).length === 0, `${walk} ${batch1} ${batch2}`)
   const answerPage = handoutAnswerBlock(resDoc.recipe)
   check('the answer page gathers each res block answers',
     answerPage?.kind === 'answers' && answerPage.snap.body.some(line => line.t.some(item => /24\u00a0C/.test(item.t))))

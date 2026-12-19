@@ -196,6 +196,23 @@ export function handoutExampleFromBlank({ itemId, stem, facetKey, answers = [], 
   }
 }
 
+/**
+ * 「换」的轮转：order 是候选的固定顺序（id 列表，已去掉不能出的），current 是现在用着的。
+ * 从现在这几道里最靠后那道的下一道起往后取 count 道（到尾回头），跳过现在用着的；
+ * 连换 N 次能把 N 道候选都走一遍再回头。没有别的可换返回 []。
+ */
+export function handoutRotatePick(order, current, count = 1) {
+  const now = new Set(current)
+  let last = -1
+  order.forEach((id, index) => { if (now.has(id)) last = index })
+  const picked = []
+  for (let step = 1; step <= order.length && picked.length < count; step += 1) {
+    const id = order[(last + step + order.length) % order.length]
+    if (!now.has(id) && !picked.includes(id)) picked.push(id)
+  }
+  return picked
+}
+
 export function textRuns(text) {
   return text ? [{ t: text }] : []
 }

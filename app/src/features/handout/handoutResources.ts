@@ -1,7 +1,7 @@
 // 讲义台「站内资源」（BUB-535 第 3 步）：把站内的题组、语法单空题、本卷生词拼成资源块的快照。
 // 快照只在插入和「换成新版」时拼一次；块里存原题引用（ids）+ 快照 + 快照指纹，打开讲义时重新拼一份比指纹，
 // 不一样就说明原题改过了。运行时不调模型。
-import { HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutExampleFromBlank, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutExampleRef, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutExampleFromBlank, handoutRotatePick, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutExampleRef, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
 import { grammarFacetLabel } from '../../../../shared/grammar-single-blank/labels.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
@@ -412,20 +412,23 @@ export async function buildGroupBundle(groupId: string, contents: HandoutContent
 export async function swapBlankBlock(block: HandoutResBlock, exclude: { papers: Iterable<string>; ids: Iterable<string> } = { papers: [], ids: [] }): Promise<HandoutResBlock | null> {
   const facets = block.ref.facets?.length ? block.ref.facets : []
   if (!facets.length) return null
-  const have = new Set([...block.ref.ids, ...exclude.ids])
+  const mine = new Set(block.ref.ids)
+  const blocked = new Set([...exclude.ids].filter(id => !mine.has(id)))
   const papers = new Set(exclude.papers)
-  const pool: GrammarBlankItem[] = []
+  const pool = new Map<string, GrammarBlankItem>()
   for (const facet of facets) {
     const params = new URLSearchParams({ facet, limit: '50' })
     const response = await apiFetch(apiPath(`/api/grammar-single-blank/items?${params}`))
     if (!response.ok) continue
     const { items } = await response.json() as { items: GrammarBlankItem[] }
-    pool.push(...items.filter(item => !have.has(item.itemId) && !item.sources.some(source => papers.has(source.paperId))))
+    for (const item of items) if (mine.has(item.itemId) || (!blocked.has(item.itemId) && !item.sources.some(source => papers.has(source.paperId)))) pool.set(item.itemId, item)
   }
-  const count = Math.max(1, block.ref.ids.length)
-  if (!pool.length) return null
-  // 每次从剩下的里按顺序往后取，换几次能把这个考点的题都轮一遍。
-  const chosen = pool.slice(0, count)
+  // 按固定顺序轮着走：从现在这批最后一道的下一道起取，换几次能把这个考点的题都轮一遍再回头（规划验收 12-19）。
+  const order = [...pool.keys()]
+  const ids = handoutRotatePick(order, block.ref.ids, Math.max(1, block.ref.ids.length))
+  if (!ids.length) return null
+  const chosen = ids.map(id => pool.get(id)!).filter(Boolean)
+  if (!chosen.length) return null
   const made = await buildBlankBlock(chosen)
   return { ...made, id: block.id, snap: { ...made.snap, title: block.snap.title } }
 }
@@ -447,11 +450,13 @@ export async function exampleFromBlank(item: GrammarBlankItem): Promise<ExampleF
 
 /** 例题卡「换」：同考点换另一道，排除讲义里已有的题（单空块和别的例题卡里的）。没有可换的返回 null。 */
 export async function swapExampleItem(ref: HandoutExampleRef, exclude: Iterable<string>): Promise<GrammarBlankItem | null> {
-  const have = new Set([...ref.ids, ...exclude])
+  const blocked = new Set(exclude)
   for (const facet of ref.facets ?? []) {
     const items = await fetchGrammarItemsOfFacet(facet)
-    const next = items.find(item => !have.has(item.itemId))
-    if (next) return next
+    // 固定顺序轮转：当前这道留在顺序里当位置，别处已有的题去掉。
+    const order = items.map(item => item.itemId).filter(id => ref.ids.includes(id) || !blocked.has(id))
+    const [next] = handoutRotatePick(order, ref.ids, 1)
+    if (next) return items.find(item => item.itemId === next) ?? null
   }
   return null
 }
