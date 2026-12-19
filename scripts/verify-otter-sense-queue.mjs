@@ -415,6 +415,37 @@ try {
   console.log('ok neighbor review-2: adjudicated errors, 7-day rolling stop, daily floor')
 }
 
+// 停用一天只判一次，放在当天所有复核结算完之后；单义项直判复核单独一本账，不进 review-2 窗口（规划线程 12-19 定）。
+{
+  const { decideReviews, reviewRuleOf, SINGLE_REVIEW_RULE, AGENT_REVIEW_RULE } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.equal(reviewRuleOf('single-sense'), SINGLE_REVIEW_RULE)
+  assert.equal(reviewRuleOf('neighbor'), 'review-2')
+  assert.equal(reviewRuleOf('agent'), AGENT_REVIEW_RULE)
+  const now = new Date('2026-12-19T12:00:00Z')
+  const row = (at, rule, n, wrong, minorityN = 0, minorityWrong = 0) => ({ at, rule, n, wrong, minorityN, minorityWrong })
+  // 12-19 的情形：窗口里少数义 34/38，当天单义 10 处和近邻 50 处（少数义 8 处全对）。
+  const results = [row('2026-12-15T11:00:00Z', 'review-2', 252, 7, 38, 4),
+    row('2026-12-19T11:04:06Z', SINGLE_REVIEW_RULE, 10, 0), row('2026-12-19T11:04:10Z', 'review-2', 50, 1, 8, 0),
+    row('2026-12-19T11:04:02Z', AGENT_REVIEW_RULE, 30, 1)]
+  const first = decideReviews(results, [], { disabled: false }, { now })
+  assert.equal(first.manifest.disabled, false, 'single-sense rows stay out of the neighbor window, and the day is judged as a whole')
+  const nb = first.records.find(r => r.rule === 'review-2')
+  assert.deepEqual([nb.today.n, nb.decision.window.minorityN, nb.action], [50, 46, 'keep'])
+  // 只看到单义 10 处时（近邻还没结算），近邻今天没有复核，不判。
+  const early = decideReviews(results.slice(0, 2), [], { disabled: false }, { now })
+  assert.equal(early.records.find(r => r.rule === 'review-2').action, 'no-review-today')
+  // 达到停用线就停；同一天第二次不再判。
+  const bad = [...results, row('2026-12-19T11:30:00Z', 'review-2', 50, 10)]
+  const stopped = decideReviews(bad, [], { disabled: false }, { now })
+  assert.equal(stopped.manifest.disabled, true)
+  assert.equal(decideReviews(bad, stopped.records, { disabled: false }, { now }).records.find(r => r.rule === 'review-2').action, 'already-decided')
+  // --reenable：当天和 7 天都达标才开。
+  const back = decideReviews(results, [], { disabled: true, disabledReason: 'x' }, { now, reenable: true })
+  assert.deepEqual([back.manifest.disabled, back.manifest.disabledReason], [false, undefined])
+  assert.equal(decideReviews(bad, [], { disabled: true }, { now, reenable: true }).manifest.disabled, true)
+  console.log('ok review-decide: judged once a day after all settles; single-sense review kept out of review-2')
+}
+
 // Agent 题包：句号留整数锚点，加了【】的句子在 marked；锚点不完整的旧题包写回前就报错，不再整批被服务器静默拒收。
 {
   const { packetItem, agentRow } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
