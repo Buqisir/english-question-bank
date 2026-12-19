@@ -1,3 +1,19 @@
+# 给本地 Codex 的提示词：第 006 批（画满所有义项·圈一第一批，543 张，v3 画风，12-19 PT）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
+
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-006.json 里 items 的顺序（seq 1–543）一口气画完，不用停下来等 Owner。中断后从 batch-006-done.json 里还没记的第一个接着画。
+
+画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
+
+1. 文件名用 draw.outputFile，以 --b006--v3.svg 结尾，带义项号（otter-<词>--s<N>--b006--v3.svg）。同一个词有好几张的（不同义项），画面一定要互相分得开：先看这个词在本批里的其他条目，别画成同一个场景。
+2. 这批无人或只画手 167 张（30.8%）：people 是 none 的 105 张整张不画人，hands 的 62 张只画手。
+3. 这批很多是抽象义（C 档 360 个里能画的部分），画面是「一句话里的一个现实场景」，图注会显示例句；照 scene 画即可，不要为了表达抽象意思加符号、箭头、对比格。
+4. 记录：batch-006-done.json 追加 {"seq", "outputFile", "note"}；每画满 100 张拼一张联系表 review/batch-006-NN.png（每格写 seq 和单词），提交一次，提交信息「词图第 006 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+5. 画完回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
+
+---
+
 # 给本地 Codex 的提示词：第 005 批（词书教学义新卡补图，96 张，v3 画风，12-18 PT）
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。第 004 批还没画完的话，先把 004 画完再画这批。
