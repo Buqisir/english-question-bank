@@ -1,0 +1,83 @@
+{
+  "entryId": "w:unthinkingly",
+  "headword": "unthinkingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:think",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "think",
+        "kind": "base",
+        "entryId": "w:think"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈθɪŋkɪŋli/",
+    "us": "/ʌnˈθɪŋkɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unthinkingly#p-main",
+      "ipa": {
+        "uk": "/ʌnˈθɪŋkɪŋli/",
+        "us": "/ʌnˈθɪŋkɪŋli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unthinkingly#s1",
+      "pos": "adv.",
+      "glossZh": "不假思索地",
+      "pronunciationId": "w:unthinkingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

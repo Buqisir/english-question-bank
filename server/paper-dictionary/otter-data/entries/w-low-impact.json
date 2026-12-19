@@ -1,0 +1,88 @@
+{
+  "entryId": "w:low-impact",
+  "headword": "low-impact",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "low",
+        "kind": "part",
+        "entryId": "w:low"
+      },
+      {
+        "text": "impact",
+        "kind": "part",
+        "entryId": "w:impact"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ləʊ ˈɪmpækt/",
+    "us": "/loʊ ˈɪmpækt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:low-impact#p-main",
+      "ipa": {
+        "uk": "/ləʊ ˈɪmpækt/",
+        "us": "/loʊ ˈɪmpækt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:low-impact#s1",
+      "pos": "adj.",
+      "glossZh": "（运动）强度低的",
+      "pronunciationId": "w:low-impact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:low-impact#s2",
+      "pos": "adj.",
+      "glossZh": "对环境影响小",
+      "pronunciationId": "w:low-impact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

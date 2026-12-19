@@ -1,0 +1,75 @@
+{
+  "entryId": "w:recreational",
+  "headword": "recreational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:recreation",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "recreation",
+        "kind": "base",
+        "entryId": "w:recreation"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrekrɪˈeɪʃənəl/",
+    "us": "/ˌrekrɪˈeɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recreational#p-main",
+      "ipa": {
+        "uk": "/ˌrekrɪˈeɪʃənəl/",
+        "us": "/ˌrekrɪˈeɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recreational#s1",
+      "pos": "adj.",
+      "glossZh": "休闲娱乐的",
+      "pronunciationId": "w:recreational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:impersonal",
+  "headword": "impersonal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:personal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "im",
+        "kind": "prefix"
+      },
+      {
+        "text": "personal",
+        "kind": "base",
+        "entryId": "w:personal"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpɜːsənəl/",
+    "us": "/ɪmˈpɜːrsənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:impersonal#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpɜːsənəl/",
+        "us": "/ɪmˈpɜːrsənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:impersonal#s1",
+      "pos": "adj.",
+      "glossZh": "冷淡的；缺少感情温度的",
+      "pronunciationId": "w:impersonal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

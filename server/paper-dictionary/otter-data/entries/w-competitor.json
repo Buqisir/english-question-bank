@@ -1,0 +1,78 @@
+{
+  "entryId": "w:competitor",
+  "headword": "competitor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:compete",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpetɪtə/",
+    "us": "/kəmˈpetɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:competitor#p-main",
+      "ipa": {
+        "uk": "/kəmˈpetɪtə/",
+        "us": "/kəmˈpetɪtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "competitors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:competitor#s1",
+      "pos": "n.",
+      "glossZh": "竞争对手",
+      "pronunciationId": "w:competitor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:competitor#s2",
+      "pos": "n.",
+      "glossZh": "参赛者",
+      "pronunciationId": "w:competitor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

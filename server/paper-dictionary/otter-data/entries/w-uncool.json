@@ -1,0 +1,85 @@
+{
+  "entryId": "w:uncool",
+  "headword": "uncool",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cool",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "cool",
+        "kind": "base",
+        "entryId": "w:cool"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkuːl/",
+    "us": "/ˌʌnˈkuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncool#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkuːl/",
+        "us": "/ˌʌnˈkuːl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uncooler",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "uncoolest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncool#s1",
+      "pos": "adj.",
+      "glossZh": "不酷的；土气的",
+      "pronunciationId": "w:uncool#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

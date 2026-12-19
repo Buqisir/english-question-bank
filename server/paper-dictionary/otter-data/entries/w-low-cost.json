@@ -1,0 +1,75 @@
+{
+  "entryId": "w:low-cost",
+  "headword": "low-cost",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "low",
+        "kind": "part",
+        "entryId": "w:low"
+      },
+      {
+        "text": "cost",
+        "kind": "part",
+        "entryId": "w:cost"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈləʊkɒst/",
+    "us": "/ˈloʊkɑːst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:low-cost#p-main",
+      "ipa": {
+        "uk": "/ˈləʊkɒst/",
+        "us": "/ˈloʊkɑːst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:low-cost#s1",
+      "pos": "adj.",
+      "glossZh": "低成本的；廉价的",
+      "pronunciationId": "w:low-cost#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

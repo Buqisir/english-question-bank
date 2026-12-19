@@ -1,0 +1,94 @@
+{
+  "entryId": "w:skyrocket",
+  "headword": "skyrocket",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sky",
+        "kind": "part",
+        "entryId": "w:sky"
+      },
+      {
+        "text": "rocket",
+        "kind": "part",
+        "entryId": "w:rocket"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskaɪˌrɒkɪt/",
+    "us": "/ˈskaɪˌrɑːkɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skyrocket#p-main",
+      "ipa": {
+        "uk": "/ˈskaɪˌrɒkɪt/",
+        "us": "/ˈskaɪˌrɑːkɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "skyrockets",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "skyrocketing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "skyrocketed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skyrocket#s1",
+      "pos": "v.",
+      "glossZh": "（价格等）猛涨",
+      "pronunciationId": "w:skyrocket#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,97 @@
+{
+  "entryId": "w:popularize",
+  "headword": "popularize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:popular",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "popular",
+        "kind": "base",
+        "entryId": "w:popular"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒpjʊləraɪz/",
+    "us": "/ˈpɑːpjʊləraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:popularize#p-main",
+      "ipa": {
+        "uk": "/ˈpɒpjʊləraɪz/",
+        "us": "/ˈpɑːpjʊləraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "popularized",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "popularizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "popularizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:popularize#s1",
+      "pos": "v.",
+      "glossZh": "使普及；推广",
+      "pronunciationId": "w:popularize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,59 @@
+{
+  "entryId": "w:fast-flowing",
+  "headword": "fast-flowing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fast",
+        "kind": "part",
+        "entryId": "w:fast"
+      },
+      {
+        "text": "flowing",
+        "kind": "part",
+        "entryId": "w:flow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fast-flowing#s1",
+      "pos": "adj.",
+      "glossZh": "流速很快的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

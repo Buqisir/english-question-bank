@@ -1,0 +1,59 @@
+{
+  "entryId": "w:miscomprehension",
+  "headword": "miscomprehension",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:comprehension",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "comprehension",
+        "kind": "base",
+        "entryId": "w:comprehension"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:miscomprehension#s1",
+      "pos": "n.",
+      "glossZh": "误解",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

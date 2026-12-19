@@ -1,0 +1,72 @@
+{
+  "entryId": "w:curveball",
+  "headword": "curveball",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "curve",
+        "kind": "part",
+        "entryId": "w:curve"
+      },
+      {
+        "text": "ball",
+        "kind": "part",
+        "entryId": "w:ball"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɜːvbɔːl/",
+    "us": "/ˈkɜːrvbɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:curveball#p-main",
+      "ipa": {
+        "uk": "/ˈkɜːvbɔːl/",
+        "us": "/ˈkɜːrvbɔːl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:curveball#s1",
+      "pos": "n.",
+      "glossZh": "曲线球；意想不到的难题",
+      "pronunciationId": "w:curveball#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

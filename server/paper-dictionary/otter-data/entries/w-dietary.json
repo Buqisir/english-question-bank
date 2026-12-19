@@ -1,0 +1,72 @@
+{
+  "entryId": "w:dietary",
+  "headword": "dietary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:diet",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "diet",
+        "kind": "base",
+        "entryId": "w:diet"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaɪətri/",
+    "us": "/ˈdaɪətri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dietary#p-main",
+      "ipa": {
+        "uk": "/ˈdaɪətri/",
+        "us": "/ˈdaɪətri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dietary#s1",
+      "pos": "adj.",
+      "glossZh": "与饮食有关的",
+      "pronunciationId": "w:dietary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

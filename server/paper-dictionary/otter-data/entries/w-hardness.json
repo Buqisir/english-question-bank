@@ -1,0 +1,72 @@
+{
+  "entryId": "w:hardness",
+  "headword": "hardness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hard",
+        "kind": "base",
+        "entryId": "w:hard"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːdnəs/",
+    "us": "/ˈhɑːrdnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hardness#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːdnəs/",
+        "us": "/ˈhɑːrdnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hardness#s1",
+      "pos": "n.",
+      "glossZh": "硬度；坚硬",
+      "pronunciationId": "w:hardness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

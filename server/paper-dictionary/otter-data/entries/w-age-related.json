@@ -1,0 +1,59 @@
+{
+  "entryId": "w:age-related",
+  "headword": "age-related",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "age",
+        "kind": "part",
+        "entryId": "w:age"
+      },
+      {
+        "text": "related",
+        "kind": "part",
+        "entryId": "w:relate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:age-related#s1",
+      "pos": "adj.",
+      "glossZh": "与年龄有关的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

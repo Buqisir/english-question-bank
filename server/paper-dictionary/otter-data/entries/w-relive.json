@@ -1,0 +1,94 @@
+{
+  "entryId": "w:relive",
+  "headword": "relive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:live",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "live",
+        "kind": "base",
+        "entryId": "w:live"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈlɪv/",
+    "us": "/riːˈlɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:relive#p-main",
+      "ipa": {
+        "uk": "/riːˈlɪv/",
+        "us": "/riːˈlɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "relives",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reliving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "relived",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:relive#s1",
+      "pos": "v.",
+      "glossZh": "重新经历；重温",
+      "pronunciationId": "w:relive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

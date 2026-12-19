@@ -1,0 +1,79 @@
+{
+  "entryId": "w:bestseller",
+  "headword": "bestseller",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "best",
+        "kind": "part",
+        "entryId": "w:best"
+      },
+      {
+        "text": "seller",
+        "kind": "part",
+        "entryId": "w:seller"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbestselə/",
+    "us": "/ˈbestselər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bestseller#p-main",
+      "ipa": {
+        "uk": "/ˈbestselə/",
+        "us": "/ˈbestselər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bestsellers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bestseller#s1",
+      "pos": "n.",
+      "glossZh": "畅销书；畅销品",
+      "pronunciationId": "w:bestseller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

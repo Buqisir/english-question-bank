@@ -1,0 +1,82 @@
+{
+  "entryId": "w:self-image",
+  "headword": "self-image",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:image",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "image",
+        "kind": "base",
+        "entryId": "w:image"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈselfˌɪmɪdʒ/",
+    "us": "/ˈselfˌɪmɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-image#p-main",
+      "ipa": {
+        "uk": "/ˈselfˌɪmɪdʒ/",
+        "us": "/ˈselfˌɪmɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "self-images",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-image#s1",
+      "pos": "n.",
+      "glossZh": "自我形象；自我看法",
+      "pronunciationId": "w:self-image#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

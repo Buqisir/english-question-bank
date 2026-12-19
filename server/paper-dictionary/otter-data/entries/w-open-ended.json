@@ -1,0 +1,72 @@
+{
+  "entryId": "w:open-ended",
+  "headword": "open-ended",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "open",
+        "kind": "part",
+        "entryId": "w:open"
+      },
+      {
+        "text": "ended",
+        "kind": "part",
+        "entryId": "w:end"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:open-ended#s1",
+      "pos": "adj.",
+      "glossZh": "无限制的；开放式的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:open-ended#s2",
+      "pos": "adj.",
+      "glossZh": "（问题）可自由回答的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:irrelevance",
+  "headword": "irrelevance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:relevance",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ir",
+        "kind": "prefix"
+      },
+      {
+        "text": "relevance",
+        "kind": "base",
+        "entryId": "w:relevance"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈrelɪvəns/",
+    "us": "/ɪˈrelɪvəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:irrelevance#p-main",
+      "ipa": {
+        "uk": "/ɪˈrelɪvəns/",
+        "us": "/ɪˈrelɪvəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:irrelevance#s1",
+      "pos": "n.",
+      "glossZh": "无关紧要；不相关",
+      "pronunciationId": "w:irrelevance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

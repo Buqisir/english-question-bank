@@ -1,0 +1,66 @@
+{
+  "entryId": "w:self-repair",
+  "headword": "self-repair",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:repair",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "repair",
+        "kind": "base",
+        "entryId": "w:repair"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "self-repairs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-repair#s1",
+      "pos": "n.",
+      "glossZh": "自行修复",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

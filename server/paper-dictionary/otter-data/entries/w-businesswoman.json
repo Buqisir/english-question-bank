@@ -1,0 +1,82 @@
+{
+  "entryId": "w:businesswoman",
+  "headword": "businesswoman",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "business",
+        "kind": "part",
+        "entryId": "w:business"
+      },
+      {
+        "text": "woman",
+        "kind": "part",
+        "entryId": "w:woman"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɪznɪswjmæn/",
+    "us": "/ˈbɪznɪswjmæn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:businesswoman#p-main",
+      "ipa": {
+        "uk": "/ˈbɪznɪswjmæn/",
+        "us": "/ˈbɪznɪswjmæn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "businesswomen",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:businesswoman#s1",
+      "pos": "n.",
+      "glossZh": "女商人；女企业家",
+      "pronunciationId": "w:businesswoman#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

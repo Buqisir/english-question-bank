@@ -1,0 +1,98 @@
+{
+  "entryId": "w:south-east",
+  "headword": "south-east",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "south",
+        "kind": "part",
+        "entryId": "w:south"
+      },
+      {
+        "text": "east",
+        "kind": "part",
+        "entryId": "w:east"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsaʊθ ˈiːst/",
+    "us": "/ˌsaʊθ ˈiːst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:south-east#p-main",
+      "ipa": {
+        "uk": "/ˌsaʊθ ˈiːst/",
+        "us": "/ˌsaʊθ ˈiːst/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:south-east#s1",
+      "pos": "n.",
+      "glossZh": "东南部",
+      "pronunciationId": "w:south-east#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:south-east#s2",
+      "pos": "adj.",
+      "glossZh": "东南的",
+      "pronunciationId": "w:south-east#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:south-east#s3",
+      "pos": "adv.",
+      "glossZh": "向东南",
+      "pronunciationId": "w:south-east#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

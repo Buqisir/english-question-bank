@@ -1,0 +1,66 @@
+{
+  "entryId": "w:co-pilot",
+  "headword": "co-pilot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pilot",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "pilot",
+        "kind": "base",
+        "entryId": "w:pilot"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "co-pilots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-pilot#s1",
+      "pos": "n.",
+      "glossZh": "副驾驶；共同驾驶员",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

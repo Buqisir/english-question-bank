@@ -1,0 +1,79 @@
+{
+  "entryId": "w:houseboat",
+  "headword": "houseboat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      },
+      {
+        "text": "boat",
+        "kind": "part",
+        "entryId": "w:boat"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhaʊsbəʊt/",
+    "us": "/ˈhaʊsboʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:houseboat#p-main",
+      "ipa": {
+        "uk": "/ˈhaʊsbəʊt/",
+        "us": "/ˈhaʊsboʊt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "houseboats",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:houseboat#s1",
+      "pos": "n.",
+      "glossZh": "船屋",
+      "pronunciationId": "w:houseboat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

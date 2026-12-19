@@ -1,0 +1,80 @@
+{
+  "entryId": "w:well-thought-out",
+  "headword": "well-thought-out",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "thought",
+        "kind": "part",
+        "entryId": "w:think"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwelθˌɔːtˌaʊt/",
+    "us": "/ˈwelθˌɔːtˌaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-thought-out#p-main",
+      "ipa": {
+        "uk": "/ˈwelθˌɔːtˌaʊt/",
+        "us": "/ˈwelθˌɔːtˌaʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-thought-out#s1",
+      "pos": "adj.",
+      "glossZh": "周密的；经过充分考虑的",
+      "pronunciationId": "w:well-thought-out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

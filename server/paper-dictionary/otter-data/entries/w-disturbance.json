@@ -1,0 +1,92 @@
+{
+  "entryId": "w:disturbance",
+  "headword": "disturbance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:disturb",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "disturb",
+        "kind": "base",
+        "entryId": "w:disturb"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstɜːbəns/",
+    "us": "/dɪˈstɜːrbəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disturbance#p-main",
+      "ipa": {
+        "uk": "/dɪˈstɜːbəns/",
+        "us": "/dɪˈstɜːrbəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disturbances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disturbance#s1",
+      "pos": "n.",
+      "glossZh": "扰动；受干扰",
+      "pronunciationId": "w:disturbance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disturbance#s2",
+      "pos": "n.",
+      "glossZh": "喧闹；骚乱",
+      "pronunciationId": "w:disturbance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

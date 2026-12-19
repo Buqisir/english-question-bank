@@ -1,0 +1,98 @@
+{
+  "entryId": "w:uncommon",
+  "headword": "uncommon",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:common",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "common",
+        "kind": "base",
+        "entryId": "w:common"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkɒmən/",
+    "us": "/ˌʌnˈkɑːmən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncommon#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkɒmən/",
+        "us": "/ˌʌnˈkɑːmən/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uncommoner",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "uncommonest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncommon#s1",
+      "pos": "adj.",
+      "glossZh": "不常见的",
+      "pronunciationId": "w:uncommon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:uncommon#s2",
+      "pos": "adj.",
+      "glossZh": "非同寻常的；出众的",
+      "pronunciationId": "w:uncommon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

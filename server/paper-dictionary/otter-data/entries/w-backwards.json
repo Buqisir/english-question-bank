@@ -1,0 +1,72 @@
+{
+  "entryId": "w:backwards",
+  "headword": "backwards",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:back",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "back",
+        "kind": "base",
+        "entryId": "w:back"
+      },
+      {
+        "text": "wards",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbækwɜːdz/",
+    "us": "/ˈbækwɜːrdz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backwards#p-main",
+      "ipa": {
+        "uk": "/ˈbækwɜːdz/",
+        "us": "/ˈbækwɜːrdz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backwards#s1",
+      "pos": "adv.",
+      "glossZh": "向后地；朝后方",
+      "pronunciationId": "w:backwards#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "normalise"
+  ],
   "ipa": {
     "uk": "/ˈnɔːməlaɪz/",
     "us": "/ˈnɔːrməlaɪz/"
@@ -59,6 +61,27 @@
     },
     {
       "form": "normalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "normalises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "normalising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "normalised",
       "tags": [
         "participle",
         "past"

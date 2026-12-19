@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unwillingly",
+  "headword": "unwillingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:willingly",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "willingly",
+        "kind": "base",
+        "entryId": "w:willingly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈwɪlɪŋli/",
+    "us": "/ˌʌnˈwɪlɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unwillingly#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈwɪlɪŋli/",
+        "us": "/ˌʌnˈwɪlɪŋli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unwillingly#s1",
+      "pos": "adv.",
+      "glossZh": "不情愿地；勉强地",
+      "pronunciationId": "w:unwillingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,63 @@
+{
+  "entryId": "w:desertification",
+  "headword": "desertification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:desert",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "desert",
+        "kind": "base",
+        "entryId": "w:desert"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:desertification#s1",
+      "pos": "n.",
+      "glossZh": "荒漠化",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

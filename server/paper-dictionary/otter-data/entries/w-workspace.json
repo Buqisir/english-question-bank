@@ -1,0 +1,79 @@
+{
+  "entryId": "w:workspace",
+  "headword": "workspace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      },
+      {
+        "text": "space",
+        "kind": "part",
+        "entryId": "w:space"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːkˌspeɪs/",
+    "us": "/ˈwɜːrkˌspeɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:workspace#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːkˌspeɪs/",
+        "us": "/ˈwɜːrkˌspeɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "workspaces",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:workspace#s1",
+      "pos": "n.",
+      "glossZh": "工作区；工作空间",
+      "pronunciationId": "w:workspace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

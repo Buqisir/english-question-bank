@@ -1,0 +1,72 @@
+{
+  "entryId": "w:restlessly",
+  "headword": "restlessly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:restless",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "restless",
+        "kind": "base",
+        "entryId": "w:restless"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrestləsli/",
+    "us": "/ˈrestləsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restlessly#p-main",
+      "ipa": {
+        "uk": "/ˈrestləsli/",
+        "us": "/ˈrestləsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restlessly#s1",
+      "pos": "adv.",
+      "glossZh": "焦躁不安地",
+      "pronunciationId": "w:restlessly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:growth",
+  "headword": "growth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:grow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "grow",
+        "kind": "base",
+        "entryId": "w:grow"
+      },
+      {
+        "text": "th",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡrəʊθ/",
+    "us": "/ɡroʊθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:growth#p-main",
+      "ipa": {
+        "uk": "/ɡrəʊθ/",
+        "us": "/ɡroʊθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "growths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:growth#s1",
+      "pos": "n.",
+      "glossZh": "生长；发育；成长",
+      "pronunciationId": "w:growth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:growth#s2",
+      "pos": "n.",
+      "glossZh": "增长；增加",
+      "pronunciationId": "w:growth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

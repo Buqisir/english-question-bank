@@ -1,0 +1,82 @@
+{
+  "entryId": "w:co-author",
+  "headword": "co-author",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:author",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "author",
+        "kind": "base",
+        "entryId": "w:author"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "co-authors",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "co-authoring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "co-authored",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-author#s1",
+      "pos": "n.",
+      "glossZh": "合著者；共同作者",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:wildflower",
+  "headword": "wildflower",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wild",
+        "kind": "part",
+        "entryId": "w:wild"
+      },
+      {
+        "text": "flower",
+        "kind": "part",
+        "entryId": "w:flower"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwaɪldflaʊə/",
+    "us": "/ˈwaɪldflaʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wildflower#p-main",
+      "ipa": {
+        "uk": "/ˈwaɪldflaʊə/",
+        "us": "/ˈwaɪldflaʊər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wildflowers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wildflower#s1",
+      "pos": "n.",
+      "glossZh": "野花",
+      "pronunciationId": "w:wildflower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

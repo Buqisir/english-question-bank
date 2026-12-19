@@ -1,0 +1,107 @@
+{
+  "entryId": "w:reconstruct",
+  "headword": "reconstruct",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:construct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "construct",
+        "kind": "base",
+        "entryId": "w:construct"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːkənˈstrʌkt/",
+    "us": "/ˌriːkənˈstrʌkt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reconstruct#p-main",
+      "ipa": {
+        "uk": "/ˌriːkənˈstrʌkt/",
+        "us": "/ˌriːkənˈstrʌkt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reconstructs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reconstructing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reconstructed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reconstruct#s1",
+      "pos": "v.",
+      "glossZh": "重建",
+      "pronunciationId": "w:reconstruct#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reconstruct#s2",
+      "pos": "v.",
+      "glossZh": "（根据证据）还原",
+      "pronunciationId": "w:reconstruct#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

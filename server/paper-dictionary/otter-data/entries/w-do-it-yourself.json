@@ -1,0 +1,90 @@
+{
+  "entryId": "w:do-it-yourself",
+  "headword": "do-it-yourself",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "do",
+        "kind": "part",
+        "entryId": "w:do"
+      },
+      {
+        "text": "it",
+        "kind": "part",
+        "entryId": "w:it"
+      },
+      {
+        "text": "yourself",
+        "kind": "part",
+        "entryId": "w:yourself"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌduː ˈɪt jɔːself/",
+    "us": "/ˌduː ˈɪt jʊrself/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:do-it-yourself#p-main",
+      "ipa": {
+        "uk": "/ˌduː ˈɪt jɔːself/",
+        "us": "/ˌduː ˈɪt jʊrself/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:do-it-yourself#s1",
+      "pos": "adj.",
+      "glossZh": "自己动手的",
+      "pronunciationId": "w:do-it-yourself#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:do-it-yourself#s2",
+      "pos": "n.",
+      "glossZh": "自己动手做",
+      "pronunciationId": "w:do-it-yourself#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

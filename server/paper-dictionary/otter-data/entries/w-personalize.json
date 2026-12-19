@@ -1,0 +1,94 @@
+{
+  "entryId": "w:personalize",
+  "headword": "personalize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:personal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "personal",
+        "kind": "base",
+        "entryId": "w:personal"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɜːsənəlaɪz/",
+    "us": "/ˈpɜːrsənəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:personalize#p-main",
+      "ipa": {
+        "uk": "/ˈpɜːsənəlaɪz/",
+        "us": "/ˈpɜːrsənəlaɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "personalized",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "personalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "personalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:personalize#s1",
+      "pos": "v.",
+      "glossZh": "使个性化；按个人需要定制",
+      "pronunciationId": "w:personalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

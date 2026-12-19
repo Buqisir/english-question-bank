@@ -1,0 +1,64 @@
+{
+  "entryId": "w:pen-and-paper",
+  "headword": "pen-and-paper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "pen",
+        "kind": "part",
+        "entryId": "w:pan"
+      },
+      {
+        "text": "and",
+        "kind": "part",
+        "entryId": "w:and"
+      },
+      {
+        "text": "paper",
+        "kind": "part",
+        "entryId": "w:paper"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pen-and-paper#s1",
+      "pos": "adj.",
+      "glossZh": "纸笔完成的",
+      "pronunciationId": null,
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

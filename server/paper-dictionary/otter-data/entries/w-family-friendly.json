@@ -1,0 +1,75 @@
+{
+  "entryId": "w:family-friendly",
+  "headword": "family-friendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "family",
+        "kind": "part",
+        "entryId": "w:family"
+      },
+      {
+        "text": "friendly",
+        "kind": "part",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfæməliːfrˌendli/",
+    "us": "/ˈfæməliːfrˌendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:family-friendly#p-main",
+      "ipa": {
+        "uk": "/ˈfæməliːfrˌendli/",
+        "us": "/ˈfæməliːfrˌendli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:family-friendly#s1",
+      "pos": "adj.",
+      "glossZh": "适合全家的",
+      "pronunciationId": "w:family-friendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

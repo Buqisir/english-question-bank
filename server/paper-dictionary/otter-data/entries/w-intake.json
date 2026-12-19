@@ -1,0 +1,92 @@
+{
+  "entryId": "w:intake",
+  "headword": "intake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:take",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "in",
+        "kind": "prefix"
+      },
+      {
+        "text": "take",
+        "kind": "base",
+        "entryId": "w:take"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnteɪk/",
+    "us": "/ˈɪnteɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intake#p-main",
+      "ipa": {
+        "uk": "/ˈɪnteɪk/",
+        "us": "/ˈɪnteɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "intakes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intake#s1",
+      "pos": "n.",
+      "glossZh": "摄入量；吸入量",
+      "pronunciationId": "w:intake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intake#s2",
+      "pos": "n.",
+      "glossZh": "（一批）新招收的人",
+      "pronunciationId": "w:intake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

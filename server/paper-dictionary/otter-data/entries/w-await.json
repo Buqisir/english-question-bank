@@ -1,0 +1,93 @@
+{
+  "entryId": "w:await",
+  "headword": "await",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wait",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈweɪt/",
+    "us": "/əˈweɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:await#p-main",
+      "ipa": {
+        "uk": "/əˈweɪt/",
+        "us": "/əˈweɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "awaits",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "awaiting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "awaited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:await#s1",
+      "pos": "v.",
+      "glossZh": "等待；等候",
+      "pronunciationId": "w:await#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:await#s2",
+      "pos": "v.",
+      "glossZh": "期待；预期",
+      "pronunciationId": "w:await#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

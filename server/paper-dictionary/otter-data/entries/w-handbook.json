@@ -1,0 +1,79 @@
+{
+  "entryId": "w:handbook",
+  "headword": "handbook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      },
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhændˌbʊk/",
+    "us": "/ˈhændˌbʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:handbook#p-main",
+      "ipa": {
+        "uk": "/ˈhændˌbʊk/",
+        "us": "/ˈhændˌbʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "handbooks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:handbook#s1",
+      "pos": "n.",
+      "glossZh": "手册；指南",
+      "pronunciationId": "w:handbook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

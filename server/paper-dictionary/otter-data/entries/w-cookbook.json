@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cookbook",
+  "headword": "cookbook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cook",
+        "kind": "part",
+        "entryId": "w:cook"
+      },
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʊkˌbʊk/",
+    "us": "/ˈkʊkˌbʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cookbook#p-main",
+      "ipa": {
+        "uk": "/ˈkʊkˌbʊk/",
+        "us": "/ˈkʊkˌbʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cookbooks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cookbook#s1",
+      "pos": "n.",
+      "glossZh": "食谱书",
+      "pronunciationId": "w:cookbook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

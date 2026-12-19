@@ -1,0 +1,85 @@
+{
+  "entryId": "w:faithful",
+  "headword": "faithful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:faith",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "faith",
+        "kind": "base",
+        "entryId": "w:faith"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfeɪθfl/",
+    "us": "/ˈfeɪθfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:faithful#p-main",
+      "ipa": {
+        "uk": "/ˈfeɪθfl/",
+        "us": "/ˈfeɪθfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:faithful#s1",
+      "pos": "adj.",
+      "glossZh": "忠诚的；忠贞的",
+      "pronunciationId": "w:faithful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:faithful#s2",
+      "pos": "adj.",
+      "glossZh": "可靠的；值得信赖的",
+      "pronunciationId": "w:faithful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

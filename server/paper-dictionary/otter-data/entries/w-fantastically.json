@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fantastically",
+  "headword": "fantastically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fantastic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fantastic",
+        "kind": "base",
+        "entryId": "w:fantastic"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fænˈtæstɪkli/",
+    "us": "/fænˈtæstɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fantastically#p-main",
+      "ipa": {
+        "uk": "/fænˈtæstɪkli/",
+        "us": "/fænˈtæstɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fantastically#s1",
+      "pos": "adv.",
+      "glossZh": "极其；非常",
+      "pronunciationId": "w:fantastically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

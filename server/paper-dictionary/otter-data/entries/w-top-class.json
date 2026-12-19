@@ -1,0 +1,75 @@
+{
+  "entryId": "w:top-class",
+  "headword": "top-class",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      },
+      {
+        "text": "class",
+        "kind": "part",
+        "entryId": "w:class"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/tɒp klɑːs/",
+    "us": "/tɑːp klɑːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:top-class#p-main",
+      "ipa": {
+        "uk": "/tɒp klɑːs/",
+        "us": "/tɑːp klɑːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:top-class#s1",
+      "pos": "adj.",
+      "glossZh": "顶尖的；最高水平的",
+      "pronunciationId": "w:top-class#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

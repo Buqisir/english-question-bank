@@ -1,0 +1,60 @@
+{
+  "entryId": "w:unsatisfied",
+  "headword": "unsatisfied",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʌnˌsætɪsfaɪd/",
+    "us": "/ˈʌnˌsætɪsfaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unsatisfied#p-main",
+      "ipa": {
+        "uk": "/ˈʌnˌsætɪsfaɪd/",
+        "us": "/ˈʌnˌsætɪsfaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unsatisfied#s1",
+      "pos": "adj.",
+      "glossZh": "不满意的",
+      "pronunciationId": "w:unsatisfied#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

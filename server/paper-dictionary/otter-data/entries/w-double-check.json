@@ -1,0 +1,94 @@
+{
+  "entryId": "w:double-check",
+  "headword": "double-check",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "double",
+        "kind": "part",
+        "entryId": "w:double"
+      },
+      {
+        "text": "check",
+        "kind": "part",
+        "entryId": "w:check"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdʌbl ˈtʃek/",
+    "us": "/ˌdʌbl ˈtʃek/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:double-check#p-main",
+      "ipa": {
+        "uk": "/ˌdʌbl ˈtʃek/",
+        "us": "/ˌdʌbl ˈtʃek/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "double-checks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "double-checking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "double-checked",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:double-check#s1",
+      "pos": "v.",
+      "glossZh": "再次核对；复查",
+      "pronunciationId": "w:double-check#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

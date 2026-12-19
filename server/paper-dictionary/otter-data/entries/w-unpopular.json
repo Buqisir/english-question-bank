@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unpopular",
+  "headword": "unpopular",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:popular",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "popular",
+        "kind": "base",
+        "entryId": "w:popular"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈpɒpjələ/",
+    "us": "/ˌʌnˈpɑːpjələr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unpopular#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈpɒpjələ/",
+        "us": "/ˌʌnˈpɑːpjələr/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unpopular#s1",
+      "pos": "adj.",
+      "glossZh": "不受欢迎的",
+      "pronunciationId": "w:unpopular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

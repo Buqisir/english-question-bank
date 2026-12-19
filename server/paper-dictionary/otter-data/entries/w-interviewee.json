@@ -1,0 +1,83 @@
+{
+  "entryId": "w:interviewee",
+  "headword": "interviewee",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:view",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "view",
+        "kind": "base",
+        "entryId": "w:view"
+      },
+      {
+        "text": "ee",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəvjuːˈiː/",
+    "us": "/ˌɪntərvjuːˈiː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interviewee#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəvjuːˈiː/",
+        "us": "/ˌɪntərvjuːˈiː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "interviewees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interviewee#s1",
+      "pos": "n.",
+      "glossZh": "受访者；面试者",
+      "pronunciationId": "w:interviewee#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

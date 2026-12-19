@@ -1,0 +1,75 @@
+{
+  "entryId": "w:self-belief",
+  "headword": "self-belief",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:belief",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "belief",
+        "kind": "base",
+        "entryId": "w:belief"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈselfbɪlˌiːf/",
+    "us": "/ˈselfbɪlˌiːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-belief#p-main",
+      "ipa": {
+        "uk": "/ˈselfbɪlˌiːf/",
+        "us": "/ˈselfbɪlˌiːf/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-belief#s1",
+      "pos": "n.",
+      "glossZh": "自信；自我肯定",
+      "pronunciationId": "w:self-belief#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

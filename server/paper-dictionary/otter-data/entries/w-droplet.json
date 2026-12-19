@@ -1,0 +1,79 @@
+{
+  "entryId": "w:droplet",
+  "headword": "droplet",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "drop",
+        "kind": "part",
+        "entryId": "w:drop"
+      },
+      {
+        "text": "let",
+        "kind": "part",
+        "entryId": "w:let"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdrɒplət/",
+    "us": "/ˈdrɑːplət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:droplet#p-main",
+      "ipa": {
+        "uk": "/ˈdrɒplət/",
+        "us": "/ˈdrɑːplət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "droplets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:droplet#s1",
+      "pos": "n.",
+      "glossZh": "小液滴",
+      "pronunciationId": "w:droplet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

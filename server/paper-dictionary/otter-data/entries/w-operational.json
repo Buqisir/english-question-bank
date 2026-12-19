@@ -1,0 +1,85 @@
+{
+  "entryId": "w:operational",
+  "headword": "operational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:operation",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "operation",
+        "kind": "base",
+        "entryId": "w:operation"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒpɜːˈreɪʃənəl/",
+    "us": "/ˌɔːpɜːˈreɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:operational#p-main",
+      "ipa": {
+        "uk": "/ˌɒpɜːˈreɪʃənəl/",
+        "us": "/ˌɔːpɜːˈreɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:operational#s1",
+      "pos": "adj.",
+      "glossZh": "运营的；操作上的",
+      "pronunciationId": "w:operational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:operational#s2",
+      "pos": "adj.",
+      "glossZh": "可使用的；运转中的",
+      "pronunciationId": "w:operational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

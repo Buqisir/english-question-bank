@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fruitful",
+  "headword": "fruitful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fruit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fruit",
+        "kind": "base",
+        "entryId": "w:fruit"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfruːtfl/",
+    "us": "/ˈfruːtfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fruitful#p-main",
+      "ipa": {
+        "uk": "/ˈfruːtfl/",
+        "us": "/ˈfruːtfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fruitful#s1",
+      "pos": "adj.",
+      "glossZh": "富有成效的；有成果的",
+      "pronunciationId": "w:fruitful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

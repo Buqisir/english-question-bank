@@ -1,0 +1,79 @@
+{
+  "entryId": "w:experimenter",
+  "headword": "experimenter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:experiment",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "experiment",
+        "kind": "base",
+        "entryId": "w:experiment"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈsperɪməntə/",
+    "us": "/ɪkˈsperɪməntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:experimenter#p-main",
+      "ipa": {
+        "uk": "/ɪkˈsperɪməntə/",
+        "us": "/ɪkˈsperɪməntər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "experimenters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:experimenter#s1",
+      "pos": "n.",
+      "glossZh": "实验者；做实验的人",
+      "pronunciationId": "w:experimenter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

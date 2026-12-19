@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fluently",
+  "headword": "fluently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fluent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fluent",
+        "kind": "base",
+        "entryId": "w:fluent"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfluːəntli/",
+    "us": "/ˈfluːəntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fluently#p-main",
+      "ipa": {
+        "uk": "/ˈfluːəntli/",
+        "us": "/ˈfluːəntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fluently#s1",
+      "pos": "adv.",
+      "glossZh": "流利地",
+      "pronunciationId": "w:fluently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

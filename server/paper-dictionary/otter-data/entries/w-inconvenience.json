@@ -1,0 +1,92 @@
+{
+  "entryId": "w:inconvenience",
+  "headword": "inconvenience",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnkənˈviːnɪəns/",
+    "us": "/ˌɪnkənˈviːnjəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inconvenience#p-main",
+      "ipa": {
+        "uk": "/ˌɪnkənˈviːnɪəns/",
+        "us": "/ˌɪnkənˈviːnjəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inconveniences",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "inconveniencing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "inconvenienced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inconvenience#s1",
+      "pos": "n.",
+      "glossZh": "不便；不方便",
+      "pronunciationId": "w:inconvenience#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inconvenience#s2",
+      "pos": "v.",
+      "glossZh": "使感到不便；给……添麻烦",
+      "pronunciationId": "w:inconvenience#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

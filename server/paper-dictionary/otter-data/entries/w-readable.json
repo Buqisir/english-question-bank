@@ -1,0 +1,72 @@
+{
+  "entryId": "w:readable",
+  "headword": "readable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:read",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "read",
+        "kind": "base",
+        "entryId": "w:read"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːdəbəl/",
+    "us": "/ˈriːdəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:readable#p-main",
+      "ipa": {
+        "uk": "/ˈriːdəbəl/",
+        "us": "/ˈriːdəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:readable#s1",
+      "pos": "adj.",
+      "glossZh": "易读的；可读性强的",
+      "pronunciationId": "w:readable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

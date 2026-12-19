@@ -1,0 +1,65 @@
+{
+  "entryId": "w:beggar",
+  "headword": "beggar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:beg",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbeɡə/",
+    "us": "/ˈbeɡər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:beggar#p-main",
+      "ipa": {
+        "uk": "/ˈbeɡə/",
+        "us": "/ˈbeɡər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "beggars",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:beggar#s1",
+      "pos": "n.",
+      "glossZh": "乞讨者",
+      "pronunciationId": "w:beggar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

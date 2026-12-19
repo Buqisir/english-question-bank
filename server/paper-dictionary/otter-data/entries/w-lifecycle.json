@@ -1,0 +1,79 @@
+{
+  "entryId": "w:lifecycle",
+  "headword": "lifecycle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "life",
+        "kind": "part",
+        "entryId": "w:life"
+      },
+      {
+        "text": "cycle",
+        "kind": "part",
+        "entryId": "w:cycle"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪfsaɪkl/",
+    "us": "/ˈlaɪfsaɪkl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lifecycle#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪfsaɪkl/",
+        "us": "/ˈlaɪfsaɪkl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lifecycles",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lifecycle#s1",
+      "pos": "n.",
+      "glossZh": "生命周期",
+      "pronunciationId": "w:lifecycle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

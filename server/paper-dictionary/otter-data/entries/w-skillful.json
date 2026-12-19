@@ -1,0 +1,72 @@
+{
+  "entryId": "w:skillful",
+  "headword": "skillful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:skill",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "skill",
+        "kind": "base",
+        "entryId": "w:skill"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskɪlfl/",
+    "us": "/ˈskɪlfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skillful#p-main",
+      "ipa": {
+        "uk": "/ˈskɪlfl/",
+        "us": "/ˈskɪlfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skillful#s1",
+      "pos": "adj.",
+      "glossZh": "有技巧的；熟练的",
+      "pronunciationId": "w:skillful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

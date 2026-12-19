@@ -1,0 +1,108 @@
+{
+  "entryId": "w:bookmark",
+  "headword": "bookmark",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      },
+      {
+        "text": "mark",
+        "kind": "part",
+        "entryId": "w:mark"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʊkmɑːk/",
+    "us": "/ˈbʊkmɑːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bookmark#p-main",
+      "ipa": {
+        "uk": "/ˈbʊkmɑːk/",
+        "us": "/ˈbʊkmɑːrk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bookmarks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bookmarking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bookmarked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bookmark#s1",
+      "pos": "n.",
+      "glossZh": "书签",
+      "pronunciationId": "w:bookmark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bookmark#s2",
+      "pos": "v.",
+      "glossZh": "添加书签",
+      "pronunciationId": "w:bookmark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

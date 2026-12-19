@@ -1,0 +1,72 @@
+{
+  "entryId": "w:zookeeper",
+  "headword": "zookeeper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "zoo",
+        "kind": "part",
+        "entryId": "w:zoo"
+      },
+      {
+        "text": "keeper",
+        "kind": "part",
+        "entryId": "w:keeper"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈzuːkiːpə/",
+    "us": "/ˈzuːkiːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:zookeeper#p-main",
+      "ipa": {
+        "uk": "/ˈzuːkiːpə/",
+        "us": "/ˈzuːkiːpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:zookeeper#s1",
+      "pos": "n.",
+      "glossZh": "动物园饲养员",
+      "pronunciationId": "w:zookeeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

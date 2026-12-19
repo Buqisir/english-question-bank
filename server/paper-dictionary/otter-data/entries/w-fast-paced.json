@@ -1,0 +1,75 @@
+{
+  "entryId": "w:fast-paced",
+  "headword": "fast-paced",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fast",
+        "kind": "part",
+        "entryId": "w:fast"
+      },
+      {
+        "text": "paced",
+        "kind": "part",
+        "entryId": "w:pace"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɑːstpˌeɪst/",
+    "us": "/ˈfɑːstpˌeɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fast-paced#p-main",
+      "ipa": {
+        "uk": "/ˈfɑːstpˌeɪst/",
+        "us": "/ˈfɑːstpˌeɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fast-paced#s1",
+      "pos": "adj.",
+      "glossZh": "快节奏的",
+      "pronunciationId": "w:fast-paced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

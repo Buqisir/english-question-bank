@@ -1,0 +1,98 @@
+{
+  "entryId": "w:juicy",
+  "headword": "juicy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:juice",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "juice",
+        "kind": "base",
+        "entryId": "w:juice"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒuːsi/",
+    "us": "/ˈdʒuːsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:juicy#p-main",
+      "ipa": {
+        "uk": "/ˈdʒuːsi/",
+        "us": "/ˈdʒuːsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "juicier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "juiciest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:juicy#s1",
+      "pos": "adj.",
+      "glossZh": "汁水丰富的",
+      "pronunciationId": "w:juicy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:juicy#s2",
+      "pos": "adj.",
+      "glossZh": "刺激有趣的",
+      "pronunciationId": "w:juicy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

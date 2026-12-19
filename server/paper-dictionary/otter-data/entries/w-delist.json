@@ -1,0 +1,97 @@
+{
+  "entryId": "w:delist",
+  "headword": "delist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:list",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "de",
+        "kind": "prefix"
+      },
+      {
+        "text": "list",
+        "kind": "base",
+        "entryId": "w:list"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/diːˈlɪst/",
+    "us": "/diːˈlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:delist#p-main",
+      "ipa": {
+        "uk": "/diːˈlɪst/",
+        "us": "/diːˈlɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "delisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "delisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "delists",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:delist#s1",
+      "pos": "v.",
+      "glossZh": "从名单上除去",
+      "pronunciationId": "w:delist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

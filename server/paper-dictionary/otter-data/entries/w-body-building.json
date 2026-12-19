@@ -1,0 +1,72 @@
+{
+  "entryId": "w:body-building",
+  "headword": "body-building",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "body",
+        "kind": "part",
+        "entryId": "w:body"
+      },
+      {
+        "text": "building",
+        "kind": "part",
+        "entryId": "w:build"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɒdibɪldɪŋ/",
+    "us": "/ˈbɑːdibɪldɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:body-building#p-main",
+      "ipa": {
+        "uk": "/ˈbɒdibɪldɪŋ/",
+        "us": "/ˈbɑːdibɪldɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:body-building#s1",
+      "pos": "n.",
+      "glossZh": "健身；健美",
+      "pronunciationId": "w:body-building#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

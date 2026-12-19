@@ -1,0 +1,75 @@
+{
+  "entryId": "w:fair-skinned",
+  "headword": "fair-skinned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fair",
+        "kind": "part",
+        "entryId": "w:fair"
+      },
+      {
+        "text": "skinned",
+        "kind": "part",
+        "entryId": "w:skin"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfeəskˌɪnd/",
+    "us": "/ˈfeərskˌɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fair-skinned#p-main",
+      "ipa": {
+        "uk": "/ˈfeəskˌɪnd/",
+        "us": "/ˈfeərskˌɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fair-skinned#s1",
+      "pos": "adj.",
+      "glossZh": "皮肤白皙的",
+      "pronunciationId": "w:fair-skinned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

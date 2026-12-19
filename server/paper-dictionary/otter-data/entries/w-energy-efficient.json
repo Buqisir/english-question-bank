@@ -1,0 +1,72 @@
+{
+  "entryId": "w:energy-efficient",
+  "headword": "energy-efficient",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "energy",
+        "kind": "part",
+        "entryId": "w:energy"
+      },
+      {
+        "text": "efficient",
+        "kind": "part",
+        "entryId": "w:efficient"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌenədʒi ɪˈfɪʃnt/",
+    "us": "/ˌenərdʒi ɪˈfɪʃnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:energy-efficient#p-main",
+      "ipa": {
+        "uk": "/ˌenədʒi ɪˈfɪʃnt/",
+        "us": "/ˌenərdʒi ɪˈfɪʃnt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:energy-efficient#s1",
+      "pos": "adj.",
+      "glossZh": "节能的；耗能少的",
+      "pronunciationId": "w:energy-efficient#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

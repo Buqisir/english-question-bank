@@ -1,0 +1,72 @@
+{
+  "entryId": "w:craftsmanship",
+  "headword": "craftsmanship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:craftsman",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "craftsman",
+        "kind": "base",
+        "entryId": "w:craftsman"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkræftsmənʃɪp/",
+    "us": "/ˈkræftsmənʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:craftsmanship#p-main",
+      "ipa": {
+        "uk": "/ˈkræftsmənʃɪp/",
+        "us": "/ˈkræftsmənʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:craftsmanship#s1",
+      "pos": "n.",
+      "glossZh": "精湛手艺；工艺水平",
+      "pronunciationId": "w:craftsmanship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:admission",
+  "headword": "admission",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:admit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "admit",
+        "kind": "base",
+        "entryId": "w:admit"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ædˈmɪʃən/",
+    "us": "/ædˈmɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:admission#p-main",
+      "ipa": {
+        "uk": "/ædˈmɪʃən/",
+        "us": "/ædˈmɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "admissions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:admission#s1",
+      "pos": "n.",
+      "glossZh": "准入；入场",
+      "pronunciationId": "w:admission#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:admission#s2",
+      "pos": "n.",
+      "glossZh": "承认；认可",
+      "pronunciationId": "w:admission#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

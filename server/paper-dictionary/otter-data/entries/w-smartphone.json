@@ -1,0 +1,79 @@
+{
+  "entryId": "w:smartphone",
+  "headword": "smartphone",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "smart",
+        "kind": "part",
+        "entryId": "w:smart"
+      },
+      {
+        "text": "phone",
+        "kind": "part",
+        "entryId": "w:phone"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɑːtfəʊn/",
+    "us": "/ˈsmɑːrtfoʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smartphone#p-main",
+      "ipa": {
+        "uk": "/ˈsmɑːtfəʊn/",
+        "us": "/ˈsmɑːrtfoʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smartphones",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smartphone#s1",
+      "pos": "n.",
+      "glossZh": "智能手机",
+      "pronunciationId": "w:smartphone#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

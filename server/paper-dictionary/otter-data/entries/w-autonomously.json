@@ -1,0 +1,72 @@
+{
+  "entryId": "w:autonomously",
+  "headword": "autonomously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:autonomous",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "autonomous",
+        "kind": "base",
+        "entryId": "w:autonomous"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɔːˈtɒnəməsli/",
+    "us": "/ɔːˈtɑːnəməsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:autonomously#p-main",
+      "ipa": {
+        "uk": "/ɔːˈtɒnəməsli/",
+        "us": "/ɔːˈtɑːnəməsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:autonomously#s1",
+      "pos": "adv.",
+      "glossZh": "自主地；自动地",
+      "pronunciationId": "w:autonomously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

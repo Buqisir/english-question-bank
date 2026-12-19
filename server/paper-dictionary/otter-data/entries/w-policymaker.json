@@ -1,0 +1,79 @@
+{
+  "entryId": "w:policymaker",
+  "headword": "policymaker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "policy",
+        "kind": "part",
+        "entryId": "w:policy"
+      },
+      {
+        "text": "maker",
+        "kind": "part",
+        "entryId": "w:maker"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒləsimeɪkə/",
+    "us": "/ˈpɑːləsimeɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:policymaker#p-main",
+      "ipa": {
+        "uk": "/ˈpɒləsimeɪkə/",
+        "us": "/ˈpɑːləsimeɪkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "policymakers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:policymaker#s1",
+      "pos": "n.",
+      "glossZh": "政策制定者；决策者",
+      "pronunciationId": "w:policymaker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

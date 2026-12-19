@@ -1,0 +1,77 @@
+{
+  "entryId": "w:automotive",
+  "headword": "automotive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɔːtəˈməʊtɪv/",
+    "us": "/ˌɔːtəˈmoʊtɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:automotive#p-main",
+      "ipa": {
+        "uk": "/ˌɔːtəˈməʊtɪv/",
+        "us": "/ˌɔːtəˈmoʊtɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "automotives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:automotive#s1",
+      "pos": "adj.",
+      "glossZh": "汽车的；汽车工业的",
+      "pronunciationId": "w:automotive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:automotive#s2",
+      "pos": "n.",
+      "glossZh": "汽车行业；汽车市场",
+      "pronunciationId": "w:automotive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

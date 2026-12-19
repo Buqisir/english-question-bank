@@ -1,0 +1,79 @@
+{
+  "entryId": "w:predictor",
+  "headword": "predictor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:predict",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "predict",
+        "kind": "base",
+        "entryId": "w:predict"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prɪˈdɪktə/",
+    "us": "/prɪˈdɪktər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:predictor#p-main",
+      "ipa": {
+        "uk": "/prɪˈdɪktə/",
+        "us": "/prɪˈdɪktər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "predictors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:predictor#s1",
+      "pos": "n.",
+      "glossZh": "预示因素",
+      "pronunciationId": "w:predictor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

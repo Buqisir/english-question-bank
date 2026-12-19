@@ -1,0 +1,72 @@
+{
+  "entryId": "w:actionable",
+  "headword": "actionable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:action",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "action",
+        "kind": "base",
+        "entryId": "w:action"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈækʃənəbəl/",
+    "us": "/ˈækʃənəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:actionable#p-main",
+      "ipa": {
+        "uk": "/ˈækʃənəbəl/",
+        "us": "/ˈækʃənəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:actionable#s1",
+      "pos": "adj.",
+      "glossZh": "可付诸行动的；切实可行的",
+      "pronunciationId": "w:actionable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

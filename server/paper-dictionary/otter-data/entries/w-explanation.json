@@ -1,0 +1,78 @@
+{
+  "entryId": "w:explanation",
+  "headword": "explanation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:explain",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌekspləˈneɪʃən/",
+    "us": "/ˌekspləˈneɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:explanation#p-main",
+      "ipa": {
+        "uk": "/ˌekspləˈneɪʃən/",
+        "us": "/ˌekspləˈneɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "explanations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:explanation#s1",
+      "pos": "n.",
+      "glossZh": "解释；说明",
+      "pronunciationId": "w:explanation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:explanation#s2",
+      "pos": "n.",
+      "glossZh": "理由；原因",
+      "pronunciationId": "w:explanation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

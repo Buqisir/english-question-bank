@@ -1,0 +1,64 @@
+{
+  "entryId": "w:injustice",
+  "headword": "injustice",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈdʒʌstɪs/",
+    "us": "/ɪnˈdʒʌstɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:injustice#p-main",
+      "ipa": {
+        "uk": "/ɪnˈdʒʌstɪs/",
+        "us": "/ɪnˈdʒʌstɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "injustices",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:injustice#s1",
+      "pos": "n.",
+      "glossZh": "不公正；不公平",
+      "pronunciationId": "w:injustice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

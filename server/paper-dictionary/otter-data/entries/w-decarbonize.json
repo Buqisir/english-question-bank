@@ -1,0 +1,98 @@
+{
+  "entryId": "w:decarbonize",
+  "headword": "decarbonize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:carbon",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "de",
+        "kind": "prefix"
+      },
+      {
+        "text": "carbon",
+        "kind": "base",
+        "entryId": "w:carbon"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːˈkɑːbənaɪz/",
+    "us": "/ˌdiːˈkɑːrbənaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decarbonize#p-main",
+      "ipa": {
+        "uk": "/ˌdiːˈkɑːbənaɪz/",
+        "us": "/ˌdiːˈkɑːrbənaɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "decarbonizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decarbonized",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "decarbonizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decarbonize#s1",
+      "pos": "v.",
+      "glossZh": "减少碳排放；脱碳",
+      "pronunciationId": "w:decarbonize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

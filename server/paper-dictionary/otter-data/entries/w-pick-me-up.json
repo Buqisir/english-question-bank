@@ -1,0 +1,87 @@
+{
+  "entryId": "w:pick-me-up",
+  "headword": "pick-me-up",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "pick",
+        "kind": "part",
+        "entryId": "w:pick"
+      },
+      {
+        "text": "me",
+        "kind": "part",
+        "entryId": "w:me"
+      },
+      {
+        "text": "up",
+        "kind": "part",
+        "entryId": "w:up"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɪkmiːʌp/",
+    "us": "/ˈpɪkmiːʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pick-me-up#p-main",
+      "ipa": {
+        "uk": "/ˈpɪkmiːʌp/",
+        "us": "/ˈpɪkmiːʌp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "pick-me-ups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pick-me-up#s1",
+      "pos": "n.",
+      "glossZh": "提神的东西；令人振奋的事",
+      "pronunciationId": "w:pick-me-up#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

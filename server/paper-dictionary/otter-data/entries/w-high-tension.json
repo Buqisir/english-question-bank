@@ -1,0 +1,72 @@
+{
+  "entryId": "w:high-tension",
+  "headword": "high-tension",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "part",
+        "entryId": "w:high"
+      },
+      {
+        "text": "tension",
+        "kind": "part",
+        "entryId": "w:tension"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪ ˈtenʃn/",
+    "us": "/ˌhaɪ ˈtenʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-tension#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ ˈtenʃn/",
+        "us": "/ˌhaɪ ˈtenʃn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-tension#s1",
+      "pos": "adj.",
+      "glossZh": "高度紧张的",
+      "pronunciationId": "w:high-tension#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

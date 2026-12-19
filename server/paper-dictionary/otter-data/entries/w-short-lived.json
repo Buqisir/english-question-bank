@@ -1,0 +1,72 @@
+{
+  "entryId": "w:short-lived",
+  "headword": "short-lived",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "short",
+        "kind": "part",
+        "entryId": "w:short"
+      },
+      {
+        "text": "lived",
+        "kind": "part",
+        "entryId": "w:live"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃɔːtˈlɪvd/",
+    "us": "/ʃɔːrtˈlɪvd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:short-lived#p-main",
+      "ipa": {
+        "uk": "/ʃɔːtˈlɪvd/",
+        "us": "/ʃɔːrtˈlɪvd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:short-lived#s1",
+      "pos": "adj.",
+      "glossZh": "短暂的；短命的",
+      "pronunciationId": "w:short-lived#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

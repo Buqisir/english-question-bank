@@ -22,9 +22,9 @@ const classify = createStrayClassifier({
 const expect = {
   "can't": 'contraction', "author's": 'contraction',
   shots: 'inflection',
-  carelessly: 'derivation', gladly: 'derivation', exactness: 'derivation', playfulness: 'derivation', probable: 'derivation',
+  exactness: 'derivation', playfulness: 'derivation', probable: 'derivation',
   bookcase: 'compound', 'one-hour': 'compound', 'counter-reaction': 'compound',
-  revenue: 'offList', solitude: 'offList', unhappiness: 'derivation', moderate: 'offList', shed: 'offList', stove: 'offList',
+  revenue: 'offList', solitude: 'offList', moderate: 'offList', shed: 'offList', stove: 'offList',
   dependency: 'derivation', commissioned: 'offList', rep: 'offList',
   // 课标只列了派生词的词根（adorable 在表里，adore 不在）算已知；意思不相干的拼法不算。
   adore: 'rootOfListed', adored: 'rootOfListed',
@@ -32,6 +32,8 @@ const expect = {
   carefully: 'inflection', unexpected: 'inflection', importance: 'inflection', happily: 'inflection', wildlife: 'inflection',
   textbook: 'inflection', exact: 'inflection', bottleneck: 'inflection', timetable: 'inflection', urgency: 'inflection',
   envisioning: 'inflection', restorations: 'inflection', accommodate: 'inflection', alternate: 'inflection',
+  // 12-19 补漏批（卷里出现、之前漏统计的派生词）同样按自己的词条算已知。
+  carelessly: 'inflection', gladly: 'inflection', unhappiness: 'inflection', prepay: 'inflection', growth: 'inflection',
   // 升了正式词条的词根（curriculumRoot，BUB-518 Owner 12-16）按自己的词条算已知。
   arrange: 'inflection', arranged: 'inflection', propose: 'inflection', construct: 'inflection', locate: 'inflection',
   assist: 'inflection', inform: 'inflection', suite: 'offList', verse: 'offList', sever: 'offList', butte: 'offList',
@@ -40,7 +42,8 @@ const wrong = Object.entries(expect).filter(([word, kind]) => classify(word).kin
 assert.deepEqual(wrong, [])
 assert.equal(classify('counter-reaction').base, 'w:reaction')
 assert.equal(classify('importance').base, 'w:importance')
-assert.equal(classify('carelessly').base, 'w:careless')
+assert.equal(classify('carelessly').base, 'w:carelessly')
+assert.equal(classify('exactness').base, 'w:exact')
 assert.equal(classify('proposing').base, 'w:propose')
 assert.equal(classify('accommodating').base, 'w:accommodate')
 assert.equal(classify('alternately').base, 'w:alternate')

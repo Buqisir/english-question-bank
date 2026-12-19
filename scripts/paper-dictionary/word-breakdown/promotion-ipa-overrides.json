@@ -1,5 +1,5 @@
 {
- "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。",
+ "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。",
  "words": {
   "additionally": {
    "uk": "/əˈdɪʃənəli/",
@@ -200,6 +200,290 @@
   "adaptability": {
    "uk": "/əˌdæptəˈbɪləti/",
    "us": "/əˌdæptəˈbɪləti/"
+  },
+  "body-building": {
+   "uk": "/ˈbɒdibɪldɪŋ/",
+   "us": "/ˈbɑːdibɪldɪŋ/"
+  },
+  "cross-country": {
+   "uk": "/ˌkrɒsˈkʌntri/",
+   "us": "/ˌkrɔːsˈkʌntri/"
+  },
+  "earnings": {
+   "uk": "/ˈɜːnɪŋz/",
+   "us": "/ˈɜːrnɪŋz/"
+  },
+  "energy-intensive": {
+   "uk": "/ˌenədʒi ɪnˈtensɪv/",
+   "us": "/ˌenərdʒi ɪnˈtensɪv/"
+  },
+  "energy-efficient": {
+   "uk": "/ˌenədʒi ɪˈfɪʃnt/",
+   "us": "/ˌenərdʒi ɪˈfɪʃnt/"
+  },
+  "energy-related": {
+   "uk": "/ˌenədʒi rɪˈleɪtɪd/",
+   "us": "/ˌenərdʒi rɪˈleɪtɪd/"
+  },
+  "energy-saving": {
+   "uk": "/ˈenədʒi ˌseɪvɪŋ/",
+   "us": "/ˈenərdʒi ˌseɪvɪŋ/"
+  },
+  "eye-opening": {
+   "uk": "/ˈaɪ əʊpənɪŋ/",
+   "us": "/ˈaɪ oʊpənɪŋ/"
+  },
+  "lawmaker": {
+   "uk": "/ˈlɔːmeɪkə/",
+   "us": "/ˈlɔːmeɪkər/"
+  },
+  "life-giving": {
+   "uk": "/ˈlaɪf ɡɪvɪŋ/",
+   "us": "/ˈlaɪf ɡɪvɪŋ/"
+  },
+  "mispronunciation": {
+   "uk": "/ˌmɪsprəˌnʌnsiˈeɪʃn/",
+   "us": "/ˌmɪsprəˌnʌnsiˈeɪʃn/"
+  },
+  "never-ending": {
+   "uk": "/ˌnevər ˈendɪŋ/",
+   "us": "/ˌnevər ˈendɪŋ/"
+  },
+  "non-reader": {
+   "uk": "/ˌnɒn ˈriːdə/",
+   "us": "/ˌnɑːn ˈriːdər/"
+  },
+  "offshore": {
+   "uk": "/ˌɒfˈʃɔː/",
+   "us": "/ˌɔːfˈʃɔːr/"
+  },
+  "open-air": {
+   "uk": "/ˌəʊpən ˈeə/",
+   "us": "/ˌoʊpən ˈer/"
+  },
+  "self-confidence": {
+   "uk": "/ˌself ˈkɒnfɪdəns/",
+   "us": "/ˌself ˈkɑːnfɪdəns/"
+  },
+  "southernmost": {
+   "uk": "/ˈsʌðənməʊst/",
+   "us": "/ˈsʌðərnmoʊst/"
+  },
+  "sportswear": {
+   "uk": "/ˈspɔːtsweə/",
+   "us": "/ˈspɔːrtswer/"
+  },
+  "strong-willed": {
+   "uk": "/ˌstrɒŋ ˈwɪld/",
+   "us": "/ˌstrɔːŋ ˈwɪld/"
+  },
+  "self-worth": {
+   "uk": "/ˌself ˈwɜːθ/",
+   "us": "/ˌself ˈwɜːrθ/"
+  },
+  "year-round": {
+   "uk": "/ˌjɪə ˈraʊnd/",
+   "us": "/ˌjɪr ˈraʊnd/"
+  },
+  "decarbonize": {
+   "uk": "/ˌdiːˈkɑːbənaɪz/",
+   "us": "/ˌdiːˈkɑːrbənaɪz/"
+  },
+  "internalise": {
+   "uk": "/ɪnˈtɜːnəlaɪz/",
+   "us": "/ɪnˈtɜːrnəlaɪz/"
+  },
+  "approvingly": {
+   "uk": "/əˈpruːvɪŋli/",
+   "us": "/əˈpruːvɪŋli/"
+  },
+  "award-winning": {
+   "uk": "/əˈwɔːd wɪnɪŋ/",
+   "us": "/əˈwɔːrd wɪnɪŋ/"
+  },
+  "sought-after": {
+   "uk": "/ˈsɔːt ɑːftə/",
+   "us": "/ˈsɔːt æftər/"
+  },
+  "world-class": {
+   "uk": "/ˌwɜːld ˈklɑːs/",
+   "us": "/ˌwɜːrld ˈklæs/"
+  },
+  "hardworking": {
+   "uk": "/ˌhɑːdˈwɜːkɪŋ/",
+   "us": "/ˌhɑːrdˈwɜːrkɪŋ/"
+  },
+  "sharp-eyed": {
+   "uk": "/ˌʃɑːp ˈaɪd/",
+   "us": "/ˌʃɑːrp ˈaɪd/"
+  },
+  "bookmark": {
+   "uk": "/ˈbʊkmɑːk/",
+   "us": "/ˈbʊkmɑːrk/"
+  },
+  "cashier": {
+   "uk": "/kæˈʃɪə/",
+   "us": "/kæˈʃɪr/"
+  },
+  "competitor": {
+   "uk": "/kəmˈpetɪtə/",
+   "us": "/kəmˈpetɪtər/"
+  },
+  "coursework": {
+   "uk": "/ˈkɔːswɜːk/",
+   "us": "/ˈkɔːrswɜːrk/"
+  },
+  "disorganized": {
+   "uk": "/dɪsˈɔːɡənaɪzd/",
+   "us": "/dɪsˈɔːrɡənaɪzd/"
+  },
+  "empower": {
+   "uk": "/ɪmˈpaʊə/",
+   "us": "/ɪmˈpaʊər/"
+  },
+  "haircut": {
+   "uk": "/ˈheəkʌt/",
+   "us": "/ˈherkʌt/"
+  },
+  "influencer": {
+   "uk": "/ˈɪnfluənsə/",
+   "us": "/ˈɪnfluənsər/"
+  },
+  "initiator": {
+   "uk": "/ɪˈnɪʃieɪtə/",
+   "us": "/ɪˈnɪʃieɪtər/"
+  },
+  "interviewee": {
+   "uk": "/ˌɪntəvjuːˈiː/",
+   "us": "/ˌɪntərvjuːˈiː/"
+  },
+  "manpower": {
+   "uk": "/ˈmænpaʊə/",
+   "us": "/ˈmænpaʊər/"
+  },
+  "normalise": {
+   "uk": "/ˈnɔːməlaɪz/",
+   "us": "/ˈnɔːrməlaɪz/"
+  },
+  "outdoors": {
+   "uk": "/ˌaʊtˈdɔːz/",
+   "us": "/ˌaʊtˈdɔːrz/"
+  },
+  "personalize": {
+   "uk": "/ˈpɜːsənəlaɪz/",
+   "us": "/ˈpɜːrsənəlaɪz/"
+  },
+  "persuasive": {
+   "uk": "/pəˈsweɪsɪv/",
+   "us": "/pərˈsweɪsɪv/"
+  },
+  "ridership": {
+   "uk": "/ˈraɪdəʃɪp/",
+   "us": "/ˈraɪdərʃɪp/"
+  },
+  "salesperson": {
+   "uk": "/ˈseɪlzpɜːsn/",
+   "us": "/ˈseɪlzpɜːrsn/"
+  },
+  "skywards": {
+   "uk": "/ˈskaɪwədz/",
+   "us": "/ˈskaɪwərdz/"
+  },
+  "unconcerned": {
+   "uk": "/ˌʌnkənˈsɜːnd/",
+   "us": "/ˌʌnkənˈsɜːrnd/"
+  },
+  "undervalued": {
+   "uk": "/ˌʌndəˈvæljuːd/",
+   "us": "/ˌʌndərˈvæljuːd/"
+  },
+  "unforgiving": {
+   "uk": "/ˌʌnfəˈɡɪvɪŋ/",
+   "us": "/ˌʌnfərˈɡɪvɪŋ/"
+  },
+  "viewership": {
+   "uk": "/ˈvjuːəʃɪp/",
+   "us": "/ˈvjuːərʃɪp/"
+  },
+  "workable": {
+   "uk": "/ˈwɜːkəbl/",
+   "us": "/ˈwɜːrkəbl/"
+  },
+  "affordability": {
+   "uk": "/əˌfɔːdəˈbɪləti/",
+   "us": "/əˌfɔːrdəˈbɪləti/"
+  },
+  "battery-powered": {
+   "uk": "/ˈbætri paʊəd/",
+   "us": "/ˈbætəri paʊərd/"
+  },
+  "co-worker": {
+   "uk": "/ˈkəʊ wɜːkə/",
+   "us": "/ˈkoʊ wɜːrkər/"
+  },
+  "firewood": {
+   "uk": "/ˈfaɪəwʊd/",
+   "us": "/ˈfaɪərwʊd/"
+  },
+  "goalkeeper": {
+   "uk": "/ˈɡəʊlkiːpə/",
+   "us": "/ˈɡoʊlkiːpər/"
+  },
+  "immature": {
+   "uk": "/ˌɪməˈtʃʊə/",
+   "us": "/ˌɪməˈtʃʊr/"
+  },
+  "intercultural": {
+   "uk": "/ˌɪntəˈkʌltʃərəl/",
+   "us": "/ˌɪntərˈkʌltʃərəl/"
+  },
+  "modern-day": {
+   "uk": "/ˈmɒdn deɪ/",
+   "us": "/ˈmɑːdərn deɪ/"
+  },
+  "overcharge": {
+   "uk": "/ˌəʊvəˈtʃɑːdʒ/",
+   "us": "/ˌoʊvərˈtʃɑːrdʒ/"
+  },
+  "overconfidence": {
+   "uk": "/ˌəʊvəˈkɒnfɪdəns/",
+   "us": "/ˌoʊvərˈkɑːnfɪdəns/"
+  },
+  "overfish": {
+   "uk": "/ˌəʊvəˈfɪʃ/",
+   "us": "/ˌoʊvərˈfɪʃ/"
+  },
+  "overprotect": {
+   "uk": "/ˌəʊvəprəˈtekt/",
+   "us": "/ˌoʊvərprəˈtekt/"
+  },
+  "overshadow": {
+   "uk": "/ˌəʊvəˈʃædəʊ/",
+   "us": "/ˌoʊvərˈʃædoʊ/"
+  },
+  "overstated": {
+   "uk": "/ˌəʊvəˈsteɪtɪd/",
+   "us": "/ˌoʊvərˈsteɪtɪd/"
+  },
+  "self-care": {
+   "uk": "/ˌself ˈkeə/",
+   "us": "/ˌself ˈker/"
+  },
+  "superiority": {
+   "uk": "/suːˌpɪəriˈɒrəti/",
+   "us": "/suːˌpɪriˈɔːrəti/"
+  },
+  "time-honoured": {
+   "uk": "/ˈtaɪm ɒnəd/",
+   "us": "/ˈtaɪm ɑːnərd/"
+  },
+  "time-honored": {
+   "uk": "/ˈtaɪm ɒnəd/",
+   "us": "/ˈtaɪm ɑːnərd/"
+  },
+  "undiscovered": {
+   "uk": "/ˌʌndɪˈskʌvəd/",
+   "us": "/ˌʌndɪˈskʌvərd/"
   }
  }
 }

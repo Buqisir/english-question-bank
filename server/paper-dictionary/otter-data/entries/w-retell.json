@@ -1,0 +1,97 @@
+{
+  "entryId": "w:retell",
+  "headword": "retell",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tell",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "tell",
+        "kind": "base",
+        "entryId": "w:tell"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈtel/",
+    "us": "/riːˈtel/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retell#p-main",
+      "ipa": {
+        "uk": "/riːˈtel/",
+        "us": "/riːˈtel/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "retelling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retells",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "retold",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retell#s1",
+      "pos": "v.",
+      "glossZh": "复述；重讲",
+      "pronunciationId": "w:retell#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

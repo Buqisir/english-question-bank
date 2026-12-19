@@ -1,0 +1,75 @@
+{
+  "entryId": "w:best-known",
+  "headword": "best-known",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "best",
+        "kind": "part",
+        "entryId": "w:best"
+      },
+      {
+        "text": "known",
+        "kind": "part",
+        "entryId": "w:know"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbestnˌəʊn/",
+    "us": "/ˈbestnˌoʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:best-known#p-main",
+      "ipa": {
+        "uk": "/ˈbestnˌəʊn/",
+        "us": "/ˈbestnˌoʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:best-known#s1",
+      "pos": "adj.",
+      "glossZh": "最知名的；最广为人知的",
+      "pronunciationId": "w:best-known#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

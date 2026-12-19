@@ -1,0 +1,72 @@
+{
+  "entryId": "w:blankly",
+  "headword": "blankly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:blank",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "blank",
+        "kind": "base",
+        "entryId": "w:blank"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblæŋkli/",
+    "us": "/ˈblæŋkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blankly#p-main",
+      "ipa": {
+        "uk": "/ˈblæŋkli/",
+        "us": "/ˈblæŋkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blankly#s1",
+      "pos": "adv.",
+      "glossZh": "茫然地；面无表情地",
+      "pronunciationId": "w:blankly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,89 @@
+{
+  "entryId": "w:unconcerned",
+  "headword": "unconcerned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:concern",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "concern",
+        "kind": "base",
+        "entryId": "w:concern"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnkənˈsɜːnd/",
+    "us": "/ˌʌnkənˈsɜːrnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unconcerned#p-main",
+      "ipa": {
+        "uk": "/ˌʌnkənˈsɜːnd/",
+        "us": "/ˌʌnkənˈsɜːrnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unconcerned#s1",
+      "pos": "adj.",
+      "glossZh": "漠不关心的",
+      "pronunciationId": "w:unconcerned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:unconcerned#s2",
+      "pos": "adj.",
+      "glossZh": "不担心的",
+      "pronunciationId": "w:unconcerned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

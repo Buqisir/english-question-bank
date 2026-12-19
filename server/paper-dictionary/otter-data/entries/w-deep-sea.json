@@ -1,0 +1,75 @@
+{
+  "entryId": "w:deep-sea",
+  "headword": "deep-sea",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "part",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "sea",
+        "kind": "part",
+        "entryId": "w:sea"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːpˌsiː/",
+    "us": "/ˈdiːpˌsiː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deep-sea#p-main",
+      "ipa": {
+        "uk": "/ˈdiːpˌsiː/",
+        "us": "/ˈdiːpˌsiː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deep-sea#s1",
+      "pos": "adj.",
+      "glossZh": "深海的；深海中的",
+      "pronunciationId": "w:deep-sea#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

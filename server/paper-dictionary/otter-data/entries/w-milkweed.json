@@ -1,0 +1,79 @@
+{
+  "entryId": "w:milkweed",
+  "headword": "milkweed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "milk",
+        "kind": "part",
+        "entryId": "w:milk"
+      },
+      {
+        "text": "weed",
+        "kind": "part",
+        "entryId": "w:weed"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪlkwiːd/",
+    "us": "/ˈmɪlkwiːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:milkweed#p-main",
+      "ipa": {
+        "uk": "/ˈmɪlkwiːd/",
+        "us": "/ˈmɪlkwiːd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "milkweeds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:milkweed#s1",
+      "pos": "n.",
+      "glossZh": "乳草；马利筋",
+      "pronunciationId": "w:milkweed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

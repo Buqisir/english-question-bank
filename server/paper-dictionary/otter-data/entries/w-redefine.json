@@ -1,0 +1,97 @@
+{
+  "entryId": "w:redefine",
+  "headword": "redefine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:define",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "define",
+        "kind": "base",
+        "entryId": "w:define"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈfaɪn/",
+    "us": "/ˌriːdɪˈfaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:redefine#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈfaɪn/",
+        "us": "/ˌriːdɪˈfaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "redefines",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "redefining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "redefined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:redefine#s1",
+      "pos": "v.",
+      "glossZh": "重新定义；重新界定",
+      "pronunciationId": "w:redefine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

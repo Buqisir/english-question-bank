@@ -1,0 +1,79 @@
+{
+  "entryId": "w:repay",
+  "headword": "repay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈpeɪ/",
+    "us": "/riːˈpeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:repay#p-main",
+      "ipa": {
+        "uk": "/riːˈpeɪ/",
+        "us": "/riːˈpeɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "repays",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "repaying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "repaid",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:repay#s1",
+      "pos": "v.",
+      "glossZh": "偿还；还清",
+      "pronunciationId": "w:repay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

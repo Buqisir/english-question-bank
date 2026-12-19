@@ -1,0 +1,65 @@
+{
+  "entryId": "w:youngster",
+  "headword": "youngster",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:young",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈjʌŋstə/",
+    "us": "/ˈjʌŋstər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:youngster#p-main",
+      "ipa": {
+        "uk": "/ˈjʌŋstə/",
+        "us": "/ˈjʌŋstər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "youngsters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:youngster#s1",
+      "pos": "n.",
+      "glossZh": "年轻人；孩子",
+      "pronunciationId": "w:youngster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

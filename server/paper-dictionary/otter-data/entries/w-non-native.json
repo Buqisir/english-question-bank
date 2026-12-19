@@ -1,0 +1,72 @@
+{
+  "entryId": "w:non-native",
+  "headword": "non-native",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:native",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "native",
+        "kind": "base",
+        "entryId": "w:native"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/nɒnˈneɪtɪv/",
+    "us": "/nɑːnˈneɪtɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-native#p-main",
+      "ipa": {
+        "uk": "/nɒnˈneɪtɪv/",
+        "us": "/nɑːnˈneɪtɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:non-native#s1",
+      "pos": "adj.",
+      "glossZh": "非本地的；外来的",
+      "pronunciationId": "w:non-native#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:old-fashioned",
+  "headword": "old-fashioned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      },
+      {
+        "text": "fashioned",
+        "kind": "part",
+        "entryId": "w:fashion"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əʊldˈfæʃənd/",
+    "us": "/oʊldˈfæʃənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:old-fashioned#p-main",
+      "ipa": {
+        "uk": "/əʊldˈfæʃənd/",
+        "us": "/oʊldˈfæʃənd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:old-fashioned#s1",
+      "pos": "adj.",
+      "glossZh": "老派的；守旧的；老式的",
+      "pronunciationId": "w:old-fashioned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

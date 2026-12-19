@@ -1,0 +1,107 @@
+{
+  "entryId": "w:kick-start",
+  "headword": "kick-start",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "kick",
+        "kind": "part",
+        "entryId": "w:kick"
+      },
+      {
+        "text": "start",
+        "kind": "part",
+        "entryId": "w:start"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɪk ˈstɑːt/",
+    "us": "/ˌkɪk ˈstɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kick-start#p-main",
+      "ipa": {
+        "uk": "/ˌkɪk ˈstɑːt/",
+        "us": "/ˌkɪk ˈstɑːrt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "kick-starts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "kick-started",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "kick-starting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kick-start#s1",
+      "pos": "v.",
+      "glossZh": "推动；使（某事）迅速启动",
+      "pronunciationId": "w:kick-start#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:kick-start#s2",
+      "pos": "n.",
+      "glossZh": "（摩托车的）脚踏启动器",
+      "pronunciationId": "w:kick-start#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

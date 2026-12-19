@@ -1,0 +1,85 @@
+{
+  "entryId": "w:picky",
+  "headword": "picky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pick",
+        "kind": "base",
+        "entryId": "w:pick"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɪki/",
+    "us": "/ˈpɪki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:picky#p-main",
+      "ipa": {
+        "uk": "/ˈpɪki/",
+        "us": "/ˈpɪki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pickier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "pickiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:picky#s1",
+      "pos": "adj.",
+      "glossZh": "挑剔的；讲究的",
+      "pronunciationId": "w:picky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

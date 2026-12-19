@@ -1,0 +1,75 @@
+{
+  "entryId": "w:toothy",
+  "headword": "toothy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tooth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tooth",
+        "kind": "base",
+        "entryId": "w:tooth"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtuːθi/",
+    "us": "/ˈtuːθi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:toothy#p-main",
+      "ipa": {
+        "uk": "/ˈtuːθi/",
+        "us": "/ˈtuːθi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:toothy#s1",
+      "pos": "adj.",
+      "glossZh": "露出牙齿的（笑）",
+      "pronunciationId": "w:toothy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:off-road",
+  "headword": "off-road",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      },
+      {
+        "text": "road",
+        "kind": "part",
+        "entryId": "w:road"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒfrəʊdˌ ˌɔː-/",
+    "us": "/ˈɑːfroʊdˌ ˌɔː-/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:off-road#p-main",
+      "ipa": {
+        "uk": "/ˈɒfrəʊdˌ ˌɔː-/",
+        "us": "/ˈɑːfroʊdˌ ˌɔː-/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:off-road#s1",
+      "pos": "adj.",
+      "glossZh": "越野的；非铺装路面的",
+      "pronunciationId": "w:off-road#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

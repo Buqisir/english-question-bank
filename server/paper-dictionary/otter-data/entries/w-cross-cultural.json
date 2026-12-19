@@ -1,0 +1,75 @@
+{
+  "entryId": "w:cross-cultural",
+  "headword": "cross-cultural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cross",
+        "kind": "part",
+        "entryId": "w:cross"
+      },
+      {
+        "text": "cultural",
+        "kind": "part",
+        "entryId": "w:cultural"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkrɒsˌkʌltʃərəl/",
+    "us": "/ˈkrɑːsˌkʌltʃərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cross-cultural#p-main",
+      "ipa": {
+        "uk": "/ˈkrɒsˌkʌltʃərəl/",
+        "us": "/ˈkrɑːsˌkʌltʃərəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cross-cultural#s1",
+      "pos": "adj.",
+      "glossZh": "跨文化的",
+      "pronunciationId": "w:cross-cultural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

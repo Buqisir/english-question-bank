@@ -1,0 +1,85 @@
+{
+  "entryId": "w:gladly",
+  "headword": "gladly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:glad",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "glad",
+        "kind": "base",
+        "entryId": "w:glad"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡlædli/",
+    "us": "/ˈɡlædli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gladly#p-main",
+      "ipa": {
+        "uk": "/ˈɡlædli/",
+        "us": "/ˈɡlædli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gladly#s1",
+      "pos": "adv.",
+      "glossZh": "高兴地；愉快地",
+      "pronunciationId": "w:gladly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:gladly#s2",
+      "pos": "adv.",
+      "glossZh": "乐意；当然可以",
+      "pronunciationId": "w:gladly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

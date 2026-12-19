@@ -1,0 +1,79 @@
+{
+  "entryId": "w:guesthouse",
+  "headword": "guesthouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "guest",
+        "kind": "part",
+        "entryId": "w:guest"
+      },
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡesthaʊs/",
+    "us": "/ˈɡesthaʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:guesthouse#p-main",
+      "ipa": {
+        "uk": "/ˈɡesthaʊs/",
+        "us": "/ˈɡesthaʊs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "guesthouses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:guesthouse#s1",
+      "pos": "n.",
+      "glossZh": "家庭旅馆；客栈",
+      "pronunciationId": "w:guesthouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

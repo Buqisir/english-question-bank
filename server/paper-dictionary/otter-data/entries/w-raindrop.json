@@ -1,0 +1,79 @@
+{
+  "entryId": "w:raindrop",
+  "headword": "raindrop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "rain",
+        "kind": "part",
+        "entryId": "w:rain"
+      },
+      {
+        "text": "drop",
+        "kind": "part",
+        "entryId": "w:drop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreɪndrɒp/",
+    "us": "/ˈreɪndrɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:raindrop#p-main",
+      "ipa": {
+        "uk": "/ˈreɪndrɒp/",
+        "us": "/ˈreɪndrɑːp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "raindrops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:raindrop#s1",
+      "pos": "n.",
+      "glossZh": "雨滴",
+      "pronunciationId": "w:raindrop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:regretful",
+  "headword": "regretful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:regret",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "regret",
+        "kind": "base",
+        "entryId": "w:regret"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈɡretfl/",
+    "us": "/rɪˈɡretfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regretful#p-main",
+      "ipa": {
+        "uk": "/rɪˈɡretfl/",
+        "us": "/rɪˈɡretfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regretful#s1",
+      "pos": "adj.",
+      "glossZh": "后悔的；遗憾的",
+      "pronunciationId": "w:regretful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

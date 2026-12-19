@@ -1,0 +1,76 @@
+{
+  "entryId": "w:architectural",
+  "headword": "architectural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:architect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "architect",
+        "kind": "base",
+        "entryId": "w:architect"
+      },
+      {
+        "text": "ure",
+        "kind": "suffix"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɑːkɪˈtektʃərəl/",
+    "us": "/ˌɑːrkɪˈtektʃərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:architectural#p-main",
+      "ipa": {
+        "uk": "/ˌɑːkɪˈtektʃərəl/",
+        "us": "/ˌɑːrkɪˈtektʃərəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:architectural#s1",
+      "pos": "adj.",
+      "glossZh": "建筑的；建筑学的",
+      "pronunciationId": "w:architectural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,75 @@
+{
+  "entryId": "w:post-production",
+  "headword": "post-production",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:production",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "post",
+        "kind": "prefix"
+      },
+      {
+        "text": "production",
+        "kind": "base",
+        "entryId": "w:production"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəʊst prəˈdʌkʃən/",
+    "us": "/ˌpoʊst prəˈdʌkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:post-production#p-main",
+      "ipa": {
+        "uk": "/pəʊst prəˈdʌkʃən/",
+        "us": "/ˌpoʊst prəˈdʌkʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:post-production#s1",
+      "pos": "n.",
+      "glossZh": "后期制作",
+      "pronunciationId": "w:post-production#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

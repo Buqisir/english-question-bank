@@ -1,0 +1,72 @@
+{
+  "entryId": "w:willingness",
+  "headword": "willingness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:willing",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "willing",
+        "kind": "base",
+        "entryId": "w:willing"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɪlɪŋnəs/",
+    "us": "/ˈwɪlɪŋnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:willingness#p-main",
+      "ipa": {
+        "uk": "/ˈwɪlɪŋnəs/",
+        "us": "/ˈwɪlɪŋnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:willingness#s1",
+      "pos": "n.",
+      "glossZh": "意愿；愿意的态度",
+      "pronunciationId": "w:willingness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

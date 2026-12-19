@@ -1,0 +1,70 @@
+{
+  "entryId": "w:intolerant",
+  "headword": "intolerant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtɒlərənt/",
+    "us": "/ɪnˈtɑːlərənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intolerant#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtɒlərənt/",
+        "us": "/ɪnˈtɑːlərənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intolerant#s1",
+      "pos": "adj.",
+      "glossZh": "（对某种食物等）不耐受的",
+      "pronunciationId": "w:intolerant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intolerant#s2",
+      "pos": "adj.",
+      "glossZh": "不宽容的；排斥异己的",
+      "pronunciationId": "w:intolerant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

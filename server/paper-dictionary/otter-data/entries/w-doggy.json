@@ -1,0 +1,79 @@
+{
+  "entryId": "w:doggy",
+  "headword": "doggy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dog",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dog",
+        "kind": "base",
+        "entryId": "w:dog"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɒɡi/",
+    "us": "/ˈdɔːɡi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doggy#p-main",
+      "ipa": {
+        "uk": "/ˈdɒɡi/",
+        "us": "/ˈdɔːɡi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "doggies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doggy#s1",
+      "pos": "n.",
+      "glossZh": "小狗；狗狗",
+      "pronunciationId": "w:doggy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

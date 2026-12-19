@@ -1,0 +1,75 @@
+{
+  "entryId": "w:in-flight",
+  "headword": "in-flight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "in",
+        "kind": "prefix"
+      },
+      {
+        "text": "flight",
+        "kind": "base",
+        "entryId": "w:flight"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnˌflaɪt/",
+    "us": "/ˈɪnˌflaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:in-flight#p-main",
+      "ipa": {
+        "uk": "/ˈɪnˌflaɪt/",
+        "us": "/ˈɪnˌflaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:in-flight#s1",
+      "pos": "adj.",
+      "glossZh": "飞行途中的；机上提供的",
+      "pronunciationId": "w:in-flight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

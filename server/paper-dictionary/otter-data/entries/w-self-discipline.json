@@ -1,0 +1,75 @@
+{
+  "entryId": "w:self-discipline",
+  "headword": "self-discipline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:discipline",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "discipline",
+        "kind": "base",
+        "entryId": "w:discipline"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈselfˌdɪsɪplɪn/",
+    "us": "/ˈselfˌdɪsɪplɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-discipline#p-main",
+      "ipa": {
+        "uk": "/ˈselfˌdɪsɪplɪn/",
+        "us": "/ˈselfˌdɪsɪplɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-discipline#s1",
+      "pos": "n.",
+      "glossZh": "自律；自我约束",
+      "pronunciationId": "w:self-discipline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

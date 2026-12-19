@@ -1,0 +1,80 @@
+{
+  "entryId": "w:on-the-job",
+  "headword": "on-the-job",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "on",
+        "kind": "part",
+        "entryId": "w:on"
+      },
+      {
+        "text": "the",
+        "kind": "part",
+        "entryId": "w:the"
+      },
+      {
+        "text": "job",
+        "kind": "part",
+        "entryId": "w:job"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɒnðəˌdʒɒb/",
+    "us": "/ˈɑːnðəˌdʒɑːb/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:on-the-job#p-main",
+      "ipa": {
+        "uk": "/ˈɒnðəˌdʒɒb/",
+        "us": "/ˈɑːnðəˌdʒɑːb/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:on-the-job#s1",
+      "pos": "adj.",
+      "glossZh": "在工作中获得的",
+      "pronunciationId": "w:on-the-job#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:world-class",
+  "headword": "world-class",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      },
+      {
+        "text": "class",
+        "kind": "part",
+        "entryId": "w:class"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːld ˈklɑːs/",
+    "us": "/ˌwɜːrld ˈklæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:world-class#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːld ˈklɑːs/",
+        "us": "/ˌwɜːrld ˈklæs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:world-class#s1",
+      "pos": "adj.",
+      "glossZh": "世界顶尖的",
+      "pronunciationId": "w:world-class#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:brainwave",
+  "headword": "brainwave",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "brain",
+        "kind": "part",
+        "entryId": "w:brain"
+      },
+      {
+        "text": "wave",
+        "kind": "part",
+        "entryId": "w:wave"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪnweɪv/",
+    "us": "/ˈbreɪnweɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brainwave#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪnweɪv/",
+        "us": "/ˈbreɪnweɪv/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "brainwaves",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brainwave#s1",
+      "pos": "n.",
+      "glossZh": "灵感；好主意",
+      "pronunciationId": "w:brainwave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

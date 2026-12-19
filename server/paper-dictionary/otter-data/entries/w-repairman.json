@@ -1,0 +1,79 @@
+{
+  "entryId": "w:repairman",
+  "headword": "repairman",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "repair",
+        "kind": "part",
+        "entryId": "w:repair"
+      },
+      {
+        "text": "man",
+        "kind": "part",
+        "entryId": "w:man"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɪpeəmæn/",
+    "us": "/ˈrɪpermæn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:repairman#p-main",
+      "ipa": {
+        "uk": "/ˈrɪpeəmæn/",
+        "us": "/ˈrɪpermæn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "repairmen",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:repairman#s1",
+      "pos": "n.",
+      "glossZh": "修理工",
+      "pronunciationId": "w:repairman#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

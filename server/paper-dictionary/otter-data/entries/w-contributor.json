@@ -1,0 +1,92 @@
+{
+  "entryId": "w:contributor",
+  "headword": "contributor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:contribute",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "contribute",
+        "kind": "base",
+        "entryId": "w:contribute"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtrɪbjətə/",
+    "us": "/kənˈtrɪbjətər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:contributor#p-main",
+      "ipa": {
+        "uk": "/kənˈtrɪbjətə/",
+        "us": "/kənˈtrɪbjətər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "contributors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:contributor#s1",
+      "pos": "n.",
+      "glossZh": "贡献者；捐助者",
+      "pronunciationId": "w:contributor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:contributor#s2",
+      "pos": "n.",
+      "glossZh": "促成因素",
+      "pronunciationId": "w:contributor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

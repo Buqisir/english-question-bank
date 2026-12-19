@@ -1,0 +1,85 @@
+{
+  "entryId": "w:curiously",
+  "headword": "curiously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:curious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "curious",
+        "kind": "base",
+        "entryId": "w:curious"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkjʊəriəsli/",
+    "us": "/ˈkjʊriəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:curiously#p-main",
+      "ipa": {
+        "uk": "/ˈkjʊəriəsli/",
+        "us": "/ˈkjʊriəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:curiously#s1",
+      "pos": "adv.",
+      "glossZh": "好奇地",
+      "pronunciationId": "w:curiously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:curiously#s2",
+      "pos": "adv.",
+      "glossZh": "奇怪的是；出人意料地",
+      "pronunciationId": "w:curiously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

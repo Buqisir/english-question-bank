@@ -1,0 +1,57 @@
+{
+  "entryId": "w:inaccessible",
+  "headword": "inaccessible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnəkˈsesɪbl/",
+    "us": "/ˌɪnəkˈsesɪbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inaccessible#p-main",
+      "ipa": {
+        "uk": "/ˌɪnəkˈsesɪbl/",
+        "us": "/ˌɪnəkˈsesɪbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inaccessible#s1",
+      "pos": "adj.",
+      "glossZh": "难以到达的；无法进入的",
+      "pronunciationId": "w:inaccessible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

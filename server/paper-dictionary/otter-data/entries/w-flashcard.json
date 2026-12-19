@@ -1,0 +1,79 @@
+{
+  "entryId": "w:flashcard",
+  "headword": "flashcard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "flash",
+        "kind": "part",
+        "entryId": "w:flash"
+      },
+      {
+        "text": "card",
+        "kind": "part",
+        "entryId": "w:card"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflæʃkɑːd/",
+    "us": "/ˈflæʃkɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flashcard#p-main",
+      "ipa": {
+        "uk": "/ˈflæʃkɑːd/",
+        "us": "/ˈflæʃkɑːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flashcards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flashcard#s1",
+      "pos": "n.",
+      "glossZh": "抽认卡；单词卡",
+      "pronunciationId": "w:flashcard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

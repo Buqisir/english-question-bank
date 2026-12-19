@@ -142,7 +142,8 @@ test('侧表里判不透明的词，查词卡都不显示拆解（真表）', as
   const real = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data/stray-glosses.json'), 'utf8'))
   const live = createWordBreakdowns({ entryById: id => ({ entryId: id, headword: id.slice(2) }), find: form => ({ entryId: `w:${form}`, headword: form, kind: 'word', senses: [] }) })
   const opaque = Object.entries(real.words).filter(([, row]) => row.transparent === false && row.status === 'active')
-  assert.ok(opaque.length >= 10)
+  // 常见的不透明词 12-19 补漏批升了词条、撤出侧表，剩下的少了
+  assert.ok(opaque.length >= 3)
   for (const [lemma] of opaque) {
     const card = await live.lookup(lemma)
     assert.equal(card.parts, null, lemma)

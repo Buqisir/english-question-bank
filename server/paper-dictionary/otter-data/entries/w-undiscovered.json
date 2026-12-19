@@ -1,0 +1,57 @@
+{
+  "entryId": "w:undiscovered",
+  "headword": "undiscovered",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndɪˈskʌvəd/",
+    "us": "/ˌʌndɪˈskʌvərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undiscovered#p-main",
+      "ipa": {
+        "uk": "/ˌʌndɪˈskʌvəd/",
+        "us": "/ˌʌndɪˈskʌvərd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undiscovered#s1",
+      "pos": "adj.",
+      "glossZh": "尚未发现的；未探索的",
+      "pronunciationId": "w:undiscovered#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

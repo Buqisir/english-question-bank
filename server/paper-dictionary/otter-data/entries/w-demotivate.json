@@ -1,0 +1,82 @@
+{
+  "entryId": "w:demotivate",
+  "headword": "demotivate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːˈməʊtɪveɪt/",
+    "us": "/ˌdiːˈmoʊtɪveɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:demotivate#p-main",
+      "ipa": {
+        "uk": "/ˌdiːˈməʊtɪveɪt/",
+        "us": "/ˌdiːˈmoʊtɪveɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "demotivated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "demotivating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "demotivates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:demotivate#s1",
+      "pos": "v.",
+      "glossZh": "使失去动力；使泄气",
+      "pronunciationId": "w:demotivate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

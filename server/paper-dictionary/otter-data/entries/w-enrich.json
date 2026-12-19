@@ -1,0 +1,107 @@
+{
+  "entryId": "w:enrich",
+  "headword": "enrich",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rich",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "rich",
+        "kind": "base",
+        "entryId": "w:rich"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈrɪtʃ/",
+    "us": "/ɪnˈrɪtʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enrich#p-main",
+      "ipa": {
+        "uk": "/ɪnˈrɪtʃ/",
+        "us": "/ɪnˈrɪtʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enriches",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enriching",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "enriched",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enrich#s1",
+      "pos": "v.",
+      "glossZh": "使丰富；充实",
+      "pronunciationId": "w:enrich#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:enrich#s2",
+      "pos": "v.",
+      "glossZh": "使富裕",
+      "pronunciationId": "w:enrich#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

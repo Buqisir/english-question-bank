@@ -1,0 +1,92 @@
+{
+  "entryId": "w:warmth",
+  "headword": "warmth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:warm",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "warm",
+        "kind": "base",
+        "entryId": "w:warm"
+      },
+      {
+        "text": "th",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/wɔːmθ/",
+    "us": "/wɔːrmθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:warmth#p-main",
+      "ipa": {
+        "uk": "/wɔːmθ/",
+        "us": "/wɔːrmθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "warmths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:warmth#s1",
+      "pos": "n.",
+      "glossZh": "温暖；暖意",
+      "pronunciationId": "w:warmth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:warmth#s2",
+      "pos": "n.",
+      "glossZh": "友善；亲切",
+      "pronunciationId": "w:warmth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

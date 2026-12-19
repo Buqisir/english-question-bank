@@ -1,0 +1,75 @@
+{
+  "entryId": "w:non-fiction",
+  "headword": "non-fiction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fiction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "fiction",
+        "kind": "base",
+        "entryId": "w:fiction"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/nɒn ˈfɪkʃn/",
+    "us": "/nɑːn ˈfɪkʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-fiction#p-main",
+      "ipa": {
+        "uk": "/nɒn ˈfɪkʃn/",
+        "us": "/nɑːn ˈfɪkʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:non-fiction#s1",
+      "pos": "n.",
+      "glossZh": "非虚构作品；纪实文学",
+      "pronunciationId": "w:non-fiction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

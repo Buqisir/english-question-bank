@@ -1,0 +1,79 @@
+{
+  "entryId": "w:popcorn",
+  "headword": "popcorn",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "pop",
+        "kind": "part",
+        "entryId": "w:pop"
+      },
+      {
+        "text": "corn",
+        "kind": "part",
+        "entryId": "w:corn"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒpkɔːn/",
+    "us": "/ˈpɑːpkɔːrn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:popcorn#p-main",
+      "ipa": {
+        "uk": "/ˈpɒpkɔːn/",
+        "us": "/ˈpɑːpkɔːrn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "popcorns",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:popcorn#s1",
+      "pos": "n.",
+      "glossZh": "爆米花",
+      "pronunciationId": "w:popcorn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

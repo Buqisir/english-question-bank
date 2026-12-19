@@ -1,0 +1,79 @@
+{
+  "entryId": "w:childbirth",
+  "headword": "childbirth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "child",
+        "kind": "part",
+        "entryId": "w:child"
+      },
+      {
+        "text": "birth",
+        "kind": "part",
+        "entryId": "w:birth"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃaɪldˌbɜːθ/",
+    "us": "/ˈtʃaɪldˌbɜːrθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:childbirth#p-main",
+      "ipa": {
+        "uk": "/ˈtʃaɪldˌbɜːθ/",
+        "us": "/ˈtʃaɪldˌbɜːrθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "childbirths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:childbirth#s1",
+      "pos": "n.",
+      "glossZh": "分娩；生孩子",
+      "pronunciationId": "w:childbirth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

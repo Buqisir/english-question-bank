@@ -1,0 +1,57 @@
+{
+  "entryId": "w:dismissive",
+  "headword": "dismissive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈmɪsɪv/",
+    "us": "/dɪsˈmɪsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dismissive#p-main",
+      "ipa": {
+        "uk": "/dɪsˈmɪsɪv/",
+        "us": "/dɪsˈmɪsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dismissive#s1",
+      "pos": "adj.",
+      "glossZh": "轻视的；不屑一顾的",
+      "pronunciationId": "w:dismissive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

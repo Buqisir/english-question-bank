@@ -1,0 +1,72 @@
+{
+  "entryId": "w:originality",
+  "headword": "originality",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:original",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "original",
+        "kind": "base",
+        "entryId": "w:original"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌrɪdʒɪˈnælɪti/",
+    "us": "/əˌrɪdʒɪˈnælɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:originality#p-main",
+      "ipa": {
+        "uk": "/əˌrɪdʒɪˈnælɪti/",
+        "us": "/əˌrɪdʒɪˈnælɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:originality#s1",
+      "pos": "n.",
+      "glossZh": "新意；独创性",
+      "pronunciationId": "w:originality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

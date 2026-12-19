@@ -1,0 +1,64 @@
+{
+  "entryId": "w:goalkeeper",
+  "headword": "goalkeeper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡəʊlkiːpə/",
+    "us": "/ˈɡoʊlkiːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:goalkeeper#p-main",
+      "ipa": {
+        "uk": "/ˈɡəʊlkiːpə/",
+        "us": "/ˈɡoʊlkiːpər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "goalkeepers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:goalkeeper#s1",
+      "pos": "n.",
+      "glossZh": "守门员",
+      "pronunciationId": "w:goalkeeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:drugstore",
+  "headword": "drugstore",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "drug",
+        "kind": "part",
+        "entryId": "w:drug"
+      },
+      {
+        "text": "store",
+        "kind": "part",
+        "entryId": "w:store"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdrʌɡstɔː/",
+    "us": "/ˈdrʌɡstor/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:drugstore#p-main",
+      "ipa": {
+        "uk": "/ˈdrʌɡstɔː/",
+        "us": "/ˈdrʌɡstor/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "drugstores",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:drugstore#s1",
+      "pos": "n.",
+      "glossZh": "药店；兼售日用品的商店",
+      "pronunciationId": "w:drugstore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

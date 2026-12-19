@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overshadow",
+  "headword": "overshadow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shadow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "shadow",
+        "kind": "base",
+        "entryId": "w:shadow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈʃædəʊ/",
+    "us": "/ˌoʊvərˈʃædoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overshadow#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈʃædəʊ/",
+        "us": "/ˌoʊvərˈʃædoʊ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overshadowed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overshadows",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overshadowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overshadow#s1",
+      "pos": "v.",
+      "glossZh": "使相形见绌；盖过（声音等）",
+      "pronunciationId": "w:overshadow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

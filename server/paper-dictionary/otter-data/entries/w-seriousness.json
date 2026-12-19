@@ -1,0 +1,72 @@
+{
+  "entryId": "w:seriousness",
+  "headword": "seriousness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:serious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "serious",
+        "kind": "base",
+        "entryId": "w:serious"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪəriəsnəs/",
+    "us": "/ˈsɪriəsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:seriousness#p-main",
+      "ipa": {
+        "uk": "/ˈsɪəriəsnəs/",
+        "us": "/ˈsɪriəsnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:seriousness#s1",
+      "pos": "n.",
+      "glossZh": "严肃；认真；郑重",
+      "pronunciationId": "w:seriousness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:middle-aged",
+  "headword": "middle-aged",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "middle",
+        "kind": "part",
+        "entryId": "w:middle"
+      },
+      {
+        "text": "aged",
+        "kind": "part",
+        "entryId": "w:age"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪdlˈeɪdʒd/",
+    "us": "/ˌmɪdlˈeɪdʒd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:middle-aged#p-main",
+      "ipa": {
+        "uk": "/ˌmɪdlˈeɪdʒd/",
+        "us": "/ˌmɪdlˈeɪdʒd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:middle-aged#s1",
+      "pos": "adj.",
+      "glossZh": "中年的",
+      "pronunciationId": "w:middle-aged#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

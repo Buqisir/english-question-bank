@@ -1,0 +1,75 @@
+{
+  "entryId": "w:headline-grabbing",
+  "headword": "headline-grabbing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "headline",
+        "kind": "part",
+        "entryId": "w:headline"
+      },
+      {
+        "text": "grabbing",
+        "kind": "part",
+        "entryId": "w:grab"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedlaɪnɡrˌæbɪŋ/",
+    "us": "/ˈhedlaɪnɡrˌæbɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headline-grabbing#p-main",
+      "ipa": {
+        "uk": "/ˈhedlaɪnɡrˌæbɪŋ/",
+        "us": "/ˈhedlaɪnɡrˌæbɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headline-grabbing#s1",
+      "pos": "adj.",
+      "glossZh": "吸引眼球的；成为头条的",
+      "pronunciationId": "w:headline-grabbing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,91 @@
+{
+  "entryId": "w:signature",
+  "headword": "signature",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sign",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪɡnətʃə/",
+    "us": "/ˈsɪɡnətʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:signature#p-main",
+      "ipa": {
+        "uk": "/ˈsɪɡnətʃə/",
+        "us": "/ˈsɪɡnətʃər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "signatures",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:signature#s1",
+      "pos": "n.",
+      "glossZh": "签名；署名",
+      "pronunciationId": "w:signature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:signature#s2",
+      "pos": "n.",
+      "glossZh": "标志性特色",
+      "pronunciationId": "w:signature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:signature#s3",
+      "pos": "adj.",
+      "glossZh": "标志性的；最具代表性的",
+      "pronunciationId": "w:signature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

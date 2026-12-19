@@ -1,0 +1,93 @@
+{
+  "entryId": "w:originate",
+  "headword": "originate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:origin",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈrɪdʒɪneɪt/",
+    "us": "/əˈrɪdʒɪneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:originate#p-main",
+      "ipa": {
+        "uk": "/əˈrɪdʒɪneɪt/",
+        "us": "/əˈrɪdʒɪneɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "originates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "originating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "originated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:originate#s1",
+      "pos": "v.",
+      "glossZh": "创立；发起",
+      "pronunciationId": "w:originate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:originate#s2",
+      "pos": "v.",
+      "glossZh": "起源于；来自",
+      "pronunciationId": "w:originate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

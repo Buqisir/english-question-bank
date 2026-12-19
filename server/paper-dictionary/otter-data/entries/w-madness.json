@@ -1,0 +1,72 @@
+{
+  "entryId": "w:madness",
+  "headword": "madness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mad",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mad",
+        "kind": "base",
+        "entryId": "w:mad"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmædnəs/",
+    "us": "/ˈmædnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:madness#p-main",
+      "ipa": {
+        "uk": "/ˈmædnəs/",
+        "us": "/ˈmædnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:madness#s1",
+      "pos": "n.",
+      "glossZh": "疯狂；愚蠢的行为",
+      "pronunciationId": "w:madness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

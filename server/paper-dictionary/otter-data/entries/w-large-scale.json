@@ -1,0 +1,72 @@
+{
+  "entryId": "w:large-scale",
+  "headword": "large-scale",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "large",
+        "kind": "part",
+        "entryId": "w:large"
+      },
+      {
+        "text": "scale",
+        "kind": "part",
+        "entryId": "w:scale"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɑːdʒ ˈskeɪl/",
+    "us": "/ˌlɑːrdʒ ˈskeɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:large-scale#p-main",
+      "ipa": {
+        "uk": "/ˌlɑːdʒ ˈskeɪl/",
+        "us": "/ˌlɑːrdʒ ˈskeɪl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:large-scale#s1",
+      "pos": "adj.",
+      "glossZh": "大规模的；大型的",
+      "pronunciationId": "w:large-scale#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

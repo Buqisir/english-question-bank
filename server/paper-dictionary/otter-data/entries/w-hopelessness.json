@@ -1,0 +1,76 @@
+{
+  "entryId": "w:hopelessness",
+  "headword": "hopelessness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hope",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "hope",
+        "kind": "base",
+        "entryId": "w:hope"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhəʊpləsnəs/",
+    "us": "/ˈhoʊpləsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hopelessness#p-main",
+      "ipa": {
+        "uk": "/ˈhəʊpləsnəs/",
+        "us": "/ˈhoʊpləsnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hopelessness#s1",
+      "pos": "n.",
+      "glossZh": "绝望；无望感",
+      "pronunciationId": "w:hopelessness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

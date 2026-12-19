@@ -1,0 +1,72 @@
+{
+  "entryId": "w:rudeness",
+  "headword": "rudeness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rude",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rude",
+        "kind": "base",
+        "entryId": "w:rude"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈruːdnəs/",
+    "us": "/ˈruːdnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rudeness#p-main",
+      "ipa": {
+        "uk": "/ˈruːdnəs/",
+        "us": "/ˈruːdnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rudeness#s1",
+      "pos": "n.",
+      "glossZh": "粗鲁；无礼",
+      "pronunciationId": "w:rudeness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

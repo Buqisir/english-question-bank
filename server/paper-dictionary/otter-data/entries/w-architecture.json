@@ -1,0 +1,105 @@
+{
+  "entryId": "w:architecture",
+  "headword": "architecture",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:architect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "architect",
+        "kind": "base",
+        "entryId": "w:architect"
+      },
+      {
+        "text": "ure",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːkɪˌtektʃə/",
+    "us": "/ˈɑːrkɪˌtektʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:architecture#p-main",
+      "ipa": {
+        "uk": "/ˈɑːkɪˌtektʃə/",
+        "us": "/ˈɑːrkɪˌtektʃər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "architectures",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:architecture#s1",
+      "pos": "n.",
+      "glossZh": "建筑学；建筑设计",
+      "pronunciationId": "w:architecture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:architecture#s2",
+      "pos": "n.",
+      "glossZh": "建筑风格",
+      "pronunciationId": "w:architecture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:architecture#s3",
+      "pos": "n.",
+      "glossZh": "（系统的）结构",
+      "pronunciationId": "w:architecture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

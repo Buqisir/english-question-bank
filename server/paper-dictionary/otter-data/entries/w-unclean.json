@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unclean",
+  "headword": "unclean",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clean",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "clean",
+        "kind": "base",
+        "entryId": "w:clean"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈkliːn/",
+    "us": "/ˌʌnˈkliːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unclean#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈkliːn/",
+        "us": "/ˌʌnˈkliːn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "uncleaner",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "uncleanest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unclean#s1",
+      "pos": "adj.",
+      "glossZh": "脏的；污秽的",
+      "pronunciationId": "w:unclean#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -29,7 +29,9 @@ const option = name => { const at = args.indexOf(name); return at >= 0 ? args[at
 const dryRun = args.includes('--dry-run')
 const dataDir = path.join(rootDir, 'server/paper-dictionary/otter-data')
 const entriesDir = path.join(dataDir, 'entries')
-const scope = JSON.parse(readFileSync(path.join(import.meta.dirname, 'promotion-scope.json'), 'utf8'))
+// --scope：默认 1,446 那批（promotion-scope.json）；补漏批用 promotion-scope-gap.json，拆词表外的词自带 row。
+const scope = JSON.parse(readFileSync(path.resolve(import.meta.dirname, option('--scope') ?? 'promotion-scope.json'), 'utf8'))
+const scopeRows = new Map(scope.words.filter(row => row.row).map(row => [row.word, row.row]))
 const only = option('--words')?.split(',').map(word => word.trim()).filter(Boolean)
 const words = only ?? scope.words.map(row => row.word)
 const sideFile = name => JSON.parse(readFileSync(path.join(import.meta.dirname, name), 'utf8'))
@@ -37,6 +39,8 @@ const sideFile = name => JSON.parse(readFileSync(path.join(import.meta.dirname, 
 const glossEdits = sideFile('promotion-gloss-edits.json').edits
 const posUsage = sideFile('promotion-pos-usage.json').words
 const ipaOverrides = sideFile('promotion-ipa-overrides.json').words
+// 补漏批：底层词典没有的词（prepay）释义来自 ECDICT 译文经预制模型改写（promotion-gloss-source.json）。
+const glossSource = existsSync(path.join(import.meta.dirname, 'promotion-gloss-source.json')) ? sideFile('promotion-gloss-source.json').words : {}
 const today = option('--date') ?? new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' })
 
 const dictionaryFile = path.join(rootDir, 'data/paper-dictionary/eqb-dictionary.sqlite')
@@ -44,6 +48,9 @@ if (!existsSync(dictionaryFile)) throw new Error('缺 data/paper-dictionary/eqb-
 const db = new DatabaseSync(dictionaryFile, { readOnly: true })
 const ECDICT_SHA256 = 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc'
 const ecdictPhonetic = new Map()
+const ecdictExchange = new Map()
+// ECDICT 一行按 CSV 拆（带引号的字段里可能有逗号）。
+const csvFields = line => [...line.matchAll(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/gu)].map(match => match[1].replace(/^"|"$/gu, '').replace(/""/gu, '"'))
 if (option('--ecdict')) {
   const text = readFileSync(option('--ecdict'), 'utf8')
   if (createHash('sha256').update(text).digest('hex') !== ECDICT_SHA256) throw new Error(`ecdict.csv is not the pinned file (sha256 ${ECDICT_SHA256})`)
@@ -55,6 +62,8 @@ if (option('--ecdict')) {
     const phonetic = line.slice(comma + 1).match(/^"([^"]*)"|^([^,]*)/u)
     const value = (phonetic?.[1] ?? phonetic?.[2] ?? '').split(',')[0].trim()
     if (value) ecdictPhonetic.set(word, value)
+    const exchange = csvFields(line)[10]
+    if (exchange) ecdictExchange.set(word, exchange)
   }
 }
 // 338 卷正文出现过的词（--corpus big-inv-338papers.json）：抽象名词的复数在卷子里真出现过的才留。
@@ -64,14 +73,15 @@ if (option('--corpus')) {
     for (const token of (group.materialText ?? '').toLowerCase().match(/[a-z]+(?:-[a-z]+)*/gu) ?? []) corpusWords.add(token)
   }
 }
-const ABSTRACT_NOUN = /(?:ness|ity|tion|sion|ment|ance|ence|ism|hood|ship|dom)$/u
+const ABSTRACT_NOUN = /(?:ness|ity|tion|sion|ment|ance|ence|ism|hood|ship|dom|ing)$/u
 // ECDICT 的旧式英音（ri:'sә:tʃә）换成通行写法（/riːˈsɜːtʃə/）：长音、双元音先换，剩下的 i/u 是短音。
+// ECDICT 有的条目把 əʊ/aʊ 记成 əj/aj（low-cost ˈləjkɒst、year-round rajnd），先换回来。
 function fromEcdict(phonetic) {
   let out = phonetic.replace(/ә/gu, 'ə').replace(/є/gu, 'e').replace(/ɚ/gu, 'ə').replace(/'/gu, 'ˈ').replace(/^\./u, 'ˌ').replace(/\./gu, 'ˌ')
-    .replace(/ai/gu, 'aɪ').replace(/ei/gu, 'eɪ').replace(/au/gu, 'aʊ').replace(/ɔi/gu, 'ɔɪ').replace(/əu/gu, 'əʊ')
+    .replace(/ai/gu, 'aɪ').replace(/ei/gu, 'eɪ').replace(/au/gu, 'aʊ').replace(/ɔi/gu, 'ɔɪ').replace(/əu/gu, 'əʊ').replace(/([əa])j/gu, '$1ʊ')
     .replace(/iə/gu, 'ɪə').replace(/uə/gu, 'ʊə').replace(/ə:/gu, 'ɜː')
     .replace(/i:/gu, 'iː').replace(/u:/gu, 'uː').replace(/:/gu, 'ː').replace(/i(?!ː)/gu, 'ɪ').replace(/u(?!ː)/gu, 'ʊ').replace(/g/gu, 'ɡ')
-    .replace(/ɪ$/u, 'i').replace(/ɪ(?=\s)/gu, 'i').replace(/ɔ(?![ːɪ])/gu, 'ɒ')
+    .replace(/(?<![eaɔoəʊ])ɪ$/u, 'i').replace(/(?<![eaɔoəʊ])ɪ(?=\s)/gu, 'i').replace(/ɔ(?![ːɪ])/gu, 'ɒ')
   let primary = 0
   return `/${out.replace(/ˈ/gu, mark => (primary++ ? 'ˌ' : mark))}/`
 }
@@ -167,7 +177,8 @@ function ipaPair(rows) {
 }
 
 function buildEntry(word) {
-  const row = breakdowns.words[word]
+  // 拆词表外的词（补漏批）：row 来自 scope——现场拆的拆法、侧表词（kind gloss，只释义）、不规则派生（parts null，只记真实词源）。
+  const row = breakdowns.words[word] ?? scopeRows.get(word)
   if (!row) return { skip: '拆词表里没有' }
   const entryId = `w:${word}`
   if (existsSync(path.join(entriesDir, `w-${word}.json`))) return { skip: '已有词条' }
@@ -196,7 +207,17 @@ function buildEntry(word) {
   if (!senses.length) senses = picked.filter(sense => sense.priority === 'common')
   const seen = new Set()
   senses = senses.filter(sense => { const key = `${POS[sense.group.pos]}|${sense.zh}`; if (seen.has(key)) return false; seen.add(key); return true })
-  // 释义改写（promotion-gloss-edits.json）：to 为 null 删掉；add 补底层词典 core 漏的常用义（naturally 当然）。
+  if (glossSource[word]) {
+    senses = glossSource[word].map(item => ({ zh: item.zh, priority: 'core',
+      group: groups.find(group => POS[group.pos] === item.pos) ?? { pos: Object.keys(POS).find(key => POS[key] === item.pos), missing: true } }))
+  }
+  // 侧表里写好、盲审过的原文义直接用（规划 12-19：连字符那批升完从侧表撤掉）。
+  const side = strays.words[word]?.status === 'active' ? strays.words[word] : null
+  if (side) {
+    senses = side.senses.map(item => ({ zh: item.zh, priority: 'core',
+      group: groups.find(group => POS[group.pos] === item.pos) ?? { pos: Object.keys(POS).find(key => POS[key] === item.pos), missing: true } }))
+  }
+  // 释义改写（promotion-gloss-edits.json，在 ECDICT 补源和侧表替换之后改）：to 为 null 删掉；add 补底层词典 core 漏的常用义（naturally 当然）。
   for (const edit of glossEdits[word] ?? []) {
     if (edit.add) {
       const group = groups.find(item => POS[item.pos] === edit.add.pos) ?? { pos: Object.keys(POS).find(key => POS[key] === edit.add.pos), missing: true }
@@ -258,7 +279,7 @@ function buildEntry(word) {
     const nonRhotic = ipa => ipa.replace(/ɒr(?=[^aeiouæɑɒɔʊʌɪəɜːj/]|\/)/gu, 'ɔː').replace(/(ə|ɜː|ɑː|ɔː|aɪə|ɪə|eə|ʊə)r(?=[^aeiouæɑɒɔʊʌɪəɜːj/ˈˌ]|[ˈˌ][^aeiouæɑɒɔʊʌɪəɜː]|\/)/gu, '$1')
     const secondary = ipa => { const body = ipa.replace(/^\/|\/$/gu, ''); const head = body.split('ˈ')[0]
       return !/[ˈˌ]/u.test(head) && body.includes('ˈ') && (head.match(/[aeiouæɑɒɔʊʌɪəɜ]+/gu) ?? []).length >= 2 && !/^[^aeiouæɑɒɔʊʌɪəɜ]*ə/u.test(head) ? `/ˌ${body}/` : ipa }
-    p.ipa = { uk: p.ipa.uk && secondary(nonRhotic(p.ipa.uk.replace(/oʊ/gu, 'əʊ'))), us: p.ipa.us && secondary(p.ipa.us.replace(/əʊ/gu, 'oʊ').replace(/ɒ/gu, 'ɑː')) }
+    p.ipa = { uk: p.ipa.uk && secondary(nonRhotic(p.ipa.uk.replace(/oʊ/gu, 'əʊ'))), us: p.ipa.us && secondary(p.ipa.us.replace(/əʊ/gu, 'oʊ').replace(/ɒː?/gu, 'ɑː')) }
   }
   const mainPronunciation = pronunciations[0]?.pronunciationId ?? null
 
@@ -271,11 +292,28 @@ function buildEntry(word) {
       // badly 的 worse/worst、greatly 的 greater：别的词条的词头、而且是比较级的，不收（worse 由 w:worse 独占）。
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && existsSync(path.join(entriesDir, `w-${form}.json`))) continue
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && !form.startsWith(word.replace(/y$/u, ''))) continue
-      // friendlinesses、awarenesses：抽象名词的复数只留 338 卷里真出现过的（规划线程 12-18；ECDICT 机械地都给复数，不认）。
+      // beloveder、worthlesser：-ed/-less/-ful/-ing 形容词不出 -er/-est（ECDICT 机械给的）。
+      if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && /(?:ed|less|ful|ing)$/u.test(word)) continue
+      // friendlinesses、awarenesses、clothings：抽象名词和 -ing 名词的复数只留 338 卷里真出现过的（规划线程 12-18；ECDICT 机械地都给复数，不认）。
       if (group.pos === 'noun' && tags.includes('plural') && ABSTRACT_NOUN.test(word) && !corpusWords.has(form)) continue
       const known = forms.get(form)
       const kept = tags.filter(tag => !['singular', 'first-person', 'second-person'].includes(tag))
       forms.set(form, { form, tags: known ? [...new Set([...known.tags, ...kept])] : kept })
+    }
+  }
+
+  // 底层词典没有这个词（释义来自 promotion-gloss-source）：词形取 ECDICT 的 exchange（s 复数、p/d 过去式/分词、i -ing、3 三单）。
+  if (!groups.length && glossSource[word]) {
+    const TAGS = { s: ['plural'], p: ['past'], d: ['participle', 'past'], i: ['participle', 'present'], 3: ['present', 'third-person'] }
+    const nounOnly = glossSource[word].every(item => item.pos === 'n.')
+    for (const item of (ecdictExchange.get(word) ?? '').split('/')) {
+      const [kind, form] = item.split(':')
+      if (!TAGS[kind] || !form || form === word || !/^[a-z][a-z-]*$/u.test(form)) continue
+      if (kind === 's' && !glossSource[word].some(sense => sense.pos === 'n.')) continue
+      if (kind !== 's' && nounOnly) continue
+      if (kind === 's' && ABSTRACT_NOUN.test(word) && !corpusWords.has(form)) continue
+      const known = forms.get(form)
+      forms.set(form, { form, tags: known ? [...new Set([...known.tags, ...TAGS[kind]])] : TAGS[kind] })
     }
   }
 
@@ -288,12 +326,13 @@ function buildEntry(word) {
       ...link(row.phrase) ? { phrase: link(row.phrase) } : {} }
       : row.kind !== 'compound' && row.parts && link(row.base) ? { kind: 'derivation',
         parts: row.parts.map(([text, kind]) => ({ text, kind, ...kind === 'base' ? { entryId: row.base } : {} })) } : null
-  const indexTier = row.kind === 'rootOf' ? null : row.kind === 'compound' ? 'compound' : row.parts ? 'derived' : 'opaque'
+  const indexTier = row.kind === 'rootOf' ? null : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
   // 部件不全的合成词、词根不在的派生词：照常进索引，只是不显示构词行。
   const entry = {
     entryId, headword: word, kind: 'word', lists: [],
     ...row.kind === 'rootOf' ? { curriculumRoot: true } : { indexTier },
-    ...row.base && row.parts ? { derivedFrom: row.base } : {},
+    // 不规则派生（explanation ← explain）没有字面拆法，只记真实词源。
+    ...row.base && (row.parts || row.kind === 'derivation') && link(row.base) ? { derivedFrom: row.base } : {},
     ...morphology ? { morphology } : {},
     variants: [],
     ipa: pronunciations[0]?.ipa ?? { uk: null, us: null },

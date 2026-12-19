@@ -1,0 +1,83 @@
+{
+  "entryId": "w:multitask",
+  "headword": "multitask",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:task",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "multi",
+        "kind": "prefix"
+      },
+      {
+        "text": "task",
+        "kind": "base",
+        "entryId": "w:task"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌltɪˌtɑːsk/",
+    "us": "/ˈmʌltɪˌtɑːsk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multitask#p-main",
+      "ipa": {
+        "uk": "/ˈmʌltɪˌtɑːsk/",
+        "us": "/ˈmʌltɪˌtɑːsk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "multitasking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multitask#s1",
+      "pos": "v.",
+      "glossZh": "同时做多件事",
+      "pronunciationId": "w:multitask#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

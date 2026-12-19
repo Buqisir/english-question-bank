@@ -1,0 +1,79 @@
+{
+  "entryId": "w:appliance",
+  "headword": "appliance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:apply",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "apply",
+        "kind": "base",
+        "entryId": "w:apply"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈplaɪəns/",
+    "us": "/əˈplaɪəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appliance#p-main",
+      "ipa": {
+        "uk": "/əˈplaɪəns/",
+        "us": "/əˈplaɪəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "appliances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appliance#s1",
+      "pos": "n.",
+      "glossZh": "家用电器",
+      "pronunciationId": "w:appliance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}
