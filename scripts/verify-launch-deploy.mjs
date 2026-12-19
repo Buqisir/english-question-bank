@@ -407,6 +407,7 @@ try {
   printf '\000'
 } >> "$EQB_TEST_RCLONE_ARGS"
 case "$1:$3" in copy:*"$EQB_TEST_RCLONE_FAIL_DEST"*) [ -n "$EQB_TEST_RCLONE_FAIL_DEST" ] && exit 1 ;; esac
+[ "$1" = lsf ] && [ -n "$EQB_TEST_RCLONE_LSF" ] && printf '%b' "$EQB_TEST_RCLONE_LSF"
 exit 0
 `, { mode: 0o755 })
   // Check copy completion independently of the later Bash mapfile retention step.
@@ -454,6 +455,34 @@ exit 0
     // 2026-12-18: paper assets needed rclone's last default pass; every copy retries longer.
     assert(copies.every((call) => call.includes(['--retries', '10', '--retries-sleep', '60s'].join('\0'))),
       'backup: every R2 copy (snapshots, assets, immutable files) uses the longer retry')
+  }
+
+  {
+    // BUB-540: dated trees are seeded from the newest earlier dated prefix by --copy-dest
+    // (copied inside R2), never from a later or unrelated prefix; snapshots stay plain copies.
+    const run = (name, extra) => {
+      const argsPath = join(fixtureDir, `copy-dest-${name}.args`)
+      const result = spawnSync(backupScriptPath, [], { encoding: 'utf8', env: { ...backupEnv, ...extra, EQB_TEST_RCLONE_ARGS: argsPath } })
+      const copies = (existsSync(argsPath) ? readFileSync(argsPath, 'utf8').split('\0\0') : [])
+        .filter((call) => call.startsWith('copy\0')).map((call) => call.split('\0'))
+      return { result, copies }
+    }
+    const listing = '20261216T193001Z/\n20261217T193001Z/\nfiles/\notter-annotations/\n29991231T000000Z/\n'
+    const seeded = run('seeded', { EQB_TEST_RCLONE_LSF: listing })
+    const assets = seeded.copies.find((call) => call[2].endsWith('/paper-assets'))
+    const seedOf = (call) => call && call.includes('--copy-dest') ? call[call.indexOf('--copy-dest') + 1] : null
+    const snapshots = seeded.copies.filter((call) => call[1].endsWith('.sqlite'))
+    assert(seeded.result.status === 0 && seedOf(assets) === `${backupRemote}/20261217T193001Z/paper-assets`
+      && seeded.copies.filter((call) => call.includes('--copy-dest')).length === 2
+      && seeded.copies.filter((call) => call.includes('--copy-dest')).every((call) => seedOf(call) === `${backupRemote}/20261217T193001Z/${call[2].split('/').pop()}`)
+      && snapshots.length > 0 && snapshots.every((call) => !call.includes('--copy-dest'))
+      && !seeded.copies.some((call) => call[2].includes('/files/') && call.includes('--copy-dest')),
+    `backup: dated trees copy-dest from the newest earlier prefix only (${seeded.result.stderr.trim()})`)
+    const first = run('first', { EQB_TEST_RCLONE_LSF: 'files/\n' })
+    const off = run('off', { EQB_TEST_RCLONE_LSF: listing, EQB_R2_COPY_DEST: 'off' })
+    assert(first.result.status === 0 && first.copies.length === 7 && first.copies.every((call) => !call.includes('--copy-dest'))
+      && off.result.status === 0 && off.copies.every((call) => !call.includes('--copy-dest')),
+    'backup: with no earlier dated prefix, or EQB_R2_COPY_DEST=off, dated trees upload in full')
   }
 
   {

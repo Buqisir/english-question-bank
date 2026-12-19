@@ -44,6 +44,7 @@
 #                                  them); otherwise a mktemp -d dir is used and
 #                                  cleaned up via trap.
 #   EQB_BACKUP_RETENTION_COUNT     default: 14 (dated prefixes to keep)
+#   EQB_R2_COPY_DEST               default: on (off: upload dated trees in full, no --copy-dest seed)
 #   EQB_R2_RETRIES / EQB_R2_RETRIES_SLEEP  default: 10 / 60s, rclone passes for every
 #                                  copy to R2 (R2 often answers a first pass with 501)
 #   QUESTION_BANK_SIMILAR_VECTORS_ROOT / QUESTION_BANK_SIMILAR_FEEDBACK_ROOT /
@@ -339,16 +340,36 @@ if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
     || echo "WARN: could not upload the INCOMPLETE marker" >&2
 fi
 
+# BUB-540 (2026-12-18): paper assets grew to 28 GB (about half are byte-identical copies
+# between versions of a paper) and every run uploaded all of it into its dated prefix:
+# 1M/s in the day, many hours per run. Seed each dated tree from the newest earlier
+# prefix with --copy-dest: a file whose size and modtime match there is copied inside
+# R2 (no upload), anything new or changed is uploaded. Each dated prefix still holds a
+# full, independent copy, so pruning an old prefix never breaks a newer one.
+PREVIOUS_PREFIX=""
+if [[ "${EQB_R2_COPY_DEST:-on}" != "off" ]]; then
+  # A failed listing only means a full upload, as before.
+  while IFS= read -r prefix; do
+    if [[ "$prefix" < "$STAMP/" ]]; then PREVIOUS_PREFIX="$prefix"; fi
+  done < <(rclone lsf "$R2_REMOTE" --dirs-only | grep -E '^[0-9]{8}T[0-9]{6}Z/$' | sort)
+fi
+[[ -n "$PREVIOUS_PREFIX" ]] && echo "==> Unchanged files are copied inside R2 from $R2_REMOTE/$PREVIOUS_PREFIX"
+dated_tree_copy() { # <source dir> <name under the dated prefix>
+  local seed=()
+  [[ -n "$PREVIOUS_PREFIX" ]] && seed=(--copy-dest "$R2_REMOTE/${PREVIOUS_PREFIX%/}/$2")
+  rclone copy "$1" "$REMOTE_PREFIX/$2" "${seed[@]}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+}
+
 echo "==> Copying snapshots and mutable files to $REMOTE_PREFIX"
 rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 [[ "$HAVE_OTTER" -eq 1 ]] && rclone copy "$SNAPSHOT_DIR/otter.sqlite" "$REMOTE_PREFIX/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
 [[ -n "$OTTER_EXPORT" ]] && rclone copy "$OTTER_EXPORT" "$R2_REMOTE/otter-annotations/" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
-[[ -d "$PAPER_ASSET_ROOT" ]] && rclone copy "$PAPER_ASSET_ROOT" "$REMOTE_PREFIX/paper-assets" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
-[[ -d "$USER_SPACE_ROOT" ]] && rclone copy "$USER_SPACE_ROOT" "$REMOTE_PREFIX/user-space" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+[[ -d "$PAPER_ASSET_ROOT" ]] && dated_tree_copy "$PAPER_ASSET_ROOT" paper-assets
+[[ -d "$USER_SPACE_ROOT" ]] && dated_tree_copy "$USER_SPACE_ROOT" user-space
 for entry in "${EXTRA_ROOTS[@]}"; do
-  [[ -d "${entry%:*}" ]] && rclone copy "${entry%:*}" "$REMOTE_PREFIX/${entry##*:}" "${BWLIMIT[@]}" "${R2_RETRY[@]}"
+  [[ -d "${entry%:*}" ]] && dated_tree_copy "${entry%:*}" "${entry##*:}"
 done
 
 echo "==> Push complete. Remote size/manifest:"
