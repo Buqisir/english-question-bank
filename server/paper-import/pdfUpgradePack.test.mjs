@@ -175,3 +175,34 @@ test('routes: build/rollback needs an agent or a same-origin Owner; exports refu
   assert.equal(print.status, 400)
   assert.match(print.body.error, /只有 PDF/)
 })
+
+test('routes: a build waits for memory first; a refusal is a retryable 503 and frees the build slot', async () => {
+  const { createImportReviewRoutes } = await import('../import-review/importReviewRoutes.mjs')
+  const { runRoutes } = await import('../router/index.mjs')
+  let gates = 0
+  const routes = createImportReviewRoutes({ getStore: () => ({}), openDatabase: () => database(), agentToken: 'agent', shipToken: 'ship',
+    async upgradePackMemoryGate({ code, config }) {
+      gates++
+      assert.ok(config === null || config.waitMs <= 60_000)
+      throw Object.assign(new Error('服务器内存紧张，这次没有制作 PDF 升级包。请过一会再试。'), { code, status: 503, retryable: true })
+    } })
+  const call = async body => {
+    const out = {}
+    await runRoutes(routes, { request: { method: 'POST', headers: {} },
+      url: new URL(`http://localhost/api/import-agent-reviews/papers/${PAPER}/pdf-upgrade-pack`),
+      response: { setHeader() {}, getHeader() {}, writeHead() {}, end() {} },
+      context: { session: { accountKind: 'import_agent', username: 'agent-cloud' }, readJsonBody: async () => body,
+        sendJson(_r, status, payload) { Object.assign(out, { status, body: payload }) } } })
+    return out
+  }
+  for (const body of [{}, { dryRun: true }]) {
+    const refused = await call(body)
+    assert.equal(refused.status, 503)
+    assert.equal(refused.body.code, 'PDF_UPGRADE_PACK_MEMORY_BUSY')
+    assert.equal(refused.body.retryable, true)
+  }
+  assert.equal(gates, 2, 'the second build was not refused as BUSY: the slot was freed')
+  // A status change does not build, so it never waits for memory.
+  assert.equal((await call({ status: 'disabled' })).status, 404)
+  assert.equal(gates, 2)
+})

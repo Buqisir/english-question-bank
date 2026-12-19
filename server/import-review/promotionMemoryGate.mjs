@@ -55,6 +55,7 @@ export function promotionMemoryHeadroom(sample, config) {
 export async function waitForPromotionMemoryHeadroom({
   config = promotionMemoryGateConfig(), sample = () => readCgroupMemory(),
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = null,
+  code = 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', message = '服务器内存紧张，这次没有发布。请过几分钟再试。',
 } = {}) {
   if (!config) return { ok: true, skipped: true, waitedMs: 0 }
   const started = now()
@@ -70,8 +71,8 @@ export async function waitForPromotionMemoryHeadroom({
     }
   }
   log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
-  throw Object.assign(new Error('服务器内存紧张，这次没有发布。请过几分钟再试。'), {
-    code: 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', reasonCode: 'MEMORY_BUSY',
+  throw Object.assign(new Error(message), {
+    code, reasonCode: 'MEMORY_BUSY',
     status: 503, retryable: true, memory: state,
   })
 }

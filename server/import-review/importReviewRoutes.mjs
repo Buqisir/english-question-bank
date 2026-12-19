@@ -31,6 +31,8 @@ import { ANSWER_CORRECTIONS_FILE, answerCorrectionChanges } from '../paper-impor
 import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
+import { logEvent } from '../observability.mjs'
+import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import {
   renderReviewFixedEdition,
   reviewPaginationMetadata,
@@ -428,6 +430,8 @@ export function createImportReviewRoutes({
   promotionService = null,
   scopedPublicationEnabled = false,
   trustedPublicOrigin = '',
+  upgradePackMemoryGate = null,
+  renderUpgradePackPdf = renderPaginatedPaper,
 }) {
   if (agentToken && shipToken && agentToken === shipToken) {
     throw new Error('Import Review Agent and shipping tokens must be different')
@@ -1606,6 +1610,9 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // A3-sheet products). Agent or human Owner; one build at a time per process.
   // Serving stays behind EQB_BLOCK_PDF_PRODUCTS (exports and paper pages).
   let upgradePackBusy = false
+  // BUB-542: the planner only needs the PDF and page count; skip the serialized
+  // HTML (page.content() plus embedded fonts, ~125 MB of strings per render).
+  const renderPackPdf = (html, options = {}) => renderUpgradePackPdf(html, { ...options, serializeHtml: false })
   const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
     || (isHumanReviewOwner(context) ? 'owner' : null)
   const withBankDatabase = (readOnly, action) => {
@@ -1653,6 +1660,14 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     }
     upgradePackBusy = true
     try {
+      // BUB-542 (2026-12-18 23:32 PT OOM during the pagination regression): wait for
+      // room before a build like a publication does; a refusal starts nothing.
+      const gate = promotionMemoryGateConfig()
+      await (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
+        config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000) },
+        code: 'PDF_UPGRADE_PACK_MEMORY_BUSY', message: '服务器内存紧张，这次没有制作 PDF 升级包。请过一会再试。',
+        log: ({ ev, ...fields }) => logEvent(ev.replace('promotion-', 'pdf-upgrade-pack-'), { paperId, ...fields }),
+      })
       const source = withBankDatabase(true, db => upgradePackSource(db, paperId))
       const blobStore = getBlobStore?.()
       if (!blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
@@ -1661,7 +1676,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       if (input?.dryRun === true) {
         // Plans only: nothing is stored or recorded. Compares with the
         // recorded pack's plans so a planner change can be checked per paper.
-        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPaginatedPaper, studentHtml })
+        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPackPdf, studentHtml })
         const current = withBankDatabase(true, db => readUpgradePackRow(db, source.paperId, source.publicationDigest))
         const recorded = current ? await readUpgradePackManifest({ row: current, blobStore }) : null
         const plans = Object.fromEntries(manifest.files.map(file => [file.edition, file.plan]))
@@ -1671,7 +1686,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
           recordedPlans: recorded ? Object.fromEntries(recorded.files.map(file => [file.edition, file.plan])) : null })
         return
       }
-      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPaginatedPaper, studentHtml })
+      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml })
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })

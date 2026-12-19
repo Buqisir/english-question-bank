@@ -233,6 +233,13 @@ async function main() {
     assert('pdfBytes starts with the PDF magic header', Buffer.from(r.pdfBytes.slice(0, 5)).toString('latin1') === '%PDF-')
   }
 
+  // BUB-542: a PDF-only render skips the serialized HTML but keeps the page count and PDF.
+  const pdfOnly = await renderPaginatedPaper(html, { serializeHtml: false })
+  assert('serializeHtml:false returns no paginatedHtml', pdfOnly.paginatedHtml === undefined)
+  assert('serializeHtml:false keeps the same page count', pdfOnly.pageCount === runs[0].pageCount,
+    `pageCount=${pdfOnly.pageCount} vs ${runs[0].pageCount}`)
+  assert('serializeHtml:false still returns a PDF', Buffer.from(pdfOnly.pdfBytes.slice(0, 5)).toString('latin1') === '%PDF-')
+
   await closeChromiumPool()
 
   if (failed > 0) {

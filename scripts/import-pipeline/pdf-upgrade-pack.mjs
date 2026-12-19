@@ -8,6 +8,7 @@
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --disable  # serve the old products again
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --enable
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --dry-run  # plans only, nothing stored; compares with the recorded pack
+//   Exit 75: the server stayed short of memory for 3 tries (60 s apart); nothing was built, run again later.
 //   node scripts/import-pipeline/pdf-upgrade-pack.mjs <paperId> --download <edition> <out.pdf>
 //     # read only; works with the switch off and for a disabled pack (for checking)
 //
@@ -44,10 +45,19 @@ if (download) {
     publicationDigest: response.headers.get('x-eqb-publication-digest'), outFile }))
   process.exit(0)
 }
-const response = flag === '--status'
-  ? await fetch(url, { headers })
-  : await fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
-    body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
-const body = await response.json().catch(() => null)
+// BUB-542: the server refuses a build with 503 PDF_UPGRADE_PACK_MEMORY_BUSY before it
+// starts anything, so waiting and posting again is safe (3 tries, 60 s apart).
+const post = () => fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15 * 60_000),
+  body: JSON.stringify(flag === '--dry-run' ? { dryRun: true } : flag ? { status: flag === '--disable' ? 'disabled' : 'active' } : {}) })
+let response, body
+for (let attempt = 1; ; attempt++) {
+  response = flag === '--status' ? await fetch(url, { headers }) : await post()
+  body = await response.json().catch(() => null)
+  if (response.status !== 503 || body?.code !== 'PDF_UPGRADE_PACK_MEMORY_BUSY' || attempt >= 3) break
+  console.error(`服务器内存紧张，60 秒后再试（第 ${attempt + 1}/3 次）`)
+  await new Promise(resolve => setTimeout(resolve, 60_000))
+}
 console.log(JSON.stringify({ status: response.status, ...body }, null, 2))
+// Still busy after 3 tries: 75 (try again later), distinct from a real failure.
+if (response.status === 503 && body?.code === 'PDF_UPGRADE_PACK_MEMORY_BUSY') process.exit(75)
 if (!response.ok) process.exit(1)

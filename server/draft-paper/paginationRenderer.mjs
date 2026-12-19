@@ -142,7 +142,7 @@ function stripScriptTags(html) {
 //   client disconnects (B9). Pass null for a render other requests share.
 export async function renderPaginatedPaper(printHtml, {
   inspect = null, timing = null, generatePdf = true, embedFonts = true, onSerialized = null, resident = false,
-  fontSubset = !resident, signal,
+  fontSubset = !resident, signal, serializeHtml = true,
 } = {}) {
   if (typeof printHtml !== 'string' || !printHtml.trim()) {
     throw new Error('renderPaginatedPaper: printHtml must be a non-empty string')
@@ -443,6 +443,27 @@ export async function renderPaginatedPaper(printHtml, {
     await page.evaluate(() => {
       for (const node of document.querySelectorAll('template[data-ref="pagedjs-content"], script')) node.remove()
     })
+    // BUB-542: a PDF-only caller (the upgrade-pack planner renders a paper a
+    // dozen times) skips the serialized copy: page.content() plus the embedded
+    // fonts made ~125 MB of strings per render on the API's main thread. The
+    // page count is then checked against the live DOM instead.
+    if (!serializeHtml) {
+      const livePageCount = await page.evaluate(() => document.querySelectorAll('div.pagedjs_page').length)
+      if (livePageCount !== pageCount) {
+        throw new Error(`renderPaginatedPaper: paged.js reported pageCount=${pageCount} but the DOM has ` +
+          `${livePageCount} .pagedjs_page elements — pagination bookkeeping is inconsistent`)
+      }
+      phaseDone('serializeMs')
+      await assertPaperFontsLoaded(page, { load: false })
+      const pdfStarted = performance.now()
+      let pdfBytes
+      try {
+        pdfBytes = await page.pdf({ printBackground: true, preferCSSPageSize: true })
+      } finally {
+        if (timing) timing.pdfMs = milliseconds(performance.now() - pdfStarted)
+      }
+      return { pdfBytes, pageCount, inspection }
+    }
     const rawHtml = await page.content()
     const strippedHtml = stripScriptTags(rawHtml)
     const paginatedHtml = embedFonts ? withEmbeddedPaperFonts(strippedHtml) : strippedHtml
