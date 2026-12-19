@@ -1,7 +1,7 @@
 // 讲义台用的「站里已发布的卷」：题组卡片按卷归拢（站内资源面板、一键成稿讲评都用）。
 import { useEffect, useMemo, useState } from 'react'
 import type { QuestionGroupCard } from '../../domain/questionBank'
-import { groupDisplayName, groupSlot, type GroupNameInput } from '../../domain/groupDisplayName'
+import { groupDisplayName, groupSlot, sortByPaperOrder, type GroupNameInput } from '../../domain/groupDisplayName'
 import { fetchQuestionGroups } from '../../services/questionGroups'
 import { apiFetch, apiPath } from '../../services/httpClient'
 
@@ -61,7 +61,8 @@ export function usePublishedPapers() {
       paper.groups.push(card)
       byPaper.set(paperId, paper)
     }
-    return [...byPaper.values()]
+    // 每份卷的题组按卷面顺序（听力、阅读 A–D、七选五、完形、语法填空、写作），和整卷页同一排法。
+    return [...byPaper.values()].map(paper => ({ ...paper, groups: sortByPaperOrder(paper.groups, card => ({ ...card, slotId: internalKey(card.title) ?? internalKey(card.passageTitle) })) }))
   }, [cards])
   return { papers, loading: cards === null && !failed, failed }
 }

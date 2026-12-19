@@ -33,6 +33,7 @@ import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
 import { lectureCoverage, lectureExampleItemsFromFiles, loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
 import { handoutLooseBreaks, markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
+import { handoutFieldHtml } from '../shared/handout/handoutHtml.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -329,6 +330,10 @@ check('unknown tool and empty title are refused',
   const bare = turnsOf('Good morning, everyone.\nToday we talk about trees.')
   check('lecture source: a transcript without speaker labels prints line by line, nothing guessed',
     bare.length === 2 && bare.every(runs => !runs.some(item => item.m)), JSON.stringify(bare))
+  // 框里整段加粗的段（段标题、题号行）标 hd-p--label，上方多留间距；半段加粗的（「A 项（…）错在」）不算。
+  const field = handoutFieldHtml('body', [[{ t: '第 2 段材料（第 2 题）', m: ['b'] }], [{ t: 'A 项', m: ['b'] }, { t: '错在：…' }], [{ t: 'plain' }]])
+  check('box paragraphs: an all-bold paragraph is a label, a partly bold one is not',
+    (field.match(/hd-p--label/g) ?? []).length === 1 && field.includes('<p class="hd-p hd-p--label"><strong>第 2 段'), field)
   // 写作范文只印一篇（第二批收尾 2）：有卷子自带的官方范文只印它，没有才印站内 AI 那篇。
   const writingAsset = { paper: { paperId: 'paper-fx' }, content: { groups: { w: { groupId: 'w', groupType: 'writing', questionIds: [] } }, questions: {} }, answerKey: { answers: {} } }
   const essays = w => text(lectureSourceFromFiles({ asset: writingAsset, analyses: { writing: { groups: { w: { writing: w } } } } }).groups.w.writing)

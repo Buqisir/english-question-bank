@@ -32,7 +32,12 @@ export const handoutSchema = new Schema({
       content: 'text*',
       marks: '_',
       parseDOM: [{ tag: 'p' }],
-      toDOM: () => ['p', { class: 'hd-p' }, 0],
+      // 整段加粗的段（段标题、题号行）加 hd-p--label：和服务端 PDF（handoutFieldHtml / handoutParaIsLabel）同一判断。
+      toDOM: (node) => {
+        const texts: { bold: boolean }[] = []
+        node.forEach((child) => { if (child.text?.trim()) texts.push({ bold: child.marks.some(mark => mark.type.name === 'b') }) })
+        return ['p', { class: texts.length && texts.every(text => text.bold) ? 'hd-p hd-p--label' : 'hd-p' }, 0]
+      },
     },
     heading: {
       group: 'textblock',

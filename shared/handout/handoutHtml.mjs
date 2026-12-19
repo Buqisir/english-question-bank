@@ -60,8 +60,17 @@ export function handoutBlockClass(block) {
 }
 
 /** 一栏能改的字：.hd-pm[data-field] 里一段一个 p。 */
+/**
+ * 一段整段加粗（段标题「第 2 段材料（第 2 题）」、题号行「6. C」、「要点」）：类名加 hd-p--label，框里非首段的上方多留一点。
+ * ProseMirror 的 paragraph toDOM 用同一个判断（handoutSchema.ts）。
+ */
+export function handoutParaIsLabel(runs) {
+  const texts = (runs ?? []).filter(run => run.t && run.t.trim())
+  return texts.length > 0 && texts.every(run => run.m?.includes('b'))
+}
+
 export function handoutFieldHtml(key, paras, extraClass = '') {
-  const body = (paras?.length ? paras : [[]]).map(runs => `<p class="hd-p">${handoutRunsHtml(runs)}</p>`).join('')
+  const body = (paras?.length ? paras : [[]]).map(runs => `<p class="hd-p${handoutParaIsLabel(runs) ? ' hd-p--label' : ''}">${handoutRunsHtml(runs)}</p>`).join('')
   return `<div class="hd-pm hd-f${extraClass ? ` ${extraClass}` : ''}" data-field="${key}">${body}</div>`
 }
 

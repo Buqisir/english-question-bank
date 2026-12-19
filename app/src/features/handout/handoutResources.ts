@@ -369,7 +369,8 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
       const part = groupSnap(detail, nos)
       const snapPart = { ...part, title: [run(material.label)] }
       blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'group', ref: { ids: [card.id], paperId, facets: material.nos.map(String), hash: handoutSnapHash(snapPart) }, snap: snapPart, part: 'original' })
-      blocks.push(...unitBoxes('listening', PART_LABEL.listening, [material.transcript], true))
+      // 段标题已经在紧挨着的原题块标题上，框里不再印一遍（第一节一个框装几段的才要）。
+      blocks.push(...unitBoxes('listening', PART_LABEL.listening, [material.transcript.slice(1)], true))
       if (material.translation.length) blocks.push(...partBoxes('translation', '译文', material.translation, true))
       blocks.push(...answerBlocks(items.filter(item => nos.has(item.no)), detail, source))
     }

@@ -172,6 +172,8 @@ export const HANDOUT_CSS = `
 /* 能改的一栏 */
 .hd-f { min-height: 16.5pt; }
 .hd-f .hd-p + .hd-p { margin-top: var(--g); }
+/* 框里整段加粗的小标题（听力段标题、解析题号行）和上一段分开：多留出一段间距（规划 12-19 第二轮复验 2）。 */
+.hd-box-body .hd-p + .hd-p--label { margin-top: calc(3 * var(--g)); }
 
 /* 盒子：知识框、易错提醒、色块面板 */
 .hd-box { position: relative; padding: calc(3 * var(--g)) 4mm; border-radius: 7pt; }
