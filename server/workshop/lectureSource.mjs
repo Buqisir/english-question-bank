@@ -67,6 +67,23 @@ function questionsOf(asset, group) {
     .sort((x, y) => (x.questionNo ?? 0) - (y.questionNo ?? 0))
 }
 
+/** 依据句截在半句时，用原文这一段补到句末（找不到原文就照旧）。 */
+function wholeQuote(group, evidence) {
+  const quote = str(evidence?.quote)
+  if (!quote || /[.!?。！？]["”’)]?$/u.test(quote)) return quote
+  const paragraph = array(group.passage?.paragraphs).find(item => item?.paragraphId === evidence.paragraphId)
+  const text = str(paragraph?.text)
+  const at = text.indexOf(quote)
+  if (at < 0) return quote
+  const tail = /^[^.!?]{0,240}?[.!?]["”’)]?/u.exec(text.slice(at + quote.length))
+  return tail ? quote + tail[0] : quote
+}
+
+/** 题目里这一项的选项原文（分析数据里的选项文字只当备用）。 */
+function optionText(question, label) {
+  return str(array(question?.options).find(option => str(option?.label) === str(label))?.text)
+}
+
 function head(no, answer, tag = '') {
   return para(b(`${no}. ${answer}`), tag ? b(`\u3000${tag}`) : null)
 }
@@ -83,7 +100,7 @@ function readingGroup(asset, group, analysis) {
     const out = [head(question.questionNo, answer, SKILL_LABELS[a?.skill?.primary] ?? '')]
     if (!a) return { no: question.questionNo, answer, paras: out }
     const correct = array(a.optionAnalysis).find(option => option?.status === 'correct')
-    const quotes = array(correct?.evidence).map(item => str(item?.quote)).filter(Boolean)
+    const quotes = array(correct?.evidence).map(item => wholeQuote(group, item)).filter(Boolean)
     if (quotes.length) out.push(para(b('依据：'), r(`“${quotes.join('”“')}”`)))
     else if (str(a.questionFocus)) out.push(para(r(prose(a.questionFocus))))
     // 同一句话排除的几项并成一行（配套解析的 distractorRows 同一做法）。
@@ -109,6 +126,9 @@ function readingGroup(asset, group, analysis) {
     const place = passagePlace(group, entry?.paragraphId)
     const summary = prose(entry?.summary).replace(/[。；;]+$/u, '')
     if (!summary || !place) continue
+    // 小标题、配图占位那几行不进导读（Fable 12-19 验收）。
+    const source = str(array(group.passage?.paragraphs).find(item => item?.paragraphId === entry?.paragraphId)?.text)
+    if (place === '小标题' || /^\[图[:：]/u.test(source)) continue
     const last = byPlace.at(-1)
     if (last?.place === place) last.parts.push(summary)
     else byPlace.push({ place, parts: [summary], fn: prose(entry?.function) })
@@ -150,7 +170,7 @@ function clozeGroup(asset, group, analysis) {
       const clue = array(a.evidence).map(item => str(item?.signalText)).filter(Boolean)
       if (clue.length) paras.push(para(b('线索：'), r(clue.join('；'))))
       const glosses = array(a.distractorGlosses).filter(item => str(item?.optionLabel) && str(item?.meaning))
-        .map(item => `${item.optionLabel} ${str(item.optionText)} ${str(item.meaning)}`.replace(/\s+/gu, ' '))
+        .map(item => `${item.optionLabel} ${optionText(question, item.optionLabel) || str(item.optionText)} ${str(item.meaning)}`.replace(/\s+/gu, ' '))
       if (glosses.length) paras.push(para(b('干扰项：'), r(glosses.join('；'))))
     }
     return { no: question.questionNo, answer, paras }

@@ -12,20 +12,23 @@ import { fetchGrammarFacets, fetchGrammarItemsOfFacet, type GrammarBlankItem, ty
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
 import { buildBlankBlock, paperShortName, wordGloss, wordsSnap } from './handoutResources'
 import { groupName, usePublishedPapers, type HandoutPaperRef } from './handoutPapers'
+import type { SiteKey } from './handoutCatalog.ts'
 
-type Tab = 'group' | 'blank' | 'words'
+type Tab = SiteKey
 
 const SECTION_SHORT: Record<string, string> = {
   reading: '阅读', seven_choices: '七选五', cloze: '完形', grammar_cloze: '语法填空', writing: '写作', listening: '听力',
 }
 
-export function HandoutResourcePanel({ onInsert, onInsertGroup, onError }: {
+export function HandoutResourcePanel({ initialTab = 'group', onInsert, onInsertGroup, onError }: {
+  /** 从「加」或斜杠菜单点进来时先开哪一栏（外壳换 key 重开）。 */
+  initialTab?: Tab
   onInsert: (blocks: HandoutResBlock[]) => void
   /** 插题组：外壳按清单把答案、解析、导读、生词一起带进来（加一道站内的题带一串）。 */
   onInsertGroup: (groupId: string) => Promise<void>
   onError: (message: string) => void
 }) {
-  const [tab, setTab] = useState<Tab>('group')
+  const [tab, setTab] = useState<Tab>(initialTab)
   const { papers, loading, failed } = usePublishedPapers()
   return (
     <div className="handout-res">

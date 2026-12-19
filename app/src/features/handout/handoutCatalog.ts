@@ -25,25 +25,39 @@ export type InsertItem = { key: InsertKey; label: string; hint: string; words: s
 
 /** 插入菜单的项。words：斜杠后面打字筛选用（拼音首字母和英文）。 */
 export const INSERT_ITEMS: readonly InsertItem[] = [
-  { key: 'h1', label: '大标题', hint: '一讲的题目', words: 'dbt h1 title' },
-  { key: 'h2', label: '小标题', hint: '一、二、三', words: 'xbt h2 heading' },
+  // 常用五样（「加」第一层、斜杠菜单里排在站内题后面）
   { key: 'text', label: '正文', hint: '一段字', words: 'zw text p' },
-  { key: 'bullet', label: '圆点列表', hint: '• 一条一条', words: 'ydlb list ul bullet' },
-  { key: 'number', label: '编号列表', hint: '1. 2. 3.', words: 'bhlb list ol number' },
+  { key: 'h2', label: '小标题', hint: '一、二、三', words: 'xbt h2 heading' },
   { key: 'kbox', label: '知识框', hint: '要记住的规则', words: 'zsk box rule' },
   { key: 'example', label: '例题卡', hint: '题面加解析', words: 'ltk example' },
+  { key: 'writing', label: '书写区', hint: '留给学生写', words: 'sxq writing lines' },
+  // 更多构件
+  { key: 'h1', label: '大标题', hint: '一讲的题目', words: 'dbt h1 title' },
+  { key: 'bullet', label: '圆点列表', hint: '• 一条一条', words: 'ydlb list ul bullet' },
+  { key: 'number', label: '编号列表', hint: '1. 2. 3.', words: 'bhlb list ol number' },
   { key: 'caution', label: '易错提醒', hint: '最容易错的地方', words: 'yctx caution warn' },
   { key: 'table', label: '表格', hint: '三列三行起', words: 'bg table' },
   { key: 'panel', label: '色块面板', hint: '一句话记住', words: 'skmb panel' },
-  { key: 'writing', label: '书写区', hint: '留给学生写', words: 'sxq writing lines' },
   { key: 'pair', label: '半宽并排', hint: '两块左右放', words: 'bkbp half pair' },
   { key: 'float', label: '文本框', hint: '浮在纸上，可拖', words: 'wbk float note' },
 ]
 
-export function filterInsertItems(query: string) {
+/** 「加」第一层的常用构件数（INSERT_ITEMS 的前几项）。 */
+export const COMMON_INSERT_COUNT = 5
+
+/** 站内的题（「加」和斜杠菜单最前面）：打开右边站内资源的对应一栏。 */
+export type SiteKey = 'group' | 'blank' | 'words'
+export const SITE_ITEMS: readonly { key: `site-${SiteKey}`; tab: SiteKey; label: string; hint: string; words: string }[] = [
+  { key: 'site-group', tab: 'group', label: '题组', hint: '站内真题，带答案解析', words: 'tz group reading' },
+  { key: 'site-blank', tab: 'blank', label: '单句语法填空', hint: '按考点挑题', words: 'dj yf grammar blank' },
+  { key: 'site-words', tab: 'words', label: '本篇生词', hint: '按卷挑词', words: 'bpsc words vocab' },
+]
+
+export function filterInsertItems(query: string): readonly { key: string; label: string; hint: string; words: string }[] {
   const q = query.trim().toLowerCase()
-  if (!q) return INSERT_ITEMS
-  return INSERT_ITEMS.filter(item => item.label.includes(q) || item.words.split(' ').some(word => word.startsWith(q)))
+  const all = [...SITE_ITEMS, ...INSERT_ITEMS]
+  if (!q) return all
+  return all.filter(item => item.label.includes(q) || item.words.split(' ').some(word => word.startsWith(q)))
 }
 
 export function typeOfKind(kind: HandoutKind): HandoutBlockType {

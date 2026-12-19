@@ -5,7 +5,8 @@
 // - 纯算术摆到页上；
 // - 每个片段是一个截出块里一段的框（overflow: clip）。文字块每个片段里是一个完整的 ProseMirror 视图，
 //   同一块的几个视图共用一份文档，改字在哪个视图里改都一样；光标走出自己那一截时，焦点交给装着它的那一截。
-// - 构件（知识框、例题卡……）整块不跨页，只有一个片段；构件里每一栏（.hd-pm[data-field]）挂一个 ProseMirror 视图。
+// - 知识框、易错提醒、色块面板（通栏）按行跨页，和正文同一套截法：上一截不画下边，下一截不重复标题；
+//   其余构件（例题卡、表格……）整块不跨页。构件每个片段里每一栏（.hd-pm[data-field]）挂一个 ProseMirror 视图。
 // - 文本框是浮动层，挂在页上，不参与分页。
 // - 输入法候选期间不重排，候选结束再排（小试：在候选中重排会把半截拼音提交上去）。
 // - 撤销重做是整份讲义的快照（块、栏、文本框都是不可变的，快照只存引用）；同一处一秒内的连续输入、一次输入法输入并成一格。
@@ -349,9 +350,10 @@ export class HandoutEngine {
     host.innerHTML = handoutBlockHtml(engineBlockToRecipe(block), { n })
     if (!cached) this.opts.measure.append(host)
     const el = host.firstElementChild as HTMLElement
-    // 文字块和站内资源块按行拆页；资源块量整块里的每一行。
-    const textEl = isText(block) ? el.querySelector('.hd-pm > *') : block.type === 'res' ? el.querySelector('.hd-res') : null
-    const m = measureHandoutBlock(el, textEl)
+    // 文字块、站内资源块、通栏的知识框类构件按行拆页（资源块、构件量整块里的每一行）；半宽构件和例题卡等整块不拆。
+    const textEl = isText(block) ? el.querySelector('.hd-pm > *') : block.type === 'res' ? el.querySelector('.hd-res')
+      : block.type === 'box' && block.attrs.width !== 'half' ? el.querySelector('.hd-box') : null
+    const m = measureHandoutBlock(el, textEl, { textOnly: block.type === 'box' })
     this.measureCache.set(block.id, { block, n, el: host, m })
     return m
   }
@@ -418,6 +420,10 @@ export class HandoutEngine {
   }
 
   /** 这块排不排（学生版、内容清单），和服务端 PDF 同一判断。 */
+  private listed(block: EngineBlock) {
+    return handoutBlockShown({ part: block.attrs.part as HandoutPartKey | undefined }, this.page)
+  }
+
   private shown(block: EngineBlock) {
     return handoutBlockShown({ teacher: !!block.attrs.teacher, part: block.attrs.part as HandoutPartKey | undefined }, this.page)
   }
@@ -869,6 +875,8 @@ export class HandoutEngine {
         'Shift-Mod-z': () => this.redo(),
         'Mod-b': toggleMark(handoutSchema.marks.b),
         'Mod-u': toggleMark(handoutSchema.marks.u),
+        // 着重号只走快捷键（选字小条只留挖空、加粗、高亮、加注）。
+        'Mod-.': toggleMark(handoutSchema.marks.dot),
         Escape: () => {
           if (!this.slash) return false
           slashKey('escape')
@@ -898,6 +906,8 @@ export class HandoutEngine {
         'Shift-Mod-z': () => this.redo(),
         'Mod-b': toggleMark(handoutSchema.marks.b),
         'Mod-u': toggleMark(handoutSchema.marks.u),
+        // 着重号只走快捷键（选字小条只留挖空、加粗、高亮、加注）。
+        'Mod-.': toggleMark(handoutSchema.marks.dot),
         // 标题、例号、出处只有一行：回车不分段，跳到下一栏。
         ...(SINGLE_LINE_FIELDS.has(key) ? { Enter: () => { this.moveField(owner, key, 1); return true } } : {}),
         Tab: () => { this.moveField(owner, key, 1); return true },
@@ -1808,7 +1818,8 @@ export class HandoutEngine {
     for (const frag of this.frags) if (!pageOf.has(frag.id)) pageOf.set(frag.id, frag.page + 1)
     const primary = this.primaryId ? this.blocks[this.indexOf(this.primaryId)] : undefined
     this.opts.onState({
-      outline: this.blocks.map(block => ({
+      // 被内容清单收起（或这一版不印的答案行）的块不列；只印老师版的照列，学生版里标成不印。
+      outline: this.blocks.filter(block => this.listed(block)).map(block => ({
         id: block.id,
         kind: blockKind(block),
         label: blockLabel(block).slice(0, 40),

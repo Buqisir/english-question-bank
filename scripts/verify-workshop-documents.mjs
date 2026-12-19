@@ -117,6 +117,12 @@ check('unknown tool and empty title are refused',
   const split = paginateHandout([{ id: 'fill', height: 900, lines: null }, { id: 'h', height: 40, lines: null, keepWithNext: true }, { id: 'res', height: 400, lines: lines(20) }], 1000).frags
   check('a heading followed by a long res block stays when two lines fit after it',
     split.find(f => f.id === 'h').page === 0 && split.filter(f => f.id === 'res').length === 2, JSON.stringify(split))
+  // 知识框按行跨页（第二批修 1）：长解析框和正文一样按行截成几段，不溢出一页。
+  const box = paginateHandout([{ id: 'fill', height: 500, lines: null }, { id: 'box', height: 1300, lines: lines(64) }], 1000).frags.filter(f => f.id === 'box')
+  check('a long box splits by lines across pages', box.length >= 2 && box.every(f => f.toY - f.fromY <= 1000), JSON.stringify(box))
+  let lone = null
+  try { lone = paginateHandout([{ id: 'fill', height: 980, lines: null }, { id: 'box', height: 1200, lines: lines(1) }], 1000).frags } catch (error) { lone = String(error) }
+  check('a box with too few line rects is placed whole instead of crashing', Array.isArray(lone) && lone.filter(f => f.id === 'box').length === 1, JSON.stringify(lone))
 }
 {
   // 讲评内容清单（BUB-535 第二批 A）：关掉的项不排版、不导出；关是收起不是删，再打开改过的字还在。

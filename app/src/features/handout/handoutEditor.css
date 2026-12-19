@@ -356,3 +356,17 @@
 .handout-res-stale:hover { background: var(--eqb-color-warning-soft); }
 .handout-res-stale:focus-visible { outline: 2px solid rgb(var(--eqb-select-ink)); outline-offset: 2px; }
 .hd-frag--derived { cursor: default; }
+/* 第二批 B：讲义设置「版式」收起成一行，右边写当前主题。 */
+.handout-settings-fold { margin-top: 16px; }
+.handout-settings-fold-summary { display: flex; width: 100%; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.handout-settings-fold-summary .handout-settings-label { margin: 0; }
+.handout-settings-fold-value { margin-inline-start: auto; color: var(--eqb-color-text-muted); }
+.handout-settings-fold-summary svg { transition: transform var(--motion-state, 160ms ease); }
+.handout-settings-fold[data-open] .handout-settings-fold-summary svg { transform: rotate(180deg); }
+.handout-settings-fold .handout-settings { padding-top: 12px; }
+/* 操作带上的块名下拉：和块名一样加重。 */
+.handout-band-name-menu { font-weight: 600; }
+/* 手机「外观」：底部操作区换成几排档位。 */
+.handout-mobile-look { flex-direction: column; align-items: stretch; flex-wrap: nowrap; max-height: 50vh; overflow-y: auto; }
+.handout-mobile-look > .eqb-button { align-self: flex-end; }
+.handout-kind-chips .handout-color-dot { margin-inline-end: 4px; }

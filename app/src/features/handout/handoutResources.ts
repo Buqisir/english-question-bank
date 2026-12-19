@@ -1,7 +1,7 @@
 // 讲义台「站内资源」（BUB-535 第 3 步）：把站内的题组、语法单空题、本卷生词拼成资源块的快照。
 // 快照只在插入和「换成新版」时拼一次；块里存原题引用（ids）+ 快照 + 快照指纹，打开讲义时重新拼一份比指纹，
 // 不一样就说明原题改过了。运行时不调模型。
-import { HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
+import { HANDOUT_LIMITS, HANDOUT_PAGE_DEFAULTS, HANDOUT_PARTS, handoutSnapHash, newHandoutBlockId, type HandoutBlock, type HandoutContents, type HandoutPartKey, type HandoutRecipe, type HandoutResBlock, type HandoutResSnap, type HandoutRun } from '../../../../shared/handout/handoutRecipe.mjs'
 import { grammarFacetLabel } from '../../../../shared/grammar-single-blank/labels.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
@@ -11,6 +11,7 @@ import { fetchQuestionGroupDetail } from '../../services/questionGroups'
 import { apiFetch, apiPath } from '../../services/httpClient'
 import { fetchGrammarBlankAnswers, fetchGrammarItemsOfFacet, type GrammarBlankItem } from '../../services/grammarSingleBlank'
 import { fetchPaperVocabulary, type PaperVocabularyItem } from '../../services/paperDictionary'
+import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 
 type Para = HandoutResSnap['body'][number]
 const run = (t: string, m?: HandoutRun['m']): HandoutRun => (m ? { t, m } : { t })
@@ -212,7 +213,34 @@ export type LectureGroupSource = {
 export type LectureSource = { paperId: string; groups: Record<string, LectureGroupSource> }
 
 /** 一份卷的讲评内容（GET /api/workshop/lecture-source，一次一份卷）。取不到返回 null，初稿就只有原题和答案。 */
+// 选卷时预取的讲评内容（做初稿时直接用，用过就丢）。
+const prefetched = new Map<string, Promise<LectureSource | null>>()
+
+/**
+ * 一键成稿对话框里选卷时先把这份卷的讲评内容取上、把纸面要用的字体分片下好：
+ * 全新浏览器第一次做初稿时，大头是一百多个中文字体分片（实测 8089 上 13 MB、约 6 秒），藏在选卷的时间里。
+ */
+export function prefetchLecture(paperId: string) {
+  if (!paperId || prefetched.has(paperId)) return
+  const source = loadLectureSource(paperId)
+  prefetched.set(paperId, source)
+  void source.then((value) => {
+    if (!value) { prefetched.delete(paperId); return }
+    return ensurePaperFonts(value.groups)
+  }).catch(() => {})
+}
+
 export async function fetchLectureSource(paperId: string): Promise<LectureSource | null> {
+  const early = prefetched.get(paperId)
+  if (early) {
+    prefetched.delete(paperId)
+    const value = await early
+    if (value) return value
+  }
+  return loadLectureSource(paperId)
+}
+
+async function loadLectureSource(paperId: string): Promise<LectureSource | null> {
   try {
     const response = await apiFetch(apiPath(`/api/workshop/lecture-source?${new URLSearchParams({ paperId })}`))
     if (!response.ok) return null
@@ -230,32 +258,15 @@ const textBlock = (text: LecturePara, part?: HandoutPartKey): HandoutBlock => ({
 function partBox(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock {
   return {
     id: newHandoutBlockId(), type: 'box', variant: 'kbox', title: [run(title)], body: body.length ? body : [[]],
-    style: 'soft', color: 'mint', width: 'full', space: 'normal', part, ...(teacher ? { teacher: true } : {}),
+    // 解析默认描边不铺底（连着好几页，黑白复印不糊，也和浅底的导读分得开）。
+    style: part === 'analysis' ? 'line' : 'soft', color: 'mint', width: 'full', space: 'normal', part, ...(teacher ? { teacher: true } : {}),
   }
 }
 
-// 构件整块不跨页：一页放不下的讲评内容拆成几个框，第二个起标题写「（续）」。
-// 按字估行（中文一格、西文约半格，一行约 42 格），每个框不超过约半页，换框只在一题开头（加重的题号）处。
-const BOX_LINE_UNITS = 42
-const BOX_MAX_LINES = 18
-function paraLines(para: LecturePara) {
-  let units = 0
-  for (const item of para) for (const ch of item.t) units += /[\u2E80-\uFFEF]/u.test(ch) ? 1 : 0.55
-  return Math.max(1, Math.ceil(units / BOX_LINE_UNITS))
-}
-const startsItem = (para: LecturePara) => !!para[0]?.m?.includes('b') && /^\d+\.\s/u.test(para[0].t)
+// 一组题一个框（知识框能跨页）；只有超过配方每栏段数上限时才拆，第二个起标题写「（续）」。
 function partBoxes(part: HandoutPartKey, title: string, body: LecturePara[], teacher = false): HandoutBlock[] {
-  const chunks: LecturePara[][] = []
-  let current: LecturePara[] = []
-  let lines = 0
-  for (const para of body) {
-    const n = paraLines(para)
-    const canBreak = part === 'analysis' ? startsItem(para) : true
-    if (current.length && canBreak && lines + n > BOX_MAX_LINES) { chunks.push(current); current = []; lines = 0 }
-    current.push(para)
-    lines += n
-  }
-  if (current.length || !chunks.length) chunks.push(current)
+  const max = HANDOUT_LIMITS.paragraphs
+  const chunks = body.length > max ? Array.from({ length: Math.ceil(body.length / max) }, (_, i) => body.slice(i * max, i * max + max)) : [body]
   return chunks.map((chunk, index) => partBox(part, index ? `${title}（续）` : title, chunk, teacher))
 }
 
@@ -307,9 +318,11 @@ function lectureGroupBlocks(card: { id: string; groupType: string; section: stri
   }
   const own = words.filter(item => item.example?.groupId === card.id).slice(0, 30)
   if (own.length) {
-    const wordSnap = wordsSnap(own, PART_LABEL.words, short)
-    wordSnap.body = wordSnap.body.map((para, index) => ({ ...para, t: [...para.t, ...wordMarks(own[index])] }))
-    blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'words', ref: { ids: own.map(item => item.entryId).filter(id => /^[A-Za-z0-9._:-]{1,160}$/.test(id)), paperId, hash: handoutSnapHash(wordSnap) }, snap: wordSnap, part: 'words' })
+    const plain = wordsSnap(own, PART_LABEL.words, short)
+    // 指纹按不带「熟词生义 / 考点词」标的快照算：和「换成新版」重拼的生词块同一口径，不会一打开就显示有新版。
+    const hash = handoutSnapHash(plain)
+    const wordSnap = { ...plain, body: plain.body.map((para, index) => ({ ...para, t: [...para.t, ...wordMarks(own[index])] })) }
+    blocks.push({ id: newHandoutBlockId(), type: 'res', kind: 'words', ref: { ids: own.map(item => item.entryId).filter(id => /^[A-Za-z0-9._:-]{1,160}$/.test(id)), paperId, hash }, snap: wordSnap, part: 'words' })
   }
   return blocks
 }

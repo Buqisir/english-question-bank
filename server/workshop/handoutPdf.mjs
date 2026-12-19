@@ -131,10 +131,22 @@ function readGeometry() {
   return [...document.querySelectorAll('[data-m]')].map((host) => {
     const el = host.firstElementChild
     const box = el.getBoundingClientRect()
+    // 和编辑器 measureBlock 一样：通栏的知识框类构件（.hd-box）也按行拆。
     const textEl = el.classList.contains('hd-block--res') ? el.querySelector('.hd-res')
-      : (el.classList.contains('hd-block--text') || el.classList.contains('hd-block--h1') || el.classList.contains('hd-block--h2')) ? el.querySelector('.hd-pm > *') : null
+      : (el.classList.contains('hd-block--box') && !el.classList.contains('hd-half')) ? el.querySelector('.hd-box')
+        : (el.classList.contains('hd-block--text') || el.classList.contains('hd-block--h1') || el.classList.contains('hd-block--h2')) ? el.querySelector('.hd-pm > *') : null
     let rects = null
-    if (textEl) {
+    if (textEl && textEl.classList.contains('hd-box')) {
+      // 构件只取字的行盒（同 shared/handout/handoutPaginate.mjs textLineRects）。
+      const range = document.createRange()
+      const walker = document.createTreeWalker(textEl, 4)
+      rects = []
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue
+        range.selectNodeContents(node)
+        for (const rect of range.getClientRects()) rects.push({ top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height })
+      }
+    } else if (textEl) {
       const range = document.createRange()
       range.selectNodeContents(textEl)
       rects = [...range.getClientRects()].map(rect => ({ top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height }))

@@ -38,15 +38,38 @@ export function groupLineRects(rects, originTop) {
  * 量一块。el 是块的外层元素（已经放在量高度容器里）。textEl 是文字所在的元素（文字块），构件传 null。
  * 返回 { height, lines }；lines 为 null 表示整块不拆。
  */
-export function measureHandoutBlock(el, textEl) {
+export function measureHandoutBlock(el, textEl, { textOnly = false } = {}) {
   const box = el.getBoundingClientRect()
   const height = box.height
   if (!textEl) return { height, lines: null }
-  const range = el.ownerDocument.createRange()
-  range.selectNodeContents(textEl)
-  const lines = groupLineRects(Array.from(range.getClientRects()), box.top)
-  range.detach?.()
+  const rects = textOnly ? textLineRects(textEl) : (() => {
+    const range = el.ownerDocument.createRange()
+    range.selectNodeContents(textEl)
+    const out = Array.from(range.getClientRects())
+    range.detach?.()
+    return out
+  })()
+  const lines = groupLineRects(rects, box.top)
   return { height, lines: lines.length > 1 ? lines : null }
+}
+
+/**
+ * 只取字的行盒（不要里面块级元素自己的框）：构件里有标题、正文两栏 div，
+ * 整段选中的 getClientRects 会把 div 的整框也算进去，并行时成了一行通天高。
+ * 服务端 PDF 的量法（server/workshop/handoutPdf.mjs readGeometry）照抄这一段。
+ */
+export function textLineRects(textEl) {
+  const doc = textEl.ownerDocument
+  const range = doc.createRange()
+  const walker = doc.createTreeWalker(textEl, 4 /* NodeFilter.SHOW_TEXT */)
+  const out = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent.trim()) continue
+    range.selectNodeContents(node)
+    out.push(...Array.from(range.getClientRects()))
+  }
+  range.detach?.()
+  return out
 }
 
 /**
@@ -123,6 +146,12 @@ export function paginateHandout(items, bodyHeight) {
         if (y > 0) { newPage(); continue }
         // 一整页都放不下（不会真发生）：页顶硬拆，能放几行放几行。
         fit = Math.max(0, rest.findIndex(line => line.bottom - fromY > avail + EPS) - 1)
+      }
+      if (!rest[fit + 1]) {
+        // 量出来的行不成序（不该发生）：整块放这儿，不拆。
+        frags.push({ id: item.id, page, y, fromY, toY: item.height })
+        y = Math.min(bodyHeight, y + remaining)
+        return
       }
       const cut = (rest[fit].bottom + rest[fit + 1].top) / 2
       frags.push({ id: item.id, page, y, fromY, toY: cut })
