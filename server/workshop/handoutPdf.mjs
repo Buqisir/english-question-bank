@@ -9,7 +9,7 @@ import {
   handoutFloatHtml,
   handoutSheetChromeHtml,
 } from '../../shared/handout/handoutHtml.mjs'
-import { groupLineRects, paginateHandout } from '../../shared/handout/handoutPaginate.mjs'
+import { groupLineRects, markLineGlue, paginateHandout } from '../../shared/handout/handoutPaginate.mjs'
 import {
   HANDOUT_BODY_HEIGHT_PX,
   HANDOUT_COL2_X_PX,
@@ -157,7 +157,18 @@ function readGeometry() {
       range.selectNodeContents(textEl)
       rects = [...range.getClientRects()].map(rect => ({ top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height }))
     }
-    return { height: box.height, top: box.top, rects }
+    // 段落单位（同 shared/handout/handoutPaginate.mjs textUnits），给行标「不和下一行分开」用。
+    let units = null
+    if (textEl) {
+      const found = textEl.querySelectorAll('p, .hd-res-head')
+      units = (found.length ? [...found] : [textEl]).map((node) => {
+        const rect = node.getBoundingClientRect()
+        const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
+        const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
+        return { top: rect.top - box.top, bottom: rect.bottom - box.top, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40) }
+      })
+    }
+    return { height: box.height, top: box.top, rects, units }
   })
 }
 
@@ -166,6 +177,7 @@ export function paginateFromGeometry(laid, geometry) {
   const items = laid.map((block, index) => {
     const g = geometry[index]
     const lines = g.rects ? groupLineRects(g.rects, g.top) : null
+    if (lines && lines.length > 1 && g.units) markLineGlue(lines, g.units)
     return {
       id: block.id,
       height: g.height,

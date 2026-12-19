@@ -30,7 +30,7 @@ import { createHandoutBlock, defaultHandoutRecipe, handoutAnswerBlock, handoutSn
 import { handoutLaidBlocks } from '../server/workshop/handoutPdf.mjs'
 import { loadLectureFiles, lectureSourceFromFiles } from '../server/workshop/lectureSource.mjs'
 import { layoutCopybook } from '../shared/copybook/copybookLayout.mjs'
-import { paginateHandout } from '../shared/handout/handoutPaginate.mjs'
+import { markLineGlue, paginateHandout } from '../shared/handout/handoutPaginate.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -126,6 +126,24 @@ check('unknown tool and empty title are refused',
   check('a split box never runs past the page bottom', gapped.length >= 2 && gapped.every(f => f.y + f.toY - f.fromY <= 1000 + 0.5), JSON.stringify(gapped))
   const tail = paginateHandout([{ id: 'fill', height: 500, lines: null }, { id: 'box', height: 520, lines: lines(24), framed: true }], 1000).frags.filter(f => f.id === 'box')
   check('a framed block whose bottom padding would overflow splits instead', tail.length === 2 && tail[0].y + tail[0].toY - tail[0].fromY <= 1000.5, JSON.stringify(tail))
+  // 第二批第三轮 a/b/c：小题不拆、标签行至少带两行、段落两边各两行、书信结尾不单独去下一页。
+  const L = (from, n) => Array.from({ length: n }, (_, i) => ({ top: (from + i) * 20, bottom: (from + i) * 20 + 18 }))
+  const U = (from, n, kind = 'p', extra = {}) => ({ top: from * 20 - 1, bottom: (from + n) * 20 - 1, kind, title: false, chars: 80, ...extra })
+  {
+    // 第 0–5 行一段（6 行），第 6 行题干，第 7–10 行四个选项，第 11 行标签「参考范文」，第 12–15 行一段，第 16 行 Best regards,，第 17 行 Li Hua
+    const lns = L(0, 18)
+    markLineGlue(lns, [U(0, 6), U(6, 1, 'q'), U(7, 1, 'o'), U(8, 1, 'o'), U(9, 1, 'o'), U(10, 1, 'o'), U(11, 1, 'p', { chars: 4 }), U(12, 4), U(16, 1, 'p', { chars: 13 }), U(17, 1, 'p', { chars: 6 })])
+    const glued = lns.map((line, i) => line.glue ? i : -1).filter(i => i >= 0)
+    const want = [0, 4, 6, 7, 8, 9, 11, 12, 14, 15, 16]
+    check('line glue marks questions, labels, two-line paragraph edges and closing lines', JSON.stringify(glued) === JSON.stringify(want), JSON.stringify(glued))
+    const pageAt = (fill) => paginateHandout([{ id: 'fill', height: fill, lines: null }, { id: 'r', height: 360, lines: lns, framed: true }], 1000).frags.filter(f => f.id === 'r')
+    // 第一页只放得下题干和两个选项：整道小题去下一页，切口落在第 5 行后
+    const q = pageAt(1000 - 9 * 20)
+    const letter = L(0, 8)
+    markLineGlue(letter, [U(0, 4), U(4, 1, 'p', { chars: 13, text: 'Best regards,' }), U(5, 1, 'p', { chars: 6, text: 'Li Hua' }), U(6, 2)])
+    check('a letter sign-off never starts the next page', letter[3].glue === true, JSON.stringify(letter))
+    check('a question with its options is never split', q.length === 2 && Math.abs(q[0].toY - 119) < 2, JSON.stringify(q))
+  }
   let lone = null
   try { lone = paginateHandout([{ id: 'fill', height: 980, lines: null }, { id: 'box', height: 1200, lines: lines(1) }], 1000).frags } catch (error) { lone = String(error) }
   check('a box with too few line rects is placed whole instead of crashing', Array.isArray(lone) && lone.filter(f => f.id === 'box').length === 1, JSON.stringify(lone))

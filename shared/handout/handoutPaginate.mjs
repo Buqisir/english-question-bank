@@ -50,7 +50,79 @@ export function measureHandoutBlock(el, textEl, { textOnly = false } = {}) {
     return out
   })()
   const lines = groupLineRects(rects, box.top)
+  if (lines.length > 1) markLineGlue(lines, textUnits(textEl, box.top))
   return { height, lines: lines.length > 1 ? lines : null }
+}
+
+/**
+ * 块里的段落单位（拆页规矩看的「一段」「一道小题」「一个标签行」），相对块顶。
+ * kind：p 段落；q 小题题干；o 选项；cell 两栏生词的一格（不参与）。title：块名、出处行、框标题、图表占位行，算标签。
+ * 服务端 PDF 的量法（server/workshop/handoutPdf.mjs readGeometry）照抄这一段。
+ */
+export function textUnits(textEl, originTop) {
+  const found = textEl.querySelectorAll('p, .hd-res-head')
+  const list = found.length ? [...found] : [textEl]
+  return list.map((node) => {
+    const rect = node.getBoundingClientRect()
+    const kind = node.closest('.hd-res-wgrid') ? 'cell' : node.classList.contains('hd-res-q') ? 'q' : node.classList.contains('hd-res-o') ? 'o' : 'p'
+    const title = node.classList.contains('hd-res-head') || node.classList.contains('hd-res-h') || !!node.closest('.hd-box-title')
+    return { top: rect.top - originTop, bottom: rect.bottom - originTop, kind, title, chars: (node.textContent || '').trim().length, text: (node.textContent || '').trim().slice(0, 40) }
+  })
+}
+
+/** 标签行：只有一行、不超过这么多字（「参考范文」「32. C 细节理解」「Dear Tom,」「Best regards,」）。 */
+const LABEL_CHARS = 24
+/** 书信结尾的落款客套语：不单独去下一页开头，和上一段连着。 */
+const SIGN_OFF = /^(best|kind|warm(est)?|warm)?\s*(regards|wishes)\b|^(yours|sincerely|faithfully|cheers|love)\b/i
+
+/**
+ * 给每一行标 glue：true 表示这一行和下一行之间不许切（第二批验收 a/b/c，屏幕和 PDF 共用）。
+ * - 一道小题（题干加全部选项）不拆；
+ * - 一段拆开时两边各至少 MIN_LINES 行；
+ * - 标签行（块名、框标题、只有一行的短段）后面至少跟 MIN_LINES 行才许切；
+ * - 切开后下一页不能只剩几行短行；书信落款客套语（Best regards, / Yours,）不做下一页的开头。
+ */
+export function markLineGlue(lines, units) {
+  const mid = line => (line.top + line.bottom) / 2
+  const inside = (unit, line) => mid(line) > unit.top && mid(line) < unit.bottom
+  const groups = []
+  for (let i = 0; i < units.length; i += 1) {
+    const unit = units[i]
+    if (unit.kind === 'cell') continue
+    if (unit.kind === 'q' && units[i + 1]?.kind === 'o') {
+      let j = i + 1
+      while (units[j + 1]?.kind === 'o') j += 1
+      groups.push({ top: unit.top, bottom: units[j].bottom, keep: true })
+      i = j
+      continue
+    }
+    const count = lines.filter(line => inside(unit, line)).length
+    const short = count === 1 && (unit.title || unit.chars <= LABEL_CHARS)
+    groups.push({ top: unit.top, bottom: unit.bottom, keep: false, short, title: unit.title, signOff: short && SIGN_OFF.test(unit.text || '') })
+  }
+  for (const group of groups) {
+    group.lines = lines.filter(line => inside(group, line))
+    group.label = (group.short || (group.title && group.lines.length <= MIN_LINES)) && lines.some(line => mid(line) > group.bottom)
+  }
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    const cut = (lines[i].bottom + lines[i + 1].top) / 2
+    let glue = false
+    for (const group of groups) {
+      const before = group.lines.filter(line => mid(line) < cut).length
+      const after = group.lines.length - before
+      if (before && after && (group.keep || before < MIN_LINES || after < MIN_LINES)) glue = true
+      else if (group.signOff && group.top >= cut - EPS && !lines.some(line => mid(line) > cut && mid(line) < group.top)) glue = true
+      else if (group.label && group.bottom <= cut + EPS && lines.filter(line => mid(line) > group.bottom && mid(line) < cut).length < MIN_LINES) glue = true
+      if (glue) break
+    }
+    if (!glue) {
+      const rest = lines.slice(i + 1)
+      const shortOnly = rest.length <= 3 && rest.every(line => groups.some(group => group.short && inside(group, line)))
+      if (shortOnly) glue = true
+    }
+    if (glue) lines[i].glue = true
+  }
+  return lines
 }
 
 /**
@@ -87,7 +159,11 @@ export function textLineRects(textEl) {
 function leadHeight(item) {
   if (!item) return 0
   const lines = item.lines
-  if (lines?.length >= 2 * MIN_LINES) return lines[MIN_LINES - 1].bottom
+  if (lines?.length >= 2 * MIN_LINES) {
+    // 前 MIN_LINES 行，再往后数到第一个许切的地方（小题、标签行要连着带走）。
+    for (let i = MIN_LINES - 1; i < lines.length - MIN_LINES; i += 1) if (!lines[i].glue) return lines[i].bottom
+    return item.height
+  }
   return item.height
 }
 
@@ -153,6 +229,8 @@ export function paginateHandout(items, bodyHeight) {
       if (fit === rest.length - 1) fit = rest.length - 2
       // 拆开时每边至少两行（规划验收 2026-12-18）：下一页只会剩一行就少放一行；这一页放不下两行就整段挪。
       if (fit >= 0 && rest.length - (fit + 1) < MIN_LINES) fit = Math.min(fit, rest.length - 1 - MIN_LINES)
+      // 行上标了「不和下一行分开」的（小题、标签行、段落两边各两行）：切口往上挪到许切的地方。
+      while (fit >= 0 && rest[fit].glue) fit -= 1
       if (fit < MIN_LINES - 1) {
         if (y > 0) { newPage(); continue }
         // 一整页都放不下（不会真发生）：页顶硬拆，能放几行放几行。
