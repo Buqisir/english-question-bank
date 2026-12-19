@@ -2,7 +2,9 @@
   "entryId": "w:in-light-of",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "in the light of"
+  ],
   "pattern": {
     "tokens": [
       "in",
@@ -13,6 +15,12 @@
     "alternatives": [
       [
         "in",
+        "light",
+        "of"
+      ],
+      [
+        "in",
+        "the",
         "light",
         "of"
       ]
@@ -28,8 +36,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-19",
   "headword": "in light of",
   "senses": [
     {
