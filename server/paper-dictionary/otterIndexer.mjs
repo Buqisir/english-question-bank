@@ -14,6 +14,9 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 export const OTTER_MATCHER_VERSION = 'otter-match-3'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
+// 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
+// （那个会全量重建，还要等 HOLD 放行）。
+export { GRAMMAR_FILL_GAP_RULE as OTTER_GRAMMAR_FILL_INPUT_VERSION } from './otterMatch.mjs'
 // The continuation-writing prompts' paragraph headings (「Paragraph 1: …」) are format, not text a student reads:
 // not indexed (planning 12-10, restated 12-15). Rows built before the rule are dropped once by the writer
 // (otterWriter, meta writing_prompt_rule), so no paper is rebuilt for it.

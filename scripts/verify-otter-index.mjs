@@ -78,6 +78,22 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
     assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    {
+      const run = (groupId, raw) => match('p', { raw, groupId, kind: 'paragraph', id: 'x', hash: hashPhraseBlock(raw) })
+        .map(row => `${row.entryId}:${row.surface}`)
+      const fill = 'group:p:grammar-fill'
+      const lookForward = run(fill, 'We look forward to __61__ (see) you.')
+      assert(lookForward.includes('w:look-forward-to:look forward to'), 'a phrase before the gap still matches')
+      assert(!lookForward.some(row => row.endsWith(':see')), 'the hint (see) is not a row')
+      assert(!run(fill, 'They take __62__ part in it.').some(row => row.startsWith('w:take-part-in')), 'a phrase does not match across the gap')
+      const numbered = run(fill, 'Too much fat stops it from 57._____(absorb) by the body.')
+      assert(!numbered.some(row => /:(?:57|absorb)$/.test(row)), 'a numbered gap (57._____) and a hint right after it are not rows')
+      assert(numbered.includes('w:body:body'))
+      assert.deepEqual(run(fill, 'They take part in it.'), run('group:p:cloze', 'They take part in it.'), 'a grammar-fill sentence without a gap is matched as before')
+      // 完形、七选五不走这条规则：含空的句子一字不变（空本来就不是词，括号里的词照常算）。
+      const cloze = run('group:p:cloze', 'We look forward to __61__ (see) you.')
+      assert(cloze.includes('w:see:see'), 'cloze is unchanged: words in brackets still count there')
+    }
     // BUB-518 升词条（Owner 12-16）：anymore 是短语 any more 的写法变体，单 token 也计进短语；cannot 挂 can 的否定形。
     assert(phrasesIn("She doesn't live here anymore.").includes('w:any-more=anymore'))
     const wordsIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
@@ -313,8 +329,10 @@ try {
     [['w:leave', true], ['w:left', true]], 'a shared form gives every listed entry as a candidate')
   assert(built.blocks.some(block => block.blockKind === 'answer' && block.text === 'observation'))
   assert.equal(built.blocks.find(block => block.optionLabel === 'B' && block.questionId?.endsWith(':21')).isCorrect, true)
-  assert.equal(built.rows.filter(row => row.blockKey.includes('grammar-fill') && row.blockKey.includes('paragraph')).length, 0,
-    'grammar-fill sentences with a gap stay unindexed, as before')
+  // 语法填空含空句（gap-tokens-1，规划 12-19）：空和括号提示词不是词，其余照常建行。
+  const fillRows = built.rows.filter(row => row.blockKey.includes('grammar-fill') && row.blockKey.includes('paragraph'))
+  assert.deepEqual(fillRows.map(row => row.surface), ['the'],
+    'a grammar-fill sentence with a gap is indexed, without the gap and the hint (observe)')
   const transcript = built.blocks.find(block => block.blockKind === 'transcript')
   assert.deepEqual([transcript.groupId, transcript.groupType, transcript.paragraphId, transcript.sourceSentenceId, transcript.sourceTextSha],
     ['group:paper-gaokao-2025-otter:listening.long-form', 'listening', 'segment-8', 's1', sentenceTextSha('M: I will address the class tomorrow.')])

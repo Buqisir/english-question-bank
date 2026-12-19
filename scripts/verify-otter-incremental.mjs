@@ -11,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { OTTER_GRAMMAR_FILL_INPUT_VERSION, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -545,6 +545,26 @@ try {
     assert.deepEqual(rebuilt, transcripts, run.lines.join(' | '))
     assertSameIndex(file, base, 'listening input change')
     console.log(`ok incremental versions: algorithm change rebuilds all ${total}, listening input change rebuilds the ${transcripts.length} with transcripts`)
+  }
+  // 语法填空含空句规则（gap-tokens-1）变了，或库里还没有这项 meta（规则之前建的库）：只重建有语法填空题组的卷。
+  for (const before of ['gap-tokens-0', null]) {
+    const file = copyOf(base)
+    const fills = read(file, "SELECT DISTINCT paper_id FROM block WHERE group_id LIKE '%grammar-fill%' ORDER BY 1").map(row => row.paper_id)
+    assert(fills.length > 0, `papers with grammar fill: ${fills.length}`)
+    assert.equal(read(file, "SELECT value FROM meta WHERE key = 'grammar_fill_input_version'")[0]?.value, OTTER_GRAMMAR_FILL_INPUT_VERSION)
+    const db = new DatabaseSync(file)
+    if (before) db.prepare("UPDATE meta SET value = ? WHERE key = 'grammar_fill_input_version'").run(before)
+    else db.prepare("DELETE FROM meta WHERE key = 'grammar_fill_input_version'").run()
+    db.close()
+    const builtAt = indexedAt(file)
+    await new Promise(resolve => setTimeout(resolve, 5))
+    const run = await reconcile(file, entries)
+    const rebuilt = [...indexedAt(file)].filter(([paperId, at]) => builtAt.get(paperId) !== at).map(([paperId]) => paperId).sort()
+    assert.deepEqual(rebuilt, fills, run.lines.join(' | '))
+    assert(!run.lines.some(line => /full rebuild/.test(line)), 'no full-rebuild alert, no HOLD')
+    assert.equal(read(file, "SELECT value FROM meta WHERE key = 'grammar_fill_input_version'")[0]?.value, OTTER_GRAMMAR_FILL_INPUT_VERSION)
+    assertSameIndex(file, base, `grammar-fill input change from ${before}`)
+    console.log(`ok incremental versions: grammar-fill input ${before} rebuilds the ${fills.length} of ${total} with grammar fill`)
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true })

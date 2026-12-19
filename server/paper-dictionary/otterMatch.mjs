@@ -12,6 +12,27 @@ const slotWord = /^[\p{Script=Latin}\d][\p{Script=Latin}\p{M}\d'-]*$/u
 const possessive = /^(?:my|your|his|her|its|our|their|one's|.+(?:'s|s'))$/u
 const empty = /\b(?:grammar-fill)\b/u
 const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
+// 语法填空含空的句子（规则 gap-tokens-1，规划 12-19）：以前整句不建行（真题七成的句子因此没进索引，Owner 12-19
+// 报 underdeveloped 真题 0 次）。现在空（连同前面的题号「57.」）和括号提示词「(be)」「（absorb）」各换成一个断点，
+// 其余词照常匹配，偏移仍按原文；断点不是词，短语和 sb/sth 空位都不跨过它。只管语法填空：完形、七选五的空
+// 本来就不是词，照旧。改这里的行为要升 GRAMMAR_FILL_GAP_RULE（服务端只重建含语法填空题组的卷）。
+export const GRAMMAR_FILL_GAP_RULE = 'gap-tokens-1'
+const gapSpan = /(?:\d+\s*\.\s*)?(?:__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,})/gu
+const hintSpan = /[(（]\s*[a-z][a-z' -]*\s*[)）]/gu
+const GAP_BREAK = '\u0000'
+// items 的 start/end 是块内偏移，text 从块内 origin 开始。落在空或提示词里的词合成一个断点。
+function breakAtGaps(items, text, origin) {
+  const ranges = [...text.matchAll(gapSpan), ...text.matchAll(hintSpan)]
+    .map(m => [origin + m.index, origin + m.index + m[0].length])
+  const inGap = item => ranges.some(([a, b]) => item.start >= a && item.end <= b)
+  const out = []
+  for (const item of items) {
+    if (!inGap(item)) out.push(item)
+    else if (out.at(-1)?.word === GAP_BREAK) out.at(-1).end = item.end
+    else out.push({ word: GAP_BREAK, start: item.start, end: item.end })
+  }
+  return out
+}
 
 // ambiguous: keep every candidate of a form shared by several entries (flagged) instead of
 // dropping the occurrence. strays: also return letter tokens that no word entry knows.
@@ -123,11 +144,12 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     const normalized = normalizePhraseText(raw)
     for (const [i, sentence] of splitSentences(raw).entries()) {
       const text = sentence.text.trim()
-      if (!text || (empty.test(groupId) && gap.test(text))) continue
+      if (!text) continue
       const origin = sentence.start + sentence.text.length - sentence.text.trimStart().length
       const skip = text.match(/^\([a-z -]+\)\s*/iu)?.[0].length ?? 0
-      const items = tokens(text).filter(t => t.index >= skip).map(t =>
+      const cut = tokens(text).filter(t => t.index >= skip).map(t =>
         ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length }))
+      const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
       const add = (entry, fixed, extra, check = entry) => {
         const parts = []
         for (const j of fixed) {

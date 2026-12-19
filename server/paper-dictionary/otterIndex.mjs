@@ -2062,6 +2062,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     })
   }
   const transcriptPapers = () => q("SELECT DISTINCT paper_id FROM block WHERE block_kind = 'transcript'").all().map(row => row.paper_id)
+  // 有语法填空题组的卷：和匹配器的判断一致，按 group_id 里的 grammar-fill（otterMatch empty）。
+  const grammarFillPapers = () => q("SELECT DISTINCT paper_id FROM block WHERE group_id LIKE '%grammar-fill%'").all().map(row => row.paper_id)
   // Papers whose text could match any of the key sets: a set matches when the paper has every one of its tokens
   // (cut and folded as the matcher does). A superset of what the matcher finds, so no affected paper is missed.
   // A page of blocks per step; an empty set reaches every paper.
@@ -2116,7 +2118,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     },
     get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows, writeSenseMisfits,
-    syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers,
+    syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },

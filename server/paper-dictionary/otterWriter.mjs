@@ -7,7 +7,7 @@ import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
-import { OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
+import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from './otterPublications.mjs'
 
@@ -415,6 +415,7 @@ export function createOtterWriter({
   // with the same entries and needs no scan. Returns true while a needed full rebuild is held.
   async function planMatchChanges(target) {
     let full = null
+    const keptByWriter = target.hasMatchKeys()
     if (!target.hasMatchKeys()) {
       const papers = target.indexedPapers().size
       if (!papers || target.meta('matcher_version') === entriesDigest) {
@@ -461,6 +462,19 @@ export function createOtterWriter({
         logger.info?.(`[otter-index] listening input ${listening} -> ${OTTER_LISTENING_INPUT_VERSION}: rebuilding ${papers.length} papers`)
       }
       target.setMeta('listening_input_version', OTTER_LISTENING_INPUT_VERSION)
+    }
+    // 语法填空含空句的规则版本变了：只重建有语法填空题组的卷（规划 12-19）。没有这项 meta、但已有匹配键的库，是规则
+    // 之前的写入线程一直在维护的（生产就是），那时含空的句子整句没建行，也要重建；没有匹配键的库是刚用现行代码直接
+    // 建的（迁移、工具），照现状记版本。空库没有卷，等于只记版本。
+    const grammarFill = target.meta('grammar_fill_input_version')
+    if (grammarFill !== OTTER_GRAMMAR_FILL_INPUT_VERSION) {
+      const papers = grammarFill === null && !keptByWriter ? [] : syncStep('grammar-fill-papers', () => target.grammarFillPapers())
+      if (papers.length) {
+        syncStep('apply-match-keys', () => target.applyMatchKeys(matchKeys, { algorithm: matcherVersion, stale: papers }))
+        logger.info?.(`[otter-index] grammar-fill input ${grammarFill} -> ${OTTER_GRAMMAR_FILL_INPUT_VERSION}: rebuilding ${papers.length} papers`)
+        if (papers.length * 2 > target.indexedPapers().size) rebuildNote = `全卷重建中（${papers.length}/${target.indexedPapers().size} 卷）`
+      }
+      target.setMeta('grammar_fill_input_version', OTTER_GRAMMAR_FILL_INPUT_VERSION)
     }
     return false
   }
