@@ -13,6 +13,13 @@ const PREFIXES = Object.keys(AFFIXES).filter(key => key.endsWith('-')).map(key =
 // 带连字符时第一段是这些就按前缀讲（ex-wife、self-study、co-founder），不当一个词。
 const HYPHEN_PREFIXES = new Set(PREFIXES)
 const MIN_PART = 3
+// 没离线判过的词（BUB-518 收紧，规划 12-19）：只有这些常见、拼回去不会撞巧的词缀才现场拆，
+// 词干还得是 ≥4 个字母的正式词条（agent≠age+ent、peer≠pe+er、explanation≠ex+plan+ation）。
+const SAFE_PREFIXES = new Set(['un', 're', 'dis', 'mis', 'non', 'over', 'under', 'out', 'pre', 'post', 'inter', 'anti',
+  'multi', 'micro', 'mid', 'semi', 'sub', 'super', 'self', 'eco', 'bio'])
+const SAFE_SUFFIXES = new Set(['ly', 'ness', 'less', 'ful', 'able', 'ible', 'er', 'or', 'ist', 'ism', 'ment', 'ship', 'hood',
+  'ity', 'ive', 'ion', 'ation', 'ise', 'ize', 'ify', 'al', 'ish', 'ing', 'ed'])
+const MIN_GUESS_BASE = 4
 
 // 词干在派生词里可能变了拼法，倒推回词头的几种写法；拼得回来与否最后由 segmentDerivation 核对。
 // perception ← perceive、production ← produce、description ← describe、consumption ← consume、
@@ -28,11 +35,22 @@ function stemForms(stem) {
   return out
 }
 
+// 没判过的现场拆够不够稳：连字符的每段本来就是词，照拆；不带连字符的派生词词缀都在安全清单里、词干 ≥4 个字母，
+// 两词拼合的两段都 ≥4 个字母（sunscreen、bargain 这类靠离线判过的名单）。
+function safeGuess(word, result) {
+  if (word.includes('-')) return true
+  if (result.kind === 'compound') return result.parts.every(part => part.text.length >= MIN_GUESS_BASE)
+  return result.parts.every(part => part.kind === 'base' ? part.text.length >= MIN_GUESS_BASE
+    : part.kind === 'prefix' ? SAFE_PREFIXES.has(part.text) : SAFE_SUFFIXES.has(part.text))
+}
+
 /**
- * createWordGuess({ find }) → guess(word)
+ * createWordGuess({ find, judged }) → guess(word)
  *   find(form) → 词条（headword、senses、kind）或 null；认词头、变体、屈折形。
+ *   judged：离线判过的 { allow: Set, block: Set }（word-guess-judgments.json）。block 的一律不拆；allow 的照拆；
+ *   其余只在 safeGuess 时拆。
  */
-export function createWordGuess({ find }) {
+export function createWordGuess({ find, judged = { allow: new Set(), block: new Set() } }) {
   // 部件的常用义；部件是动词变形（dressed、driving）时取动词义，不取排第一的名词义（dress「连衣裙」）。
   const gloss = (entry, text) => {
     const senses = (entry?.senses ?? []).filter(sense => !sense.folded)
@@ -116,7 +134,8 @@ export function createWordGuess({ find }) {
   }
 
   return function guess(word) {
-    if (!/^[a-z]+(?:-[a-z]+)*$/u.test(word)) return null
-    return word.includes('-') ? hyphenated(word) : closed(word)
+    if (!/^[a-z]+(?:-[a-z]+)*$/u.test(word) || judged.block.has(word)) return null
+    const result = word.includes('-') ? hyphenated(word) : closed(word)
+    return result && (judged.allow.has(word) || safeGuess(word, result)) ? result : null
   }
 }

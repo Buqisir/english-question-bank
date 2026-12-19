@@ -11,6 +11,7 @@ import { createWordGuess } from './wordGuess.mjs'
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
 const DEFAULT_STRAY_FILE = path.join(import.meta.dirname, 'otter-data/stray-glosses.json')
+const DEFAULT_GUESS_FILE = path.join(import.meta.dirname, 'otter-data/word-guess-judgments.json')
 const WORD = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
 /** 复数、三单（rebuilds、unhappinesses）表里不单收，退一步找原形。 */
@@ -39,8 +40,20 @@ const hasVerbSense = row => row.senses?.some(sense => /^v/u.test(sense.pos ?? ''
  *   entryById(id)：词条（要 headword）；词根词条不在了（被并掉、删了）就不给拆解和词根链接，只给释义。
  *   find(form)：按词头、变体、屈折形找词条；表里没有的词靠它现场拆（wordGuess.mjs）。
  */
-export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_STRAY_FILE, entryById = () => null, find = () => null } = {}) {
-  const guess = createWordGuess({ find })
+export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_STRAY_FILE, guessFile = DEFAULT_GUESS_FILE,
+  entryById = () => null, find = () => null } = {}) {
+  // 现场拆的离线判定（word-guess-judgments.json）：缺文件就只按安全规则拆。
+  let guessLoading = null
+  const loadGuess = () => {
+    guessLoading ??= readFile(guessFile, 'utf8').then(text => {
+      const table = JSON.parse(text)
+      return createWordGuess({ find, judged: { allow: new Set(table.allow ?? []), block: new Set(table.block ?? []) } })
+    }).catch(error => {
+      if (error.code !== 'ENOENT') guessLoading = null
+      return createWordGuess({ find })
+    })
+    return guessLoading
+  }
   let loading = null
   const load = () => {
     loading ??= readFile(file, 'utf8').then(text => JSON.parse(text)).catch(error => {
@@ -115,7 +128,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
     const table = await load()
     const found = candidates(word).find(form => Object.hasOwn(table.words, form))
       ?? verbCandidates(word).find(form => Object.hasOwn(table.words, form) && hasVerbSense(table.words[form]))
-    if (!found) return numberLookup(word, table.version) ?? guessLookup(word, table.version)
+    if (!found) return numberLookup(word, table.version) ?? guessLookup(word, table.version, await loadGuess())
     const row = table.words[found]
     const link = entry => entry ? { entryId: entry.entryId, headword: entry.headword } : null
     // 课标只收了派生词的词根（contribute ← contribution）：只给释义和「相关词」链接。
@@ -178,7 +191,7 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
   }
 
   // 现场拆（superteams → super- + team）：部件各给常用义或词缀说明，不替整个词编释义。
-  function guessLookup(word, version) {
+  function guessLookup(word, version, guess) {
     for (const form of candidates(word)) {
       const guessed = guess(form)
       if (!guessed) continue

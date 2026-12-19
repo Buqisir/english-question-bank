@@ -45,3 +45,30 @@ test('词干变了拼法的派生词倒推词头（misperception、decision）',
   assert.equal(guess('decision').base.headword, 'decide')
   assert.equal(show(guess('quantitative')), 'quantity:base:数量 ive:suffix:' + guess('quantitative').parts[1].zh)
 })
+
+test('没判过的词只在安全时拆：词干 ≥4 个字母、词缀在常见清单里；判过的 allow/block 优先', () => {
+  const more = { ...entries, age: { senses: [{ pos: 'n.', glossZh: '年龄' }] }, plan: { senses: [{ pos: 'n.', glossZh: '计划' }] },
+    bar: { senses: [{ pos: 'n.', glossZh: '酒吧' }] }, gain: { senses: [{ pos: 'v.', glossZh: '获得' }] },
+    sun: { senses: [{ pos: 'n.', glossZh: '太阳' }] }, screen: { senses: [{ pos: 'n.', glossZh: '屏幕' }] },
+    follow: { senses: [{ pos: 'v.', glossZh: '跟随' }] } }
+  const findMore = form => more[form] ? { entryId: `w:${form}`, headword: form, kind: 'word', ...more[form] } : null
+  const plain = createWordGuess({ find: findMore })
+  assert.equal(plain('agent'), null, 'age + -ent：词干太短、-ent 不在安全清单')
+  assert.equal(plain('bargain'), null, 'bar + gain：两段不够 4 个字母')
+  assert.equal(plain('sunscreen'), null)
+  assert.equal(show(plain('unfollow')), 'un:prefix:' + plain('unfollow').parts[0].zh + ' follow:base:跟随')
+  const judged = createWordGuess({ find: findMore, judged: { allow: new Set(['sunscreen']), block: new Set(['unfollow']) } })
+  assert.equal(judged('sunscreen').kind, 'compound')
+  assert.equal(judged('unfollow'), null)
+})
+
+test('离线判定表（真表）：allow、block 不重叠、排好序、没有重复', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const table = JSON.parse(await readFile(new URL('./otter-data/word-guess-judgments.json', import.meta.url), 'utf8'))
+  for (const list of [table.allow, table.block]) {
+    assert.deepEqual(list, [...new Set(list)].sort())
+    assert.ok(list.every(word => /^[a-z]+(?:-[a-z]+)*$/u.test(word)))
+  }
+  const block = new Set(table.block)
+  assert.deepEqual(table.allow.filter(word => block.has(word)), [])
+})
