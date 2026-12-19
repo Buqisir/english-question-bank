@@ -1152,8 +1152,23 @@ async function verifyReads(file, rootDir) {
     const stemPapers = raw(`SELECT COUNT(DISTINCT o.paper_id) AS n FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
       WHERE o.entry_id = '${stemEntry}' AND p.tier = 'gaokao' AND o.rep_all = 1 AND o.ambiguous = 0 AND o.role IN ('passage', 'option')`)[0].n
     assert.equal(reads.summary(index, { entryIds: [stemEntry], ...staff }).entries[stemEntry].counts.papers, stemPapers, stemEntry)
+    // 卷面点词（otterAt）：按（题组, 定位, 块哈希, 块内 code point）取这一段的行；哈希对不上 stale，学生看不到员工卷 hidden。
+    const place = raw(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, o.entry_id, b.group_id, b.locator, b.block_hash
+      FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.entry_id = 'w:address' AND b.block_kind = 'paragraph' ORDER BY o.paper_id, o.id LIMIT 1`)[0]
+    const span = { groupId: place.group_id, locator: place.locator, blockHash: place.block_hash,
+      from: place.sentence_start + place.start_cp, to: place.sentence_start + place.end_cp }
+    const at = reads.at(index, { paperId: place.paper_id, spans: [span], ...staff })
+    assert.equal(at.state, 'ok')
+    assert(at.spans[0].rows.some(row => row.entryId === 'w:address' && row.sentenceStart + row.start === span.from), JSON.stringify(at))
+    assert.equal(reads.at(index, { paperId: place.paper_id, spans: [{ ...span, blockHash: 'moved' }], ...staff }).spans[0].state, 'stale')
+    assert.equal(reads.at(index, { paperId: place.paper_id, spans: [{ ...span, locator: 'nowhere' }], ...staff }).spans[0].state, 'noBlock')
+    const studentAt = reads.at(index, { paperId: place.paper_id, spans: [span] })
+    assert.equal(studentAt.state, raw(`SELECT visibility FROM paper_index WHERE paper_id = '${place.paper_id}'`)[0].visibility === 'public' ? 'ok' : 'hidden')
+    assert.equal(reads.at(index, { paperId: 'paper-not-indexed', spans: [span], ...staff }).state, 'notIndexed')
     console.log('ok otter reads: summary, board and passages from the side tables, per audience, in the git shapes')
     return [
+      ['otterAt', { paperId: place.paper_id, spans: [span], ...staff }, at],
       ['otterSummary', { entryIds: ['w:address'], ...staff }, summary],
       ['otterBoard', { query: { sort: 'real', level: 'all', q: 'address' }, ...staff }, board],
       ['otterPassages', { entryId: 'w:address', ...staff }, passages],

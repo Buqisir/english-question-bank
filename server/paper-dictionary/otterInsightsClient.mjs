@@ -173,6 +173,8 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
 
   return {
     call,
+    // 正在等 worker 答的方法（排查用：点词超时时记下 worker 当时手上有什么）。
+    inFlight: () => [...pending.values()].map(request => request.op),
     // 多次内存超限后为真：路由按停用处理（503 paused，不带 Retry-After）。
     halted: () => halted,
     async stop() {
