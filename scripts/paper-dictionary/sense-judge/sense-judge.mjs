@@ -526,10 +526,12 @@ export function phrasePacketRows(queue, skipped) {
   return { rows, bare: phraseRows.length - rows.length }
 }
 
-async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work } = {}) {
+// anyHour：集中判专用（规划 12-20），不看 PT 2:00–6:00 低峰；默认照旧。其余护栏（读头 >1 s 停、隔 3 s、12 次读）不变。
+async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyHour = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > PHRASE_MAX_PAPERS) throw new Error(`--max 要是 1 到 ${PHRASE_MAX_PAPERS} 的整数`)
   requireLedgers()
-  const inWindow = () => { const hour = ptHour(); return hour >= 2 && hour < 6 }
+  const inWindow = () => { const hour = ptHour(); return anyHour || (hour >= 2 && hour < 6) }
+  if (anyHour) say('--any-hour：集中判，不限 PT 2:00–6:00')
   if (!inWindow()) throw new Error(`短语题包只在 PT 2:00–6:00 低峰跑，现在 PT ${ptHour()} 点`)
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const dir = work ?? mkdtempSync(path.join(tmpdir(), 'otter-sense-phrases-'))
@@ -919,9 +921,30 @@ export function reviewVerdict(key, answers, adjudications = new Map(), rule = RE
   const count = outcome => rows.filter(row => row.outcome === outcome).length
   const scored = rows.filter(row => ['agree', 'acceptable', 'wrong'].includes(row.outcome))
   const minority = scored.filter(row => row.minority)
+  // 按词条拆开的计数（规划 12-20）：停用判断要能把 heldEntries 里词条的样本整条扣掉。
+  const byEntry = {}
+  for (const row of scored) {
+    if (!row.entryId) continue
+    const slot = byEntry[row.entryId] ??= { n: 0, wrong: 0, minorityN: 0, minorityWrong: 0 }
+    slot.n++
+    if (row.outcome === 'wrong') slot.wrong++
+    if (row.minority) { slot.minorityN++; if (row.outcome === 'wrong') slot.minorityWrong++ }
+  }
   return { rule, n: scored.length, wrong: count('wrong'), acceptable: count('acceptable'), match: count('match'),
     skipped: count('skipped'), pending: count('pending'), minorityN: minority.length,
-    minorityWrong: minority.filter(row => row.outcome === 'wrong').length, rows }
+    minorityWrong: minority.filter(row => row.outcome === 'wrong').length, byEntry, rows }
+}
+
+// 停用判断不算已停用词条（manifest.heldEntries，规划 12-20）：这些词条近邻已经不判，它们的旧样本对的错的都不该再拖着窗口。
+// 结果行带 byEntry 才扣得掉；没带的（旧账）按原数算。
+export function withoutHeld(row, held) {
+  if (!held.size || !row.byEntry) return row
+  const out = { ...row }
+  for (const [entryId, slot] of Object.entries(row.byEntry)) {
+    if (!held.has(entryId)) continue
+    out.n -= slot.n; out.wrong -= slot.wrong; out.minorityN -= slot.minorityN; out.minorityWrong -= slot.minorityWrong
+  }
+  return out
 }
 
 // 7 天滚动合计（含本次）决定是否停用；--reenable：本次和滚动合计都达标时，把停用的近邻重新打开。
@@ -969,6 +992,7 @@ export function decideReviews(results, decisions, manifest, { now = new Date(), 
   const day = ptDay(now)
   const since = new Date(now.getTime() - REVIEW_WINDOW_DAYS * 86400_000).toISOString()
   const next = { ...manifest }
+  const held = new Set((manifest.heldEntries ?? []).map(item => item.e))
   const records = []
   const sum = rows => rows.reduce((acc, row) => ({ n: acc.n + row.n, wrong: acc.wrong + row.wrong,
     minorityN: acc.minorityN + row.minorityN, minorityWrong: acc.minorityWrong + row.minorityWrong }),
@@ -976,7 +1000,7 @@ export function decideReviews(results, decisions, manifest, { now = new Date(), 
   for (const rule of DECIDED_RULES) {
     const flag = rule === AGENT_REVIEW_RULE ? 'agentDisabled' : 'disabled'
     const reasonKey = rule === AGENT_REVIEW_RULE ? 'agentDisabledReason' : 'disabledReason'
-    const history = results.filter(row => row.rule === rule && row.at >= since)
+    const history = results.filter(row => row.rule === rule && row.at >= since).map(row => withoutHeld(row, held))
     const todayRows = history.filter(row => ptDay(new Date(row.at)) === day)
     if (!todayRows.length) { records.push({ rule, day, action: 'no-review-today' }); continue }
     const today = sum(todayRows)
@@ -1037,7 +1061,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
       fill: args.includes('--fill'), dryRun }),
     phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_DEFAULT_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
-      work: option(args, '--work') }),
+      work: option(args, '--work'), anyHour: args.includes('--any-hour') }),
     // --source single-sense：抽单义项直判写回的处（规划 12-19：真题放行名单前三天每天 ≥10 处，单独记账 single-sense-review-1，不进 review-2、日报单列）。
     review: () => review({ count: Number(option(args, '--count', 50)), minority: Number(option(args, '--minority', 0)),
       since: option(args, '--since', null), source: reviewSource(option(args, '--source', 'neighbor')) }),

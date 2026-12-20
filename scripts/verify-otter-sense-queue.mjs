@@ -409,7 +409,7 @@ try {
   const answers = new Map([[0, 'w:x#s1'], [1, 'w:x#s2'], [2, 'w:x#s2'], [3, 'w:x#s2'], [4, 'MATCH'], [5, 'UNSURE']])
   const rulings = new Map([[1, { verdict: 'A', neighborSide: 'A' }], [2, { verdict: 'both', neighborSide: 'B' }], [3, { verdict: 'A', neighborSide: 'B' }]])
   const { rows, ...verdict } = reviewVerdict(key, answers, rulings)
-  assert.deepEqual(verdict, { rule: 'review-2', n: 4, wrong: 1, acceptable: 1, match: 1, skipped: 1, pending: 0, minorityN: 1, minorityWrong: 1 })
+  assert.deepEqual(verdict, { rule: 'review-2', n: 4, wrong: 1, acceptable: 1, match: 1, skipped: 1, pending: 0, minorityN: 1, minorityWrong: 1, byEntry: {} })
   assert.equal(reviewVerdict(key, answers, new Map()).pending, 3, 'disputes wait for a ruling')
   const day = (n, wrong, minorityN = 0, minorityWrong = 0) => ({ n, wrong, minorityN, minorityWrong })
   // 一天 3 处分歧（94%）不停：7 天合计仍 ≥95%。
@@ -449,6 +449,29 @@ try {
   assert.deepEqual([back.manifest.disabled, back.manifest.disabledReason], [false, undefined])
   assert.equal(decideReviews(bad, [], { disabled: true }, { now, reenable: true }).manifest.disabled, true)
   console.log('ok review-decide: judged once a day after all settles; single-sense review kept out of review-2')
+}
+
+// 停用词条（manifest.heldEntries）的样本不进停用判断（规划 12-20）：结果行带 byEntry 的整条扣掉；没带的旧账按原数算。
+{
+  const { reviewVerdict, decideReviews, withoutHeld } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const key = [0, 1, 2, 3].map(idx => ({ idx, entryId: idx < 2 ? 'w:to' : 'w:but', senseId: `${idx < 2 ? 'w:to' : 'w:but'}#s1`, minority: idx !== 3 }))
+  const answers = new Map([[0, 'w:to#s2'], [1, 'w:to#s1'], [2, 'w:but#s1'], [3, 'w:but#s1']])
+  const verdict = reviewVerdict(key, answers, new Map([[0, { verdict: 'B', neighborSide: 'A' }]]))
+  assert.deepEqual(verdict.byEntry, { 'w:to': { n: 2, wrong: 1, minorityN: 2, minorityWrong: 1 }, 'w:but': { n: 2, wrong: 0, minorityN: 1, minorityWrong: 0 } })
+  const held = new Set(['w:to'])
+  assert.deepEqual(withoutHeld({ n: 4, wrong: 1, minorityN: 3, minorityWrong: 1, byEntry: verdict.byEntry }, held),
+    { n: 2, wrong: 0, minorityN: 1, minorityWrong: 0, byEntry: verdict.byEntry })
+  assert.deepEqual(withoutHeld({ n: 4, wrong: 1, minorityN: 3, minorityWrong: 1 }, held), { n: 4, wrong: 1, minorityN: 3, minorityWrong: 1 }, 'old rows without byEntry count as they are')
+  // 12-20 的情形：窗口少数义 33/37 停用；扣掉 w:to 的 2 错后过线，--reenable 能开。
+  const now = new Date('2026-12-20T15:00:00Z')
+  const results = [{ at: '2026-12-19T11:04:10Z', rule: 'review-2', n: 250, wrong: 7, minorityN: 37, minorityWrong: 4,
+    byEntry: { 'w:to': { n: 4, wrong: 2, minorityN: 3, minorityWrong: 2 } } }, { at: '2026-12-20T14:55:22Z', rule: 'review-2', n: 3, wrong: 0, minorityN: 2, minorityWrong: 0 }]
+  assert.equal(decideReviews(results, [], { disabled: false }, { now }).manifest.disabled, true, 'without heldEntries the window stops')
+  const manifest = { disabled: true, heldEntries: [{ e: 'w:to' }] }
+  const back = decideReviews(results, [], manifest, { now, reenable: true })
+  assert.equal(back.manifest.disabled, false)
+  assert.deepEqual(back.records.find(r => r.rule === 'review-2').decision.window, { n: 249, wrong: 5, minorityN: 36, minorityWrong: 2 })
+  console.log('ok review-decide leaves heldEntries out of the window')
 }
 
 // Agent 题包：句号留整数锚点，加了【】的句子在 marked；锚点不完整的旧题包写回前就报错，不再整批被服务器静默拒收。
