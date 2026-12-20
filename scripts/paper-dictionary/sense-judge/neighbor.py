@@ -120,15 +120,17 @@ def candidate_rows(item, entries, by_entry, meta, released):
     表面形式是某个候选词条的 form：没放回（manifest.releasedForms）就停用；放回了只用 f 等于这个词形的 agent/editor 行。
     表面形式是别的词形：去掉 form 义项的样本（它们只属于那个词形）。"""
     surface = (item.get('surface') or '').lower()
+    hits = [entry for entry in item['candidates'] if surface and surface in form_senses(entries, entry).values()]
+    if any((entry, surface) not in released for entry in hits):
+        return None
+    if hits:
+        # 放回的词形：整处（歧义组的其他候选也算）只用 f 等于这个词形的 agent/editor 行，免得 legacy 样本盖过新样本。
+        return [r for entry in item['candidates'] for r in by_entry.get(entry, [])
+                if meta[r].get('f') == surface and meta[r]['src'] in ('agent', 'editor')]
     rows = []
     for entry in item['candidates']:
         fs = form_senses(entries, entry)
-        if surface and surface in fs.values():
-            if (entry, surface) not in released:
-                return None
-            rows += [r for r in by_entry.get(entry, []) if meta[r].get('f') == surface and meta[r]['src'] in ('agent', 'editor')]
-        else:
-            rows += [r for r in by_entry.get(entry, []) if meta[r]['s'] not in fs]
+        rows += [r for r in by_entry.get(entry, []) if meta[r]['s'] not in fs]
     return rows
 
 
