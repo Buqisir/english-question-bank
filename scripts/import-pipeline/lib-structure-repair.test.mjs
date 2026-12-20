@@ -192,6 +192,40 @@ test('evidence quotes in both halves stay two entries after a join', () => {
   deepStrictEqual(doc.completedSourceTexts, [{ paragraphId: 'p:2', textId: 't:2', text: 'make the change.' }])
 })
 
+test('a range in the completed text of the lower half moves by the completed text (BUB-537)', () => {
+  const documents = { 'analysis-cloze.json': { annotations: [
+    { kind: 'answer-insertion', sourceRanges: [{ textId: 'done-p:4', paragraphId: 'p:4', start: 17, end: 28, quote: 'description' }] },
+    { kind: 'answer-evidence', sourceRanges: [{ textId: 'src', paragraphId: 'p:4', start: 0, end: 8, quote: 'reposted' }] },
+  ], completedSourceTexts: [
+    { textId: 'done-p:3', paragraphId: 'p:3', text: 'a new price ($0) and' },
+    { textId: 'done-p:4', paragraphId: 'p:4', text: 'reposted it. The description: “I hate this vase.”' },
+  ] } }
+  const { documents: next, reason } = remapLecturesForJoin(documents, { keptId: 'p:3', droppedId: 'p:4',
+    keptText: 'a new __47__ ($0) and', droppedText: 'reposted it. The __48__: “I hate this vase.”' })
+  equal(reason, undefined)
+  const doc = next['analysis-cloze.json']
+  const done = 'a new price ($0) and reposted it. The description: “I hate this vase.”'
+  deepStrictEqual(doc.completedSourceTexts, [{ textId: 'done-p:3', paragraphId: 'p:3', text: done }])
+  const [insertion] = doc.annotations[0].sourceRanges
+  deepStrictEqual([insertion.textId, insertion.paragraphId, done.slice(insertion.start, insertion.end)], ['done-p:3', 'p:3', 'description'])
+  const [evidence] = doc.annotations[1].sourceRanges
+  deepStrictEqual([evidence.textId, evidence.paragraphId, evidence.start], ['src', 'p:3', 'a new __47__ ($0) and '.length])
+})
+
+test('when only the lower half has a completed text, it becomes the joined one (BUB-537)', () => {
+  const documents = { 'analysis-cloze.json': { annotations: [
+    { kind: 'answer-insertion', sourceRanges: [{ textId: 'done-p:4', paragraphId: 'p:4', start: 10, end: 18, quote: 'striking' }] },
+  ], completedSourceTexts: [{ textId: 'done-p:4', paragraphId: 'p:4', text: 'dyes with striking colours.' }] } }
+  const { documents: next, reason } = remapLecturesForJoin(documents, { keptId: 'p:3', droppedId: 'p:4',
+    keptText: 'They use', droppedText: 'dyes with __47__ colours.' })
+  equal(reason, undefined)
+  const doc = next['analysis-cloze.json']
+  deepStrictEqual(doc.completedSourceTexts, [{ textId: 'done-p:3', paragraphId: 'p:3', text: 'They use dyes with striking colours.' }])
+  const [range] = doc.annotations[0].sourceRanges
+  equal(doc.completedSourceTexts[0].text.slice(range.start, range.end), 'striking')
+  equal(range.textId, 'done-p:3')
+})
+
 test('a blank next to the break no longer stops a join; list brackets still do (BUB-537)', async () => {
   const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
   const full = words => [0.09, ...words]

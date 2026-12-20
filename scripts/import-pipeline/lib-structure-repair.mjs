@@ -240,6 +240,21 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const mention = `[[${droppedId}`
   const mentionPattern = new RegExp(`\\[\\[${droppedId.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=[\\]|])`, 'gu')
   const carry = text => text.replace(mentionPattern, `[[${keptId}`)
+  // Completed texts (blanks filled with their answers) carry their own ranges, under textId
+  // done-<paragraphId>: those shift by the kept paragraph's completed text, not the reader's text.
+  const doneTexts = new Map()
+  const collectDone = value => {
+    if (!value || typeof value !== 'object') return
+    if (typeof value.textId === 'string' && value.textId.startsWith('done-') && typeof value.text === 'string') doneTexts.set(value.textId, value.text)
+    for (const child of Object.values(value)) collectDone(child)
+  }
+  collectDone(next)
+  // A half with no blank has no completed text of its own: it reads the same filled in.
+  const BLANK_TOKEN = /__\d+__/u
+  const keptDone = doneTexts.get(`done-${keptId}`) ?? (BLANK_TOKEN.test(keptText) ? undefined : keptText)
+  const droppedDone = doneTexts.get(`done-${droppedId}`) ?? (BLANK_TOKEN.test(droppedText) ? undefined : droppedText)
+  const doneSeparator = keptDone !== undefined && droppedDone !== undefined ? joinSeparator(keptDone, droppedDone) : ' '
+  const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${doneSeparator}${droppedDone}` : null
   let reason = null
   const visit = (value, file, where) => {
     if (reason || !value || typeof value !== 'object') return
@@ -254,10 +269,17 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       // as a long sentence with its own ids and ranges, stays its own entry and only moves.
       const kept = value.find(entry => entry?.paragraphId === keptId)
       const dropped = value.find(entry => entry?.paragraphId === droppedId)
+      // Only one half has a completed text: it becomes the joined paragraph's completed text.
+      const isDone = (entry, id) => entry?.textId === `done-${id}` && typeof entry.text === 'string'
+      if (doneJoined !== null && isDone(dropped, droppedId) && !kept) {
+        Object.assign(dropped, { paragraphId: keptId, textId: `done-${keptId}`, text: doneJoined })
+      } else if (doneJoined !== null && isDone(kept, keptId) && !dropped && !doneTexts.has(`done-${droppedId}`)) {
+        kept.text = doneJoined
+      }
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
           if (key === 'paragraphId' || key === 'textId') continue
-          kept[key] = key === 'text' ? `${kept[key]} ${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
+          kept[key] = key === 'text' ? `${kept[key]}${joinSeparator(kept[key], text)}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
       }
@@ -286,9 +308,12 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       if (value[key] !== droppedId) continue
       value[key] = keptId
       if (Number.isInteger(value.start) && Number.isInteger(value.end)) {
-        value.start += shift
-        value.end += shift
-        if (typeof value.quote === 'string' && joined.slice(value.start, value.end) !== value.quote) {
+        const done = value.textId === `done-${droppedId}`
+        if (done && doneJoined === null) { reason = `${file} ${where} 的引用在填好答案的全文里，但找不到这两段的全文`; return }
+        if (done) value.textId = `done-${keptId}`
+        value.start += done ? keptDone.length + doneSeparator.length : shift
+        value.end += done ? keptDone.length + doneSeparator.length : shift
+        if (typeof value.quote === 'string' && (done ? doneJoined : joined).slice(value.start, value.end) !== value.quote) {
           reason = `${file} ${where} 的引用移到合并段后对不上原文`
           return
         }
