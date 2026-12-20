@@ -1,8 +1,8 @@
-# 词图第 009 批（已出 418 张，画风 v3）
+# 词图第 009 批（已出 423 张，画风 v3）
 
-第 009 批 = 「画满所有义项」圈一第四批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1061–1560 个义项（第 008 批之后）逐条判能不能画（已判 500 个：A 102 / B 171 / C 145 / N 82；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 009 批 = 「画满所有义项」圈一第四批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1061–1560 个义项（第 008 批之后）逐条判能不能画（已判 500 个：A 102 / B 173 / C 148 / N 77；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 97 / 多人 178 / 只有手 25 / 无人 118（无人或只有手 34.2%）。例句：新写待批 375、真题 35、已批 8。
+统计：一个人 97 / 多人 182 / 只有手 25 / 无人 119（无人或只有手 34.0%）。例句：新写待批 380、真题 35、已批 8。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -424,3 +424,8 @@
 | 416 | light (sth) up | 短语 照亮；使……发亮 | Lanterns lit up the street. | 新写待批 | none | street | Rows of lanterns light up a narrow street at night. |
 | 417 | line (sb/sth) up | 短语 排队；使排成一列 | The children lined up for lunch. | 新写待批 | people | school | Children line up with trays at a school canteen counter. |
 | 418 | organism | n. 生物；有机体 | Moss and other tiny organisms grow on this rock. | 新写待批 | none | nature | A close view of a damp rock covered in moss, lichen and tiny plants. |
+| 419 | hour | n. 工作或营业时间 | The bakery's hours end at six, so we had to hurry. | 新写待批 | people | street | At dusk, a baker is pulling down the metal shutter of a small bakery while a boy and his mother hurry along the sidewalk toward it. |
+| 420 | management | n. 管理；经营 | Good management keeps a busy shop running smoothly. | 新写待批 | people | work | Before opening, a store manager holding a clipboard leads a short morning meeting with four staff in aprons standing between the shelves. |
+| 421 | engagement | n. 连接；啮合 | The engagement of the two gears turns the wheel. | 新写待批 | none | close-up | Close view of two metal gears with their teeth locked together inside an open machine, a larger wheel attached to one gear's axle. |
+| 422 | settlement | n. 解决；安顿 | The two families shook hands after reaching a settlement. | 新写待批 | people | public | In a community office, two fathers stand up from a table and shake hands, their families behind them relaxing and smiling. |
+| 423 | argument | n. 论据；论点 | Her main argument was that homework should be shorter. | 新写待批 | people | school | In a classroom debate, a girl stands at her desk raising two fingers as she makes her second point, while students at the opposite desks frown and think. |
