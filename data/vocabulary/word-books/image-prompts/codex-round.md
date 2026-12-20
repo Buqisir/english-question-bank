@@ -7,6 +7,7 @@
 2. 批次文件是分段写的：stats.complete 为 false 时，后面还会追加 seq。每画满 100 张提交、推送后先 git pull，按最新文件接着画。画到当前末尾、但 stats.complete 还是 false 时，每 10 分钟 git pull 一次，等新条目。
 3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批 batch-00(N+1).json。还没有下一批时，每 10 分钟 git pull 一次等它出现。
 4. draw.redraw 为 true、但之前已经画过的条目，在这一批末尾回头重画。
+5. 每次 git pull 后，也看一眼已经画完的前几批：如果批尾追加了新 seq（done.json 里没有的），或者有 draw.redraw 为 true、画面已改但还没重画的，先把它们补上，再接着画当前批。
 
 画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。另外：
 
