@@ -1498,5 +1498,380 @@
     "seq": 300,
     "outputFile": "otter-by-herself--s2--b012--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "otter-come-in--s3--b012--v3.svg",
+    "note": "按单人要求省略其他选手。"
+  },
+  {
+    "seq": 302,
+    "outputFile": "otter-daydream--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 303,
+    "outputFile": "otter-eye-catching--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 304,
+    "outputFile": "otter-grow--s5--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 305,
+    "outputFile": "otter-have-a-good-time--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 306,
+    "outputFile": "otter-in-order--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 307,
+    "outputFile": "otter-intentionally--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 308,
+    "outputFile": "otter-know-how--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 309,
+    "outputFile": "otter-lift--s3--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 310,
+    "outputFile": "otter-mess--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-move-on-to-sth--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 312,
+    "outputFile": "otter-on-business--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 313,
+    "outputFile": "otter-praise--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 314,
+    "outputFile": "otter-produce--s8--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 315,
+    "outputFile": "otter-read--s10--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 316,
+    "outputFile": "otter-read--s4--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 317,
+    "outputFile": "otter-ready--s3--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 318,
+    "outputFile": "otter-row--s3--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 319,
+    "outputFile": "otter-rush-hour--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 320,
+    "outputFile": "otter-show--s5--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 321,
+    "outputFile": "otter-space--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "otter-stop--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 323,
+    "outputFile": "otter-straight--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 324,
+    "outputFile": "otter-turn--s7--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 325,
+    "outputFile": "otter-uneasy--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 326,
+    "outputFile": "otter-unused--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 327,
+    "outputFile": "otter-viewpoint--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 328,
+    "outputFile": "otter-weigh--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 329,
+    "outputFile": "otter-at-ones-best--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 330,
+    "outputFile": "otter-be-good-for--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 331,
+    "outputFile": "otter-be-made-up-of--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 332,
+    "outputFile": "otter-bring-up--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 333,
+    "outputFile": "otter-by-himself--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "otter-corner-office--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 335,
+    "outputFile": "otter-day-out--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 336,
+    "outputFile": "otter-dirty-look--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 337,
+    "outputFile": "otter-do-business--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 338,
+    "outputFile": "otter-eat-away--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 339,
+    "outputFile": "otter-get-in-the-way--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 340,
+    "outputFile": "otter-go-to-sleep--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 341,
+    "outputFile": "otter-high-season--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 342,
+    "outputFile": "otter-in-the-middle-of-sth--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 343,
+    "outputFile": "otter-inside--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 344,
+    "outputFile": "otter-just-in-time--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 345,
+    "outputFile": "otter-look-up-to--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 346,
+    "outputFile": "otter-missing--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 347,
+    "outputFile": "otter-open--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 348,
+    "outputFile": "otter-part--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 349,
+    "outputFile": "otter-part--s7--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 350,
+    "outputFile": "otter-peace-and-quiet--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 351,
+    "outputFile": "otter-period--s3--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 352,
+    "outputFile": "otter-pick--s7--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 353,
+    "outputFile": "otter-please--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 354,
+    "outputFile": "otter-point--s11--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 355,
+    "outputFile": "otter-produce--s7--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 356,
+    "outputFile": "otter-put-on--s1--b012--v3.svg",
+    "note": "按单人要求省略迎面走来的人。"
+  },
+  {
+    "seq": 357,
+    "outputFile": "otter-question--s6--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 358,
+    "outputFile": "otter-race--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 359,
+    "outputFile": "otter-readily--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 360,
+    "outputFile": "otter-left--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 361,
+    "outputFile": "otter-right--s5--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 362,
+    "outputFile": "otter-by--s4--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 363,
+    "outputFile": "otter-over-there--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 364,
+    "outputFile": "otter-to--s4--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 365,
+    "outputFile": "otter-score--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 366,
+    "outputFile": "otter-underline--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 367,
+    "outputFile": "otter-quarter--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "otter-go-down--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 369,
+    "outputFile": "otter-in-a-row--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 370,
+    "outputFile": "otter-public--s4--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 371,
+    "outputFile": "otter-seat--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 372,
+    "outputFile": "otter-leader--s2--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 373,
+    "outputFile": "otter-top--s8--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 374,
+    "outputFile": "otter-advancement--s1--b012--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 375,
+    "outputFile": "otter-vitality--s1--b012--v3.svg",
+    "note": ""
   }
 ]
