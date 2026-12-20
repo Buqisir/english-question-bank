@@ -1,8 +1,8 @@
-# 词图第 010 批（已出 226 张，画风 v3）
+# 词图第 010 批（已出 290 张，画风 v3）
 
-第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 300 个：A 67 / B 84 / C 75 / N 74；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 400 个：A 80 / B 113 / C 97 / N 110；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 59 / 多人 97 / 只有手 24 / 无人 46（无人或只有手 31.0%）。例句：新写待批 190、真题 34、已批 2。
+统计：一个人 77 / 多人 123 / 只有手 28 / 无人 62（无人或只有手 31.0%）。例句：新写待批 241、真题 46、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -232,3 +232,67 @@
 | 224 | smooth | adj. 流畅的 | The dancer's movements were smooth and graceful. | 新写待批 | person | public | A ballet dancer glides across a studio floor in one smooth arc. |
 | 225 | cold | n. 寒冷；低温 | We stayed by the fire to keep out the cold. | 新写待批 | people | home | A family wrapped in blankets sits close to a fireplace; snow outside the window. |
 | 226 | dishwasher | n. 洗碗机 | He loaded the dishwasher after dinner. | 新写待批 | hands | close-up | Hands place plates into the rack of an open dishwasher. |
+| 227 | game | n. 运动会 | Our school held its spring games on the field. | 新写待批 | people | sport | A school sports day: children run relay races and jump into sand while classmates cheer from the side. |
+| 228 | make one's way | 短语 朝某处前进；设法到达某处 | We made our way through the crowd. | 新写待批 | people | public | Two friends squeeze sideways through a dense crowd at a street festival, holding hands so as not to get separated. |
+| 229 | mark | v. 纪念 | We planted a tree to mark the first day of school. | 新写待批 | people | school | In a school yard, children and a teacher plant a young tree, one child patting down the soil. |
+| 230 | migration | n. 动物迁徙 | We watched the migration of the geese. | 新写待批 | none | nature | Long V-shaped flocks of geese fly over a wide marsh at sunset. |
+| 231 | set out | 短语 出发；动身 | They set out early in the morning. | 新写待批 | people | nature | At dawn, two hikers with backpacks leave a cabin and start up a mountain trail. |
+| 232 | shut (sth) down | 短语 关掉（机器、系统等）；停止运转 | He shut down the computer before leaving. | 新写待批 | hands | close-up | A hand presses the power button of a desktop computer; a jacket is draped over the chair. |
+| 233 | tomb | n. 坟墓 | The ancient tomb is guarded by stone figures. | 新写待批 | none | travel | A long path to an ancient tomb mound lined with large stone statues of animals and officials. |
+| 234 | finish | n. 终点 | The boats rowed hard toward the finish. | 新写待批 | people | sport | Two rowing boats race side by side toward a line of floats at the finish. |
+| 235 | remain | v. 留下 | She remained at home while the others went out. | 新写待批 | person | home | A girl stands at a window watching her family walk away down the street. |
+| 236 | by herself | 短语 她独自一人；无人陪伴 | She often traveled by herself. | 真题 | person | travel | A woman with a backpack walks alone along a mountain road. |
+| 237 | full | adj. 饱的 | I'm too full to eat dessert. | 新写待批 | person | home | A man leans back from the dinner table holding his belly and gently pushes away a slice of cake. |
+| 238 | go green | 短语 转向更环保的做法；践行环保生活 | Our town is going green with solar panels. | 新写待批 | none | street | Rooftops of a small town covered with solar panels, bikes parked along the street. |
+| 239 | last | adv. 最后 | He arrived last, after everyone had sat down. | 新写待批 | people | school | A boy slips into a classroom where all the other students are already seated. |
+| 240 | report | v. 向……汇报 | The new worker reports to the shop manager. | 新写待批 | people | work | In a shop stockroom, a young worker in an apron speaks to the manager, who listens and nods. |
+| 241 | study | v. 仔细查看 | She studied the map before the hike. | 新写待批 | person | nature | At a trailhead, a hiker unfolds a big paper map and examines it closely. |
+| 242 | unit | n. 课程单元 | When we started our unit on simple machines, something amazing happened. | 真题 | people | school | In a classroom, students build small pulley and lever models on their desks. |
+| 243 | warm | adj. 温馨的 | We had a warm family dinner. | 新写待批 | people | home | A family gathers around a table with dishes, smiling and passing food under a soft lamp. |
+| 244 | encourage | v. 给……打气 | The crowd encouraged the last runner. | 新写待批 | people | sport | Spectators clap and cheer for a tired runner jogging alone toward the finish. |
+| 245 | law | n. 法律专业 | She studies law at university. | 新写待批 | person | school | A student in a university library reads a thick law book, more heavy volumes stacked beside her. |
+| 246 | careful | adj. 仔细的；周密的 | She made a careful drawing of the leaf. | 新写待批 | person | school | A girl at a table draws a leaf in fine detail, looking closely between the leaf and her paper. |
+| 247 | regain | v. 重新获得；恢复 | He slowly regained his strength after the illness. | 新写待批 | person | public | A man walks slowly with a cane along a hospital garden path, smiling a little. |
+| 248 | block | n. 街区；一街区的距离 | The library is two blocks away. | 新写待批 | none | street | A city seen from above: square blocks of buildings and streets, a library with columns two blocks down. |
+| 249 | calendar | n. 历法；纪年方法 | The ancient Maya calendar was carved in stone. | 新写待批 | none | public | A large round carved stone calendar with rings of symbols in a museum hall. |
+| 250 | dance | v. 轻快地移动；跳动 | Leaves danced in the wind. | 新写待批 | none | nature | Autumn leaves swirl in the wind along a park path. |
+| 251 | motorcycle | n. 摩托车 | He rides a motorcycle to work. | 新写待批 | person | street | A man in a helmet rides a motorcycle along a city street. |
+| 252 | newspaper | n. 报社 | My aunt works for a newspaper. | 新写待批 | people | work | A busy newsroom with reporters at desks; a woman talks on the phone with a notebook. |
+| 253 | nursery | n. 托儿所；育儿室 | The baby is asleep in the nursery. | 新写待批 | none | home | A quiet nursery with a crib, a hanging mobile and soft toys. |
+| 254 | toolbox | n. 工具箱 | Dad keeps his tools in a toolbox. | 新写待批 | none | close-up | An open toolbox with a hammer, screwdrivers and a tape measure. |
+| 255 | go on | 短语 继续；持续 | The rain went on all day. | 新写待批 | none | home | A garden seen through a rain-streaked window; puddles cover the path. |
+| 256 | relax | adj. 放松的 | “Coming here calms me down and makes me feel relaxed,” Amber says. | 真题 | person | nature | A woman sits in a beach chair by a calm lake, eyes closed, shoulders loose. |
+| 257 | by himself | 短语 他独自一人；无人陪伴 | While his classmates relaxed and enjoyed themselves after class, Ricky stayed by himself. | 真题 | person | school | In a schoolyard, a boy sits alone on a bench while other children play far behind him. |
+| 258 | centre | n. （某项活动的）中心；焦点 | I was always the center of attention, and I loved that feeling. | 真题 | people | home | At a party, a smiling girl stands in the middle of a circle of friends who are all watching her. |
+| 259 | clear | adj. 晴朗的；无云的 | The day was cold but clear: tourists and Londoners stopped to watch the skaters. | 真题 | people | public | On a clear cold day, people stop at an outdoor ice rink to watch skaters. |
+| 260 | daily | n. 日报 | Grandpa reads the local daily every morning. | 新写待批 | hands | close-up | Old hands hold an open newspaper beside a cup of tea on a breakfast table. |
+| 261 | little one | 短语 年幼的孩子；小家伙 | The mother tucked her little one into bed. | 新写待批 | people | home | A mother tucks a small child into bed with a blanket. |
+| 262 | one after another | 短语 一个接一个地；依次；接二连三地 | The ducklings jumped into the pond one after another. | 新写待批 | none | nature | A line of ducklings hopping off a bank into a pond. |
+| 263 | over and over | 短语 反复地；一遍又一遍地 | He practiced the same song over and over. | 新写待批 | person | home | A boy sits on his bed with a guitar, frowning in concentration. |
+| 264 | small | adj. 年幼的 | She has two small children. | 新写待批 | people | street | A woman pushes a stroller with a baby while holding the hand of a toddler. |
+| 265 | worry | n. 担忧 | Her biggest worry is her sick dog. | 新写待批 | person | home | A girl sits on the floor beside her sick dog lying on a blanket, stroking its head. |
+| 266 | come over | 短语 走过来；来到某人身边 | The waiter came over to our table. | 新写待批 | people | public | A waiter walks up to a family's table in a restaurant. |
+| 267 | manage | v. 控制住 | She managed her anger by taking deep breaths. | 新写待批 | person | home | A girl stands with eyes closed taking a deep breath, fists slowly opening, a broken toy on the floor. |
+| 268 | promise | adj. 有前途的 | The coach spotted a promising young player. | 新写待批 | people | sport | At a youth football match, a coach on the sideline watches one boy dribbling past defenders. |
+| 269 | take (sth) up | 短语 占用（空间或时间） | The big sofa takes up half the room. | 新写待批 | none | home | A small living room where a huge sofa fills half the space. |
+| 270 | active | adj. 活跃的；正在运作或发挥作用的 | The volcano is still active. | 新写待批 | none | nature | A volcano with smoke rising from its crater above a village. |
+| 271 | birthday | n. 创立纪念日；周年日 | In May 1987 the Golden Gate Bridge had a 50th birthday party. | 真题 | people | public | Crowds fill a big suspension bridge celebrating as fireworks burst above. |
+| 272 | call (sb/sth) off | 短语 取消（会议、比赛等）；叫停（行动） | The match was called off because of the rain. | 新写待批 | people | sport | Football players walk off a flooded pitch holding umbrellas. |
+| 273 | face to face with sb/sth | 短语 与……面对面；当面遇见 | I came face to face with a deer on the path. | 新写待批 | person | nature | A hiker stops on a forest path, face to face with a deer only a few steps away. |
+| 274 | get on | 短语 相处；合得来 | The two cats get on well. | 新写待批 | none | home | Two cats curled up together on a cushion. |
+| 275 | headache | n. 令人头疼的难题 | One of the major headaches for her was finding her way in the huge school building. | 真题 | person | school | A new girl stands confused in a long school corridor with many doors. |
+| 276 | introduction | n. 导言；前言 | Read the introduction before you start the chapter. | 已批 | hands | close-up | Hands open a book to its first pages on a desk. |
+| 277 | last | adj. 仅存的 | She ate the last cookie in the jar. | 新写待批 | hands | close-up | A hand takes the last cookie from a glass jar. |
+| 278 | spare | v. 剩下 | Finally, with just two minutes to spare we rolled into the bus station. | 真题 | people | travel | A family's car pulls into a bus station as passengers board a waiting coach. |
+| 279 | spring | v. 突然跳起 | The cat sprang onto the table. | 新写待批 | none | home | A cat leaps onto a kitchen table mid-air. |
+| 280 | the great outdoors | 短语 户外的大自然 | The kids love the great outdoors. | 新写待批 | people | nature | Children explore a forest stream, turning over stones and climbing a fallen log. |
+| 281 | tour | v. 巡演 | The band toured the country last summer. | 新写待批 | people | travel | A band loads instruments into a tour bus outside a concert hall. |
+| 282 | welcome | v. 欣然接受 | Farmers welcomed the rain. | 新写待批 | people | nature | Farmers in a dry field lift their faces to the falling rain, smiling. |
+| 283 | back | adv. 往后；向相反方向 | She stepped back from the edge. | 新写待批 | person | nature | A hiker steps back from a cliff edge. |
+| 284 | come down | 短语 （雨、雪）下起来；落下 | Snow came down all night. | 新写待批 | none | street | Heavy snow falling on a quiet street at night, cars covered. |
+| 285 | condition | n. 疾病；健康问题 | Leigh Tindale’s dog Charlie had a serious heart condition. | 真题 | people | public | A vet listens to a dog's chest with a stethoscope while the owner watches. |
+| 286 | dress up as sb/sth | 短语 穿上特定服装装扮成…… | The employees dress up as bears. | 真题 | people | public | Shop workers in bear costumes greet children at an entrance. |
+| 287 | exhaust | v. 使精疲力尽 | The long climb exhausted us. | 新写待批 | people | nature | Hikers collapse on the ground at a mountain summit. |
+| 288 | feed on sth | 短语 以……为食；从……获取养分 | Pandas feed on bamboo. | 新写待批 | none | nature | A panda sitting and chewing bamboo. |
+| 289 | mix | adj. （情绪或反应）有好有坏的 | He mailed the letter with mixed feelings, not sure whether his request would be approved. | 真题 | person | street | A man stands at a mailbox holding a letter, hesitating. |
+| 290 | radio | n. 无线电 | The ship sent a message by radio. | 新写待批 | person | work | A radio operator on a ship speaks into a microphone at a radio set. |
