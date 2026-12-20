@@ -315,6 +315,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:approach#s-new-4cde8f3619eb4f2a",
+      "pos": "adj.",
+      "form": "approaching",
+      "glossZh": "即将来临的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -323,6 +336,6 @@
       "reason": "专业用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

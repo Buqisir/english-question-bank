@@ -414,6 +414,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:root#s-new-0bb9626397a163ce",
+      "pos": "adj.",
+      "form": "rooted",
+      "glossZh": "扎根的；根深蒂固的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -426,8 +439,8 @@
       "reason": "计算机专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -462,11 +462,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:age#s-new-6cea09078169ad65",
+      "pos": "adj.",
+      "form": "aging",
+      "glossZh": "变老的；老龄化的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:age-in-place",
     "w:day-and-age",

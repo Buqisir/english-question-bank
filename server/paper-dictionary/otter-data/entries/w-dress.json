@@ -232,6 +232,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:dress#s-new-5b6b5f150f03472d",
+      "pos": "adj.",
+      "form": "dressed",
+      "glossZh": "穿着……的；穿好衣服的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -240,8 +253,8 @@
       "reason": "前者为独立名词 dressing，其余为缩写或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

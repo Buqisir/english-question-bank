@@ -289,6 +289,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:trust#s-new-df4b6a750332701d",
+      "pos": "adj.",
+      "form": "trusted",
+      "glossZh": "信得过的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -297,6 +310,6 @@
       "reason": "旧义或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -444,6 +444,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:honour#s-new-70f220cc49b9d80b",
+      "pos": "adj.",
+      "form": "honoured",
+      "glossZh": "荣幸的；感到光荣的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -452,8 +465,8 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

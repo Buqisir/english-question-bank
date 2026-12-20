@@ -968,6 +968,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:go#s-new-653cc1cc4c0ce4eb",
+      "pos": "adj.",
+      "form": "gone",
+      "glossZh": "不在了的；消失了的；用完了的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -976,8 +989,8 @@
       "reason": "化学缩写 GO"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

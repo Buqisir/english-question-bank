@@ -404,6 +404,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:burn#s-new-83513b1b55fdad12",
+      "pos": "adj.",
+      "form": "burnt",
+      "glossZh": "烧焦的；烧伤的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -412,8 +425,8 @@
       "reason": "领域专门用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

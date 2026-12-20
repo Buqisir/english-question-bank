@@ -389,6 +389,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:repeat#s-new-dea037f973ad79f0",
+      "pos": "adj.",
+      "form": "repeated",
+      "glossZh": "反复的；多次的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -397,8 +410,8 @@
       "reason": "医疗专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

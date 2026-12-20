@@ -325,11 +325,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:pay#s-new-44a367da733a5c29",
+      "pos": "adj.",
+      "form": "paid",
+      "glossZh": "带薪的；付费的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

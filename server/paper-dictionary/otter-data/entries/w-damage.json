@@ -218,6 +218,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:damage#s-new-b32c1aadefad454c",
+      "pos": "adj.",
+      "form": "damaging",
+      "glossZh": "有害的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -226,6 +239,6 @@
       "reason": "口语或行业专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

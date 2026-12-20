@@ -181,6 +181,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:contrast#s-new-b8fd1abf20e544f1",
+      "pos": "adj.",
+      "form": "contrasting",
+      "glossZh": "对比鲜明的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -189,8 +202,8 @@
       "reason": "医疗专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

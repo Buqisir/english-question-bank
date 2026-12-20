@@ -282,6 +282,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:upset#s-new-46cf1f20fd1eac47",
+      "pos": "adj.",
+      "form": "upsetting",
+      "glossZh": "令人难过的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -290,6 +303,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

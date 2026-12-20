@@ -347,6 +347,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:apply#s-new-0ef5c9edc43d8614",
+      "pos": "adj.",
+      "form": "applied",
+      "glossZh": "应用的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -355,8 +368,8 @@
       "reason": "过时或罕见用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

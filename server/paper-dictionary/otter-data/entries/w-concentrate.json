@@ -231,9 +231,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:concentrate#s-new-e76991339fd69b24",
+      "pos": "adj.",
+      "form": "concentrated",
+      "glossZh": "集中的；专心的；浓缩的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

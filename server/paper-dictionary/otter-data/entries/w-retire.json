@@ -242,6 +242,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:retire#s-new-68a1f20393bb6cae",
+      "pos": "adj.",
+      "form": "retired",
+      "glossZh": "退休的；退役的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -250,6 +263,6 @@
       "reason": "另用 re-tire"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

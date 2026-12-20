@@ -478,6 +478,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:stress#s-new-fe6bc8a9c1b6c69e",
+      "pos": "adj.",
+      "form": "stressed",
+      "glossZh": "有压力的；紧张的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -486,8 +499,8 @@
       "reason": "地区法律专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:stress-out"
   ]

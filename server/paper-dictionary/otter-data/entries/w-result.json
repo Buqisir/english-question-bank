@@ -442,6 +442,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:result#s-new-d2998010cbceb56f",
+      "pos": "adj.",
+      "form": "resulting",
+      "glossZh": "由此产生的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -450,8 +463,8 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

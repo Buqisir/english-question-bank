@@ -279,6 +279,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:suit#s-new-111b098d24020809",
+      "pos": "adj.",
+      "form": "suited",
+      "glossZh": "适合的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -287,8 +300,8 @@
       "reason": "航海专义、历史用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

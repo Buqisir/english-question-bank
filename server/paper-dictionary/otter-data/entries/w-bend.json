@@ -283,6 +283,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:bend#s-new-5c148bfb20605de8",
+      "pos": "adj.",
+      "form": "bent",
+      "glossZh": "弯曲的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -291,8 +304,8 @@
       "reason": "专业义或专名。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false
 }

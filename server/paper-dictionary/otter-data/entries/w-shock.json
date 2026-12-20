@@ -398,6 +398,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:shock#s-new-e69e87da35154b9e",
+      "pos": "adj.",
+      "form": "shocked",
+      "glossZh": "震惊的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -406,6 +419,6 @@
       "reason": "传统农业专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

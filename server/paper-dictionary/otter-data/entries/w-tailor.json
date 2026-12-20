@@ -200,6 +200,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:tailor#s-new-2184d83b2326c72e",
+      "pos": "adj.",
+      "form": "tailored",
+      "glossZh": "量身定制的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -208,6 +221,6 @@
       "reason": "地区义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

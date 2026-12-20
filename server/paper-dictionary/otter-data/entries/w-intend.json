@@ -209,6 +209,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:intend#s-new-2636bf1112821578",
+      "pos": "adj.",
+      "form": "intended",
+      "glossZh": "预期的；打算中的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -217,6 +230,6 @@
       "reason": "古旧用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

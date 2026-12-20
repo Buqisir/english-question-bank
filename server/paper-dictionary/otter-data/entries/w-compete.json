@@ -188,9 +188,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:compete#s-new-4e84670f0fcf761d",
+      "pos": "adj.",
+      "form": "competing",
+      "glossZh": "相互竞争的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

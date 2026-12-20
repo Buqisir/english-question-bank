@@ -556,6 +556,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:found#s-new-bd8f3e4b1e3a8f37",
+      "pos": "adj.",
+      "form": "founding",
+      "glossZh": "创始的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -564,8 +577,8 @@
       "reason": "绝大多数真题命中为 find 的变形；孤立 founded 选项没有完整语境"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:lost-and-found"
   ]

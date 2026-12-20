@@ -274,9 +274,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:emerge#s-new-cbf74deebd778c74",
+      "pos": "adj.",
+      "form": "emerging",
+      "glossZh": "新兴的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

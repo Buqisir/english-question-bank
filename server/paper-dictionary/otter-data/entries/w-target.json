@@ -325,6 +325,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:target#s-new-ba99ca0bce579780",
+      "pos": "adj.",
+      "form": "targeted",
+      "glossZh": "有针对性的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -333,6 +346,6 @@
       "reason": "专业义、历史用法或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

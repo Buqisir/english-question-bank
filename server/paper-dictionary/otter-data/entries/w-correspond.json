@@ -166,6 +166,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:correspond#s-new-75695bd9ae374f83",
+      "pos": "adj.",
+      "form": "corresponding",
+      "glossZh": "相应的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -174,6 +187,6 @@
       "reason": "古旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

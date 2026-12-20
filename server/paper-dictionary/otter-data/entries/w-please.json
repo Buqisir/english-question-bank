@@ -335,11 +335,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:please#s-new-3135149d9917a7a8",
+      "pos": "adj.",
+      "form": "pleasing",
+      "glossZh": "令人愉快的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:you-cannot-please-everyone"
   ]

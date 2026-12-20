@@ -278,6 +278,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:inspire#s-new-840ec8cb4a0356b2",
+      "pos": "adj.",
+      "form": "inspired",
+      "glossZh": "受到鼓舞的；受到启发的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -290,6 +303,6 @@
       "reason": "罕见或旧式用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

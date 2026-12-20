@@ -246,6 +246,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:hide#s-new-2b074ea30a9adc0a",
+      "pos": "adj.",
+      "form": "hidden",
+      "glossZh": "隐藏的；不易察觉的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -254,8 +267,8 @@
       "reason": "罕见或历史用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

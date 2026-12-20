@@ -382,6 +382,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:develop#s-new-6ec22ac15e999bd0",
+      "pos": "adj.",
+      "form": "developed",
+      "glossZh": "发达的；成熟的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -390,6 +403,6 @@
       "reason": "棋类或数学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

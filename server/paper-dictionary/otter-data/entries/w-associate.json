@@ -121,9 +121,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:associate#s-new-9c1a4e974d27d3a2",
+      "pos": "adj.",
+      "form": "associated",
+      "glossZh": "相关的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

@@ -136,6 +136,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:prefer#s-new-76f0c5d44470a258",
+      "pos": "adj.",
+      "form": "preferred",
+      "glossZh": "首选的；更喜欢的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -148,6 +161,6 @@
       "reason": "正式法律用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

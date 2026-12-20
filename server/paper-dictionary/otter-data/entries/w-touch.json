@@ -460,6 +460,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:touch#s-new-25be93fa41c888ba",
+      "pos": "adj.",
+      "form": "touching",
+      "glossZh": "感人的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -468,8 +481,8 @@
       "reason": "专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

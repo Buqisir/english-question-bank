@@ -185,11 +185,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:panic#s-new-60f4242cec0dfc77",
+      "pos": "adj.",
+      "form": "panicked",
+      "glossZh": "惊慌的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:get-into-a-panic"
   ]

@@ -474,6 +474,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:shine#s-new-754ec67134233bef",
+      "pos": "adj.",
+      "form": "shining",
+      "glossZh": "闪亮的；出色的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -482,8 +495,8 @@
       "reason": "moonshine 的低频省称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

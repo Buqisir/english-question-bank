@@ -404,6 +404,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:rush#s-new-d6698d0ed6f1ef28",
+      "pos": "adj.",
+      "form": "rushed",
+      "glossZh": "匆忙的；仓促的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -412,8 +425,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

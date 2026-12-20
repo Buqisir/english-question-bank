@@ -85,9 +85,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:inform#s-new-77bfa26cfe5cb743",
+      "pos": "adj.",
+      "form": "informed",
+      "glossZh": "了解情况的；有根据的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

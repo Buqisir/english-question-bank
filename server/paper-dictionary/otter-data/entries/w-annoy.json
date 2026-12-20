@@ -132,6 +132,32 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:annoy#s-new-0204889b5c296880",
+      "pos": "adj.",
+      "form": "annoying",
+      "glossZh": "令人烦恼的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:annoy#s-new-e61b6778cb098c5c",
+      "pos": "adj.",
+      "form": "annoyed",
+      "glossZh": "恼火的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -140,6 +166,6 @@
       "reason": "专门的历史义"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

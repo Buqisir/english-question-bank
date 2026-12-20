@@ -159,6 +159,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:integrate#s-new-a0770e630f09f45d",
+      "pos": "adj.",
+      "form": "integrated",
+      "glossZh": "综合的；一体化的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -167,6 +180,6 @@
       "reason": "数学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -217,6 +217,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:accompany#s-new-aa4b58bd83089e37",
+      "pos": "adj.",
+      "form": "accompanying",
+      "glossZh": "伴随的；随附的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -225,6 +238,6 @@
       "reason": "旧义或通常由别的词表达"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

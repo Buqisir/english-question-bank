@@ -389,6 +389,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:jam#s-new-5242d29a6ed04e42",
+      "pos": "adj.",
+      "form": "jammed",
+      "glossZh": "堵塞的；卡住的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -397,6 +410,6 @@
       "reason": "同形缩写或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

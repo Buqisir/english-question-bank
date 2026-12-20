@@ -248,9 +248,22 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:conflict#s-new-f557ee6c3c8d5fcc",
+      "pos": "adj.",
+      "form": "conflicting",
+      "glossZh": "相互矛盾的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

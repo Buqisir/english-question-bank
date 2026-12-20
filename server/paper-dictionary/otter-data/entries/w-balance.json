@@ -299,6 +299,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:balance#s-new-200c7f53ff1350fc",
+      "pos": "adj.",
+      "form": "balanced",
+      "glossZh": "均衡的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -307,8 +320,8 @@
       "reason": "专业义或专名。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:balance-out",
     "w:strike-a-balance"

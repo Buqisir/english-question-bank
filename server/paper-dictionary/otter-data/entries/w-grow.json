@@ -448,6 +448,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:grow#s-new-3de990675f3d4973",
+      "pos": "adj.",
+      "form": "grown",
+      "glossZh": "成年的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -456,8 +469,8 @@
       "reason": "罕见旧义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

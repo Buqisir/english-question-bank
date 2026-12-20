@@ -218,6 +218,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:theme#s-new-f582d5a6a3583491",
+      "pos": "adj.",
+      "form": "themed",
+      "glossZh": "以……为主题的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -226,6 +239,6 @@
       "reason": "历史或语言学专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -427,6 +427,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:stick#s-new-f191dd9087197319",
+      "pos": "adj.",
+      "form": "stuck",
+      "glossZh": "卡住的；困住的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -435,8 +448,8 @@
       "reason": "旧行业义或游戏专义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

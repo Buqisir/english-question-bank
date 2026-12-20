@@ -146,6 +146,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:vary#s-new-f841fc3bbf0f8695",
+      "pos": "adj.",
+      "form": "varied",
+      "glossZh": "多种多样的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -154,6 +167,6 @@
       "reason": "固定物种名，g1 不表示随意变化的野兔"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

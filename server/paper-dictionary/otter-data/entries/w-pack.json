@@ -416,6 +416,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:pack#s-new-208f68baa5efa76f",
+      "pos": "adj.",
+      "form": "packed",
+      "glossZh": "挤满人的；排满的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -424,8 +437,8 @@
       "reason": "语境不足"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

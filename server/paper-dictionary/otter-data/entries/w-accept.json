@@ -295,6 +295,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:accept#s-new-11525de00de284fe",
+      "pos": "adj.",
+      "form": "accepted",
+      "glossZh": "公认的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -303,6 +316,6 @@
       "reason": "罕见名词用法或金融专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

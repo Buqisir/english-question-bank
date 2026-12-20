@@ -206,9 +206,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:require#s-new-bd37d85ae2cbced4",
+      "pos": "adj.",
+      "form": "required",
+      "glossZh": "必需的；必修的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -347,6 +347,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:focus#s-new-c84b582a1185ce9a",
+      "pos": "adj.",
+      "form": "focused",
+      "glossZh": "专注的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -355,8 +368,8 @@
       "reason": "数学专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:focus-on"
   ]

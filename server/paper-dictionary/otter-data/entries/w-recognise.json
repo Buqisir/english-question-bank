@@ -350,6 +350,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:recognise#s-new-d503816aac6f09fc",
+      "pos": "adj.",
+      "form": "recognised",
+      "glossZh": "公认的；受认可的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -362,6 +375,6 @@
       "reason": "免疫学专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

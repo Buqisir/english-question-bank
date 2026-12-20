@@ -217,9 +217,22 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:stimulate#s-new-aab0904e1ba6d497",
+      "pos": "adj.",
+      "form": "stimulating",
+      "glossZh": "激发思考的；令人兴奋的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

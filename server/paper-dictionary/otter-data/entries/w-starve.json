@@ -269,6 +269,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:starve#s-new-14c864a96fbf91c7",
+      "pos": "adj.",
+      "form": "starving",
+      "glossZh": "挨饿的；饿极了的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -277,6 +290,6 @@
       "reason": "旧式或地区用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

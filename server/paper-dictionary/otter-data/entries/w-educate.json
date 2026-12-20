@@ -72,9 +72,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:educate#s-new-9d629dbbdf6e365a",
+      "pos": "adj.",
+      "form": "educated",
+      "glossZh": "受过教育的；有根据的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

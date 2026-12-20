@@ -478,6 +478,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:freeze#s-new-fedd09d42b5a12a0",
+      "pos": "adj.",
+      "form": "frozen",
+      "glossZh": "冷冻的；冰冻的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -486,6 +499,6 @@
       "reason": "体育术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

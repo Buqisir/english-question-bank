@@ -283,6 +283,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:calm#s-new-2888668def380791",
+      "pos": "adj.",
+      "form": "calming",
+      "glossZh": "使人平静的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -291,8 +304,8 @@
       "reason": "医学同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:calm-down"
   ]

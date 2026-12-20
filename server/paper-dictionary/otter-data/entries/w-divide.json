@@ -298,6 +298,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:divide#s-new-4a3c3dbf7cb5374d",
+      "pos": "adj.",
+      "form": "divided",
+      "glossZh": "分裂的；有分歧的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -306,6 +319,6 @@
       "reason": "议会制度或音乐专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

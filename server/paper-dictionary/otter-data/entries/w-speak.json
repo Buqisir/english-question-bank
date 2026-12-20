@@ -500,6 +500,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:speak#s-new-658c7af5fa42a090",
+      "pos": "adj.",
+      "form": "spoken",
+      "glossZh": "口头的；口语的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -508,8 +521,8 @@
       "reason": "罕见同形名词义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

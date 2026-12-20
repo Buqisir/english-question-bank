@@ -148,5 +148,701 @@
     "pos": "短语",
     "glossZh": "（do a good job）做得好；干得出色",
     "note": "do a good job (of doing sth)：cell phones do a good job。"
+  },
+  "w:hide#s-new-2b074ea30a9adc0a": {
+    "entryId": "w:hide",
+    "senseId": "w:hide#s-new-2b074ea30a9adc0a",
+    "pos": "adj.",
+    "glossZh": "隐藏的；不易察觉的"
+  },
+  "w:increase#s-new-5873183e67dbceb2": {
+    "entryId": "w:increase",
+    "senseId": "w:increase#s-new-5873183e67dbceb2",
+    "pos": "adj.",
+    "glossZh": "越来越多的；不断增加的"
+  },
+  "w:retire#s-new-68a1f20393bb6cae": {
+    "entryId": "w:retire",
+    "senseId": "w:retire#s-new-68a1f20393bb6cae",
+    "pos": "adj.",
+    "glossZh": "退休的；退役的"
+  },
+  "w:come#s-new-6f84dad28e0da9dc": {
+    "entryId": "w:come",
+    "senseId": "w:come#s-new-6f84dad28e0da9dc",
+    "pos": "adj.",
+    "glossZh": "即将到来的"
+  },
+  "w:wear#s-new-46db3a661c33c187": {
+    "entryId": "w:wear",
+    "senseId": "w:wear#s-new-46db3a661c33c187",
+    "pos": "adj.",
+    "glossZh": "磨旧的；破旧的"
+  },
+  "w:freeze#s-new-fedd09d42b5a12a0": {
+    "entryId": "w:freeze",
+    "senseId": "w:freeze#s-new-fedd09d42b5a12a0",
+    "pos": "adj.",
+    "glossZh": "冷冻的；冰冻的"
+  },
+  "w:connect#s-new-68cc2d753b293423": {
+    "entryId": "w:connect",
+    "senseId": "w:connect#s-new-68cc2d753b293423",
+    "pos": "adj.",
+    "glossZh": "与他人有联结的；有归属感的"
+  },
+  "w:prepare#s-new-06957a99f740501e": {
+    "entryId": "w:prepare",
+    "senseId": "w:prepare#s-new-06957a99f740501e",
+    "pos": "adj.",
+    "glossZh": "准备好的；愿意的"
+  },
+  "w:motivate#s-new-2c65808a73006e7c": {
+    "entryId": "w:motivate",
+    "senseId": "w:motivate#s-new-2c65808a73006e7c",
+    "pos": "adj.",
+    "glossZh": "有动力的；积极主动的"
+  },
+  "w:balance#s-new-200c7f53ff1350fc": {
+    "entryId": "w:balance",
+    "senseId": "w:balance#s-new-200c7f53ff1350fc",
+    "pos": "adj.",
+    "glossZh": "均衡的"
+  },
+  "w:focus#s-new-c84b582a1185ce9a": {
+    "entryId": "w:focus",
+    "senseId": "w:focus#s-new-c84b582a1185ce9a",
+    "pos": "adj.",
+    "glossZh": "专注的"
+  },
+  "w:annoy#s-new-0204889b5c296880": {
+    "entryId": "w:annoy",
+    "senseId": "w:annoy#s-new-0204889b5c296880",
+    "pos": "adj.",
+    "glossZh": "令人烦恼的"
+  },
+  "w:control#s-new-216ced852f48e826": {
+    "entryId": "w:control",
+    "senseId": "w:control#s-new-216ced852f48e826",
+    "pos": "adj.",
+    "glossZh": "受控的；有节制的；（实验）有对照的"
+  },
+  "w:repeat#s-new-dea037f973ad79f0": {
+    "entryId": "w:repeat",
+    "senseId": "w:repeat#s-new-dea037f973ad79f0",
+    "pos": "adj.",
+    "glossZh": "反复的；多次的"
+  },
+  "w:structure#s-new-bd4216e3367b6634": {
+    "entryId": "w:structure",
+    "senseId": "w:structure#s-new-bd4216e3367b6634",
+    "pos": "adj.",
+    "glossZh": "有条理的；结构化的"
+  },
+  "w:exhaust#s-new-081a4c344a28c62c": {
+    "entryId": "w:exhaust",
+    "senseId": "w:exhaust#s-new-081a4c344a28c62c",
+    "pos": "adj.",
+    "glossZh": "筋疲力尽的"
+  },
+  "w:prefer#s-new-76f0c5d44470a258": {
+    "entryId": "w:prefer",
+    "senseId": "w:prefer#s-new-76f0c5d44470a258",
+    "pos": "adj.",
+    "glossZh": "首选的；更喜欢的"
+  },
+  "w:shock#s-new-e69e87da35154b9e": {
+    "entryId": "w:shock",
+    "senseId": "w:shock#s-new-e69e87da35154b9e",
+    "pos": "adj.",
+    "glossZh": "震惊的"
+  },
+  "w:remain#s-new-bd996c664b7c044d": {
+    "entryId": "w:remain",
+    "senseId": "w:remain#s-new-bd996c664b7c044d",
+    "pos": "adj.",
+    "glossZh": "剩下的；其余的"
+  },
+  "w:wind#s-new-5eb519ba3aa0db07": {
+    "entryId": "w:wind",
+    "senseId": "w:wind#s-new-5eb519ba3aa0db07",
+    "pos": "adj.",
+    "glossZh": "蜿蜒的"
+  },
+  "w:stimulate#s-new-aab0904e1ba6d497": {
+    "entryId": "w:stimulate",
+    "senseId": "w:stimulate#s-new-aab0904e1ba6d497",
+    "pos": "adj.",
+    "glossZh": "激发思考的；令人兴奋的"
+  },
+  "w:stick#s-new-f191dd9087197319": {
+    "entryId": "w:stick",
+    "senseId": "w:stick#s-new-f191dd9087197319",
+    "pos": "adj.",
+    "glossZh": "卡住的；困住的"
+  },
+  "w:annoy#s-new-e61b6778cb098c5c": {
+    "entryId": "w:annoy",
+    "senseId": "w:annoy#s-new-e61b6778cb098c5c",
+    "pos": "adj.",
+    "glossZh": "恼火的"
+  },
+  "w:bend#s-new-5c148bfb20605de8": {
+    "entryId": "w:bend",
+    "senseId": "w:bend#s-new-5c148bfb20605de8",
+    "pos": "adj.",
+    "glossZh": "弯曲的"
+  },
+  "w:vary#s-new-f841fc3bbf0f8695": {
+    "entryId": "w:vary",
+    "senseId": "w:vary#s-new-f841fc3bbf0f8695",
+    "pos": "adj.",
+    "glossZh": "多种多样的"
+  },
+  "w:stress#s-new-fe6bc8a9c1b6c69e": {
+    "entryId": "w:stress",
+    "senseId": "w:stress#s-new-fe6bc8a9c1b6c69e",
+    "pos": "adj.",
+    "glossZh": "有压力的；紧张的"
+  },
+  "w:comfort#s-new-d36e3bcb9895bf50": {
+    "entryId": "w:comfort",
+    "senseId": "w:comfort#s-new-d36e3bcb9895bf50",
+    "pos": "adj.",
+    "glossZh": "令人安慰的"
+  },
+  "w:dry#s-new-16f07d6c9b445545": {
+    "entryId": "w:dry",
+    "senseId": "w:dry#s-new-16f07d6c9b445545",
+    "pos": "adj.",
+    "glossZh": "干的；晒干的"
+  },
+  "w:jam#s-new-5242d29a6ed04e42": {
+    "entryId": "w:jam",
+    "senseId": "w:jam#s-new-5242d29a6ed04e42",
+    "pos": "adj.",
+    "glossZh": "堵塞的；卡住的"
+  },
+  "w:emerge#s-new-cbf74deebd778c74": {
+    "entryId": "w:emerge",
+    "senseId": "w:emerge#s-new-cbf74deebd778c74",
+    "pos": "adj.",
+    "glossZh": "新兴的"
+  },
+  "w:convince#s-new-a56bb3a8cf62f081": {
+    "entryId": "w:convince",
+    "senseId": "w:convince#s-new-a56bb3a8cf62f081",
+    "pos": "adj.",
+    "glossZh": "确信的"
+  },
+  "w:burn#s-new-83513b1b55fdad12": {
+    "entryId": "w:burn",
+    "senseId": "w:burn#s-new-83513b1b55fdad12",
+    "pos": "adj.",
+    "glossZh": "烧焦的；烧伤的"
+  },
+  "w:inform#s-new-77bfa26cfe5cb743": {
+    "entryId": "w:inform",
+    "senseId": "w:inform#s-new-77bfa26cfe5cb743",
+    "pos": "adj.",
+    "glossZh": "了解情况的；有根据的"
+  },
+  "w:value#s-new-cd1b85a11f669e8c": {
+    "entryId": "w:value",
+    "senseId": "w:value#s-new-cd1b85a11f669e8c",
+    "pos": "adj.",
+    "glossZh": "受重视的"
+  },
+  "w:extend#s-new-490d740dbc1e590e": {
+    "entryId": "w:extend",
+    "senseId": "w:extend#s-new-490d740dbc1e590e",
+    "pos": "adj.",
+    "glossZh": "长时间的；扩大的（extended family 大家庭）"
+  },
+  "w:pack#s-new-208f68baa5efa76f": {
+    "entryId": "w:pack",
+    "senseId": "w:pack#s-new-208f68baa5efa76f",
+    "pos": "adj.",
+    "glossZh": "挤满人的；排满的"
+  },
+  "w:result#s-new-d2998010cbceb56f": {
+    "entryId": "w:result",
+    "senseId": "w:result#s-new-d2998010cbceb56f",
+    "pos": "adj.",
+    "glossZh": "由此产生的"
+  },
+  "w:shine#s-new-754ec67134233bef": {
+    "entryId": "w:shine",
+    "senseId": "w:shine#s-new-754ec67134233bef",
+    "pos": "adj.",
+    "glossZh": "闪亮的；出色的"
+  },
+  "w:develop#s-new-6ec22ac15e999bd0": {
+    "entryId": "w:develop",
+    "senseId": "w:develop#s-new-6ec22ac15e999bd0",
+    "pos": "adj.",
+    "glossZh": "发达的；成熟的"
+  },
+  "w:approach#s-new-4cde8f3619eb4f2a": {
+    "entryId": "w:approach",
+    "senseId": "w:approach#s-new-4cde8f3619eb4f2a",
+    "pos": "adj.",
+    "glossZh": "即将来临的"
+  },
+  "w:calm#s-new-2888668def380791": {
+    "entryId": "w:calm",
+    "senseId": "w:calm#s-new-2888668def380791",
+    "pos": "adj.",
+    "glossZh": "使人平静的"
+  },
+  "w:charm#s-new-5a16e09645eaabda": {
+    "entryId": "w:charm",
+    "senseId": "w:charm#s-new-5a16e09645eaabda",
+    "pos": "adj.",
+    "glossZh": "迷人的"
+  },
+  "w:root#s-new-0bb9626397a163ce": {
+    "entryId": "w:root",
+    "senseId": "w:root#s-new-0bb9626397a163ce",
+    "pos": "adj.",
+    "glossZh": "扎根的；根深蒂固的"
+  },
+  "w:trust#s-new-df4b6a750332701d": {
+    "entryId": "w:trust",
+    "senseId": "w:trust#s-new-df4b6a750332701d",
+    "pos": "adj.",
+    "glossZh": "信得过的"
+  },
+  "w:upset#s-new-46cf1f20fd1eac47": {
+    "entryId": "w:upset",
+    "senseId": "w:upset#s-new-46cf1f20fd1eac47",
+    "pos": "adj.",
+    "glossZh": "令人难过的"
+  },
+  "w:age#s-new-6cea09078169ad65": {
+    "entryId": "w:age",
+    "senseId": "w:age#s-new-6cea09078169ad65",
+    "pos": "adj.",
+    "glossZh": "变老的；老龄化的"
+  },
+  "w:alarm#s-new-213fa051517f6bc3": {
+    "entryId": "w:alarm",
+    "senseId": "w:alarm#s-new-213fa051517f6bc3",
+    "pos": "adj.",
+    "glossZh": "令人担忧的"
+  },
+  "w:attach#s-new-52c0cb1ec197333f": {
+    "entryId": "w:attach",
+    "senseId": "w:attach#s-new-52c0cb1ec197333f",
+    "pos": "adj.",
+    "glossZh": "依恋的；随附的"
+  },
+  "w:commit#s-new-4e9f0627a67861c4": {
+    "entryId": "w:commit",
+    "senseId": "w:commit#s-new-4e9f0627a67861c4",
+    "pos": "adj.",
+    "glossZh": "尽心尽力的；坚定投入的"
+  },
+  "w:go#s-new-653cc1cc4c0ce4eb": {
+    "entryId": "w:go",
+    "senseId": "w:go#s-new-653cc1cc4c0ce4eb",
+    "pos": "adj.",
+    "glossZh": "不在了的；消失了的；用完了的"
+  },
+  "w:concentrate#s-new-e76991339fd69b24": {
+    "entryId": "w:concentrate",
+    "senseId": "w:concentrate#s-new-e76991339fd69b24",
+    "pos": "adj.",
+    "glossZh": "集中的；专心的；浓缩的"
+  },
+  "w:divide#s-new-4a3c3dbf7cb5374d": {
+    "entryId": "w:divide",
+    "senseId": "w:divide#s-new-4a3c3dbf7cb5374d",
+    "pos": "adj.",
+    "glossZh": "分裂的；有分歧的"
+  },
+  "w:grow#s-new-3de990675f3d4973": {
+    "entryId": "w:grow",
+    "senseId": "w:grow#s-new-3de990675f3d4973",
+    "pos": "adj.",
+    "glossZh": "成年的"
+  },
+  "w:inspire#s-new-840ec8cb4a0356b2": {
+    "entryId": "w:inspire",
+    "senseId": "w:inspire#s-new-840ec8cb4a0356b2",
+    "pos": "adj.",
+    "glossZh": "受到鼓舞的；受到启发的"
+  },
+  "w:integrate#s-new-a0770e630f09f45d": {
+    "entryId": "w:integrate",
+    "senseId": "w:integrate#s-new-a0770e630f09f45d",
+    "pos": "adj.",
+    "glossZh": "综合的；一体化的"
+  },
+  "w:involve#s-new-9c7ed2071893b682": {
+    "entryId": "w:involve",
+    "senseId": "w:involve#s-new-9c7ed2071893b682",
+    "pos": "adj.",
+    "glossZh": "参与的；投入的"
+  },
+  "w:require#s-new-bd37d85ae2cbced4": {
+    "entryId": "w:require",
+    "senseId": "w:require#s-new-bd37d85ae2cbced4",
+    "pos": "adj.",
+    "glossZh": "必需的；必修的"
+  },
+  "w:speak#s-new-658c7af5fa42a090": {
+    "entryId": "w:speak",
+    "senseId": "w:speak#s-new-658c7af5fa42a090",
+    "pos": "adj.",
+    "glossZh": "口头的；口语的"
+  },
+  "w:damage#s-new-b32c1aadefad454c": {
+    "entryId": "w:damage",
+    "senseId": "w:damage#s-new-b32c1aadefad454c",
+    "pos": "adj.",
+    "glossZh": "有害的"
+  },
+  "w:intend#s-new-2636bf1112821578": {
+    "entryId": "w:intend",
+    "senseId": "w:intend#s-new-2636bf1112821578",
+    "pos": "adj.",
+    "glossZh": "预期的；打算中的"
+  },
+  "w:sustain#s-new-a9673d3b3370aaa0": {
+    "entryId": "w:sustain",
+    "senseId": "w:sustain#s-new-a9673d3b3370aaa0",
+    "pos": "adj.",
+    "glossZh": "持续的"
+  },
+  "w:tailor#s-new-2184d83b2326c72e": {
+    "entryId": "w:tailor",
+    "senseId": "w:tailor#s-new-2184d83b2326c72e",
+    "pos": "adj.",
+    "glossZh": "量身定制的"
+  },
+  "w:target#s-new-ba99ca0bce579780": {
+    "entryId": "w:target",
+    "senseId": "w:target#s-new-ba99ca0bce579780",
+    "pos": "adj.",
+    "glossZh": "有针对性的"
+  },
+  "w:wall#s-new-04a37b5ff1f30c6c": {
+    "entryId": "w:wall",
+    "senseId": "w:wall#s-new-04a37b5ff1f30c6c",
+    "pos": "adj.",
+    "glossZh": "有围墙的"
+  },
+  "w:absorb#s-new-ef2bd87aecf3098d": {
+    "entryId": "w:absorb",
+    "senseId": "w:absorb#s-new-ef2bd87aecf3098d",
+    "pos": "adj.",
+    "glossZh": "引人入胜的"
+  },
+  "w:entertain#s-new-21a695872bc4f353": {
+    "entryId": "w:entertain",
+    "senseId": "w:entertain#s-new-21a695872bc4f353",
+    "pos": "adj.",
+    "glossZh": "有趣的；令人愉快的"
+  },
+  "w:force#s-new-b12f321744df8ce4": {
+    "entryId": "w:force",
+    "senseId": "w:force#s-new-b12f321744df8ce4",
+    "pos": "adj.",
+    "glossZh": "被迫的；勉强的"
+  },
+  "w:impress#s-new-acabc90e02229d98": {
+    "entryId": "w:impress",
+    "senseId": "w:impress#s-new-acabc90e02229d98",
+    "pos": "adj.",
+    "glossZh": "印象深刻的"
+  },
+  "w:prove#s-new-3de7235c21a4f334": {
+    "entryId": "w:prove",
+    "senseId": "w:prove#s-new-3de7235c21a4f334",
+    "pos": "adj.",
+    "glossZh": "经证实的；经验证有效的"
+  },
+  "w:recognise#s-new-d503816aac6f09fc": {
+    "entryId": "w:recognise",
+    "senseId": "w:recognise#s-new-d503816aac6f09fc",
+    "pos": "adj.",
+    "glossZh": "公认的；受认可的"
+  },
+  "w:stuff#s-new-837850e26fca0f3e": {
+    "entryId": "w:stuff",
+    "senseId": "w:stuff#s-new-837850e26fca0f3e",
+    "pos": "adj.",
+    "glossZh": "塞满的；填充了棉絮的（stuffed animal 毛绒玩具）"
+  },
+  "w:touch#s-new-25be93fa41c888ba": {
+    "entryId": "w:touch",
+    "senseId": "w:touch#s-new-25be93fa41c888ba",
+    "pos": "adj.",
+    "glossZh": "感人的"
+  },
+  "w:treasure#s-new-09904b4cf2f9363b": {
+    "entryId": "w:treasure",
+    "senseId": "w:treasure#s-new-09904b4cf2f9363b",
+    "pos": "adj.",
+    "glossZh": "珍爱的"
+  },
+  "w:addict#s-new-42ef5e0ec3642371": {
+    "entryId": "w:addict",
+    "senseId": "w:addict#s-new-42ef5e0ec3642371",
+    "pos": "adj.",
+    "glossZh": "上瘾的；沉迷的"
+  },
+  "w:define#s-new-7e02ddaed40a9f95": {
+    "entryId": "w:define",
+    "senseId": "w:define#s-new-7e02ddaed40a9f95",
+    "pos": "adj.",
+    "glossZh": "决定性的"
+  },
+  "w:gender#s-new-c23564ba04326959": {
+    "entryId": "w:gender",
+    "senseId": "w:gender#s-new-c23564ba04326959",
+    "pos": "adj.",
+    "glossZh": "性别化的"
+  },
+  "w:mount#s-new-d18b794a54dcae39": {
+    "entryId": "w:mount",
+    "senseId": "w:mount#s-new-d18b794a54dcae39",
+    "pos": "adj.",
+    "glossZh": "不断增加的"
+  },
+  "w:move#s-new-018f82ecc308e2f8": {
+    "entryId": "w:move",
+    "senseId": "w:move#s-new-018f82ecc308e2f8",
+    "pos": "adj.",
+    "glossZh": "受感动的"
+  },
+  "w:pay#s-new-44a367da733a5c29": {
+    "entryId": "w:pay",
+    "senseId": "w:pay#s-new-44a367da733a5c29",
+    "pos": "adj.",
+    "glossZh": "带薪的；付费的"
+  },
+  "w:please#s-new-3135149d9917a7a8": {
+    "entryId": "w:please",
+    "senseId": "w:please#s-new-3135149d9917a7a8",
+    "pos": "adj.",
+    "glossZh": "令人愉快的"
+  },
+  "w:process#s-new-f38fc542f8b744c7": {
+    "entryId": "w:process",
+    "senseId": "w:process#s-new-f38fc542f8b744c7",
+    "pos": "adj.",
+    "glossZh": "加工过的"
+  },
+  "w:support#s-new-d0250ed882050b05": {
+    "entryId": "w:support",
+    "senseId": "w:support#s-new-d0250ed882050b05",
+    "pos": "adj.",
+    "glossZh": "辅助的；起支持作用的"
+  },
+  "w:threaten#s-new-953e5fb8e708ccb4": {
+    "entryId": "w:threaten",
+    "senseId": "w:threaten#s-new-953e5fb8e708ccb4",
+    "pos": "adj.",
+    "glossZh": "受威胁的；濒危的"
+  },
+  "w:trouble#s-new-6ffb243d84b7dc2b": {
+    "entryId": "w:trouble",
+    "senseId": "w:trouble#s-new-6ffb243d84b7dc2b",
+    "pos": "adj.",
+    "glossZh": "令人不安的"
+  },
+  "w:wrinkle#s-new-e552a810d447737f": {
+    "entryId": "w:wrinkle",
+    "senseId": "w:wrinkle#s-new-e552a810d447737f",
+    "pos": "adj.",
+    "glossZh": "有皱纹的"
+  },
+  "w:accept#s-new-11525de00de284fe": {
+    "entryId": "w:accept",
+    "senseId": "w:accept#s-new-11525de00de284fe",
+    "pos": "adj.",
+    "glossZh": "公认的"
+  },
+  "w:compete#s-new-4e84670f0fcf761d": {
+    "entryId": "w:compete",
+    "senseId": "w:compete#s-new-4e84670f0fcf761d",
+    "pos": "adj.",
+    "glossZh": "相互竞争的"
+  },
+  "w:conflict#s-new-f557ee6c3c8d5fcc": {
+    "entryId": "w:conflict",
+    "senseId": "w:conflict#s-new-f557ee6c3c8d5fcc",
+    "pos": "adj.",
+    "glossZh": "相互矛盾的"
+  },
+  "w:curve#s-new-5c148bfb20605de8": {
+    "entryId": "w:curve",
+    "senseId": "w:curve#s-new-5c148bfb20605de8",
+    "pos": "adj.",
+    "glossZh": "弯曲的"
+  },
+  "w:dress#s-new-5b6b5f150f03472d": {
+    "entryId": "w:dress",
+    "senseId": "w:dress#s-new-5b6b5f150f03472d",
+    "pos": "adj.",
+    "glossZh": "穿着……的；穿好衣服的"
+  },
+  "w:prize#s-new-cddcd73579fd8cd1": {
+    "entryId": "w:prize",
+    "senseId": "w:prize#s-new-cddcd73579fd8cd1",
+    "pos": "adj.",
+    "glossZh": "珍贵的；珍爱的"
+  },
+  "w:apply#s-new-0ef5c9edc43d8614": {
+    "entryId": "w:apply",
+    "senseId": "w:apply#s-new-0ef5c9edc43d8614",
+    "pos": "adj.",
+    "glossZh": "应用的"
+  },
+  "w:correspond#s-new-75695bd9ae374f83": {
+    "entryId": "w:correspond",
+    "senseId": "w:correspond#s-new-75695bd9ae374f83",
+    "pos": "adj.",
+    "glossZh": "相应的"
+  },
+  "w:expect#s-new-67506f95ebb72b05": {
+    "entryId": "w:expect",
+    "senseId": "w:expect#s-new-67506f95ebb72b05",
+    "pos": "adj.",
+    "glossZh": "预期的"
+  },
+  "w:panic#s-new-60f4242cec0dfc77": {
+    "entryId": "w:panic",
+    "senseId": "w:panic#s-new-60f4242cec0dfc77",
+    "pos": "adj.",
+    "glossZh": "惊慌的"
+  },
+  "w:project#s-new-9cbf7d297b4d701c": {
+    "entryId": "w:project",
+    "senseId": "w:project#s-new-9cbf7d297b4d701c",
+    "pos": "adj.",
+    "glossZh": "预计的"
+  },
+  "w:threaten#s-new-dde29e107ba273fd": {
+    "entryId": "w:threaten",
+    "senseId": "w:threaten#s-new-dde29e107ba273fd",
+    "pos": "adj.",
+    "glossZh": "威胁性的；令人害怕的"
+  },
+  "w:accompany#s-new-aa4b58bd83089e37": {
+    "entryId": "w:accompany",
+    "senseId": "w:accompany#s-new-aa4b58bd83089e37",
+    "pos": "adj.",
+    "glossZh": "伴随的；随附的"
+  },
+  "w:ache#s-new-ab0318360b3bebd6": {
+    "entryId": "w:ache",
+    "senseId": "w:ache#s-new-ab0318360b3bebd6",
+    "pos": "adj.",
+    "glossZh": "疼痛的"
+  },
+  "w:amuse#s-new-d47834931ad98fe3": {
+    "entryId": "w:amuse",
+    "senseId": "w:amuse#s-new-d47834931ad98fe3",
+    "pos": "adj.",
+    "glossZh": "好笑的；有趣的"
+  },
+  "w:anticipate#s-new-54217514a078400b": {
+    "entryId": "w:anticipate",
+    "senseId": "w:anticipate#s-new-54217514a078400b",
+    "pos": "adj.",
+    "glossZh": "预期的；期待已久的"
+  },
+  "w:associate#s-new-9c1a4e974d27d3a2": {
+    "entryId": "w:associate",
+    "senseId": "w:associate#s-new-9c1a4e974d27d3a2",
+    "pos": "adj.",
+    "glossZh": "相关的"
+  },
+  "w:defeat#s-new-61e5f2e51faa17dc": {
+    "entryId": "w:defeat",
+    "senseId": "w:defeat#s-new-61e5f2e51faa17dc",
+    "pos": "adj.",
+    "glossZh": "挫败的"
+  },
+  "w:drive#s-new-6e93cd5c85ca787b": {
+    "entryId": "w:drive",
+    "senseId": "w:drive#s-new-6e93cd5c85ca787b",
+    "pos": "adj.",
+    "glossZh": "推动的"
+  },
+  "w:educate#s-new-9d629dbbdf6e365a": {
+    "entryId": "w:educate",
+    "senseId": "w:educate#s-new-9d629dbbdf6e365a",
+    "pos": "adj.",
+    "glossZh": "受过教育的；有根据的"
+  },
+  "w:honour#s-new-70f220cc49b9d80b": {
+    "entryId": "w:honour",
+    "senseId": "w:honour#s-new-70f220cc49b9d80b",
+    "pos": "adj.",
+    "glossZh": "荣幸的；感到光荣的"
+  },
+  "w:suit#s-new-111b098d24020809": {
+    "entryId": "w:suit",
+    "senseId": "w:suit#s-new-111b098d24020809",
+    "pos": "adj.",
+    "glossZh": "适合的"
+  },
+  "w:theme#s-new-f582d5a6a3583491": {
+    "entryId": "w:theme",
+    "senseId": "w:theme#s-new-f582d5a6a3583491",
+    "pos": "adj.",
+    "glossZh": "以……为主题的"
+  },
+  "w:absorb#s-new-fc4b5d7f458b27f3": {
+    "entryId": "w:absorb",
+    "senseId": "w:absorb#s-new-fc4b5d7f458b27f3",
+    "pos": "adj.",
+    "glossZh": "全神贯注的"
+  },
+  "w:contrast#s-new-b8fd1abf20e544f1": {
+    "entryId": "w:contrast",
+    "senseId": "w:contrast#s-new-b8fd1abf20e544f1",
+    "pos": "adj.",
+    "glossZh": "对比鲜明的"
+  },
+  "w:found#s-new-bd8f3e4b1e3a8f37": {
+    "entryId": "w:found",
+    "senseId": "w:found#s-new-bd8f3e4b1e3a8f37",
+    "pos": "adj.",
+    "glossZh": "创始的"
+  },
+  "w:know#s-new-3aeb29d51d8365d4": {
+    "entryId": "w:know",
+    "senseId": "w:know#s-new-3aeb29d51d8365d4",
+    "pos": "adj.",
+    "glossZh": "心照不宣的；会意的"
+  },
+  "w:match#s-new-f12afc972dd11b54": {
+    "entryId": "w:match",
+    "senseId": "w:match#s-new-f12afc972dd11b54",
+    "pos": "adj.",
+    "glossZh": "相配的"
+  },
+  "w:rush#s-new-d6698d0ed6f1ef28": {
+    "entryId": "w:rush",
+    "senseId": "w:rush#s-new-d6698d0ed6f1ef28",
+    "pos": "adj.",
+    "glossZh": "匆忙的；仓促的"
+  },
+  "w:starve#s-new-14c864a96fbf91c7": {
+    "entryId": "w:starve",
+    "senseId": "w:starve#s-new-14c864a96fbf91c7",
+    "pos": "adj.",
+    "glossZh": "挨饿的；饿极了的"
+  },
+  "w:tax#s-new-d01f2d10dd071e68": {
+    "entryId": "w:tax",
+    "senseId": "w:tax#s-new-d01f2d10dd071e68",
+    "pos": "adj.",
+    "glossZh": "费力的；累人的"
   }
 }

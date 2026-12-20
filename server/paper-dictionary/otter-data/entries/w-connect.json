@@ -306,6 +306,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:connect#s-new-68cc2d753b293423",
+      "pos": "adj.",
+      "form": "connected",
+      "glossZh": "与他人有联结的；有归属感的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -314,6 +327,6 @@
       "reason": "体育专门义或罕见名词义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

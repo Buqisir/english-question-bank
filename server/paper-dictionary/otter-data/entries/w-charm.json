@@ -230,6 +230,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:charm#s-new-5a16e09645eaabda",
+      "pos": "adj.",
+      "form": "charming",
+      "glossZh": "迷人的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -238,6 +251,6 @@
       "reason": "物理、金融术语或冷僻用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

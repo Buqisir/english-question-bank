@@ -199,9 +199,35 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:threaten#s-new-953e5fb8e708ccb4",
+      "pos": "adj.",
+      "form": "threatened",
+      "glossZh": "受威胁的；濒危的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:threaten#s-new-dde29e107ba273fd",
+      "pos": "adj.",
+      "form": "threatening",
+      "glossZh": "威胁性的；令人害怕的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -162,6 +162,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:addict#s-new-42ef5e0ec3642371",
+      "pos": "adj.",
+      "form": "addicted",
+      "glossZh": "上瘾的；沉迷的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -170,6 +183,6 @@
       "reason": "古旧法律义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

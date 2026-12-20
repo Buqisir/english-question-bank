@@ -365,6 +365,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:control#s-new-216ced852f48e826",
+      "pos": "adj.",
+      "form": "controlled",
+      "glossZh": "受控的；有节制的；（实验）有对照的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -373,8 +386,8 @@
       "reason": "超出通用学习范围的专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:lose-control",
     "w:take-control"

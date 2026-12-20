@@ -345,6 +345,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:extend#s-new-490d740dbc1e590e",
+      "pos": "adj.",
+      "form": "extended",
+      "glossZh": "长时间的；扩大的（extended family 大家庭）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -353,6 +366,6 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

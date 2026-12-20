@@ -244,6 +244,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:involve#s-new-9c7ed2071893b682",
+      "pos": "adj.",
+      "form": "involved",
+      "glossZh": "参与的；投入的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -252,6 +265,6 @@
       "reason": "旧义或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

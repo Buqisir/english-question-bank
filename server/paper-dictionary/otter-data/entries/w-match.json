@@ -423,6 +423,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:match#s-new-f12afc972dd11b54",
+      "pos": "adj.",
+      "form": "matching",
+      "glossZh": "相配的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -431,8 +444,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:match-up"
   ]

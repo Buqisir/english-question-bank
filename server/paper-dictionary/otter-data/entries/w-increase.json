@@ -347,6 +347,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:increase#s-new-5873183e67dbceb2",
+      "pos": "adj.",
+      "form": "increasing",
+      "glossZh": "越来越多的；不断增加的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -355,6 +368,6 @@
       "reason": "专业或旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

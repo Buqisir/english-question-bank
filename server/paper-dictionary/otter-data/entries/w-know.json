@@ -444,6 +444,19 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:know#s-new-3aeb29d51d8365d4",
+      "pos": "adj.",
+      "form": "knowing",
+      "glossZh": "心照不宣的；会意的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -452,8 +465,8 @@
       "reason": "通常见于 in the know，无真题例证"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-17",
+  "version": 5,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

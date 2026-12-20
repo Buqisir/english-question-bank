@@ -673,6 +673,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:move#s-new-018f82ecc308e2f8",
+      "pos": "adj.",
+      "form": "moved",
+      "glossZh": "受感动的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -681,8 +694,8 @@
       "reason": "领域术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

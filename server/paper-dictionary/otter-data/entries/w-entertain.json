@@ -98,9 +98,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:entertain#s-new-21a695872bc4f353",
+      "pos": "adj.",
+      "form": "entertaining",
+      "glossZh": "有趣的；令人愉快的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-16"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

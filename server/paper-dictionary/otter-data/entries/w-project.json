@@ -319,6 +319,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:project#s-new-9cbf7d297b4d701c",
+      "pos": "adj.",
+      "form": "projected",
+      "glossZh": "预计的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -331,6 +344,6 @@
       "reason": "神经科学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

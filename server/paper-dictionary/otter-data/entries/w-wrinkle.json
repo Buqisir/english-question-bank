@@ -250,6 +250,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:wrinkle#s-new-e552a810d447737f",
+      "pos": "adj.",
+      "form": "wrinkled",
+      "glossZh": "有皱纹的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -258,6 +271,6 @@
       "reason": "专名、专业或古旧用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

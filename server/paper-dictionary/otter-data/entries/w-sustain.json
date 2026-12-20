@@ -262,6 +262,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:sustain#s-new-a9673d3b3370aaa0",
+      "pos": "adj.",
+      "form": "sustained",
+      "glossZh": "持续的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -270,6 +283,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -274,6 +274,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:prize#s-new-cddcd73579fd8cd1",
+      "pos": "adj.",
+      "form": "prized",
+      "glossZh": "珍贵的；珍爱的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -286,6 +299,6 @@
       "reason": "与 prise 并见的特定拼写，用法少见"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -340,6 +340,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:trouble#s-new-6ffb243d84b7dc2b",
+      "pos": "adj.",
+      "form": "troubling",
+      "glossZh": "令人不安的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -348,8 +361,8 @@
       "reason": "俚语或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -264,6 +264,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:wear#s-new-46db3a661c33c187",
+      "pos": "adj.",
+      "form": "worn",
+      "glossZh": "磨旧的；破旧的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -272,8 +285,8 @@
       "reason": "旧拼法、航海用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:wear-down",
     "w:wear-in",

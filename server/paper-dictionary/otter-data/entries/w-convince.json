@@ -256,6 +256,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:convince#s-new-a56bb3a8cf62f081",
+      "pos": "adj.",
+      "form": "convinced",
+      "glossZh": "确信的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -264,6 +277,6 @@
       "reason": "古旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

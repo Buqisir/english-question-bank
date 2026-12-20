@@ -223,6 +223,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:ache#s-new-ab0318360b3bebd6",
+      "pos": "adj.",
+      "form": "aching",
+      "glossZh": "疼痛的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -231,6 +244,6 @@
       "reason": "旧义或罕见写法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

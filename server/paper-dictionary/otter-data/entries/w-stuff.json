@@ -354,6 +354,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:stuff#s-new-837850e26fca0f3e",
+      "pos": "adj.",
+      "form": "stuffed",
+      "glossZh": "塞满的；填充了棉絮的（stuffed animal 毛绒玩具）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -362,8 +375,8 @@
       "reason": "行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

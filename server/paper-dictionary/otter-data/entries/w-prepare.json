@@ -453,9 +453,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:prepare#s-new-06957a99f740501e",
+      "pos": "adj.",
+      "form": "prepared",
+      "glossZh": "准备好的；愿意的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

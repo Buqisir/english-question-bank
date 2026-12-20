@@ -313,6 +313,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:attach#s-new-52c0cb1ec197333f",
+      "pos": "adj.",
+      "form": "attached",
+      "glossZh": "依恋的；随附的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -321,6 +334,6 @@
       "reason": "法律专门义。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

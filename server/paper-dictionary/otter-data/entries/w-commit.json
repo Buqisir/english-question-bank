@@ -215,6 +215,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:commit#s-new-4e9f0627a67861c4",
+      "pos": "adj.",
+      "form": "committed",
+      "glossZh": "尽心尽力的；坚定投入的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -223,6 +236,6 @@
       "reason": "技术或体育招募专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

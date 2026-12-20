@@ -230,6 +230,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:alarm#s-new-213fa051517f6bc3",
+      "pos": "adj.",
+      "form": "alarming",
+      "glossZh": "令人担忧的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -238,6 +251,6 @@
       "reason": "历史用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

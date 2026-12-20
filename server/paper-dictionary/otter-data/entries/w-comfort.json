@@ -256,6 +256,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:comfort#s-new-d36e3bcb9895bf50",
+      "pos": "adj.",
+      "form": "comforting",
+      "glossZh": "令人安慰的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -264,8 +277,8 @@
       "reason": "古旧义或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-20",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

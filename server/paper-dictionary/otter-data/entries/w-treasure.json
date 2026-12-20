@@ -240,6 +240,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:treasure#s-new-09904b4cf2f9363b",
+      "pos": "adj.",
+      "form": "treasured",
+      "glossZh": "珍爱的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -248,6 +261,6 @@
       "reason": "专名或过时用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

@@ -134,9 +134,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:motivate#s-new-2c65808a73006e7c",
+      "pos": "adj.",
+      "form": "motivated",
+      "glossZh": "有动力的；积极主动的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }

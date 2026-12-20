@@ -254,6 +254,32 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:absorb#s-new-ef2bd87aecf3098d",
+      "pos": "adj.",
+      "form": "absorbing",
+      "glossZh": "引人入胜的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:absorb#s-new-fc4b5d7f458b27f3",
+      "pos": "adj.",
+      "form": "absorbed",
+      "glossZh": "全神贯注的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -262,6 +288,6 @@
       "reason": "金融专业义或可由一般的「吸收」引申"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-24"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

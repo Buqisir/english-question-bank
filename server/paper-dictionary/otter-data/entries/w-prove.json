@@ -230,6 +230,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:prove#s-new-3de7235c21a4f334",
+      "pos": "adj.",
+      "form": "proven",
+      "glossZh": "经证实的；经验证有效的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -238,8 +251,8 @@
       "reason": "印刷专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-20",
   "relatedPhrases": [
     "w:proving-ground"
   ]

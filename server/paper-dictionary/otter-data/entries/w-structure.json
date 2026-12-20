@@ -310,6 +310,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:structure#s-new-bd4216e3367b6634",
+      "pos": "adj.",
+      "form": "structured",
+      "glossZh": "有条理的；结构化的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -318,6 +331,6 @@
       "reason": "垂钓或数学专义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

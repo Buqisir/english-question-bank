@@ -237,9 +237,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:expect#s-new-67506f95ebb72b05",
+      "pos": "adj.",
+      "form": "expected",
+      "glossZh": "预期的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

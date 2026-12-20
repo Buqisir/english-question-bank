@@ -178,6 +178,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:anticipate#s-new-54217514a078400b",
+      "pos": "adj.",
+      "form": "anticipated",
+      "glossZh": "预期的；期待已久的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -186,6 +199,6 @@
       "reason": "旧式金融义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }

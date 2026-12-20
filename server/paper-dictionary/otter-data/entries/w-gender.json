@@ -198,6 +198,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:gender#s-new-c23564ba04326959",
+      "pos": "adj.",
+      "form": "gendered",
+      "glossZh": "性别化的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -206,6 +219,6 @@
       "reason": "行业专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-20"
 }
