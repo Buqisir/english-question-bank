@@ -7,6 +7,7 @@ type FileSystemWritableFileStreamLike = {
 
 type FileSystemFileHandleLike = {
   createWritable(): Promise<FileSystemWritableFileStreamLike>
+  remove?: () => Promise<void>
 }
 
 type FileSystemDirectoryHandleLike = {
@@ -141,4 +142,11 @@ export async function saveBlobToTarget(blob: Blob, fileName: string, target: Fil
     return
   }
   triggerBrowserDownload(blob, fileName)
+}
+
+// 「另存为」一选好位置，Chrome 就先建了一个空文件。之后服务器出错、没写进内容时，
+// 把这个空文件删掉，免得老师拿到一份 0 字节的 PDF（浏览器不支持 remove 就算了）。
+export async function discardFileSaveTarget(target: FileSaveTarget | null | undefined) {
+  if (target?.kind !== 'file' || typeof target.handle.remove !== 'function') return
+  await target.handle.remove().catch(() => {})
 }

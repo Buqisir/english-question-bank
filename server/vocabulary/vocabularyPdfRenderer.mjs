@@ -3,6 +3,7 @@ import { readSessionTokenFromRequest, SESSION_COOKIE_NAME } from '../auth/auth.m
 import { VocabularyStoreError } from './vocabularyStore.mjs'
 
 const RENDER_TIMEOUT_MS = 45_000
+const STABLE_MS = 400
 
 export async function renderVocabularySetPdf({
   origin,
@@ -50,20 +51,33 @@ export async function renderVocabularySetPdf({
 
   async function renderInPage(page) {
     await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: RENDER_TIMEOUT_MS })
-    await page.waitForFunction(() => {
+    // 等页面停在 ready 或 error 上至少 STABLE_MS：页面中途可能短暂经过一次 ready 再回到
+    // loading（换词库时），只看一眼会在 loading 上读到状态，然后当成失败。
+    await page.waitForFunction((stableMs) => {
       const state = document.querySelector('[data-vocabulary-print-state]')
         ?.getAttribute('data-vocabulary-print-state')
-      return state === 'ready' || state === 'error'
-    }, undefined, { timeout: RENDER_TIMEOUT_MS })
+      const settled = state === 'ready' || state === 'error'
+      const now = performance.now()
+      const memo = globalThis.__eqbVocabularyPrintSettle
+      if (!settled) {
+        globalThis.__eqbVocabularyPrintSettle = null
+        return false
+      }
+      if (!memo || memo.state !== state) {
+        globalThis.__eqbVocabularyPrintSettle = { state, since: now }
+        return false
+      }
+      return now - memo.since >= stableMs
+    }, STABLE_MS, { timeout: RENDER_TIMEOUT_MS, polling: 50 })
 
     const printRoot = page.locator('[data-vocabulary-print-state]')
-    const state = await printRoot.getAttribute('data-vocabulary-print-state')
+    const state = await printRoot.getAttribute('data-vocabulary-print-state', { timeout: 2_000 })
     if (state !== 'ready') {
       const pictureError = await printRoot.getAttribute('data-vocabulary-print-error')
       if (pictureError) {
         throw new VocabularyStoreError(pictureError, 409, 'vocabulary_picture_practice_no_images')
       }
-      const message = await page.locator('.vocabulary-request-error').first().textContent().catch(() => '')
+      const message = await page.locator('.vocabulary-request-error').first().textContent({ timeout: 1_000 }).catch(() => '')
       throw new Error(message?.trim() || '单词纸内容加载失败。')
     }
 

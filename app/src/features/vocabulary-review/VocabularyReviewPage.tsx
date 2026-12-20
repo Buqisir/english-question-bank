@@ -86,7 +86,7 @@ import {
   type VocabularySetDto,
   type VocabularyStudentDto,
 } from '../../services/vocabulary'
-import { prepareFileSaveTarget, type FileSaveMode } from '../../services/fileDownload.ts'
+import { discardFileSaveTarget, prepareFileSaveTarget, type FileSaveMode, type FileSaveTarget } from '../../services/fileDownload.ts'
 import { calibrationVocabularyProgram } from './calibrationVocabularyProgram'
 import { VocabularyProgressExplorer } from './VocabularyProgressExplorer'
 import { vocabularyVisualManifest } from './vocabularyVisualManifest'
@@ -829,6 +829,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   useEffect(() => {
     if (picturePrint) return
     if (!printRequest && !programs.some((item) => item.id === activeProgramId)) return
+    // 打印页等单词集回来、知道它属于哪套词库后再取词库，不先白取一次默认词库。
+    if (printRequest && printLoadState !== 'ready') return
     let cancelled = false
     setProgramLoadState('loading')
     if (!printRequest) {
@@ -851,7 +853,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         })
       })
     return () => { cancelled = true }
-  }, [activeProgramId, picturePrint, printRequest, programs, loadRetry.program])
+  }, [activeProgramId, picturePrint, printRequest, printLoadState, programs, loadRetry.program])
 
   useEffect(() => {
     if (printRequest) {
@@ -1406,11 +1408,13 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setDownloadOptionsOpen(false)
     setPendingShareDownload(null)
     setRequestError('')
+    let target: FileSaveTarget | null = null
+    let saved = false
     try {
       const title = setTitleInput.trim()
       if (!title) throw new Error('请先填写单词纸名称。')
       const option = VOCABULARY_DOWNLOAD_OPTIONS.find((item) => item.kind === kind)
-      const target = await prepareFileSaveTarget({
+      target = await prepareFileSaveTarget({
         mode,
         suggestedName: kind === 'picture-practice'
           ? '看图说义练习纸.pdf'
@@ -1438,7 +1442,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         options.selectedEntryIds,
         options.handwritingMode,
       )
+      saved = true
     } catch (error) {
+      if (!saved) await discardFileSaveTarget(target)
       setRequestError(describeError(mode === 'save-as' ? '文件另存为' : '文件下载', error))
     } finally {
       setPdfDownloadBusy(false)
@@ -1458,10 +1464,12 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     setDownloadOptionsOpen(false)
     setPendingShareDownload(null)
     setRequestError('')
+    let target: FileSaveTarget | null = null
+    let saved = false
     try {
       const title = setTitleInput.trim()
       if (!title) throw new Error('请先填写单词纸名称。')
-      const target = await prepareFileSaveTarget({
+      target = await prepareFileSaveTarget({
         mode,
         suggestedName: `${title}-全套资料.zip`,
         mimeType: 'application/zip',
@@ -1476,7 +1484,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       }
       if (!shareId) await activateShare(setForDownload)
       await downloadVocabularySetMaterialsZip(setForDownload.id, printAccent, target, VOCABULARY_MATERIAL_KINDS)
+      saved = true
     } catch (error) {
+      if (!saved) await discardFileSaveTarget(target)
       setRequestError(describeError(mode === 'save-as' ? '资料包另存为' : '资料包下载', error))
     } finally {
       setPdfDownloadBusy(false)
@@ -1695,7 +1705,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     ? printLoadState === 'error' || (!picturePrint && programLoadState === 'error') || picturePrintEmpty
       ? 'error'
       : printLoadState === 'ready'
-        && (picturePrint ? Boolean(pictureRows?.length) : programLoadState === 'ready' && printPages.length > 0)
+        && (picturePrint
+          ? Boolean(pictureRows?.length)
+          // 打印页先按默认词库取一次，等单词集回来再换成它自己的词库（如高考 3000）。
+          // 只有手里的词库就是单词集那一套时才算 ready，否则服务端会在中途抓到一次「ready」再看到「loading」，等 30 秒后报错。
+          : programLoadState === 'ready' && program.id === vocabularySet?.programId && printPages.length > 0)
         ? 'ready'
         : 'loading'
     : undefined
