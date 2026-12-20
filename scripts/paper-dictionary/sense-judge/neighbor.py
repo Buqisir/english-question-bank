@@ -110,6 +110,28 @@ def decide(query, rows, vectors, meta):
     return best, count
 
 
+def form_senses(entries, entry_id):
+    """{senseId: form}：只用于某个词形的义项（sense.form，规划 12-20）。"""
+    return {s['senseId']: s['form'] for s in ((entries.get(entry_id) or {}).get('senses') or []) if s.get('form')}
+
+
+def candidate_rows(item, entries, by_entry, meta, released):
+    """这一处近邻投票用的样本行；返回 None 表示按词形停用，交 Agent。
+    表面形式是某个候选词条的 form：没放回（manifest.releasedForms）就停用；放回了只用 f 等于这个词形的 agent/editor 行。
+    表面形式是别的词形：去掉 form 义项的样本（它们只属于那个词形）。"""
+    surface = (item.get('surface') or '').lower()
+    rows = []
+    for entry in item['candidates']:
+        fs = form_senses(entries, entry)
+        if surface and surface in fs.values():
+            if (entry, surface) not in released:
+                return None
+            rows += [r for r in by_entry.get(entry, []) if meta[r].get('f') == surface and meta[r]['src'] in ('agent', 'editor')]
+        else:
+            rows += [r for r in by_entry.get(entry, []) if meta[r]['s'] not in fs]
+    return rows
+
+
 def cmd_judge(args):
     queue = json.load(open(args.queue))
     items = queue['items']
@@ -128,10 +150,14 @@ def cmd_judge(args):
     vectors = embed(spans) if library is not None and items else np.zeros((len(items), 768), np.int8)
     by_entry = collections.defaultdict(list)
     held = set()
+    released = set()
+    entries = queue.get('entries') or {}
     if library is not None:
         manifest, lib_vectors, lib_meta = library
         # 近邻停用名单（规划 12-18）：名单里的词条近邻一律不判、交 Agent，与样本数无关；移出名单由人定。
         held = {h['e'] for h in manifest.get('heldEntries', [])}
+        # 按词形停用（规划 12-20）：放回的（词条，词形）由规划看过日报后写进 manifest.releasedForms。
+        released = {(r['e'], r['form']) for r in manifest.get('releasedForms', [])}
         for r, m in enumerate(lib_meta):
             by_entry[m['e']].append(r)
     for i, item in enumerate(items):
@@ -145,7 +171,10 @@ def cmd_judge(args):
         if library is not None and spans[i][0] and vectors[i].any():
             query = vectors[i].astype(np.float32) / 127
             query /= max(np.linalg.norm(query), 1e-6)
-            rows = [r for entry in item['candidates'] for r in by_entry.get(entry, [])]
+            rows = candidate_rows(item, entries, by_entry, lib_meta, released)
+            if rows is None:
+                rest.append(i)
+                continue
             hit = decide(query, rows, lib_vectors, lib_meta)
             if hit:
                 sense, votes = hit
@@ -165,7 +194,11 @@ def cmd_add(args):
     spans = [(r['sentenceText'], r['start'], r['end']) for r in rows]
     vectors = embed(spans)
     keep = [i for i in range(len(rows)) if vectors[i].any()]
-    meta = [{'e': rows[i]['entryId'], 's': rows[i]['senseId'], 'src': args.source, 'p': rows[i]['paperId']} for i in keep]
+    # f：小写表面形式（规划 12-20，按词形停用的放回计数用）；只对新写入的行记，旧行不回填。
+    def surface(r):
+        return (r.get('surface') or ''.join(list(r['sentenceText'])[r['start']:r['end']])).lower()
+    meta = [{'e': rows[i]['entryId'], 's': rows[i]['senseId'], 'src': args.source, 'p': rows[i]['paperId'], 'f': surface(rows[i])}
+            for i in keep]
     manifest = write_shard(args.library, vectors[keep], meta, f'{args.source} {os.path.basename(args.rows)}')
     print(json.dumps({'added': len(keep), 'total': manifest['count']}))
 

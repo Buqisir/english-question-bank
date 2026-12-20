@@ -623,6 +623,50 @@ try {
   const shown = packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 1, blockHash: 'hhhhhhhh', sentenceText: 'I', candidates: ['w:i'] }, foldedQueue, 0)
   assert.deepEqual(shown.entries[0].senses.map(sense => sense.senseId), ['w:i#s1', 'w:i#s2'], 'packets show folded senses too, open senses first')
   console.log('ok folded senses: shown in packets after the open ones; no single-sense shortcut on entries that have them')
+  {
+    // 按词形停用（规划 12-20）：w:develop 加 developed「发达的」（form）后，developed 不直判、交 Agent；
+    // develop 只剩一个非 form 义项时 develops 照常直判；不知道表面形式按全部义项算。
+    const { senseEntriesFromProjection } = await import('../server/paper-dictionary/otterEntryProjection.mjs')
+    const { senseEntryOf } = await import('../server/paper-dictionary/otter.mjs')
+    const { formHit, formStatus, sensesForSurface } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const develop = senseEntryOf({ entryId: 'w:develop', headword: 'develop', senses: [
+      { senseId: 'w:develop#s1', glossZh: '发展' }, { senseId: 'w:develop#s2', glossZh: '发达的', folded: true, form: 'Developed' }] })
+    assert.equal(develop.senses[1].form, 'developed', 'form is kept, lower-cased')
+    assert.equal('form' in develop.senses[0], false, 'senses without a form carry no form field')
+    const projected = senseEntriesFromProjection(await senseProjectionOf(new Map([['w:develop', develop]])))
+    assert.deepEqual(projected.get('w:develop'), develop, 'the worker projection keeps form')
+    assert.equal(singleSenseOf(develop, 'mock', null, 'develops'), 'w:develop#s1', 'develops: only one non-form sense, single-sense')
+    assert.equal(singleSenseOf(develop, 'mock', null, 'Developed'), null, 'developed: the form row goes to Agent')
+    assert.equal(singleSenseOf(develop, 'mock'), null, 'no surface: all senses count')
+    assert.equal(singleSenseOf(develop, 'gaokao', null, 'develops'), null, 'gaokao still needs the allow list')
+    const queue = { paper: { tier: 'mock' }, entries: { 'w:develop': develop }, items: [
+      { candidates: ['w:develop'], surface: 'developed', singleSense: 'w:develop#s1' },
+      { candidates: ['w:develop'], surface: 'develops', singleSense: 'w:develop#s1' }] }
+    assert.deepEqual(dropFoldedSingleSense(queue, new Set()).items.map(item => item.singleSense), [null, 'w:develop#s1'],
+      'an old server answer for developed is dropped; develops keeps it')
+    assert.deepEqual(sensesForSurface(develop.senses, 'develops').map(sense => sense.senseId), ['w:develop#s1'])
+    assert.deepEqual(formHit(queue.items[0], queue.entries), [{ entryId: 'w:develop', form: 'developed' }])
+    assert.deepEqual(formHit(queue.items[1], queue.entries), [])
+    const item = { paperId: 'p', blockKey: 'b', sentence: 0, start: 4, end: 13, blockHash: 'hhhhhhhh', surface: 'developed',
+      sentenceText: 'Old developed towns', candidates: ['w:develop'] }
+    const shownForm = packetItem(item, queue, 0)
+    assert.match(shownForm.formNote, /developed/, 'the packet names the form')
+    assert.equal(shownForm.entries[0].senses[1].form, 'developed', 'the form sense is marked in the packet')
+    assert.equal(packetItem({ ...item, surface: 'develops' }, queue, 0).formNote, undefined)
+    const catalog = new Map([['w:develop', develop]])
+    const rows = n => Array.from({ length: n }, () => null)
+    const metas = [
+      ...rows(10).map(() => ({ e: 'w:develop', s: 'w:develop#s2', src: 'agent', f: 'developed' })),
+      ...rows(9).map(() => ({ e: 'w:develop', s: 'w:develop#s1', src: 'agent', f: 'developed' })),
+      ...rows(5).map(() => ({ e: 'w:develop', s: 'w:develop#s1', src: 'legacy' })),
+      { e: 'w:develop', s: 'w:develop#s1', src: 'agent', f: 'develops' }]
+    const [notYet] = formStatus(catalog, metas)
+    assert.deepEqual([notYet.formSense, notYet.other, notYet.ready], [10, 9, false], 'legacy rows and other forms do not count')
+    const [ready] = formStatus(catalog, [...metas, { e: 'w:develop', s: 'w:develop#s1', src: 'editor', f: 'developed' }])
+    assert.equal(ready.ready, true, '10 form-sense rows and 10 other rows on that form: ready for planning to release')
+    assert.equal(formStatus(catalog, metas, [{ e: 'w:develop', form: 'developed' }])[0].released, true)
+    console.log('ok form senses: form rows skip single-sense and neighbor until released; other forms keep the shortcut; release counts only agent/editor rows on that form')
+  }
   const { thinContext } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const at = (sentenceText, surface) => ({ sentenceText, start: [...sentenceText].indexOf(surface[0]) >= 0 ? sentenceText.indexOf(surface) : 0,
     end: sentenceText.indexOf(surface) + surface.length })
