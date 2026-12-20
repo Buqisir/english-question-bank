@@ -1,0 +1,502 @@
+[
+  {
+    "seq": 1,
+    "outputFile": "otter-aid--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 2,
+    "outputFile": "otter-protest--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 3,
+    "outputFile": "otter-detective--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 4,
+    "outputFile": "otter-walk--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 5,
+    "outputFile": "otter-find--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 6,
+    "outputFile": "otter-back--s4--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 7,
+    "outputFile": "otter-child--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 8,
+    "outputFile": "otter-way--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 9,
+    "outputFile": "otter-talk--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 10,
+    "outputFile": "otter-like--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 11,
+    "outputFile": "otter-ai--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 12,
+    "outputFile": "otter-ask--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-app--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 14,
+    "outputFile": "otter-live--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 15,
+    "outputFile": "otter-class--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-thing--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 17,
+    "outputFile": "otter-exercise--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 18,
+    "outputFile": "otter-play--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 19,
+    "outputFile": "otter-drink--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 20,
+    "outputFile": "otter-dad--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 21,
+    "outputFile": "otter-tour--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 22,
+    "outputFile": "otter-learn--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 23,
+    "outputFile": "otter-talk--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 24,
+    "outputFile": "otter-stop--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 25,
+    "outputFile": "otter-cook--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 26,
+    "outputFile": "otter-line--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 27,
+    "outputFile": "otter-show--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 28,
+    "outputFile": "otter-problem--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 29,
+    "outputFile": "otter-keep--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 30,
+    "outputFile": "otter-run--s2--b007--v3.svg",
+    "note": "按单人要求省略背景跑者。"
+  },
+  {
+    "seq": 31,
+    "outputFile": "otter-home--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 32,
+    "outputFile": "otter-each-other--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 33,
+    "outputFile": "otter-long--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 34,
+    "outputFile": "otter-mom--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 35,
+    "outputFile": "otter-look-for--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 36,
+    "outputFile": "otter-share--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 37,
+    "outputFile": "otter-face--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 38,
+    "outputFile": "otter-close--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 39,
+    "outputFile": "otter-test--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 40,
+    "outputFile": "otter-think--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 41,
+    "outputFile": "otter-call--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 42,
+    "outputFile": "otter-get--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 43,
+    "outputFile": "otter-look--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 44,
+    "outputFile": "otter-smile--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 45,
+    "outputFile": "otter-listen-to--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 46,
+    "outputFile": "otter-plant--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 47,
+    "outputFile": "otter-become--s2--b007--v3.svg",
+    "note": "按单人要求只画父亲和破花瓶，脸红用表情表现。"
+  },
+  {
+    "seq": 48,
+    "outputFile": "otter-into--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 49,
+    "outputFile": "otter-family--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 50,
+    "outputFile": "otter-as--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 51,
+    "outputFile": "otter-human--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 52,
+    "outputFile": "otter-number--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 53,
+    "outputFile": "otter-write-down--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 54,
+    "outputFile": "otter-interest--s5--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-ask-for--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 56,
+    "outputFile": "otter-key--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 57,
+    "outputFile": "otter-camp--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 58,
+    "outputFile": "otter-get--s7--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-make--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 60,
+    "outputFile": "otter-lead--s1--b007--v3.svg",
+    "note": "按单人要求只画坐在牙椅上的男孩，牙医在画外。"
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-try--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-speaker--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-travel--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-lead--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-avoid--s1--b007--v3.svg",
+    "note": "按单人要求只画在海边戴宽檐帽的男孩。"
+  },
+  {
+    "seq": 66,
+    "outputFile": "otter-industry--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 67,
+    "outputFile": "otter-present--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-paint--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 69,
+    "outputFile": "otter-fast--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "otter-clean--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-space--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 72,
+    "outputFile": "otter-hold--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 73,
+    "outputFile": "otter-shop--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "otter-pay-for--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-watch--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-write--s4--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-school--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 78,
+    "outputFile": "otter-take--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-move--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-look--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 81,
+    "outputFile": "otter-high--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 82,
+    "outputFile": "otter-waste--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 83,
+    "outputFile": "otter-fish--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 84,
+    "outputFile": "otter-puzzle--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 85,
+    "outputFile": "otter-write--s3--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 86,
+    "outputFile": "otter-drone--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-friend--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 88,
+    "outputFile": "otter-world--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 89,
+    "outputFile": "otter-new--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-same--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 91,
+    "outputFile": "otter-visit--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "otter-plan--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 93,
+    "outputFile": "otter-meet--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 94,
+    "outputFile": "otter-game--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 95,
+    "outputFile": "otter-right--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 96,
+    "outputFile": "otter-space--s2--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 97,
+    "outputFile": "otter-lead-to--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-notice--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 99,
+    "outputFile": "otter-be-able-to--s1--b007--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 100,
+    "outputFile": "otter-participant--s1--b007--v3.svg",
+    "note": "按画风要求改为赛后孩子们戴奖牌交谈。"
+  }
+]
