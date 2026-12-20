@@ -11,6 +11,7 @@
     "w:lay#s1": "w:lie#s3", "w:lay#s2": "w:lie#s2", "w:lay#s3": "w:lie#s4",
     "w:left#s5": "w:leave#s1", "w:left#s6": "w:leave#s2", "w:left#s7": "w:leave#s3", "w:left#s10": "w:leave#s4", "w:left#s11": null,
     "w:limited#s4": "w:limit#s1",
+    "w:argument#s2": "w:argument#s1",
     "w:living#s1": null, "w:living#s2": "w:live#s2",
     "w:lost#s4": null, "w:lost#s8": "w:lose#s2",
     "w:means#s5": null, "w:means#s6": "w:mean#s1", "w:means#s7": null,

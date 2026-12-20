@@ -62,20 +62,7 @@
     {
       "senseId": "w:argument#s1",
       "pos": "n.",
-      "glossZh": "论据；论点",
-      "pronunciationId": "w:argument#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:argument#s2",
-      "pos": "n.",
-      "glossZh": "论证；推理",
+      "glossZh": "论点；论据；论证（支持某观点的理由）",
       "pronunciationId": "w:argument#p-main",
       "origin": "dictionary",
       "counts": {
@@ -100,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-20"
 }
