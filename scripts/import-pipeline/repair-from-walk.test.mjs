@@ -283,3 +283,10 @@ test('an earlier join extended at both ends in one run keeps all its blocks (BUB
   same(fused.replaces, ['join:x:1'])
   same(fused.joins.map(join => [join.joinId, join.blockIds, join.itemIds]), [['join:x:1', ['b2', 'b3', 'b4', 'b5'], ['i2', 'i3', 'i4', 'i5']]])
 })
+
+test('a freeze that found no fitting layout names its edition; other failures name none (BUB-551)', async () => {
+  const { unplannableEdition } = await import('./repair-from-walk.mjs')
+  equal(unplannableEdition('largeNoListening: (node:1) ExperimentalWarning: SQLite\n未在有界搜索内找到合格的大字版；未删改正文或裁切答题框'), 'largeNoListening')
+  equal(unplannableEdition('economy8: 未在有界搜索内找到合格的经济版'), 'economy8')
+  equal(unplannableEdition('largeComplete: Error: 字体缺字'), null)
+})

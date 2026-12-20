@@ -5,6 +5,7 @@
 // latest Candidate), uploads a new Candidate and soft-publishes it to staff. It never touches public
 // publication or answers outside the Owner-approved rules. The same input reruns to the same result.
 // The last stdout line is the result JSON the walk loop reads.
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -15,6 +16,7 @@ import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/im
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
+import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
@@ -28,7 +30,7 @@ import {
   syncLectureParagraphs,
 } from './lib-text-repair.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
-import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, runNode, softPublish } from './repair.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
@@ -612,12 +614,41 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     breaks: blockIds.slice(1).filter((blockId, index) => provedBreaks.has(`${blockIds[index]}\u0000${blockId}`)).length }))
 }
 
+// The edition named by a failed parallel freeze («largeNoListening: …») when the fixed-page
+// planner found no fitting layout inside its bounded search.
+export function unplannableEdition(stderr) {
+  const match = /(?:^|\n)([A-Za-z0-9]+): [\s\S]*?未在有界搜索内找到合格的/u.exec(stderr)
+  return match?.[1] ?? null
+}
+
+// BUB-551: an edition's explicit plan in pagination-plan.json is rendered once, with no search.
+// A join or a text edit can leave it stale (a box no longer fits). Such an edition loses its
+// explicit plan and goes back to automatic planning; the receipt names it. Every other failure
+// stays a failure, and nothing is dropped for papers that freeze as they are.
+function freezeWithReplan(bundle) {
+  const replanned = []
+  for (;;) {
+    const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), '--paper-dir', bundle, '--parallel'],
+      { stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8' })
+    if (run.stderr) process.stderr.write(run.stderr)
+    if (run.status === 0) return replanned
+    const edition = unplannableEdition(run.stderr ?? '')
+    const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)
+    const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
+    if (!plan?.editions?.[edition] || replanned.includes(edition)) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）`)
+    delete plan.editions[edition]
+    writeFileSync(planFile, jsonText(plan))
+    replanned.push(edition)
+    rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
+  }
+}
+
 function freezeAndCheck({ bundle, sealed, base, applied }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
   const before = listPdfs()
   rmSync(path.join(bundle, 'products'), { recursive: true })
-  runNode('freeze-products.mjs', '--paper-dir', bundle, '--parallel')
+  const replanned = freezeWithReplan(bundle)
   const after = listPdfs()
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = Object.keys(before).filter(name => before[name] !== after[name])
@@ -637,6 +668,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
+    || (replanned.length && file === PAPER_PAGINATION_PLAN_FILE_NAME)
   const unexpected = [...changed.filter(file => !declared(file)), ...removed]
   if (unexpected.length) fail(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
@@ -656,7 +688,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
-  return { manifest, changed, pdfPages: { before, after } }
+  return { manifest, changed, pdfPages: { before, after }, replanned }
 }
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
@@ -719,7 +751,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
       writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
-        pdfPages: checked.pdfPages, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
         joins: applied.joins, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
