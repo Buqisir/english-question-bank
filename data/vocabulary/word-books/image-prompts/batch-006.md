@@ -1,8 +1,8 @@
-# 词图第 006 批（666 张，画风 v3）
+# 词图第 006 批（665 张，画风 v3）
 
 第 006 批 = 「画满所有义项」圈一第一批（规划线程「规划拓宽词图并打通背词」，Owner 12-19 PT「直接开做」，工单 BUB-544）：next-queue 里课标高中词（必修、选必）真题考过、还没有可显示图的义项 713 个，按「在高中书卡上 > 真题次数」排，逐条判能不能画：A 91 / B 96 / C 479 / N 47（N 只留给虚词、话语标记、纯关系义和不宜给学生画的，写进 sense-drawability-v1.json）。能画的 666 个都在这批（seq 544 起是规划 12-19 退回 N 后重判能画的）。例句先从这个义项的真题原句里挑短而好画的完整句（type exam-sentence，带 exampleId 和 source）；已有批准例句的沿用（approved）；都不合适才新写（Owner 12-19 03:47 PT 卡片整批批准 482 句，type new-owner-approved；规划复核后改的 female、sweep sth aside 两句 Owner 04:44 PT 另卡批准）。图挂义项 otterSenseId（gaokaoEntryId 为空的按义项资产表登记）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 的 imageTags 取值，画的时候不要给 none/hands 加人；draw.redraw=true 的是画面改过的，已画的要重画。
 
-统计：高中书卡上 573，其余 93；一个人 138 / 多人 326 / 只有手 76 / 无人 126（无人或只有手 30.3%）。例句：真题原句 126、已批 56、新写待批 0。
+统计：高中书卡上 572，其余 93；一个人 139 / 多人 326 / 只有手 75 / 无人 125（无人或只有手 30.1%）。例句：真题原句 126、已批 56、新写已批 483。规划 12-20 抽检 100 张通过；第 561 张 click 吸气音改判不配图撤掉；第 74、271、305、393、462、543、651 张换画面重画（出图文件名改成 --b006r--v3.svg，画完前不显示）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@
 | 71 | experiment | v. 试用 | She likes to experiment with new recipes. | 新写已批 | people | home | A home kitchen: a young woman adds an unusual ingredient to a pan while several small bowls of spices and vegetables are spread around. |
 | 72 | extend | v. 延长（时间） | We extended our holiday by three days. | 新写已批 | people | public | A hotel reception desk: a couple with suitcases speak happily to the receptionist, who hands back their room key. |
 | 73 | facility | n. 专门场所 | The company keeps its goods in a large storage facility. | 新写已批 | none | work | A large storage warehouse: rows of tall metal shelves stacked with boxes, a forklift parked in the aisle. |
-| 74 | failure | n. 故障 | A power failure left the whole street in darkness. | 新写已批 | people | street | A city street at night where all windows and streetlights are dark; a few people use torches on the pavement. |
+| 74 | failure | n. 故障 | A power failure left the whole street in darkness. | 新写已批 | people | street | （重画）A city street at night during a power cut: streetlights are off, candles glow in a few windows, two people walk with torches on the pavement. |
 | 75 | familiar | adj. 熟悉……的 | I am familiar with every street in this town. | 新写已批 | person | street | A delivery rider on a scooter turns confidently into a narrow lane between old houses without checking a map. |
 | 76 | fellow | n. 男子 | He is a cheerful fellow who drives a ferry. | 新写已批 | person | travel | A cheerful young man in a ferry captain's jacket steers a small ferryboat, the harbour water and other boats behind him. |
 | 77 | figure | v. 估计；认为 | I figured it would rain, so I took an umbrella. | 新写已批 | person | home | A man at his front door glances up at heavy dark clouds while picking up an umbrella from the stand. |
@@ -276,7 +276,7 @@
 | 268 | emerge | v. 从隐蔽处出来 | A seal emerged from the water near our boat. | 新写已批 | none | nature | Calm sea: a seal's head pokes up out of the water beside a small wooden boat. |
 | 269 | emerge | v. 逐渐显露 | Slowly, the shape of a ship emerged from the fog. | 新写已批 | none | travel | A harbour in thick fog: the faint outline of a large ship appears, its front clearer than the back. |
 | 270 | emergency | n. 供紧急情况使用的 | Every car should carry an emergency kit. | 新写已批 | hands | close-up | An open car boot: hands pack a first-aid box, a torch, water bottles and a blanket into a bag. |
-| 271 | employ | v. 使用 | The magician employed a simple trick to hide the coin. | 新写已批 | hands | close-up | Close-up of a magician's hands, one palm open and empty while the coin is tucked between two fingers of the other hand. |
+| 271 | employ | v. 使用 | The magician employed a simple trick to hide the coin. | 新写已批 | people | home | （重画）At a table, a magician shows a closed fist and an open empty palm; a child across the table stares at his hands, puzzled. |
 | 272 | energetic | adj. 充满活力的 | The market has an energetic atmosphere. | 新写已批 | people | street | A night market full of noise: vendors cooking over flames, people laughing and calling out, strings of lights. |
 | 273 | entrance | n. 进入 | Her late entrance made everyone turn around. | 新写已批 | people | school | A quiet lecture hall: a girl opens the back door and everyone in the rows turns to look at her. |
 | 274 | entry | n. 进入 | Entry to the museum is free. | 已批 | people | public | A museum entrance: visitors walk straight in through an open gate past a guard who waves them through. |
@@ -310,7 +310,7 @@
 | 302 | forever | adv. 很久 | It seemed to go on forever! | 真题 | people | street | A long queue of people winding around a square and out of sight, a boy at the end sighing. |
 | 303 | formal | adj. 按正规方式进行的 | She had formal education. | 真题 | people | public | A university graduation hall: a young woman in a gown receives her degree from a professor. |
 | 304 | freedom | n. 免于…… | The countryside gave him freedom from city noise. | 新写已批 | person | nature | A man lies in tall grass on a hillside with his eyes closed, a small farmhouse below. |
-| 305 | freeze | adj. 极冷的 | It was an extremely cold winter’s evening and freezing fog hung in the air. | 真题 | none | street | A winter street at night: thick freezing fog around a streetlight, frost on parked cars. |
+| 305 | freeze | adj. 极冷的 | It was an extremely cold winter’s evening and freezing fog hung in the air. | 真题 | person | street | （重画）A freezing winter evening street: frosted car windows, bare trees, a man hunched in a thick scarf walks with his breath showing as a white cloud. |
 | 306 | fry | n. 炸薯条 | We shared a large portion of fries after the game. | 新写已批 | none | home | A paper tray of golden French fries on a table beside a small dish of ketchup. |
 | 307 | fuel | v. 给……加燃料 | He stopped to fuel his truck before the long drive. | 新写已批 | person | street | A roadside fuel station in the desert: a driver fills a big truck with fuel, the empty road stretching ahead. |
 | 308 | gain | v. 增加 | He gained five kilos over the holiday. | 新写已批 | person | home | A bathroom: a man stands on a scale looking down in dismay, a box of holiday sweets on the shelf. |
@@ -398,7 +398,7 @@
 | 390 | quit | v. 退学 | She decides to quit college. | 真题 | people | school | A university dormitory: a young woman packs her things into boxes while her roommate watches. |
 | 391 | random | adj. 没有明显规律或理由的 | The seats seemed to be arranged in a random way. | 新写已批 | none | public | An empty hall with chairs scattered in every direction, some facing the wall. |
 | 392 | recognition | n. 认可 | They have gained public recognition. | 真题 | people | street | A village square: townspeople clap as an old teacher receives flowers from her former students. |
-| 393 | recording | n. 录像 | We watched a recording of the school concert. | 新写已批 | people | school | A living room: a family watches a school concert on TV, a girl hiding her face in embarrassment. |
+| 393 | recording | n. 录像 | We watched a recording of the school concert. | 新写已批 | people | home | （重画）A family on the sofa watches a TV whose screen clearly shows a school choir singing on a stage. |
 | 394 | recover | v. 恢复（失去的能力等） | She has recovered her memory. | 真题 | people | public | A hospital room: an old woman suddenly smiles and takes her daughter's hand, recognising her. |
 | 395 | recover | v. 重新找到 | Police recovered the stolen bikes from a warehouse. | 新写已批 | people | work | A warehouse: police officers wheel out a row of bicycles toward their happy owners. |
 | 396 | reflect | v. 仔细思考 | Listen to inner thoughts and reflect on them. | 真题 | person | nature | A girl sits alone on a quiet beach at sunset, hugging her knees, looking out at the sea. |
@@ -467,7 +467,7 @@
 | 459 | surrounding | adj. 周围的 | The surrounding mountains are very beautiful. | 已批 | none | nature | A small lake village encircled by tall mountains on every side. |
 | 460 | switch | v. 改用 | She switched to a different course. | 真题 | person | school | A university corridor: a student walks out of one classroom and into another across the hall. |
 | 461 | switch | v. 互换 | The two players switched sides at half-time. | 新写已批 | people | sport | A tennis court: two players walk past each other at the net, changing ends. |
-| 462 | tear | v. 撕破 | He tore his trousers on the fence. | 新写已批 | person | street | A boy climbing over a wire fence looks at a big tear in his trouser leg. |
+| 462 | tear | v. 撕破 | He tore his trousers on the fence. | 新写已批 | person | street | （重画）A boy climbs over a wire fence and his trouser leg catches on the wire; a clear tear opens in the cloth. |
 | 463 | tear | v. 飞奔 | The children tore across the field after the ball. | 新写已批 | people | nature | A wide field: a group of children sprint after a rolling ball. |
 | 464 | tend | v. 照料 | Tending to plants is an exercise in patience and learning. | 真题 | hands | close-up | A windowsill of pots: hands trim dead leaves and water seedlings. |
 | 465 | tip | n. 尖端 | The tip of the pencil is sharp. | 已批 | none | close-up | Extreme close-up of a sharpened pencil tip on paper, shavings beside it. |
@@ -548,7 +548,7 @@
 | 540 | take up a challenge | 短语 接受挑战；着手应对挑战 | He decided to take up the challenge of the high dive. | 新写已批 | person | sport | A pool: a nervous boy stands on the edge of the high diving board, ready to jump for the first time. |
 | 541 | tear (sb/sth) down | 短语 拆掉；拆毁（建筑、围栏等） | Tear down unused buildings. | 真题 | none | street | A demolition site: an excavator tears down an old empty building, bricks falling. |
 | 542 | weed sth out | 短语 筛除；剔除不需要或不合格的事物 | The coach weeded out the weaker players. | 新写已批 | people | nature | A training field: a coach reads names from a clipboard while some players walk away disappointed. |
-| 543 | zone out | 短语 走神；放空 | I zoned out during the long meeting. | 新写已批 | people | work | A meeting room: a young man stares out of the window while others take notes. |
+| 543 | zone out | 短语 走神；放空 | I zoned out during the long meeting. | 新写已批 | people | work | （重画）A long meeting at a table: everyone writes notes except one young man who stares blankly out of the window, pen still. |
 | 544 | account | n. 可用来登录网站、社交平台等的账号 | I forgot the password to my email account. | 新写已批 | person | home | At a desk at home in the evening, a teenage girl sits in front of an open laptop with an empty login box on the screen, one hand pressed to her forehead, a cup of tea going cold beside her. |
 | 545 | bite | n. 咬合；咬合方式 | The dentist checked my bite. | 新写已批 | people | public | In a dental clinic, a patient sits back in the dental chair with teeth gently closed while a dentist in a mask leans in to look at the line of the teeth, the overhead lamp angled down. |
 | 546 | junior | adj. （美国高中或大学）三年级的 | She spent her junior year of college studying in Japan. | 新写已批 | person | street | A college student with a backpack and a rolling suitcase walks along a quiet Japanese street lined with low wooden houses and a small shrine gate, seen from behind. |
@@ -566,7 +566,6 @@
 | 558 | broad | adj. 广泛的；宽泛的；整体的 | The library has books on a broad range of subjects. | 新写已批 | none | public | A tall library hall with many shelves of books of all sizes, a globe, a model skeleton and a telescope displayed on top of the shelves. |
 | 559 | challenge | adj. （在某方面）有困难的 | My grandpa is a little challenged when it comes to smartphones. | 新写已批 | people | home | On a sofa at home, an elderly man holds a smartphone at arm's length and squints at it, while his granddaughter beside him leans over to show him where to tap. |
 | 560 | chat | v. 在网上聊天 | She chats online with her cousin every evening. | 新写已批 | person | home | In her bedroom in the evening, a girl sits cross-legged on her bed typing on a laptop and smiling at the screen, a desk lamp on. |
-| 561 | click | n. （语音）吸气音；搭嘴音 | Some African languages use click sounds. | 新写已批 | people | nature | In a village courtyard in southern Africa, an old man sits on a low stool telling a story to a group of children sitting on the ground around him in the evening light. |
 | 562 | click | v. 突然明白；一下子豁然开朗 | Suddenly the maths problem clicked. | 新写已批 | person | school | At a desk by a window, a student who has been bent over a worksheet sits up straight with her pencil raised and an excited look, crumpled scrap paper around her. |
 | 563 | collar | n. 鱼颈肉；鱼鳃后部的肉 | The chef grilled fish collars for dinner. | 新写已批 | none | close-up | Close-up of a plate of grilled fish collars with lemon wedges and a sprig of herbs on a wooden table, chopsticks beside it. |
 | 564 | commit | v. 把……记下或存下 | She committed the poem to memory. | 新写已批 | person | nature | In a garden, a girl walks slowly along a path with a small open book held at her side, eyes closed, lips moving as she recites. |
@@ -656,7 +655,7 @@
 | 648 | expand on sth | 短语 进一步阐述；补充说明 | The teacher expanded on the last point after class. | 新写已批 | people | school | After class, a teacher sits at the front desk explaining to three students gathered around her, an open textbook between them. |
 | 649 | fast forward to | 短语 （叙述中）跳到后来某个时间点 | Fast forward to my first year of college. | 真题 | person | school | A college freshman carries a box of belongings into a bare dormitory room, a bed with a rolled mattress and a window looking onto campus trees. |
 | 650 | go from strength to strength | 短语 越来越成功；不断发展壮大 | Since its birth, Harrogate Music Festival has gone from strength to strength. | 真题 | people | nature | A wide view of a big outdoor music festival at dusk: a lit stage in the distance and a huge crowd on a grassy field. |
-| 651 | in another's skin | 短语 设身处地体会他人的处境 | Try to put yourself in another's skin before you judge. | 新写已批 | people | school | In a school canteen, a girl who was about to laugh kneels down instead to help a boy pick up his spilled lunch tray. |
+| 651 | in another's skin | 短语 设身处地体会他人的处境 | Try to put yourself in another's skin before you judge. | 新写已批 | people | school | （重画）In a school playground, a blindfolded boy walks slowly while a classmate holds his arm and guides him, so he can feel what it is like not to see. |
 | 652 | in case of sth | 短语 以防发生……；备……之需 | Keep a torch in the drawer in case of power cuts. | 新写已批 | hands | close-up | Close-up of a hand placing a torch into a kitchen drawer next to candles and spare batteries. |
 | 653 | log into sth | 短语 登录（账户或系统） | He logged into the school computer with his password. | 新写已批 | hands | school | Close-up of hands typing on a keyboard in a computer room, the monitor showing two empty login boxes. |
 | 654 | look ahead | 短语 展望未来；提前考虑 | Looking ahead, she has started saving for college. | 新写已批 | person | home | At a desk by the window, a teenage girl drops coins into a big glass jar already half full, a university brochure lying beside it. |
