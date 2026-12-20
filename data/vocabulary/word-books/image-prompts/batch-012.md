@@ -1,8 +1,8 @@
-# 词图第 012 批（已出 359 张，画风 v3）
+# 词图第 012 批（已出 375 张，画风 v3）
 
-第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 500 个：A 56 / B 152 / C 151 / N 141；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 500 个：A 56 / B 154 / C 165 / N 125；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 96 / 多人 131 / 只有手 34 / 无人 98（无人或只有手 36.8%）。例句：新写已批 323、真题 32、已批 4。
+统计：一个人 98 / 多人 139 / 只有手 36 / 无人 102（无人或只有手 36.8%）。例句：新写已批 339、真题 32、已批 4。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -365,3 +365,19 @@
 | 357 | question | adj. 带着疑惑的 | She gave me a questioning look. | 新写已批 | person | school | A girl raises an eyebrow, head tilted. |
 | 358 | race | n. 争相赶在某时间前做某事 | It was a race to bring in the hay before the rain. | 新写已批 | people | nature | Farmers rush to load hay onto a cart under dark clouds. |
 | 359 | readily | adv. 欣然地；毫不犹豫地 | He readily agreed to help. | 新写已批 | people | home | A boy nods eagerly as a neighbour asks for help carrying boxes. |
+| 360 | left | n. 左方 | At the corner, she turned to the left. | 新写已批 | person | street | A girl on a bike turns left at a street corner beside a bakery. |
+| 361 | right | n. 右边 | The hotel is on the right. | 新写已批 | none | travel | A car turns right off a country road into a hotel drive. |
+| 362 | by | prep. 在……旁边；靠近 | The cat sleeps by the fire. | 新写已批 | none | home | A cat curled on a rug next to a fireplace. |
+| 363 | over there | 短语 在那边；那边的 | "Our tent is over there, by the big tree." | 新写已批 | people | nature | A boy points across a campsite to a tent under a big tree while his friend looks. |
+| 364 | to | prep. 给 | She gave the ball to her little brother. | 新写已批 | people | home | A girl hands a ball to her small brother in a garden. |
+| 365 | score | n. 乐谱 | The pianist turned a page of the score. | 新写已批 | hands | close-up | Hands turn a page of sheet music on a piano stand. |
+| 366 | underline | n. 下划线 | Draw an underline under the key words. | 新写已批 | hands | school | A hand draws a line under a row of wavy lines on paper. |
+| 367 | quarter | n. 一刻钟 | The train leaves at a quarter past eight. | 新写已批 | person | travel | A traveller on a platform glances at a big station clock. |
+| 368 | go down | 短语 （价格、水平等）下降；降低 | The tide went down and the boats sat on the mud. | 新写已批 | none | travel | Small boats lying tilted on mud in a harbour at low tide. |
+| 369 | in a row | 短语 连续地；接连地 | Our team won three games in a row. | 新写已批 | none | school | Three small trophies side by side on a school shelf. |
+| 370 | public | adj. 由政府提供的 | The public library is free for everyone. | 新写已批 | people | public | People of all ages read at long tables in a big library. |
+| 371 | seat | v. 可容纳……人就座 | The tiny theatre seats just a few families. | 新写已批 | people | public | A tiny theatre with every seat filled by families. |
+| 372 | leader | n. 处于领先地位者 | The leader is far ahead of the other runners. | 新写已批 | people | sport | A runner alone in front on a country road, the pack far behind. |
+| 373 | top | v. 位居榜首 | She topped the competition and stood on the highest step. | 新写已批 | people | sport | A girl stands on the top step of a podium, two others lower beside her. |
+| 374 | advancement | n. 进步；晋升 | The firefighters celebrated her advancement to captain. | 新写已批 | people | work | Firefighters cheer as a woman is handed a captain's helmet at the station. |
+| 375 | vitality | n. 生命力 | The dancers in the square are full of vitality. | 新写已批 | people | public | Older people dance energetically in a town square in the evening. |
