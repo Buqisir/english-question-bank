@@ -5,6 +5,8 @@
 // repair list (shared/paper-qa/walkFindings.mjs), and summary.md.
 //
 //   node scripts/paper-walk/run-paper-walk.mjs <paperId> <outDir> [--no-listening] [--approved-answer-rules A1.x,...]
+//     [--line-wrap-source DIR]   local sealed source of the walked revision: adds the hard line wraps
+//                                 the detector proves there as S2 rows (BUB-537)
 //   env EQB_WALK_BASE, EQB_WALK_USERNAME, EQBANK_AGENT_CLOUD_PASSWORD (walk account, owner role)
 //       QUESTION_BANK_LISTENING_ASR_PYTHON (default ~/.local/share/eqbank-listening-asr/bin/python)
 //
@@ -21,13 +23,14 @@ import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../.
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildWalkFindings, hardPublishWalkReport, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
+import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
 
 const here = import.meta.dirname
 const repo = path.resolve(here, '../..')
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
 const option = (name) => { const at = args.indexOf(name); return at >= 0 ? args[at + 1] : null }
-const [paperId, outArg] = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--approved-answer-rules')
+const [paperId, outArg] = args.filter((arg, i) => !arg.startsWith('--') && !['--approved-answer-rules', '--revision', '--line-wrap-source'].includes(args[i - 1]))
 if (!paperId || !outArg) {
   console.error('用法：node scripts/paper-walk/run-paper-walk.mjs <paperId> <outDir> [--no-listening] [--approved-answer-rules A1.x,...]')
   process.exit(2)
@@ -175,6 +178,13 @@ function wavSamples(file) {
   const samples = new Float32Array((bytes.length - offset) >> 1)
   for (let i = 0; i < samples.length; i += 1) samples[i] = bytes.readInt16LE(offset + 2 * i) / 32768
   return samples
+}
+
+const lineWrapSource = option('--line-wrap-source')
+if (lineWrapSource) {
+  try { rows.push(...lineWrapWalkRows(path.resolve(lineWrapSource))) } catch (error) {
+    add('源稿', { ruleId: 'W0.line-wrap-source', level: 'candidate', excerpt: `源稿断行检测没跑成：${error.message}` })
+  }
 }
 
 const approvedAnswerRules = (option('--approved-answer-rules') || '').split(',').filter(Boolean)

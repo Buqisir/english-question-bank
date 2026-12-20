@@ -2639,12 +2639,17 @@ const WALK_APPROVED_ANSWER_RULES = ['A1.grammar-answer-capitalized-mid-sentence'
 // Owner 2026-12-10: walk findings whose route is repair go straight to the repair command, which
 // soft-publishes a new revision; that revision is walked again. At most 2 rounds, then the Owner.
 const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-walk.mjs')
+export const MASS_JOIN_BREAKS = 50
 const MAX_WALK_REPAIR_ROUNDS = 2
 
 async function walkRevision(ctx, name, revisionId) {
   const out = path.join(ctx.fast, 'walk', revisionId)
+  // The first walk also lists every hard line wrap the detector proves in the local sealed source,
+  // so a paper OCR split line by line is joined in the first repair round (Fable 2026-12-19, BUB-537).
+  const lineWrap = name === 'walk' && existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+    ? ['--line-wrap-source', ctx.paperDir] : []
   const result = await step(ctx, name, () => run(ctx, name,
-    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(',')]),
+    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),
   ctx.state.steps[name]?.result?.revisionId !== revisionId)
   ctx.state.steps[name].result = { ...result, revisionId }
   save(ctx)
@@ -2672,7 +2677,8 @@ export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairRead
     walk = await walkOnce(`walk-${round}`, repaired.revisionId)
     const diff = compareWalkRounds(before, readFindings(walk.findings))
     rounds.push({ round, fromRevisionId: revisionId, revisionId: repaired.revisionId,
-      fixed: diff.fixed.length, remaining: diff.remaining.length, regressions: diff.regressions.length })
+      fixed: diff.fixed.length, remaining: diff.remaining.length, regressions: diff.regressions.length,
+      ...(Number.isInteger(repaired.joinedBreaks) ? { joinedBreaks: repaired.joinedBreaks } : {}) })
     tell(`第 ${round} 轮返修 ${revisionId} → ${repaired.revisionId}：复查修好 ${diff.fixed.length} 条，还在 ${diff.remaining.length} 条，新冒出 ${diff.regressions.length} 条。`)
     revisionId = repaired.revisionId
   }
@@ -2703,8 +2709,16 @@ async function walkSoftPublished(ctx) {
     say,
   })
   const { result, out } = walk
+  // More than 50 joined breaks (a paper split line by line): flagged for a person to check the PDF
+  // (Fable 2026-12-19, BUB-537).
+  const joinedBreaks = rounds.reduce((sum, round) => sum + (round.joinedBreaks ?? 0), 0)
+  const massJoin = joinedBreaks > MASS_JOIN_BREAKS
+  if (massJoin) {
+    appendFileSync(path.join(out, 'summary.md'), `\n## 合段较多，请抽看 PDF\n\n返修自动合了 ${joinedBreaks} 处断行（超过 ${MASS_JOIN_BREAKS} 处），请 Fable 或 Owner 抽看这份卷的 PDF。\n`)
+    say(`注意：这份卷返修自动合了 ${joinedBreaks} 处断行，超过 ${MASS_JOIN_BREAKS} 处，已在走查报告里标出，请抽看 PDF。`)
+  }
   ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts,
-    findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds }
+    findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds, joinedBreaks, ...(massJoin ? { massJoin } : {}) }
   save(ctx)
   const { counts } = result
   const report = `报告 ${rel(path.join(out, 'summary.md'))}`

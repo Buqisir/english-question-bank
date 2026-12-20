@@ -515,7 +515,9 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   const parse = bytes => JSON.parse(Buffer.from(bytes).toString('utf8'))
   const sources = { materialization: parse(sourceInput.materializationBytes),
     evidence: parse(sourceInput.ocrSourceBytes.evidenceBytes), confirmation: parse(sourceInput.ocrSourceBytes.confirmationBytes) }
-  const detected = plan.structure.some(finding => finding.ruleId === 'S2.line-wrap-split') ? detect(sources) : null
+  // S2 needs the detector; an S1 that the cross-page check cannot prove tries it too (a same-page
+  // wrap the page shows as a lowercase continuation, Fable 2026-12-19, BUB-537).
+  const detected = plan.structure.some(finding => finding.ruleId !== 'W8.paragraph-not-split') ? detect(sources) : null
   const earlier = reviewedJoins(bundle)
   // A block inside an earlier join, or at the wrong end of one, cannot take a new neighbour.
   const lastOf = new Map(earlier.map(join => [join.fragments.at(-1).blockId, join]))
@@ -534,7 +536,11 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       else skipped.push({ key: finding.key, reason: verdict.reason })
       continue
     }
-    const pair = finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding)
+    let pair = finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding)
+    if (!pair.groupId && finding.ruleId === 'S1.paragraph-split') {
+      const wrap = verifyLineWrapSplit(detected, finding)
+      if (wrap.groupId) pair = wrap
+    }
     if (!pair.groupId) { skipped.push({ key: finding.key, reason: pair.reason }); continue }
     pair.itemIds = pair.blockIds.map(itemOf)
     const [upper, lower] = pair.blockIds
@@ -601,7 +607,9 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     for (const join of joins) for (const dropped of join.blockIds.slice(1)) summaries = mergeParagraphSummaries(summaries, join.blockIds[0], dropped)
     writeFileSync(summariesFile, jsonText(summaries))
   }
-  return joins.map(({ key, groupId, itemIds, blockIds, kind, reason }) => ({ key, groupId, itemIds, blockIds, kind, reason }))
+  // breaks: the breaks this run joined (an earlier join's own breaks are not counted again).
+  return joins.map(({ key, groupId, itemIds, blockIds, kind, reason }) => ({ key, groupId, itemIds, blockIds, kind, reason,
+    breaks: blockIds.slice(1).filter((blockId, index) => provedBreaks.has(`${blockIds[index]}\u0000${blockId}`)).length }))
 }
 
 function freezeAndCheck({ bundle, sealed, base, applied }) {
@@ -651,6 +659,8 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   return { manifest, changed, pdfPages: { before, after } }
 }
 
+const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
+
 export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false }) {
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
@@ -697,7 +707,8 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const bundle = path.join(staging, 'bundle')
       cpSync(sealed, bundle, { recursive: true })
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
-      Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner] })
+      Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
+        joinedBreaks: joinedBreaksOf(applied.joins) })
       if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.listeningChanged) {
         writeUploadReceipt(resultFile, result)
         return result
@@ -719,7 +730,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   }
   if (!readUploadReceipt(receipt)) await pushPreparedCandidate(directory)
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))

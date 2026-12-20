@@ -142,6 +142,33 @@ export function chains(found) {
   return out.map(chain => chain.length)
 }
 
+/**
+ * Walk rows (S2.line-wrap-split) for every hard line wrap the detector proves in one local copy of
+ * the paper's sealed source (a directory with materialization/), minus breaks an earlier
+ * paragraph-join review overlay in that directory already joined. Fable 2026-12-19 (BUB-537): every
+ * first walk after a soft publication runs this, so a paper split line by line is repaired even when
+ * the page shows no lowercase continuation for S1 to see.
+ */
+export function lineWrapWalkRows(dir) {
+  const m = path.join(dir, 'materialization')
+  const read = name => readJson(path.join(m, name))
+  const { found } = detect({ materialization: read('nck1-source-materialization-v1.json'),
+    evidence: read('nck1-ocr-source-evidence-v1.json'), confirmation: read('nck1-ocr-source-confirmation-v1.json') })
+  const overlay = path.join(dir, 'paragraph-join-review-v1.json')
+  const joined = new Set()
+  if (existsSync(overlay)) {
+    for (const join of readJson(overlay).joins ?? []) {
+      join.fragments.slice(1).forEach((fragment, index) => joined.add(`${join.fragments[index].blockId}\u0000${fragment.blockId}`))
+    }
+  }
+  const words = (text, side) => { const list = text.trim().split(/\s+/u); return (side === 'end' ? list.slice(-4) : list.slice(0, 4)).join(' ') }
+  return found.filter(entry => !joined.has(entry.blockIds.join('\u0000'))).map(entry => ({
+    ruleId: 'S2.line-wrap-split', level: 'candidate', source: '源稿',
+    excerpt: `${words(entry.upperTail, 'end')}⏎${words(entry.lowerHead, 'start')}`,
+    detail: { groupId: entry.groupId, blockIds: entry.blockIds, kind: entry.kind },
+  }))
+}
+
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string' } } })
   const report = []

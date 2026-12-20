@@ -258,3 +258,32 @@ test('a line-end hyphen joins with no space and keeps the hyphen', () => {
   equal(joinSeparator('the birds were', '__47__. I saw'), ' ')
   equal(joinSeparator('ends here ', 'next'), '')
 })
+
+test('walk rows list proved wraps the overlay has not joined yet (BUB-537)', async () => {
+  const { lineWrapWalkRows } = await import('./detect-line-wrap-splits.mjs')
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const path = await import('node:path')
+  const full = words => [0.09, ...words]
+  const lines = [
+    item(1, 'l1', 0.10, [full(['The', 'forest', 'grew', 'behind', 'the', 'old', 'school', 'and', 'all', 'along'])]),
+    item(1, 'l2', 0.12, [full(['every', 'road', 'in', 'town', 'that', 'the', 'children', 'walked', 'to', 'class'])]),
+    item(1, 'l3', 0.14, [[0.09, 'each', 'day.']]),
+  ]
+  const dir = mkdtempSync(path.join(tmpdir(), 'wrap-rows-'))
+  try {
+    const src = sources(lines)
+    mkdirSync(path.join(dir, 'materialization'))
+    const write = (name, value) => writeFileSync(path.join(dir, 'materialization', name), JSON.stringify(value))
+    write('nck1-source-materialization-v1.json', src.materialization)
+    write('nck1-ocr-source-evidence-v1.json', src.evidence)
+    write('nck1-ocr-source-confirmation-v1.json', src.confirmation)
+    const rows = lineWrapWalkRows(dir)
+    deepStrictEqual(rows.map(row => [row.ruleId, row.excerpt]), [
+      ['S2.line-wrap-split', 'school and all along⏎every road in town'], ['S2.line-wrap-split', 'children walked to class⏎each day.']])
+    writeFileSync(path.join(dir, 'paragraph-join-review-v1.json'), JSON.stringify({ joins: [{ fragments: [{ blockId: 'block:l1' }, { blockId: 'block:l2' }] }] }))
+    deepStrictEqual(lineWrapWalkRows(dir).map(row => row.detail.blockIds), [['block:l2', 'block:l3']])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
