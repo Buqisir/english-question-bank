@@ -11,12 +11,15 @@
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { isHyphenBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { clozeTextUnits } from '../../server/paper-import-ai/clozeMainLine.mjs'
 
 export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
 // A line start this far right of the paragraph's left edge (page-width fraction) is an indent.
 const INDENT = 0.012
 const normalize = text => String(text ?? '').replace(/\s+/gu, '')
 const same = (a, b) => digestJson(a) === digestJson(b)
+const CJK = /\p{Script=Han}/u
+const CLOZE_MAIN_LINE_LIMIT = 30
 const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
 export const OPEN_END = /(?:,|(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my))$/iu
 
@@ -279,7 +282,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
           if (key === 'paragraphId' || key === 'textId') continue
-          kept[key] = key === 'text' ? `${kept[key]}${joinSeparator(kept[key], text)}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
+          kept[key] = key === 'text' && !CJK.test(text) ? `${kept[key]}${joinSeparator(kept[key], text)}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
       }
@@ -327,6 +330,16 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   }
   for (const [file, document] of Object.entries(next)) visit(document, file, '')
   if (reason) return { reason }
+  // A cloze main line is one short line per paragraph: two merged lines usually run past the
+  // limit, and only a person can shorten them (Fable 12-20: no relaxed limit, no model step).
+  for (const [file, document] of Object.entries(next)) {
+    for (const [groupId, group] of Object.entries(document?.groups ?? {})) {
+      const line = group?.mainLine?.paragraphs?.find?.(entry => entry?.paragraphId === keptId)
+      if (line && typeof line.text === 'string' && clozeTextUnits(line.text) > CLOZE_MAIN_LINE_LIMIT) {
+        return { reason: `${file} ${groupId} 的完形主线合并后 ${clozeTextUnits(line.text)} 字，超过 ${CLOZE_MAIN_LINE_LIMIT}，主线行需人工改短后再合段` }
+      }
+    }
+  }
   if (JSON.stringify(next).includes(JSON.stringify(droppedId)) || new RegExp(mentionPattern.source, 'u').test(JSON.stringify(next))) return { reason: '讲评里还有引用下半段的地方没法改' }
   return { documents: next }
 }

@@ -226,6 +226,15 @@ test('when only the lower half has a completed text, it becomes the joined one (
   equal(range.textId, 'done-p:3')
 })
 
+test('a merged cloze main line past 30 units goes to a person; a short one merges (BUB-537)', () => {
+  const doc = lines => ({ 'analysis-cloze.json': { groups: { g: { mainLine: { paragraphs: lines.map((text, index) => ({ paragraphId: `p:${index + 3}`, text })) } } } } })
+  const halves = { keptId: 'p:3', droppedId: 'p:4', keptText: 'a new price and', droppedText: 'reposted it.' }
+  const long = remapLecturesForJoin(doc(['花瓶标价十美元少人问津，搬家日临近她改为免费。', '配上自嘲的描述重发，一位女士立刻高兴地取走花瓶。']), halves)
+  ok(/主线合并后 \d+ 字，超过 30，主线行需人工改短后再合段/u.test(long.reason))
+  const short = remapLecturesForJoin(doc(['花瓶降为免费。', '重发后被取走。']), halves)
+  deepStrictEqual(short.documents['analysis-cloze.json'].groups.g.mainLine.paragraphs, [{ paragraphId: 'p:3', text: '花瓶降为免费；重发后被取走。' }])
+})
+
 test('a blank next to the break no longer stops a join; list brackets still do (BUB-537)', async () => {
   const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
   const full = words => [0.09, ...words]
