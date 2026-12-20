@@ -1998,5 +1998,85 @@
     "seq": 400,
     "outputFile": "otter-side--s1--b011--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 401,
+    "outputFile": "otter-stick--s4--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 402,
+    "outputFile": "otter-walk--s5--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 403,
+    "outputFile": "otter-wall--s4--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 404,
+    "outputFile": "otter-microwave--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 405,
+    "outputFile": "otter-timetable--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 406,
+    "outputFile": "otter-affordable--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 407,
+    "outputFile": "otter-interpreter--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 408,
+    "outputFile": "otter-outnumber--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 409,
+    "outputFile": "otter-yellow--s2--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 410,
+    "outputFile": "otter-guest--s3--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 411,
+    "outputFile": "otter-email--s3--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 412,
+    "outputFile": "otter-library--s2--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 413,
+    "outputFile": "otter-australian--s2--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 414,
+    "outputFile": "otter-spell-out--s2--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 415,
+    "outputFile": "otter-placement--s1--b011--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 416,
+    "outputFile": "otter-think--s3--b011--v3.svg",
+    "note": ""
   }
 ]
