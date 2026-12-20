@@ -3,9 +3,9 @@
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
 
 **任务：** 从第 007 批开始，一批接一批画下去，不用停下来等 Owner。
-1. 当前批：data/vocabulary/word-books/image-prompts/ 下编号最小、还没画完的 batch-00N.json（先是 batch-007.json）。按 items 的 seq 顺序画；中断后从 batch-00N-done.json 里还没记的第一个接着画。
+1. 当前批：data/vocabulary/word-books/image-prompts/ 下编号最小、还没画完的 batch-NNN.json（三位批号，先是 batch-007.json；009 之后是 batch-010.json）。按 items 的 seq 顺序画；中断后从 batch-00N-done.json 里还没记的第一个接着画。
 2. 批次文件是分段写的：stats.complete 为 false 时，后面还会追加 seq。每画满 100 张提交、推送后先 git pull，按最新文件接着画。画到当前末尾、但 stats.complete 还是 false 时，每 10 分钟 git pull 一次，等新条目。
-3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批 batch-00(N+1).json。还没有下一批时，每 10 分钟 git pull 一次等它出现。
+3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批（批号三位数，加 1：batch-009.json 之后是 batch-010.json、batch-011.json……）。还没有下一批时，每 10 分钟 git pull 一次等它出现。
 4. draw.redraw 为 true、但之前已经画过的条目，在这一批末尾回头重画。
 5. 每次 git pull 后，也看一眼已经画完的前几批（从 batch-006 起）：凡是 draw.outputFile 在那批 done.json 里找不到的条目（批尾追加的新 seq，或 draw.redraw 为 true、画面改了、文件名改成 --b00Nr--v3.svg 的重画），先把它们补上，done.json 照样追加一条（同一个 seq 可以有两条），再接着画当前批。重画的旧文件不用删。
 
