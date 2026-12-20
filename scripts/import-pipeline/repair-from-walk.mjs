@@ -18,7 +18,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, isHyphenBreak, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, isHyphenBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
@@ -564,7 +564,8 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   // An earlier join reads as one paragraph under its first block: its whole joined text.
   const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)
   const joinedText = join => join.fragments.map(fragment => textOf(fragment.blockId))
-    .reduce((left, right) => (left === null || right === null ? null : `${left}${joinSeparator(left, right)}${right}`))
+    // Earlier joins were compiled without hyphen marks: a space at every break without whitespace.
+    .reduce((left, right) => (left === null || right === null ? null : `${left}${needsJoinSpace(left, right) ? ' ' : ''}${right}`))
   const seeded = new Map(earlier.map(join => [join.fragments[0].blockId, join]))
   // A pair continuing an earlier join is a pair between the two kept blocks.
   const keptOf = blockId => (lastOf.get(blockId)?.fragments[0].blockId ?? blockId)
@@ -580,9 +581,11 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   const proved = pairs.filter(pair => pair.keys.every(key => accepted.has(key)))
     .map(pair => ({ groupId: pair.groupId, blockIds: pair.blockIds, itemIds: pair.itemIds, keys: pair.keys, reasons: [pair.reason] }))
   const fused = fuseWithEarlierJoins(proved, earlier, position)
+  // Only breaks proved in this run get a hyphen mark; an earlier join's own breaks keep their space.
+  const provedBreaks = new Set(proved.map(pair => pair.blockIds.join('\u0000')))
   const joins = fused.joins.map(join => {
     const noSpaceBefore = join.blockIds.flatMap((blockId, index) => {
-      if (!index) return []
+      if (!index || !provedBreaks.has(`${join.blockIds[index - 1]}\u0000${blockId}`)) return []
       const [left, right] = [textOf(join.blockIds[index - 1]), textOf(blockId)]
       return left !== null && right !== null && isHyphenBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
     })
