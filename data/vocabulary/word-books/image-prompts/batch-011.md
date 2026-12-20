@@ -1,8 +1,8 @@
-# 词图第 011 批（已出 403 张，画风 v3）
+# 词图第 011 批（已出 416 张，画风 v3）
 
-第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 500 个：A 121 / B 136 / C 146 / N 97；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 500 个：A 121 / B 140 / C 155 / N 84；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 95 / 多人 170 / 只有手 45 / 无人 93（无人或只有手 34.2%）。例句：新写已批 353、真题 47、已批 3。
+统计：一个人 96 / 多人 178 / 只有手 47 / 无人 95（无人或只有手 34.1%）。例句：新写已批 366、真题 47、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -409,3 +409,16 @@
 | 401 | stick | v. 随手放 | I stuck the chicken in the freezer. | 真题 | hands | home | A hand pushes a chicken into a freezer drawer. |
 | 402 | walk | v. 陪某人步行 | Dad walked me to school. | 新写已批 | people | street | A father and child walk hand in hand along a street toward school. |
 | 403 | wall | v. 用墙围起 | The old town is walled on all sides. | 新写已批 | none | travel | An old town seen from a hill, ringed by stone walls. |
+| 404 | microwave | n. 微波（电磁波） | A microwave oven uses microwaves to heat food. | 新写已批 | none | home | A bowl of soup turning on the glass plate inside a lit microwave oven, steam rising. |
+| 405 | timetable | n. 时刻表；日程表 | We checked the train timetable on the platform. | 新写已批 | people | travel | Travellers with bags look up at a big departure board on a platform. |
+| 406 | affordable | adj. 负担得起的；价格合理的 | The market sells fresh, affordable fruit. | 新写已批 | people | public | A mother happily fills a big bag with oranges at a busy market stall. |
+| 407 | interpreter | n. 解释者 | The museum guide was a great interpreter of the old paintings. | 新写已批 | people | public | A guide talks to a group of students in front of a large old painting. |
+| 408 | outnumber | v. 数量超过 | In our dance class, girls outnumber boys. | 新写已批 | people | school | A dance studio with many girls and only two boys stretching at the barre. |
+| 409 | yellow | n. 黄色 | Yellow is the colour of the school buses here. | 新写已批 | none | school | A row of school buses parked outside a school. |
+| 410 | guest | n. 访客 | Guests must sign in at the front desk. | 新写已批 | people | school | A visitor signs a book at a school front desk while a guard waits. |
+| 411 | email | v. 用电子邮件发送 | I emailed my teacher a photo of my model. | 新写已批 | hands | home | Hands at a laptop beside a volcano model, a photo of the model on the screen. |
+| 412 | library | n. 资料库 | Dad keeps a library of old maps in a big drawer. | 新写已批 | hands | home | Hands pull open a wide drawer full of rolled and folded old maps. |
+| 413 | Australian | n. 澳大利亚人 | Our new swimming coach is an Australian. | 新写已批 | people | sport | A coach crouches at the pool edge talking to kids in the water. |
+| 414 | spell (sth) out | 短语 逐个字母拼出；完整拼写 | Can you spell out your name for me? | 新写已批 | people | public | At a clinic desk, a girl speaks slowly while a nurse types. |
+| 415 | placement | n. 放置；安排到位 | We tried different placements for the new sofa. | 新写已批 | people | home | A family carries a sofa toward a sunny window in a living room. |
+| 416 | think | v. 心想 | "I can do this," she thought. | 新写已批 | person | sport | A girl stands at the end of a high diving board, eyes closed, fists clenched. |

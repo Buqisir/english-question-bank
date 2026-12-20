@@ -1,8 +1,8 @@
-# 词图第 010 批（已出 388 张，画风 v3）
+# 词图第 010 批（已出 389 张，画风 v3）
 
-第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 98 / B 141 / C 149 / N 112；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 99 / B 141 / C 149 / N 111；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 102 / 多人 161 / 只有手 41 / 无人 84（无人或只有手 32.2%）。例句：新写已批 327、真题 56、已批 5。
+统计：一个人 103 / 多人 161 / 只有手 41 / 无人 84（无人或只有手 32.1%）。例句：新写已批 328、真题 56、已批 5。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -394,3 +394,4 @@
 | 386 | communication | n. 信息；函件；传达的内容 | The postman brought an important communication from the school. | 新写已批 | people | home | A postman hands an envelope to a mother at her front door. |
 | 387 | forbidden fruit | 短语 禁果；被禁止却有吸引力的东西 | The cake for the party was forbidden fruit to the kids. | 新写已批 | people | home | Two kids peek longingly at a big cake on the kitchen counter. |
 | 388 | sustainability | n. 可持续性 | The farm cares about sustainability: it uses rainwater and compost. | 新写已批 | none | nature | A small farm with rainwater tanks, compost bins and neat vegetable beds. |
+| 389 | red | n. 红色 | Red means stop. | 新写已批 | person | street | A girl waits at the curb as the traffic light glows red, cars passing. |
