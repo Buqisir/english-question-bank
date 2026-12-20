@@ -2,7 +2,7 @@
 
 第 014 批 = 「画满所有义项」圈一第九批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3561–3809 个义项（第 013 批之后）逐条判能不能画（已判 249 个：B 1 / C 140 / N 108；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 36 / 多人 64 / 只有手 19 / 无人 22（无人或只有手 29.1%）。例句：新写已批 123、真题 18。
+统计：一个人 34 / 多人 64 / 只有手 21 / 无人 22（无人或只有手 30.5%）。例句：新写已批 123、真题 18。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -141,9 +141,9 @@
 | 133 | way | adv. 远远；大大 | The coat is way too big for him. | 新写已批 | person | home | A small boy in a huge coat with sleeves hanging past his hands. |
 | 134 | draw (sb) into sth | 动词短语 把某人拉进谈话、活动或纷争中 | My sister drew me into the game. | 新写已批 | people | home | A girl pulls her shy younger brother by the hand into a circle game in the yard. |
 | 135 | on the same page | 短语 意见一致；对情况有共同的理解 | After the meeting, the whole group was on the same page. | 新写已批 | people | school | A group of students around one big plan sheet on a table, all nodding together. |
-| 136 | look back on sth | 短语 回顾；回想 | Grandma looked back on her childhood as she turned the pages. | 新写已批 | person | home | An old woman smiles over an open photo album on her lap. |
+| 136 | look back on sth | 短语 回顾；回想 | Grandma looked back on her childhood as she turned the pages. | 新写已批 | hands | home | Wrinkled hands turn the pages of an old photo album. |
 | 137 | put the cart before the horse | 短语 本末倒置；颠倒做事的先后顺序 | Looking for your socks after putting on your shoes is putting the cart before the horse. | 新写已批 | person | home | A boy already wearing laced shoes digs through a drawer for socks. |
 | 138 | have the last laugh | 短语 笑到最后；在受到怀疑或嘲笑后最终获胜 | They laughed at his tiny plant, but he had the last laugh at harvest time. | 新写已批 | people | nature | A boy proudly holds up a giant pumpkin while surprised classmates stare. |
 | 139 | quiet | adv. 轻声地 | In the library she spoke quiet and low into my ear. | 新写已批 | people | school | In a library, a girl leans close to whisper into her friend's ear. |
-| 140 | follow (sth) up | 动词短语 跟进；采取后续行动 | The nurse followed up with a phone call the next day. | 新写已批 | person | work | A nurse at a desk speaks on the phone with a patient file open. |
+| 140 | follow (sth) up | 动词短语 跟进；采取后续行动 | The nurse followed up with a phone call the next day. | 新写已批 | hands | work | A hand holds a phone receiver beside an open patient file on a desk. |
 | 141 | take a stand | 短语 明确表明并坚持立场 | She took a stand against cutting down the old tree. | 新写已批 | people | street | A girl stands firmly in front of an old tree, facing a worker with a chainsaw. |
