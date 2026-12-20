@@ -670,6 +670,17 @@ try {
     const [ready] = formStatus(catalog, [...metas, { e: 'w:develop', s: 'w:develop#s1', src: 'editor', f: 'developed' }])
     assert.equal(ready.ready, true, '10 form-sense rows and 10 other rows on that form: ready for planning to release')
     assert.equal(formStatus(catalog, metas, [{ e: 'w:develop', form: 'developed' }])[0].released, true)
+    // 英式词头的 form 用英式拼写（organised），卷里多是美式：两边折叠后比；三份 foldForm 规则一致。
+    const { foldForm: serverFold } = await import('../server/paper-dictionary/senseQueue.mjs')
+    const { foldForm: scriptFold } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    for (const [uk, us] of [['organised', 'organized'], ['neighbouring', 'neighboring'], ['laboured', 'labored'], ['coloured', 'colored'], ['travelled', 'traveled']]) {
+      assert.equal(serverFold(uk), serverFold(us), `${uk} = ${us}`)
+      assert.equal(scriptFold(uk), serverFold(us))
+    }
+    const organise = senseEntryOf({ entryId: 'w:organise', senses: [{ senseId: 'w:organise#s1' }, { senseId: 'w:organise#s3', form: 'organised' }] })
+    assert.equal(singleSenseOf(organise, 'mock', null, 'organized'), null, 'the American spelling of a British form is held too')
+    assert.equal(singleSenseOf(organise, 'mock', null, 'organises'), 'w:organise#s1')
+    assert.deepEqual(formHit({ candidates: ['w:organise'], surface: 'Organized' }, { 'w:organise': organise }), [{ entryId: 'w:organise', form: 'organized' }])
     console.log('ok form senses: form rows skip single-sense and neighbor until released; other forms keep the shortcut; release counts only agent/editor rows on that form')
   }
   const { thinContext } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

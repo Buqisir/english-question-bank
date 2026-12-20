@@ -25,4 +25,9 @@ by2 = {'w:develop': [0, 1, 2, 3], 'w:other': [4, 5]}
 group = {'candidates': ['w:develop', 'w:other'], 'surface': 'developed'}
 assert N.candidate_rows(group, entries, by2, meta2, set()) is None
 assert N.candidate_rows(group, entries, by2, meta2, {('w:develop', 'developed')}) == [1, 2, 5]
+# 英美拼写：英式 form organised 也挡住美式 organized
+org = {'w:organise': {'senses': [{'senseId': 'w:organise#s1'}, {'senseId': 'w:organise#s3', 'form': 'organised'}]}}
+assert N.candidate_rows({'candidates': ['w:organise'], 'surface': 'Organized'}, org, {'w:organise': []}, [], set()) is None
+for a, b in [('organised', 'organized'), ('neighbouring', 'neighboring'), ('laboured', 'labored'), ('travelled', 'traveled')]:
+    assert N.fold_form(a) == N.fold_form(b), (a, b)
 print('ok neighbor form rows')
