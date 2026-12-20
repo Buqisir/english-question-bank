@@ -1,8 +1,8 @@
-# 词图第 013 批（已出 232 张，画风 v3）
+# 词图第 013 批（已出 298 张，画风 v3）
 
-第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 400 个：A 2 / B 59 / C 171 / N 168；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 500 个：A 2 / B 68 / C 228 / N 202；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 72 / 多人 80 / 只有手 17 / 无人 63（无人或只有手 34.5%）。例句：新写已批 219、真题 11、已批 2。
+统计：一个人 97 / 多人 103 / 只有手 23 / 无人 75（无人或只有手 32.9%）。例句：新写已批 281、真题 15、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -238,3 +238,69 @@
 | 230 | count on sb/sth | 短语 依靠；指望某人帮忙 | You can count on me to help. | 新写已批 | people | home | A boy helps his neighbour carry heavy boxes up the stairs. |
 | 231 | enemy | n. 天敌 | The hawk is the mouse's natural enemy. | 新写已批 | none | nature | A hawk swoops over a field as a mouse dives into the grass. |
 | 232 | fit | v. 安排进 | She fits piano practice in before school. | 新写已批 | person | home | A girl in school uniform plays piano with her schoolbag ready by the door. |
+| 233 | fit | n. 合适的人或事物 | The puppy was a perfect fit for our family. | 新写已批 | people | home | A family on the sofa with a puppy asleep across all their laps. |
+| 234 | get sth wrong | 短语 把……弄错；答错或误解…… | I got the date wrong and came to an empty hall. | 新写已批 | person | school | A boy in party clothes stands alone in an empty hall holding a gift. |
+| 235 | get used to | 短语 逐渐习惯；慢慢适应 | The puppy got used to its new bed. | 新写已批 | none | home | A puppy curled up asleep in a new dog bed. |
+| 236 | go up | 短语 （数值、价格等）上升；增加 | The river went up after the storm. | 新写已批 | none | nature | A swollen river rising near the top of a bridge's arches. |
+| 237 | good luck | 短语 祝你好运；祝你顺利 | "Good luck!" Mum said at the school gate. | 新写已批 | people | school | A mother hugs her son with a backpack at a school gate on exam day. |
+| 238 | hold (sb/sth) back | 短语 克制自己；有所保留 | She held back her tears. | 新写已批 | person | travel | A girl bites her lip, eyes wet, at a train platform. |
+| 239 | improperly | adv. 不恰当地；不正确地 | The bike was parked improperly across the door. | 新写已批 | none | street | A bike lying across the doorway of a shop. |
+| 240 | into | prep. 对……感兴趣 | My brother is really into dinosaurs. | 新写已批 | person | home | A boy surrounded by dinosaur toys and books in his room. |
+| 241 | late | adj. 已故的 | She keeps her late grandfather's tools. | 新写已批 | person | home | A woman opens an old wooden toolbox in a workshop. |
+| 242 | look into sth | 短语 调查；研究（问题或可行方案） | The mechanic looked into the strange noise. | 新写已批 | person | work | A mechanic lies under a car with a torch. |
+| 243 | make good use of | 短语 充分利用；善用 | Grandma makes good use of old bread. | 新写已批 | hands | home | Hands tear old bread into a baking dish for pudding. |
+| 244 | mischief | n. 淘气；恶作剧 | The puppy is full of mischief. | 新写已批 | none | home | A puppy running off with a slipper, a chewed cushion behind. |
+| 245 | miss out | 短语 错过参加、体验或获得某事物的机会 | He missed out on the trip because he was ill. | 新写已批 | person | home | A sick boy at the window watches a school bus leave. |
+| 246 | mobile | adj. 可移动的 | A mobile library comes to our village. | 新写已批 | people | street | Villagers browse shelves inside a library van. |
+| 247 | OK | adj. 没事的；安然无恙的 | The boy is in the hospital and doctors say he’ll be OK. | 真题 | people | public | A doctor smiles at a worried mother beside a boy in a hospital bed. |
+| 248 | open sb's eyes to sth | 短语 使某人认识到或看清某事 | Volunteering at the food bank opened her eyes to hunger. | 新写已批 | people | public | A girl hands bags of food to families at a food bank. |
+| 249 | operatic | adj. 歌剧般的；戏剧化的 | He sang in an operatic voice in the shower. | 新写已批 | person | home | A man sings dramatically with arms wide behind a shower curtain. |
+| 250 | out of place | 短语 格格不入；因不适应环境而不自在 | I felt out of place at the fancy party. | 新写已批 | person | public | A boy in a hoodie stands awkwardly among guests in suits. |
+| 251 | part with sth | 短语 割舍；放弃持有；舍得交出 | It was hard to part with my old teddy. | 新写已批 | person | home | A girl holds her old teddy over a donation box, hesitating. |
+| 252 | pass | n. 山口 | The road crosses a high mountain pass. | 新写已批 | none | travel | A winding road through a pass between snowy peaks. |
+| 253 | put (sb/sth) off | 短语 推迟；拖延 | The match was put off because of rain. | 新写已批 | none | sport | A soaked football pitch with goals standing in puddles. |
+| 254 | quiet | n. 安静 | In the quiet of the night, we heard an owl. | 新写已批 | none | nature | An owl on a branch under the moon over a sleeping house. |
+| 255 | return | v. 退货 | I returned the shoes because they were too small. | 新写已批 | people | public | A boy hands a shoebox back over a shop counter. |
+| 256 | rich | adj. 充实而多彩的 | The old town has a rich street life. | 新写已批 | people | street | A busy old street with musicians, food stalls and kids playing. |
+| 257 | rush | v. 迅速送往 | The injured player was rushed to hospital. | 新写已批 | people | sport | Paramedics wheel a player on a stretcher into an ambulance by a pitch. |
+| 258 | securely | adv. 安全地；稳妥地 | Tie the boat securely. | 新写已批 | hands | close-up | Hands tie a strong knot around a post at a dock. |
+| 259 | set in | 短语 （尤指不好的情况）开始出现并持续 | As night fell, panic set in. | 真题 | person | nature | A boy alone in a forest at dusk looks around in panic. |
+| 260 | think twice | 短语 三思；行动前仔细权衡 | Think twice before you jump. | 新写已批 | person | nature | A boy on a high rock looks down at the water, hesitating. |
+| 261 | unbeatable | adj. 不可战胜的；无与伦比的 | Our goalkeeper seemed unbeatable. | 新写已批 | person | sport | A goalkeeper makes a flying save. |
+| 262 | uninteresting | adj. 无聊的；乏味的 | The film was uninteresting. | 新写已批 | people | public | Kids yawning and slumping in cinema seats. |
+| 263 | unprotected | adj. 未受保护的；没有防护的 | The seedlings were unprotected from the frost. | 新写已批 | none | home | Frost-covered young plants in an open garden bed. |
+| 264 | unruly | adj. 难以管束的；混乱的 | The unruly class ignored the new teacher. | 新写已批 | people | school | Students throw paper planes while a young teacher stands at the front. |
+| 265 | weighty | adj. 沉重的 | The weighty suitcase would not close. | 新写已批 | person | home | A boy sits on an overstuffed suitcase to close it. |
+| 266 | welcome | adj. 可以自由做某事的 | You're welcome to use my bike. | 新写已批 | people | home | A girl hands her bike to a friend at the gate. |
+| 267 | all over again | 短语 从头再来一遍；重新经历一遍 | The wind knocked down my card tower, so I started all over again. | 新写已批 | person | home | A boy starts rebuilding a card tower beside scattered cards. |
+| 268 | complete with | 短语 还配有；还附带 | The doll's house came complete with tiny furniture. | 新写已批 | none | close-up | A doll's house with tiny chairs, beds and lamps inside. |
+| 269 | cost | v. 使付出代价或遭受损失 | One mistake cost us the game. | 新写已批 | people | sport | A goalkeeper on his knees as the ball rolls past into the net. |
+| 270 | couldn't help but | 短语 忍不住做某事；不由得…… | Each detail brought her creation to life, and she couldn’t help but smile with pride. | 真题 | person | school | A girl smiles with pride at a finished clay model. |
+| 271 | direct | v. 导演；执导 | She directed the school play. | 新写已批 | people | school | A girl with a script guides actors on a school stage. |
+| 272 | draw sth from sth | 短语 从……取材；从……汲取（灵感等） | The painter draws ideas from nature. | 新写已批 | person | nature | A painter sketches wildflowers in a meadow. |
+| 273 | draw sth from sth | 短语 引起（某方的反应）；赢得（某方的支持） | In the silence, each sound drew looks from other readers. | 真题 | people | school | Readers in a quiet library turn to look at a boy who dropped a book. |
+| 274 | for fear of | 短语 唯恐；因为担心…… | She tiptoed for fear of waking the baby. | 新写已批 | person | home | A girl tiptoes past a sleeping baby's cot. |
+| 275 | go to waste | 短语 白白浪费掉；没能得到利用 | Don't let the food go to waste. | 新写已批 | hands | home | Hands pack leftover food into boxes after a party. |
+| 276 | helpful | adj. 乐于助人的 | The helpful boy carried the old man's bags. | 新写已批 | people | street | A boy carries shopping bags for an old man up a street. |
+| 277 | in need of | 短语 需要…… | The old house is in need of paint. | 新写已批 | none | home | An old wooden house with peeling paint. |
+| 278 | leave | v. 把……交给他人照管 | We left the dog with our neighbour. | 新写已批 | people | home | A family hands a dog's leash to a smiling neighbour. |
+| 279 | little by little | 短语 一点一点地；逐渐地 | Little by little, the snowman melted. | 新写已批 | none | home | A half-melted snowman in spring sun. |
+| 280 | look back | 短语 回顾；回想（过去的经历） | Grandpa looked back on his school days. | 新写已批 | person | home | An old man looks at an old class photo. |
+| 281 | lucky | adj. 带来好运的 | This is my lucky hat. | 新写已批 | person | sport | A boy pulls on a worn cap before a game. |
+| 282 | take care of | 短语 料理；负责处理 | Dad took care of the dishes. | 新写已批 | person | home | A father washes a stack of dishes after dinner. |
+| 283 | take shape | 短语 逐渐成形；渐渐有了清晰的轮廓 | The sculpture took shape slowly. | 新写已批 | hands | close-up | Hands carve a wooden bird taking shape from a block. |
+| 284 | take your time | 短语 别着急；慢慢来 | "Take your time," said the teacher. | 新写已批 | people | school | A teacher kneels beside a boy slowly tying his shoe. |
+| 285 | try one's best | 短语 尽力；竭尽全力 | She tried her best to reach the high shelf. | 新写已批 | person | home | A girl on tiptoe stretches toward a high shelf. |
+| 286 | ancient | adj. 很旧的；年代久远的 | Grandpa drives an ancient truck. | 新写已批 | person | nature | An old man drives a battered old truck along a farm road. |
+| 287 | bring (sb/sth) in | 短语 赚得；带来收入 | Selling lemonade brought in a little money. | 新写已批 | people | street | Kids at a lemonade stand count coins in a jar. |
+| 288 | bring sth out | 短语 使显露；突出原有的特点 | Salt brings out the flavour of tomatoes. | 新写已批 | hands | close-up | Fingers sprinkle salt on sliced tomatoes. |
+| 289 | for life | 短语 一辈子；终身 | Swans mate for life. | 新写已批 | none | nature | Two swans gliding together on a lake. |
+| 290 | funny | adj. 奇怪的 | We found a funny old bottle in the attic. | 新写已批 | hands | home | Hands lift a dusty, oddly shaped bottle from a box. |
+| 291 | good | adj. 感到愉快的 | It feels good to sit in the sun. | 新写已批 | person | home | A girl sits on a step with her face in the sun. |
+| 292 | good | adj. 亲密的 | They are good friends. | 新写已批 | people | street | Two girls walk arm in arm after school. |
+| 293 | in return for | 短语 作为对……的回报；作为……的交换 | He mowed the lawn in return for cookies. | 新写已批 | people | home | A boy pushes a mower as a neighbour holds out a plate of cookies. |
+| 294 | keep | v. 饲养 | We keep chickens in the backyard. | 新写已批 | people | home | Kids scatter grain for chickens in a backyard. |
+| 295 | look | n. 外貌 | He changed his look with a new haircut. | 新写已批 | person | public | A boy checks his new haircut in a barber's mirror. |
+| 296 | make the best of sth | 短语 尽量利用现有资源或机会 | We made the best of the sunny day and went swimming. | 新写已批 | people | nature | Kids jump into a lake on a sunny day. |
+| 297 | push for sth | 短语 努力争取；大力推动 | The students pushed for a new playground. | 新写已批 | people | school | Students hand a big drawing of a playground to the headmaster. |
+| 298 | take pride in sb/sth | 短语 为……感到自豪；以……为荣 | She takes pride in her garden. | 新写已批 | person | home | A woman stands smiling in a neat, blooming garden. |
