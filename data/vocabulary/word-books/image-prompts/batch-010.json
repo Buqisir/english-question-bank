@@ -3,26 +3,26 @@
   "batch": 10,
   "createdAt": "2026-12-20",
   "styleGuide": "style-guide-v2.md",
-  "note": "第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 98 / B 138 / C 127 / N 137；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。",
+  "note": "第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 98 / B 141 / C 149 / N 112；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。",
   "promptPrefix": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. ",
   "stats": {
-    "items": 363,
-    "none": 81,
-    "hands": 38,
-    "person": 95,
-    "people": 149,
-    "noPeopleShare": 0.328,
+    "items": 388,
+    "none": 84,
+    "hands": 41,
+    "person": 102,
+    "people": 161,
+    "noPeopleShare": 0.322,
     "sentenceTypes": {
-      "new-pending-owner": 302,
+      "new-owner-approved": 327,
       "exam-sentence": 56,
       "approved": 5
     },
     "judged": 500,
     "grades": {
-      "C": 127,
+      "C": 149,
       "A": 98,
-      "N": 137,
-      "B": 138
+      "N": 112,
+      "B": 141
     },
     "plannedCandidates": 500,
     "complete": true
@@ -410,7 +410,7 @@
       "senseId": "w:fix#s2",
       "headword": "fix",
       "gloss": "解决",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:lively#s1",
@@ -578,7 +578,7 @@
       "senseId": "w:a-bit-of-sth#s1",
       "headword": "a bit of sth",
       "gloss": "一点儿；少量的",
-      "grade": "N"
+      "grade": "B"
     },
     {
       "senseId": "w:cake#s2",
@@ -704,7 +704,7 @@
       "senseId": "w:transition#s1",
       "headword": "transition",
       "gloss": "转变",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:fill-in#s1",
@@ -716,7 +716,7 @@
       "senseId": "w:invest#s1",
       "headword": "invest",
       "gloss": "投入资源以取得长期成效",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:soon#s2",
@@ -824,7 +824,7 @@
       "senseId": "w:run#s9",
       "headword": "run",
       "gloss": "管理工作",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:side#s5",
@@ -1064,7 +1064,7 @@
       "senseId": "w:take-off#s2",
       "headword": "take (sth) off",
       "gloss": "去掉；解除",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:be-sure-to#s1",
@@ -1076,7 +1076,7 @@
       "senseId": "w:listen-to#s2",
       "headword": "listen to",
       "gloss": "听从；重视（建议或信号）",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:joke#s1",
@@ -1238,7 +1238,7 @@
       "senseId": "w:break#s6",
       "headword": "break",
       "gloss": "（使）心碎；（使）垮掉",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:course#s3",
@@ -1292,7 +1292,7 @@
       "senseId": "w:sustainability#s1",
       "headword": "sustainability",
       "gloss": "可持续性",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:farmland#s1",
@@ -1526,13 +1526,13 @@
       "senseId": "w:communication#s2",
       "headword": "communication",
       "gloss": "信息；函件；传达的内容",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:forbidden-fruit#s1",
       "headword": "forbidden fruit",
       "gloss": "禁果；被禁止却有吸引力的东西",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:get#s10",
@@ -1586,7 +1586,7 @@
       "senseId": "w:need#s3",
       "headword": "need",
       "gloss": "需要；必要性",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:olympic#s1",
@@ -1964,7 +1964,7 @@
       "senseId": "w:stranger#s2",
       "headword": "stranger",
       "gloss": "不熟悉某事的人",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:study#s4",
@@ -2000,7 +2000,7 @@
       "senseId": "w:free#s6",
       "headword": "free",
       "gloss": "免费",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:law#s4",
@@ -2012,7 +2012,7 @@
       "senseId": "w:promise#s4",
       "headword": "promise",
       "gloss": "有望带来",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:careful#s2",
@@ -2030,7 +2030,7 @@
       "senseId": "w:turn-to-sb-sth#s2",
       "headword": "turn to sb/sth",
       "gloss": "转向（新的对象）；转而采用",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:block#s4",
@@ -2072,7 +2072,7 @@
       "senseId": "w:pioneer#s2",
       "headword": "pioneer",
       "gloss": "开创；率先采用",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:red#s3",
@@ -2162,7 +2162,7 @@
       "senseId": "w:pay#s4",
       "headword": "pay",
       "gloss": "有报酬；产生收入",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:place#s9",
@@ -2258,7 +2258,7 @@
       "senseId": "w:by-oneself#s1",
       "headword": "by oneself",
       "gloss": "独自；自行（不靠帮助或干预）",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:call-off#s1",
@@ -2420,7 +2420,7 @@
       "senseId": "w:price#s3",
       "headword": "price",
       "gloss": "给……定价",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:radio#s2",
@@ -2588,7 +2588,7 @@
       "senseId": "w:in#s32",
       "headword": "in",
       "gloss": "穿着……；裹着……",
-      "grade": "N"
+      "grade": "B"
     },
     {
       "senseId": "w:in#s33",
@@ -2636,7 +2636,7 @@
       "senseId": "w:outperform#s1",
       "headword": "outperform",
       "gloss": "表现胜过；超过",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:pay#s3",
@@ -2840,7 +2840,7 @@
       "senseId": "w:reshape#s1",
       "headword": "reshape",
       "gloss": "重新组织；重新安排",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:residential#s1",
@@ -2912,7 +2912,7 @@
       "senseId": "w:take-back#s2",
       "headword": "take (sb/sth) back",
       "gloss": "拿回；夺回",
-      "grade": "N"
+      "grade": "B"
     },
     {
       "senseId": "w:thank#s3",
@@ -3014,7 +3014,7 @@
       "senseId": "w:reason#s3",
       "headword": "reason",
       "gloss": "推理",
-      "grade": "N"
+      "grade": "C"
     },
     {
       "senseId": "w:terrible#s1",
@@ -3392,7 +3392,32 @@
     360,
     361,
     362,
-    363
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    380,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387,
+    388
   ],
   "items": [
     {
@@ -3411,7 +3436,7 @@
         "english": "Many international students study at this university.",
         "chinese": "很多外国留学生在这所大学读书。",
         "highlight": "international",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3441,7 +3466,7 @@
         "english": "The muddy paw prints support the boy's story.",
         "chinese": "泥爪印证实了男孩的说法。",
         "highlight": "support",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3471,7 +3496,7 @@
         "english": "The kids were amazed by the magic trick.",
         "chinese": "孩子们被这个魔术惊呆了。",
         "highlight": "amazed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3501,7 +3526,7 @@
         "english": "Plastic bags endanger sea turtles.",
         "chinese": "塑料袋危及海龟的生命。",
         "highlight": "endanger",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3531,7 +3556,7 @@
         "english": "Be mindful of others when you talk on the phone in public.",
         "chinese": "在公共场合打电话时要顾及他人。",
         "highlight": "mindful",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3561,7 +3586,7 @@
         "english": "Dark clouds mean rain is possible this afternoon.",
         "chinese": "乌云意味着下午可能下雨。",
         "highlight": "possible",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3591,7 +3616,7 @@
         "english": "She manages her time carefully.",
         "chinese": "她很会安排时间。",
         "highlight": "manages",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3621,7 +3646,7 @@
         "english": "My little brother goes to a primary school near our home.",
         "chinese": "我弟弟在家附近的一所小学上学。",
         "highlight": "primary",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3651,7 +3676,7 @@
         "english": "Our car had a breakdown on the way to the beach.",
         "chinese": "我们去海边的路上车坏了。",
         "highlight": "breakdown",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3681,7 +3706,7 @@
         "english": "Yoga improves your flexibility.",
         "chinese": "瑜伽能提高身体的柔韧性。",
         "highlight": "flexibility",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3711,7 +3736,7 @@
         "english": "The farm was very productive this year.",
         "chinese": "今年这个农场收成很好。",
         "highlight": "productive",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3741,7 +3766,7 @@
         "english": "After a week off sick, Tom fell behind in his schoolwork.",
         "chinese": "病了一周后，汤姆的功课落下了。",
         "highlight": "behind",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3771,7 +3796,7 @@
         "english": "This small garage saw the birth of a famous company.",
         "chinese": "这个小车库见证了一家著名公司的诞生。",
         "highlight": "birth",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3801,7 +3826,7 @@
         "english": "The puppy is in good hands with Grandma.",
         "chinese": "小狗交给奶奶照顾很放心。",
         "highlight": "hands",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3831,7 +3856,7 @@
         "english": "She noted the address in her notebook.",
         "chinese": "她把地址记在了笔记本上。",
         "highlight": "noted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3861,7 +3886,7 @@
         "english": "She played a short piano piece for us.",
         "chinese": "她给我们弹了一首短小的钢琴曲。",
         "highlight": "piece",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3926,7 +3951,7 @@
         "english": "The hot pan burned her finger.",
         "chinese": "热锅烫到了她的手指。",
         "highlight": "burned",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -3956,7 +3981,7 @@
         "english": "She has a small circle of close friends.",
         "chinese": "她有一个关系亲密的小圈子。",
         "highlight": "circle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4056,7 +4081,7 @@
         "english": "The coach gives swimming instruction to beginners.",
         "chinese": "教练给初学者上游泳课。",
         "highlight": "instruction",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4121,7 +4146,7 @@
         "english": "She put a lot of time into her painting.",
         "chinese": "她在画画上投入了很多时间。",
         "highlight": "put",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4151,7 +4176,7 @@
         "english": "She gave up sugar in her tea.",
         "chinese": "她喝茶不再加糖了。",
         "highlight": "gave up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4181,7 +4206,7 @@
         "english": "After the rain started, we rethought our picnic plans.",
         "chinese": "开始下雨后，我们重新考虑了野餐计划。",
         "highlight": "rethought",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4211,7 +4236,7 @@
         "english": "The lawmakers passed a new law.",
         "chinese": "议员们通过了一项新法律。",
         "highlight": "law",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4241,7 +4266,7 @@
         "english": "Skiing is hard for beginners.",
         "chinese": "滑雪对初学者来说很难。",
         "highlight": "beginners",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4271,7 +4296,7 @@
         "english": "The boy was kind to the new student.",
         "chinese": "男孩对新同学很友善。",
         "highlight": "kind",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4301,7 +4326,7 @@
         "english": "Grandpa told us the fable of the tortoise and the hare.",
         "chinese": "爷爷给我们讲了龟兔赛跑的寓言。",
         "highlight": "fable",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4331,7 +4356,7 @@
         "english": "The teacher gave me useful feedback on my essay.",
         "chinese": "老师对我的作文给出了有用的反馈。",
         "highlight": "feedback",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4361,7 +4386,7 @@
         "english": "The farmer milks the cow every morning.",
         "chinese": "农民每天早上给奶牛挤奶。",
         "highlight": "milks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4391,7 +4416,7 @@
         "english": "I have an appointment at the dentist's office.",
         "chinese": "我在牙医诊所有个预约。",
         "highlight": "office",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4456,7 +4481,7 @@
         "english": "The loud music left his ears ringing.",
         "chinese": "响亮的音乐让他耳朵嗡嗡作响。",
         "highlight": "ringing",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4521,7 +4546,7 @@
         "english": "The host asked us to take our seats.",
         "chinese": "主人请我们入座。",
         "highlight": "seats",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4551,7 +4576,7 @@
         "english": "She really shone in the school play.",
         "chinese": "她在学校话剧中表现非常出色。",
         "highlight": "shone",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4581,7 +4606,7 @@
         "english": "The skinny stray cat waited by the door.",
         "chinese": "那只瘦骨嶙峋的流浪猫等在门口。",
         "highlight": "skinny",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4611,7 +4636,7 @@
         "english": "He was unable to reach the top shelf.",
         "chinese": "他够不着最上面的架子。",
         "highlight": "unable",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4641,7 +4666,7 @@
         "english": "The path climbs uphill to the old castle.",
         "chinese": "这条小路向上通往古堡。",
         "highlight": "uphill",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4671,7 +4696,7 @@
         "english": "It was a wet day, so we stayed inside.",
         "chinese": "那天下雨，我们待在屋里。",
         "highlight": "wet",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4701,7 +4726,7 @@
         "english": "Mr. Li coaches the school basketball team.",
         "chinese": "李老师执教学校篮球队。",
         "highlight": "coaches",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4731,7 +4756,7 @@
         "english": "They deepened the pond for the fish.",
         "chinese": "他们为了养鱼把池塘挖深了。",
         "highlight": "deepened",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4761,7 +4786,7 @@
         "english": "Grandma passed down her recipe book to me.",
         "chinese": "奶奶把她的食谱传给了我。",
         "highlight": "passed down",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4791,7 +4816,7 @@
         "english": "She walked into the classroom with a big smile.",
         "chinese": "她面带微笑走进了教室。",
         "highlight": "walked into",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4821,7 +4846,7 @@
         "english": "These oranges come from my uncle's farm.",
         "chinese": "这些橙子来自我叔叔的农场。",
         "highlight": "come from",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4851,7 +4876,7 @@
         "english": "A tiny green shoot is a sign of new life.",
         "chinese": "一株嫩绿的小芽是新生命的象征。",
         "highlight": "life",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4916,7 +4941,7 @@
         "english": "Welcome to our home!",
         "chinese": "欢迎来我们家！",
         "highlight": "Welcome",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -4981,7 +5006,7 @@
         "english": "The teacher celebrated every small step the kids made.",
         "chinese": "老师为孩子们的每一点进步喝彩。",
         "highlight": "celebrated",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5011,7 +5036,7 @@
         "english": "My aunt is single and lives with her two cats.",
         "chinese": "我姑姑单身，和两只猫住在一起。",
         "highlight": "single",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5076,7 +5101,7 @@
         "english": "The cheerful old man waves to everyone.",
         "chinese": "那位开朗的老人和每个人打招呼。",
         "highlight": "cheerful",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5106,7 +5131,7 @@
         "english": "He swam desperately toward the boat.",
         "chinese": "他拼命地朝船游去。",
         "highlight": "desperately",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5136,7 +5161,7 @@
         "english": "The night market is lively and full of people.",
         "chinese": "夜市很热闹，人很多。",
         "highlight": "lively",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5201,7 +5226,7 @@
         "english": "Our apple tree bears a lot of fruit.",
         "chinese": "我们的苹果树结了很多果子。",
         "highlight": "bears",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5266,7 +5291,7 @@
         "english": "They camped at the foot of the mountain.",
         "chinese": "他们在山脚下露营。",
         "highlight": "foot",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5296,7 +5321,7 @@
         "english": "The children grouped the blocks by shape.",
         "chinese": "孩子们把积木按形状分了组。",
         "highlight": "grouped",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5326,7 +5351,7 @@
         "english": "Chinese medicine uses many dried herbs.",
         "chinese": "中医用很多干草药。",
         "highlight": "medicine",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5356,7 +5381,7 @@
         "english": "The young officer stood straight in his uniform.",
         "chinese": "那位年轻军官穿着制服笔直地站着。",
         "highlight": "officer",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5386,7 +5411,7 @@
         "english": "The page turner sat next to the pianist.",
         "chinese": "翻谱员坐在钢琴家旁边。",
         "highlight": "turner",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5451,7 +5476,7 @@
         "english": "The train passed through a long tunnel.",
         "chinese": "火车穿过一条长长的隧道。",
         "highlight": "passed through",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5481,7 +5506,7 @@
         "english": "She tried out her new skates on the ice.",
         "chinese": "她在冰上试了试新冰鞋。",
         "highlight": "tried out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5511,7 +5536,7 @@
         "english": "A wolf howled on the hill.",
         "chinese": "一只狼在山上嚎叫。",
         "highlight": "wolf",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5541,7 +5566,7 @@
         "english": "The actors practiced their dialogue on stage.",
         "chinese": "演员们在舞台上排练对白。",
         "highlight": "dialogue",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5571,7 +5596,7 @@
         "english": "They turned the old bus into a small café.",
         "chinese": "他们把旧公交车改造成了一家小咖啡馆。",
         "highlight": "turned",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5601,7 +5626,7 @@
         "english": "It's your turn to roll the dice.",
         "chinese": "轮到你掷骰子了。",
         "highlight": "turn",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5631,7 +5656,7 @@
         "english": "The road is under repair.",
         "chinese": "这条路正在维修。",
         "highlight": "under",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5661,7 +5686,7 @@
         "english": "All her practice paid off when she won the race.",
         "chinese": "她赢得比赛时，所有的练习都有了回报。",
         "highlight": "paid off",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5691,7 +5716,7 @@
         "english": "Grandma made fish cakes for dinner.",
         "chinese": "奶奶晚饭做了鱼饼。",
         "highlight": "cakes",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5756,7 +5781,7 @@
         "english": "The kids formed a band.",
         "chinese": "孩子们组建了一支乐队。",
         "highlight": "formed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5786,7 +5811,7 @@
         "english": "This little puppy is a keeper.",
         "chinese": "这只小狗值得留下。",
         "highlight": "keeper",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5816,7 +5841,7 @@
         "english": "The skater landed the jump perfectly.",
         "chinese": "那位滑板手稳稳地落地完成了跳跃。",
         "highlight": "landed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5846,7 +5871,7 @@
         "english": "Please speak louder; we can't hear you.",
         "chinese": "请大点声说，我们听不见。",
         "highlight": "louder",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5876,7 +5901,7 @@
         "english": "The lift is out of order, so we took the stairs.",
         "chinese": "电梯坏了，我们只好走楼梯。",
         "highlight": "out of order",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5941,7 +5966,7 @@
         "english": "The kids call the old shopkeeper Uncle Wang.",
         "chinese": "孩子们管老店主叫王叔叔。",
         "highlight": "Uncle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -5971,7 +5996,7 @@
         "english": "Music is a bridge between people from different countries.",
         "chinese": "音乐是不同国家的人之间的桥梁。",
         "highlight": "bridge",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6001,7 +6026,7 @@
         "english": "The money from the bake sale will cover our class trip.",
         "chinese": "义卖糕点的钱够付我们班这次出游的费用。",
         "highlight": "cover",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6031,7 +6056,7 @@
         "english": "The boy lay still during the brain scan.",
         "chinese": "做脑部扫描时男孩一动不动地躺着。",
         "highlight": "scan",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6061,7 +6086,7 @@
         "english": "The climbers were in danger when the storm came.",
         "chinese": "暴风雨来临时，登山者们身处险境。",
         "highlight": "danger",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6091,7 +6116,7 @@
         "english": "She cut the cake fairly so everyone got the same.",
         "chinese": "她公平地切蛋糕，每人分得一样多。",
         "highlight": "fairly",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6121,7 +6146,7 @@
         "english": "Please fill in this form.",
         "chinese": "请填写这张表格。",
         "highlight": "fill in",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6151,7 +6176,7 @@
         "english": "With support from the town, the old library reopened.",
         "chinese": "在镇上的资助下，老图书馆重新开放了。",
         "highlight": "support",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6181,7 +6206,7 @@
         "english": "The dog was unwilling to take a bath.",
         "chinese": "小狗不愿意洗澡。",
         "highlight": "unwilling",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6211,7 +6236,7 @@
         "english": "The father fed the baby with a bottle.",
         "chinese": "爸爸用奶瓶喂宝宝。",
         "highlight": "bottle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6241,7 +6266,7 @@
         "english": "The falls roared down the cliff.",
         "chinese": "瀑布从悬崖上奔腾而下。",
         "highlight": "falls",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6271,7 +6296,7 @@
         "english": "The team is like a family to her.",
         "chinese": "这支队伍对她来说就像一个家。",
         "highlight": "family",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6301,7 +6326,7 @@
         "english": "A group of tall mountains stood in the distance.",
         "chinese": "远处矗立着一群高山。",
         "highlight": "group",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6331,7 +6356,7 @@
         "english": "Making mistakes is human.",
         "chinese": "犯错是人之常情。",
         "highlight": "human",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6361,7 +6386,7 @@
         "english": "Crossing a busy road needs good judgment.",
         "chinese": "过繁忙的马路需要准确的判断。",
         "highlight": "judgment",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6391,7 +6416,7 @@
         "english": "Man, that was close!",
         "chinese": "老兄，好险啊！",
         "highlight": "Man",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6421,7 +6446,7 @@
         "english": "It was obvious that he had eaten the cake.",
         "chinese": "很明显，是他吃了蛋糕。",
         "highlight": "obvious",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6451,7 +6476,7 @@
         "english": "The Dai people celebrate the Water-Splashing Festival.",
         "chinese": "傣族人庆祝泼水节。",
         "highlight": "people",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6481,7 +6506,7 @@
         "english": "The boy raced down the hill on his bike.",
         "chinese": "男孩骑着自行车飞驰下山。",
         "highlight": "raced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6511,7 +6536,7 @@
         "english": "He broke into a run when he saw the bus.",
         "chinese": "他一看见公交车就拔腿跑了起来。",
         "highlight": "run",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6541,7 +6566,7 @@
         "english": "We came in through the side door.",
         "chinese": "我们从侧门进来了。",
         "highlight": "side",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6571,7 +6596,7 @@
         "english": "He stayed up late to finish his model.",
         "chinese": "他熬夜做完了模型。",
         "highlight": "stayed up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6601,7 +6626,7 @@
         "english": "The lake was still in the early morning.",
         "chinese": "清晨的湖面平静无波。",
         "highlight": "still",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6631,7 +6656,7 @@
         "english": "She threw a bowl on the potter's wheel.",
         "chinese": "她在陶轮上拉了一个碗坯。",
         "highlight": "threw",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6661,7 +6686,7 @@
         "english": "People traded fish and rice at the river market.",
         "chinese": "人们在河边集市上买卖鱼和米。",
         "highlight": "traded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6691,7 +6716,7 @@
         "english": "He lifts weights at the gym.",
         "chinese": "他在健身房举重。",
         "highlight": "weights",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6721,7 +6746,7 @@
         "english": "The windows were open wide on the hot day.",
         "chinese": "天热，窗户开得大大的。",
         "highlight": "wide",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6751,7 +6776,7 @@
         "english": "She organised her books by size.",
         "chinese": "她按大小整理了书。",
         "highlight": "organised",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6812,7 +6837,7 @@
         "english": "I wish I could fly like a bird.",
         "chinese": "我真希望能像鸟儿一样飞翔。",
         "highlight": "I wish",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6842,7 +6867,7 @@
         "english": "The smell from the bin was unpleasant.",
         "chinese": "垃圾桶的气味令人不舒服。",
         "highlight": "unpleasant",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6942,7 +6967,7 @@
         "english": "I feel much better today.",
         "chinese": "我今天感觉好多了。",
         "highlight": "better",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -6972,7 +6997,7 @@
         "english": "The shop sells used bikes.",
         "chinese": "这家店卖二手自行车。",
         "highlight": "used",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7002,7 +7027,7 @@
         "english": "The Chinese in this town celebrate Spring Festival together.",
         "chinese": "这个小镇的华人一起过春节。",
         "highlight": "Chinese",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7032,7 +7057,7 @@
         "english": "A cold drink after a long hike is very satisfying.",
         "chinese": "长途徒步之后来一杯冷饮非常惬意。",
         "highlight": "satisfying",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7062,7 +7087,7 @@
         "english": "The two girls formed a close friendship at camp.",
         "chinese": "两个女孩在夏令营结下了深厚的友谊。",
         "highlight": "formed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7127,7 +7152,7 @@
         "english": "She messaged her mom to say she was safe.",
         "chinese": "她给妈妈发消息报平安。",
         "highlight": "messaged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7157,7 +7182,7 @@
         "english": "Kids pick up new languages quickly.",
         "chinese": "小孩学新语言很快。",
         "highlight": "pick up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7187,7 +7212,7 @@
         "english": "These shoes are not my size.",
         "chinese": "这双鞋不是我的尺码。",
         "highlight": "size",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7252,7 +7277,7 @@
         "english": "The house needs a good clean.",
         "chinese": "房子需要好好打扫一下。",
         "highlight": "clean",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7282,7 +7307,7 @@
         "english": "The road curves along the river.",
         "chinese": "道路沿着河流蜿蜒。",
         "highlight": "curves",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7312,7 +7337,7 @@
         "english": "A cat sat in the doorway.",
         "chinese": "一只猫坐在门口。",
         "highlight": "doorway",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7342,7 +7367,7 @@
         "english": "Grandpa showed us his latest invention.",
         "chinese": "爷爷给我们看了他最新的发明。",
         "highlight": "invention",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7372,7 +7397,7 @@
         "english": "Please put the books back on the shelf.",
         "chinese": "请把书放回书架上。",
         "highlight": "put",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7402,7 +7427,7 @@
         "english": "The players questioned the referee's decision.",
         "chinese": "球员们对裁判的判罚提出质疑。",
         "highlight": "questioned",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7432,7 +7457,7 @@
         "english": "We collect rainwater for the garden.",
         "chinese": "我们收集雨水浇花园。",
         "highlight": "rainwater",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7462,7 +7487,7 @@
         "english": "To her surprise, a kitten was waiting on the porch.",
         "chinese": "令她惊讶的是，一只小猫正在门廊上等着。",
         "highlight": "surprise",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7523,7 +7548,7 @@
         "english": "The lights failed during the storm.",
         "chinese": "暴风雨中灯全灭了。",
         "highlight": "failed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7553,7 +7578,7 @@
         "english": "He forced the box into the full car boot.",
         "chinese": "他用力把箱子塞进塞满的后备箱。",
         "highlight": "forced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7583,7 +7608,7 @@
         "english": "There is a picture of a horse on the front of the card.",
         "chinese": "卡片正面有一幅马的图画。",
         "highlight": "front",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7613,7 +7638,7 @@
         "english": "My cousin got married in the garden.",
         "chinese": "我表姐在花园里结了婚。",
         "highlight": "got married",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7643,7 +7668,7 @@
         "english": "The police helped with the recovery of the stolen bike.",
         "chinese": "警察帮忙找回了被偷的自行车。",
         "highlight": "recovery",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7673,7 +7698,7 @@
         "english": "The wood is treated so it won't rot.",
         "chinese": "这木头经过处理，不会腐烂。",
         "highlight": "treated",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7703,7 +7728,7 @@
         "english": "The teacher paired me with a new student.",
         "chinese": "老师让我和一个新同学结成一组。",
         "highlight": "paired",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7733,7 +7758,7 @@
         "english": "She sang a soft song to the baby.",
         "chinese": "她给宝宝轻轻唱了一首歌。",
         "highlight": "soft",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7833,7 +7858,7 @@
         "english": "The garden was left wild.",
         "chinese": "花园任其自然生长。",
         "highlight": "wild",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7863,7 +7888,7 @@
         "english": "He wore the wrong shoes for the hike.",
         "chinese": "他穿错了鞋去徒步。",
         "highlight": "wrong",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7893,7 +7918,7 @@
         "english": "We hurried to catch the bus.",
         "chinese": "我们赶紧去赶公交车。",
         "highlight": "hurried",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7923,7 +7948,7 @@
         "english": "The baby elephant follows its mother.",
         "chinese": "小象跟着妈妈走。",
         "highlight": "baby",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7953,7 +7978,7 @@
         "english": "The temperature fell below zero last night.",
         "chinese": "昨晚气温降到了零度以下。",
         "highlight": "fell",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -7983,7 +8008,7 @@
         "english": "Lanterns lit the narrow street.",
         "chinese": "灯笼照亮了狭窄的街道。",
         "highlight": "lit",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8013,7 +8038,7 @@
         "english": "The new semester starts in September.",
         "chinese": "新学期九月开始。",
         "highlight": "semester",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8043,7 +8068,7 @@
         "english": "She has a sore throat.",
         "chinese": "她嗓子疼。",
         "highlight": "throat",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8143,7 +8168,7 @@
         "english": "The kite flew to a great height.",
         "chinese": "风筝飞到了很高的地方。",
         "highlight": "height",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8173,7 +8198,7 @@
         "english": "The eagle flew high above the valley.",
         "chinese": "老鹰在山谷上空高高地飞翔。",
         "highlight": "high",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8203,7 +8228,7 @@
         "english": "She was named the best player of the year.",
         "chinese": "她被评为年度最佳球员。",
         "highlight": "named",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8233,7 +8258,7 @@
         "english": "A reporter is working on a story about the flood.",
         "chinese": "一名记者正在做一篇关于洪水的报道。",
         "highlight": "story",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8263,7 +8288,7 @@
         "english": "Farmland stretches all the way to the hills.",
         "chinese": "农田一直延伸到山边。",
         "highlight": "Farmland",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8328,7 +8353,7 @@
         "english": "This basket is handmade.",
         "chinese": "这个篮子是手工编的。",
         "highlight": "handmade",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8358,7 +8383,7 @@
         "english": "Heavy rainfall flooded the streets.",
         "chinese": "大量降雨淹没了街道。",
         "highlight": "rainfall",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8388,7 +8413,7 @@
         "english": "The baby reached out for the toy.",
         "chinese": "宝宝伸手去够玩具。",
         "highlight": "reached out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8418,7 +8443,7 @@
         "english": "She gave me a worried look.",
         "chinese": "她担心地看了我一眼。",
         "highlight": "look",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8448,7 +8473,7 @@
         "english": "We put together a photo album for Grandma.",
         "chinese": "我们为奶奶整理编了一本相册。",
         "highlight": "put together",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8478,7 +8503,7 @@
         "english": "The children all spoke at once.",
         "chinese": "孩子们一齐说起话来。",
         "highlight": "at once",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8508,7 +8533,7 @@
         "english": "She broke the school record in the high jump.",
         "chinese": "她打破了学校的跳高纪录。",
         "highlight": "broke",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8573,7 +8598,7 @@
         "english": "She takes her piano practice seriously.",
         "chinese": "她对钢琴练习很认真。",
         "highlight": "seriously",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8603,7 +8628,7 @@
         "english": "The ambulance sped down the street.",
         "chinese": "救护车沿街疾驰而去。",
         "highlight": "sped",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8703,7 +8728,7 @@
         "english": "The old cottages are built of stone.",
         "chinese": "这些老房子是石头砌的。",
         "highlight": "stone",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8733,7 +8758,7 @@
         "english": "He unfolded the blanket on the grass.",
         "chinese": "他把毯子在草地上展开。",
         "highlight": "unfolded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8763,7 +8788,7 @@
         "english": "The school is a long way from the village.",
         "chinese": "学校离村子很远。",
         "highlight": "way",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8828,7 +8853,7 @@
         "english": "He offered to carry her bags.",
         "chinese": "他主动提出帮她拿包。",
         "highlight": "offered",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8858,7 +8883,7 @@
         "english": "She was speechless when she saw the gift.",
         "chinese": "看到礼物，她惊得说不出话来。",
         "highlight": "speechless",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8888,7 +8913,7 @@
         "english": "He felt some discomfort in his back after the long drive.",
         "chinese": "长途开车后，他感到背部有些不适。",
         "highlight": "discomfort",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8918,7 +8943,7 @@
         "english": "The museum has an interactive science display.",
         "chinese": "博物馆有一个可以互动的科学展区。",
         "highlight": "interactive",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8948,7 +8973,7 @@
         "english": "The newly planted trees need water.",
         "chinese": "新栽的树需要浇水。",
         "highlight": "newly",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -8978,7 +9003,7 @@
         "english": "The chair was uncomfortable.",
         "chinese": "这把椅子坐着不舒服。",
         "highlight": "uncomfortable",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9008,7 +9033,7 @@
         "english": "The cat sat quietly in its carrier.",
         "chinese": "猫安静地坐在宠物箱里。",
         "highlight": "carrier",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9038,7 +9063,7 @@
         "english": "Owls sleep in the daytime.",
         "chinese": "猫头鹰白天睡觉。",
         "highlight": "daytime",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9068,7 +9093,7 @@
         "english": "The farmer feeds his livestock every morning.",
         "chinese": "农民每天早上喂他的牲畜。",
         "highlight": "livestock",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9098,7 +9123,7 @@
         "english": "The physicist did an experiment in the lab.",
         "chinese": "物理学家在实验室里做实验。",
         "highlight": "physicist",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9128,7 +9153,7 @@
         "english": "Shoppers crowd the market.",
         "chinese": "购物者挤满了市场。",
         "highlight": "Shoppers",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9158,7 +9183,7 @@
         "english": "Sunflowers turn toward the sun.",
         "chinese": "向日葵朝着太阳。",
         "highlight": "Sunflowers",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9223,7 +9248,7 @@
         "english": "Can you get me a glass of water?",
         "chinese": "你能给我拿杯水吗？",
         "highlight": "get",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9253,7 +9278,7 @@
         "english": "She dipped her brush into the colour.",
         "chinese": "她把画笔蘸进颜料里。",
         "highlight": "colour",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9283,7 +9308,7 @@
         "english": "The Olympic torch passed through our town.",
         "chinese": "奥运火炬经过了我们镇。",
         "highlight": "Olympic",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9313,7 +9338,7 @@
         "english": "The old coin has great value.",
         "chinese": "这枚旧硬币价值很高。",
         "highlight": "value",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9343,7 +9368,7 @@
         "english": "The singer appeared on stage in a white dress.",
         "chinese": "歌手身穿白裙登台亮相。",
         "highlight": "appeared",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9408,7 +9433,7 @@
         "english": "She placed an order for a birthday cake.",
         "chinese": "她订了一个生日蛋糕。",
         "highlight": "placed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9438,7 +9463,7 @@
         "english": "Water reaches its boiling point at 100 degrees.",
         "chinese": "水在 100 度达到沸点。",
         "highlight": "point",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9468,7 +9493,7 @@
         "english": "She presents the evening news.",
         "chinese": "她主持晚间新闻。",
         "highlight": "presents",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9498,7 +9523,7 @@
         "english": "The children crossed the road safely.",
         "chinese": "孩子们安全地过了马路。",
         "highlight": "safely",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9528,7 +9553,7 @@
         "english": "The mayor made a statement to the press.",
         "chinese": "市长向媒体发表了声明。",
         "highlight": "statement",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9558,7 +9583,7 @@
         "english": "She made a wish and blew out the candles.",
         "chinese": "她许了个愿，吹灭了蜡烛。",
         "highlight": "wish",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9588,7 +9613,7 @@
         "english": "We made a booking at the restaurant.",
         "chinese": "我们在餐馆订了位。",
         "highlight": "booking",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9653,7 +9678,7 @@
         "english": "We put up decorations for the party.",
         "chinese": "我们为派对挂起了装饰。",
         "highlight": "decorations",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9683,7 +9708,7 @@
         "english": "A developer is building new homes on the old farm.",
         "chinese": "一家开发商正在旧农场上建新房。",
         "highlight": "developer",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9713,7 +9738,7 @@
         "english": "We gave warm clothes to families in need.",
         "chinese": "我们给困难家庭送去了保暖衣物。",
         "highlight": "in need",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9743,7 +9768,7 @@
         "english": "The boy's face lit up when he saw his grandpa.",
         "chinese": "看到爷爷，男孩的脸一下子亮了起来。",
         "highlight": "lit up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9808,7 +9833,7 @@
         "english": "You can place an order by phone.",
         "chinese": "你可以打电话下单。",
         "highlight": "place an order",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9838,7 +9863,7 @@
         "english": "Rice comes as a side dish.",
         "chinese": "米饭作为配菜一起上。",
         "highlight": "side",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9868,7 +9893,7 @@
         "english": "The bird took off from the branch.",
         "chinese": "鸟从树枝上飞走了。",
         "highlight": "took off",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9898,7 +9923,7 @@
         "english": "This is an exact copy of the old painting.",
         "chinese": "这是那幅古画的一模一样的复制品。",
         "highlight": "exact",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9928,7 +9953,7 @@
         "english": "The family went through a hard winter.",
         "chinese": "这家人熬过了一个艰难的冬天。",
         "highlight": "went through",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -9958,7 +9983,7 @@
         "english": "The plants are growing nicely.",
         "chinese": "这些植物长得很好。",
         "highlight": "nicely",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10023,7 +10048,7 @@
         "english": "The garden shows the results of her hard work.",
         "chinese": "这个花园展示了她辛勤劳动的成果。",
         "highlight": "results",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10088,7 +10113,7 @@
         "english": "The farmer drove the birds away from the field.",
         "chinese": "农民把鸟从田里赶走了。",
         "highlight": "drove",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10118,7 +10143,7 @@
         "english": "My sister and I get along well.",
         "chinese": "我和姐姐相处得很好。",
         "highlight": "get along",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10183,7 +10208,7 @@
         "english": "Keep your personal diary locked.",
         "chinese": "把你的私人日记锁好。",
         "highlight": "personal",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10213,7 +10238,7 @@
         "english": "He raced through his homework to watch the game.",
         "chinese": "他匆匆做完作业去看比赛。",
         "highlight": "raced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10243,7 +10268,7 @@
         "english": "The cinema is showing a new cartoon.",
         "chinese": "电影院正在放映一部新动画片。",
         "highlight": "showing",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10273,7 +10298,7 @@
         "english": "The dancer's movements were smooth and graceful.",
         "chinese": "舞者的动作流畅优美。",
         "highlight": "smooth",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10303,7 +10328,7 @@
         "english": "We stayed by the fire to keep out the cold.",
         "chinese": "我们待在火炉边御寒。",
         "highlight": "cold",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10333,7 +10358,7 @@
         "english": "He loaded the dishwasher after dinner.",
         "chinese": "晚饭后他把碗碟放进洗碗机。",
         "highlight": "dishwasher",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10363,7 +10388,7 @@
         "english": "Our school held its spring games on the field.",
         "chinese": "我们学校在操场上举行了春季运动会。",
         "highlight": "games",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10393,7 +10418,7 @@
         "english": "We made our way through the crowd.",
         "chinese": "我们从人群中挤了过去。",
         "highlight": "made our way",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10423,7 +10448,7 @@
         "english": "We planted a tree to mark the first day of school.",
         "chinese": "我们种了一棵树来纪念开学第一天。",
         "highlight": "mark",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10453,7 +10478,7 @@
         "english": "We watched the migration of the geese.",
         "chinese": "我们观看了大雁的迁徙。",
         "highlight": "migration",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10483,7 +10508,7 @@
         "english": "They set out early in the morning.",
         "chinese": "他们一大早就出发了。",
         "highlight": "set out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10513,7 +10538,7 @@
         "english": "He shut down the computer before leaving.",
         "chinese": "他走之前关掉了电脑。",
         "highlight": "shut down",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10543,7 +10568,7 @@
         "english": "The ancient tomb is guarded by stone figures.",
         "chinese": "古墓前立着守护的石像。",
         "highlight": "tomb",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10573,7 +10598,7 @@
         "english": "The boats rowed hard toward the finish.",
         "chinese": "赛艇奋力划向终点。",
         "highlight": "finish",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10603,7 +10628,7 @@
         "english": "She remained at home while the others went out.",
         "chinese": "别人都出去了，她留在了家里。",
         "highlight": "remained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10668,7 +10693,7 @@
         "english": "I'm too full to eat dessert.",
         "chinese": "我太饱了，吃不下甜点。",
         "highlight": "full",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10698,7 +10723,7 @@
         "english": "Our town is going green with solar panels.",
         "chinese": "我们镇装上了太阳能板，走上了绿色环保之路。",
         "highlight": "going green",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10728,7 +10753,7 @@
         "english": "He arrived last, after everyone had sat down.",
         "chinese": "大家都坐下后，他最后一个到。",
         "highlight": "last",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10758,7 +10783,7 @@
         "english": "The new worker reports to the shop manager.",
         "chinese": "新员工向店长汇报工作。",
         "highlight": "reports",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10788,7 +10813,7 @@
         "english": "She studied the map before the hike.",
         "chinese": "徒步前她仔细查看了地图。",
         "highlight": "studied",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10853,7 +10878,7 @@
         "english": "We had a warm family dinner.",
         "chinese": "我们吃了一顿温馨的家庭晚餐。",
         "highlight": "warm",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10883,7 +10908,7 @@
         "english": "The crowd encouraged the last runner.",
         "chinese": "观众为最后一名跑者加油打气。",
         "highlight": "encouraged",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10913,7 +10938,7 @@
         "english": "She studies law at university.",
         "chinese": "她在大学学法律。",
         "highlight": "law",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10943,7 +10968,7 @@
         "english": "She made a careful drawing of the leaf.",
         "chinese": "她仔细地画下了这片叶子。",
         "highlight": "careful",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -10973,7 +10998,7 @@
         "english": "He slowly regained his strength after the illness.",
         "chinese": "病后他慢慢恢复了体力。",
         "highlight": "regained",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11003,7 +11028,7 @@
         "english": "The library is two blocks away.",
         "chinese": "图书馆离这儿两个街区。",
         "highlight": "blocks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11033,7 +11058,7 @@
         "english": "The ancient Maya calendar was carved in stone.",
         "chinese": "古代玛雅历法刻在石头上。",
         "highlight": "calendar",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11063,7 +11088,7 @@
         "english": "Leaves danced in the wind.",
         "chinese": "树叶在风中飞舞。",
         "highlight": "danced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11093,7 +11118,7 @@
         "english": "He rides a motorcycle to work.",
         "chinese": "他骑摩托车上班。",
         "highlight": "motorcycle",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11123,7 +11148,7 @@
         "english": "My aunt works for a newspaper.",
         "chinese": "我姑姑在一家报社工作。",
         "highlight": "newspaper",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11153,7 +11178,7 @@
         "english": "The baby is asleep in the nursery.",
         "chinese": "宝宝在婴儿房里睡着了。",
         "highlight": "nursery",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11183,7 +11208,7 @@
         "english": "Dad keeps his tools in a toolbox.",
         "chinese": "爸爸把工具放在工具箱里。",
         "highlight": "toolbox",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11213,7 +11238,7 @@
         "english": "The rain went on all day.",
         "chinese": "雨下了一整天。",
         "highlight": "went on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11383,7 +11408,7 @@
         "english": "Grandpa reads the local daily every morning.",
         "chinese": "爷爷每天早上读本地日报。",
         "highlight": "daily",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11413,7 +11438,7 @@
         "english": "The mother tucked her little one into bed.",
         "chinese": "妈妈给小宝贝盖好被子。",
         "highlight": "little one",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11443,7 +11468,7 @@
         "english": "The ducklings jumped into the pond one after another.",
         "chinese": "小鸭子一只接一只跳进了池塘。",
         "highlight": "one after another",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11473,7 +11498,7 @@
         "english": "He practiced the same song over and over.",
         "chinese": "他一遍又一遍地练同一首歌。",
         "highlight": "over and over",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11503,7 +11528,7 @@
         "english": "She has two small children.",
         "chinese": "她有两个年幼的孩子。",
         "highlight": "small",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11533,7 +11558,7 @@
         "english": "Her biggest worry is her sick dog.",
         "chinese": "她最大的担忧是她生病的狗。",
         "highlight": "worry",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11563,7 +11588,7 @@
         "english": "The waiter came over to our table.",
         "chinese": "服务员走到我们桌前。",
         "highlight": "came over",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11593,7 +11618,7 @@
         "english": "She managed her anger by taking deep breaths.",
         "chinese": "她通过深呼吸控制住了怒气。",
         "highlight": "managed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11623,7 +11648,7 @@
         "english": "The coach spotted a promising young player.",
         "chinese": "教练发现了一个有前途的年轻球员。",
         "highlight": "promising",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11653,7 +11678,7 @@
         "english": "The big sofa takes up half the room.",
         "chinese": "那张大沙发占了半个房间。",
         "highlight": "takes up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11683,7 +11708,7 @@
         "english": "The volcano is still active.",
         "chinese": "这座火山仍是活火山。",
         "highlight": "active",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11748,7 +11773,7 @@
         "english": "The match was called off because of the rain.",
         "chinese": "比赛因下雨取消了。",
         "highlight": "called off",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11778,7 +11803,7 @@
         "english": "I came face to face with a deer on the path.",
         "chinese": "我在小路上和一只鹿迎面相遇。",
         "highlight": "face to face",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11808,7 +11833,7 @@
         "english": "The two cats get on well.",
         "chinese": "这两只猫相处得很好。",
         "highlight": "get on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11904,7 +11929,7 @@
         "english": "She ate the last cookie in the jar.",
         "chinese": "她吃了罐子里最后一块饼干。",
         "highlight": "last",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11969,7 +11994,7 @@
         "english": "The cat sprang onto the table.",
         "chinese": "猫一下子跳上了桌子。",
         "highlight": "sprang",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -11999,7 +12024,7 @@
         "english": "The kids love the great outdoors.",
         "chinese": "孩子们热爱户外大自然。",
         "highlight": "great outdoors",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12029,7 +12054,7 @@
         "english": "The band toured the country last summer.",
         "chinese": "乐队去年夏天在全国巡演。",
         "highlight": "toured",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12059,7 +12084,7 @@
         "english": "Farmers welcomed the rain.",
         "chinese": "农民们欣然迎来了这场雨。",
         "highlight": "welcomed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12089,7 +12114,7 @@
         "english": "She stepped back from the edge.",
         "chinese": "她从边缘往后退了一步。",
         "highlight": "back",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12119,7 +12144,7 @@
         "english": "Snow came down all night.",
         "chinese": "雪下了一整夜。",
         "highlight": "came down",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12219,7 +12244,7 @@
         "english": "The long climb exhausted us.",
         "chinese": "长时间的攀登让我们精疲力竭。",
         "highlight": "exhausted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12249,7 +12274,7 @@
         "english": "Pandas feed on bamboo.",
         "chinese": "大熊猫以竹子为食。",
         "highlight": "feed on",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12314,7 +12339,7 @@
         "english": "The ship sent a message by radio.",
         "chinese": "船用无线电发出了消息。",
         "highlight": "radio",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12344,7 +12369,7 @@
         "english": "Over the years, the forest repaired itself after the fire.",
         "chinese": "多年后，森林在火灾后自己恢复了生机。",
         "highlight": "repaired",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12374,7 +12399,7 @@
         "english": "We reuse glass jars to store beans.",
         "chinese": "我们重复利用玻璃罐来装豆子。",
         "highlight": "reuse",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12404,7 +12429,7 @@
         "english": "The old stone path is uneven.",
         "chinese": "古老的石板路凹凸不平。",
         "highlight": "uneven",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12469,7 +12494,7 @@
         "english": "Countless stars filled the sky.",
         "chinese": "无数颗星星布满了天空。",
         "highlight": "Countless",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12499,7 +12524,7 @@
         "english": "Cars stop at the intersection.",
         "chinese": "汽车在路口停下。",
         "highlight": "intersection",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12529,7 +12554,7 @@
         "english": "A ferry links the island to the mainland.",
         "chinese": "渡船连接着小岛和大陆。",
         "highlight": "mainland",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12559,7 +12584,7 @@
         "english": "My older brother moved out last month.",
         "chinese": "我哥哥上个月搬出去住了。",
         "highlight": "moved out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12589,7 +12614,7 @@
         "english": "The shopkeeper wraps the flowers.",
         "chinese": "店主把花包起来。",
         "highlight": "shopkeeper",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12619,7 +12644,7 @@
         "english": "We swam in the pool below the waterfall.",
         "chinese": "我们在瀑布下的水潭里游泳。",
         "highlight": "waterfall",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12684,7 +12709,7 @@
         "english": "The museum is open to the general public on Sundays.",
         "chinese": "博物馆周日向普通公众开放。",
         "highlight": "general",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12714,7 +12739,7 @@
         "english": "Picking up litter makes a difference to our beach.",
         "chinese": "捡垃圾让我们的海滩大不一样。",
         "highlight": "makes a difference",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12744,7 +12769,7 @@
         "english": "The play was well received.",
         "chinese": "这部戏广受好评。",
         "highlight": "received",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12774,7 +12799,7 @@
         "english": "Grandma was delighted with the flowers.",
         "chinese": "奶奶收到花非常高兴。",
         "highlight": "delighted",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12804,7 +12829,7 @@
         "english": "The dog soon got over its leg injury.",
         "chinese": "小狗的腿伤很快就好了。",
         "highlight": "got over",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12834,7 +12859,7 @@
         "english": "The puppies got up to mischief while we were out.",
         "chinese": "我们出门时，小狗们在家调皮捣蛋。",
         "highlight": "got up to mischief",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12864,7 +12889,7 @@
         "english": "The young swimmer is going for the gold.",
         "chinese": "这位年轻的游泳选手正全力争夺金牌。",
         "highlight": "going for the gold",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12894,7 +12919,7 @@
         "english": "She went in for the singing contest.",
         "chinese": "她报名参加了歌唱比赛。",
         "highlight": "went in for",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12959,7 +12984,7 @@
         "english": "Grandpa and I play Go after dinner.",
         "chinese": "晚饭后我和爷爷下围棋。",
         "highlight": "Go",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -12989,7 +13014,7 @@
         "english": "The old photos are in black and white.",
         "chinese": "这些老照片是黑白的。",
         "highlight": "in black and white",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13019,7 +13044,7 @@
         "english": "She left home at eighteen to study in the city.",
         "chinese": "她十八岁离开家去城里读书。",
         "highlight": "left home",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13084,7 +13109,7 @@
         "english": "This book is a good read.",
         "chinese": "这本书很值得一读。",
         "highlight": "read",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13114,7 +13139,7 @@
         "english": "She can read music.",
         "chinese": "她会识谱。",
         "highlight": "read",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13179,7 +13204,7 @@
         "english": "The ship sailed smoothly across the calm sea.",
         "chinese": "船在平静的海面上平稳地航行。",
         "highlight": "smoothly",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13209,7 +13234,7 @@
         "english": "The artist made several studies of hands.",
         "chinese": "画家画了好几张手的习作。",
         "highlight": "studies",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13239,7 +13264,7 @@
         "english": "She took a degree in medicine.",
         "chinese": "她获得了医学学位。",
         "highlight": "took a degree",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13269,7 +13294,7 @@
         "english": "The crowd thinned out after the fireworks.",
         "chinese": "烟花过后，人群渐渐散去。",
         "highlight": "thinned out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13299,7 +13324,7 @@
         "english": "The egg is still whole after the fall.",
         "chinese": "鸡蛋掉下来还是完好无损。",
         "highlight": "whole",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13329,7 +13354,7 @@
         "english": "This cake recipe is a winner.",
         "chinese": "这个蛋糕配方大受欢迎。",
         "highlight": "winner",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13359,7 +13384,7 @@
         "english": "The water works supply the whole town.",
         "chinese": "自来水厂为全镇供水。",
         "highlight": "works",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13389,7 +13414,7 @@
         "english": "She faced her fear and jumped into the pool.",
         "chinese": "她直面恐惧，跳进了泳池。",
         "highlight": "faced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13419,7 +13444,7 @@
         "english": "A foreigner asked us for directions.",
         "chinese": "一个外国人向我们问路。",
         "highlight": "foreigner",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13449,7 +13474,7 @@
         "english": "The new scarf is a perfect match for her coat.",
         "chinese": "新围巾和她的大衣是绝配。",
         "highlight": "match",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13479,7 +13504,7 @@
         "english": "The old philosopher sat thinking under a tree.",
         "chinese": "那位老哲学家坐在树下沉思。",
         "highlight": "philosopher",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13509,7 +13534,7 @@
         "english": "Washing hands stops the spread of germs.",
         "chinese": "洗手可以阻止病菌传播。",
         "highlight": "spread",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13539,7 +13564,7 @@
         "english": "She uploaded the photos to her blog.",
         "chinese": "她把照片上传到了博客上。",
         "highlight": "uploaded",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13569,7 +13594,7 @@
         "english": "She covered up the cake with a cloth.",
         "chinese": "她用布把蛋糕盖严了。",
         "highlight": "covered up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13599,7 +13624,7 @@
         "english": "The kids cut out paper stars.",
         "chinese": "孩子们剪出了纸星星。",
         "highlight": "cut out",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13629,7 +13654,7 @@
         "english": "Daylight poured into the room.",
         "chinese": "阳光洒进了房间。",
         "highlight": "Daylight",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13659,7 +13684,7 @@
         "english": "He fired up the engine of the old boat.",
         "chinese": "他发动了旧船的引擎。",
         "highlight": "fired up",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13689,7 +13714,7 @@
         "english": "The lake shone in the moonlight.",
         "chinese": "湖面在月光下闪闪发亮。",
         "highlight": "moonlight",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13719,7 +13744,7 @@
         "english": "The potter sells her vases at the market.",
         "chinese": "陶艺人在集市上卖她的花瓶。",
         "highlight": "potter",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13749,7 +13774,7 @@
         "english": "This computer has a fast processor.",
         "chinese": "这台电脑有一个快速的处理器。",
         "highlight": "processor",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13814,7 +13839,7 @@
         "english": "This is a quiet residential area.",
         "chinese": "这是一个安静的住宅区。",
         "highlight": "residential",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13875,7 +13900,7 @@
         "english": "My grandpa collects stamps.",
         "chinese": "我爷爷集邮。",
         "highlight": "collects",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13905,7 +13930,7 @@
         "english": "I emailed my homework to my teacher.",
         "chinese": "我把作业用电子邮件发给了老师。",
         "highlight": "emailed",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -13970,7 +13995,7 @@
         "english": "The little boy ran to keep up with his father.",
         "chinese": "小男孩跑着跟上爸爸。",
         "highlight": "keep up with",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14000,7 +14025,7 @@
         "english": "She memorized the poem.",
         "chinese": "她背熟了这首诗。",
         "highlight": "memorized",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14030,7 +14055,7 @@
         "english": "A city planner looks at a model of the new park.",
         "chinese": "城市规划者在看新公园的模型。",
         "highlight": "planner",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14095,7 +14120,7 @@
         "english": "I couldn't reach him by phone.",
         "chinese": "我打电话联系不上他。",
         "highlight": "reach",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14125,7 +14150,7 @@
         "english": "Please take the books back to the library.",
         "chinese": "请把这些书还回图书馆。",
         "highlight": "take",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14155,7 +14180,7 @@
         "english": "Thanks for the ride!",
         "chinese": "谢谢你送我！",
         "highlight": "Thanks",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14185,7 +14210,7 @@
         "english": "Residents voiced their worries at the town meeting.",
         "chinese": "居民们在镇民大会上表达了担忧。",
         "highlight": "voiced",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14250,7 +14275,7 @@
         "english": "We took the express to the airport.",
         "chinese": "我们坐快车去机场。",
         "highlight": "express",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14280,7 +14305,7 @@
         "english": "Old maps always interested him.",
         "chinese": "老地图总是让他很感兴趣。",
         "highlight": "interested",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14345,7 +14370,7 @@
         "english": "Let me buy you a coffee.",
         "chinese": "我请你喝杯咖啡吧。",
         "highlight": "buy",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14375,7 +14400,7 @@
         "english": "He shook my hand firmly.",
         "chinese": "他坚定有力地和我握手。",
         "highlight": "firmly",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14405,7 +14430,7 @@
         "english": "Moving house is heavy work.",
         "chinese": "搬家是件繁重的活。",
         "highlight": "heavy",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14435,7 +14460,7 @@
         "english": "Keep medicine out of the reach of children.",
         "chinese": "把药放在孩子够不着的地方。",
         "highlight": "reach",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14465,7 +14490,7 @@
         "english": "She raised her hand to give the answer.",
         "chinese": "她举手回答问题。",
         "highlight": "answer",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14495,7 +14520,7 @@
         "english": "The puzzle is finally complete.",
         "chinese": "拼图终于拼完了。",
         "highlight": "complete",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14556,7 +14581,7 @@
         "english": "Try this soup. It's delicious!",
         "chinese": "尝尝这汤，好喝极了！",
         "highlight": "Try",
-        "type": "new-pending-owner"
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
@@ -14569,6 +14594,756 @@
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Try this soup. It's delicious! Scene: A grandmother holds a spoon of soup toward a boy at the stove. Avoid: No text."
+    },
+    {
+      "seq": 364,
+      "candidate": 64,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:fix#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "fix",
+      "pos": "v.",
+      "sense": "解决",
+      "examCount": 3,
+      "drawability": "C",
+      "sentence": {
+        "english": "A new pipe fixed the leak problem.",
+        "chinese": "换了根新水管，漏水问题解决了。",
+        "highlight": "fixed",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Under a kitchen sink, hands tighten a new pipe; the bucket beneath is dry and empty.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：换了根新水管，漏水问题解决了。",
+        "outputFile": "otter-fix--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: A new pipe fixed the leak problem. Scene: Under a kitchen sink, hands tighten a new pipe; the bucket beneath is dry and empty. Avoid: No text."
+    },
+    {
+      "seq": 365,
+      "candidate": 115,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:invest#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "invest",
+      "pos": "v.",
+      "sense": "投入资源以取得长期成效",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Her dad invests an hour every day in her tennis practice.",
+        "chinese": "爸爸每天花一个小时陪她练网球。",
+        "highlight": "invests",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "On a public tennis court, a father feeds balls to his daughter who swings hard.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "sport",
+        "altZh": "配图：爸爸每天花一个小时陪她练网球。",
+        "outputFile": "otter-invest--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Her dad invests an hour every day in her tennis practice. Scene: On a public tennis court, a father feeds balls to his daughter who swings hard. Avoid: No text."
+    },
+    {
+      "seq": 366,
+      "candidate": 113,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:transition#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "transition",
+      "pos": "n.",
+      "sense": "转变",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "Starting his first job was a big transition for him.",
+        "chinese": "开始第一份工作对他来说是个很大的转变。",
+        "highlight": "transition",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A young man in a new shirt and tie walks nervously into an office lobby on his first day, holding a box of things.",
+        "avoid": "No signs.",
+        "people": "person",
+        "sceneCategory": "work",
+        "altZh": "配图：开始第一份工作对他来说是个很大的转变。",
+        "outputFile": "otter-transition--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Starting his first job was a big transition for him. Scene: A young man in a new shirt and tie walks nervously into an office lobby on his first day, holding a box of things. Avoid: No signs."
+    },
+    {
+      "seq": 367,
+      "candidate": 92,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:a-bit-of-sth#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "a bit of sth",
+      "pos": "短语",
+      "sense": "一点儿；少量的",
+      "examCount": 2,
+      "drawability": "B",
+      "sentence": {
+        "english": "Add a bit of salt to the soup.",
+        "chinese": "往汤里加一点盐。",
+        "highlight": "a bit of",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Fingers sprinkle a pinch of salt into a pot of soup.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：往汤里加一点盐。",
+        "outputFile": "otter-a-bit-of-sth--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Add a bit of salt to the soup. Scene: Fingers sprinkle a pinch of salt into a pot of soup. Avoid: No text."
+    },
+    {
+      "seq": 368,
+      "candidate": 133,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:run#s9",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "run",
+      "pos": "n.",
+      "sense": "管理工作",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "She took over the running of the café.",
+        "chinese": "她接手了这家咖啡馆的经营。",
+        "highlight": "running",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A young woman behind a small café counter writes the day's orders and greets a customer.",
+        "avoid": "No menu text.",
+        "people": "person",
+        "sceneCategory": "work",
+        "altZh": "配图：她接手了这家咖啡馆的经营。",
+        "outputFile": "otter-run--s9--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She took over the running of the café. Scene: A young woman behind a small café counter writes the day's orders and greets a customer. Avoid: No menu text."
+    },
+    {
+      "seq": 369,
+      "candidate": 173,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:take-off#s2",
+      "book": null,
+      "kind": "phrase",
+      "headword": "take (sth) off",
+      "pos": "短语",
+      "sense": "去掉；解除",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Her brother took the dishes off her hands so she could study.",
+        "chinese": "哥哥把洗碗的活揽了过去，好让她去学习。",
+        "highlight": "took",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "In a kitchen, a brother takes over the sink while his sister walks to her desk with books.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：哥哥把洗碗的活揽了过去，好让她去学习。",
+        "outputFile": "otter-take-off--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Her brother took the dishes off her hands so she could study. Scene: In a kitchen, a brother takes over the sink while his sister walks to her desk with books. Avoid: No text."
+    },
+    {
+      "seq": 370,
+      "candidate": 175,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:listen-to#s2",
+      "book": null,
+      "kind": "phrase",
+      "headword": "listen to",
+      "pos": "短语",
+      "sense": "听从；重视（建议或信号）",
+      "examCount": 4,
+      "drawability": "C",
+      "sentence": {
+        "english": "Listen to your doctor and wear the knee brace.",
+        "chinese": "听医生的话，戴上护膝。",
+        "highlight": "Listen to",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A doctor fits a knee brace on a teenage basketball player sitting on an exam bed.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：听医生的话，戴上护膝。",
+        "outputFile": "otter-listen-to--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Listen to your doctor and wear the knee brace. Scene: A doctor fits a knee brace on a teenage basketball player sitting on an exam bed. Avoid: No text."
+    },
+    {
+      "seq": 371,
+      "candidate": 427,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:in#s32",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "in",
+      "pos": "prep.",
+      "sense": "穿着……；裹着……",
+      "examCount": 2,
+      "drawability": "B",
+      "sentence": {
+        "english": "The girl in the raincoat is my sister.",
+        "chinese": "穿雨衣的女孩是我妹妹。",
+        "highlight": "in",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Children wait at a rainy bus stop; one small girl wears a hooded raincoat and boots.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "street",
+        "altZh": "配图：穿雨衣的女孩是我妹妹。",
+        "outputFile": "otter-in--s32--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The girl in the raincoat is my sister. Scene: Children wait at a rainy bus stop; one small girl wears a hooded raincoat and boots. Avoid: No text."
+    },
+    {
+      "seq": 372,
+      "candidate": 372,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:by-oneself#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "by oneself",
+      "pos": "短语",
+      "sense": "独自；自行（不靠帮助或干预）",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "It's fun to build a model by yourself.",
+        "chinese": "自己一个人拼模型很有意思。",
+        "highlight": "by yourself",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy alone at his desk fits the last wing onto a model plane.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：自己一个人拼模型很有意思。",
+        "outputFile": "otter-by-oneself--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: It's fun to build a model by yourself. Scene: A boy alone at his desk fits the last wing onto a model plane. Avoid: No text."
+    },
+    {
+      "seq": 373,
+      "candidate": 329,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:free#s6",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "free",
+      "pos": "adv.",
+      "sense": "免费",
+      "examCount": 3,
+      "drawability": "C",
+      "sentence": {
+        "english": "At the market, you can taste the cheese free.",
+        "chinese": "在集市上你可以免费尝奶酪。",
+        "highlight": "free",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A stallholder offers cheese samples on toothpicks to passing shoppers.",
+        "avoid": "No signs or prices.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：在集市上你可以免费尝奶酪。",
+        "outputFile": "otter-free--s6--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: At the market, you can taste the cheese free. Scene: A stallholder offers cheese samples on toothpicks to passing shoppers. Avoid: No signs or prices."
+    },
+    {
+      "seq": 374,
+      "candidate": 399,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:price#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "price",
+      "pos": "v.",
+      "sense": "给……定价",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The shopkeeper priced the new books.",
+        "chinese": "店主给新书定了价。",
+        "highlight": "priced",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A shopkeeper sticks small blank price labels onto a stack of new books.",
+        "avoid": "No numbers or text.",
+        "people": "person",
+        "sceneCategory": "work",
+        "altZh": "配图：店主给新书定了价。",
+        "outputFile": "otter-price--s3--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The shopkeeper priced the new books. Scene: A shopkeeper sticks small blank price labels onto a stack of new books. Avoid: No numbers or text."
+    },
+    {
+      "seq": 375,
+      "candidate": 260,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:need#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "need",
+      "pos": "n.",
+      "sense": "需要；必要性",
+      "examCount": 3,
+      "drawability": "C",
+      "sentence": {
+        "english": "There is a great need for rain this summer.",
+        "chinese": "今年夏天非常需要下雨。",
+        "highlight": "need",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A cracked dry field with wilted plants under a clear hot sky.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：今年夏天非常需要下雨。",
+        "outputFile": "otter-need--s3--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There is a great need for rain this summer. Scene: A cracked dry field with wilted plants under a clear hot sky. Avoid: No people."
+    },
+    {
+      "seq": 376,
+      "candidate": 202,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:break#s6",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "break",
+      "pos": "v.",
+      "sense": "（使）心碎；（使）垮掉",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "It broke his heart to leave his old dog.",
+        "chinese": "要离开他的老狗，他心都碎了。",
+        "highlight": "broke",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy kneels hugging an old dog beside a moving van.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：要离开他的老狗，他心都碎了。",
+        "outputFile": "otter-break--s6--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: It broke his heart to leave his old dog. Scene: A boy kneels hugging an old dog beside a moving van. Avoid: No text."
+    },
+    {
+      "seq": 377,
+      "candidate": 435,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:outperform#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "outperform",
+      "pos": "v.",
+      "sense": "表现胜过；超过",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "The smallest runner outperformed the others.",
+        "chinese": "个子最小的跑者超过了其他人。",
+        "highlight": "outperformed",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "In a school race, the smallest boy pulls ahead of taller runners near the finish.",
+        "avoid": "No numbers.",
+        "people": "people",
+        "sceneCategory": "sport",
+        "altZh": "配图：个子最小的跑者超过了其他人。",
+        "outputFile": "otter-outperform--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The smallest runner outperformed the others. Scene: In a school race, the smallest boy pulls ahead of taller runners near the finish. Avoid: No numbers."
+    },
+    {
+      "seq": 378,
+      "candidate": 481,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:take-back#s2",
+      "book": null,
+      "kind": "phrase",
+      "headword": "take (sb/sth) back",
+      "pos": "短语",
+      "sense": "拿回；夺回",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "She took back her book from her brother.",
+        "chinese": "她从弟弟那里拿回了自己的书。",
+        "highlight": "took back",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl takes a book back from her younger brother on the sofa.",
+        "avoid": "No titles.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：她从弟弟那里拿回了自己的书。",
+        "outputFile": "otter-take-back--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She took back her book from her brother. Scene: A girl takes a book back from her younger brother on the sofa. Avoid: No titles."
+    },
+    {
+      "seq": 379,
+      "candidate": 469,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:reshape#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "reshape",
+      "pos": "v.",
+      "sense": "重新组织；重新安排",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "He reshaped the clay into a bird.",
+        "chinese": "他把陶泥重新捏成了一只鸟。",
+        "highlight": "reshaped",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Hands press and pinch a lump of clay into the shape of a small bird.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：他把陶泥重新捏成了一只鸟。",
+        "outputFile": "otter-reshape--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He reshaped the clay into a bird. Scene: Hands press and pinch a lump of clay into the shape of a small bird. Avoid: No text."
+    },
+    {
+      "seq": 380,
+      "candidate": 341,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:pioneer#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "pioneer",
+      "pos": "v.",
+      "sense": "开创；率先采用",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "This village pioneered the use of solar cookers.",
+        "chinese": "这个村子率先用上了太阳能灶。",
+        "highlight": "pioneered",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Villagers cook pots of food on dish-shaped solar cookers in a sunny yard.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "work",
+        "altZh": "配图：这个村子率先用上了太阳能灶。",
+        "outputFile": "otter-pioneer--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: This village pioneered the use of solar cookers. Scene: Villagers cook pots of food on dish-shaped solar cookers in a sunny yard. Avoid: No text."
+    },
+    {
+      "seq": 381,
+      "candidate": 323,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:stranger#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "stranger",
+      "pos": "n.",
+      "sense": "不熟悉某事的人",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "He is a stranger to chopsticks.",
+        "chinese": "他从没用过筷子。",
+        "highlight": "stranger",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A tourist in a noodle shop struggles with chopsticks as noodles slip back into the bowl.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "public",
+        "altZh": "配图：他从没用过筷子。",
+        "outputFile": "otter-stranger--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He is a stranger to chopsticks. Scene: A tourist in a noodle shop struggles with chopsticks as noodles slip back into the bowl. Avoid: No text."
+    },
+    {
+      "seq": 382,
+      "candidate": 334,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:turn-to-sb-sth#s2",
+      "book": null,
+      "kind": "phrase",
+      "headword": "turn to sb/sth",
+      "pos": "短语",
+      "sense": "转向（新的对象）；转而采用",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "When the bus didn't come, we turned to bikes.",
+        "chinese": "公交车没来，我们转而骑自行车。",
+        "highlight": "turned to",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Two students unlock shared bikes beside an empty bus stop.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "street",
+        "altZh": "配图：公交车没来，我们转而骑自行车。",
+        "outputFile": "otter-turn-to-sb-sth--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: When the bus didn't come, we turned to bikes. Scene: Two students unlock shared bikes beside an empty bus stop. Avoid: No text."
+    },
+    {
+      "seq": 383,
+      "candidate": 356,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:pay#s4",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "pay",
+      "pos": "v.",
+      "sense": "有报酬；产生收入",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "Her weekend job at the café pays well.",
+        "chinese": "她周末在咖啡馆打工报酬不错。",
+        "highlight": "pays",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A café manager hands a pay envelope to a smiling teenage worker in an apron.",
+        "avoid": "No numbers.",
+        "people": "people",
+        "sceneCategory": "work",
+        "altZh": "配图：她周末在咖啡馆打工报酬不错。",
+        "outputFile": "otter-pay--s4--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Her weekend job at the café pays well. Scene: A café manager hands a pay envelope to a smiling teenage worker in an apron. Avoid: No numbers."
+    },
+    {
+      "seq": 384,
+      "candidate": 498,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:reason#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "reason",
+      "pos": "v.",
+      "sense": "推理",
+      "examCount": 3,
+      "drawability": "C",
+      "sentence": {
+        "english": "The detective reasoned that the thief came through the window.",
+        "chinese": "侦探推断小偷是从窗户进来的。",
+        "highlight": "reasoned",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A detective crouches by an open window studying muddy footprints with a magnifying glass.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：侦探推断小偷是从窗户进来的。",
+        "outputFile": "otter-reason--s3--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The detective reasoned that the thief came through the window. Scene: A detective crouches by an open window studying muddy footprints with a magnifying glass. Avoid: No text."
+    },
+    {
+      "seq": 385,
+      "candidate": 331,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:promise#s4",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "promise",
+      "pos": "v.",
+      "sense": "有望带来",
+      "examCount": 3,
+      "drawability": "C",
+      "sentence": {
+        "english": "The warm wind promised an early spring.",
+        "chinese": "暖风预示着春天会早来。",
+        "highlight": "promised",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Melting snow drips from a branch with the first small buds opening.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：暖风预示着春天会早来。",
+        "outputFile": "otter-promise--s4--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The warm wind promised an early spring. Scene: Melting snow drips from a branch with the first small buds opening. Avoid: No people."
+    },
+    {
+      "seq": 386,
+      "candidate": 250,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:communication#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "communication",
+      "pos": "n.",
+      "sense": "信息；函件；传达的内容",
+      "examCount": 4,
+      "drawability": "C",
+      "sentence": {
+        "english": "The postman brought an important communication from the school.",
+        "chinese": "邮递员送来了学校的一封重要信函。",
+        "highlight": "communication",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A postman hands an envelope to a mother at her front door.",
+        "avoid": "No text on the envelope.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：邮递员送来了学校的一封重要信函。",
+        "outputFile": "otter-communication--s2--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The postman brought an important communication from the school. Scene: A postman hands an envelope to a mother at her front door. Avoid: No text on the envelope."
+    },
+    {
+      "seq": 387,
+      "candidate": 251,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:forbidden-fruit#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "forbidden fruit",
+      "pos": "短语",
+      "sense": "禁果；被禁止却有吸引力的东西",
+      "examCount": 4,
+      "drawability": "C",
+      "sentence": {
+        "english": "The cake for the party was forbidden fruit to the kids.",
+        "chinese": "给聚会准备的蛋糕对孩子们来说是碰不得的禁果。",
+        "highlight": "forbidden fruit",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Two kids peek longingly at a big cake on the kitchen counter.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：给聚会准备的蛋糕对孩子们来说是碰不得的禁果。",
+        "outputFile": "otter-forbidden-fruit--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The cake for the party was forbidden fruit to the kids. Scene: Two kids peek longingly at a big cake on the kitchen counter. Avoid: No text."
+    },
+    {
+      "seq": 388,
+      "candidate": 211,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:sustainability#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "sustainability",
+      "pos": "n.",
+      "sense": "可持续性",
+      "examCount": 2,
+      "drawability": "C",
+      "sentence": {
+        "english": "The farm cares about sustainability: it uses rainwater and compost.",
+        "chinese": "这个农场注重可持续发展：用雨水，也用堆肥。",
+        "highlight": "sustainability",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A small farm with rainwater tanks, compost bins and neat vegetable beds.",
+        "avoid": "No people, no text.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：这个农场注重可持续发展：用雨水，也用堆肥。",
+        "outputFile": "otter-sustainability--s1--b010--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The farm cares about sustainability: it uses rainwater and compost. Scene: A small farm with rainwater tanks, compost bins and neat vegetable beds. Avoid: No people, no text."
     }
   ]
 }
