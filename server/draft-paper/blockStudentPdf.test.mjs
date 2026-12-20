@@ -158,3 +158,12 @@ test('validateBlockPlan: lowStartAccepted is an optional note and only ever true
   assert.deepEqual(validateBlockPlan(plan, 'noListening8'), plan)
   assert.throws(() => validateBlockPlan({ ...plan, lowStartAccepted: false }, 'noListening8'), /分块分页计划无效/)
 })
+
+test('validateBlockPlan: orphanAccepted is only ever true and only on the continuous tier', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'listening8', tier: 'continuous', fontSizePt: 10.5, pageCount: 8, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 24, continuation: 24 }, orphanAccepted: true,
+    blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 8, lineHeightPt: 14 }] }
+  assert.deepEqual(validateBlockPlan(plan, 'listening8'), plan)
+  assert.throws(() => validateBlockPlan({ ...plan, orphanAccepted: false }, 'listening8'), /分块分页计划无效/)
+  assert.throws(() => validateBlockPlan({ ...plan, tier: 'over' }, 'listening8'), /分块分页计划无效/)
+})
