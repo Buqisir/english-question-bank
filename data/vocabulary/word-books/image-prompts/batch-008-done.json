@@ -1998,5 +1998,130 @@
     "seq": 400,
     "outputFile": "otter-take-up--s2--b008--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 401,
+    "outputFile": "otter-feed--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 402,
+    "outputFile": "otter-unexpected--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 403,
+    "outputFile": "otter-wheel--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 404,
+    "outputFile": "otter-penguin--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 405,
+    "outputFile": "otter-rise--s6--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 406,
+    "outputFile": "otter-out--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 407,
+    "outputFile": "otter-secret--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 408,
+    "outputFile": "otter-come-with--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 409,
+    "outputFile": "otter-long--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 410,
+    "outputFile": "otter-rest--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 411,
+    "outputFile": "otter-agree-with-sb--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 412,
+    "outputFile": "otter-kill--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 413,
+    "outputFile": "otter-through--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 414,
+    "outputFile": "otter-total--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 415,
+    "outputFile": "otter-young--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 416,
+    "outputFile": "otter-world--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 417,
+    "outputFile": "otter-cut-down--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 418,
+    "outputFile": "otter-get-into--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 419,
+    "outputFile": "otter-grassland--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 420,
+    "outputFile": "otter-musical--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 421,
+    "outputFile": "otter-take-away--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 422,
+    "outputFile": "otter-next--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 423,
+    "outputFile": "otter-piece--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 424,
+    "outputFile": "otter-for--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 425,
+    "outputFile": "otter-like--s2--b008--v3.svg",
+    "note": ""
   }
 ]
