@@ -25,7 +25,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/senseForm.mjs'
+import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.EQB_SENSE_BASE || 'https://eqbank.cc'
@@ -122,7 +122,7 @@ export function packetItem(item, queue, idx) {
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
       senses: judgeSenses(queue.entries[entryId]?.senses) })),
     // 题面标出词形（规划 12-20）：这处就是某个 form，带「仅 form」的义项是它专用的（常作形容词）。
-    ...(hit.length ? { formNote: `本处词形 ${hit[0].form}：标「仅 ${hit[0].form}」的义项只用于这个词形（多作形容词），其余义项是原形的用法` } : {}),
+    ...(hit.length ? { formNote: `本处词形 ${hit[0].form}：标「仅 ${hit[0].senseForm}」的义项只用于这个词形${hit[0].senseForm === hit[0].form ? '' : `（${hit[0].form} 是它的另一种拼法）`}（多作形容词），其余义项是原形的用法` } : {}),
   }
 }
 
@@ -184,11 +184,13 @@ export function sensesForSurface(senses, surface) {
   return String(surface ?? '') ? senses.filter(sense => !sense.form || formMatches(sense, surface)) : senses
 }
 // 这处的表面形式是哪些候选词条的 form（[{ entryId, form }]）。命中的行不走近邻和单义项直判，交 Agent，直到规划放回。
+const queueSenses = (entries, entryId) => entries?.[entryId]?.senses ?? []
 export function formHit(item, entries = {}) {
   const form = surfaceOf(item)
   if (!form) return []
-  return (item.candidates ?? (item.entryId ? [item.entryId] : [])).filter(entryId => (entries?.[entryId]?.senses ?? [])
-    .some(sense => formMatches(sense, form))).map(entryId => ({ entryId, form }))
+  return (item.candidates ?? (item.entryId ? [item.entryId] : [])).filter(entryId => queueSenses(entries, entryId)
+    .some(sense => formMatches(sense, form))).map(entryId => ({ entryId, form,
+    senseForm: queueSenses(entries, entryId).find(sense => formMatches(sense, form)).form }))
 }
 
 // 同时是常见人名/地名的单义项词条（poppy、turner 等，名单 single-sense-skip-entries.json）不走单义项直判：
