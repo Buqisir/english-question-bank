@@ -24,9 +24,9 @@ function textOfInlines(inlines) {
     .join('')
 }
 
-// 印刷折行合成的段落：合进来的各半段的文字 inline 仍带原块 id（text:<块 id>:<序号>），中间的空格是
+// 印刷折行合成的段落：合进来的各半段的文字 inline 仍带原块 id（text:<块 id>:<序号>，强调切开的是 …:<序号>:run-K），中间的空格是
 // text:paragraph-join:…:separator:N。返回叶内 UTF-16 区间和原块 id；只有一个原块或认不出 id 时返回 null。
-const INLINE_SOURCE_BLOCK = /^text:(block:.+):\d+$/u
+const INLINE_SOURCE_BLOCK = /^text:(block:.+?):\d+(?::run-\d+)?$/u
 const JOIN_SEPARATOR = /^text:paragraph-join:/u
 export function sourcePartsOfInlines(inlines) {
   if (!Array.isArray(inlines)) return null

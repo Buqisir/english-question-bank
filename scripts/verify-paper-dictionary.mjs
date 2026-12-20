@@ -30,7 +30,8 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from '../se
 import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
-import { sourcePartsOfInlines } from '../shared/paper-selection/sourceProjection.mjs'
+import { sourcePartsOfInlines, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
+import { selectionSpans } from '../server/paper-dictionary/sideLookup.mjs'
 import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
@@ -1081,7 +1082,25 @@ evilRuntime.close()
           JSON.stringify(sourcePartsOfInlines(inlines)) === JSON.stringify([
             { id: 'block:x:p1', start: 0, end: phraseText.length }, { id: 'block:x:p2', start: second, end: joinedText.length }])
           && sourcePartsOfInlines(inlines.slice(0, 1)) === null
-          && sourcePartsOfInlines([{ kind: 'text', nodeId: 'text:odd', text: 'a' }, ...inlines]) === null)
+          && sourcePartsOfInlines([{ kind: 'text', nodeId: 'text:odd', text: 'a' }, ...inlines]) === null
+          && sourcePartsOfInlines([{ ...inlines[0], nodeId: 'text:block:x:p1:1:run-2' }, ...inlines.slice(1)])?.[0]?.id === 'block:x:p1')
+        {
+          // 从投影走一遍：前面还有一段时，叶子偏移和原块区间都要对。
+          const streams = streamsFromProjectedGroup({ groupId: 'g', groupType: 'reading', questions: [], blocks: [
+            { kind: 'paragraph', nodeId: 'block:x:p0', role: 'body', text: 'Intro.', inlines: [{ kind: 'text', nodeId: 'text:block:x:p0:1', text: 'Intro.' }] },
+            { kind: 'paragraph', nodeId: 'block:x:p1', role: 'body', text: joinedText, inlines },
+            { kind: 'paragraph', nodeId: 'block:x:p9', role: 'body', text: 'Other text.', inlines: [{ kind: 'text', nodeId: 'text:block:x:p9:1', text: 'Other' }] },
+          ] })
+          const leaves = streams[0]?.leaves ?? []
+          const joinedLeaf = leaves[1]
+          const due = joinedText.indexOf('Due to')
+          const spans = selectionSpans([{ stream: streams[0], segment: { start: joinedLeaf.start + due, end: joinedLeaf.start + due + 6 } }])
+          check('the projection puts source parts on a joined body paragraph only, and spans land in the right source block',
+            !leaves[0].sourceParts && !leaves[2]?.sourceParts && joinedLeaf.start === 7
+            && JSON.stringify(spans.map(({ locator, from, to, whole }) => ({ locator, from, to, whole })))
+              === JSON.stringify([{ locator: 'block:x:p2', from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, whole: true }]),
+            JSON.stringify({ leaves, spans: spans.map(({ locator, from, to }) => ({ locator, from, to })) }))
+        }
         activeSource = { ...phraseSource, paperId: 'paper-side-joined', streams: [{ streamId: 'joined', text: joinedText, role: 'passage-body',
           groupId: 'g', flow: true, length: joinedText.length, leaves: [{ kind: 'paragraph', id: 'p1', start: 0, end: joinedText.length,
             sourceParts: [{ id: 'p1', start: 0, end: phraseText.length }, { id: 'p2', start: second, end: joinedText.length }] }] }] }
