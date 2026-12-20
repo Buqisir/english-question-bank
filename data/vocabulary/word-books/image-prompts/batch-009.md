@@ -1,8 +1,8 @@
-# 词图第 009 批（已出 349 张，画风 v3）
+# 词图第 009 批（已出 418 张，画风 v3）
 
-第 009 批 = 「画满所有义项」圈一第四批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1061–1560 个义项（第 008 批之后）逐条判能不能画（已判 400 个：A 89 / B 142 / C 118 / N 51；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 009 批 = 「画满所有义项」圈一第四批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1061–1560 个义项（第 008 批之后）逐条判能不能画（已判 500 个：A 102 / B 171 / C 145 / N 82；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 79 / 多人 153 / 只有手 23 / 无人 94（无人或只有手 33.5%）。例句：新写待批 313、真题 29、已批 7。
+统计：一个人 97 / 多人 178 / 只有手 25 / 无人 118（无人或只有手 34.2%）。例句：新写待批 375、真题 35、已批 8。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -355,3 +355,72 @@
 | 347 | paper | n. 报纸 | Grandpa reads the paper every morning. | 新写待批 | person | home | An old man reads a newspaper at the breakfast table. |
 | 348 | period | n. 历史时期 | This museum shows clothes from the Tang period. | 新写待批 | none | public | Museum glass cases display ancient Chinese robes and hairpins. |
 | 349 | shake | v. 摇晃 | The wind shook the trees. | 新写待批 | none | nature | Strong wind bends and shakes the trees in a park. |
+| 350 | take a short cut | 动词短语 抄近路；走捷径 | We took a short cut through the park. | 新写待批 | people | nature | Two kids leave the main road and cut across a park lawn along a worn path. |
+| 351 | team up with | 短语 与……联手合作 | The kids teamed up with their neighbours to clean the river. | 新写待批 | people | nature | Children and adults in boots pull rubbish out of a small river together. |
+| 352 | life | n. 生物总称 | The pond is full of life. | 新写待批 | none | nature | A pond crowded with frogs, fish, dragonflies, snails and water plants. |
+| 353 | correct | adj. 正确的；准确的；合适的 | Choose the correct key to open the box. | 新写待批 | hands | close-up | Hands try one key from a big bunch in the lock of a small wooden box. |
+| 354 | desirable | adj. 值得想要的；令人满意的 | Homes near the park are very desirable. | 新写待批 | none | street | A row of pretty houses facing a green park, one with a newly sold look and flowers at the door. |
+| 355 | go | v. 进展 | Everything was going smoothly until Jeff started frying the bread. | 真题 | person | home | A boy cooks breakfast in a tidy kitchen, cheerfully cracking eggs, bread ready by the pan. |
+| 356 | in | prep. 在（某段时间） | In spring, the hills turn green. | 新写待批 | none | nature | Rolling hills covered in new grass and blossoming trees. |
+| 357 | like crazy | 短语 发疯似地；拼命地；极快地 | The dog ran around like crazy in the snow. | 新写待批 | none | home | A dog races in wild circles through fresh snow in a garden. |
+| 358 | set | v. 布置任务 | The coach set each team a task. | 新写待批 | people | sport | A coach hands a card to each small group of students on a field. |
+| 359 | corner | n. （地区或领域的）一角；偏远处 | They live in a quiet corner of the country. | 新写待批 | none | nature | A single farmhouse in a far-off valley surrounded by mountains. |
+| 360 | from life | 短语 对照真人、实物或实景（作画等） | Paint often and paint from life. | 新写待批 | person | home | An art student paints a real vase of flowers set on a table in front of her. |
+| 361 | go up | 短语 走近；走上前去 | I went up to my new teammate and introduced myself. | 真题 | people | sport | On a sports field, a boy walks up to a new teammate and offers a handshake. |
+| 362 | humour | n. 幽默；诙谐 | His speech was full of humour. | 新写待批 | people | public | An audience laughs as a speaker at a small podium tells a funny story. |
+| 363 | hurt | v. 疼痛 | My knee hurts after the long walk. | 新写待批 | person | nature | A hiker sits on a rock rubbing a sore knee. |
+| 364 | meet up with sb | 短语 和……碰面；遇见 | I met up with an old friend at a café. | 新写待批 | people | public | Two old friends greet each other with a hug at a café table. |
+| 365 | move (sb/sth) up | 短语 向前移动；往前挪 | Please move up so others can sit. | 新写待批 | people | travel | On a crowded bench at a station, people shift along to make room for an old man. |
+| 366 | reproduce | v. 复制图像或内容 | He reproduced the famous painting by hand. | 新写待批 | person | work | An artist copies a landscape painting onto a blank canvas, the original on a stand beside him. |
+| 367 | ring (sb/sth) up | 短语 给……打电话 | I rang up my grandma to wish her happy birthday. | 新写待批 | person | home | A girl smiles while talking on the phone at home, a cake on the table behind her. |
+| 368 | take (sb/sth) out | 短语 （从图书馆）借出；借阅 | I took out three books from the library. | 新写待批 | person | public | A girl scans three books at a self-service machine in a library. |
+| 369 | warm (sb/sth) up | 短语 热身；为活动做准备 | The players warmed up before the match. | 新写待批 | people | sport | Football players jog and stretch on the pitch before a match. |
+| 370 | wash | v. 被水冲掉 | The rain washed the chalk drawing away. | 新写待批 | none | street | A chalk drawing on a pavement is washing away in the rain, colours running into a drain. |
+| 371 | dark | adj. 阴暗的；令人不快或可怕的 | The old house looked dark and scary. | 新写待批 | none | street | An old empty house with broken shutters and twisted trees on a cloudy evening. |
+| 372 | look down | 短语 低头看；朝下看 | She looked down from the top of the tower. | 新写待批 | person | street | A girl leans on the railing at the top of a tower and looks down at the tiny streets below. |
+| 373 | pizza | n. 比萨饼 | We shared a big pizza for dinner. | 新写待批 | people | home | Friends around a table each pull a slice from one big pizza. |
+| 374 | increase | adj. 增加了的 | Increased rain filled the lake. | 新写待批 | none | nature | A lake brimming right up to the edge of a path and a half-covered bench. |
+| 375 | northwestern | adj. 西北的；来自或朝向西北的 | The northwestern part of China has great deserts. | 新写待批 | none | nature | Huge sand dunes under a clear sky with a line of camels in the distance. |
+| 376 | accessible | adj. 容易到达的 | The museum is accessible to wheelchair users. | 新写待批 | people | public | A wheelchair user rolls up a gentle ramp into a museum as a visitor holds the door. |
+| 377 | come | v. 以某种形式存在、提供或呈现 | These shoes come in three colours. | 新写待批 | none | public | Three pairs of the same shoe in white, grey and black on a shop shelf. |
+| 378 | save | v. 救助 | Thanks to them, a family was saved from the fire. | 真题 | people | street | Firefighters lead a family away from a burning house to safety. |
+| 379 | have fun | 短语 玩得开心；享受乐趣 | The kids had fun in the snow. | 新写待批 | people | nature | Children build a snowman and throw snowballs in a park. |
+| 380 | line | n. 电线 | Drones are already being used to examine high-tension electrical lines. | 真题 | none | nature | A small drone flies along high-voltage power lines across fields. |
+| 381 | tall | adj. 身材高的 | My brother is very tall. | 新写待批 | people | home | A tall teenager ducks under a doorway while his mother beside him reaches only his shoulder. |
+| 382 | drop | n. 下降；降幅 | There was a big drop in temperature last night. | 新写待批 | none | home | Morning frost covers flowers and a car roof after a cold night. |
+| 383 | warm | v. 变暖 | The weather warmed in April. | 新写待批 | none | nature | Snow melts off a field and the first buds open on the trees. |
+| 384 | offer | n. 提议；主动表示愿意 | She accepted his offer of a ride home. | 新写待批 | people | street | In the rain, a neighbour holds his car door open for a woman with heavy shopping bags. |
+| 385 | Miss | v. 想念 | “I’ll miss these old boats,” he said as we parted. | 真题 | person | travel | An old ferryman stands on a pier looking fondly at a row of old wooden boats. |
+| 386 | bill | n. 纸币 | He paid with a ten-dollar bill. | 已批 | hands | close-up | A hand passes a folded banknote across a shop counter. |
+| 387 | chatter | n. 闲聊；喋喋不休的话 | The chatter of children filled the bus. | 新写待批 | people | travel | A school bus full of children all talking at once. |
+| 388 | flatten | v. 把……压平 | He flattened the cardboard boxes for recycling. | 新写待批 | person | home | A man steps on empty cardboard boxes to flatten them in a garage. |
+| 389 | print | n. 印刷媒介 | Grandpa still reads the news in print. | 新写待批 | person | travel | On a train, an old man reads a printed newspaper among passengers. |
+| 390 | school | n. 学院 | My sister goes to art school. | 新写待批 | person | school | A young woman with a large portfolio walks into an old art college building. |
+| 391 | bamboo | n. / adj. 竹材；竹制的 | Grandpa made a chair out of bamboo. | 新写待批 | person | home | An old man ties bamboo poles together to finish a bamboo chair in a yard. |
+| 392 | drop | v. （使）下降；（使）减少 | The lake dropped during the dry summer. | 新写待批 | none | nature | A lake with a wide dry cracked shore and a small boat stranded far from the water. |
+| 393 | ground | n. 场地 | The school has a big sports ground. | 新写待批 | none | sport | A large empty sports ground with a running track and goals beside a school. |
+| 394 | quiet | adj. 清静的 | They live on a quiet street by the river. | 新写待批 | none | street | A quiet street of small houses along a river, no cars, a cat on a wall. |
+| 395 | tea | n. 茶叶 | Workers pick tea on the hillside. | 新写待批 | people | nature | Workers with baskets pick tea leaves on terraced green hills. |
+| 396 | give | v. 赋予 | The new paint gave the old room a fresh look. | 新写待批 | none | home | A freshly painted bright room with a ladder and paint tin left in the corner. |
+| 397 | overnight | adv. 过夜；整夜 | We stayed overnight in a mountain hut. | 新写待批 | people | nature | A small mountain hut at night under stars, hikers' boots outside, a warm light in the window. |
+| 398 | upcoming | adj. 即将发生的 | The team is training hard for the upcoming match. | 新写待批 | people | sport | A basketball team runs drills in a gym late in the evening. |
+| 399 | copy | n. （书、报刊等的）一册；一份 | Every student got a copy of the new book. | 新写待批 | people | school | A teacher hands out identical new books to students at their desks. |
+| 400 | endless | adj. 无尽的 | Endless fields of sunflowers stretched to the sky. | 新写待批 | none | nature | Sunflower fields stretch to the horizon under a big sky. |
+| 401 | full-time | adv. 全职地；全时间地 | Her mother works full-time at the hospital. | 新写待批 | person | work | A nurse finishes a long shift, taking off her badge in a hospital corridor in the evening. |
+| 402 | score | v. 得到分数 | Our team scored well in the science quiz. | 新写待批 | people | school | A team of students cheers at a quiz table with a buzzer. |
+| 403 | rest | v. 休息 | The hikers rested under a tree. | 新写待批 | people | nature | Hikers sit and lie in the shade of a big tree, backpacks off. |
+| 404 | have | v. 吃 | He’s having breakfast. | 真题 | person | home | A boy eats breakfast at the kitchen table in the morning light. |
+| 405 | lifetime | n. 一生；存续期 | Over his lifetime, Grandpa planted a whole forest. | 新写待批 | person | nature | A very old man walks with a stick among tall trees he planted long ago. |
+| 406 | call | n. 号召；征集通知 | The town answered the call for blood donors. | 新写待批 | people | public | People line up at a small clinic to give blood. |
+| 407 | for free | 短语 免费地；不收费地 | The café gives out water for free. | 新写待批 | people | public | A café worker fills a cyclist's water bottle at the counter. |
+| 408 | overturn | v. 翻倒；弄翻 | The strong wind overturned the boat. | 新写待批 | none | nature | A small boat lies upside down on a beach after a storm. |
+| 409 | rock | v. 摇晃 | She rocked the baby to sleep. | 新写待批 | person | home | A mother in a rocking chair gently rocks a sleeping baby in her arms. |
+| 410 | size | n. （群体的）规模 | The size of the herd grows every spring. | 新写待批 | none | nature | A big herd of deer with many young fawns grazing in a meadow. |
+| 411 | station | n. 广播电台 | She works at a local radio station. | 新写待批 | person | work | A radio host speaks into a microphone in a small studio, headphones on. |
+| 412 | visit | v. 访问网站 | Visit our website for more photos. | 新写待批 | person | home | A girl browses a photo website on a laptop at home. |
+| 413 | woodland | n. 林地；树木覆盖的土地 | Deer live in the woodland behind our school. | 新写待批 | none | nature | Deer among trees in a woodland, a school roof just visible beyond. |
+| 414 | clear | v. 清理；移走；清除 | Workers cleared the snow from the road. | 新写待批 | people | street | Workers with shovels and a small plough clear snow from a road. |
+| 415 | flame | n. 火焰 | The flame of the candle moved in the wind. | 新写待批 | none | close-up | A candle flame bends in a draught by an open window. |
+| 416 | light (sth) up | 短语 照亮；使……发亮 | Lanterns lit up the street. | 新写待批 | none | street | Rows of lanterns light up a narrow street at night. |
+| 417 | line (sb/sth) up | 短语 排队；使排成一列 | The children lined up for lunch. | 新写待批 | people | school | Children line up with trays at a school canteen counter. |
+| 418 | organism | n. 生物；有机体 | Moss and other tiny organisms grow on this rock. | 新写待批 | none | nature | A close view of a damp rock covered in moss, lichen and tiny plants. |
