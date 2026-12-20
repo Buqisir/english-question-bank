@@ -2,7 +2,7 @@
 
 第 014 批 = 「画满所有义项」圈一第九批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3561–3809 个义项（第 013 批之后）逐条判能不能画（已判 249 个：B 1 / C 133 / N 115；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 34 / 多人 61 / 只有手 17 / 无人 22（无人或只有手 29.1%）。例句：新写已批 116、真题 18。
+统计：一个人 33 / 多人 60 / 只有手 19 / 无人 22（无人或只有手 30.6%）。例句：新写已批 116、真题 18。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -96,7 +96,7 @@
 | 88 | from near and far | 短语 从远近各地；从四面八方 | People from near and far crowd into these markets on daji days. | 真题 | people | street | A crowded country market with people arriving carrying baskets. |
 | 89 | get a taste of | 短语 初步体验；领略一下…… | We got a taste of farm life last summer. | 新写已批 | people | nature | Kids help feed calves on a farm. |
 | 90 | get the job done | 短语 把事情办成；达到预期效果 | Mum's old hammer got the job done. | 新写已批 | hands | close-up | A hand hammers the last nail into a birdhouse. |
-| 91 | get | v. 接受（诊疗或手术） | He got a flu shot at the clinic. | 新写已批 | people | public | A nurse gives a boy a shot in the arm. |
+| 91 | get | v. 接受（诊疗或手术） | He got a flu shot at the clinic. | 新写已批 | hands | public | A gloved hand gives a quick shot in a child's upper arm, a plaster ready. |
 | 92 | go back and do sth | 短语 回过头来再做某事 | I went back and checked my answers. | 新写已批 | person | school | A student at an exam desk flips back to the first page of the paper. |
 | 93 | go old school | 短语 采用传统做法；用老办法 | We went old school and wrote letters. | 新写已批 | hands | close-up | A hand writes a letter with a fountain pen, an envelope nearby. |
 | 94 | good | adj. 丰盛的 | We had a good meal after the hike. | 新写已批 | none | nature | A big spread of food on a wooden table outside a cabin, hiking boots by the bench. |
@@ -136,7 +136,7 @@
 | 128 | heavy lifting | 短语 一项任务中最费力的工作 | Dad did the heavy lifting when we moved house. | 新写已批 | people | home | A father carries a heavy armchair up the stairs while the kids carry small boxes. |
 | 129 | love | n. 心上人 | He gave the flowers to his love. | 新写已批 | people | street | A young man hands a bunch of flowers to a smiling young woman on a park bench. |
 | 130 | make a big deal of sth | 短语 把某事当成大事；小题大做 | Mum made a big deal of my tiny cut. | 新写已批 | people | home | A mother wraps a huge bandage around a boy's finger while he rolls his eyes. |
-| 131 | make up for lost time | 短语 弥补耽搁的时间；追回落下的进度 | After being ill, he studied hard to make up for lost time. | 新写已批 | person | home | A boy studies at a desk piled with books and worksheets late in the evening. |
+| 131 | make up for lost time | 短语 弥补耽搁的时间；追回落下的进度 | After being ill, he studied hard to make up for lost time. | 新写已批 | hands | home | Hands write in a notebook at a desk piled with books under a lamp at night. |
 | 132 | put (sb/sth) together | 短语 使人或事物相遇；把两者配在一起 | The teacher put us together for the project. | 新写已批 | people | school | A teacher brings two shy students to the same table with a poster board. |
 | 133 | way | adv. 远远；大大 | The coat is way too big for him. | 新写已批 | person | home | A small boy in a huge coat with sleeves hanging past his hands. |
 | 134 | draw (sb) into sth | 动词短语 把某人拉进谈话、活动或纷争中 | My sister drew me into the game. | 新写已批 | people | home | A girl pulls her shy younger brother by the hand into a circle game in the yard. |
