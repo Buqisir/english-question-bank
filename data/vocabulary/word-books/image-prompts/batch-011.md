@@ -1,8 +1,8 @@
-# 词图第 011 批（已出 83 张，画风 v3）
+# 词图第 011 批（已出 148 张，画风 v3）
 
-第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 100 个：A 22 / B 23 / C 38 / N 17；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 200 个：A 46 / B 36 / C 66 / N 52；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 17 / 多人 40 / 只有手 9 / 无人 17（无人或只有手 31.3%）。例句：新写已批 69、真题 13、已批 1。
+统计：一个人 27 / 多人 71 / 只有手 13 / 无人 37（无人或只有手 33.8%）。例句：新写已批 128、真题 18、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -89,3 +89,68 @@
 | 81 | ready | adj. 愿意的 | She is always ready to help. | 新写已批 | people | street | A girl helps an old man carry his shopping up the stairs. |
 | 82 | sacrifice | v. 牺牲 | She sacrificed her weekend to look after her grandma. | 新写已批 | people | home | A teenage girl reads to her grandmother in bed, while friends' bikes go past outside the window. |
 | 83 | simple | adj. 朴素的 | Her simple blue dress looked old but was neatly ironed. | 真题 | person | home | A girl in a simple neatly ironed dress stands in a doorway. |
+| 84 | translate | v. 转换成另一种形式 | She translated the story into a comic. | 新写已批 | person | home | A girl at her desk draws a row of comic panels beside an open storybook. |
+| 85 | unhealthy | adj. 对健康不利的 | Too much fast food is unhealthy. | 新写已批 | none | close-up | A tray piled with burgers, fries and big fizzy drinks. |
+| 86 | unsure | adj. 不确定的；拿不准的 | She looked unsure about jumping into the cold lake. | 新写已批 | person | nature | A girl stands at the end of a wooden jetty, arms wrapped around herself, looking down at the dark water. |
+| 87 | campfire | n. 露营篝火 | We sang songs around the campfire. | 新写已批 | people | nature | Friends sit around a campfire at night, one playing a guitar, all singing. |
+| 88 | campground | n. 露营地 | The campground was full of tents. | 新写已批 | none | nature | A grassy campground in a forest clearing crowded with tents and parked cars. |
+| 89 | float | v. 提出（想法） | Dad floated the idea of a camping trip at dinner. | 新写已批 | people | home | At a dinner table, a father talks with his hands open while his children lean in excitedly. |
+| 90 | frequent | adj. 经常的；频繁的 | There are frequent buses to the city. | 新写已批 | none | street | At a stop, buses arrive one right behind another along a city road. |
+| 91 | heater | n. 取暖器；加热器 | An old heater kept the room warm. | 新写已批 | none | home | A small heater glowing beside an armchair with a folded blanket. |
+| 92 | highway | n. 交通干线（水路或其他通道） | The river was once a busy highway for boats. | 新写已批 | none | travel | An old wide river crowded with sailing barges and small boats between two towns. |
+| 93 | seabed | n. 海底；海床 | A shipwreck lies on the seabed. | 新写已批 | none | nature | An old wooden shipwreck resting on the sandy seabed, fish swimming around. |
+| 94 | storybook | n. 故事书 | Mom reads a storybook to the twins. | 新写已批 | people | home | A mother on a bed reads a big picture storybook to two small twins tucked beside her. |
+| 95 | come to an end | 短语 结束；告终 | The summer holiday came to an end. | 新写已批 | people | nature | At sunset, a family packs up beach umbrellas and bags and walks off the beach. |
+| 96 | hit home | 短语 触动人心；使人切身体会到某事的重要性或真实性 | The photo of the dirty river really hit home. | 新写已批 | person | public | At an exhibition, a girl stares at a large photo of a river choked with rubbish. |
+| 97 | look | n. 看一眼 | Can I have a look at your new bike? | 新写已批 | people | street | A boy bends to look at his friend's shiny new bike on the pavement. |
+| 98 | remember | v. 纪念 | The town built a statue to remember the old mail carrier. | 新写已批 | people | street | Townspeople lay flowers at the foot of a statue of a postman with his bag. |
+| 99 | start | v. 启动 | He started the car. | 新写已批 | hands | close-up | A hand turns a key in a car's ignition. |
+| 100 | support | v. 托住 | Two strong posts support the roof. | 新写已批 | none | home | A porch roof held up by two thick wooden posts. |
+| 101 | through | adv. 穿过去 | The gate was open, so we walked through. | 新写已批 | people | nature | Two hikers walk through an open farm gate into a field. |
+| 102 | want | v. 最好做某事 | You'll want to bring a coat; it's cold up there. | 新写已批 | people | home | A mother hands a coat to a boy by the door before a mountain trip; snowy peaks through the window. |
+| 103 | cost | n. 代价；损失 | He saved the dog at the cost of his new shoes. | 新写已批 | person | nature | A boy in muddy ruined shoes holds a wet dog at the edge of a pond. |
+| 104 | make use of | 短语 利用；把……用起来 | We make use of old boxes as shelves. | 新写已批 | none | home | Wooden fruit crates stacked against a wall as shelves, holding books and plants. |
+| 105 | personally | adv. 就个人而言 | Personally, I prefer tea. | 新写已批 | people | public | At a café table, one friend holds a cup of tea while the others drink coffee. |
+| 106 | restless | adj. 坐立不安的 | The restless child couldn't sit still in the waiting room. | 新写已批 | people | public | In a waiting room, a small boy squirms and climbs on his chair while his mother holds his arm. |
+| 107 | trouble | v. 使烦恼 | Something was troubling her at dinner. | 新写已批 | person | home | A girl sits at a dinner table pushing food around her plate, staring down. |
+| 108 | visualize | v. 设想；想象 | Before the race, she visualized every turn. | 新写已批 | person | sport | A skier at the top of a slope stands with eyes closed, one hand tracing curves in the air. |
+| 109 | dead | adj. 失灵的；没电的；断线的 | The remote control’s batteries are dead. | 真题 | hands | close-up | Hands shake a remote control at a dark TV. |
+| 110 | festival | n. 节日 | We are going to have a music festival next month. | 已批 | people | public | A big outdoor music festival: a crowd in front of a stage with a band playing. |
+| 111 | full | adj. 遍布的 | The sky was full of kites. | 新写已批 | none | nature | A blue sky filled with dozens of kites of different shapes over a beach. |
+| 112 | glass | n. 玻璃杯 | She filled a glass with juice. | 新写已批 | hands | close-up | A hand pours juice from a jug into a glass. |
+| 113 | knock | n. 敲击声 | Emily awoke to a gentle knock on her car window. | 真题 | people | travel | A woman asleep in a snowbound car wakes as a man in a hat taps gently on the window. |
+| 114 | mess | v. 弄糟；搞砸 | At their next practice, Ruben messed up the festival song at the very beginning. | 真题 | people | school | At band practice, a boy at the drums winces as his bandmates turn to look. |
+| 115 | outside | n. 外部；外侧 | The outside of the house is painted white. | 新写已批 | none | street | A neat house with freshly painted white walls and dark window frames. |
+| 116 | overhead | adv. 在头顶上方 | Planes flew overhead. | 新写已批 | none | street | A view looking up between rooftops at two planes crossing the sky. |
+| 117 | split | v. 分成若干部分 | We split the pizza into eight slices. | 新写已批 | hands | close-up | Hands cut a pizza with a roller into equal slices. |
+| 118 | tower | n. 高楼 | Office towers line the river. | 新写已批 | none | street | Tall glass office towers along a river bank. |
+| 119 | workload | n. 工作量 | Her workload is heavy this week. | 新写已批 | person | work | A woman at a desk between tall piles of files, sleeves rolled up. |
+| 120 | act | n. 行为；一次具体的举动 | Helping the old man was an act of kindness. | 新写已批 | people | street | A teenager helps an old man pick up spilled oranges on the pavement. |
+| 121 | along | adv. 一起；一同（去、带上等） | Bring your dog along on the hike. | 新写已批 | people | nature | A family hiking up a trail with their dog trotting along beside them. |
+| 122 | broaden | v. 使变宽；扩大范围 | Workers broadened the narrow road. | 新写已批 | people | work | Workers with a roller and shovels lay new asphalt along the edge of a narrow road. |
+| 123 | order | n. 顺序 | The kids lined up in order of height. | 新写已批 | people | school | Children stand in a line from shortest to tallest on a playground. |
+| 124 | specially | adv. 专门地；特地 | Mom made this cake specially for me. | 新写已批 | people | home | A mother sets a homemade cake in front of her delighted son. |
+| 125 | automobile | n. 汽车 | Old automobiles line up at the car show. | 新写已批 | none | public | A row of shiny vintage automobiles parked on a lawn at a car show. |
+| 126 | bookshelf | n. 书架 | The bookshelf is full of comics. | 新写已批 | none | home | A bookshelf crammed with comic books in a kid's room. |
+| 127 | bookshop | n. 书店 | We spent an hour in the little bookshop. | 新写已批 | people | public | Two friends browse in a cosy little bookshop with books piled to the ceiling. |
+| 128 | campsite | n. 露营地 | We put up our tent at the campsite by the lake. | 新写已批 | people | nature | Two people stake a tent at a lakeside campsite. |
+| 129 | check (sb/sth) out | 短语 结账离开；办理退房 | We checked out of the hotel early. | 新写已批 | people | travel | A family with suitcases hands key cards to a hotel receptionist. |
+| 130 | come down | 短语 下来；从高处落下 | The cat won't come down from the tree. | 新写已批 | none | nature | A cat clinging to a high branch of a tree. |
+| 131 | downstream | adj. 下游的；顺流而下的 | The downstream villages were flooded. | 新写已批 | none | nature | A river spilling over its banks into villages further down the valley. |
+| 132 | hold (sb/sth) back | 短语 阻挡；遏制（前进或蔓延） | Sandbags held back the flood. | 新写已批 | none | street | A wall of sandbags keeping floodwater away from a row of houses. |
+| 133 | lighthouse | n. 灯塔 | The lighthouse shines over the dark sea. | 新写已批 | none | nature | A lighthouse on a rocky point sending a beam over the night sea. |
+| 134 | mommy | n. 妈妈 | "Mommy, look at me!" the girl shouted from the swing. | 新写已批 | people | nature | A girl swings high while her mother watches from a bench. |
+| 135 | motorbike | n. 摩托车 | Two friends rode a motorbike along the coast. | 新写已批 | people | travel | Two friends in helmets on a motorbike ride a coastal road. |
+| 136 | motorway | n. 高速公路 | Traffic is moving fast on the motorway. | 新写已批 | none | travel | A wide motorway with lanes of fast cars and trucks. |
+| 137 | organise | adj. 有组织的 | The school trip was well organised. | 新写已批 | people | school | Students in neat groups beside a coach while a teacher checks a clipboard. |
+| 138 | planter | n. 种植者 | Tea planters pick leaves on the hillside. | 新写已批 | people | nature | Tea planters with baskets pick leaves on terraced hillside rows. |
+| 139 | run around | 短语 到处跑；跑来跑去 | My three-year-old daughter Heidi ran around the backyard. | 真题 | person | home | A toddler girl runs around a backyard with arms out. |
+| 140 | say goodbye to sb/sth | 短语 向某人道别；与某人告别 | He said goodbye to the neighbors. | 真题 | people | street | A man waves goodbye to neighbours on their porches as he walks to his car. |
+| 141 | woodwork | n. 木制构件；木制品 | The old house has beautiful woodwork. | 新写已批 | none | home | A carved wooden staircase and door frame in an old house. |
+| 142 | action | n. 动作；举动；正在进行的事情 | Quick action saved the boy. | 新写已批 | people | sport | A lifeguard pulls a boy out of a pool. |
+| 143 | get | v. 使出去 | We got the kitten out of the drain. | 新写已批 | people | street | Two kids lift a kitten out of a street drain. |
+| 144 | good | adj. 健康的 | Grandpa is in good health. | 新写已批 | person | nature | An old man jogs along a riverside path in the morning. |
+| 145 | help | n. 有帮助的人或事物 | My big sister is a great help with homework. | 新写已批 | people | home | An older sister sits beside her little brother at a desk, helping with sums. |
+| 146 | make | v. 适合当……；会是个合适的…… | He will make a good teacher. | 新写已批 | people | sport | A teenager patiently teaches little kids to kick in a swimming pool. |
+| 147 | make | v. 赚得；获得收入 | She makes ten dollars a day selling lemonade. | 新写已批 | person | street | A girl at a lemonade stand counts coins into a jar. |
+| 148 | practice | v. 执业 | Dr. Li practices medicine in a small village. | 新写已批 | people | work | A village doctor checks an old woman's pulse in a simple clinic. |
