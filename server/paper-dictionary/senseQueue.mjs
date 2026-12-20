@@ -56,10 +56,16 @@ export function readGaokaoSingleSenseAllow(rootDir) {
 // 真题 single-sense 捷径默认不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）；
 // 只有放行名单里的词条例外（readGaokaoSingleSenseAllow）。
 // 折叠义也算义项（BUB-509）：1 个常见义加几个折叠义的词条不是单义项，否则卷里用的折叠义会被直写成常见义。
-export function singleSenseOf(entry, tier, gaokaoAllow = null) {
+// 带 form 的义项（只用于某个词形，规划 12-20）：这处的表面形式就是某个 form → 不直判，交 Agent；
+// 表面形式是别的词形 → 不算那些 form 义项（develop 只剩一个非 form 义项时 develops 照常直判，developed 不直判）。
+// 不知道表面形式时按全部义项算（保守）。
+export function singleSenseOf(entry, tier, gaokaoAllow = null, surface = null) {
   if (!entry) return null
   if (tier === 'gaokao' && !gaokaoAllow?.has(entry.entryId)) return null
-  return entry.senses.length === 1 ? entry.senses[0].senseId : null
+  const form = typeof surface === 'string' && surface ? surface.toLowerCase() : null
+  if (form && entry.senses.some(sense => sense.form === form)) return null
+  const senses = form ? entry.senses.filter(sense => !sense.form) : entry.senses
+  return senses.length === 1 ? senses[0].senseId : null
 }
 
 export function listQueuePapers(index) {
@@ -165,7 +171,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
   for (const item of items) {
     const phrase = item.candidates.some(id => entries.get(id)?.kind === 'phrase')
     const own = item.candidates.length === 1 ? entries.get(item.candidates[0]) : null
-    item.singleSense = own ? singleSenseOf(own, paper.tier, item.ambiguous ? null : gaokaoSingle) : null
+    item.singleSense = own ? singleSenseOf(own, paper.tier, item.ambiguous ? null : gaokaoSingle, item.surface) : null
     if (paper.tier === 'gaokao' || phrase || item.ambiguous || item.candidates.some(id => priority.has(id))) {
       item.inBudget = true
       continue

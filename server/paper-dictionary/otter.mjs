@@ -104,8 +104,10 @@ export function curriculumLevelsOf(source) {
 // 词条文件里判义要的部分（词头、义项）；判义队列和词典共用这一份（BUB-491）。
 export function senseEntryOf({ entryId, kind = 'word', headword, senses = [] }) {
   if (!entryId) return null
-  return { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false }) =>
-    ({ senseId, pos, glossZh, folded: Boolean(folded) })) }
+  // form：只用于某个词形的义项（分词形容词义，如 developed「发达的」挂在 w:develop 下，BUB-518）；小写表面形式。
+  // 判义按它停用近邻/单义项直判（规划 12-20），没有 form 的义项不出这个字段。
+  return { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false, form }) =>
+    ({ senseId, pos, glossZh, folded: Boolean(folded), ...(typeof form === 'string' && form ? { form: form.toLowerCase() } : {}) })) }
 }
 
 // 搜索里算「常见词」用的高考词表词头（各变体折叠后）。

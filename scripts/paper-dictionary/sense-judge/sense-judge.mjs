@@ -115,10 +115,13 @@ export function writeBackProblem(source, sent, accepted, rejected) {
 // Agent 题包的一行。sentence 是句号（整数锚点，写回要用），加了【】的句子放 marked；
 // 两者曾共用 sentence 字段，句号被覆盖成字符串，写回全部被拒（incomplete）。
 export function packetItem(item, queue, idx) {
+  const hit = formHit(item, queue.entries)
   return {
     idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
       senses: judgeSenses(queue.entries[entryId]?.senses) })),
+    // 题面标出词形（规划 12-20）：这处就是某个 form，带「仅 form」的义项是它专用的（常作形容词）。
+    ...(hit.length ? { formNote: `本处词形 ${hit[0].form}：标「仅 ${hit[0].form}」的义项只用于这个词形（多作形容词），其余义项是原形的用法` } : {}),
   }
 }
 
@@ -163,12 +166,29 @@ export function thinContext(item) {
 // 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
 export function dropFoldedSingleSense(queue, nameLike = singleSenseSkipEntries()) {
   // 只有一个义项（哪怕是折叠义）的词条照常直判；有两个以上义项且其中有折叠义的才去掉。
-  const folded = entryId => {
-    const senses = queue.entries?.[entryId]?.senses ?? []
+  // 带 form 的义项按表面形式算（规划 12-20）：表面形式就是 form 的不直判；别的词形不算那些 form 义项。
+  const folded = (entryId, item) => {
+    const senses = sensesForSurface(queue.entries?.[entryId]?.senses ?? [], item.surface)
     return senses.length > 1 && senses.some(sense => sense.folded)
   }
-  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && ((item.candidates ?? []).some(entryId => folded(entryId) || nameLike.has(entryId)) || capitalizedMidSentence(item))
+  return { ...queue, items: (queue.items ?? []).map(item => item.singleSense && ((item.candidates ?? []).some(entryId => folded(entryId, item) || nameLike.has(entryId))
+    || capitalizedMidSentence(item) || formHit(item, queue.entries).length)
     ? { ...item, singleSense: null } : item) }
+}
+
+// 只用于某个词形的义项（sense.form，分词形容词义，BUB-518 / 规划 12-20）。
+const surfaceOf = item => String(item.surface ?? '').toLowerCase()
+// 这处的词形用得上的义项：不知道表面形式时全算；知道时去掉 form 不是它的义项。
+export function sensesForSurface(senses, surface) {
+  const form = String(surface ?? '').toLowerCase()
+  return form ? senses.filter(sense => !sense.form || sense.form === form) : senses
+}
+// 这处的表面形式是哪些候选词条的 form（[{ entryId, form }]）。命中的行不走近邻和单义项直判，交 Agent，直到规划放回。
+export function formHit(item, entries = {}) {
+  const form = surfaceOf(item)
+  if (!form) return []
+  return (item.candidates ?? (item.entryId ? [item.entryId] : [])).filter(entryId => (entries?.[entryId]?.senses ?? [])
+    .some(sense => sense.form === form)).map(entryId => ({ entryId, form }))
 }
 
 // 同时是常见人名/地名的单义项词条（poppy、turner 等，名单 single-sense-skip-entries.json）不走单义项直判：
@@ -658,9 +678,9 @@ export function groupedText(items) {
   for (const items of groups.values()) {
     lines.push(`## ${items[0].entries.map(entry => entry.headword ?? entry.entryId).join(' / ')}（${items.length} 处）`)
     for (const entry of items[0].entries) for (const sense of entry.senses) {
-      lines.push(`- ${sense.senseId}  ${sense.pos ?? ''} ${sense.glossZh ?? ''}${sense.folded ? '（折叠义）' : ''}`)
+      lines.push(`- ${sense.senseId}  ${sense.pos ?? ''} ${sense.glossZh ?? ''}${sense.folded ? '（折叠义）' : ''}${sense.form ? `（仅 ${sense.form}）` : ''}`)
     }
-    for (const item of items) lines.push(`${item.idx}｜${item.marked}`)
+    for (const item of items) lines.push(`${item.idx}｜${item.marked}${item.formNote ? `　〔${item.formNote}〕` : ''}`)
     lines.push('')
   }
   return lines.join('\n')
@@ -807,9 +827,48 @@ function senseCatalog() {
   const dir = path.join(here, '..', '..', '..', 'server', 'paper-dictionary', 'otter-data', 'entries')
   return new Map(readdirSync(dir).filter(name => name.endsWith('.json')).map(name => {
     const entry = readJson(path.join(dir, name))
-    return [entry.entryId, { headword: entry.headword, senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded }) =>
-      ({ senseId, pos, glossZh, folded: Boolean(folded) })) }]
+    return [entry.entryId, { headword: entry.headword, senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded, form }) =>
+      ({ senseId, pos, glossZh, folded: Boolean(folded), ...(typeof form === 'string' && form ? { form: form.toLowerCase() } : {}) })) }]
   }))
+}
+
+// 按词形停用的放回进度（规划 12-20）：每个（词条，form）数样本库里带 f（新写入行的小写表面形式）的
+// agent/editor 行，legacy 不算（标注时还没有 form 义项）。form 义项 ≥10 且同词形其他义项合计 ≥10 → ready；
+// 头两周 ready 的列进日报，规划看过才写进 manifest.releasedForms（放回不自动生效）。
+export const FORM_RELEASE_MIN = 10
+export function formStatus(catalog, metas, released = []) {
+  const forms = new Map()
+  for (const [entryId, entry] of catalog) for (const sense of entry.senses ?? []) {
+    if (!sense.form) continue
+    const key = `${entryId}|${sense.form}`
+    const slot = forms.get(key) ?? { entryId, form: sense.form, senses: new Set() }
+    slot.senses.add(sense.senseId)
+    forms.set(key, slot)
+  }
+  const counts = new Map([...forms.keys()].map(key => [key, { formSense: 0, other: 0 }]))
+  for (const row of metas) {
+    if (!row.f || !['agent', 'editor'].includes(row.src)) continue
+    const key = `${row.e}|${row.f}`
+    const count = counts.get(key)
+    if (!count) continue
+    if (forms.get(key).senses.has(row.s)) count.formSense++
+    else count.other++
+  }
+  const releasedKeys = new Set(released.map(item => `${item.e}|${item.form}`))
+  return [...forms].map(([key, slot]) => ({ entryId: slot.entryId, form: slot.form, formSenses: [...slot.senses],
+    ...counts.get(key), ready: counts.get(key).formSense >= FORM_RELEASE_MIN && counts.get(key).other >= FORM_RELEASE_MIN,
+    released: releasedKeys.has(key) }))
+}
+
+function formStatusCommand() {
+  const manifest = readJson(path.join(LIBRARY, 'manifest.json'))
+  const metas = manifest.shards.flatMap(shard => readLines(path.join(LIBRARY, shard.meta)))
+  const status = formStatus(senseCatalog(), metas, manifest.releasedForms ?? [])
+  const ready = status.filter(item => item.ready && !item.released)
+  say(`按词形停用：${status.length} 个（词条，词形），已放回 ${status.filter(item => item.released).length}，`
+    + `够条件待规划放回 ${ready.length}${ready.length ? `：${ready.map(item => `${item.entryId} ${item.form}（${item.formSense}/${item.other}）`).join('，')}` : ''}`)
+  console.log(JSON.stringify({ forms: status.length, ready }, null, 2))
+  return status
 }
 
 // 复核作答和近邻一致的直接算对；不一致的出盲裁题包：两个义项随机排成 A / B，裁决填 A | B | both | match。
@@ -977,13 +1036,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       since: option(args, '--since', null), source: reviewSource(option(args, '--source', 'neighbor')) }),
     'review-apply': () => reviewApply(target),
     'review-settle': () => reviewSettle(target),
+    'form-status': () => formStatusCommand(),
     'review-decide': () => reviewDecide({ reenable: [command, ...args].includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
       { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null) }),
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
