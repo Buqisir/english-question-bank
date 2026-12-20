@@ -1,8 +1,8 @@
-# 词图第 013 批（已出 309 张，画风 v3）
+# 词图第 013 批（已出 319 张，画风 v3）
 
-第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 500 个：A 2 / B 68 / C 239 / N 191；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 500 个：A 2 / B 68 / C 249 / N 181；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 100 / 多人 110 / 只有手 23 / 无人 76（无人或只有手 32.0%）。例句：新写已批 292、真题 15、已批 2。
+统计：一个人 101 / 多人 116 / 只有手 24 / 无人 78（无人或只有手 32.0%）。例句：新写已批 302、真题 15、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -315,3 +315,13 @@
 | 307 | get over sb/sth | 短语 从情绪打击中走出来；不再为某事介怀 | He soon got over losing the final. | 新写已批 | people | sport | A boy with a silver medal laughs with teammates over pizza. |
 | 308 | magic | adj. 奇妙的 | Watching the first snow was a magic moment. | 新写已批 | people | home | Two small children with faces pressed to a window watch snowflakes falling at night. |
 | 309 | over | prep. 通过某种媒介 | We talked to Grandma over a video call. | 新写已批 | people | home | Two kids wave at a tablet on the kitchen table showing their grandmother's face. |
+| 310 | misunderstand | v. 误解；误会 | We misunderstood each other and waited at different gates. | 新写已批 | people | street | Two friends wait at two different gates of the same park, each checking a watch, a long fence between them. |
+| 311 | preface | n. 前言；序言 | The preface is only two pages long. | 新写已批 | hands | close-up | Hands open a new book to its first pages before chapter one. |
+| 312 | be yourself | 短语 做真实的自己；表现出本来的样子 | "Just be yourself," Mum said before the interview. | 新写已批 | people | school | A mother straightens her daughter's collar outside an interview room, both smiling. |
+| 313 | objection | n. 反对意见；反对理由 | Two members raised an objection at the meeting. | 新写已批 | people | school | At a club meeting, two students raise their hands with frowns while others look at them. |
+| 314 | common ground | 短语 共同点；可作为交流或合作基础的共同之处 | The two strangers found common ground in football. | 新写已批 | people | street | Two kids at a bus stop notice the same team charm on each other's backpacks and grin. |
+| 315 | publicity | n. 宣传；推广 | We handed out flyers at the school gate for publicity. | 新写已批 | people | school | Students hand flyers to passing parents at a school gate. |
+| 316 | fall short of sth | 短语 未达到（标准、要求等）；未能兑现（承诺） | His jump fell short of the line. | 新写已批 | person | sport | A long jumper lands in the sand just short of a marked line. |
+| 317 | modification | n. 改动；改进 | The tailor made a small modification to the trousers. | 新写已批 | people | public | A tailor pins the hem of a boy's trousers in a small shop. |
+| 318 | neighbour | adj. 邻近的 | The two neighbouring villages share a bridge. | 新写已批 | none | nature | Two small villages on either side of a river joined by a stone bridge. |
+| 319 | poverty | n. 贫困 | Poverty showed in the patched roof and old shoes. | 新写已批 | none | home | A small house with a patched tin roof and a pair of worn, mended shoes on the step. |
