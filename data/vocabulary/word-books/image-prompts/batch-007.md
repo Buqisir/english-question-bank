@@ -1,8 +1,8 @@
-# 词图第 007 批（已出 249 张，画风 v3）
+# 词图第 007 批（已出 390 张，画风 v3）
 
-第 007 批 = 「画满所有义项」圈一第二批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 前 560 个义项逐条判能不能画（已判 264 个：A 65 / B 116 / C 68 / N 15；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 007 批 = 「画满所有义项」圈一第二批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 前 560 个义项逐条判能不能画（已判 428 个：A 119 / B 170 / C 101 / N 38；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 52 / 多人 117 / 只有手 37 / 无人 43（无人或只有手 32.1%）。例句：新写待批 203、真题 41、已批 5。
+统计：一个人 87 / 多人 180 / 只有手 53 / 无人 70（无人或只有手 31.5%）。例句：新写待批 334、真题 49、已批 7。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -255,3 +255,144 @@
 | 247 | project | n. 专门完成的作业或任务 | Our group project is about recycling. | 新写待批 | people | school | Students build a model from recycled bottles and boxes on a classroom table. |
 | 248 | move | v. 移动某物；搬动 | Help me move the sofa. | 新写待批 | people | home | Two brothers lift a sofa across a living room. |
 | 249 | porridge | n. 粥 | They planned to make French toast and chicken porridge. | 真题 | people | home | In a kitchen, two children stir a pot of porridge while another dips bread in egg. |
+| 250 | training | n. 培训 | New nurses get two weeks of training at the hospital. | 新写待批 | people | work | In a hospital training room, an experienced nurse watches as a group of new nurses practise bandaging the arm of a practice dummy. |
+| 251 | green | adj. 环保的 | Solar power is a green kind of energy. | 新写待批 | none | home | Rows of solar panels cover the roofs of a quiet street of houses under a bright sun. |
+| 252 | serve | v. 供应餐饮 | This street stall serves noodles and soup. | 新写待批 | people | street | A street food stall with steaming pots of noodles and soup; customers sit eating at small folding tables beside it. |
+| 253 | take | v. 耗时 | The puzzle took us three hours. | 新写待批 | people | home | Late in the evening, two children place the last piece of a huge jigsaw puzzle on a table, empty snack plates and a wall clock without numbers behind them. |
+| 254 | exercise | n. 练习 | I finished my math exercises before dinner. | 新写待批 | hands | home | A hand with a pencil works through a page of practice problems in an exercise book, an eraser and ruler beside it. |
+| 255 | light | n. 光；光线 | Morning light came through the window. | 新写待批 | none | home | Sunbeams stream through a window into a quiet bedroom, a bright shaft of light falling across the floor. |
+| 256 | sound | n. 语音 | She practices English sounds in front of a mirror. | 新写待批 | person | home | A girl stands in front of a bathroom mirror, watching the shape of her mouth as she practises speaking. |
+| 257 | girl | n. 年轻女子 | The girl at the front desk gave us our room keys. | 新写待批 | people | travel | At a hotel front desk, a young woman in uniform hands room keys to a travelling family with suitcases. |
+| 258 | step | n. 举措 | The town took steps to clean up the river. | 新写待批 | people | nature | Volunteers in boots pull rubbish out of a river with nets, full bags piled on the bank. |
+| 259 | line | n. 线条 | She drew a straight line with a ruler. | 新写待批 | hands | close-up | A hand holds a pencil against a ruler, drawing a straight line across a blank sheet of paper. |
+| 260 | wide | adj. 范围广的 | The shop sells a wide range of fruit. | 新写待批 | none | street | A market fruit stall piled high with many different kinds of fruit in crates. |
+| 261 | back | adv. 作为回应；回报 | She smiled at the baby, and the baby smiled back. | 新写待批 | people | travel | On a bus, a woman smiles at a baby sitting on its mother's lap, and the baby smiles back at her. |
+| 262 | remember | v. 记得或想起 | Grandma remembers her first day at school. | 新写待批 | person | home | An old woman sits in an armchair holding an old photo of a little girl with a school bag, smiling softly. |
+| 263 | live | v. 过某种生活 | My grandparents live a quiet life in the countryside. | 新写待批 | people | nature | An old couple sit side by side fishing at a calm pond, a small farmhouse behind them. |
+| 264 | go | v. 变得 | The milk went bad in the hot sun. | 新写待批 | none | home | A carton of milk left on a sunny windowsill; beside it a glass of lumpy, spoiled milk with a fly buzzing over it. |
+| 265 | home | adj. 家用的；与住家有关的 | We still have a home phone in the hallway. | 新写待批 | none | home | An old corded telephone sits on a small table in a hallway beside the front door. |
+| 266 | raise | v. 提高 | He raised the heat to boil the water faster. | 新写待批 | hands | home | A hand turns a stove knob, and the flame under a pot of water grows bigger. |
+| 267 | farm | n. 农业生产 | Farming is hard work in the hot summer. | 新写待批 | people | nature | Farmers in straw hats bend in rows, planting rice seedlings in a flooded field under a hot sun. |
+| 268 | see | v. 理解 | Now I see how the machine works. | 新写待批 | person | home | A boy leans over an opened old clock, watching the gears turn, his face lighting up with understanding. |
+| 269 | at the same time | 短语 同时；在同一时间 | She can cook and talk on the phone at the same time. | 新写待批 | person | home | In a kitchen, a woman stirs a pot while holding a phone between her ear and shoulder. |
+| 270 | strong | adj. 强烈的 | A strong wind blew the umbrella inside out. | 新写待批 | person | street | On a rainy street, a man holds an umbrella turned inside out by the wind, his coat flapping. |
+| 271 | call (sth) out | 短语 大声喊；喊出 | The coffee shop worker calls out the name on the cup. | 新写待批 | people | public | Behind a coffee counter, a worker holds up a paper cup and calls toward waiting customers. |
+| 272 | get to | 短语 到达；抵达 | We got to the top of the hill before sunset. | 新写待批 | people | nature | Hikers with backpacks reach the top of a hill as the sun sets, looking out over the valley. |
+| 273 | waste | n. 浪费 | Leaving the tap running is a waste of water. | 新写待批 | none | home | A tap left running into an empty sink, water spilling over a cup and down the drain. |
+| 274 | note | n. 便条 | Mom left a note on the fridge. | 新写待批 | none | home | A small handwritten note held by a magnet on a fridge door. |
+| 275 | wetland | n. 湿地 | Many birds live in the wetland. | 新写待批 | none | nature | Tall reeds and shallow water stretch to the horizon; herons stand in the water and ducks fly low. |
+| 276 | railway | n. 铁路运输系统 | Many people travel to work by railway. | 新写待批 | people | travel | A busy station platform in the morning; commuters wait as a train pulls in. |
+| 277 | suggest | v. 表明 | Dark clouds suggest that rain is coming. | 新写待批 | none | nature | Heavy dark clouds gather over an open field, the grass bending in the wind. |
+| 278 | business | n. 商业；生意；交易；营业状况 | Business is slow at the shop today. | 新写待批 | person | street | A shopkeeper leans on the counter of an empty shop, chin in hand, looking at the door. |
+| 279 | meet | v. 符合；达到 | This bag meets the size rules for the plane. | 新写待批 | person | travel | At an airport gate, a traveller slides a carry-on bag into a metal sizing frame and it fits neatly. |
+| 280 | endangered | adj. 濒临灭绝的 | Scientists count the endangered birds on the island. | 新写待批 | people | nature | Two scientists with binoculars and a notebook crouch on a rocky island, watching a few rare seabirds on the rocks. |
+| 281 | come | v. 到来；发生；出现 | Spring has come, and the trees are full of flowers. | 新写待批 | none | nature | A path lined with trees in full blossom, petals drifting onto the ground. |
+| 282 | special | adj. 与众不同的 | Her handmade cards are really special. | 新写待批 | hands | home | Hands fold a pop-up card with paper flowers that open up from the middle. |
+| 283 | follow | v. 沿着 | We followed the river down to the village. | 新写待批 | people | nature | Two hikers walk along a riverside path that winds down toward a small village in the valley. |
+| 284 | set | n. 一组 | He did three sets of push-ups. | 新写待批 | person | sport | In a gym, a young man rests on his knees between sets of push-ups, a towel and water bottle beside him. |
+| 285 | family | adj. 适合全家的 | We watched a family film together on Friday night. | 新写待批 | people | home | Parents and two children share a bowl of popcorn on the sofa, watching television in a dark living room. |
+| 286 | print sth out | 短语 把文档、数据等打印到纸上 | I printed out the train tickets before we left. | 新写待批 | hands | home | A home printer pushes out a page, and a hand reaches to take it. |
+| 287 | education | n. 所受的教育；受教育程度 | Grandma never had much education, but she taught herself to read. | 新写待批 | person | home | An old woman at a kitchen table reads a book slowly, her finger following the line, glasses on her nose. |
+| 288 | inside | adv. 在里面；在室内 | It was raining, so the children played inside. | 新写待批 | people | home | Children build a blanket fort in the living room while rain streaks down the window. |
+| 289 | dance | n. 舞蹈；舞蹈艺术；一支舞 | The girls performed a traditional dance at the festival. | 新写待批 | people | public | Girls in traditional dress dance in a circle at an outdoor festival, onlookers clapping. |
+| 290 | go out | 短语 出去；外出活动 | Fishermen go out to sea daily and sell their fish in harbor-side markets. | 真题 | none | nature | Small fishing boats leave a harbour at dawn, heading out to open sea. |
+| 291 | serve up | 短语 端上；供应（食物或饮料） | Not only does this cafe serve up drinks, it also serves up smiles. | 真题 | people | public | A café worker smiles as she hands a drink across the counter to a customer. |
+| 292 | recent | adj. 最近的 | This is a recent photo of my family. | 新写待批 | hands | home | Hands hold an instant photo just out of the camera, showing a smiling family of four. |
+| 293 | may | n. 五月 | My birthday is in May. | 已批 | people | home | A birthday party in a garden full of spring flowers; children around a cake on an outdoor table. |
+| 294 | point out | 短语 指出（事实、问题等）；提醒注意 | My friend pointed out a mistake in my essay. | 新写待批 | hands | school | Two students' hands at a desk: one hand circles a spot on the other's essay with a pencil. |
+| 295 | see | v. 看待 | The town sees the young firefighter as a hero. | 新写待批 | people | street | Neighbours clap and cheer as a young firefighter in her helmet walks down the street. |
+| 296 | catch | v. 赶上；坐上（交通工具） | We ran to catch the last bus. | 新写待批 | people | street | At night, two friends run toward a bus at a stop as its doors are still open. |
+| 297 | win | v. 获胜 | Our team won the game in the last minute. | 新写待批 | people | sport | Football players jump and hug each other on the pitch after scoring. |
+| 298 | on foot | 短语 步行 | We went to the park on foot. | 新写待批 | people | street | A family walks along a sidewalk toward a park gate lined with trees. |
+| 299 | end | v. 结束 | The concert ended with fireworks. | 新写待批 | people | public | A crowd watches fireworks bursting above an outdoor stage at night. |
+| 300 | print | v. 打印 | Dad printed our holiday photos at home. | 新写待批 | hands | home | A hand presses the button on a small photo printer as a photo of a beach slides out. |
+| 301 | train | v. 锻炼 | She trains at the pool every morning. | 新写待批 | person | sport | Early morning at an empty pool, a woman swims laps, mist rising off the water. |
+| 302 | shout | v. 大声喊 | The boy shouted to his friend across the street. | 新写待批 | people | street | A boy cups his hands around his mouth and shouts to a friend on the other side of the street. |
+| 303 | perform | v. 执行；完成 | Doctors performed the operation through the night. | 新写待批 | people | work | Surgeons in masks work under bright lamps in an operating room. |
+| 304 | electric | adj. 用电驱动的 | He rides an electric bike to work. | 新写待批 | person | street | A man in office clothes rides an electric bike with a battery pack along a city street. |
+| 305 | slow | v. 放慢速度 | The driver slowed down near the school. | 新写待批 | people | street | A car slows down near a school crossing as children wait on the pavement. |
+| 306 | trainer | n. 教练；训练者 | The trainer helps her lift the weights safely. | 新写待批 | people | sport | In a gym, a trainer stands behind a woman on a bench press, hands ready under the bar. |
+| 307 | artwork | n. 艺术作品 | Children's artwork covers the classroom wall. | 新写待批 | none | school | Crayon drawings and paper collages pinned all over a classroom wall above low shelves. |
+| 308 | draw | v. 吸引；引起；把某人卷入 | The street singer drew a big crowd. | 新写待批 | people | street | A street singer with a guitar performs while a big crowd gathers around to listen. |
+| 309 | parent | n. 养育子女 | Parenting twins is twice the work. | 新写待批 | people | home | A tired dad feeds two babies in high chairs at the same time, a spoon in each hand. |
+| 310 | come back | 短语 回来；返回 | The cat came back home after three days. | 新写待批 | person | home | A girl opens the front door to find a thin, wet cat sitting on the step. |
+| 311 | get | v. 到达 | We got home just before the rain. | 新写待批 | people | home | A family hurries in through their front door as the first big raindrops fall. |
+| 312 | old | adj. 古老的；年代久的 | The old castle stands on the hill. | 新写待批 | none | travel | A crumbling stone castle on a green hill, ivy on its walls. |
+| 313 | set (sb/sth) up | 短语 搭建；安装就绪 | We set up our tent by the lake. | 新写待批 | people | nature | Two campers stretch out a tent and push in the poles beside a calm lake. |
+| 314 | fly | v. 乘飞机 | We flew to Beijing last summer. | 新写待批 | people | travel | A family looks out of a plane window at clouds below. |
+| 315 | play | v. 播放（录音、音乐等） | Grandpa played an old record for us. | 新写待批 | hands | home | An old hand lowers the needle onto a record spinning on a record player. |
+| 316 | believe | v. 认为；以为 | Many people believe that breakfast is the most important meal. | 新写待批 | people | home | Two children eat a big breakfast of eggs, toast and milk at the kitchen table before school. |
+| 317 | depend | v. 取决于；视……而定；以……为前提 | Whether we go to the beach depends on the weather. | 新写待批 | people | home | A family with beach bags and a ball stands in the doorway, looking up at a grey, cloudy sky. |
+| 318 | live with | 短语 与……一起生活；与……同住 | Tom lives with his grandparents. | 新写待批 | people | home | A boy eats dinner with his grandparents at a small table in a cosy kitchen. |
+| 319 | second | adj. 再一个的 | The family bought a second car. | 新写待批 | none | home | Two cars parked side by side in a house's driveway, one older and one shiny new. |
+| 320 | ingredient | n. 配料；成分 | Mom put all the ingredients for the cake on the table. | 新写待批 | none | home | Flour, eggs, butter, sugar and a bottle of milk laid out on a kitchen counter beside an empty mixing bowl. |
+| 321 | subject | n. 主题 | The painter's subject today is an old fishing boat. | 新写待批 | person | nature | On a beach, a painter at an easel paints an old fishing boat pulled up on the sand. |
+| 322 | surprise | n. 出人意料的事 | The party was a big surprise for Grandpa. | 新写待批 | people | home | An old man steps into the living room as his family jumps out from behind the sofa with balloons. |
+| 323 | speech | n. 口头言语 | The parrot can copy human speech. | 新写待批 | person | home | A parrot on a man's shoulder opens its beak as the man talks to it. |
+| 324 | card | n. 银行卡；信用卡 | She paid with her bank card. | 新写待批 | hands | street | A hand taps a bank card on a card reader at a shop counter. |
+| 325 | turn sth on | 短语 打开（灯、设备、水龙头等）；开启（供应）；播放（音乐等） | She turned on the light. | 新写待批 | hands | home | A hand flips a light switch beside a door, and the dark room lights up. |
+| 326 | both | 限定词 两个；双方的 | He carried the heavy box with both hands. | 新写待批 | person | home | A man carries a big heavy cardboard box with both hands, leaning back slightly. |
+| 327 | half | det. 一半的 | I drank half a glass of milk. | 新写待批 | none | home | A glass half full of milk next to a plate with a cookie on a table. |
+| 328 | enough | adv. 达到所需程度 | The boy is tall enough to reach the shelf. | 新写待批 | person | home | A boy on tiptoe reaches up and touches a jar on a high kitchen shelf. |
+| 329 | sense | n. 感觉 | Finishing the race gave him a great sense of pride. | 新写待批 | person | sport | A tired runner crosses the finish line with his arms raised and his eyes closed in joy. |
+| 330 | serve | v. 起作用 | An old box served as a table. | 新写待批 | none | home | Inside a treehouse, an upside-down wooden crate is used as a table, with two cups and a lantern on it. |
+| 331 | grandpa | n. 爷爷或外公 | Grandpa reads me a story every night. | 新写待批 | people | home | An old man reads a picture book to a child tucked up in bed. |
+| 332 | busy | adj. 忙碌的；忙于（做某事）的 | The waiter is too busy to take our order. | 新写待批 | people | public | A waiter rushes between restaurant tables carrying many plates as customers wave for him. |
+| 333 | study | v. 研究 | Scientists study the bees in the garden. | 新写待批 | people | nature | Two scientists in veiled hats lift a frame out of a beehive and look closely at the bees. |
+| 334 | face | n. 面部表情 | The boy's face lit up when he saw the puppy. | 新写待批 | person | home | Close view of a boy's delighted face as a puppy jumps up at him. |
+| 335 | just | adv. 刚刚 | We had just arrived home from a trip. | 真题 | people | home | A family carries suitcases through their front door, coats still on. |
+| 336 | workshop | n. 工作间；作坊 | Grandpa fixes chairs in his workshop. | 新写待批 | person | work | An old man repairs a wooden chair at a workbench, tools hanging on the wall behind him. |
+| 337 | economy | n. 经济；经济体系 | As the economy was in decline, some people in the town had lost their jobs. | 真题 | none | street | An empty main street with many shops closed and their shutters pulled down. |
+| 338 | radio | n. 广播 | She hosts a morning show on the radio. | 新写待批 | person | work | In a radio studio, a woman in headphones talks into a microphone. |
+| 339 | lead | adj. 主要的；处于领先地位的 | She sings the lead part in the school musical. | 新写待批 | people | school | A girl sings centre stage under a spotlight while the chorus stands behind her. |
+| 340 | know | v. 认识；熟悉 | The two old friends have known each other for fifty years. | 新写待批 | people | public | Two old men laugh together on a park bench, one with a hand on the other's shoulder. |
+| 341 | psychologist | n. 心理学家 | The psychologist listens carefully to the boy. | 新写待批 | people | work | In a calm office, a woman sits facing a boy on a sofa, listening closely. |
+| 342 | entire | adj. 整个的；全部的 | We ate the entire cake. | 新写待批 | people | home | Children sit around an empty cake plate covered in crumbs, licking their forks. |
+| 343 | in person | 短语 亲自；当面；线下到场 | I finally met my pen pal in person. | 新写待批 | people | travel | Two girls hug each other at the exit of a train station, a suitcase beside them. |
+| 344 | perform | v. 表演；演出 | The band performs in the park every Sunday. | 新写待批 | people | public | A small band plays on a park bandstand while families sit on the grass. |
+| 345 | stop | v. 阻止 | A fence stops the dog from running into the road. | 新写待批 | none | home | A dog stands with its paws on a garden fence beside a road. |
+| 346 | film | v. 拍摄 | He filmed his little sister's first steps. | 新写待批 | people | home | A boy holds up a phone to film a toddler taking wobbly steps toward their mother. |
+| 347 | test | v. 检验 | She tested the water with her foot. | 新写待批 | person | nature | A girl sitting on a jetty dips her toe into a cold lake. |
+| 348 | record | v. 把事情、数据或经历记下来 | She records the weather in her notebook every day. | 新写待批 | hands | home | A hand writes in a notebook beside a thermometer on a windowsill. |
+| 349 | experience | v. 亲身经历 | He experienced snow for the first time. | 新写待批 | person | nature | A boy holds out his hands in amazement as snowflakes fall around him. |
+| 350 | result in | 短语 导致；造成；带来 | The heavy rain resulted in floods. | 新写待批 | none | street | A flooded street with cars half underwater and rain still falling. |
+| 351 | put (sb/sth) down | 短语 放下手里拿着的东西 | She put down her heavy bags and rested. | 新写待批 | person | street | A woman sets two heavy shopping bags down on the pavement and rubs her hands. |
+| 352 | away | adv. 相隔；离……远 | The town is far away across the mountains. | 新写待批 | none | nature | From a high ridge, a tiny town is seen far away across a wide valley and mountains. |
+| 353 | encourage | v. 促进 | Warm weather encourages flowers to bloom. | 新写待批 | none | nature | Flowers opening in a sunny garden bed, bees beginning to visit. |
+| 354 | early | adj. 早期的；初期的；（一天、季节等）开始不久的 | Early cars were slow and noisy. | 新写待批 | none | street | An old-fashioned car from the early 1900s rattles along a dirt road, smoke puffing behind it. |
+| 355 | today | adv. 如今 | Today, many people work from home. | 新写待批 | person | home | A woman works on a laptop at a kitchen table at home, a cat asleep beside the keyboard. |
+| 356 | go | v. 离开 | The bus had already gone when we arrived. | 新写待批 | people | street | Two children stand at an empty bus stop watching a bus drive away down the road. |
+| 357 | take | v. 应考 | She is taking her driving test today. | 新写待批 | people | street | A young woman grips the steering wheel while an examiner with a clipboard sits beside her. |
+| 358 | work | n. 劳动；所做的事 | Hard work pays off. | 真题 | person | home | A man digs a garden bed with a spade, sweat on his face, rows of healthy vegetables growing behind him. |
+| 359 | feel | v. 认为 | Many students feel that they have too much homework. | 新写待批 | person | school | A student sighs at a desk behind a tall stack of books and worksheets. |
+| 360 | keep | v. 持续做；反复做 | If a pet cat is hungry, it will keep meowing to attract attention and find food. | 真题 | person | home | A cat meows up at a man's feet beside an empty food bowl in the kitchen. |
+| 361 | rest | n. 其余部分 | I ate one slice and saved the rest for later. | 新写待批 | hands | home | A hand puts a plate with most of a cake into the fridge, one slice missing. |
+| 362 | nice | adj. 令人愉快的；宜人的 | There was a nice kitchen and a comfortable bed. | 真题 | none | travel | A cosy holiday cabin with a small clean kitchen and a comfortable bed with thick quilts. |
+| 363 | keep | v. 使留在某处；存放 | Always keep a pencil and paper beside you. | 真题 | none | home | A pencil and a small notepad lie on a bedside table next to a lamp. |
+| 364 | development | n. 发展；成长；形成过程 | Reading helps a child's development. | 新写待批 | people | home | A mother reads a picture book to a toddler on her lap. |
+| 365 | raise | v. 引起（担忧等） | The dead fish in the river raised concerns. | 新写待批 | person | nature | A fisherman crouches at a riverbank, looking worried at dead fish floating near the reeds. |
+| 366 | town | n. 城里 | We go into town on Saturdays to shop. | 新写待批 | people | street | A family walks along a busy shopping street in a small town. |
+| 367 | fight | v. 对抗 | Firefighters fought the fire all night. | 新写待批 | people | street | Firefighters spray water from hoses at a burning building at night. |
+| 368 | introduce | v. 介绍；提出供了解 | The guide introduced the history of the old temple. | 新写待批 | people | travel | A tour guide talks to a group of tourists in front of an old temple gate. |
+| 369 | play | n. 玩耍；游戏活动 | Children learn a lot through play. | 新写待批 | people | home | Toddlers build a tower of wooden blocks together on a play mat. |
+| 370 | travel | v. 移动 | A whale can travel thousands of miles each year. | 新写待批 | none | nature | A whale swims through the open ocean, its calf beside it. |
+| 371 | follow | v. 遵从 | She followed the recipe step by step. | 新写待批 | hands | home | Hands measure flour into a bowl next to an open cookbook. |
+| 372 | feel like | 短语 感觉像；觉得好像 | The sand felt like hot coals under my feet. | 新写待批 | person | nature | A boy hops on tiptoe across hot sand on a sunny beach. |
+| 373 | gesture | n. 手势 | She used a hand gesture to tell us to be quiet. | 新写待批 | person | school | A librarian holds a finger to her lips toward the reader. |
+| 374 | organise | v. 组织；筹办 | The students organized a bake sale for the library. | 新写待批 | people | school | Students stand behind a table of cakes and cookies in a school hall, serving classmates. |
+| 375 | place | v. 放置；摆放 | She placed the vase in the middle of the table. | 新写待批 | hands | home | Hands set a vase of flowers in the middle of a dining table. |
+| 376 | simple | adj. 容易的 | Making paper boats is simple. | 新写待批 | hands | home | Hands fold a sheet of paper into a small boat, two finished boats beside it. |
+| 377 | grandma | n. 奶奶或外婆 | Grandma is knitting a scarf for me. | 新写待批 | person | home | An old woman knits a long striped scarf in her armchair, a ball of wool at her feet. |
+| 378 | final | adj. 最后的 | On the final day of camp, we sat around the fire. | 新写待批 | people | nature | Children sit around a campfire at night, tents behind them. |
+| 379 | close to | 短语 与……亲近；与……有密切联系 | She is very close to her older sister. | 新写待批 | people | home | Two sisters lie on a bed sharing a pair of earphones and laughing. |
+| 380 | break | v. 打断；终止；打破（习惯等） | She is trying to break the habit of checking her phone in bed. | 新写待批 | person | home | At night, a girl in pajamas puts her phone into a drawer before getting into bed. |
+| 381 | director | n. 主管；负责人；董事 | The museum director greets visitors at the opening. | 新写待批 | people | public | A woman in a suit shakes hands with visitors at the entrance of a new museum hall. |
+| 382 | outdoor | adj. 户外的；露天的 | The town has an outdoor swimming pool. | 新写待批 | none | sport | An outdoor swimming pool under a blue sky, deck chairs and umbrellas along its edge. |
+| 383 | sit down | 短语 坐下；落座 | The old man sat down on the bench to rest. | 新写待批 | person | public | An old man with a walking stick lowers himself onto a park bench. |
+| 384 | order | n. 订单；点的餐 | The waiter wrote down our order. | 新写待批 | people | public | A waiter writes on a small notepad as a family looks at menus at their table. |
+| 385 | public | adj. 供公众使用的 | This public library is open to everyone. | 新写待批 | people | public | People of all ages read at long tables in a bright public library. |
+| 386 | whatever | pron. / det. 任何……的事物 | You can eat whatever you like at the buffet. | 已批 | people | public | At a buffet, children fill their plates with food from a long table of dishes. |
+| 387 | be about to do sth | 短语 正要；即将 | The diver is about to jump into the pool. | 新写待批 | person | sport | A diver stands at the very edge of a high diving board, arms raised, ready to jump. |
+| 388 | foot | n. 英尺 | The giant tree is over 300 feet tall. | 新写待批 | people | nature | A huge redwood tree towers over tiny hikers standing at its base. |
+| 389 | clean up | 短语 收拾干净；清除垃圾、污物或污染 | After the party, we cleaned up the kitchen. | 新写待批 | people | home | Two teenagers wash dishes and wipe counters in a messy kitchen after a party. |
+| 390 | day | n. 时期；时代；如今（these days） | In those days, people wrote letters to each other. | 新写待批 | person | home | A woman in old-fashioned clothes writes a letter by candlelight at a wooden desk. |
