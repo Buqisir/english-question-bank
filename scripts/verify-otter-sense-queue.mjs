@@ -553,6 +553,11 @@ try {
     assert.deepEqual(urgent.map(item => [item.entries[0].entryId, item.tier, item.blockKey.startsWith('[') ? JSON.parse(item.blockKey)[1] : null]),
       [['w:infer', 'mock', 'passage'], ['w:infer', 'gaokao', 'option'], ['w:make', 'gaokao', null]],
       'priority entries first, mock rows too, stems left out')
+    // 真题优先词条（规划 12-19）：只在真题里排前，模拟卷不收，1–3 个词的句子照样跳过。
+    const first = agentPackItems([[row(0, 'w:make'), row(1, 'w:engage', 'mock'), row(2, 'w:engage'),
+      { ...row(3, 'w:engage'), sentenceText: 'engaged' }]], skip, 10, new Set(), new Set(), { gaokaoFirst: new Set(['w:engage']) })
+    assert.deepEqual(first.map(item => [item.entries[0].entryId, item.tier]), [['w:engage', 'gaokao'], ['w:make', 'gaokao']],
+      'gaokao-first entries lead among gaokao rows; no mock rows, bare words still skipped')
     // 判不出（UNSURE）的处 7 天内不再出题包（规划 12-17）。
     const { recentAgentUnsure, agentItemKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
     const day = 86400_000

@@ -1,0 +1,31 @@
+{
+ "note": "Agent 题包只在真题里排前的词条（规划线程 12-19 定）：分词常作形容词（engaged、interested 等），未判义时快卡默认义容易不对。不收模拟卷，1–3 个词的句子照样跳过。",
+ "entryIds": [
+  "w:age",
+  "w:determine",
+  "w:encourage",
+  "w:engage",
+  "w:establish",
+  "w:exhaust",
+  "w:experience",
+  "w:fix",
+  "w:fulfil",
+  "w:ground",
+  "w:heat",
+  "w:interest",
+  "w:mix",
+  "w:order",
+  "w:pass",
+  "w:pronounce",
+  "w:puzzle",
+  "w:reveal",
+  "w:rise",
+  "w:satisfy",
+  "w:sight",
+  "w:sink",
+  "w:tell",
+  "w:wake",
+  "w:welcome",
+  "w:worry"
+ ]
+}
