@@ -1,8 +1,8 @@
-# 词图第 014 批（已出 126 张，画风 v3）
+# 词图第 014 批（已出 134 张，画风 v3）
 
-第 014 批 = 「画满所有义项」圈一第九批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3561–3809 个义项（第 013 批之后）逐条判能不能画（已判 249 个：B 1 / C 125 / N 123；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 014 批 = 「画满所有义项」圈一第九批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3561–3809 个义项（第 013 批之后）逐条判能不能画（已判 249 个：B 1 / C 133 / N 115；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 31 / 多人 56 / 只有手 17 / 无人 22（无人或只有手 31.0%）。例句：新写已批 108、真题 18。
+统计：一个人 34 / 多人 61 / 只有手 17 / 无人 22（无人或只有手 29.1%）。例句：新写已批 116、真题 18。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -132,3 +132,11 @@
 | 124 | well done | 感叹语 做得好！ | "Well done!" the coach said. | 新写已批 | people | sport | A coach high-fives a swimmer climbing out of the pool. |
 | 125 | with | prep. 表示向其学艺的人 | She studied painting with a famous artist. | 新写已批 | people | work | An old artist guides a young woman's brush at an easel. |
 | 126 | write sb/sth up | 短语 整理并完整写出；写成清单、报告或记录 | Each year my children would write up their Christmas wish lists. | 真题 | people | home | Children write their wish lists at a kitchen table. |
+| 127 | do | v. 从事某职业；以……为生 | "What does your mum do?" "She's a nurse." | 新写已批 | person | work | A woman in a nurse's uniform checks a drip bag on a hospital ward. |
+| 128 | heavy lifting | 短语 一项任务中最费力的工作 | Dad did the heavy lifting when we moved house. | 新写已批 | people | home | A father carries a heavy armchair up the stairs while the kids carry small boxes. |
+| 129 | love | n. 心上人 | He gave the flowers to his love. | 新写已批 | people | street | A young man hands a bunch of flowers to a smiling young woman on a park bench. |
+| 130 | make a big deal of sth | 短语 把某事当成大事；小题大做 | Mum made a big deal of my tiny cut. | 新写已批 | people | home | A mother wraps a huge bandage around a boy's finger while he rolls his eyes. |
+| 131 | make up for lost time | 短语 弥补耽搁的时间；追回落下的进度 | After being ill, he studied hard to make up for lost time. | 新写已批 | person | home | A boy studies at a desk piled with books and worksheets late in the evening. |
+| 132 | put (sb/sth) together | 短语 使人或事物相遇；把两者配在一起 | The teacher put us together for the project. | 新写已批 | people | school | A teacher brings two shy students to the same table with a poster board. |
+| 133 | way | adv. 远远；大大 | The coat is way too big for him. | 新写已批 | person | home | A small boy in a huge coat with sleeves hanging past his hands. |
+| 134 | draw (sb) into sth | 动词短语 把某人拉进谈话、活动或纷争中 | My sister drew me into the game. | 新写已批 | people | home | A girl pulls her shy younger brother by the hand into a circle game in the yard. |
