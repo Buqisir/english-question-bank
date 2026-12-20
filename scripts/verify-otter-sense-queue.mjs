@@ -671,12 +671,27 @@ try {
     assert.equal(ready.ready, true, '10 form-sense rows and 10 other rows on that form: ready for planning to release')
     assert.equal(formStatus(catalog, metas, [{ e: 'w:develop', form: 'developed' }])[0].released, true)
     // 英式词头的 form 用英式拼写（organised），卷里多是美式：两边折叠后比；三份 foldForm 规则一致。
-    const { foldForm: serverFold } = await import('../server/paper-dictionary/senseQueue.mjs')
-    const { foldForm: scriptFold } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    // 优先用词条自己的拼写变体（formAltsOf），foldForm 兜底；neighbor.py 的 fold_form 和 foldForm 对拍。
+    const { foldForm, formAltsOf } = await import('../shared/paper-dictionary/senseForm.mjs')
+    const words = ['organised', 'organized', 'neighbouring', 'neighboring', 'laboured', 'labored', 'coloured', 'colored', 'travelled',
+      'traveled', 'centred', 'centered', 'practised', 'filled', 'four', 'analysis', 'Developed']
+    const { execFileSync: runPy } = await import('node:child_process')
+    const pyDir = path.join(root, 'scripts', 'paper-dictionary', 'sense-judge')
+    const pyFold = JSON.parse(runPy(process.env.SENSE_PYTHON ?? 'python3', ['-I', '-c',
+      `import json, sys; sys.path.insert(0, ${JSON.stringify(pyDir)}); from senseform import fold_form; print(json.dumps([fold_form(w) for w in json.loads(sys.argv[1])]))`,
+      JSON.stringify(words)], { encoding: 'utf8' }))
+    assert.deepEqual(pyFold, words.map(foldForm), 'neighbor.py fold_form and the shared foldForm agree')
     for (const [uk, us] of [['organised', 'organized'], ['neighbouring', 'neighboring'], ['laboured', 'labored'], ['coloured', 'colored'], ['travelled', 'traveled']]) {
-      assert.equal(serverFold(uk), serverFold(us), `${uk} = ${us}`)
-      assert.equal(scriptFold(uk), serverFold(us))
+      assert.equal(foldForm(uk), foldForm(us), `${uk} = ${us}`)
     }
+    const centre = { headword: 'centre', variants: ['center'], forms: [{ form: 'centred' }, { form: 'centered' }, { form: 'centres' }] }
+    assert.deepEqual(formAltsOf(centre, 'centred'), ['centered'], 'the entry variants give the other spelling (fold alone misses -re/-er)')
+    assert.deepEqual(formAltsOf({ headword: 'practise', variants: ['practice'], forms: ['practised', 'practiced'] }, 'practised'), ['practiced'])
+    assert.deepEqual(formAltsOf(centre, 'centrally'), [], 'only spellings the entry really lists')
+    const centreEntry = senseEntryOf({ entryId: 'w:centre', headword: 'centre', variants: ['center'], forms: centre.forms,
+      senses: [{ senseId: 'w:centre#s1' }, { senseId: 'w:centre#s5', form: 'centred' }] })
+    assert.deepEqual(centreEntry.senses[1].formAlts, ['centered'])
+    assert.equal(singleSenseOf(centreEntry, 'mock', null, 'centered'), null, 'centered is the American spelling of the form centred')
     const organise = senseEntryOf({ entryId: 'w:organise', senses: [{ senseId: 'w:organise#s1' }, { senseId: 'w:organise#s3', form: 'organised' }] })
     assert.equal(singleSenseOf(organise, 'mock', null, 'organized'), null, 'the American spelling of a British form is held too')
     assert.equal(singleSenseOf(organise, 'mock', null, 'organises'), 'w:organise#s1')

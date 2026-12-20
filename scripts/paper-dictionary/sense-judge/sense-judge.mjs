@@ -25,6 +25,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formAltsOf, formMatches } from '../../../shared/paper-dictionary/senseForm.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.EQB_SENSE_BASE || 'https://eqbank.cc'
@@ -177,23 +178,17 @@ export function dropFoldedSingleSense(queue, nameLike = singleSenseSkipEntries()
 }
 
 // 只用于某个词形的义项（sense.form，分词形容词义，BUB-518 / 规划 12-20）。
-// 英美拼写折叠，和 server/paper-dictionary/senseQueue.mjs 的 foldForm、neighbor.py 的 fold_form 同一规则。
-export function foldForm(word) {
-  return String(word ?? '').toLowerCase().replace(/our/g, 'or').replace(/is(e|ed|es|ing|ation|ations)$/, 'iz$1')
-    .replace(/([aeiou])ll(ed|ing|er)$/, '$1l$2')
-}
-const surfaceOf = item => foldForm(item.surface)
+const surfaceOf = item => String(item.surface ?? '').toLowerCase()
 // 这处的词形用得上的义项：不知道表面形式时全算；知道时去掉 form 不是它的义项。
 export function sensesForSurface(senses, surface) {
-  const form = foldForm(surface)
-  return form ? senses.filter(sense => !sense.form || foldForm(sense.form) === form) : senses
+  return String(surface ?? '') ? senses.filter(sense => !sense.form || formMatches(sense, surface)) : senses
 }
 // 这处的表面形式是哪些候选词条的 form（[{ entryId, form }]）。命中的行不走近邻和单义项直判，交 Agent，直到规划放回。
 export function formHit(item, entries = {}) {
   const form = surfaceOf(item)
   if (!form) return []
   return (item.candidates ?? (item.entryId ? [item.entryId] : [])).filter(entryId => (entries?.[entryId]?.senses ?? [])
-    .some(sense => sense.form && foldForm(sense.form) === form)).map(entryId => ({ entryId, form: String(item.surface).toLowerCase() }))
+    .some(sense => formMatches(sense, form))).map(entryId => ({ entryId, form }))
 }
 
 // 同时是常见人名/地名的单义项词条（poppy、turner 等，名单 single-sense-skip-entries.json）不走单义项直判：
@@ -838,8 +833,11 @@ function senseCatalog() {
   const dir = path.join(here, '..', '..', '..', 'server', 'paper-dictionary', 'otter-data', 'entries')
   return new Map(readdirSync(dir).filter(name => name.endsWith('.json')).map(name => {
     const entry = readJson(path.join(dir, name))
-    return [entry.entryId, { headword: entry.headword, senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded, form }) =>
-      ({ senseId, pos, glossZh, folded: Boolean(folded), ...(typeof form === 'string' && form ? { form: form.toLowerCase() } : {}) })) }]
+    return [entry.entryId, { headword: entry.headword, senses: (entry.senses ?? []).map(({ senseId, pos, glossZh, folded, form }) => {
+      if (typeof form !== 'string' || !form) return { senseId, pos, glossZh, folded: Boolean(folded) }
+      const formAlts = formAltsOf(entry, form)
+      return { senseId, pos, glossZh, folded: Boolean(folded), form: form.toLowerCase(), ...(formAlts.length ? { formAlts } : {}) }
+    }) }]
   }))
 }
 
@@ -848,27 +846,23 @@ function senseCatalog() {
 // 头两周 ready 的列进日报，规划看过才写进 manifest.releasedForms（放回不自动生效）。
 export const FORM_RELEASE_MIN = 10
 export function formStatus(catalog, metas, released = []) {
-  const forms = new Map()
+  const slots = []
   for (const [entryId, entry] of catalog) for (const sense of entry.senses ?? []) {
     if (!sense.form) continue
-    const key = `${entryId}|${foldForm(sense.form)}`
-    const slot = forms.get(key) ?? { entryId, form: sense.form, senses: new Set() }
-    slot.senses.add(sense.senseId)
-    forms.set(key, slot)
+    const slot = slots.find(item => item.entryId === entryId && formMatches(item.sense, sense.form))
+    if (slot) slot.senses.add(sense.senseId)
+    else slots.push({ entryId, form: sense.form, sense, senses: new Set([sense.senseId]), formSense: 0, other: 0 })
   }
-  const counts = new Map([...forms.keys()].map(key => [key, { formSense: 0, other: 0 }]))
   for (const row of metas) {
     if (!row.f || !['agent', 'editor'].includes(row.src)) continue
-    const key = `${row.e}|${foldForm(row.f)}`
-    const count = counts.get(key)
-    if (!count) continue
-    if (forms.get(key).senses.has(row.s)) count.formSense++
-    else count.other++
+    const slot = slots.find(item => item.entryId === row.e && formMatches(item.sense, row.f))
+    if (!slot) continue
+    if (slot.senses.has(row.s)) slot.formSense++
+    else slot.other++
   }
-  const releasedKeys = new Set(released.map(item => `${item.e}|${foldForm(item.form)}`))
-  return [...forms].map(([key, slot]) => ({ entryId: slot.entryId, form: slot.form, formSenses: [...slot.senses],
-    ...counts.get(key), ready: counts.get(key).formSense >= FORM_RELEASE_MIN && counts.get(key).other >= FORM_RELEASE_MIN,
-    released: releasedKeys.has(key) }))
+  return slots.map(slot => ({ entryId: slot.entryId, form: slot.form, formSenses: [...slot.senses], formSense: slot.formSense, other: slot.other,
+    ready: slot.formSense >= FORM_RELEASE_MIN && slot.other >= FORM_RELEASE_MIN,
+    released: released.some(item => item.e === slot.entryId && formMatches(slot.sense, item.form)) }))
 }
 
 function formStatusCommand() {
