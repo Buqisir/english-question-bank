@@ -858,7 +858,7 @@ async function planListening8(html, render) {
     let current = new Set(cuts)
     const scales = { ...seed }
     const failed = new Set()
-    for (let round = 0, breaks = 0; round < 10 && breaks < 4; round += 1) {
+    for (let round = 0, breaks = 0; round < 16 && breaks < 4; round += 1) {
       const plan = flow(lh, box, current)
       let result
       try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false, seedScales: scales }) } catch (error) {
@@ -869,7 +869,9 @@ async function planListening8(html, render) {
       const low = fixOrphans ? lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(index => !current.has(index)) : []
       log.push({ ...entry, box, lh, pages: result.pageCount, ...(low.length ? { lowStart: low.map(index => units[index].id) } : {}),
         ...(Object.keys(scales).length ? { scales: { ...scales } } : {}) })
-      if (!low.length) return { result, cuts: current, scales: result.figureScales }
+      // scales: the orphan shrinks only (seed for other candidates); used: every
+      // scale of this render, fixed in the final render so it matches this one.
+      if (!low.length) return { result, cuts: current, scales: { ...scales }, used: { ...result.figureScales } }
       const cut = []
       for (const index of low) {
         const figure = result.orphanFigures?.find(entry => entry.unit === String(index) && !failed.has(entry.id))
@@ -901,12 +903,12 @@ async function planListening8(html, render) {
       if (pick && estimate !== null && estimate - bias + 0.5 < pick.lh + 0.5 - 1e-9) continue
       let found = null
       for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
-        const { result, cuts, scales, overflow } = await renderFlow(lh, box, [])
+        const { result, cuts, scales, used, overflow } = await renderFlow(lh, box, [])
         if (overflow) {
           if (overflow !== 'layout') raisedFloor = { ...raisedFloor, [overflow]: box[overflow] + 1 }
           break
         }
-        if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts, scales }; break }
+        if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts, scales, used }; break }
       }
       if (found !== null && estimate !== null) bias = estimate - found.lh
       if (found !== null && (!pick || found.lh >= pick.lh + 0.5)) pick = { box, ...found }
@@ -922,8 +924,8 @@ async function planListening8(html, render) {
     // natural flow cannot fit in 8 pages also tries the continuation alone on
     // page 8 (14–18pt) before the over tier.
     const tryFlow = async (lh, box, cuts, entry, seed = {}) => {
-      const { result, cuts: used, scales } = await renderFlow(lh, box, cuts, entry, seed)
-      return result && fits(result) ? { result, cuts: used, scales } : null
+      const { result, cuts: kept, scales, used } = await renderFlow(lh, box, cuts, entry, seed)
+      return result && fits(result) ? { result, cuts: kept, scales, used } : null
     }
     const at = units.findIndex(unit => unit.continuation)
     // The largest leading above `above` that fits 8 pages with the continuation
@@ -938,11 +940,11 @@ async function planListening8(html, render) {
       }
       for (let lh = SMALL_OVER.max; lh > above + 1e-9; lh -= STEP) {
         const fit = await tryFlow(lh, box, base, { fill: 'continuationPage' }, seed)
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts, scales: fit.scales }; break }
+        if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
       }
       for (const bigger of split ? boxes.filter(entry => entry.application > split.box.application || entry.continuation > split.box.continuation) : []) {
         const fit = await tryFlow(split.lh, bigger, split.cuts, { fill: 'restoreBox' }, split.scales)
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts, scales: fit.scales }; break }
+        if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
       }
       return split
     }
@@ -951,7 +953,7 @@ async function planListening8(html, render) {
       for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
         const fit = await tryFlow(lh, pick.box, pick.cuts, { fill: 'flow' }, pick.scales)
         if (!fit) break
-        grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales }
+        grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }
       }
       const split = grown.pages < SMALL.budget ? await continuationPage(pick.box, grown.lh, pick.cuts, pick.scales) : null
       pick = split ?? grown
@@ -972,7 +974,7 @@ async function planListening8(html, render) {
   }
   if (pick) {
     const plan = flow(pick.lh, pick.box, pick.cuts)
-    const result = await renderPlan(html, 'listening8', plan, render, { seedScales: pick.scales ?? {} })
+    const result = await renderPlan(html, 'listening8', plan, render, { figureScales: pick.used ?? {} })
     const firstPage = unit => Math.min(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
     const lastPage = unit => Math.max(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
     const sized = plan.map((block, index) => ({ ...block,
