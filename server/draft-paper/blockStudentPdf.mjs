@@ -296,6 +296,9 @@ function solveOnce(model, units, options, target, good) {
       for (let span = 1; span <= spans && used + span <= budget; span += 1) {
         const block = evaluateBlock(model, units, from, to, span, target, options)
         if (block.lh === null) continue
+        // Fable 12-20 (2021 浙江 1 月): a spare page is not spent stretching a
+        // block that fits one page fewer into a mostly empty last page.
+        if (span > 1 && blockHeight(model, units, from, to, block.lh, { ...STANDARD_BOX, ...block.box }) < (span - 0.5) * model.areaPt) continue
         const rest = solve(to + 1, used + span)
         if (!rest) continue
         const candidate = {
@@ -767,6 +770,38 @@ async function planListening8(html, render) {
     boxes.push(box)
   }
   const log = []
+  const fits = result => result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)
+  // Natural flow cut into blocks only where a unit must open a page.
+  const flow = (lh, box, cuts) => {
+    const blocks = []
+    let from = 0
+    for (const cut of [...[...cuts].filter(index => index > 0).sort((x, y) => x - y), units.length]) {
+      if (cut > from) blocks.push({ from, to: cut - 1, span: 1, lh, box })
+      from = cut
+    }
+    return blocks
+  }
+  // Fable 12-20 (A in the continuous tier): a unit whose section chrome
+  // reaches a page foot without ≥3 body lines (or an option line) after it
+  // gets a planned page break before it, and the same leading is rendered
+  // again; the page count is then checked as usual.
+  async function renderFlow(lh, box, cuts, entry = {}) {
+    let current = new Set(cuts)
+    for (let round = 0; round < 4; round += 1) {
+      const plan = flow(lh, box, current)
+      let result
+      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false }) } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        log.push({ ...entry, box, lh, overflow: error.answerBoxFamily || 'layout' })
+        return { overflow: error.answerBoxFamily || 'layout' }
+      }
+      const low = lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(index => !current.has(index))
+      log.push({ ...entry, box, lh, pages: result.pageCount, ...(low.length ? { lowStart: low.map(index => units[index].id) } : {}) })
+      if (!low.length) return { result, cuts: current }
+      current = new Set([...current, ...low])
+    }
+    return {}
+  }
   let pick = null
   let raisedFloor = { ...floor }
   // The model ignores atomic-question gaps in natural flow; learn its bias from
@@ -781,16 +816,12 @@ async function planListening8(html, render) {
     if (pick && estimate !== null && estimate - bias + 0.5 < pick.lh + 0.5 - 1e-9) continue
     let found = null
     for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
-      const plan = [{ from: 0, to: units.length - 1, span: SMALL.budget, lh, box }]
-      let result
-      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false }) } catch (error) {
-        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
-        log.push({ box, lh, overflow: error.answerBoxFamily || 'layout' })
-        if (error.answerBoxFamily) raisedFloor = { ...raisedFloor, [error.answerBoxFamily]: box[error.answerBoxFamily] + 1 }
+      const { result, cuts, overflow } = await renderFlow(lh, box, [])
+      if (overflow) {
+        if (overflow !== 'layout') raisedFloor = { ...raisedFloor, [overflow]: box[overflow] + 1 }
         break
       }
-      log.push({ box, lh, pages: result.pageCount })
-      if (result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)) { found = { lh, pages: result.pageCount }; break }
+      if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts }; break }
     }
     if (found !== null && estimate !== null) bias = estimate - found.lh
     if (found !== null && (!pick || found.lh >= pick.lh + 0.5)) pick = { box, ...found }
@@ -805,65 +836,56 @@ async function planListening8(html, render) {
   // Fable 12-18: 8 pages are two A3 sheets, 9 need a third; so a paper that
   // natural flow cannot fit in 8 pages also tries the continuation alone on
   // page 8 (14–18pt) before the over tier.
-  const fits = result => result.pageCount <= SMALL.budget && !blankPages(result).length && writingIntact(result, units)
-  const tryPlan = async (plan, entry) => {
-    try {
-      const result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false })
-      log.push({ ...entry, pages: result.pageCount })
-      return fits(result) ? result : null
-    } catch (error) {
-      if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
-      log.push({ ...entry, overflow: error.answerBoxFamily || 'layout' })
-      return null
-    }
+  const tryFlow = async (lh, box, cuts, entry) => {
+    const { result, cuts: used } = await renderFlow(lh, box, cuts, entry)
+    return result && fits(result) ? { result, cuts: used } : null
   }
   const at = units.findIndex(unit => unit.continuation)
-  const splitPlan = (lh, box) => [{ from: 0, to: at - 1, span: SMALL.budget - 1, lh, box }, { from: at, to: at, span: 1, lh, box }]
   // The largest leading above `above` that fits 8 pages with the continuation
   // alone on page 8; then the boxes grow back toward standard at that leading.
-  async function continuationPage(box, above) {
+  async function continuationPage(box, above, cuts) {
     if (!(at > 0 && at === units.length - 1)) return null
+    const base = new Set([...cuts, at])
     let split = null
     if (above < SMALL.min) {
-      const lowest = await tryPlan(splitPlan(SMALL.min, box), { box, lh: SMALL.min, fill: 'continuationPage' })
-      if (!lowest || lowest.pageCount !== SMALL.budget) return null
+      const lowest = await tryFlow(SMALL.min, box, base, { fill: 'continuationPage' })
+      if (!lowest || lowest.result.pageCount !== SMALL.budget) return null
     }
     for (let lh = SMALL_OVER.max; lh > above + 1e-9; lh -= STEP) {
-      if (above < SMALL.min && lh === SMALL.min) { split = { box, lh, pages: SMALL.budget, split: at }; break }
-      const result = await tryPlan(splitPlan(lh, box), { box, lh, fill: 'continuationPage' })
-      if (result && result.pageCount === SMALL.budget) { split = { box, lh, pages: result.pageCount, split: at }; break }
+      const fit = await tryFlow(lh, box, base, { fill: 'continuationPage' })
+      if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts }; break }
     }
     for (const bigger of split ? boxes.filter(entry => entry.application > split.box.application || entry.continuation > split.box.continuation) : []) {
-      const result = await tryPlan(splitPlan(split.lh, bigger), { box: bigger, lh: split.lh, fill: 'restoreBox' })
-      if (result && result.pageCount === SMALL.budget) { split = { ...split, box: bigger }; break }
+      const fit = await tryFlow(split.lh, bigger, split.cuts, { fill: 'restoreBox' })
+      if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts }; break }
     }
     return split
   }
   if (pick && pick.pages < SMALL.budget) {
-    let flow = pick
+    let grown = pick
     for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
-      const result = await tryPlan([{ from: 0, to: units.length - 1, span: SMALL.budget, lh, box: pick.box }], { box: pick.box, lh, fill: 'flow' })
-      if (!result) break
-      flow = { ...pick, lh, pages: result.pageCount }
+      const fit = await tryFlow(lh, pick.box, pick.cuts, { fill: 'flow' })
+      if (!fit) break
+      grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts }
     }
-    const split = flow.pages < SMALL.budget ? await continuationPage(pick.box, flow.lh) : null
-    pick = split ?? flow
+    const split = grown.pages < SMALL.budget ? await continuationPage(pick.box, grown.lh, pick.cuts) : null
+    pick = split ?? grown
   }
   if (!pick) {
     // Boxes yield before leading: the smallest box the floors allow first.
     const smallest = boxes.filter(box => box.application >= raisedFloor.application && box.continuation >= raisedFloor.continuation).at(-1)
-    if (smallest) pick = await continuationPage(smallest, SMALL.min - STEP)
+    if (smallest) pick = await continuationPage(smallest, SMALL.min - STEP, [])
   }
   if (pick) {
-    const plan = pick.split === undefined
-      ? [{ from: 0, to: units.length - 1, span: SMALL.budget, lh: pick.lh, box: pick.box }]
-      : [{ from: 0, to: pick.split - 1, span: SMALL.budget - 1, lh: pick.lh, box: pick.box }, { from: pick.split, to: pick.split, span: 1, lh: pick.lh, box: pick.box }]
+    const plan = flow(pick.lh, pick.box, pick.cuts)
     const result = await renderPlan(html, 'listening8', plan, render)
-    const record = planRecord('listening8', 'continuous', units, plan, result, 1)
+    const firstPage = unit => Math.min(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
+    const lastPage = unit => Math.max(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
+    const sized = plan.map((block, index) => ({ ...block,
+      span: plan.length === 1 ? result.pageCount : Math.max(1, lastPage(block.to) - firstPage(block.from) + 1) }))
+    if (plan.length > 1 && sized.some(block => !Number.isFinite(block.span))) throw planError('有听力小字：分块落页无法读取')
     return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
-      plan: pick.split === undefined
-        ? { ...record, blocks: [{ fromGroupId: units[0].id, toGroupId: units.at(-1).id, pages: result.pageCount, lineHeightPt: pick.lh }] }
-        : { ...record, blocks: [{ ...record.blocks[0], pages: result.pageCount - 1 }, record.blocks[1]] }, log }
+      plan: planRecord('listening8', 'continuous', units, sized, result, 1), log }
   }
   // Owner 2026-12-17: always produced. When 8 pages failed even at 14pt with
   // the smallest boxes, plan for the real page count instead (BUB-524 Fable
@@ -875,7 +897,9 @@ async function planListening8(html, render) {
   // boxes yield to their floor.
   const layouts = writingLayouts(units).filter(layout => units.findIndex(unit => unit.continuation) < 0
     || layout.starts.has(units.findIndex(unit => unit.continuation)))
-  const attempts = [STANDARD_BOX, floor].flatMap(boxFloor => [9, 10, 11, 12].flatMap(budget => layouts.map(layout => [budget, layout, boxFloor])))
+  // Fable 12-20: fewest pages first; within a page count the standard boxes,
+  // then the boxes at their floor.
+  const attempts = [9, 10, 11, 12].flatMap(budget => [STANDARD_BOX, floor].flatMap(boxFloor => layouts.map(layout => [budget, layout, boxFloor])))
   for (const [budget, layout, boxFloor] of attempts) {
     const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false,
       floor: { ...boxFloor }, startRule: START_RULE.flex, ...layout }
