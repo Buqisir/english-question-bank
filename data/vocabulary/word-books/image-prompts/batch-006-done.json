@@ -3328,5 +3328,40 @@
     "seq": 666,
     "outputFile": "otter-sweet-spot--s1--b006--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "otter-failure--s4--b006r--v3.svg",
+    "note": "黑白线稿中夜色较浅，以手电光束和窗内蜡烛表现停电。"
+  },
+  {
+    "seq": 271,
+    "outputFile": "otter-employ--s2--b006r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 305,
+    "outputFile": "otter-freeze--s2--b006r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 393,
+    "outputFile": "otter-recording--s2--b006r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 462,
+    "outputFile": "otter-tear--s2--b006r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 543,
+    "outputFile": "otter-zone-out--s1--b006r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 651,
+    "outputFile": "otter-in-anothers-skin--s1--b006r--v3.svg",
+    "note": ""
   }
 ]
