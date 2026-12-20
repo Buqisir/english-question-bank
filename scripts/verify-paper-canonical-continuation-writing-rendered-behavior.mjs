@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { fulfillPaperBrowseOpenScreen, routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -3079,6 +3080,7 @@ async function assertBrowserArtifacts() {
           { cause: error },
         )
       }
+      await assertPaperTextSelectable(page, 'continuation writing (whole paper)')
       await assertContinuationStarterIndent(
         page,
         mixedContinuationResponse,

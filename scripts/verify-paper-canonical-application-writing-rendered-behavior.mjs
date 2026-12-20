@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
 import { drawingAreaPrintFixture, verifyDrawingAreaPrint } from './preview-application-drawing-area.mjs'
@@ -1031,6 +1032,7 @@ async function assertActualPaperSurfaceArtifacts() {
         await page.goto(url.href)
         const response = page.locator('[data-canonical-response-slot-id]')
         await response.waitFor()
+        await assertPaperTextSelectable(page, 'application writing')
         assert.equal(await response.count(), 1)
         assert.equal(
           await response.getAttribute(

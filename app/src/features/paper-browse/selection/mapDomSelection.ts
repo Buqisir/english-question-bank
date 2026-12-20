@@ -1,3 +1,8 @@
+import {
+  OPTION_BANK_ITEM_SELECTOR, OPTION_BANK_TEXT_SELECTOR, OPTION_TEXT_SELECTOR, PARAGRAPH_SELECTOR, QUESTION_SELECTOR,
+  SELECTION_FORBIDDEN_SELECTOR, TABLE_CELL_SELECTOR,
+} from '../../../../../shared/paper-selection/domSelectors.mjs'
+
 type SourceLeaf = {
   kind: string
   id: string
@@ -26,18 +31,7 @@ export type MappedSegment = {
   selectedText: string
 }
 
-const FORBIDDEN_SELECTOR = [
-  'input',
-  'textarea',
-  '[contenteditable="true"]',
-  '.paper-browse-lecture',
-  '.paper-browse-rail',
-  '.app-topbar',
-  '.paper-browse-audio',
-  '.ps-question-no',
-  '.ps-option-label',
-  '[data-paper-annotation-id]',
-].join(',')
+const FORBIDDEN_SELECTOR = SELECTION_FORBIDDEN_SELECTOR
 
 function closestElement(node: Node): Element | null {
   if (node.nodeType === Node.ELEMENT_NODE) return node as Element
@@ -60,7 +54,7 @@ function groupIdNear(el: Element): string | null {
 }
 
 function leafTarget(el: Element): { kind: string; id: string; root: Element } | null {
-  const optionText = el.closest('.ps-option-text')
+  const optionText = el.closest(OPTION_TEXT_SELECTOR)
   if (optionText) {
     const option = optionText.closest('[data-paper-option-label]')
     const question = optionText.closest('[data-paper-question-id]')
@@ -72,24 +66,24 @@ function leafTarget(el: Element): { kind: string; id: string; root: Element } | 
     if (label) return { kind: 'option-bank', id: label, root: optionText }
   }
   // 七选五等共用选项库：PaperSurface 的 ps-option-bank-item 不带选项字母属性，字母取同一行的 ps-option-label。
-  const bankText = el.closest('.ps-option-bank-text')
+  const bankText = el.closest(OPTION_BANK_TEXT_SELECTOR)
   if (bankText) {
-    const label = bankText.closest('.ps-option-bank-item')?.querySelector('.ps-option-label')?.textContent
+    const label = bankText.closest(OPTION_BANK_ITEM_SELECTOR)?.querySelector('.ps-option-label')?.textContent
       ?.trim().replace(/[.．、]$/u, '')
     if (label) return { kind: 'option-bank', id: label, root: bankText }
   }
-  const cell = el.closest('[data-canonical-cell-id]')
+  const cell = el.closest(TABLE_CELL_SELECTOR)
   if (cell) {
     return { kind: 'table-cell', id: cell.getAttribute('data-canonical-cell-id') || '', root: cell }
   }
-  const paragraph = el.closest('[data-paper-paragraph-id], [data-canonical-block-id]')
+  const paragraph = el.closest(PARAGRAPH_SELECTOR)
   if (paragraph && paragraph.getAttribute('data-canonical-block-kind') !== 'table') {
     const id = paragraph.getAttribute('data-paper-paragraph-id')
       || paragraph.getAttribute('data-canonical-block-id')
       || ''
     return { kind: 'paragraph', id, root: paragraph }
   }
-  const question = el.closest('[data-paper-question-id]')
+  const question = el.closest(QUESTION_SELECTOR)
   if (question && !el.closest('[data-paper-option-label]')) {
     const id = question.getAttribute('data-paper-question-id') || ''
     return { kind: 'question-stem', id, root: question }

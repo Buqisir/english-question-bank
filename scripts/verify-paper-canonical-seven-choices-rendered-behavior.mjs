@@ -2,6 +2,7 @@
 
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -489,6 +490,7 @@ async function assertActualPaperSurface() {
       }
       assert.equal(await page.locator('[data-canonical-pair]').count(), 5)
       assert.equal(await page.locator('[data-canonical-option-id]').count(), 7)
+      await assertPaperTextSelectable(page, `seven-choices${lecture ? ' lecture' : ''}`)
       assert.equal(await page.locator('[data-canonical-bank-id]').count(), 1)
       assert.deepEqual(await page.locator('.ps-option-bank .ps-option-label').evaluateAll(labels =>
         labels.map(label => getComputedStyle(label).fontWeight)), Array(7).fill('400'),

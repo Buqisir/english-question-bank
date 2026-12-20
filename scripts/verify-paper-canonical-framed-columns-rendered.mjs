@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import {
@@ -312,6 +313,7 @@ async function assertActualBrowserArtifacts() {
     const diagnostics = capturePageDiagnostics(page)
     await page.goto(url.href)
     await diagnostics.waitForMarker('[data-canonical-reading-semantic-signature]')
+    await assertPaperTextSelectable(page, 'framed columns')
     assert.equal(
       await page.locator(`[data-canonical-block-id="${FRAMED_BLOCK_ID}"]`).count(),
       1,

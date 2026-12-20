@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { invalidateGroupOwnership } from '../server/paper-canonical/groupOwnership.mjs'
@@ -687,6 +688,7 @@ async function assertActualPaperBrowseBoundary({
       )
     }
     await successfulAnalyses
+    await assertPaperTextSelectable(page, 'cloze and grammar fill')
     await page.getByText(
       clozeAnalysis.blanks['q-2026-i-041'].correctFit.reason,
       { exact: true },

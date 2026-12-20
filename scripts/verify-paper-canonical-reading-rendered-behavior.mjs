@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict'
+import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -904,6 +905,7 @@ async function assertActualBrowserArtifacts() {
       const diagnostics = capturePageDiagnostics(page)
       await page.goto(url.href)
       await diagnostics.waitForMarker('[data-canonical-reading-semantic-signature]')
+      await assertPaperTextSelectable(page, `Screen ${label}`)
       assert.equal(
         await page.locator(
           '[data-canonical-reading-semantic-signature]',
