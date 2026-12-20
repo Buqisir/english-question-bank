@@ -1,8 +1,8 @@
-# 词图第 012 批（已出 230 张，画风 v3）
+# 词图第 012 批（已出 294 张，画风 v3）
 
-第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 300 个：A 43 / B 94 / C 93 / N 70；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 400 个：A 46 / B 119 / C 129 / N 106；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 56 / 多人 74 / 只有手 27 / 无人 73（无人或只有手 43.5%）。例句：新写已批 210、真题 17、已批 3。
+统计：一个人 76 / 多人 103 / 只有手 30 / 无人 85（无人或只有手 39.1%）。例句：新写已批 269、真题 22、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -236,3 +236,67 @@
 | 228 | underestimate | v. 低估 | Never underestimate a small dog. | 新写已批 | none | nature | A tiny dog chases a big dog across a lawn. |
 | 229 | use sth up | 短语 用完；耗尽 | We used up all the paint. | 新写已批 | hands | close-up | Hands squeeze an empty paint tube over a finished painting. |
 | 230 | absent | adj. 不存在的；缺少的 | His usual big toothy smile was absent today. | 真题 | person | school | A boy at the school gate without his usual big smile, looking down. |
+| 231 | act | v. 担任；充当；起作用 | A hollow tree acted as our shelter from the rain. | 新写已批 | people | nature | Two kids crouch inside a hollow tree trunk as rain pours outside. |
+| 232 | action | n. 情节；表演中的动作；刺激的场面 | My brothers love films full of action. | 新写已批 | people | home | Two boys on a sofa lean forward, gripping cushions, lit by the TV. |
+| 233 | age | n. 很久（常用复数） | We waited for ages at the doctor's. | 新写已批 | people | public | A bored boy slumps on a waiting room chair next to his mother. |
+| 234 | get into the habit | 短语 养成习惯 | I got into the habit of reading before bed. | 新写已批 | person | home | A girl reads in bed by a small lamp. |
+| 235 | go for | 短语 选择；选用 | I'll go for the chocolate cake. | 新写已批 | person | public | A girl at a bakery counter makes her pick among cakes. |
+| 236 | go with sb/sth | 短语 选择；采纳 | In the end, we went with the smallest puppy. | 新写已批 | people | home | A family kneels by a basket of puppies, the girl lifting the smallest one. |
+| 237 | keep tabs on | 短语 持续关注；掌握……的动向 | Mum keeps tabs on my little brother at the park. | 新写已批 | people | nature | A mother on a bench watches her toddler on the slide. |
+| 238 | less is more | 短语 少即是多；减少数量或简化做法反而效果更好 | With flowers, less is more. | 新写已批 | none | home | A single flower in a slim vase on a bare table. |
+| 239 | make the best of sth | 短语 在不理想的处境中尽量把事情做好 | Rain ruined our picnic, so we made the best of it indoors. | 新写已批 | people | home | A family picnics on a blanket on the living-room floor, rain on the window. |
+| 240 | mean well | 短语 出于好意；本意是好的 | Grandma means well, but the sweater is far too big. | 新写已批 | people | home | A boy in a huge knitted sweater hugs his smiling grandma. |
+| 241 | share | v. 共同分担 | My sister and I share the housework. | 新写已批 | people | home | Two sisters wash and dry dishes side by side. |
+| 242 | translate | v. 解读 | Scientists translated the chimps' gestures. | 新写已批 | person | nature | A scientist with binoculars and notebook watches chimps gesturing in trees. |
+| 243 | all walks of life | 短语 各行各业；各社会阶层 | People from all walks of life ran in the race. | 新写已批 | people | sport | A mix of runners: a nurse, a builder, a student, an old man, a wheelchair racer. |
+| 244 | at the end of the day | 短语 一天结束时 | At the end of the day, we sat on the porch. | 新写已批 | people | home | A family sits on a porch at sunset. |
+| 245 | brush (sb/sth) off | 短语 对……不予理会；敷衍打发 | He brushed off my warning and ran out into the rain. | 新写已批 | people | home | A boy runs out into heavy rain while his sister holds out an umbrella from the doorway. |
+| 246 | close down | 短语 停业；关停；停止运营 | The old cinema has closed down. | 新写已批 | none | street | An old cinema with boarded-up doors and empty frames. |
+| 247 | cold | adj. （因恐惧等而）发冷的 | I went cold when I heard a noise downstairs. | 新写已批 | person | home | A girl sits frozen in bed, clutching the blanket, the door ajar. |
+| 248 | dream | n. 梦；睡梦 | He woke up from a bad dream. | 新写已批 | person | home | A boy sits up in bed, wide-eyed, in a moonlit room. |
+| 249 | dry up | 短语 变干；干涸 | The river dried up in summer. | 新写已批 | none | nature | A dry riverbed with cracked mud and stones. |
+| 250 | exercise | v. 训练 | Crosswords exercise Grandpa's mind. | 新写已批 | person | home | An old man works a crossword with a pencil at the kitchen table. |
+| 251 | fall behind | 短语 （学习、工作或发展进度）落后；跟不上 | The little boy fell behind on the hike. | 新写已批 | people | nature | A small boy trails far behind his family on a hill path. |
+| 252 | follow | v. 听懂 | Ricky attended classes regularly, yet he found it hard to follow the instructor. | 真题 | person | school | A student frowns in class, unable to follow the teacher. |
+| 253 | for sale | 短语 待售；供出售 | The farmer has eggs for sale at the gate. | 新写已批 | none | nature | A basket of eggs and a money box on a table at a farm gate. |
+| 254 | full | adj. 圆的（月亮） | Then a full moon rose. | 真题 | none | nature | A full moon rising over hills. |
+| 255 | get sick | 短语 生病；身体不适 | I got sick after eating too much cake. | 新写已批 | person | home | A boy lies on the sofa holding his stomach, empty cake plates nearby. |
+| 256 | go about | 短语 照常做（日常事务）；忙自己的事 | Morning came and people went about their day. | 新写已批 | people | street | A street in the morning: a baker opens shutters, kids walk to school, a man sweeps. |
+| 257 | go with sb/sth | 短语 与……搭配；与……配套 | This scarf goes well with your coat. | 新写已批 | people | home | A mother wraps a scarf around her daughter's neck at a mirror. |
+| 258 | hardship | n. 艰难困苦；苦日子 | The family faced hardship after the flood. | 新写已批 | people | home | A family clears mud out of their house after a flood. |
+| 259 | humanity | n. 人文学科 | I had never seen a humanities class so full. | 真题 | people | school | A packed university humanities lecture with students sitting on the steps. |
+| 260 | in use | 短语 在使用中；正在使用 | The bathroom is in use, so please wait. | 新写已批 | person | home | A boy waits outside a closed bathroom door, hopping. |
+| 261 | inside | n. 内部 | The inside of the shell is smooth and shiny. | 新写已批 | hands | close-up | Hands open a shell to show its smooth inside. |
+| 262 | last | v. 撑住 | Will our old tent last the night? | 新写已批 | none | nature | A small tent straining in wind and rain on a hillside at night. |
+| 263 | pick | v. 增强；加快 | The wind picked up before the storm. | 新写已批 | none | nature | Trees bending and leaves flying over a field as dark clouds roll in. |
+| 264 | rain or shine | 短语 无论晴雨；风雨无阻 | The postman comes rain or shine. | 新写已批 | person | street | A postman cycles through heavy rain with a mail bag. |
+| 265 | realise | v. 实现 | She realised her dream of opening a bakery. | 新写已批 | person | work | A young woman opens the door of her new bakery for the first time. |
+| 266 | refine | v. 提纯；除去杂质 | The factory refines raw sugar. | 新写已批 | none | work | Big steel tanks and pipes in a sugar factory. |
+| 267 | treat | n. 难得的享受 | The trip to the zoo was a real treat. | 新写已批 | people | public | Excited kids watch a giraffe lean over a fence. |
+| 268 | turn | v. 转弯 | The cyclist turned at the corner. | 新写已批 | person | street | A cyclist leans into a turn at a street corner. |
+| 269 | visit | v. 就诊 | I visited the dentist this morning. | 新写已批 | people | public | A dentist examines a boy in a dental chair. |
+| 270 | young | n. 幼崽 | The bird feeds its young. | 新写已批 | none | nature | A bird drops a worm into the open beaks of chicks in a nest. |
+| 271 | a dab hand | 短语 能手；擅长某事的人 | Grandma is a dab hand at sewing. | 新写已批 | person | home | An old woman sews quickly at a sewing machine. |
+| 272 | about | adv. 在附近；到处活动 | The kids ran about in the garden. | 新写已批 | people | home | Children running around a garden chasing each other. |
+| 273 | act | v. 表现；举止 | The dog acted strangely before the storm. | 新写已批 | none | home | A dog hides under a table, ears flat, as dark clouds gather outside. |
+| 274 | be no use | 短语 没用；不起作用 | I tried to open the jar, but it was no use. | 新写已批 | hands | close-up | Hands struggle to twist a tight jar lid. |
+| 275 | crazy | adj. 失去理智的；失控的 | The bull went crazy and charged the fence. | 新写已批 | none | nature | A bull charging at a wooden fence, dust flying. |
+| 276 | dear | interj. 哎呀；天哪 | "Oh dear! I've dropped the eggs." | 新写已批 | person | home | A woman looks down at broken eggs on the kitchen floor. |
+| 277 | dream sth up | 短语 想出；凭想象构思出 | The kids dreamed up a game with cardboard boxes. | 新写已批 | people | home | Kids race in cardboard-box cars down a hallway. |
+| 278 | feel free to do sth | 短语 觉得可以放心做某事；做某事没有顾虑 | Feel free to take a cookie. | 新写已批 | people | home | A woman holds out a plate of cookies to a shy boy. |
+| 279 | from | prep. 以（地点）为工作据点 | Mum works from home. | 新写已批 | person | home | A mother works at a laptop at the kitchen table, a cat on the chair. |
+| 280 | from | prep. 用……制成 | This bag is made from old jeans. | 新写已批 | hands | close-up | Hands hold a bag sewn from denim jeans. |
+| 281 | get | v. 让；说服（某人做某事） | I got my dad to play football with me. | 新写已批 | people | home | A boy pulls his father by the hand toward a ball in the yard. |
+| 282 | get | v. 走动 | Grandma gets around town on a scooter. | 新写已批 | person | street | An old woman rides a mobility scooter past shops. |
+| 283 | get | v. 有机会 | I finally got to ride a camel! | 新写已批 | person | travel | A smiling boy sits on a camel in the desert. |
+| 284 | give | v. 发出（声音） | But Jeff’s hand touched the hot burner and he gave a cry of pain. | 真题 | person | home | A boy pulls his hand back from a stove burner, crying out. |
+| 285 | have | v. 让某人做某事 | The teacher had us clean the classroom. | 新写已批 | people | school | Students sweep and wipe desks in a classroom. |
+| 286 | have | v. 使某事由人完成 | We had our roof repaired. | 新写已批 | people | home | Two workers fix tiles on a roof while the family watches below. |
+| 287 | mad | adj. 发疯般急迫的 | There was a mad rush for the door. | 新写已批 | people | school | A crowd of kids rushes to the classroom door as the bell rings. |
+| 288 | nothing to it | 短语 没什么难的；很容易做 | "Riding a bike? There's nothing to it!" | 新写已批 | people | street | A big sister rides past her little brother on a bike, waving. |
+| 289 | play along | 短语 配合；顺着别人的计划或玩笑行事 | Dad played along when we pretended he was a horse. | 新写已批 | people | home | A father on all fours carries a giggling child on his back. |
+| 290 | spell (sth) out | 短语 详细说明；把……讲清楚 | The coach spelled out the rules of the game. | 新写已批 | people | sport | A coach talks to a circle of young players holding a ball. |
+| 291 | take the plunge | 习语 终于下定决心去做；迈出关键一步 | She finally took the plunge into the cold lake. | 新写已批 | person | nature | A girl jumps from a dock into a lake. |
+| 292 | to the best of one's ability | 固定短语 尽自己所能；尽力而为 | He always participated to the best of his ability in whatever they were doing. | 真题 | person | sport | A boy in a wheelchair throws a ball as hard as he can in a team game. |
+| 293 | adaptive | adj. 适应性的；会随情况调整的 | The adaptive bike lets my brother ride with us. | 新写已批 | people | nature | A boy pedals a hand-cycle alongside his sister on a park path. |
+| 294 | affection | n. 喜爱；依恋 | The cat showed affection by rubbing my leg. | 新写已批 | none | home | A cat rubs against a person's ankle. |
