@@ -1,0 +1,502 @@
+[
+  {
+    "seq": 1,
+    "outputFile": "otter-machine--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 2,
+    "outputFile": "otter-feel--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 3,
+    "outputFile": "otter-shape--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 4,
+    "outputFile": "otter-text--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 5,
+    "outputFile": "otter-test--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 6,
+    "outputFile": "otter-guide--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 7,
+    "outputFile": "otter-brand--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 8,
+    "outputFile": "otter-love--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 9,
+    "outputFile": "otter-poor--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 10,
+    "outputFile": "otter-know--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 11,
+    "outputFile": "otter-support--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 12,
+    "outputFile": "otter-behind--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-tie--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 14,
+    "outputFile": "otter-interest--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 15,
+    "outputFile": "otter-cool--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-nurse--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 17,
+    "outputFile": "otter-post--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 18,
+    "outputFile": "otter-study--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 19,
+    "outputFile": "otter-number--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 20,
+    "outputFile": "otter-get--s8--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 21,
+    "outputFile": "otter-right--s6--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 22,
+    "outputFile": "otter-lover--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 23,
+    "outputFile": "otter-stand-up--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 24,
+    "outputFile": "otter-holiday--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 25,
+    "outputFile": "otter-forget--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 26,
+    "outputFile": "otter-sign--s6--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 27,
+    "outputFile": "otter-influence--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 28,
+    "outputFile": "otter-fill--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 29,
+    "outputFile": "otter-short--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 30,
+    "outputFile": "otter-teach--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 31,
+    "outputFile": "otter-role--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 32,
+    "outputFile": "otter-cause--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 33,
+    "outputFile": "otter-leave--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 34,
+    "outputFile": "otter-control--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 35,
+    "outputFile": "otter-turn--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 36,
+    "outputFile": "otter-share--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 37,
+    "outputFile": "otter-look-like--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 38,
+    "outputFile": "otter-perfect--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 39,
+    "outputFile": "otter-visit--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 40,
+    "outputFile": "otter-anniversary--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 41,
+    "outputFile": "otter-drive--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 42,
+    "outputFile": "otter-practice--s8--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 43,
+    "outputFile": "otter-kung-fu--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 44,
+    "outputFile": "otter-around--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 45,
+    "outputFile": "otter-make-a-connection--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 46,
+    "outputFile": "otter-take--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 47,
+    "outputFile": "otter-ball--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 48,
+    "outputFile": "otter-progress--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 49,
+    "outputFile": "otter-bring-sth-back--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 50,
+    "outputFile": "otter-healthy--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 51,
+    "outputFile": "otter-medicine--s3--b008--v3.svg",
+    "note": "采用病人视角，只画一位医生。"
+  },
+  {
+    "seq": 52,
+    "outputFile": "otter-watch--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 53,
+    "outputFile": "otter-market--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 54,
+    "outputFile": "otter-old--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-stick-to--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 56,
+    "outputFile": "otter-intelligence--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 57,
+    "outputFile": "otter-on-ones-way--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 58,
+    "outputFile": "otter-photo--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-email--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 60,
+    "outputFile": "otter-begin--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-south--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-work-on-sth--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-paint--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-run--s4--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-wake-sb-up--s3--b008--v3.svg",
+    "note": "场景要求画婴儿，按 none 优先画掀开被子的空婴儿床，哭醒需结合例句。"
+  },
+  {
+    "seq": 66,
+    "outputFile": "otter-pass-on--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 67,
+    "outputFile": "otter-bee--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-antarctica--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 69,
+    "outputFile": "otter-effective--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "otter-hard--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-stop--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 72,
+    "outputFile": "otter-weight--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 73,
+    "outputFile": "otter-sea--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "otter-fire--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-model--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-increase--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-develop--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 78,
+    "outputFile": "otter-away--s5--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-be-going-to--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-baby--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 81,
+    "outputFile": "otter-land--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 82,
+    "outputFile": "otter-laugh-at--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 83,
+    "outputFile": "otter-open--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 84,
+    "outputFile": "otter-silence--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 85,
+    "outputFile": "otter-message--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 86,
+    "outputFile": "otter-chance--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-communicate--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 88,
+    "outputFile": "otter-point--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 89,
+    "outputFile": "otter-take-part-in--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-own--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 91,
+    "outputFile": "otter-today--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "otter-population--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 93,
+    "outputFile": "otter-call-for--s2--b008--v3.svg",
+    "note": "按场景要求保留画有树木的无字标语牌。"
+  },
+  {
+    "seq": 94,
+    "outputFile": "otter-chair--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 95,
+    "outputFile": "otter-well-being--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 96,
+    "outputFile": "otter-write--s2--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 97,
+    "outputFile": "otter-do-with-sth--s1--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-programme--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 99,
+    "outputFile": "otter-enter--s3--b008--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 100,
+    "outputFile": "otter-raise--s2--b008--v3.svg",
+    "note": ""
+  }
+]
