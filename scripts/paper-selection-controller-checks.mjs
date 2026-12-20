@@ -41,6 +41,7 @@ const p1 = 'Alpha is first.'
 const p2 = 'Beta is second.'
 const c1 = 'First cell.'
 const c2 = 'Second cell.'
+const bankF = 'Think of questioning techniques.'
 function source(paperId, revision) {
   return { paperId, sourceRevision: revision, streams: [
     { streamId: 'g/body/p1', text: p1 + '\\n' + p2, role: 'passage-body', groupId: 'g', leaves: [
@@ -51,6 +52,8 @@ function source(paperId, revision) {
       streamId: 'g/c' + (index + 1), text, role: 'table-cell', groupId: 'g',
       leaves: [{ kind: 'table-cell', id: 'c' + (index + 1), start: 0, end: text.length }],
     })),
+    { streamId: 'g/option-bank/F', text: bankF, role: 'option-bank', groupId: 'g',
+      leaves: [{ kind: 'option-bank', id: 'F', start: 0, end: bankF.length }] },
   ] }
 }
 function Fixture({ paperId, consumption }) {
@@ -62,7 +65,11 @@ function Fixture({ paperId, consumption }) {
       React.createElement('p', { id: 'controller-p2', 'data-paper-paragraph-id': 'p2' }, p2),
       React.createElement('table', null, React.createElement('tbody', null, React.createElement('tr', null,
         React.createElement('td', { id: 'controller-c1', 'data-canonical-cell-id': 'c1' }, c1),
-        React.createElement('td', { id: 'controller-c2', 'data-canonical-cell-id': 'c2' }, c2))))),
+        React.createElement('td', { id: 'controller-c2', 'data-canonical-cell-id': 'c2' }, c2)))),
+      // 七选五共用选项库：和 PaperSurface 的 ps-option-bank-item 同一结构（字母在 ps-option-label，没有选项字母属性）。
+      React.createElement('ol', { className: 'ps-option-bank' }, React.createElement('li', { className: 'ps-option-bank-item' },
+        React.createElement('span', { className: 'ps-option-label' }, 'F.'),
+        React.createElement('span', { id: 'controller-bank', className: 'ps-option-bank-text' }, bankF)))),
     React.createElement('button', { id: 'controller-outside' }, 'Outside'),
     selection.overlay)
 }
@@ -145,6 +152,11 @@ export async function verifySelectionController(page, baseUrl, check) {
   await page.emulateMedia({ media: 'screen' })
   await page.goto(baseUrl + '/__selection-controller')
   await page.waitForSelector('#controller-p1')
+
+  const bank = await page.evaluate(() => window.__selectionController.select('controller-bank', 9, 'controller-bank', 20))
+  check('a word in a shared option bank (七选五) maps to its option-bank stream',
+    bank?.length === 1 && bank[0].streamId === 'g/option-bank/F' && bank[0].start === 9 && bank[0].selectedText === 'questioning')
+  await page.evaluate(() => window.getSelection().removeAllRanges())
 
   const joined = await select('controller-p1', 0, 'controller-p2')
   check('actual mapper joins adjacent paragraph leaves with the canonical newline', joined?.length === 1 && joined[0].selectedText === 'Alpha is first.\nBeta is second.')

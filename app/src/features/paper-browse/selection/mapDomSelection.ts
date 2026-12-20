@@ -71,6 +71,13 @@ function leafTarget(el: Element): { kind: string; id: string; root: Element } | 
     }
     if (label) return { kind: 'option-bank', id: label, root: optionText }
   }
+  // 七选五等共用选项库：PaperSurface 的 ps-option-bank-item 不带选项字母属性，字母取同一行的 ps-option-label。
+  const bankText = el.closest('.ps-option-bank-text')
+  if (bankText) {
+    const label = bankText.closest('.ps-option-bank-item')?.querySelector('.ps-option-label')?.textContent
+      ?.trim().replace(/[.．、]$/u, '')
+    if (label) return { kind: 'option-bank', id: label, root: bankText }
+  }
   const cell = el.closest('[data-canonical-cell-id]')
   if (cell) {
     return { kind: 'table-cell', id: cell.getAttribute('data-canonical-cell-id') || '', root: cell }
