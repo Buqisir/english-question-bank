@@ -206,6 +206,7 @@
     {
       "senseId": "w:satisfy#s4",
       "pos": "adj.",
+      "form": "satisfying",
       "glossZh": "令人满意的",
       "pronunciationId": "w:satisfy#p-main",
       "note": "用 satisfying。",
@@ -278,6 +279,7 @@
     {
       "senseId": "w:satisfy#s5",
       "pos": "adj.",
+      "form": "satisfied",
       "glossZh": "感到满足的",
       "pronunciationId": "w:satisfy#p-main",
       "note": "用 satisfied。",
@@ -363,6 +365,7 @@
     {
       "senseId": "w:satisfy#s7",
       "pos": "adj.",
+      "form": "satisfied",
       "glossZh": "确信的（用 satisfied）",
       "pronunciationId": "w:satisfy#p-main",
       "origin": "mock",

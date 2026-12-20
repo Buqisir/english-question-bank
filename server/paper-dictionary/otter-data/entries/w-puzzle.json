@@ -240,6 +240,7 @@
     {
       "senseId": "w:puzzle#s5",
       "pos": "adj.",
+      "form": "puzzling",
       "glossZh": "令人费解的",
       "pronunciationId": "w:puzzle#p-main",
       "note": "用 puzzling。",
@@ -293,6 +294,7 @@
     {
       "senseId": "w:puzzle#s6",
       "pos": "adj.",
+      "form": "puzzled",
       "glossZh": "困惑的；显出困惑的",
       "pronunciationId": "w:puzzle#p-main",
       "origin": "mock",

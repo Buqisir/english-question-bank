@@ -175,6 +175,7 @@
     {
       "senseId": "w:worry#s3",
       "pos": "adj.",
+      "form": "worried",
       "glossZh": "担心的",
       "pronunciationId": "w:worry#p-main",
       "note": "常用 worried。",
@@ -312,6 +313,7 @@
     {
       "senseId": "w:worry#s7",
       "pos": "adj.",
+      "form": "worrying",
       "glossZh": "令人担忧的",
       "pronunciationId": "w:worry#p-main",
       "origin": "mock",

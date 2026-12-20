@@ -345,6 +345,7 @@
     {
       "senseId": "w:age#s5",
       "pos": "adj.",
+      "form": "aged",
       "glossZh": "年老的；老年人（the aged）",
       "pronunciationId": "w:age#p-main",
       "origin": "gaokao",
@@ -392,6 +393,7 @@
     {
       "senseId": "w:age#s7",
       "pos": "adj.",
+      "form": "aged",
       "glossZh": "年龄为……的（aged）",
       "pronunciationId": "w:age#p-main",
       "origin": "mock",

@@ -69,6 +69,7 @@
     {
       "senseId": "w:roll#s1",
       "pos": "adj.",
+      "form": "rolling",
       "glossZh": "连绵起伏的",
       "pronunciationId": "w:roll#p-main",
       "note": "用 rolling。",
@@ -605,6 +606,7 @@
     {
       "senseId": "w:roll#s19",
       "pos": "adj.",
+      "form": "rolling",
       "glossZh": "滚动进行的",
       "pronunciationId": "w:roll#p-main",
       "origin": "mock",

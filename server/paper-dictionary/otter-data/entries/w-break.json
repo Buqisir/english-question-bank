@@ -333,6 +333,7 @@
     {
       "senseId": "w:break#s5",
       "pos": "adj.",
+      "form": "broke",
       "glossZh": "破产；身无分文",
       "pronunciationId": "w:break#p-main",
       "note": "只用在 broke 这一形态。",
@@ -611,6 +612,7 @@
     {
       "senseId": "w:break#s21",
       "pos": "adj.",
+      "form": "broken",
       "glossZh": "（语言）说得不流利的；蹩脚的",
       "pronunciationId": "w:break#p-main",
       "origin": "mock",

@@ -345,6 +345,7 @@
     {
       "senseId": "w:establish#s6",
       "pos": "adj.",
+      "form": "established",
       "glossZh": "公认的",
       "pronunciationId": "w:establish#p-main",
       "origin": "gaokao",
@@ -378,6 +379,7 @@
     {
       "senseId": "w:establish#s7",
       "pos": "adj.",
+      "form": "established",
       "glossZh": "已形成并稳定的",
       "pronunciationId": "w:establish#p-main",
       "origin": "gaokao",

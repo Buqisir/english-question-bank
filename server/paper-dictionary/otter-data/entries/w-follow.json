@@ -508,6 +508,7 @@
     {
       "senseId": "w:follow#s9",
       "pos": "adj.",
+      "form": "following",
       "glossZh": "下列的",
       "pronunciationId": "w:follow#p-main",
       "note": "following。",
@@ -580,6 +581,7 @@
     {
       "senseId": "w:follow#s10",
       "pos": "adj.",
+      "form": "following",
       "glossZh": "接下来的",
       "pronunciationId": "w:follow#p-main",
       "note": "following。",

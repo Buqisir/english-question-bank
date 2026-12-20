@@ -320,6 +320,7 @@
     {
       "senseId": "w:mix#s5",
       "pos": "adj.",
+      "form": "mixed",
       "glossZh": "混合的；多种成分组成的",
       "pronunciationId": "w:mix#p-main",
       "origin": "gaokao",
@@ -372,6 +373,7 @@
     {
       "senseId": "w:mix#s6",
       "pos": "adj.",
+      "form": "mixed",
       "glossZh": "（情绪或反应）有好有坏的",
       "pronunciationId": "w:mix#p-main",
       "origin": "gaokao",

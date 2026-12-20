@@ -386,6 +386,7 @@
     {
       "senseId": "w:order#s10",
       "pos": "adj.",
+      "form": "ordered",
       "glossZh": "有条理的；井然有序的（ordered）",
       "pronunciationId": "w:order#p-main",
       "origin": "mock",

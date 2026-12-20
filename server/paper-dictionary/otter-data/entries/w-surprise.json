@@ -282,6 +282,7 @@
     {
       "senseId": "w:surprise#s4",
       "pos": "adj.",
+      "form": "surprised",
       "glossZh": "感到惊讶的",
       "pronunciationId": "w:surprise#p-main",
       "note": "常用形式 surprised。",
@@ -355,6 +356,7 @@
     {
       "senseId": "w:surprise#s5",
       "pos": "adj.",
+      "form": "surprising",
       "glossZh": "令人吃惊的",
       "pronunciationId": "w:surprise#p-main",
       "note": "常用形式 surprising。",

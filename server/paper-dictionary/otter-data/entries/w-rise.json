@@ -417,6 +417,7 @@
     {
       "senseId": "w:rise#s10",
       "pos": "adj.",
+      "form": "rising",
       "glossZh": "崭露头角的",
       "pronunciationId": "w:rise#p-main",
       "origin": "mock",
@@ -503,6 +504,7 @@
     {
       "senseId": "w:rise#s12",
       "pos": "adj.",
+      "form": "rising",
       "glossZh": "即将升入某年级的",
       "pronunciationId": "w:rise#p-main",
       "origin": "mock",

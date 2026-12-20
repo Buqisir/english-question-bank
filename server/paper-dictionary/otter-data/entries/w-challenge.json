@@ -192,6 +192,7 @@
     {
       "senseId": "w:challenge#s3",
       "pos": "adj.",
+      "form": "challenging",
       "glossZh": "有挑战性的；难办的",
       "pronunciationId": "w:challenge#p-main",
       "origin": "gaokao",
@@ -334,6 +335,7 @@
     {
       "senseId": "w:challenge#s5",
       "pos": "adj.",
+      "form": "challenged",
       "glossZh": "（在某方面）有困难的",
       "pronunciationId": "w:challenge#p-main",
       "note": "常用副词说明困难所在，例句为幽默用法。",

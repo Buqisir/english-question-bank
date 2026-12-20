@@ -65,6 +65,7 @@
     {
       "senseId": "w:engage#s1",
       "pos": "adj.",
+      "form": "engaging",
       "glossZh": "吸引人的",
       "pronunciationId": "w:engage#p-main",
       "origin": "gaokao",
@@ -136,6 +137,7 @@
     {
       "senseId": "w:engage#s2",
       "pos": "adj.",
+      "form": "engaged",
       "glossZh": "投入的",
       "pronunciationId": "w:engage#p-main",
       "origin": "gaokao",
@@ -351,6 +353,7 @@
     {
       "senseId": "w:engage#s10",
       "pos": "adj.",
+      "form": "engaged",
       "glossZh": "已订婚的",
       "pronunciationId": "w:engage#p-main",
       "origin": "mock",
@@ -384,6 +387,7 @@
     {
       "senseId": "w:engage#s11",
       "pos": "adj.",
+      "form": "engaged",
       "glossZh": "有事在忙的",
       "pronunciationId": "w:engage#p-main",
       "origin": "mock",

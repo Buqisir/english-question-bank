@@ -310,6 +310,7 @@
     {
       "senseId": "w:sink#s9",
       "pos": "adj.",
+      "form": "sinking",
       "glossZh": "令人心里一沉的",
       "pronunciationId": "w:sink#p-main",
       "origin": "mock",
@@ -381,6 +382,7 @@
     {
       "senseId": "w:sink#s10",
       "pos": "adj.",
+      "form": "sunk",
       "glossZh": "已投入且无法收回的",
       "pronunciationId": "w:sink#p-main",
       "origin": "mock",

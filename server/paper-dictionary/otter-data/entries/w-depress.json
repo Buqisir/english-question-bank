@@ -98,6 +98,7 @@
     {
       "senseId": "w:depress#s2",
       "pos": "adj.",
+      "form": "depressed",
       "glossZh": "沮丧的；抑郁的",
       "pronunciationId": "w:depress#p-main",
       "note": "depressed。",
@@ -170,6 +171,7 @@
     {
       "senseId": "w:depress#s3",
       "pos": "adj.",
+      "form": "depressing",
       "glossZh": "令人沮丧的",
       "pronunciationId": "w:depress#p-main",
       "note": "depressing。",

@@ -1232,5 +1232,7 @@ function verifyMatcherFieldsFingerprinted(real) {
   assert.deepEqual(missing, [], `the matcher reads entry fields the fingerprint does not cover (add them to matchKeysSteps and FINGERPRINTED): ${missing.join(', ')}`)
   for (const [at, check] of Object.entries(FINGERPRINTED)) assert(check(), `changing ${at} changes the entry's fingerprint`)
   assert(reads.has('entry.pattern.followedBy'), 'match-time reads are recorded too')
+  // BUB-518：义项的 form（分词形容词义显示用的 interested/engaged）只给卡片，匹配器不读义项，加它不触发重建。
+  assert(![...reads].some(at => at.startsWith('entry.senses')), 'the matcher reads no sense field (sense.form is display-only)')
   console.log(`ok otter fingerprint covers every entry field the matcher reads (${reads.size} paths)`)
 }

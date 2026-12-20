@@ -139,6 +139,7 @@
     {
       "senseId": "w:relax#s2",
       "pos": "adj.",
+      "form": "relaxed",
       "glossZh": "放松的",
       "pronunciationId": "w:relax#p-main",
       "note": "用 relaxed。",
@@ -211,6 +212,7 @@
     {
       "senseId": "w:relax#s3",
       "pos": "adj.",
+      "form": "relaxed",
       "glossZh": "轻松自在的",
       "pronunciationId": "w:relax#p-main",
       "note": "用 relaxed。",
@@ -245,6 +247,7 @@
     {
       "senseId": "w:relax#s4",
       "pos": "adj.",
+      "form": "relaxing",
       "glossZh": "令人放松的",
       "pronunciationId": "w:relax#p-main",
       "note": "用 relaxing。",
@@ -364,6 +367,7 @@
     {
       "senseId": "w:relax#s7",
       "pos": "adj.",
+      "form": "relaxed",
       "glossZh": "自然舒展的",
       "pronunciationId": "w:relax#p-main",
       "origin": "mock",

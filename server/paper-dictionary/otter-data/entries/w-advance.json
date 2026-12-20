@@ -183,6 +183,7 @@
     {
       "senseId": "w:advance#s4",
       "pos": "adj.",
+      "form": "advanced",
       "glossZh": "先进的；高级的（advanced）",
       "pronunciationId": "w:advance#p-main",
       "origin": "gaokao",
@@ -281,6 +282,7 @@
     {
       "senseId": "w:advance#s7",
       "pos": "adj.",
+      "form": "advanced",
       "glossZh": "（疾病）晚期的；进展到严重阶段的（advanced）",
       "pronunciationId": "w:advance#p-main",
       "origin": "mock",

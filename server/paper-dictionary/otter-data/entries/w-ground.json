@@ -501,6 +501,7 @@
     {
       "senseId": "w:ground#s17",
       "pos": "adj.",
+      "form": "grounded",
       "glossZh": "心态踏实稳定的",
       "pronunciationId": "w:ground#p-main",
       "origin": "mock",
@@ -573,6 +574,7 @@
     {
       "senseId": "w:ground#s18",
       "pos": "adj.",
+      "form": "grounded",
       "glossZh": "脚踏实地的；切合实际的",
       "pronunciationId": "w:ground#p-main",
       "origin": "mock",
