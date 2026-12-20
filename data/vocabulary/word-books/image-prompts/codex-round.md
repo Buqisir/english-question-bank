@@ -1,3 +1,23 @@
+# 给本地 Codex 的长期提示词：第 007 批起连续画（画满所有义项，v3 画风，12-19 PT 起）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
+
+**任务：** 从第 007 批开始，一批接一批画下去，不用停下来等 Owner。
+1. 当前批：data/vocabulary/word-books/image-prompts/ 下编号最小、还没画完的 batch-00N.json（先是 batch-007.json）。按 items 的 seq 顺序画；中断后从 batch-00N-done.json 里还没记的第一个接着画。
+2. 批次文件是分段写的：stats.complete 为 false 时，后面还会追加 seq。每画满 100 张提交、推送后先 git pull，按最新文件接着画。画到当前末尾、但 stats.complete 还是 false 时，每 10 分钟 git pull 一次，等新条目。
+3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批 batch-00(N+1).json。还没有下一批时，每 10 分钟 git pull 一次等它出现。
+4. draw.redraw 为 true、但之前已经画过的条目，在这一批末尾回头重画。
+
+画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。另外：
+
+- 文件名用 draw.outputFile（以 --b00N--v3.svg 结尾，带义项号）。同一个词有好几张（不同义项）时，画面一定要分得开：先看这个词在本批和上一批里的其他条目，不要画成同一个场景。
+- people：none 整张不画人；hands 只画手；person 只画一个人；people 画多人。不给 none/hands 加人。
+- 很多是抽象义或虚一点的意思，画面就是例句里的一个现实场景，图注会显示例句。照 scene 画，不要加符号、箭头、对比格来解释意思。
+- 记录：batch-00N-done.json 追加 {"seq", "outputFile", "note"}。每画满 100 张，拼一张联系表 review/batch-00N-NN.png（每格写 seq 和单词），提交信息「词图第 00N 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+- 每画完一整批，在提交信息里写上：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围。
+
+---
+
 # 给本地 Codex 的提示词：第 006 批（画满所有义项·圈一第一批，666 张，v3 画风，12-19 PT）
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
