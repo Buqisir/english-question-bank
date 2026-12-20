@@ -1,8 +1,8 @@
-# 词图第 011 批（已出 313 张，画风 v3）
+# 词图第 011 批（已出 403 张，画风 v3）
 
-第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 400 个：A 94 / B 95 / C 124 / N 87；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 500 个：A 121 / B 136 / C 146 / N 97；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 69 / 多人 141 / 只有手 31 / 无人 72（无人或只有手 32.9%）。例句：新写已批 276、真题 34、已批 3。
+统计：一个人 95 / 多人 170 / 只有手 45 / 无人 93（无人或只有手 34.2%）。例句：新写已批 353、真题 47、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -319,3 +319,93 @@
 | 311 | check | n. 支票 | Grandma wrote a check as a gift. | 新写已批 | hands | close-up | Old hands sign a check on a desk. |
 | 312 | cover | v. 报道 | A TV crew covered the boat race. | 新写已批 | people | sport | A camera crew films rowers from a riverbank. |
 | 313 | cup | n. 奖杯；杯赛 | Our team won the cup. | 新写已批 | people | sport | A team lifts a big trophy cup together. |
+| 314 | drive | n. 干劲；动力 | Her drive kept her training even in the rain. | 新写已批 | person | sport | At dawn in heavy rain, a girl sprints alone around an empty school track. |
+| 315 | electronic | n. 电子设备 | Old electronics fill the recycling bin. | 新写已批 | none | close-up | A recycling bin full of old phones, a keyboard, cables and a radio. |
+| 316 | empty | v. 清空 | He emptied his pockets onto the table. | 新写已批 | hands | close-up | Hands turn out trouser pockets; coins, keys and a sweet wrapper spill on a table. |
+| 317 | enter into conversation | 短语 开始交谈；加入谈话 | On the train, he entered into conversation with an old man. | 新写已批 | people | travel | A teenager and an old man in facing train seats begin chatting. |
+| 318 | exam | n. 体检 | I had an eye exam at the clinic. | 新写已批 | people | public | An eye doctor shines a small light into a girl's eye. |
+| 319 | farm | v. 养殖 | I’ve been farming sheep on a hillside for 54 years. | 真题 | person | nature | An old farmer leans on his stick among his sheep on a hillside. |
+| 320 | flagship | n. 旗舰；最重要的一个 | The flagship store on Main Street is the biggest of all. | 新写已批 | none | street | A grand corner shop with tall glass windows, much bigger than the small shops beside it. |
+| 321 | geometric | adj. 几何的；几何学的 | The rug has a geometric pattern. | 新写已批 | none | close-up | A rug with triangles, squares and circles on a wooden floor. |
+| 322 | get about | 短语 四处走动；外出活动 | I use a small tractor to get about. | 真题 | person | nature | An old farmer drives a small tractor down a farm lane. |
+| 323 | get away with sth | 短语 携带（偷来的东西等）逃走 | A monkey got away with my sandwich. | 新写已批 | none | travel | A monkey runs off along a wall clutching a sandwich, an open lunch box left behind. |
+| 324 | get lost | 短语 迷路；找不到方向 | He got lost while playing in the street. | 真题 | person | street | A small boy stands alone at a busy street corner, looking around scared. |
+| 325 | go back and do sth | 短语 回到原处去做某事 | I went back and locked the door. | 新写已批 | person | home | A girl with a schoolbag turns back to her front door and turns the key. |
+| 326 | go back and forth | 短语 来回走动；往返 | She goes back and forth between machines to make the drinks. | 真题 | person | work | A barista moves between two coffee machines behind a counter. |
+| 327 | go one's separate ways | 短语 分头走；各自行动 | After school, the two friends went their separate ways. | 新写已批 | people | street | At a fork in the road, two kids wave goodbye and walk off in opposite directions. |
+| 328 | juice | n. 植物压榨出的汁液 | Just before serving, add the lemon juice, mint, and basil. | 真题 | hands | close-up | Hands squeeze a lemon half over a bowl of salad with mint and basil. |
+| 329 | king | n. 最杰出的人或事物 | The lion is called the king of the animals. | 新写已批 | none | nature | A lion sits proudly on a rock above the grassland. |
+| 330 | long-lasting | adj. 持久的；耐用的 | Good leather boots are long-lasting. | 新写已批 | hands | close-up | Hands polish a pair of old but strong leather boots. |
+| 331 | look out for sb/sth | 短语 留意；警惕（危险等） | Meerkats stand up to look out for danger. | 新写已批 | none | nature | Several meerkats stand upright on a sandy mound, watching the sky. |
+| 332 | look (sth) over | 短语 俯瞰；纵览（一片区域） | The position enabled us to look over the lake with the sunset in the background. | 真题 | people | nature | Two hikers sit on a cliff edge looking over a lake at sunset. |
+| 333 | loosen | v. 使变松；放松 | Dad loosened his tie after work. | 新写已批 | person | home | A tired father in the hallway pulls his tie loose. |
+| 334 | make sth into sth | 短语 把……制成……；使……变成…… | We made the old boxes into a toy castle. | 新写已批 | people | home | Two kids sit inside a cardboard castle with towers made of boxes. |
+| 335 | make (sth) up | 短语 调配；配制 | The chemist made up the medicine for my grandma. | 新写已批 | hands | close-up | Hands measure powder into small paper packets on a pharmacy counter. |
+| 336 | open up conversation | 短语 引出话题；促成交流 | Walking a dog opens up conversation with strangers. | 新写已批 | people | nature | Two dog walkers in a park start chatting while their dogs sniff each other. |
+| 337 | open | adj. 愿意接纳不同想法的 | She is open to trying new food. | 新写已批 | person | travel | A girl at a street stall happily takes a bite of an unfamiliar dish. |
+| 338 | out and about | 短语 外出活动；在外四处走动 | Grandpa is out and about again after his illness. | 新写已批 | person | street | An old man with a cane walks through a sunny market, greeting stall keepers. |
+| 339 | pay a visit | 短语 拜访；前往参观 | We paid a visit to the old lighthouse. | 新写已批 | people | travel | A family walks up to a white lighthouse on a rocky coast. |
+| 340 | piece | v. 拼接；拼凑 | She pieced the torn map together. | 新写已批 | hands | close-up | Hands fit torn pieces of a map together on a table. |
+| 341 | play dead | 短语 装死 | The dog rolled over and played dead. | 新写已批 | none | home | A dog lies on its back with legs in the air on a living-room rug. |
+| 342 | pull up | 短语 （车辆或驾车者）驶近并停下 | A taxi pulled up outside the hotel. | 新写已批 | none | street | A taxi stops at the curb in front of a hotel entrance. |
+| 343 | put (sb/sth) out | 短语 摆出来供人取用 | And don’t forget to put out some cookies and fruits. | 真题 | hands | home | Hands set a plate of cookies and a bowl of fruit on a table. |
+| 344 | race off | 短语 匆匆离开；飞奔而去 | The kids raced off to the playground. | 新写已批 | people | nature | Children run off across a grass field toward a playground. |
+| 345 | refuel | v. 重新加燃料 | The small plane stopped to refuel. | 新写已批 | none | travel | A fuel truck's hose connected to a small plane on an airstrip. |
+| 346 | ride off | 短语 骑着马或乘车离开 | The cowboy rode off into the sunset. | 新写已批 | person | nature | A cowboy on horseback rides away across open land toward a low sun. |
+| 347 | ring | n. 戒指 | She wears her grandmother's ring. | 新写已批 | hands | close-up | A young hand with an old-fashioned ring beside an old hand. |
+| 348 | ship out | 短语 发运；把货物发出去 | The workers ship out boxes every morning. | 新写已批 | people | work | Workers load boxes into a delivery van at a warehouse door. |
+| 349 | shower | n. 阵雨 | April showers bring May flowers. | 真题 | none | nature | Spring rain falling over a garden with young flower buds. |
+| 350 | side by side | 短语 并排；紧挨着 | Two old men sat side by side on the bench. | 新写已批 | people | nature | Two old men sit side by side on a park bench feeding pigeons. |
+| 351 | sideline | n. 副业；附带事项 | Baking cakes is her sideline at the weekend. | 新写已批 | person | public | A woman sells homemade cakes at a small weekend market stall. |
+| 352 | south | adv. 向南 | Birds fly south in winter. | 新写已批 | none | nature | A V of geese flying over bare autumn trees. |
+| 353 | stand | v. 依然存在 | The old stone bridge still stands after 500 years. | 新写已批 | none | nature | An ancient stone arch bridge over a quiet river. |
+| 354 | straighten | v. 使变直 | She straightened the picture on the wall. | 新写已批 | hands | home | Hands adjust a crooked picture frame on a wall. |
+| 355 | sweet | adj. 可爱的 | Dad opened the box and a sweet little dog appeared. | 真题 | people | home | A father opens a box and a puppy pokes its head out; a child watches delighted. |
+| 356 | take a tour | 短语 参观；游览 | We took a tour of the chocolate factory. | 新写已批 | people | work | A guide leads children past machines pouring chocolate. |
+| 357 | take (sb/sth) down | 短语 打倒；击败 | The wrestler took down his opponent. | 新写已批 | people | sport | Two young wrestlers on a mat, one bringing the other down. |
+| 358 | taste | n. 初步体验 | Summer camp gave me my first taste of camping. | 新写已批 | people | nature | Kids pitch a tent together by a lake. |
+| 359 | throw | v. 举办 | We threw a surprise party for Mom. | 新写已批 | people | home | A mother steps into a dark room as kids jump up with balloons. |
+| 360 | turn sth over to sb | 短语 把某事交给某人负责；把某物移交给某人 | He turned the lost wallet over to the police. | 新写已批 | people | public | A boy hands a wallet to a police officer at a desk. |
+| 361 | visitor | n. 来拜访的人 | We had visitors from the countryside. | 新写已批 | people | home | Grandparents with baskets of vegetables arrive at a city apartment door. |
+| 362 | care | n. 用心；注意 | She wrapped the gift with great care. | 新写已批 | hands | close-up | Hands carefully fold wrapping paper around a box and tie a ribbon. |
+| 363 | chance | n. 偶然；碰巧 | We met by chance at the bookstore. | 新写已批 | people | public | Two old friends recognise each other with surprise between bookshelves. |
+| 364 | save | v. 使免于 | His helmet saved him from a bad injury. | 新写已批 | person | street | A boy sits up beside his fallen bike, holding a cracked helmet. |
+| 365 | spacious | adj. 宽敞的；不拥挤的 | The new classroom is bright and spacious. | 新写已批 | none | school | An empty, sunny classroom with wide space between rows of desks. |
+| 366 | uncomfortably | adv. 不自在地；不舒服地 | He shifted uncomfortably in the hard chair. | 新写已批 | person | public | A teen squirms on a hard wooden chair in a waiting room. |
+| 367 | unsung | adj. 未获赞扬的 | The school cleaners are unsung heroes. | 新写已批 | person | school | A cleaner mops an empty school hallway at night. |
+| 368 | wise | adj. 有智慧的 | The wise old woman listened and gave advice. | 新写已批 | people | home | A girl sits beside an old woman on a porch, the old woman speaking gently. |
+| 369 | assistance | n. 帮助；援助 | The nurse gave assistance to the old man. | 新写已批 | people | public | A nurse helps an old man out of a car into a wheelchair. |
+| 370 | convenience | n. 方便；便利 | For convenience, we hang our keys by the door. | 新写已批 | none | home | Keys hanging on hooks beside a front door, shoes below. |
+| 371 | strongly | adv. 强有力地 | The wind blew strongly all night. | 新写已批 | none | nature | Trees bend hard in the wind outside a house at night. |
+| 372 | unfamiliar | adj. 不熟悉的；陌生的 | The new kid looked around the unfamiliar classroom. | 新写已批 | person | school | A boy stands in a classroom doorway, looking around uncertainly. |
+| 373 | agreement | n. 约定；协议 | The two sides shook hands on the agreement. | 新写已批 | people | work | Two people shake hands across a table with papers. |
+| 374 | go wrong | 短语 出差错；出岔子 | Everything went wrong at the picnic. | 新写已批 | people | nature | A family picnic in sudden rain, a juice spilled and ants on the cake. |
+| 375 | moderation | n. 适度；克制 | Eat sweets in moderation. | 新写已批 | hands | close-up | A hand takes just one candy from a full jar. |
+| 376 | rush | n. 匆忙 | In the morning rush, he forgot his lunch. | 新写已批 | person | home | A boy dashes out the front door while his lunch box sits on the kitchen table. |
+| 377 | wish | n. 祝愿 | We sent our best wishes to our sick teacher. | 新写已批 | people | public | Students hand flowers and a card to their teacher in a hospital bed. |
+| 378 | wrong | adv. 错误地 | The little boy put his shoes on wrong. | 新写已批 | person | home | A proud toddler stands with his shoes on the wrong feet. |
+| 379 | air | v. 播放；播出 | The show airs every Sunday night. | 新写已批 | people | home | A family on a sofa watches TV together on a Sunday night. |
+| 380 | all day | 短语 整天；一整天 | It rained all day, so we stayed in. | 新写已批 | people | home | Two kids play a board game on the floor as rain streams down the window. |
+| 381 | baseball | n. 棒球（比赛用球） | The dog brought back the baseball. | 新写已批 | none | nature | A dog runs across a lawn with a baseball in its mouth. |
+| 382 | bowl | n. 一碗的量 | I tried – and spilled a whole bowl of soup on the floor. | 真题 | person | home | A child stares at a whole bowl of soup spilled across the kitchen floor. |
+| 383 | capital | n. （某活动或事物的）中心城市 | Jingdezhen is China's capital of porcelain. | 新写已批 | none | travel | A street of workshops with shelves of blue-and-white porcelain vases and bowls. |
+| 384 | catch | v. 感染；得（病） | I caught a cold after the rainy trip. | 新写已批 | person | home | A boy in bed sneezing into a tissue, a wet raincoat on a chair. |
+| 385 | chocolate | n. 巧克力饮料；热巧克力 | We drank hot chocolate by the fire. | 新写已批 | hands | home | Two hands hold a steaming mug in front of a fireplace. |
+| 386 | complete | adj. 完全的；十足的 | I was a complete beginner on the ice. | 新写已批 | person | sport | A wobbly skater clings to the rink wall while others glide past. |
+| 387 | conscious | adj. 有意的；经过考虑的 | He made a conscious choice to take the stairs. | 新写已批 | person | work | A man walks past an open lift toward the stairs. |
+| 388 | enter | v. 入学 | My sister entered primary school this year. | 新写已批 | person | school | A little girl with a big backpack walks through a school gate on her first day. |
+| 389 | example | n. 榜样 | The older boy set a good example by picking up litter. | 新写已批 | people | nature | An older boy picks up a bottle in a park while younger kids watch and copy. |
+| 390 | fly | v. 用飞机运送 | The injured hiker was flown to hospital. | 新写已批 | none | nature | A rescue helicopter lifts off a mountainside with a stretcher inside. |
+| 391 | garden | v. 做园艺 | Grandma gardens every morning. | 新写已批 | person | home | An old woman kneels in a vegetable garden pulling weeds. |
+| 392 | green | v. 使更环保 | Our school greened its roof with plants. | 新写已批 | none | school | A school rooftop covered with plant beds and small trees. |
+| 393 | hour | n. 一天中的某个时段 | At this late hour, the streets are empty. | 新写已批 | none | street | An empty street at night under streetlights. |
+| 394 | model | n. 模特 | The art students drew the model on the chair. | 新写已批 | people | school | Students at easels sketch a model sitting still on a chair. |
+| 395 | piece | n. 棋子 | He moved his last piece across the board. | 新写已批 | hands | close-up | A hand moves a chess piece across a board. |
+| 396 | reread | v. 再读一遍 | She reread her grandmother's letter. | 新写已批 | person | home | A girl on a window seat reads an old letter again. |
+| 397 | second | n. 片刻 | The woman froze for a second, and then broke into a faint smile. | 真题 | person | home | A woman freezes in a doorway, then a faint smile starts on her face. |
+| 398 | show | n. 展览 | We went to the flower show. | 新写已批 | people | public | Visitors walk among big flower displays in a hall. |
+| 399 | shut | adj. 关着的 | As I rushed outdoors to empty the wastepaper baskets, the door swung shut behind me. | 真题 | person | home | A girl outside holding wastepaper baskets turns as the door swings shut behind her. |
+| 400 | side | n. （物体的）面 | Write on both sides of the paper. | 新写已批 | hands | school | Hands turn over a sheet of paper with writing on the front. |
+| 401 | stick | v. 随手放 | I stuck the chicken in the freezer. | 真题 | hands | home | A hand pushes a chicken into a freezer drawer. |
+| 402 | walk | v. 陪某人步行 | Dad walked me to school. | 新写已批 | people | street | A father and child walk hand in hand along a street toward school. |
+| 403 | wall | v. 用墙围起 | The old town is walled on all sides. | 新写已批 | none | travel | An old town seen from a hill, ringed by stone walls. |
