@@ -177,18 +177,23 @@ export function dropFoldedSingleSense(queue, nameLike = singleSenseSkipEntries()
 }
 
 // 只用于某个词形的义项（sense.form，分词形容词义，BUB-518 / 规划 12-20）。
-const surfaceOf = item => String(item.surface ?? '').toLowerCase()
+// 英美拼写折叠，和 server/paper-dictionary/senseQueue.mjs 的 foldForm、neighbor.py 的 fold_form 同一规则。
+export function foldForm(word) {
+  return String(word ?? '').toLowerCase().replace(/our/g, 'or').replace(/is(e|ed|es|ing|ation|ations)$/, 'iz$1')
+    .replace(/([aeiou])ll(ed|ing|er)$/, '$1l$2')
+}
+const surfaceOf = item => foldForm(item.surface)
 // 这处的词形用得上的义项：不知道表面形式时全算；知道时去掉 form 不是它的义项。
 export function sensesForSurface(senses, surface) {
-  const form = String(surface ?? '').toLowerCase()
-  return form ? senses.filter(sense => !sense.form || sense.form === form) : senses
+  const form = foldForm(surface)
+  return form ? senses.filter(sense => !sense.form || foldForm(sense.form) === form) : senses
 }
 // 这处的表面形式是哪些候选词条的 form（[{ entryId, form }]）。命中的行不走近邻和单义项直判，交 Agent，直到规划放回。
 export function formHit(item, entries = {}) {
   const form = surfaceOf(item)
   if (!form) return []
   return (item.candidates ?? (item.entryId ? [item.entryId] : [])).filter(entryId => (entries?.[entryId]?.senses ?? [])
-    .some(sense => sense.form === form)).map(entryId => ({ entryId, form }))
+    .some(sense => sense.form && foldForm(sense.form) === form)).map(entryId => ({ entryId, form: String(item.surface).toLowerCase() }))
 }
 
 // 同时是常见人名/地名的单义项词条（poppy、turner 等，名单 single-sense-skip-entries.json）不走单义项直判：
@@ -840,7 +845,7 @@ export function formStatus(catalog, metas, released = []) {
   const forms = new Map()
   for (const [entryId, entry] of catalog) for (const sense of entry.senses ?? []) {
     if (!sense.form) continue
-    const key = `${entryId}|${sense.form}`
+    const key = `${entryId}|${foldForm(sense.form)}`
     const slot = forms.get(key) ?? { entryId, form: sense.form, senses: new Set() }
     slot.senses.add(sense.senseId)
     forms.set(key, slot)
@@ -848,13 +853,13 @@ export function formStatus(catalog, metas, released = []) {
   const counts = new Map([...forms.keys()].map(key => [key, { formSense: 0, other: 0 }]))
   for (const row of metas) {
     if (!row.f || !['agent', 'editor'].includes(row.src)) continue
-    const key = `${row.e}|${row.f}`
+    const key = `${row.e}|${foldForm(row.f)}`
     const count = counts.get(key)
     if (!count) continue
     if (forms.get(key).senses.has(row.s)) count.formSense++
     else count.other++
   }
-  const releasedKeys = new Set(released.map(item => `${item.e}|${item.form}`))
+  const releasedKeys = new Set(released.map(item => `${item.e}|${foldForm(item.form)}`))
   return [...forms].map(([key, slot]) => ({ entryId: slot.entryId, form: slot.form, formSenses: [...slot.senses],
     ...counts.get(key), ready: counts.get(key).formSense >= FORM_RELEASE_MIN && counts.get(key).other >= FORM_RELEASE_MIN,
     released: releasedKeys.has(key) }))
