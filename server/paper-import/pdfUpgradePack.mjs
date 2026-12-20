@@ -206,7 +206,8 @@ export function upgradePackPlanSummary(manifest) {
   return Object.fromEntries(manifest.files.map(({ edition, pageCount, plan }) => {
     const leading = plan.blocks.map(block => block.lineHeightPt)
     return [edition, { pageCount, tier: plan.tier, fontSizePt: plan.fontSizePt, blocks: plan.blocks.length,
-      lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm, figureScales: plan.figureScales ?? {} }]
+      lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm, figureScales: plan.figureScales ?? {},
+      orphanAccepted: plan.orphanAccepted === true, lowStartAccepted: plan.lowStartAccepted === true, clozeStartInfeasible: plan.clozeStartInfeasible === true }]
   }))
 }
 

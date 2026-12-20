@@ -162,6 +162,7 @@ test('routes: build/rollback needs an agent or a same-origin Owner; exports refu
   const status = await call(checkRoutes, 'GET', packUrl, agent)
   assert.equal(status.body.pack.status, 'disabled')
   assert.equal(status.body.plans.listening8.pageCount, 9)
+  assert.deepEqual([status.body.plans.listening8.orphanAccepted, status.body.plans.listening8.lowStartAccepted, status.body.plans.listening8.clozeStartInfeasible], [false, false, false])
   assert.equal((await call(checkRoutes, 'GET', `${packUrl}?edition=economy8`, agent)).status, 400)
   assert.equal((await call(checkRoutes, 'GET', `${packUrl}?edition=listening8`, { session: null })).status, 401)
   assert.equal((await call(reviewRoutes, 'GET', `${packUrl}?edition=listening8`, agent)).status, 404)

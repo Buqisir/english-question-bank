@@ -465,6 +465,28 @@ export async function inspectBlockProduct(page) {
     }
     return gaps
   }, FIGURE_GAP_FRACTION)
+  // A whole-image figure near the top of a page whose unit's section chrome
+  // ended the page before (rule A): the room left under that chrome.
+  const orphanFigures = await page.evaluate(() => {
+    const pages = [...document.querySelectorAll('.pagedjs_page')]
+    const out = []
+    for (const figure of document.querySelectorAll('.pagedjs_page figure.canonical-reading-figure[data-canonical-block-id]')) {
+      if (figure.querySelectorAll('img').length !== 1 || figure.querySelector('figcaption')?.textContent.trim()) continue
+      const index = pages.indexOf(figure.closest('.pagedjs_page'))
+      const unit = figure.closest('[data-pdf-unit]')?.getAttribute('data-pdf-unit')
+      if (index < 1 || !unit || out.some(entry => entry.unit === unit)) continue
+      const before = pages[index - 1].querySelectorAll(`[data-pdf-unit="${CSS.escape(unit)}"]`)
+      if (!before.length) continue
+      const content = pages[index].querySelector('.pagedjs_page_content').getBoundingClientRect()
+      const previous = pages[index - 1].querySelector('.pagedjs_page_content').getBoundingClientRect()
+      const rect = figure.getBoundingClientRect()
+      const lead = rect.top - content.top
+      if (lead > 80) continue
+      const used = Math.max(...[...before].map(element => element.getBoundingClientRect().bottom))
+      out.push({ unit, id: figure.getAttribute('data-canonical-block-id'), figurePx: rect.height, leadPx: lead, freePx: previous.bottom - used })
+    }
+    return out
+  })
   // Per unit (group plus its section chrome): the height it has on each page.
   const unitPages = await page.evaluate(() => {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
@@ -500,19 +522,20 @@ export async function inspectBlockProduct(page) {
           for (const rect of range.getClientRects()) if (rect.width && rect.height) target.add(Math.round(rect.top / 4))
         }
       }
-      out[unit] = { page: pageNumber, bodyLines: body.size, optionLines: options.size }
+      const figures = [...element.querySelectorAll('[data-canonical-group-id] figure img')].filter(image => image.getBoundingClientRect().height > 0).length
+      out[unit] = { page: pageNumber, bodyLines: body.size, optionLines: options.size, figures }
     }
     return out
   })
-  return { groups, clipped, figureGaps, unitPages, unitStartLines }
+  return { groups, clipped, figureGaps, orphanFigures, unitPages, unitStartLines }
 }
 
 // Renders a plan; without fixed figure scales, shrinks whole-image figures
 // that would leave a big gap (see FIGURE_MIN_SCALE) and renders again.
-async function renderPlan(html, edition, plan, render, { generatePdf = true, figureScales = null } = {}) {
+async function renderPlan(html, edition, plan, render, { generatePdf = true, figureScales = null, seedScales = {} } = {}) {
   const box = combinedBox(plan)
   const parts = splitUnits(styledBase(html, edition, box))
-  const scales = { ...(figureScales ?? {}) }
+  const scales = { ...seedScales, ...(figureScales ?? {}) }
   const failedScales = {}
   let result
   for (let round = 0; ; round += 1) {
@@ -542,7 +565,7 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
     if (!changed) break
   }
   return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages,
-    unitStartLines: result.inspection.unitStartLines, figureScales: scales }
+    unitStartLines: result.inspection.unitStartLines, orphanFigures: result.inspection.orphanFigures, figureScales: scales }
 }
 
 // Fable 12-18 (BUB-530 review, A/B): a unit that starts inside a block must
@@ -560,7 +583,8 @@ function lowStarts(plan, result, areaPt, rule) {
         if (pages[0][1] < rule.fraction * areaPt * PX_PER_PT) low.push(unit)
       } else {
         const lines = result.unitStartLines?.[unit]
-        if (!lines || (lines.bodyLines < rule.bodyLines && lines.optionLines < rule.optionLines)) low.push(unit)
+        // Fable 12-20 (n093): a figure of the group under the title also opens it.
+        if (!lines || (lines.bodyLines < rule.bodyLines && lines.optionLines < rule.optionLines && !(lines.figures > 0))) low.push(unit)
       }
     }
   }
@@ -580,6 +604,7 @@ function floorFor(html, fontSizePt) {
 async function planTier(html, edition, parts, model, tier, render, log, profile = LARGE) {
   const units = parts.units
   const options = { ...tier, comfort: profile.comfort, max: profile.max, floor: tier.floor ?? floorFor(html, profile.fontSizePt) }
+  if (tier.forced?.size) options.starts = new Set([...(options.starts ?? []), ...tier.forced])
   const calibrated = structuredClone(model)
   let solution = solveBlockPlan(calibrated, units, options)
   if (!solution) log.push({ tier: tier.tier, writing: tier.writing, clozeStart: tier.clozeStart, unsolvable: true })
@@ -655,9 +680,12 @@ function assertListening(parts, expected) {
 // ---------------------------------------------------------------------------
 // Products
 
-async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
+// forcedIds: groups that must open a block (有听力大字 moves a section title
+// that reached a page foot behind the listening pages; Fable 12-20, rule A).
+async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS, forcedIds = []) {
   const parts = splitUnits(styledBase(html, 'noListening8', STANDARD_BOX))
   assertListening(parts, false)
+  const forced = new Set(forcedIds.map(id => parts.units.findIndex(unit => unit.id === id)).filter(index => index > 0))
   const model = await measureBlockModel(parts, { render })
   const log = []
   // Leading tier first (Fable 12-18): inside each tier the writing rule, then
@@ -671,7 +699,7 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS) {
     ? [[tier, layout], [{ ...tier, startRule: START_RULE.flex, lowStartAccepted: true }, layout]]
     : [[tier, layout]]))
   for (const [tier, layout] of attempts) {
-    const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout }, render, log)
+    const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout, forced }, render, log)
     if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
       writing: layout.writing, plan: { ...planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds),
         ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}), ...(fit.lowStartAccepted ? { lowStartAccepted: true } : {}) }, log }
@@ -725,6 +753,7 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
   let lh = fewer === null ? LISTENING_COMFORT.max : Math.min(fewer, LISTENING_COMFORT.max)
   const log = []
   let body = noListeningPlan
+  let bodyBudget = COMFORT_PAGE_LIMIT - target
   if (target + noListeningPlan.pageCount > COMFORT_PAGE_LIMIT) {
     if (!bodyHtml) throw planError('有听力大字会超过 12 页，需要无听力正文重新规划')
     try {
@@ -734,17 +763,50 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
     } catch (error) {
       if (error.code !== 'PAPER_BLOCK_PLAN_IMPOSSIBLE') throw error
       log.push({ tier: 'body', budget: COMFORT_PAGE_LIMIT - target, picked: null, over: true })
+      bodyBudget = noListeningPlan.pageCount
     }
   }
-  const rest = body.blocks.map(block => ({ from: index.get(block.fromGroupId), to: index.get(block.toGroupId),
-    span: block.pages, lh: block.lineHeightPt, box: {} }))
-  if (rest.some(block => block.from === undefined || block.to === undefined)) throw planError('无听力大字计划的题组不在本卷')
-  rest.at(-1).box = { ...body.answerBoxHeightsMm }
-  for (let round = 0; round < 16; round += 1) {
+  const restOf = plan => {
+    const blocks = plan.blocks.map(block => ({ from: index.get(block.fromGroupId), to: index.get(block.toGroupId),
+      span: block.pages, lh: block.lineHeightPt, box: {} }))
+    if (blocks.some(block => block.from === undefined || block.to === undefined)) throw planError('无听力大字计划的题组不在本卷')
+    blocks.at(-1).box = { ...plan.answerBoxHeightsMm }
+    return blocks
+  }
+  let rest = restOf(body)
+  // Fable 12-20 (rule A, 合肥 2026-02 一模): without the paper title on its
+  // first page the body flows differently behind the listening pages, so a
+  // section title can reach a page foot that the no-listening plan never had.
+  // Such a group opens a block of its own and the body is planned again from
+  // its own tier (then the later ones) within the pages left; A is never waived.
+  const forced = []
+  for (let round = 0, orphanRounds = 0; round < 16; round += 1) {
     const plan = [{ from: 0, to: 1, span: target, lh, box: {} }, ...rest]
     const result = await renderPlan(html, 'listeningComfort', plan, render)
     const spill = findSpill(plan, units, result)
     log.push({ tier: 'listening', round, lh, pages: result.pageCount, spill: spill ? units[plan[spill.index].from].id : null })
+    const orphans = spill ? [] : lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(at => at > listeningEnd)
+    if (orphans.length) {
+      if (!bodyHtml || orphanRounds >= 4) throw planError('有听力大字：节标题孤挂在页底，正文重排后仍去不掉（A 规则）', { log })
+      orphanRounds += 1
+      forced.push(...orphans.map(at => units[at].id).filter(id => !forced.includes(id)))
+      const from = Math.max(0, NO_LISTENING_TIERS.findIndex(tier => tier.tier === body.tier))
+      // Fewest extra pages first inside each tier (one more page at a time).
+      const tiers = NO_LISTENING_TIERS.slice(from).flatMap(tier => {
+        const first = Math.min(tier.budget, bodyBudget)
+        return Array.from({ length: bodyBudget - first + 1 }, (_, extra) => ({ ...tier, budget: first + extra,
+          maxSpan: tier.maxSpan === 3 ? 3 : Math.min(tier.maxSpan, first + extra) }))
+      })
+      try {
+        body = (await planNoListening8(bodyHtml, render, tiers, forced)).plan
+      } catch (error) {
+        if (error.code !== 'PAPER_BLOCK_PLAN_IMPOSSIBLE') throw error
+        throw planError('有听力大字：节标题孤挂在页底，正文重排后仍去不掉（A 规则）', { log })
+      }
+      log.push({ tier: 'body', orphans: forced.slice(), picked: body.tier, pages: body.pageCount })
+      rest = restOf(body)
+      continue
+    }
     if (!spill && !blankPages(result).length && writingIntact(result, units)) {
       return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
         plan: { ...planRecord('listeningComfort', body.tier, units, plan, result, round + 1), answerBoxHeightsMm: combinedBox(plan) }, log }
@@ -788,21 +850,39 @@ async function planListening8(html, render) {
   // Fable 12-20: 8 pages (two A3 sheets) outrank rule A here. When no
   // leading or box fits 8 pages with the breaks, the flow keeps its orphan
   // in 8 pages (orphanAccepted); an orphan never sends the paper to over.
+  // Fable 12-20 (n093): before a page break, a whole-image figure that opens
+  // the next page may shrink (down to 70%, figureScales) to come up under
+  // its title; when even 70% does not fit, the break is used.
   let fixOrphans = true
-  async function renderFlow(lh, box, cuts, entry = {}) {
+  async function renderFlow(lh, box, cuts, entry = {}, seed = {}) {
     let current = new Set(cuts)
-    for (let round = 0; round < 4; round += 1) {
+    const scales = { ...seed }
+    const failed = new Set()
+    for (let round = 0, breaks = 0; round < 10 && breaks < 4; round += 1) {
       const plan = flow(lh, box, current)
       let result
-      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false }) } catch (error) {
+      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false, seedScales: scales }) } catch (error) {
         if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
         log.push({ ...entry, box, lh, overflow: error.answerBoxFamily || 'layout' })
         return { overflow: error.answerBoxFamily || 'layout' }
       }
       const low = fixOrphans ? lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(index => !current.has(index)) : []
-      log.push({ ...entry, box, lh, pages: result.pageCount, ...(low.length ? { lowStart: low.map(index => units[index].id) } : {}) })
-      if (!low.length) return { result, cuts: current }
-      current = new Set([...current, ...low])
+      log.push({ ...entry, box, lh, pages: result.pageCount, ...(low.length ? { lowStart: low.map(index => units[index].id) } : {}),
+        ...(Object.keys(scales).length ? { scales: { ...scales } } : {}) })
+      if (!low.length) return { result, cuts: current, scales: result.figureScales }
+      const cut = []
+      for (const index of low) {
+        const figure = result.orphanFigures?.find(entry => entry.unit === String(index) && !failed.has(entry.id))
+        if (figure) {
+          const next = figure.id in scales ? Math.round((scales[figure.id] - 0.03) * 100) / 100
+            : Math.min(0.99, Math.floor(((figure.freePx - figure.leadPx - 24) / figure.figurePx) * 100) / 100)
+          if (next >= FIGURE_MIN_SCALE) { scales[figure.id] = next; continue }
+          failed.add(figure.id)
+          delete scales[figure.id]
+        }
+        cut.push(index)
+      }
+      if (cut.length) { breaks += 1; current = new Set([...current, ...cut]) }
     }
     return {}
   }
@@ -821,12 +901,12 @@ async function planListening8(html, render) {
       if (pick && estimate !== null && estimate - bias + 0.5 < pick.lh + 0.5 - 1e-9) continue
       let found = null
       for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
-        const { result, cuts, overflow } = await renderFlow(lh, box, [])
+        const { result, cuts, scales, overflow } = await renderFlow(lh, box, [])
         if (overflow) {
           if (overflow !== 'layout') raisedFloor = { ...raisedFloor, [overflow]: box[overflow] + 1 }
           break
         }
-        if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts }; break }
+        if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts, scales }; break }
       }
       if (found !== null && estimate !== null) bias = estimate - found.lh
       if (found !== null && (!pick || found.lh >= pick.lh + 0.5)) pick = { box, ...found }
@@ -841,39 +921,39 @@ async function planListening8(html, render) {
     // Fable 12-18: 8 pages are two A3 sheets, 9 need a third; so a paper that
     // natural flow cannot fit in 8 pages also tries the continuation alone on
     // page 8 (14–18pt) before the over tier.
-    const tryFlow = async (lh, box, cuts, entry) => {
-      const { result, cuts: used } = await renderFlow(lh, box, cuts, entry)
-      return result && fits(result) ? { result, cuts: used } : null
+    const tryFlow = async (lh, box, cuts, entry, seed = {}) => {
+      const { result, cuts: used, scales } = await renderFlow(lh, box, cuts, entry, seed)
+      return result && fits(result) ? { result, cuts: used, scales } : null
     }
     const at = units.findIndex(unit => unit.continuation)
     // The largest leading above `above` that fits 8 pages with the continuation
     // alone on page 8; then the boxes grow back toward standard at that leading.
-    async function continuationPage(box, above, cuts) {
+    async function continuationPage(box, above, cuts, seed = {}) {
       if (!(at > 0 && at === units.length - 1)) return null
       const base = new Set([...cuts, at])
       let split = null
       if (above < SMALL.min) {
-        const lowest = await tryFlow(SMALL.min, box, base, { fill: 'continuationPage' })
+        const lowest = await tryFlow(SMALL.min, box, base, { fill: 'continuationPage' }, seed)
         if (!lowest || lowest.result.pageCount !== SMALL.budget) return null
       }
       for (let lh = SMALL_OVER.max; lh > above + 1e-9; lh -= STEP) {
-        const fit = await tryFlow(lh, box, base, { fill: 'continuationPage' })
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts }; break }
+        const fit = await tryFlow(lh, box, base, { fill: 'continuationPage' }, seed)
+        if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts, scales: fit.scales }; break }
       }
       for (const bigger of split ? boxes.filter(entry => entry.application > split.box.application || entry.continuation > split.box.continuation) : []) {
-        const fit = await tryFlow(split.lh, bigger, split.cuts, { fill: 'restoreBox' })
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts }; break }
+        const fit = await tryFlow(split.lh, bigger, split.cuts, { fill: 'restoreBox' }, split.scales)
+        if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts, scales: fit.scales }; break }
       }
       return split
     }
     if (pick && pick.pages < SMALL.budget) {
       let grown = pick
       for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
-        const fit = await tryFlow(lh, pick.box, pick.cuts, { fill: 'flow' })
+        const fit = await tryFlow(lh, pick.box, pick.cuts, { fill: 'flow' }, pick.scales)
         if (!fit) break
-        grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts }
+        grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales }
       }
-      const split = grown.pages < SMALL.budget ? await continuationPage(pick.box, grown.lh, pick.cuts) : null
+      const split = grown.pages < SMALL.budget ? await continuationPage(pick.box, grown.lh, pick.cuts, pick.scales) : null
       pick = split ?? grown
     }
     if (!pick) {
@@ -892,7 +972,7 @@ async function planListening8(html, render) {
   }
   if (pick) {
     const plan = flow(pick.lh, pick.box, pick.cuts)
-    const result = await renderPlan(html, 'listening8', plan, render)
+    const result = await renderPlan(html, 'listening8', plan, render, { seedScales: pick.scales ?? {} })
     const firstPage = unit => Math.min(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
     const lastPage = unit => Math.max(...Object.keys(result.unitPages?.[unit] ?? {}).map(Number))
     const sized = plan.map((block, index) => ({ ...block,
