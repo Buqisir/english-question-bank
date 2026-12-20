@@ -1,8 +1,8 @@
-# 词图第 007 批（已出 491 张，画风 v3）
+# 词图第 007 批（已出 501 张，画风 v3）
 
-第 007 批 = 「画满所有义项」圈一第二批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 前 560 个义项逐条判能不能画（已判 560 个：A 159 / B 204 / C 128 / N 69；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 007 批 = 「画满所有义项」圈一第二批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 前 560 个义项逐条判能不能画（已判 560 个：A 159 / B 211 / C 131 / N 59；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 113 / 多人 224 / 只有手 60 / 无人 94（无人或只有手 31.4%）。例句：新写待批 428、真题 56、已批 7。
+统计：一个人 115 / 多人 228 / 只有手 61 / 无人 97（无人或只有手 31.5%）。例句：新写待批 439、真题 55、已批 7。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -94,7 +94,7 @@
 | 86 | drone | n. 无人机 | A drone flew over the field. | 新写待批 | none | nature | A small drone with four propellers flies low over a green field of crops. |
 | 87 | friend | n. 支持者 | The Friends of the Museum help on weekends. | 新写待批 | people | public | At a museum entrance, older volunteers in matching vests hand maps to visitors. |
 | 88 | world | n. 人们生活的社会或环境 | Today's world changes very fast. | 新写待批 | none | street | A city skyline where old low houses stand next to new glass towers and cranes. |
-| 89 | new | adj. 新近换用的；取代原有的 | The firm went broke and left her looking for a new job. | 真题 | person | street | A woman carries a box of her desk things out of an office building door. |
+| 89 | new | adj. 新近换用的；取代原有的 | I got a new school bag because my old one broke. | 新写待批 | person | home | A boy happily packs books into a new school bag, his old torn bag lying on the floor beside him. |
 | 90 | same | adj. 同一个的 | We live in the same building. | 新写待批 | people | home | In an apartment building lobby, two neighbours with shopping bags greet each other by the lift. |
 | 91 | visit | v. 探望 | We visited my aunt in hospital. | 新写待批 | people | public | A hospital room: a woman in bed smiles as a man and a girl arrive with flowers. |
 | 92 | plan | n. 计划；方案 | We made a plan for the weekend trip. | 新写待批 | people | home | At a kitchen table, three friends lean over a map and a notebook planning a trip. |
@@ -497,3 +497,13 @@
 | 489 | local | n. 当地人 | A friendly local walked us to the beach. | 新写待批 | people | travel | A smiling old local man walks with two backpackers down a narrow lane toward the sea. |
 | 490 | break | n. 短暂休息；间歇；假期 | We took a short break after an hour of hiking. | 新写待批 | people | nature | Hikers sit on rocks by a trail, drinking water and resting. |
 | 491 | hit | v. 遇到（难题） | The climbers hit bad weather near the top. | 新写待批 | people | nature | Climbers roped together push through a snowstorm on a steep slope. |
+| 492 | second | n. 秒 | The rocket will lift off in ten seconds. | 新写待批 | none | work | A rocket stands on its launch pad, clouds of steam pouring out at its base in the last moments before lift-off. |
+| 493 | for | prep. 寻找 | The children are looking for their lost cat. | 新写待批 | people | home | Two children search under bushes and behind a garden shed, one holding an empty cat collar. |
+| 494 | toward | prep. 对待 | She is always kind toward animals. | 新写待批 | person | street | A young woman crouches on the pavement, gently feeding two thin stray cats. |
+| 495 | up | adv. 起身 | Grandpa got up from his chair slowly. | 新写待批 | person | home | An old man pushes himself up from an armchair with both hands on the armrests. |
+| 496 | to | prep. 紧挨着 | The baby slept next to her mother. | 新写待批 | people | home | A baby sleeps curled up next to her sleeping mother on a big bed. |
+| 497 | in | adv. 向里；进来 | The teacher opened the door, and the students came in. | 新写待批 | people | school | Students file in through a classroom door that a teacher holds open. |
+| 498 | no | pron. 没有人 | No one was on the beach early in the morning. | 新写待批 | none | nature | An empty beach at dawn: smooth sand, gentle waves and a single row of deck chairs. |
+| 499 | from | prep. 从……移开 | She took the cake from the oven. | 新写待批 | hands | home | Hands in oven gloves lift a round cake out of a hot oven. |
+| 500 | state | n. 州 | We drove across three states on our road trip. | 新写待批 | people | travel | A car with luggage on the roof drives along an empty highway through wide desert plains. |
+| 501 | physical | adj. 物质世界的；自然界的 | Mountains and rivers are part of the physical world. | 新写待批 | none | nature | A wide landscape of mountains, a winding river and forests under a big sky. |
