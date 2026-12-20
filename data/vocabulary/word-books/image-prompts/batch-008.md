@@ -1,8 +1,8 @@
-# 词图第 008 批（已出 421 张，画风 v3）
+# 词图第 008 批（已出 425 张，画风 v3）
 
-第 008 批 = 「画满所有义项」圈一第三批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 561–1060 个义项（第 007 批之后）逐条判能不能画（已判 500 个：A 125 / B 163 / C 133 / N 79；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 008 批 = 「画满所有义项」圈一第三批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 561–1060 个义项（第 007 批之后）逐条判能不能画（已判 500 个：A 125 / B 167 / C 133 / N 75；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 107 / 多人 171 / 只有手 33 / 无人 110（无人或只有手 34.0%）。例句：新写待批 400、真题 14、已批 7。
+统计：一个人 107 / 多人 174 / 只有手 34 / 无人 110（无人或只有手 33.9%）。例句：新写待批 403、真题 15、已批 7。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -427,3 +427,7 @@
 | 419 | grassland | n. 草地；草原 | Horses run across the grassland. | 新写待批 | none | nature | A herd of horses gallops across a wide grassland. |
 | 420 | musical | n. 音乐剧 | We went to see a musical last night. | 新写待批 | people | public | Actors in bright costumes sing and dance on a big theatre stage. |
 | 421 | take (sb/sth) away | 短语 拿走；带走；移走 | The waiter took away our plates. | 新写待批 | people | public | A waiter clears empty plates from a table as diners lean back. |
+| 422 | next | prep. 紧挨着；在……旁边 | He sat next to me. | 真题 | people | travel | On a city bus, a boy sits down in the empty seat right next to a girl by the window. |
+| 423 | piece | n. 一件；一项（用于计数） | Grandma gave me a piece of cake. | 新写待批 | hands | close-up | An old hand passes a small plate with one piece of cake to a child's hands; the rest of the cake sits on the table. |
+| 424 | for | prep. 给 | This gift is for you, Grandma. | 新写待批 | people | home | A girl hands a wrapped gift to her grandmother in a living room; the grandmother reaches out smiling. |
+| 425 | like | v. 想要 | I would like a cup of hot chocolate, please. | 新写待批 | people | public | At a café counter, a girl orders from a waiter who is about to pour a hot drink. |
