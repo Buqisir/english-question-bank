@@ -1,8 +1,8 @@
-# 词图第 012 批（已出 82 张，画风 v3）
+# 词图第 012 批（已出 156 张，画风 v3）
 
-第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 100 个：A 20 / B 30 / C 32 / N 18；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 200 个：A 30 / B 59 / C 67 / N 44；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 19 / 多人 27 / 只有手 10 / 无人 26（无人或只有手 43.9%）。例句：新写已批 74、真题 8。
+统计：一个人 32 / 多人 51 / 只有手 20 / 无人 53（无人或只有手 46.8%）。例句：新写已批 144、真题 9、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -88,3 +88,77 @@
 | 80 | chip | n. （英式）薯条 | We had fish and chips by the sea. | 新写已批 | none | travel | A paper cone of fish and chips on a harbour wall, boats behind. |
 | 81 | country | n. / adj. 乡村音乐；乡村音乐的 | The band played country music at the fair. | 新写已批 | people | public | A band with guitar and fiddle plays on a hay-bale stage. |
 | 82 | couple | v. 连接；结合；与……同时发生 | The workers coupled the two train cars. | 新写已批 | hands | work | Gloved hands join the couplings of two train cars. |
+| 83 | diary | n. 日程本；约会记录本 | Mum checked her diary for a free day. | 新写已批 | person | home | A woman at a kitchen table turns pages of a small planner. |
+| 84 | double | adj. / det. 两倍的；双份的 | She ordered a double espresso. | 已批 | people | public | At a café counter, a barista hands a woman a small cup of double espresso. |
+| 85 | face | v. 朝向 | Mrs. Hill’s front window faced Mr. and Mrs. Green’s house across the street. | 真题 | none | street | Two houses facing each other across a quiet street, front windows looking at each other. |
+| 86 | flower | v. 开花 | The cherry trees flowered in spring. | 新写已批 | none | nature | A row of cherry trees in full blossom along a path. |
+| 87 | girl | n. 对雌性动物的亲昵称呼 | "Good girl!" Grandpa said to his dog. | 新写已批 | person | nature | An old man pats his female sheepdog that has brought the sheep in. |
+| 88 | green light | 短语 绿灯（表示准许通行的交通信号） | The cars moved off at the green light. | 新写已批 | none | street | Cars pulling away from a crossing as the traffic light shows green. |
+| 89 | guide | v. 引导方向 | The lighthouse guides ships at night. | 新写已批 | none | nature | A lighthouse beam sweeping over a dark sea toward a ship. |
+| 90 | hold | v. 使连在一起 | Glue holds the pieces together. | 新写已批 | hands | close-up | Hands press glued pieces of a broken mug together. |
+| 91 | in public | 短语 公开地；在公众场合 | My little brother sang loudly in public. | 新写已批 | people | street | A small boy sings loudly in a busy shopping street while his sister hides her face. |
+| 92 | intentional | adj. 有意的；计划好的 | That foul was intentional. | 新写已批 | people | sport | On a football pitch, one player deliberately trips another as the referee runs up. |
+| 93 | introduction | n. 简介 | The guide gave a short introduction to the museum. | 新写已批 | people | public | A guide speaks to a group at the museum entrance hall. |
+| 94 | keystone | n. 拱顶石 | The keystone holds the stone arch together. | 新写已批 | none | close-up | An old stone arch with a large keystone at its top. |
+| 95 | leave sb/sth alone | 短语 让某人独处；留下某人独自待着 | The family left the puppy alone at home. | 新写已批 | none | home | A puppy sits alone by the closed front door, looking at it. |
+| 96 | lot | n. 地块 | They built a playground on the empty lot. | 新写已批 | none | street | A new playground on a small lot between two buildings. |
+| 97 | lowland | n. 低地；低洼地区 | Rice grows in the wet lowlands. | 新写已批 | none | nature | Flat, flooded rice fields in a low valley. |
+| 98 | mark | v. 留下痕迹 | Muddy boots marked the clean floor. | 新写已批 | none | home | A trail of muddy boot prints across a clean kitchen floor. |
+| 99 | multimedia | n. 多媒体；多媒体呈现 | Our class made a multimedia show about whales. | 新写已批 | people | school | Students present whale pictures on a big screen with a speaker playing whale sounds. |
+| 100 | nod | n. 认可 | The coach gave me a nod to go in. | 新写已批 | people | sport | A coach on the sideline nods at a player waiting to go on. |
+| 101 | on board | 短语 在船、飞机、火车等交通工具上 | All the passengers are now on board. | 新写已批 | people | travel | Passengers stand on the deck of a ferry as the ramp is raised. |
+| 102 | renew | v. 使恢复如新 | We renewed the old chairs with fresh paint. | 新写已批 | hands | home | Hands paint an old wooden chair. |
+| 103 | run | n. 行驶的一趟 | The first bus run leaves at dawn. | 新写已批 | none | street | An empty bus pulls out of a depot at dawn. |
+| 104 | runoff | n. 地表径流 | Rain runoff flows down the street into the drain. | 新写已批 | none | street | Rainwater streaming along a curb into a drain. |
+| 105 | sale | n. 促销 | The shop has a big sale this week. | 新写已批 | people | public | Shoppers crowd racks of clothes in a busy shop. |
+| 106 | spread | v. 铺开 | He spread the map on the table. | 已批 | hands | close-up | Hands spread a large map flat on a table. |
+| 107 | square | adj. 方形的 | We sat at a square table. | 新写已批 | people | home | Four friends sit at a square table, one on each side. |
+| 108 | still life | 短语 静物画；静物作品 | She painted a still life of fruit and a jug. | 新写已批 | person | school | A girl at an easel paints a bowl of fruit and a jug. |
+| 109 | store | n. 储备 | Squirrels keep a store of nuts for winter. | 新写已批 | none | nature | A squirrel adds an acorn to a pile of nuts in a tree hollow. |
+| 110 | thing | n. 生物 | The pond is full of tiny living things. | 新写已批 | person | nature | A child looks through a magnifying glass at tadpoles and water bugs in a pond. |
+| 111 | walk | n. 步道 | There is a lovely walk along the river. | 新写已批 | none | nature | A tree-lined path along a river. |
+| 112 | act on sth | 短语 根据建议、信息或想法采取行动；把想法付诸实践 | He acted on his idea and built a bird feeder. | 新写已批 | person | home | A boy hammers together a wooden bird feeder in a backyard. |
+| 113 | attention | n. 关心；照料；治疗 | The injured cat needs medical attention. | 新写已批 | people | public | A vet bandages a cat's paw while a girl watches. |
+| 114 | certain | adj. 确信的；有把握的 | I am certain that he will come. | 已批 | person | travel | A boy waits at a station gate, smiling with certainty as he watches the exit. |
+| 115 | come in | 短语 有（某种规格、颜色、包装等）；以……形式出现 | Pumpkins come in many shapes and sizes. | 新写已批 | none | public | Pumpkins of many shapes and sizes piled at a market. |
+| 116 | foreign | adj. 外来的 | A foreign plant has spread along the river. | 新写已批 | none | nature | A thick mass of strange broad-leaved plants choking a riverbank. |
+| 117 | free | v. 释放 | The boy freed the bird from the net. | 新写已批 | hands | close-up | Hands untangle a small bird from a garden net. |
+| 118 | happen | v. 碰巧 | I happened to see my teacher at the market. | 新写已批 | people | public | A boy with a shopping basket bumps into his teacher at a fruit stall. |
+| 119 | in search of sth | 短语 为了寻找；寻求 | The bear came down the hill in search of food. | 新写已批 | none | nature | A bear sniffs around bins at the edge of a forest town. |
+| 120 | keep | v. 阻止 | A fence keeps the deer from eating the vegetables. | 新写已批 | none | home | A deer looks over a tall fence at a vegetable garden. |
+| 121 | live on | 短语 继续存在；延续；流传 | Grandpa's recipe lives on in our kitchen. | 新写已批 | people | home | A mother and child cook dumplings, an old photo of grandpa on the shelf. |
+| 122 | make ends meet | 短语 使收支相抵；勉强维持生计 | Mum works two jobs to make ends meet. | 新写已批 | person | work | A tired woman in a cleaner's uniform changes into a waitress apron at dusk. |
+| 123 | over | adv. 倒下；倒向一边 | The dog knocked over the bin. | 新写已批 | none | home | A dog beside a tipped-over bin with rubbish spilled on the floor. |
+| 124 | pass | v. 度过 | We played cards to pass the time on the train. | 新写已批 | people | travel | Two friends play cards on a train table. |
+| 125 | peace | n. 安静；清静 | Grandpa reads in peace in the garden. | 新写已批 | person | home | An old man reads in a garden chair under a tree. |
+| 126 | practice | n. 一次训练 | Football practice ended late. | 新写已批 | people | sport | Players collect cones on a floodlit pitch at dusk. |
+| 127 | wait | n. 等待的一段时间 | After a long wait, the bus finally came. | 新写已批 | people | street | Tired people at a bus stop look up as a bus arrives. |
+| 128 | distinctive | adj. 有辨识度的 | The zebra has distinctive stripes. | 新写已批 | none | nature | A zebra standing in grassland. |
+| 129 | nonprofit | adj. 非营利的 | She works for a nonprofit animal shelter. | 新写已批 | people | work | A woman holds a puppy while a family visits a shelter. |
+| 130 | repeat | adj. 重复的 | He is a repeat customer at the bakery. | 新写已批 | people | public | A baker greets an old man by name as he walks in again. |
+| 131 | shortly | adv. 不久；很快 | Shortly after we arrived, it began to rain. | 新写已批 | people | nature | A family unloads a car at a campsite as the first rain falls. |
+| 132 | uncertainty | n. 不确定；疑惑 | He stood at the fork in the road in uncertainty. | 新写已批 | person | nature | A hiker stands at a fork in a forest path, looking from one way to the other. |
+| 133 | unexpectedly | adv. 出乎意料地 | It snowed unexpectedly in spring. | 新写已批 | none | nature | Spring flowers covered with fresh snow. |
+| 134 | unnecessary | adj. 不需要的；非必需的 | Turn off unnecessary lights. | 新写已批 | hands | home | A hand switches off a light in an empty room. |
+| 135 | wellness | n. 健康 | The school held a wellness week with yoga. | 新写已批 | people | school | Students do yoga on mats in a school gym. |
+| 136 | away | adv. 不在；外出 | Dad is away on business. | 新写已批 | people | home | A boy talks to his father on a video call at the dinner table. |
+| 137 | do one's part | 短语 尽自己的一份力；尽自己的本分 | Everyone did their part to clean the beach. | 新写已批 | people | nature | Volunteers pick up litter on a beach with bags. |
+| 138 | give way to sb/sth | 短语 让位于……；被……取代 | The fields gave way to new houses. | 新写已批 | none | street | Rows of new houses at the edge of the last field. |
+| 139 | interest | n. 吸引力；趣味 | The old castle is a place of great interest. | 新写已批 | people | travel | Tourists gaze up at an old castle. |
+| 140 | return | n. 返回 | We waited at the harbour for Dad's return. | 新写已批 | people | travel | A mother and kids wave at a fishing boat coming into harbour. |
+| 141 | use | n. 用途 | This little knife has many uses. | 新写已批 | none | close-up | A pocket multi-tool opened with its blades and tools fanned out. |
+| 142 | at hand | 短语 在手边；随手可取 | Keep a torch at hand. | 新写已批 | none | home | A torch on a bedside table next to a bed. |
+| 143 | backcountry | n. 偏远乡野；荒僻内陆 | We hiked deep into the backcountry. | 新写已批 | people | nature | Two hikers with big packs on a trail through wild mountains. |
+| 144 | bag | v. 装进袋子 | The cashier bagged our groceries. | 新写已批 | hands | close-up | Hands pack groceries into a bag at a checkout. |
+| 145 | baggy | adj. 宽松的；肥大的 | He wore baggy jeans. | 新写已批 | person | street | A teenager in very baggy jeans skateboards. |
+| 146 | beef | adj. 肉用的；产牛肉的 | Beef cattle graze on the farm. | 新写已批 | none | nature | Beef cattle grazing in a fenced pasture. |
+| 147 | chicken | v. 因害怕而退缩 | He chickened out of the bungee jump. | 新写已批 | person | sport | A young man on a bungee platform steps back from the edge. |
+| 148 | cup | v. 使成杯状；用拢起的手托住 | She cupped the baby bird in her hands. | 新写已批 | hands | close-up | Cupped hands hold a baby bird. |
+| 149 | cut | n. 切下的一块肉 | The butcher gave us a good cut of beef. | 新写已批 | hands | close-up | A butcher's hands wrap a cut of meat in paper. |
+| 150 | destroyer | n. 破坏者；毁坏事物者 | Termites are destroyers of wooden houses. | 新写已批 | none | close-up | A wooden beam hollowed out by termites. |
+| 151 | dispose | v. 处理掉；清除 | Dispose of old batteries in this box. | 新写已批 | hands | close-up | A hand drops old batteries into a collection box. |
+| 152 | feed | n. 一次喂食 | The lambs wait for their evening feed. | 新写已批 | none | nature | Lambs crowd at a gate by a feeding trough at dusk. |
+| 153 | floor | n. 铺地材料 | We laid wooden flooring in the new room. | 新写已批 | hands | home | Hands fit wooden floorboards together. |
+| 154 | football | n. 美式橄榄球（球） | He threw the football across the yard. | 新写已批 | person | home | A boy throws an American football in a backyard. |
+| 155 | full | adj. 充实的 | Grandma has lived a full life. | 新写已批 | person | home | An old woman smiles over a photo album of travels and family. |
+| 156 | get along | 短语 相处；相处融洽 | Our cat and dog get along well. | 新写已批 | none | home | A cat and a dog curled up together on a rug. |
