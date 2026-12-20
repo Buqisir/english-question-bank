@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { senseEntryOf } from './otter.mjs'
+import { formMatches } from '../../shared/paper-dictionary/senseForm.mjs'
 import { roleOf } from './otterIndex.mjs'
 import { coveredByParts, judgedPhraseParts, phrasePartsOf } from './phraseCover.mjs'
 
@@ -56,22 +57,14 @@ export function readGaokaoSingleSenseAllow(rootDir) {
 // 真题 single-sense 捷径默认不用（规划线程 2026-12-10：新义最可能在真题里发现，真题全给 Agent）；
 // 只有放行名单里的词条例外（readGaokaoSingleSenseAllow）。
 // 折叠义也算义项（BUB-509）：1 个常见义加几个折叠义的词条不是单义项，否则卷里用的折叠义会被直写成常见义。
-// 词形比较前折掉英美拼写差（form 按词头拼，英式词头是 organised、neighbouring、laboured；卷里常是美式）：
-// our→or、词尾 -is(e/ed/es/ing/ation) → -iz…、元音后 -ll(ed/ing/er) → -l…。两边都折，只在同一词条的 form 之间比，撞车无害。
-// 判义脚本 sense-judge.mjs 和 neighbor.py 各有一份同样的规则（verify-otter-sense-queue 对拍）。
-export function foldForm(word) {
-  return String(word ?? '').toLowerCase().replace(/our/g, 'or').replace(/is(e|ed|es|ing|ation|ations)$/, 'iz$1')
-    .replace(/([aeiou])ll(ed|ing|er)$/, '$1l$2')
-}
-
 // 带 form 的义项（只用于某个词形，规划 12-20）：这处的表面形式就是某个 form → 不直判，交 Agent；
 // 表面形式是别的词形 → 不算那些 form 义项（develop 只剩一个非 form 义项时 develops 照常直判，developed 不直判）。
 // 不知道表面形式时按全部义项算（保守）。
 export function singleSenseOf(entry, tier, gaokaoAllow = null, surface = null) {
   if (!entry) return null
   if (tier === 'gaokao' && !gaokaoAllow?.has(entry.entryId)) return null
-  const form = typeof surface === 'string' && surface ? foldForm(surface) : null
-  if (form && entry.senses.some(sense => sense.form && foldForm(sense.form) === form)) return null
+  const form = typeof surface === 'string' && surface ? surface : null
+  if (form && entry.senses.some(sense => formMatches(sense, form))) return null
   const senses = form ? entry.senses.filter(sense => !sense.form) : entry.senses
   return senses.length === 1 ? senses[0].senseId : null
 }

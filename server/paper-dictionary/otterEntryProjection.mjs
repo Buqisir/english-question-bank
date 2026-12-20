@@ -45,7 +45,7 @@ export async function entryProjectionOf(otter, { sliceMs = 5, pause = () => new 
 }
 
 /**
- * 义项投影：[entryId, kind, headword, [[senseId, pos, glossZh, folded(, form)], ...]] 的 JSON 字节（form 只在有时才放）。主线程分片编（每 sliceMs 让出一次）。
+ * 义项投影：[entryId, kind, headword, [[senseId, pos, glossZh, folded(, form(, formAlts))], ...]] 的 JSON 字节（form、formAlts 只在有时才放）。主线程分片编（每 sliceMs 让出一次）。
  * 和 senseEntryOf 的字段一一对应（值原样放，null 还是 null），worker 里还原成同样的 Map（senseEntriesFromProjection）。
  */
 export async function senseProjectionOf(senseEntries, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)), stats = {} } = {}) {
@@ -55,7 +55,8 @@ export async function senseProjectionOf(senseEntries, { sliceMs = 5, pause = () 
   let worstSlice = 0
   for (const entry of senseEntries.values()) {
     parts.push(JSON.stringify([entry.entryId, entry.kind, entry.headword,
-      entry.senses.map(sense => [sense.senseId, sense.pos, sense.glossZh, sense.folded ? 1 : 0, ...(sense.form ? [sense.form] : [])])]))
+      entry.senses.map(sense => [sense.senseId, sense.pos, sense.glossZh, sense.folded ? 1 : 0,
+        ...(sense.form ? [sense.form, ...(sense.formAlts ? [sense.formAlts] : [])] : [])])]))
     if (performance.now() - sliceStart >= sliceMs) {
       worstSlice = Math.max(worstSlice, performance.now() - sliceStart)
       await pause()
@@ -72,8 +73,8 @@ export function senseEntriesFromProjection(bytes) {
   const map = new Map()
   for (const [entryId, kind, headword, senses] of JSON.parse(Buffer.from(bytes).toString('utf8'))) {
     // headword 缺失时 JSON 里是 null，还原成 undefined（原来序列化时这个字段不出现）。
-    map.set(entryId, { entryId, kind, headword: headword ?? undefined, senses: senses.map(([senseId, pos, glossZh, folded, form]) =>
-      ({ senseId, pos, glossZh, folded: Boolean(folded), ...(form ? { form } : {}) })) })
+    map.set(entryId, { entryId, kind, headword: headword ?? undefined, senses: senses.map(([senseId, pos, glossZh, folded, form, formAlts]) =>
+      ({ senseId, pos, glossZh, folded: Boolean(folded), ...(form ? { form } : {}), ...(formAlts ? { formAlts } : {}) })) })
   }
   return map
 }

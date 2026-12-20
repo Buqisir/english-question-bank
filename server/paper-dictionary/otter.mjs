@@ -8,6 +8,7 @@ import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
+import { formAltsOf } from '../../shared/paper-dictionary/senseForm.mjs'
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
 export { shortPaperTitle }
@@ -102,12 +103,18 @@ export function curriculumLevelsOf(source) {
 }
 
 // 词条文件里判义要的部分（词头、义项）；判义队列和词典共用这一份（BUB-491）。
-export function senseEntryOf({ entryId, kind = 'word', headword, senses = [] }) {
+export function senseEntryOf({ entryId, kind = 'word', headword, senses = [], variants = [], forms = [] }) {
   if (!entryId) return null
   // form：只用于某个词形的义项（分词形容词义，如 developed「发达的」挂在 w:develop 下，BUB-518）；小写表面形式。
-  // 判义按它停用近邻/单义项直判（规划 12-20），没有 form 的义项不出这个字段。
-  return { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false, form }) =>
-    ({ senseId, pos, glossZh, folded: Boolean(folded), ...(typeof form === 'string' && form ? { form: form.toLowerCase() } : {}) })) }
+  // formAlts：用词条自己的拼写变体换出的另一种拼法（organised → organized），判义按它们停用近邻/单义项直判（规划 12-20）。
+  // 没有 form 的义项不出这两个字段。
+  const owner = { headword, variants, forms }
+  return { entryId, kind, headword, senses: senses.map(({ senseId, pos = null, glossZh = '', folded = false, form }) => {
+    const sense = { senseId, pos, glossZh, folded: Boolean(folded) }
+    if (typeof form !== 'string' || !form) return sense
+    const alts = formAltsOf(owner, form)
+    return { ...sense, form: form.toLowerCase(), ...(alts.length ? { formAlts: alts } : {}) }
+  }) }
 }
 
 // 搜索里算「常见词」用的高考词表词头（各变体折叠后）。

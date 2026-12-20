@@ -14,6 +14,9 @@
 import argparse, collections, datetime, hashlib, json, os, sys
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from senseform import form_matches  # noqa: E402  按词形停用的词形比较（不依赖 numpy，verify 对拍）
+
 MODEL = 'bert-base-uncased'
 REVISION = '86b5e0934494bd15c9632b12f734a8a67f723594'
 RULE = 'neighbor-b-v1'
@@ -110,34 +113,33 @@ def decide(query, rows, vectors, meta):
     return best, count
 
 
-def fold_form(word):
-    """英美拼写折叠，和 senseQueue.mjs foldForm、sense-judge.mjs foldForm 同一规则（organised = organized）。"""
-    import re
-    w = (word or '').lower().replace('our', 'or')
-    w = re.sub(r'is(e|ed|es|ing|ation|ations)$', r'iz\1', w)
-    return re.sub(r'([aeiou])ll(ed|ing|er)$', r'\1l\2', w)
-
-
 def form_senses(entries, entry_id):
-    """{senseId: 折叠后的 form}：只用于某个词形的义项（sense.form，规划 12-20）。"""
-    return {s['senseId']: fold_form(s['form']) for s in ((entries.get(entry_id) or {}).get('senses') or []) if s.get('form')}
+    """带 form 的义项（只用于某个词形，规划 12-20）。"""
+    return [s for s in ((entries.get(entry_id) or {}).get('senses') or []) if s.get('form')]
 
 
 def candidate_rows(item, entries, by_entry, meta, released):
     """这一处近邻投票用的样本行；返回 None 表示按词形停用，交 Agent。
     表面形式是某个候选词条的 form：没放回（manifest.releasedForms）就停用；放回了只用 f 等于这个词形的 agent/editor 行。
     表面形式是别的词形：去掉 form 义项的样本（它们只属于那个词形）。"""
-    surface = fold_form(item.get('surface'))
-    hits = [entry for entry in item['candidates'] if surface and surface in form_senses(entries, entry).values()]
-    if any((entry, surface) not in {(e, fold_form(f)) for e, f in released} for entry in hits):
+    surface = (item.get('surface') or '').lower()
+    hits = [entry for entry in item['candidates'] if surface and any(form_matches(sense, surface) for sense in form_senses(entries, entry))]
+    released_here = {entry for entry in hits
+                     if any(e == entry and any(form_matches(sense, f) for sense in form_senses(entries, entry)
+                                               if form_matches(sense, surface)) for e, f in released)}
+    if set(hits) - released_here:
         return None
     if hits:
-        # 放回的词形：整处（歧义组的其他候选也算）只用 f 等于这个词形的 agent/editor 行，免得 legacy 样本盖过新样本。
+        # 放回的词形：整处（歧义组的其他候选也算）只用 f 是这个词形的 agent/editor 行，免得 legacy 样本盖过新样本。
+        def same_form(r):
+            f = meta[r].get('f')
+            return bool(f) and any(form_matches(sense, f) and form_matches(sense, surface)
+                                   for entry in hits for sense in form_senses(entries, entry))
         return [r for entry in item['candidates'] for r in by_entry.get(entry, [])
-                if fold_form(meta[r].get('f')) == surface and meta[r]['src'] in ('agent', 'editor')]
+                if meta[r]['src'] in ('agent', 'editor') and same_form(r)]
     rows = []
     for entry in item['candidates']:
-        fs = form_senses(entries, entry)
+        fs = {sense['senseId'] for sense in form_senses(entries, entry)}
         rows += [r for r in by_entry.get(entry, []) if meta[r]['s'] not in fs]
     return rows
 

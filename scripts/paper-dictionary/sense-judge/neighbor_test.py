@@ -2,6 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neighbor as N
+from senseform import fold_form
 
 entries = {'w:develop': {'senses': [{'senseId': 'w:develop#s1'}, {'senseId': 'w:develop#s2', 'form': 'developed'}]}}
 meta = [{'e': 'w:develop', 's': 'w:develop#s1', 'src': 'legacy'},
@@ -27,7 +28,9 @@ assert N.candidate_rows(group, entries, by2, meta2, set()) is None
 assert N.candidate_rows(group, entries, by2, meta2, {('w:develop', 'developed')}) == [1, 2, 5]
 # 英美拼写：英式 form organised 也挡住美式 organized
 org = {'w:organise': {'senses': [{'senseId': 'w:organise#s1'}, {'senseId': 'w:organise#s3', 'form': 'organised'}]}}
+cen = {'w:centre': {'senses': [{'senseId': 'w:centre#s1'}, {'senseId': 'w:centre#s5', 'form': 'centred', 'formAlts': ['centered']}]}}
+assert N.candidate_rows({'candidates': ['w:centre'], 'surface': 'centered'}, cen, {'w:centre': []}, [], set()) is None
 assert N.candidate_rows({'candidates': ['w:organise'], 'surface': 'Organized'}, org, {'w:organise': []}, [], set()) is None
 for a, b in [('organised', 'organized'), ('neighbouring', 'neighboring'), ('laboured', 'labored'), ('travelled', 'traveled')]:
-    assert N.fold_form(a) == N.fold_form(b), (a, b)
+    assert fold_form(a) == fold_form(b), (a, b)
 print('ok neighbor form rows')
