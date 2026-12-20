@@ -3,9 +3,9 @@
  "note": "过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。",
  "stats": {
   "words": 3000,
-  "withOwnExample": 1204,
-  "withBoundExample": 1792,
-  "unchanged": 1053,
+  "withOwnExample": 1203,
+  "withBoundExample": 1793,
+  "unchanged": 1052,
   "sceneSkipped": 0,
   "missing": 4
  },
@@ -11740,6 +11740,22 @@
     "english": "The art teacher praised the simple composition of her landscape painting.",
     "chinese": "美术老师称赞了她那幅风景画简洁的构图。",
     "highlight": "composition"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-2372-mineral": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-mineral--s1--b006--v3.svg",
+   "alt": "配图：这些山里蕴藏着丰富的矿产资源。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "These mountains are rich in mineral resources.",
+    "chinese": "这些山里蕴藏着丰富的矿产资源。",
+    "highlight": "mineral"
    },
    "binding": {
     "mode": "sentence-scene",

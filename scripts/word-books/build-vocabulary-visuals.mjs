@@ -48,7 +48,7 @@ const learning = new Map(readJson('server/vocabulary-data/gaokao-frequency-learn
 // 重画批次图的绑定句类型（按出图文件名查）；第一批图绑的都是 3000 词已审例句。
 const batchSentenceType = new Map()
 for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-  const rel = `data/vocabulary/word-books/image-prompts/batch-00${n}.json`
+  const rel = `data/vocabulary/word-books/image-prompts/batch-${String(n).padStart(3, '0')}.json`
   if (!existsSync(new URL(rel, ROOT))) continue
   for (const item of readJson(rel).items ?? []) {
     for (const file of [item.draw?.outputFile, item.outputFile, item.library?.file, item.library?.outputFile].filter(Boolean)) batchSentenceType.set(file.split('/').pop(), item.sentence?.type ?? null)

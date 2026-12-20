@@ -39,7 +39,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true, 4: true, 5: true }
+const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }
 
 const otter = loadOtterEntries()
 const senseById = new Map()
@@ -166,11 +166,11 @@ for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection
 
 // ---------- 2. 重画批次 ----------
 function loadBatch(n) {
-  const path = `${PROMPTS}/batch-00${n}.json`
+  const path = `${PROMPTS}/batch-${String(n).padStart(3, '0')}.json`
   if (!existsSync(new URL(path, ROOT))) return null
   const batch = readJson(path)
-  const done = existsSync(new URL(`${PROMPTS}/batch-00${n}-done.json`, ROOT)) ? readJson(`${PROMPTS}/batch-00${n}-done.json`) : []
-  const redo = existsSync(new URL(`${PROMPTS}/batch-00${n}-redo.json`, ROOT)) ? readJson(`${PROMPTS}/batch-00${n}-redo.json`) : []
+  const done = existsSync(new URL(`${PROMPTS}/batch-${String(n).padStart(3, '0')}-done.json`, ROOT)) ? readJson(`${PROMPTS}/batch-${String(n).padStart(3, '0')}-done.json`) : []
+  const redo = existsSync(new URL(`${PROMPTS}/batch-${String(n).padStart(3, '0')}-redo.json`, ROOT)) ? readJson(`${PROMPTS}/batch-${String(n).padStart(3, '0')}-redo.json`) : []
   return { batch, done, redo }
 }
 
@@ -186,7 +186,7 @@ const captionFrom = (sentence) => sentence ? {
 const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) => [item.outputFile, item]))
 
 const noImageCaption = new Map()
-for (const n of [1, 2, 3, 4, 5]) {
+for (const n of [1, 2, 3, 4, 5, 6]) {
   const loaded = loadBatch(n)
   if (!loaded) continue
   const { batch, done, redo } = loaded
@@ -216,7 +216,7 @@ for (const n of [1, 2, 3, 4, 5]) {
       const servedSet = ['eqb-original-svg-v2', 'koboyo-full-v1', 'eqb-original-svg-v1'].find((set) => publicFile(set, file)) || null
       image = {
         set: servedSet, file, mode: lib.mode || 'direct-sense', alt: null, width: null, height: null,
-        source: `batch-00${n}-library`, batch: n, library: { source: lib.source, slug: lib.slug, file: lib.file, weak: Boolean(lib.weak) },
+        source: `batch-${String(n).padStart(3, '0')}-library`, batch: n, library: { source: lib.source, slug: lib.slug, file: lib.file, weak: Boolean(lib.weak) },
         qaStatus: 'owner_batch', display: Boolean(servedSet), displayReason: servedSet ? 'library-pick' : 'not-registered', review: null,
         wordBooks: WORD_BOOK_REGISTERED[n],
       }
@@ -227,7 +227,7 @@ for (const n of [1, 2, 3, 4, 5]) {
       image = {
         set: 'eqb-original-svg-v2', file, mode: item.mode || item.library?.mode || 'sentence-scene',
         alt: item.draw?.altZh ?? item.altZh ?? null, width: 1024, height: 768,
-        source: `batch-00${n}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: 'redrawn',
+        source: `batch-${String(n).padStart(3, '0')}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: 'redrawn',
         review: doneFiles.get(file).note ? { note: doneFiles.get(file).note } : null,
         wordBooks: WORD_BOOK_REGISTERED[n],
         ...(item.styleVersion ? { styleVersion: item.styleVersion } : {}),

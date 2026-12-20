@@ -110,8 +110,8 @@ for (const row of senseAssets.rows) {
 }
 // Owner 改教常用义项的词（第 002 批 replacedSense，12-15 PT）：主卡换成新义项，不再按真题次数选。
 const primaryOverride = new Map()
-for (const n of [1, 2, 3, 4, 5]) {
-  const path = `data/vocabulary/word-books/image-prompts/batch-00${n}.json`
+for (const n of [1, 2, 3, 4, 5, 6]) {
+  const path = `data/vocabulary/word-books/image-prompts/batch-${String(n).padStart(3, '0')}.json`
   if (!existsSync(new URL(path, ROOT))) continue
   for (const item of readJson(path).items) {
     if (item.replacedSense && item.gaokaoEntryId) primaryOverride.set(item.gaokaoEntryId, item.otterSenseId)
