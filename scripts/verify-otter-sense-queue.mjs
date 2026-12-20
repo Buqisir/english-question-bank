@@ -67,6 +67,11 @@ try {
   assert.equal(leaves.sentenceText, 'We must address the leaves.')
   assert.equal(mock.items.find(item => item.surface === 'sky').singleSense, 'w:sky#s1', 'mock single-sense shortcut')
   assert.equal(mock.entries['w:address'].senses.length, 3)
+  // 按词形停用（规划 12-20）：pendingForPaper 把表面形式交给 singleSenseOf，sky 是 form 时不直判。
+  const skyForm = new Map(senseEntries)
+  skyForm.set('w:sky', { ...senseEntries.get('w:sky'), senses: [...senseEntries.get('w:sky').senses, { senseId: 'w:sky#s9', pos: null, glossZh: '', folded: true, form: 'sky' }] })
+  assert.equal(pendingForPaper(index, skyForm, 'paper-mock-queue').items.find(item => item.surface === 'sky').singleSense, null,
+    'the queue passes the surface: a row whose surface is a form gets no single-sense shortcut')
   const gaokao = pendingForPaper(index, senseEntries, 'paper-gaokao-2026-queue')
   assert(gaokao.items.every(item => item.inBudget), 'gaokao: everything goes to the Agent')
   assert(gaokao.items.every(item => item.singleSense === null), 'gaokao never takes the single-sense shortcut')

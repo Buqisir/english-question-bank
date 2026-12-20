@@ -17,4 +17,12 @@ assert N.candidate_rows({'candidates': ['w:develop'], 'surface': 'developed'}, e
 assert N.candidate_rows({'candidates': ['w:develop'], 'surface': 'develops'}, entries, by, meta, set()) == [0, 2, 3]
 # 没有 form 义项的词条照旧
 assert N.candidate_rows({'candidates': ['w:other'], 'surface': 'x'}, {}, {'w:other': [0]}, meta, set()) == [0]
+# 放回后别的词形仍排除 form 义项的样本
+assert N.candidate_rows({'candidates': ['w:develop'], 'surface': 'develops'}, entries, by, meta, {('w:develop', 'developed')}) == [0, 2, 3]
+# 歧义组：一个候选的 form 没放回 → 整处停用；放回后其他候选也只用带 f 的 agent/editor 行
+meta2 = meta + [{'e': 'w:other', 's': 'w:other#s1', 'src': 'legacy'}, {'e': 'w:other', 's': 'w:other#s1', 'src': 'agent', 'f': 'developed'}]
+by2 = {'w:develop': [0, 1, 2, 3], 'w:other': [4, 5]}
+group = {'candidates': ['w:develop', 'w:other'], 'surface': 'developed'}
+assert N.candidate_rows(group, entries, by2, meta2, set()) is None
+assert N.candidate_rows(group, entries, by2, meta2, {('w:develop', 'developed')}) == [1, 2, 5]
 print('ok neighbor form rows')
