@@ -1,8 +1,8 @@
-# 词图第 010 批（已出 290 张，画风 v3）
+# 词图第 010 批（已出 363 张，画风 v3）
 
-第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 400 个：A 80 / B 113 / C 97 / N 110；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 98 / B 138 / C 127 / N 137；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-pending-owner，等 Owner 整批批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 77 / 多人 123 / 只有手 28 / 无人 62（无人或只有手 31.0%）。例句：新写待批 241、真题 46、已批 3。
+统计：一个人 95 / 多人 149 / 只有手 38 / 无人 81（无人或只有手 32.8%）。例句：新写待批 302、真题 56、已批 5。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -296,3 +296,76 @@
 | 288 | feed on sth | 短语 以……为食；从……获取养分 | Pandas feed on bamboo. | 新写待批 | none | nature | A panda sitting and chewing bamboo. |
 | 289 | mix | adj. （情绪或反应）有好有坏的 | He mailed the letter with mixed feelings, not sure whether his request would be approved. | 真题 | person | street | A man stands at a mailbox holding a letter, hesitating. |
 | 290 | radio | n. 无线电 | The ship sent a message by radio. | 新写待批 | person | work | A radio operator on a ship speaks into a microphone at a radio set. |
+| 291 | repair | v. 使恢复正常 | Over the years, the forest repaired itself after the fire. | 新写待批 | none | nature | Burnt black tree trunks stand among thick new green growth and young trees. |
+| 292 | reuse | v. 重新利用旧物 | We reuse glass jars to store beans. | 新写待批 | hands | close-up | Hands pour beans into an old washed jam jar; more reused jars of rice and lentils stand on the shelf. |
+| 293 | uneven | adj. 凹凸不平的 | The old stone path is uneven. | 新写待批 | none | street | A village lane of old stone slabs, some raised and some sunken. |
+| 294 | bring (sb/sth) in | 短语 把……带进来；带回交来 | Jamie, a ten-year-old boy full of curiosity, brought in some old bicycle parts from his garage. | 真题 | people | school | A boy carries an armful of old bicycle parts into a classroom while classmates gather around. |
+| 295 | countless | adj. 无数的；数不清的 | Countless stars filled the sky. | 新写待批 | none | nature | A night sky packed with stars over a dark hillside. |
+| 296 | intersection | n. 路口；交叉口 | Cars stop at the intersection. | 新写待批 | none | street | A crossroads seen from a corner: cars waiting at the lines in all four directions. |
+| 297 | mainland | n. 本土；主要陆地 | A ferry links the island to the mainland. | 新写待批 | none | travel | A ferry crossing a strait between a small island and a long coastline with a town. |
+| 298 | move out | 短语 搬出去；搬离原来的住处或办公地点 | My older brother moved out last month. | 新写待批 | people | home | A young man carries boxes to a small van while his family waves from the doorway. |
+| 299 | shopkeeper | n. 店主；零售商 | The shopkeeper wraps the flowers. | 新写待批 | person | public | In a small flower shop, the shopkeeper wraps a bunch of flowers in paper at the counter. |
+| 300 | waterfall | n. 瀑布 | We swam in the pool below the waterfall. | 新写待批 | people | nature | Friends swim in a clear rock pool under a waterfall in a forest. |
+| 301 | be known for | 短语 因……而出名；以……为人所知 | It’s known for its flower festival. | 真题 | people | street | A town street full of flower-covered floats and crowds watching. |
+| 302 | general | adj. 普通的 | The museum is open to the general public on Sundays. | 新写待批 | people | public | Families and old people walk up the steps into a museum on a Sunday. |
+| 303 | make a difference | 短语 产生实际影响；起作用 | Picking up litter makes a difference to our beach. | 新写待批 | people | nature | Volunteers with bags pick up litter on a beach; the cleaned part behind them is spotless. |
+| 304 | receive | v. 受到某种评价 | The play was well received. | 新写待批 | people | public | A theatre audience stands and applauds as actors bow on stage. |
+| 305 | delight | adj. 非常高兴的 | Grandma was delighted with the flowers. | 新写待批 | people | home | A grandmother beams and hugs a girl who has just handed her a bunch of flowers. |
+| 306 | get over sb/sth | 短语 从疾病或伤痛中恢复 | The dog soon got over its leg injury. | 新写待批 | none | nature | A dog with a small bandage on one leg runs happily across a lawn after a ball. |
+| 307 | get up to mischief | 短语 淘气捣蛋；做调皮惹事的事 | The puppies got up to mischief while we were out. | 新写待批 | none | home | Two puppies tear apart a sofa cushion; feathers and chewed shoes everywhere. |
+| 308 | go for the gold | 短语 力争夺金；全力争取最好成绩 | The young swimmer is going for the gold. | 新写待批 | person | sport | A young swimmer crouches on the starting block, eyes fixed on the water. |
+| 309 | go in for sth | 短语 报名参加比赛或考试 | She went in for the singing contest. | 新写待批 | people | public | Backstage, a girl waits nervously in a line of contestants holding a microphone. |
+| 310 | go | v. （时间）流逝 | The years went by, and my first grandchild Gordon was born. | 真题 | people | public | In a hospital room, grandparents gently hold a newborn baby. |
+| 311 | go | n. 围棋 | Grandpa and I play Go after dinner. | 新写待批 | people | home | A grandfather and a boy play Go at a low table, black and white stones on the board. |
+| 312 | in black and white | 短语 呈黑白色；以黑白形式 | The old photos are in black and white. | 新写待批 | hands | close-up | Hands hold an old photo of a young couple over a box of more old photos. |
+| 313 | leave home | 短语 离开父母家，独立生活 | She left home at eighteen to study in the city. | 新写待批 | people | travel | At a train station, a girl with a suitcase hugs her parents goodbye. |
+| 314 | raise | n. 加薪 | Bill has got a pay raise. | 真题 | people | work | In an office, a manager shakes hands with a delighted employee. |
+| 315 | read | n. 一次阅读 | This book is a good read. | 新写待批 | person | home | A woman curled in an armchair reads a book, completely absorbed. |
+| 316 | read | v. 读乐谱 | She can read music. | 新写待批 | person | home | A girl plays the violin while reading sheet music on a stand. |
+| 317 | set | n. 电视机 | He fixed a TV set. | 真题 | person | work | A repairman works on an old TV set with its back panel off. |
+| 318 | smoothly | adv. 平稳地；顺利地；流畅地 | The ship sailed smoothly across the calm sea. | 新写待批 | none | travel | A sailing ship gliding over a calm, flat sea. |
+| 319 | study | n. 习作 | The artist made several studies of hands. | 新写待批 | none | close-up | An open sketchbook full of pencil drawings of hands in different poses, pencils beside it. |
+| 320 | take a degree | 动词短语 获得学位 | She took a degree in medicine. | 新写待批 | person | school | A young woman in a graduation gown holds a rolled diploma outside a university. |
+| 321 | thin out | 短语 逐渐变少；变得稀疏 | The crowd thinned out after the fireworks. | 新写待批 | people | street | A square at night with a few people left walking away; smoke drifts in the sky. |
+| 322 | whole | adj. 完好无损的 | The egg is still whole after the fall. | 新写待批 | none | close-up | An unbroken egg resting on a soft cushion on the kitchen floor. |
+| 323 | winner | n. 最出色的事物 | This cake recipe is a winner. | 新写待批 | people | home | A family eagerly reach for slices of a cake on the table. |
+| 324 | work | n. 工程设施 | The water works supply the whole town. | 新写待批 | none | work | A water treatment plant with round tanks and pipes beside a small town. |
+| 325 | face | v. 面对并应付 | She faced her fear and jumped into the pool. | 新写待批 | person | sport | A girl steps off a high diving board above a pool. |
+| 326 | foreigner | n. 外国人 | A foreigner asked us for directions. | 新写待批 | people | street | A tourist holding a map talks to two students on a street corner. |
+| 327 | match | n. 相配的人或物 | The new scarf is a perfect match for her coat. | 新写待批 | person | public | A woman tries on a scarf in a mirror; it goes well with her coat. |
+| 328 | philosopher | n. 哲学家 | The old philosopher sat thinking under a tree. | 新写待批 | person | nature | An old man with a beard sits under a big tree, chin on hand, deep in thought. |
+| 329 | spread | n. 传播 | Washing hands stops the spread of germs. | 新写待批 | hands | close-up | Hands lather soap under a running tap. |
+| 330 | upload | v. 上传数据 | She uploaded the photos to her blog. | 新写待批 | hands | close-up | Hands on a laptop keyboard; the screen shows a grid of small photos. |
+| 331 | cover (sb/sth) up | 动词短语 遮住；盖严 | She covered up the cake with a cloth. | 新写待批 | hands | close-up | Hands spread a cloth over a cake on a plate. |
+| 332 | cut out | 短语 剪出；切出 | The kids cut out paper stars. | 新写待批 | hands | close-up | Small hands cut a star out of paper with scissors; finished stars lie on the table. |
+| 333 | daylight | n. 太阳光；日光 | Daylight poured into the room. | 新写待批 | none | home | Morning daylight floods through a tall window into a quiet room. |
+| 334 | fire (sb/sth) up | 短语 发动；启动（发动机、电脑等） | He fired up the engine of the old boat. | 新写待批 | person | travel | A fisherman pulls the cord of an outboard motor on a small boat. |
+| 335 | moonlight | n. 月光 | The lake shone in the moonlight. | 新写待批 | none | nature | A lake at night under a full moon, silver light on the water. |
+| 336 | potter | n. 制陶工匠 | The potter sells her vases at the market. | 新写待批 | person | public | At a market stall, a potter arranges handmade vases and bowls. |
+| 337 | processor | n. 处理器 | This computer has a fast processor. | 新写待批 | none | close-up | An open computer case showing a chip on a circuit board. |
+| 338 | puzzle | v. 使困惑 | I was puzzled and curious – what made this class so popular? | 真题 | person | school | A student peeks through the doorway of a crowded classroom, puzzled. |
+| 339 | residential | adj. 住宅的；居住区的 | This is a quiet residential area. | 新写待批 | none | street | A quiet street of houses with small gardens and trees. |
+| 340 | alive | adj. 活着的 | The fish is still alive in the tank. | 已批 | none | home | A goldfish swimming in a small fish tank with plants. |
+| 341 | collect | v. 收藏；搜集（作爱好） | My grandpa collects stamps. | 新写待批 | hands | close-up | Old hands place a stamp into an album with tweezers. |
+| 342 | email | v. 发电子邮件 | I emailed my homework to my teacher. | 新写待批 | person | home | A boy at a laptop clicks to send, homework papers beside him. |
+| 343 | floor | n. 底部 | Beneath the waves, the ocean floor was largely unknown. | 真题 | none | nature | The ocean floor with rocks, sea plants and a crab, light shafting down. |
+| 344 | keep up with | 短语 跟上……的速度或进度；与……保持同步 | The little boy ran to keep up with his father. | 新写待批 | people | street | A small boy runs beside his tall father who walks briskly on a pavement. |
+| 345 | memorize | v. 背熟；记住 | She memorized the poem. | 新写待批 | person | home | A girl with eyes closed recites, a closed book in her lap. |
+| 346 | planner | n. 计划者 | A city planner looks at a model of the new park. | 新写待批 | person | work | A planner bends over a table model of a park with trees and paths. |
+| 347 | pull over | 短语 （司机或车辆）靠边停车 | “Are you sure, Kenny?” Dad asked and slowly pulled over to check. | 真题 | people | travel | A father pulls the family car over to the side of a country road; a boy in the back seat leans forward. |
+| 348 | reach | v. 与……取得联系 | I couldn't reach him by phone. | 新写待批 | person | home | A worried woman holds a phone to her ear, waiting, looking out of a window. |
+| 349 | take (sb/sth) back | 短语 把……带回原处；归还 | Please take the books back to the library. | 新写待批 | person | public | A girl drops books into a library return slot. |
+| 350 | thank | intj. 谢谢 | Thanks for the ride! | 新写待批 | people | street | A girl waves from the curb to a friend's mother in a car. |
+| 351 | voice | v. 表达（意见等） | Residents voiced their worries at the town meeting. | 新写待批 | people | public | In a town hall, a resident stands up to speak while others listen in rows. |
+| 352 | wound | n. 伤口 | My hands shook as I pressed a bandage against Lily’s wound. | 真题 | hands | close-up | Hands press a bandage onto a knee wound. |
+| 353 | express | n. 快车 | We took the express to the airport. | 新写待批 | people | travel | Passengers with suitcases board a sleek express train at a platform. |
+| 354 | interest | v. 使感兴趣 | Old maps always interested him. | 新写待批 | person | public | A boy leans over a glass case of old maps in a museum. |
+| 355 | answer | n. 解决办法；解释 | The broken window glass was the likely answer. | 真题 | none | home | A cold room with a broken windowpane and a curtain blowing in. |
+| 356 | buy | v. 替某人付钱买；请客 | Let me buy you a coffee. | 新写待批 | people | public | At a café counter, one friend pays for two cups while the other smiles. |
+| 357 | firmly | adv. 坚定地 | He shook my hand firmly. | 新写待批 | hands | close-up | Two hands in a firm handshake. |
+| 358 | heavy | adj. 繁重的；费力的 | Moving house is heavy work. | 新写待批 | people | home | Two men carry a heavy wardrobe up a narrow staircase. |
+| 359 | reach | n. 可及范围 | Keep medicine out of the reach of children. | 新写待批 | people | home | A mother puts a medicine box on a high shelf while a toddler plays on the floor below. |
+| 360 | answer | n. 回答；答案 | She raised her hand to give the answer. | 新写待批 | people | school | In a classroom, a girl raises her hand as the teacher turns to her. |
+| 361 | complete | adj. 已完成的；结束的 | The puzzle is finally complete. | 新写待批 | hands | close-up | Hands press the last piece into a finished jigsaw puzzle of a lighthouse. |
+| 362 | terrible | adj. 可怕的 | We had a terrible storm last night. | 已批 | none | street | After a storm, a fallen tree lies across a road beside a parked car. |
+| 363 | try | v. 尝一尝 | Try this soup. It's delicious! | 新写待批 | people | home | A grandmother holds a spoon of soup toward a boy at the stove. |
