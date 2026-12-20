@@ -243,19 +243,26 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const mention = `[[${droppedId}`
   const mentionPattern = new RegExp(`\\[\\[${droppedId.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=[\\]|])`, 'gu')
   const carry = text => text.replace(mentionPattern, `[[${keptId}`)
-  // Completed texts (blanks filled with their answers) carry their own ranges, under textId
-  // done-<paragraphId>: those shift by the kept paragraph's completed text, not the reader's text.
-  const doneTexts = new Map()
+  // Completed texts (completedSourceTexts: blanks filled with their answers, one entry per
+  // paragraph under its own textId) carry their own ranges: those shift by the kept paragraph's
+  // completed text, not the reader's text.
+  const doneByParagraph = new Map()
   const collectDone = value => {
     if (!value || typeof value !== 'object') return
-    if (typeof value.textId === 'string' && value.textId.startsWith('done-') && typeof value.text === 'string') doneTexts.set(value.textId, value.text)
+    if (Array.isArray(value.completedSourceTexts)) {
+      for (const entry of value.completedSourceTexts) {
+        if (typeof entry?.paragraphId === 'string' && typeof entry.textId === 'string' && typeof entry.text === 'string') doneByParagraph.set(entry.paragraphId, { textId: entry.textId, text: entry.text })
+      }
+    }
     for (const child of Object.values(value)) collectDone(child)
   }
   collectDone(next)
+  const keptDoneId = doneByParagraph.get(keptId)?.textId
+  const droppedDoneId = doneByParagraph.get(droppedId)?.textId
   // A half with no blank has no completed text of its own: it reads the same filled in.
   const BLANK_TOKEN = /__\d+__/u
-  const keptDone = doneTexts.get(`done-${keptId}`) ?? (BLANK_TOKEN.test(keptText) ? undefined : keptText)
-  const droppedDone = doneTexts.get(`done-${droppedId}`) ?? (BLANK_TOKEN.test(droppedText) ? undefined : droppedText)
+  const keptDone = doneByParagraph.get(keptId)?.text ?? (BLANK_TOKEN.test(keptText) ? undefined : keptText)
+  const droppedDone = doneByParagraph.get(droppedId)?.text ?? (BLANK_TOKEN.test(droppedText) ? undefined : droppedText)
   const doneSeparator = keptDone !== undefined && droppedDone !== undefined ? joinSeparator(keptDone, droppedDone) : ' '
   const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${doneSeparator}${droppedDone}` : null
   let reason = null
@@ -273,10 +280,10 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       const kept = value.find(entry => entry?.paragraphId === keptId)
       const dropped = value.find(entry => entry?.paragraphId === droppedId)
       // Only one half has a completed text: it becomes the joined paragraph's completed text.
-      const isDone = (entry, id) => entry?.textId === `done-${id}` && typeof entry.text === 'string'
+      const isDone = (entry, id) => entry !== undefined && entry.textId === doneByParagraph.get(id)?.textId && typeof entry.text === 'string'
       if (doneJoined !== null && isDone(dropped, droppedId) && !kept) {
-        Object.assign(dropped, { paragraphId: keptId, textId: `done-${keptId}`, text: doneJoined })
-      } else if (doneJoined !== null && isDone(kept, keptId) && !dropped && !doneTexts.has(`done-${droppedId}`)) {
+        Object.assign(dropped, { paragraphId: keptId, text: doneJoined })
+      } else if (doneJoined !== null && isDone(kept, keptId) && !dropped && droppedDoneId === undefined) {
         kept.text = doneJoined
       }
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
@@ -311,9 +318,9 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       if (value[key] !== droppedId) continue
       value[key] = keptId
       if (Number.isInteger(value.start) && Number.isInteger(value.end)) {
-        const done = value.textId === `done-${droppedId}`
+        const done = droppedDoneId !== undefined && value.textId === droppedDoneId
         if (done && doneJoined === null) { reason = `${file} ${where} 的引用在填好答案的全文里，但找不到这两段的全文`; return }
-        if (done) value.textId = `done-${keptId}`
+        if (done) value.textId = keptDoneId ?? droppedDoneId
         value.start += done ? keptDone.length + doneSeparator.length : shift
         value.end += done ? keptDone.length + doneSeparator.length : shift
         if (typeof value.quote === 'string' && (done ? doneJoined : joined).slice(value.start, value.end) !== value.quote) {

@@ -220,10 +220,22 @@ test('when only the lower half has a completed text, it becomes the joined one (
     keptText: 'They use', droppedText: 'dyes with __47__ colours.' })
   equal(reason, undefined)
   const doc = next['analysis-cloze.json']
-  deepStrictEqual(doc.completedSourceTexts, [{ textId: 'done-p:3', paragraphId: 'p:3', text: 'They use dyes with striking colours.' }])
+  deepStrictEqual(doc.completedSourceTexts, [{ textId: 'done-p:4', paragraphId: 'p:3', text: 'They use dyes with striking colours.' }])
   const [range] = doc.annotations[0].sourceRanges
   equal(doc.completedSourceTexts[0].text.slice(range.start, range.end), 'striking')
-  equal(range.textId, 'done-p:3')
+  deepStrictEqual([range.textId, range.paragraphId], ['done-p:4', 'p:3'])
+})
+
+test('a completed text under any textId takes in a lower half without a blank (BUB-537)', () => {
+  const documents = { 'analysis-seven.json': { groups: { g: { teachingContent: { completedSourceTexts: [
+    { textId: 'seven-completed-5', paragraphId: 'p:5', text: 'It is also acceptable to' },
+  ], annotations: [{ sourceRanges: [{ textId: 'src', paragraphId: 'p:6', start: 0, end: 6, quote: 'use AI' }] }] } } } } }
+  const { documents: next, reason } = remapLecturesForJoin(documents, { keptId: 'p:5', droppedId: 'p:6',
+    keptText: 'It is also acceptable to', droppedText: 'use AI to draft emails.' })
+  equal(reason, undefined)
+  const content = next['analysis-seven.json'].groups.g.teachingContent
+  deepStrictEqual(content.completedSourceTexts, [{ textId: 'seven-completed-5', paragraphId: 'p:5', text: 'It is also acceptable to use AI to draft emails.' }])
+  deepStrictEqual(content.annotations[0].sourceRanges[0], { textId: 'src', paragraphId: 'p:5', start: 25, end: 31, quote: 'use AI' })
 })
 
 test('a merged cloze main line past 30 units goes to a person; a short one merges (BUB-537)', () => {
