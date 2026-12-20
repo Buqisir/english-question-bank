@@ -24,6 +24,29 @@ function textOfInlines(inlines) {
     .join('')
 }
 
+// 印刷折行合成的段落：合进来的各半段的文字 inline 仍带原块 id（text:<块 id>:<序号>），中间的空格是
+// text:paragraph-join:…:separator:N。返回叶内 UTF-16 区间和原块 id；只有一个原块或认不出 id 时返回 null。
+const INLINE_SOURCE_BLOCK = /^text:(block:.+):\d+$/u
+const JOIN_SEPARATOR = /^text:paragraph-join:/u
+export function sourcePartsOfInlines(inlines) {
+  if (!Array.isArray(inlines)) return null
+  const parts = []
+  let offset = 0
+  for (const inline of inlines) {
+    if (inline?.kind !== 'text' || typeof inline.text !== 'string') continue
+    const end = offset + inline.text.length
+    if (!JOIN_SEPARATOR.test(inline.nodeId ?? '')) {
+      const id = INLINE_SOURCE_BLOCK.exec(inline.nodeId ?? '')?.[1]
+      if (!id) return null
+      const last = parts.at(-1)
+      if (last?.id === id && last.end === offset) last.end = end
+      else parts.push({ id, start: offset, end })
+    }
+    offset = end
+  }
+  return parts.length > 1 ? parts : null
+}
+
 function paragraphVisibleText(paragraph) {
   if (typeof paragraph?.text === 'string') return paragraph.text
   if (!Array.isArray(paragraph?.nodes)) return ''
@@ -57,6 +80,7 @@ function flushBody(streams, buffer) {
       id: leaf.id,
       start,
       end,
+      ...(leaf.sourceParts ? { sourceParts: leaf.sourceParts } : {}),
     }
   })
   const firstId = buffer.leaves[0].id
@@ -71,6 +95,12 @@ function flushBody(streams, buffer) {
   buffer.leaves = []
 }
 
+// 只在 inline 拼起来正好是叶子文字时才给，免得区间错位。
+function sourcePartsLeaf(inlines, text) {
+  const sourceParts = sourcePartsOfInlines(inlines)
+  return sourceParts && textOfInlines(inlines) === text ? { sourceParts } : {}
+}
+
 function startBodyBuffer(groupId, streamId, role) {
   return { groupId, streamId, role, leaves: [] }
 }
@@ -82,7 +112,7 @@ function appendBodyParagraph(buffer, paragraph, streams) {
   if (buffer.leaves.length > 0 && buffer.leaves[0].kind !== 'paragraph') {
     flushBody(streams, buffer)
   }
-  buffer.leaves.push({ kind: 'paragraph', id, text })
+  buffer.leaves.push({ kind: 'paragraph', id, text, ...sourcePartsLeaf(paragraph.inlines, text) })
 }
 
 function addInstructionStreams(streams, consumption) {
@@ -123,7 +153,8 @@ function addReadingBlocks(streams, groupId, blocks) {
             role,
             groupId,
             flow: false,
-            leaves: [{ kind: 'paragraph', id: block.nodeId, start: 0, end: text.length }],
+            leaves: [{ kind: 'paragraph', id: block.nodeId, start: 0, end: text.length,
+              ...sourcePartsLeaf(block.inlines, text) }],
           })
         }
         return

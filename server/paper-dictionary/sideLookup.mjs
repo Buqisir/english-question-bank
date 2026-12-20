@@ -15,22 +15,33 @@ function leafSource(stream, leaf) {
   }
 }
 
+// 印刷折行合成的段落（paragraph-join）：卷面一段，底座仍按导题时的原块分开存。
+// 叶子带 sourceParts（叶内 UTF-16 区间 + 原块 id）时按原块切，块定位用原块 id，偏移相对原块。
+function leafPieces(stream, leaf) {
+  const parts = leaf.sourceParts?.length ? leaf.sourceParts : null
+  if (!parts) return [{ start: leaf.start, end: leaf.end, locator: leafLocator(leaf) }]
+  return parts.map(part => ({ start: leaf.start + part.start, end: leaf.start + part.end, locator: part.id }))
+}
+
 // slices: resolveSelection 的结果（{ stream, segment }）。一块一条：块内 code point 区间 [from, to)。
 export function selectionSpans(slices) {
   const spans = []
   for (const { stream, segment } of slices) {
     for (const leaf of stream.leaves) {
       if (leaf.end <= segment.start || leaf.start >= segment.end) continue
-      const text = stream.text.slice(leaf.start, leaf.end)
-      spans.push({
-        stream, leaf, text,
-        groupId: stream.groupId,
-        locator: leafLocator(leaf),
-        blockHash: hashPhraseBlock(text),
-        from: codePointOffset(text, Math.max(0, segment.start - leaf.start)),
-        to: codePointOffset(text, Math.min(leaf.end, segment.end) - leaf.start),
-        whole: segment.start >= leaf.start && segment.end <= leaf.end,
-      })
+      for (const piece of leafPieces(stream, leaf)) {
+        if (piece.end <= segment.start || piece.start >= segment.end) continue
+        const text = stream.text.slice(piece.start, piece.end)
+        spans.push({
+          stream, leaf, text,
+          groupId: stream.groupId,
+          locator: piece.locator,
+          blockHash: hashPhraseBlock(text),
+          from: codePointOffset(text, Math.max(0, segment.start - piece.start)),
+          to: codePointOffset(text, Math.min(piece.end, segment.end) - piece.start),
+          whole: segment.start >= piece.start && segment.end <= piece.end,
+        })
+      }
     }
   }
   return spans.slice(0, AT_MAX_SPANS)
@@ -70,7 +81,7 @@ export function matchSideRows({ spans, answers, word, otter, senseOf }) {
           : span.from <= rowFrom && rowTo <= span.to
         if (!hit || !entry.senses.length) continue
         const exact = !word && spans.length === 1 && span.whole && span.from === rowFrom && span.to === rowTo
-        const place = JSON.stringify([source, rowFrom, rowTo])
+        const place = JSON.stringify([source, span.locator, rowFrom, rowTo])
         hits.push(sense
           ? { entry, sense, exact, source, judged: true, place }
           : { entry, sense: entry.senses[0], exact, source, judged: false, place,

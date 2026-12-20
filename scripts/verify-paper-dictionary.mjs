@@ -30,6 +30,7 @@ import { createPaperDictionaryRoutes, createPaperDictionaryRuntime } from '../se
 import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
+import { sourcePartsOfInlines } from '../shared/paper-selection/sourceProjection.mjs'
 import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
@@ -1005,6 +1006,8 @@ evilRuntime.close()
     sideIndex.replacePaper(paperMeta('paper-side-only'), sideBlocks(), sideRows)
     judge('paper-side-only')
     sideIndex.replacePaper(paperMeta('paper-side-stale'), sideBlocks('H-old'), sideRows)
+    sideIndex.replacePaper(paperMeta('paper-side-joined'), sideBlocks(), sideRows)
+    judge('paper-side-joined')
     sideIndex.replacePaper(paperMeta('paper-side-staff', 'staff'), sideBlocks(), sideRows)
     sideIndex.replacePaper(paperMeta('paper-side-amb'), sideBlocks(), [
       { ...sideRows[0], ambiguous: true }, { ...sideRows[0], entryId: 'w:run', ambiguous: true }])
@@ -1064,6 +1067,40 @@ evilRuntime.close()
       check('side rows: a block whose hash moved falls back to the word form, says why, and is logged',
         stale.otter?.entryId === 'w:give' && stale.otterSenseId === null && stale.lookupSource === 'surface'
         && stale.lookupSideState === 'stale' && warned.some(line => line.includes('stale-block') && line.includes('paper-side-stale')), JSON.stringify(stale))
+      {
+        // 印刷折行合成的段落：卷面是一段（p1 + 空格 + p2），底座仍是 p1、p2 两块。
+        const joinedText = `${phraseText} ${laterText}`
+        const second = phraseText.length + 1
+        const inlines = [
+          { kind: 'text', nodeId: 'text:block:x:p1:1', text: phraseText },
+          { kind: 'text', nodeId: 'text:paragraph-join:join:g:1:separator:1', text: ' ' },
+          { kind: 'text', nodeId: 'text:block:x:p2:1', text: laterText.slice(0, 5) },
+          { kind: 'text', nodeId: 'text:block:x:p2:2', text: laterText.slice(5) },
+        ]
+        check('a joined paragraph keeps the source block of each half, skipping the join space',
+          JSON.stringify(sourcePartsOfInlines(inlines)) === JSON.stringify([
+            { id: 'block:x:p1', start: 0, end: phraseText.length }, { id: 'block:x:p2', start: second, end: joinedText.length }])
+          && sourcePartsOfInlines(inlines.slice(0, 1)) === null
+          && sourcePartsOfInlines([{ kind: 'text', nodeId: 'text:odd', text: 'a' }, ...inlines]) === null)
+        activeSource = { ...phraseSource, paperId: 'paper-side-joined', streams: [{ streamId: 'joined', text: joinedText, role: 'passage-body',
+          groupId: 'g', flow: true, length: joinedText.length, leaves: [{ kind: 'paragraph', id: 'p1', start: 0, end: joinedText.length,
+            sourceParts: [{ id: 'p1', start: 0, end: phraseText.length }, { id: 'p2', start: second, end: joinedText.length }] }] }] }
+        const onJoined = async selectedText => {
+          const start = joinedText.indexOf(selectedText)
+          return (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId: 'paper-side-joined', sourceRevision: phraseSource.sourceRevision,
+            segments: [{ streamId: 'joined', start, end: start + selectedText.length, selectedText }] }, sideContext)).parsed
+        }
+        const gave = await onJoined('gave')
+        const due = await onJoined('Due to')
+        const dueSpans = lastAt()?.args.spans
+        activeSource = phraseSource
+        check('side rows: a word in the first half of a joined paragraph gives its in-text sense',
+          gave.otter?.entryId === 'w:give' && gave.otterSenseId === 'w:give#s1' && gave.lookupSource === 'side-rows', JSON.stringify(gave))
+        check('side rows: a phrase in a later half is looked up in its own source block, offsets from that block',
+          due.otter?.entryId === 'w:due-to' && due.lookupSource === 'side-rows'
+          && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
+            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6 }]), JSON.stringify({ due, dueSpans }))
+      }
       const staffOnly = await onPaper('paper-side-staff', 'made up her mind')
       check('side rows: a staff-only paper gives a student no rows (literal fallback, says hidden)',
         lastAt()?.args.staff === false && staffOnly.otter?.entryId === 'w:make-up-ones-mind' && staffOnly.otterSenseId === null
