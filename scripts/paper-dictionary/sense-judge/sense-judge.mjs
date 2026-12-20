@@ -613,13 +613,17 @@ export function insideJudgedPhrase(item, spans) {
 // 句子只有 1–3 个词的处（答案、选项里单列的词）：Agent 判不出（12-17 有 160 处），跳过；缺例句优先的词条除外（规划 12-17）。
 export const AGENT_MIN_WORDS = 4
 export const isBareItem = item => String(item.sentenceText ?? '').trim().split(/\s+/).filter(Boolean).length < AGENT_MIN_WORDS
+// gaokaoFirst：只在真题里排前的词条（规划 12-19：分词常作形容词的 26 个词条，未判义时快卡默认义容易不对）。
+// 和 priority 不同：不收模拟卷，1–3 个词的句子照样跳过，只是在真题的处里排在前面。
 export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set(), unsure = new Set(),
-  { phraseSpans = new Map() } = {}) {
+  { phraseSpans = new Map(), gaokaoFirst = new Set() } = {}) {
   const seen = new Set()
   const keep = []
   const urgent = item => item.entries.some(entry => priority.has(entry.entryId))
+  const early = item => !urgent(item) && item.tier === 'gaokao' && item.entries.some(entry => gaokaoFirst.has(entry.entryId))
   const all = packets.flat()
-  for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(item => !urgent(item))]) {
+  for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(early),
+    ...all.filter(item => !urgent(item) && !early(item))]) {
     if (item.tier !== 'gaokao' && !urgent(item)) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
     if (!urgent(item) && isBareItem(item)) continue
@@ -680,16 +684,17 @@ function loadJudgedPhraseSpans(paperIds) {
   return judgedPhraseSpans({ occurrenceLines, ledgerLines, phraseIds })
 }
 
-function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null } = {}) {
+function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null, gaokaoFirstFile = null } = {}) {
   if (!dirs.length) throw new Error('agent-pack 要给当天 daily 的工作目录（daily 输出 results[].work）')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const skip = agentSkipEntries()
   const packets = dirs.map(dir => readLines(path.join(dir, 'packet.ndjson')).map(item => ({ ...item, sourceDir: dir })))
   const all = packets.flat().length
   const priority = new Set(priorityFile ? readPriority(priorityFile) : [])
+  const gaokaoFirst = new Set(gaokaoFirstFile ? readPriority(gaokaoFirstFile) : [])
   const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
   const phraseSpans = loadJudgedPhraseSpans(new Set(packets.flat().map(item => item.paperId)))
-  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans })
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst })
   const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
   const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
@@ -698,7 +703,8 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   writeFileSync(path.join(dir, 'grouped.md'), groupedText(items))
   const skipped = packets.flat().filter(item => item.entries.every(entry => skip.has(entry.entryId))).length
   const urgentRows = items.filter(item => item.entries.some(entry => priority.has(entry.entryId))).length
-  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, skippedInJudgedPhrase: inPhraseSkipped, skippedBare: bareSkipped, priorityRows: urgentRows }, null, 2))
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, skippedInJudgedPhrase: inPhraseSkipped, skippedBare: bareSkipped, priorityRows: urgentRows,
+    gaokaoFirstRows: items.filter(item => item.entries.some(entry => gaokaoFirst.has(entry.entryId))).length }, null, 2))
   if (priority.size) say(`缺例句词条优先：${urgentRows} 处`)
   say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}，已判短语里的单词跳过 ${inPhraseSkipped}，1–3 个词的句子跳过 ${bareSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
     + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
@@ -979,11 +985,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'review-settle': () => reviewSettle(target),
     'review-decide': () => reviewDecide({ reenable: [command, ...args].includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
-      { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null) }),
+      { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null),
+        gaokaoFirstFile: option(args, '--gaokao-first', null) }),
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
