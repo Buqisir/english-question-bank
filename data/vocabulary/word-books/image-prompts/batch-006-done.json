@@ -2998,5 +2998,335 @@
     "seq": 600,
     "outputFile": "otter-pose--s2--b006--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 601,
+    "outputFile": "otter-position--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 602,
+    "outputFile": "otter-pressure--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 603,
+    "outputFile": "otter-principle--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 604,
+    "outputFile": "otter-professional--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 605,
+    "outputFile": "otter-publish--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 606,
+    "outputFile": "otter-rank--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 607,
+    "outputFile": "otter-recall--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 608,
+    "outputFile": "otter-recall--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 609,
+    "outputFile": "otter-recall--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 610,
+    "outputFile": "otter-recognise--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 611,
+    "outputFile": "otter-recognise--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 612,
+    "outputFile": "otter-register--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 613,
+    "outputFile": "otter-regular--s6--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 614,
+    "outputFile": "otter-relate--s4--b006--v3.svg",
+    "note": "按画风要求让学生转头看窗外的滑梯，没有伸手指示。"
+  },
+  {
+    "seq": 615,
+    "outputFile": "otter-represent--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 616,
+    "outputFile": "otter-saying--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 617,
+    "outputFile": "otter-sculpture--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 618,
+    "outputFile": "otter-seek--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 619,
+    "outputFile": "otter-select--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 620,
+    "outputFile": "otter-senior--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 621,
+    "outputFile": "otter-sensitive--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 622,
+    "outputFile": "otter-sharp--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 623,
+    "outputFile": "otter-shock--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 624,
+    "outputFile": "otter-sight--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 625,
+    "outputFile": "otter-soul--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 626,
+    "outputFile": "otter-specific--s2--b006--v3.svg",
+    "note": "按课堂场景保留学生举叶子向同学举例的动作，面向课堂。"
+  },
+  {
+    "seq": 627,
+    "outputFile": "otter-stage--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 628,
+    "outputFile": "otter-string--s4--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 629,
+    "outputFile": "otter-suffer--s5--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 630,
+    "outputFile": "otter-super--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 631,
+    "outputFile": "otter-sustain--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 632,
+    "outputFile": "otter-sweep--s4--b006--v3.svg",
+    "note": "山谷的绿色需结合例句理解。"
+  },
+  {
+    "seq": 633,
+    "outputFile": "otter-target--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 634,
+    "outputFile": "otter-tax--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 635,
+    "outputFile": "otter-tight--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 636,
+    "outputFile": "otter-vision--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 637,
+    "outputFile": "otter-vocabulary--s2--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 638,
+    "outputFile": "otter-wire--s3--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 639,
+    "outputFile": "otter-come-into-being--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 640,
+    "outputFile": "otter-strike-sb-as--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 641,
+    "outputFile": "otter-a-battery-of-sth--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 642,
+    "outputFile": "otter-at-the-moment--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 643,
+    "outputFile": "otter-be-onto-sth--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 644,
+    "outputFile": "otter-bear-witness-to-sth--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 645,
+    "outputFile": "otter-break-apart--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 646,
+    "outputFile": "otter-come-from-nowhere--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 647,
+    "outputFile": "otter-critical-mass--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 648,
+    "outputFile": "otter-expand-on-sth--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 649,
+    "outputFile": "otter-fast-forward-to--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 650,
+    "outputFile": "otter-go-from-strength-to-strength--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 651,
+    "outputFile": "otter-in-anothers-skin--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 652,
+    "outputFile": "otter-in-case-of--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 653,
+    "outputFile": "otter-log-into--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 654,
+    "outputFile": "otter-look-ahead--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 655,
+    "outputFile": "otter-look-no-further--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 656,
+    "outputFile": "otter-on-ones-behalf--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 657,
+    "outputFile": "otter-on-the-spot--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 658,
+    "outputFile": "otter-pan-out--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 659,
+    "outputFile": "otter-roll-in--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 660,
+    "outputFile": "otter-security-blanket--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 661,
+    "outputFile": "otter-slip-by-sb--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 662,
+    "outputFile": "otter-small-fry--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 663,
+    "outputFile": "otter-strike-fear-into-ones-heart--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 664,
+    "outputFile": "otter-sure-bet--s1--b006--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 665,
+    "outputFile": "otter-sweep-aside--s1--b006--v3.svg",
+    "note": "按单人要求聚焦走出幕布的小提琴手，观众留在画外。"
+  },
+  {
+    "seq": 666,
+    "outputFile": "otter-sweet-spot--s1--b006--v3.svg",
+    "note": ""
   }
 ]
