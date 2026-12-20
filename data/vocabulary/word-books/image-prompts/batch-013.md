@@ -1,8 +1,8 @@
-# 词图第 013 批（已出 185 张，画风 v3）
+# 词图第 013 批（已出 232 张，画风 v3）
 
-第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 300 个：A 2 / B 56 / C 127 / N 115；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 400 个：A 2 / B 59 / C 171 / N 168；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 56 / 多人 63 / 只有手 16 / 无人 50（无人或只有手 35.7%）。例句：新写已批 174、真题 9、已批 2。
+统计：一个人 72 / 多人 80 / 只有手 17 / 无人 63（无人或只有手 34.5%）。例句：新写已批 219、真题 11、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -191,3 +191,50 @@
 | 183 | cut down on | 短语 减少；削减（用量、消耗、产量等） | We cut down on sugar. | 新写已批 | hands | close-up | A hand puts only half a spoon of sugar into tea. |
 | 184 | decide on sth | 短语 选定；决定采用 | We decided on a name for the puppy. | 新写已批 | people | home | A family on the floor around a puppy, everyone smiling. |
 | 185 | earthen | adj. 泥土制的 | Water stays cool in an earthen jar. | 新写已批 | none | close-up | A clay water jar in the shade of a courtyard. |
+| 186 | fearless | adj. 无所畏惧的；勇敢的 | The fearless girl climbed the high rope. | 新写已批 | person | sport | A girl climbs a tall rope in a gym, looking up calmly. |
+| 187 | finish | v. 结束 | When school finished, the kids poured out. | 新写已批 | people | school | Children rush out of the school gates. |
+| 188 | fortune | n. 好运 | By good fortune, we found a taxi in the rain. | 新写已批 | people | street | A family waves happily as a taxi stops in the rain. |
+| 189 | heartbreak | n. 心碎；极度悲痛 | Losing the final was a heartbreak for the team. | 新写已批 | people | sport | Players sit on the pitch with heads in hands after the whistle. |
+| 190 | inappropriately | adv. 不恰当地；不得体地 | He was dressed inappropriately for the snow. | 新写已批 | person | street | A boy in shorts and sandals shivers in the snow. |
+| 191 | inexpensive | adj. 不贵的；便宜的 | We had an inexpensive lunch at a street stall. | 新写已批 | people | street | Friends eat noodles at a small street stall. |
+| 192 | insecure | adj. 不安全的；不稳固的 | The old ladder looked insecure. | 新写已批 | none | home | A wobbly wooden ladder leaning crookedly against a wall. |
+| 193 | language | n. 沟通信号系统 | Bees have a dance language. | 新写已批 | none | close-up | Bees on a honeycomb, one dancing a figure-of-eight. |
+| 194 | let sb know | 短语 告知某人；让某人知道 | Let Mum know when you get home. | 新写已批 | person | home | A girl at her front door sends a message on her phone. |
+| 195 | lighten | v. 使变亮；照亮 | The sunrise lightened the sky. | 新写已批 | none | nature | The sky over a lake brightening at sunrise. |
+| 196 | mess sth up | 短语 犯错；搞砸了 | I messed up the cake recipe. | 新写已批 | person | home | A boy stares at a flat, burnt cake from the oven. |
+| 197 | misread | v. 误读；误解 | He misread the timetable and missed the bus. | 新写已批 | person | street | A man at a bus stop watches a bus drive away, a timetable board beside him. |
+| 198 | near | v. 逐渐接近（时间、年龄等） | As the race neared its end, she sped up. | 新写已批 | person | sport | A runner sprints toward a finish tape. |
+| 199 | perfectionist | n. 完美主义者 | My sister is a perfectionist about her drawings. | 新写已批 | person | home | A girl carefully erases a tiny line on a nearly finished drawing. |
+| 200 | put (sth) in | 短语 投入（时间、精力等） | She put in hours of practice on the violin. | 新写已批 | person | home | A girl practises violin late in the evening by a lamp. |
+| 201 | put sth into practice | 短语 把（理论、计划等）付诸实践 | We put our first-aid lessons into practice. | 新写已批 | people | nature | Kids bandage a friend's grazed knee in a park. |
+| 202 | stronghold | n. 堡垒；坚固据点 | The old stronghold sits on the hill. | 新写已批 | none | travel | A stone fortress on a rocky hilltop. |
+| 203 | undisturbed | adj. 未受打扰的 | The snow lay undisturbed in the garden. | 新写已批 | none | home | Smooth, untouched snow covering a garden. |
+| 204 | along the way | 短语 在此过程中 | We made new friends along the way. | 新写已批 | people | travel | Two families of hikers share snacks at a mountain hut. |
+| 205 | bottomless | adj. 没有底的 | The old well looked bottomless. | 新写已批 | none | close-up | Looking down into a dark stone well. |
+| 206 | cheater | n. 作弊者；欺骗者 | The cheater peeked at his friend's paper. | 新写已批 | people | school | A boy in an exam room glances sideways at the next desk. |
+| 207 | direct | v. 给……指路；指示方向 | A police officer directed the traffic. | 新写已批 | person | street | A police officer in white gloves signals cars at a crossroads. |
+| 208 | discouraging | adj. 令人泄气的 | The heavy rain was discouraging. | 新写已批 | person | sport | A boy with a football looks out at heavy rain on the pitch. |
+| 209 | disqualification | n. 取消资格；失去资格 | The false start led to his disqualification. | 新写已批 | people | sport | An official shows a runner off the track as others wait in the blocks. |
+| 210 | distaste | n. 反感；不喜欢 | He looked at the broccoli with distaste. | 新写已批 | person | home | A boy pulls a face at a plate of broccoli. |
+| 211 | free | v. 使摆脱 | The vet freed the fox from the trap. | 新写已批 | people | nature | A vet and a helper open a trap around a fox's leg in the woods. |
+| 212 | law | n. 规律；定律 | An apple falls because of the law of gravity. | 新写已批 | none | nature | An apple dropping from a tree branch. |
+| 213 | longtime | adj. 长期的；多年的 | They are longtime friends. | 新写已批 | people | home | Two old women laugh together over tea. |
+| 214 | on purpose | 短语 故意地；有意地 | The cat knocked the cup off the table on purpose. | 新写已批 | none | home | A cat pushing a cup over the edge of a table with its paw. |
+| 215 | ourselves | pron. 我们亲自（强调动作由自己完成） | We built the snowman ourselves. | 新写已批 | people | home | Two kids proudly stand beside their snowman. |
+| 216 | overworked | adj. 过度劳累的；使用过度的 | The overworked nurse fell asleep in her chair. | 新写已批 | person | work | A nurse asleep in a chair in a quiet hospital corridor. |
+| 217 | practice makes perfect | 短语 熟能生巧 | Practice makes perfect. | 真题 | person | home | A child practises scales on the piano again and again. |
+| 218 | run on | 短语 以……为动力；靠……维持运转 | This car runs on electricity. | 新写已批 | none | street | An electric car plugged into a charging post. |
+| 219 | stick with sb/sth | 短语 继续使用；坚持原有选择或做法 | Grandma sticks with her old phone. | 新写已批 | person | home | An old woman happily uses a flip phone beside a box with a new phone unopened. |
+| 220 | unaccompanied | adj. 无人陪同的；独自出行的 | An unaccompanied child flew with a flight attendant. | 新写已批 | people | travel | A flight attendant walks a small child with a backpack to the plane door. |
+| 221 | uninvited | adj. 未受邀请的 | An uninvited squirrel joined our picnic. | 新写已批 | people | nature | A family laughs as a squirrel grabs a nut from their picnic blanket. |
+| 222 | after a while | 短语 过了一会儿；过了一段时间 | After a while, she packed her knitting and slowly walked away into the crowd. | 真题 | person | street | A woman packs her knitting into a bag and walks away into a crowd. |
+| 223 | against | prep. 衬着；以……为背景 | The trees stood dark against the sunset sky. | 新写已批 | none | nature | Black tree shapes against a bright sunset. |
+| 224 | at risk of | 短语 有……的风险；可能遭遇…… | The old tree is at risk of falling. | 新写已批 | none | home | An old tree leaning badly over a garden fence. |
+| 225 | central | adj. 集中控制的；集中的 | Our flat has central heating. | 新写已批 | none | home | Radiators under the windows of a warm flat, a boiler with pipes in the corner. |
+| 226 | challenger | n. 挑战者 | The young challenger faced the champion. | 新写已批 | people | sport | A boy sits across a chess board from an old champion in a hall. |
+| 227 | cheesy | adj. 奶酪的；与奶酪有关的 | The pizza was very cheesy. | 新写已批 | hands | close-up | A hand pulls a slice of pizza with long strings of cheese. |
+| 228 | classy | adj. 时髦有品位 | We ate at a classy restaurant for Grandma's birthday. | 新写已批 | people | public | A family at a candlelit table in an elegant restaurant. |
+| 229 | come first | 短语 最重要；应优先考虑 | For Dad, family comes first. | 新写已批 | people | home | A father leaves his laptop to play with his kids on the floor. |
+| 230 | count on sb/sth | 短语 依靠；指望某人帮忙 | You can count on me to help. | 新写已批 | people | home | A boy helps his neighbour carry heavy boxes up the stairs. |
+| 231 | enemy | n. 天敌 | The hawk is the mouse's natural enemy. | 新写已批 | none | nature | A hawk swoops over a field as a mouse dives into the grass. |
+| 232 | fit | v. 安排进 | She fits piano practice in before school. | 新写已批 | person | home | A girl in school uniform plays piano with her schoolbag ready by the door. |
