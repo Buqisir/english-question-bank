@@ -10,6 +10,7 @@
 // Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
 
 export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
 // A line start this far right of the paragraph's left edge (page-width fraction) is an indent.
@@ -200,10 +201,11 @@ export function effectiveText(text, corrections = []) {
   return out + text.slice(cursor)
 }
 
-// The space the server's join puts between two halves (paragraphJoinReview.mjs): none when one
-// side already carries whitespace at the boundary.
+// The space the server's join puts between two halves (paragraphJoinReview.mjs needsJoinSpace):
+// none when one side already carries whitespace at the boundary or a line-end hyphen meets a
+// lowercase word.
 export function joinSeparator(left, right) {
-  return /\s$/u.test(left) || /^\s/u.test(right) ? '' : ' '
+  return needsJoinSpace(left, right) ? ' ' : ''
 }
 
 // A located sentence completed by the join may now hold the answer that its bridge pointed to
@@ -306,7 +308,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
 /**
  * BUB-536: chain proved pairs into N-fragment joins, in reading order, carrying the lecture
  * references of each lower half to the paragraph kept so far. `textOf(blockId)` is the text a
- * reader sees (null for blanks or several runs). A pair whose references cannot be carried goes to
+ * reader sees, a blank as __N__ (null when a run cannot be read). A pair whose references cannot be carried goes to
  * the Owner and is not joined; the halves on either side of it start their own chains.
  * Returns { chains: [{ groupId, blockIds, itemIds, keys, reasons }], documents, fixed, owner }.
  */
@@ -326,10 +328,10 @@ export function chainJoinPairs(pairs, { position, textOf, documents }) {
     const lecturesNow = JSON.stringify(lectures)
     if (lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
       // A reference that cannot be carried exactly (a range whose quote no longer matches, a
-      // paragraph with blanks or several runs) still goes to the Owner.
+      // paragraph whose runs cannot be read) still goes to the Owner.
       const remapped = upperText !== null && lowerText !== null
         ? remapLecturesForJoin(lectures, { keptId: kept, droppedId: lower, keptText: upperText, droppedText: lowerText })
-        : { reason: '段落含空格号或多段文字，讲评偏移这一版不自动改' }
+        : { reason: '段落文字读不出来（有强调标记或拼写更正对不上），讲评偏移不自动改' }
       if (remapped.reason) {
         owner.push(...pair.keys.map(key => ({ key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })))
         continue

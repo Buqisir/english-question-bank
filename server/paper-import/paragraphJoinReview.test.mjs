@@ -58,14 +58,29 @@ test('a three-fragment chain across a page, with only furniture between, is acce
 test('each rejection names the join, the fragment and the rule', () => {
   const { verify } = fixture()
   rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')])], review => ({ ...review, materializationSha256: `sha256:${'0'.repeat(64)}` })), 'R3.materialization')
-  rejects(() => verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]), 'F5.plain')
   rejects(() => verify([join([fragment(1, 'i2'), fragment(2, 'i1')], 'same_page')]), 'F8.region')
   rejects(() => verify([join([fragment(1, 'i1'), fragment(3, 'i3')])]), 'A1.adjacent')
   rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), join([fragment(2, 'i2'), fragment(3, 'i3')], 'cross_page', 'join:reading-a:2')]), 'F2.owned')
   rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'cross_page')]), 'A4.kind')
   rejects(() => verify([join([fragment(2, 'i2'), fragment(3, 'i3')], 'same_page')]), 'A4.kind')
-  try { verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]) } catch (error) {
-    assert.match(error.message, /join join:reading-a:1 fragment 2 \(block:paper-test:reading-a:4\): rule F5\.plain/u)
+  try { verify([join([fragment(1, 'i1'), fragment(3, 'i3')])]) } catch (error) {
+    assert.match(error.message, /join join:reading-a:1 fragment 2 \(block:paper-test:reading-a:3\): rule A1\.adjacent/u)
+  }
+})
+
+test('a paragraph with cloze blanks joins; marks, figures or blank-only content do not (BUB-537)', () => {
+  const { materialization, verify } = fixture()
+  assert.equal(verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]).length, 1)
+  const cloze = materialization.groups[0].blocks[4]
+  for (const content of [
+    [{ kind: 'text', text: 'She ' }, { kind: 'emphasis', text: 'went' }],
+    [{ kind: 'blank_ref', blankId: 'blank:1' }],
+    [{ kind: 'text', text: '  ' }, { kind: 'blank_ref', blankId: 'blank:1' }],
+    [{ kind: 'text', text: 'She ' }, { kind: 'blank_ref' }],
+    [],
+  ]) {
+    cloze.content = content
+    rejects(() => verify([join([fragment(3, 'i3'), fragment(4, 'c1')], 'same_page')]), 'F5.plain')
   }
 })
 
@@ -102,4 +117,30 @@ test('joining keeps every inline, adds one separator and carries source refs', (
   assert.equal(group.content.blocks[0].inlines.map(inline => inline.text).join(''), 'The forest grew behind the school and along every road.')
   assert.deepEqual(group.sourceSpanRefsByTarget, { 'content_node:b1': ['s1', 's2', 's3'] })
   assert.deepEqual(group.content.blocks[0].inlines.map(inline => inline.nodeId), ['t1', 'text:paragraph-join:j:separator:1', 't2', 't3'])
+})
+
+test('blanks move into the kept paragraph in order, with a space at a blank boundary (BUB-537)', () => {
+  const text = (id, value) => ({ kind: 'text', nodeId: id, text: value })
+  const blank = n => ({ kind: 'blank_ref', nodeId: `blank-ref:blank:${n}`, blankId: `blank:${n}` })
+  const source = { groups: [{ groupId, content: { blocks: [
+    { kind: 'paragraph', nodeId: 'b1', inlines: [text('t1', 'The tree was '), blank(41), text('t2', ' when the birds were')] },
+    { kind: 'paragraph', nodeId: 'b2', inlines: [blank(47), text('t3', '. I saw no nest, so I ')] },
+    { kind: 'paragraph', nodeId: 'b3', inlines: [text('t4', 'cut her as she '), blank(48)] },
+    { kind: 'paragraph', nodeId: 'b4', inlines: [text('t5', 'grew old.')] },
+  ] }, sourceSpanRefsByTarget: {} }] }
+  applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: ['b1', 'b2', 'b3', 'b4'].map(blockId => ({ blockId })) }])
+  const [paragraph] = source.groups[0].content.blocks
+  assert.equal(source.groups[0].content.blocks.length, 1)
+  assert.deepEqual(paragraph.inlines.filter(inline => inline.kind === 'blank_ref').map(inline => inline.blankId), ['blank:41', 'blank:47', 'blank:48'])
+  assert.equal(paragraph.inlines.map(inline => inline.kind === 'text' ? inline.text : `[${inline.blankId.split(':')[1]}]`).join(''),
+    'The tree was [41] when the birds were [47]. I saw no nest, so I cut her as she [48] grew old.')
+})
+
+test('a derived paragraph with anything but text and blanks is refused at compile time', () => {
+  const source = { groups: [{ groupId, content: { blocks: [
+    { kind: 'paragraph', nodeId: 'b1', inlines: [{ kind: 'text', nodeId: 't1', text: 'One' }, { kind: 'emphasis', nodeId: 'e1', text: 'two' }] },
+    { kind: 'paragraph', nodeId: 'b2', inlines: [{ kind: 'text', nodeId: 't2', text: 'three' }] },
+  ] }, sourceSpanRefsByTarget: {} }] }
+  assert.throws(() => applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }]),
+    error => error.rule === 'C3.plain')
 })

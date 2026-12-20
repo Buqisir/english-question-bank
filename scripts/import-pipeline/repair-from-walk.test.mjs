@@ -245,3 +245,30 @@ test('a spelling edit that loses to an overlapping mark fix is not counted fixed
   equal(changes[0].edits.some(edit => edit.ruleId === 'T8.unknown-word'), false)
   equal(changes[0].newText, 'It is uique, and old.')
 })
+
+test('a line-end hyphen before a bare suffix goes to a person; a compound joins (BUB-537)', async () => {
+  const { hyphenBreak } = await import('./repair-from-walk.mjs')
+  const { deepStrictEqual: same } = await import('node:assert/strict')
+  same(hyphenBreak('include AI-', 'generated images'), { pair: 'AI- ⏎ generated', wordBreak: false })
+  same(hyphenBreak('it was beauti-', 'ful and calm'), { pair: 'beauti- ⏎ ful', wordBreak: true })
+  same(hyphenBreak('a well-', 'known road'), { pair: 'well- ⏎ known', wordBreak: false })
+  same(hyphenBreak('no hyphen', 'here'), null)
+  same(hyphenBreak('ends AI-', 'Generated'), null)
+})
+
+test('new chains fuse end to end with earlier overlay joins and replace them (BUB-537)', async () => {
+  const { fuseWithEarlierJoins } = await import('./repair-from-walk.mjs')
+  const { deepStrictEqual: same } = await import('node:assert/strict')
+  const position = new Map(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, index) => [id, index]))
+  const earlier = [
+    { joinId: 'join:x:1', groupId: 'g', fragments: [{ blockId: 'a', itemId: 'ia' }, { blockId: 'b', itemId: 'ib' }], reason: 'r1' },
+    { joinId: 'join:x:2', groupId: 'g', fragments: [{ blockId: 'd', itemId: 'id' }, { blockId: 'e', itemId: 'ie' }], reason: 'r2' },
+    { joinId: 'join:x:3', groupId: 'g', fragments: [{ blockId: 'f', itemId: 'if' }, { blockId: 'g', itemId: 'ig' }], reason: 'r3' },
+  ]
+  // b→c and c→d bridge join 1 and join 2; join 3 is untouched.
+  const chains = [{ groupId: 'g', blockIds: ['a', 'b', 'c', 'd'], itemIds: ['ia', 'ib', 'ic', 'id'], keys: ['k1', 'k2'], reasons: ['n1', 'n2'] }]
+  const fused = fuseWithEarlierJoins(chains, earlier, position)
+  same(fused.replaces, ['join:x:1', 'join:x:2'])
+  same(fused.joins, [{ joinId: 'join:x:1', groupId: 'g', blockIds: ['a', 'b', 'c', 'd', 'e'], itemIds: ['ia', 'ib', 'ic', 'id', 'ie'],
+    key: 'k1,k2', reason: 'r1；r2；n1；n2' }])
+})

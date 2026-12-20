@@ -134,10 +134,9 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
       const block = group.blocks[position]
       if (!block) fail('F3.block', 'block is not a top-level block of the group', at)
       if (block.kind !== 'paragraph' || block.role !== 'body') fail('F4.body', 'only body paragraphs join', at)
-      // Version 1 joins plain prose only. Blanks near a break (cloze, grammar
-      // fill) need their own proof and wait for BUB-537.
-      if (!Array.isArray(block.content) || block.content.length !== 1 || block.content[0].kind !== 'text'
-        || !nonempty(block.content[0].text)) fail('F5.plain', 'paragraph must be one plain text run (no blanks, marks or figures)', at)
+      // Text runs and cloze / grammar-fill blanks only (BUB-537): a blank moves into the kept
+      // paragraph unchanged, so its number, order and answer stay as they were.
+      if (!plainParagraphContent(block.content)) fail('F5.plain', 'paragraph must be text runs and blanks only (no marks or figures)', at)
       if (block.source?.kind !== 'page_region') fail('F6.source', 'paragraph has no page region source', at)
       const { documentId, page } = block.source
       const confirmedPage = confirmation.documents?.filter(document => document.documentId === documentId)
@@ -192,6 +191,29 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
   })
 }
 
+// Text runs (some text that is not only whitespace) and blank references, nothing else.
+function plainParagraphContent(content) {
+  return Array.isArray(content) && content.length > 0
+    && content.every(part => (part?.kind === 'text' && typeof part.text === 'string')
+      || (part?.kind === 'blank_ref' && nonempty(part.blankId)))
+    && content.some(part => part.kind === 'text' && nonempty(part.text))
+}
+
+/**
+ * Whether two halves need a space between them: not when one side already has whitespace at the
+ * break, and not after a word broken with a hyphen at the line end before a lowercase word
+ * (「AI- ⏎ generated」 → 「AI-generated」; the hyphen always stays, Fable 2026-12-19, BUB-537).
+ * The repair tool computes lecture offsets with this same rule.
+ */
+export function needsJoinSpace(leftText, rightText) {
+  if (/\s$/u.test(leftText) || /^\s/u.test(rightText)) return false
+  return !(/\p{L}-$/u.test(leftText) && /^\p{Ll}/u.test(rightText))
+}
+
+const blankIdsOf = inlines => inlines.filter(inline => inline.kind === 'blank_ref').map(inline => inline.blankId)
+// The text at a join boundary; a blank prints as an underline, never as whitespace.
+const boundaryText = inline => (inline?.kind === 'text' ? inline.text : '')
+
 /** The one join list every reader uses: the materialization's own, then the review's. */
 export function effectiveParagraphJoins(materialization, reviewJoins = []) {
   return [...materialJoins(materialization), ...reviewJoins]
@@ -217,18 +239,20 @@ export function applyReviewedParagraphJoins(source, joins) {
       if (start < 0 || block?.nodeId !== fragment.blockId || block.kind !== 'paragraph') {
         fail('C2.adjacent', 'derived paragraph is missing or no longer next to the previous half', index)
       }
-      if (!block.inlines.length || block.inlines.some(inline => inline.kind !== 'text')) {
-        fail('C3.plain', 'derived paragraph is not plain text', index)
+      if (!block.inlines.length || block.inlines.some(inline => inline.kind !== 'text' && inline.kind !== 'blank_ref')
+        || !block.inlines.some(inline => inline.kind === 'text')) {
+        fail('C3.plain', 'derived paragraph is not text runs and blanks', index)
       }
       return block
     })
     const [kept, ...rest] = parts
+    const blanksBefore = parts.flatMap(block => blankIdsOf(block.inlines))
     const refsOf = block => group.sourceSpanRefsByTarget[`content_node:${block.nodeId}`] ?? []
     const keptRefs = [...new Set(parts.flatMap(refsOf))]
     rest.forEach((block, offset) => {
-      const leftText = kept.inlines.at(-1).text
-      const rightText = block.inlines[0].text
-      if (!/\s$/u.test(leftText) && !/^\s/u.test(rightText)) {
+      const leftText = boundaryText(kept.inlines.at(-1))
+      const rightText = boundaryText(block.inlines[0])
+      if (needsJoinSpace(leftText, rightText)) {
         const separator = { kind: 'text', nodeId: `text:paragraph-join:${join.joinId}:separator:${offset + 1}`, text: ' ' }
         const neighbourRefs = [...new Set([
           ...(group.sourceSpanRefsByTarget[`content_node:${kept.inlines.at(-1).nodeId}`] ?? []),
@@ -240,6 +264,8 @@ export function applyReviewedParagraphJoins(source, joins) {
       kept.inlines.push(...block.inlines)
       delete group.sourceSpanRefsByTarget[`content_node:${block.nodeId}`]
     })
+    // Every blank of the halves is in the kept paragraph, once, in the same order (BUB-537).
+    if (JSON.stringify(blankIdsOf(kept.inlines)) !== JSON.stringify(blanksBefore)) fail('C6.blanks', 'blanks changed number or order in the join', 0)
     if (keptRefs.length) group.sourceSpanRefsByTarget[`content_node:${kept.nodeId}`] = keptRefs
     blocks.splice(start + 1, rest.length)
     const { variant } = group

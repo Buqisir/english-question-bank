@@ -19,7 +19,10 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const LABEL_LINE = /^(?:Date|Time|Place|Venue|Address|Tel|Phone|Email|E-mail|Price|Cost|Tickets?|Website|Location|Open(?:ing)? hours?|Hours|Contact|Note|Age|When|Where)\s*[:：]/iu
 const LETTER = /^(?:Dear\b|Yours\b|Best (?:wishes|regards)\b|Sincerely\b|Regards\b|Love,|Li Hua\b)/u
 const LIST_START = /^(?:[•·●▪■◆\-–—*]\s|[（(]?\d{1,2}[.)．、）]\s?|[（(]?[A-G][.)．）]\s|[“"‘'])/u
-const BLANK = /_{2,}|\b\d{1,2}\s*_{1,}/u
+// A lower half may open with a bracket that continues the sentence (「($23.20), while」, a Chinese
+// gloss「(农产品)」), never with a list number such as (1), (a), (A), (ii) or (一) (Fable 2026-12-19).
+const LIST_BRACKET = /^[（(]\s*(?:\d{1,3}|[A-Za-z]|[ivxlcdmIVXLCDM]{1,5}|[一二三四五六七八九十]{1,3})\s*[)）]/u
+const OPEN_BRACKET = /^[（(]/u
 
 // lineStarts can open a second "line" for a mark set a little lower than its words (a gloss, a
 // blank number); a line starting less than half a line below the previous one is the same line.
@@ -44,22 +47,12 @@ export const openEnded = text => /,$/u.test(text) || FUNCTION_WORD.test(text)
 export function exclusion(upper, lower) {
   const a = blockText(upper).trim()
   const b = blockText(lower).trim()
-  // A blank may sit inside either half, but not within three words of the break (Fable 2026-12-18).
-  const near = (block, side) => {
-    const parts = block.content ?? []
-    const words = []
-    for (const part of side === 'end' ? [...parts].reverse() : parts) {
-      if (part.kind === 'blank_ref') { words.push('\u0000'); continue }
-      const split = String(part.text ?? '').trim().split(/\s+/u).filter(Boolean)
-      words.push(...(side === 'end' ? split.reverse() : split))
-      if (words.length >= 3) break
-    }
-    return words.slice(0, 3).some(word => word === '\u0000' || BLANK.test(word))
-  }
-  if (near(upper, 'end') || near(lower, 'start')) return '断点三个词内有空格号或题号'
+  // A blank may sit anywhere, next to the break too (Fable 2026-12-19, BUB-537): an underline the
+  // OCR leaves out of the line box only makes a line look shorter or further right, so the
+  // geometry checks below can only refuse more, never join wrongly.
   if (SENTENCE_END.test(a)) return '上段以句末标点结束'
   if (/[:：]$/u.test(a)) return '上段以冒号结尾'
-  if (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
+  if (LIST_BRACKET.test(b) || (!OPEN_BRACKET.test(b) && (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b))) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
   if (LABEL_LINE.test(a) || LABEL_LINE.test(b)) return '通知类分行（Date:/Time: 等）'
   if (LETTER.test(a) || LETTER.test(b)) return '书信格式'
   if (a.length < 12) return '上段太短，像标题或署名'

@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, chainJoinPairs, indentedLines, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
@@ -190,4 +190,28 @@ test('evidence quotes in both halves stay two entries after a join', () => {
   const doc = next['analysis-reading-b.json']
   deepStrictEqual(doc.evidence.map(entry => [entry.paragraphId, entry.quote]), [['p:2', 'figure out how you can make the'], ['p:2', 'change in a household.']])
   deepStrictEqual(doc.completedSourceTexts, [{ paragraphId: 'p:2', textId: 't:2', text: 'make the change.' }])
+})
+
+test('a blank next to the break no longer stops a join; list brackets still do (BUB-537)', async () => {
+  const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
+  const full = words => [0.09, ...words]
+  const upper = item(1, 'l1', 0.10, [full(['But', 'we', 'watched', 'her', 'die', 'and', 'even', 'the', 'birds', 'were'])])
+  const lower = item(1, 'l2', 0.12, [[0.09, '47', '.', 'I', 'saw', 'no', 'nest.']])
+  lower.block.content = [{ kind: 'blank_ref', blankId: 'blank:47' }, { kind: 'text', text: ' . I saw no nest.' }]
+  deepStrictEqual(detect(sources([upper, lower])).found.map(entry => entry.blockIds), [['block:l1', 'block:l2']])
+  const block = text => ({ content: [{ kind: 'text', text }] })
+  const wide = 'In the UK they sell for £17.50 each and more'
+  equal(exclusion(block(wide), block('($23.20), while the office versions sell')), null)
+  equal(exclusion(block(wide), block('(农产品) are sold in town')), null)
+  for (const head of ['(1) Bring a pen', '(a) Bring a pen', '(A) Bring a pen', '(ii) Bring a pen', '（一）Bring a pen', '“Hello,” she said']) {
+    equal(exclusion(block(wide), block(head)), '下段以项目符号、编号、选项字母或引号开头', head)
+  }
+})
+
+test('a line-end hyphen joins with no space and keeps the hyphen', () => {
+  equal(joinSeparator('include AI-', 'generated images'), '')
+  equal(joinSeparator('the well-', 'Known Road'), ' ')
+  equal(joinSeparator('the tree was __41__', 'when'), ' ')
+  equal(joinSeparator('the birds were', '__47__. I saw'), ' ')
+  equal(joinSeparator('ends here ', 'next'), '')
 })

@@ -19,8 +19,9 @@ import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publi
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
@@ -365,19 +366,45 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
 }
 
 // One single-run body paragraph as the reader sees it (spelling-review corrections applied).
+// The paragraph text the lecture analysis sees (nck1AnalysisParagraphText): spelling corrections
+// applied to each text run, a blank written as __N__ (grammar fill spaces it from its words). Lecture
+// offsets of a joined paragraph are computed on this text. Null when a run cannot be read.
 function effectiveBlockText(bundle, materialization, blockId) {
   for (const [g, group] of materialization.groups.entries()) {
     const b = group.blocks.findIndex(block => block.blockId === blockId)
     if (b < 0) continue
     const content = group.blocks[b].content ?? []
-    if (content.length !== 1 || content[0].kind !== 'text') return null
-    const pointer = `/groups/${g}/blocks/${b}/content/0/text`
+    if (!content.length || content.some(part => part.kind !== 'text' && part.kind !== 'blank_ref')) return null
     const reviewFile = path.join(bundle, REVIEW_FILE)
-    const target = existsSync(reviewFile) ? readJson(reviewFile).targets?.find(entry => entry.jsonPointer === pointer) : null
-    if (target && target.before !== content[0].text) return null
-    return effectiveText(content[0].text, target?.corrections ?? [])
+    const targets = existsSync(reviewFile) ? readJson(reviewFile).targets ?? [] : []
+    const numbers = new Map((group.questions ?? []).map(question => [question.blankId, question.canonicalNumber]))
+    const inlines = []
+    for (const [index, part] of content.entries()) {
+      if (part.kind === 'blank_ref') {
+        if (!numbers.has(part.blankId)) return null
+        inlines.push({ kind: 'blank_ref', blankId: part.blankId })
+        continue
+      }
+      const target = targets.find(entry => entry.jsonPointer === `/groups/${g}/blocks/${b}/content/${index}/text`)
+      if (target && target.before !== part.text) return null
+      const text = effectiveText(part.text, target?.corrections ?? [])
+      if (text === null) return null
+      inlines.push({ kind: 'text', text })
+    }
+    return nck1AnalysisParagraphText(inlines, numbers, group.family)
   }
   return null
+}
+
+// A line-end hyphen that most likely breaks one word (「beauti- ⏎ ful」) rather than joining a
+// compound (「AI- ⏎ generated」): the lower half is only a suffix. Those go to a person (Fable
+// 2026-12-19, BUB-537); every other hyphen join keeps its hyphen and is listed for a spot check.
+const WORD_BREAK_SUFFIX = /^(?:ful|fully|ly|tion|tions|sion|sions|ment|ments|ness|ing|ings|ed|er|ers|est|able|ible|ous|ive|ity|ities|ence|ences|ance|ances|al|ally|ic|ical|ism|ist|ists|less|ship|ure|ures|ate|ated|ates|ant|ants|ent|ents|ise|ize|ised|ized|y|ies|es|s)\b/u
+export function hyphenBreak(upperText, lowerText) {
+  const left = /(\p{L}+)-$/u.exec(String(upperText ?? '').trimEnd())
+  const right = /^\p{Ll}[\p{L}]*/u.exec(String(lowerText ?? '').trimStart())
+  if (!left || !right) return null
+  return { pair: `${left[1]}- ⏎ ${right[0]}`, wordBreak: WORD_BREAK_SUFFIX.test(right[0]) }
 }
 
 function joinKind(sources, blockIds) {
@@ -387,18 +414,21 @@ function joinKind(sources, blockIds) {
 }
 
 // The bundle's paragraph-join review overlay with these joins added (created on first use).
-function paragraphJoinReview(bundle, sourceInput, sources, joins) {
+// `replaces` names earlier joins the new ones absorb (a later repair extending an earlier chain,
+// BUB-537); `alone` checks the new joins without the earlier ones (one pair's own proof).
+function paragraphJoinReview(bundle, sourceInput, sources, joins, { replaces = [], alone = false } = {}) {
   const file = path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)
   const existing = existsSync(file) ? readJson(file) : null
   const binding = { materializationSha256: sha256(sourceInput.materializationBytes),
     evidenceDigest: sources.evidence.evidenceDigest, confirmationSha256: sha256(sourceInput.ocrSourceBytes.confirmationBytes) }
   if (existing && Object.entries(binding).some(([key, value]) => existing[key] !== value)) fail('已有合段复核绑的不是这版材料或 OCR')
-  const taken = new Set(existing?.joins.map(join => join.joinId) ?? [])
+  const kept = alone ? [] : (existing?.joins ?? []).filter(join => !replaces.includes(join.joinId))
+  const taken = new Set((existing?.joins ?? []).map(join => join.joinId))
   const next = id => { let n = 1; while (taken.has(`${id}:${n}`)) n += 1; taken.add(`${id}:${n}`); return `${id}:${n}` }
   const review = {
     schemaVersion: 'paragraph-join-review-v1', paperId: sources.materialization.paperId, ...binding, reviewedBy: 'import_agent',
-    joins: [...(existing?.joins ?? []), ...joins.map(join => ({
-      joinId: next(`join:${join.groupId.split(':').at(-1)}`), groupId: join.groupId, kind: join.kind ?? joinKind(sources, join.blockIds),
+    joins: [...kept, ...joins.map(join => ({
+      joinId: join.joinId ?? next(`join:${join.groupId.split(':').at(-1)}`), groupId: join.groupId, kind: join.kind ?? joinKind(sources, join.blockIds),
       fragments: join.blockIds.map((blockId, index) => ({ blockId, itemId: join.itemIds[index] })), reason: join.reason,
     }))],
   }
@@ -408,15 +438,59 @@ function paragraphJoinReview(bundle, sourceInput, sources, joins) {
   return review
 }
 
-function writeParagraphJoinReview(bundle, sourceInput, sources, joins) {
-  const review = paragraphJoinReview(bundle, sourceInput, sources, joins)
+function writeParagraphJoinReview(bundle, sourceInput, sources, joins, options) {
+  const review = paragraphJoinReview(bundle, sourceInput, sources, joins, options)
   writeFileSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE), jsonText(review))
 }
 
-// Blocks an earlier review overlay already joined.
-function reviewedBlockIds(bundle) {
+// Joins an earlier review overlay already made.
+function reviewedJoins(bundle) {
   const file = path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)
-  return new Set(existsSync(file) ? readJson(file).joins.flatMap(join => join.fragments.map(fragment => fragment.blockId)) : [])
+  return existsSync(file) ? readJson(file).joins : []
+}
+
+/**
+ * BUB-537: new chains meet earlier overlay joins end to end (an earlier run skipped the pair in
+ * between). Fuse them into one chain per paragraph, in reading order. Returns the joins to write
+ * and the ids of the earlier joins they replace.
+ */
+export function fuseWithEarlierJoins(chains, earlier, position) {
+  const fragments = new Map()
+  const link = new Map()
+  const reasons = new Map()
+  const earlierOf = new Map()
+  for (const join of earlier) {
+    join.fragments.forEach((fragment, index) => {
+      fragments.set(fragment.blockId, fragment.itemId)
+      earlierOf.set(fragment.blockId, join)
+      if (index) link.set(join.fragments[index - 1].blockId, fragment.blockId)
+    })
+  }
+  for (const chain of chains) {
+    chain.blockIds.forEach((blockId, index) => {
+      fragments.set(blockId, chain.itemIds[index])
+      if (index) link.set(chain.blockIds[index - 1], blockId)
+    })
+    reasons.set(chain.blockIds[0], chain)
+  }
+  const lowers = new Set(link.values())
+  const starts = [...fragments.keys()].filter(blockId => !lowers.has(blockId)).sort((a, b) => position.get(a) - position.get(b))
+  const joins = []
+  const replaces = new Set()
+  for (const start of starts) {
+    const blockIds = [start]
+    while (link.has(blockIds.at(-1))) blockIds.push(link.get(blockIds.at(-1)))
+    const touched = [...new Set(blockIds.map(blockId => earlierOf.get(blockId)).filter(Boolean))]
+    const fresh = chains.filter(chain => blockIds.includes(chain.blockIds[0]))
+    if (!fresh.length) continue
+    for (const join of touched) replaces.add(join.joinId)
+    joins.push({
+      joinId: touched[0]?.joinId, groupId: fresh[0].groupId, blockIds, itemIds: blockIds.map(blockId => fragments.get(blockId)),
+      key: fresh.flatMap(chain => chain.keys).join(','),
+      reason: [...touched.map(join => join.reason), ...fresh.flatMap(chain => chain.reasons)].join('；'),
+    })
+  }
+  return { joins, replaces: [...replaces] }
 }
 
 // S2: a same-page (or cross-page) hard line wrap the detector proves from the OCR line boxes.
@@ -441,7 +515,11 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   const sources = { materialization: parse(sourceInput.materializationBytes),
     evidence: parse(sourceInput.ocrSourceBytes.evidenceBytes), confirmation: parse(sourceInput.ocrSourceBytes.confirmationBytes) }
   const detected = plan.structure.some(finding => finding.ruleId === 'S2.line-wrap-split') ? detect(sources) : null
-  const alreadyReviewed = reviewedBlockIds(bundle)
+  const earlier = reviewedJoins(bundle)
+  // A block inside an earlier join, or at the wrong end of one, cannot take a new neighbour.
+  const lastOf = new Map(earlier.map(join => [join.fragments.at(-1).blockId, join]))
+  const firstOf = new Map(earlier.map(join => [join.fragments[0].blockId, join]))
+  const inEarlier = new Set(earlier.flatMap(join => join.fragments.map(fragment => fragment.blockId)))
   const position = new Map(sources.materialization.groups.flatMap(group => group.blocks.map((block, index) => [block.blockId, index])))
   const itemOf = blockId => {
     const block = sources.materialization.groups.flatMap(group => group.blocks).find(entry => entry.blockId === blockId)
@@ -458,36 +536,54 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     const pair = finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding)
     if (!pair.groupId) { skipped.push({ key: finding.key, reason: pair.reason }); continue }
     pair.itemIds = pair.blockIds.map(itemOf)
-    if (pair.blockIds.some(id => alreadyReviewed.has(id))) { skipped.push({ key: finding.key, reason: '这两段已经在合段复核里' }); continue }
+    const [upper, lower] = pair.blockIds
+    if ((inEarlier.has(upper) && !lastOf.has(upper)) || (inEarlier.has(lower) && !firstOf.has(lower))
+      || (lastOf.has(upper) && lastOf.get(upper) === firstOf.get(lower))) {
+      skipped.push({ key: finding.key, reason: '这两段已经在合段复核里' }); continue
+    }
     // The page and the phone report the same break: one join answers both.
     const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
     if (twin) { twin.keys.push(finding.key); continue }
-    // A word hyphenated across the break would join as "well- known": not in this version.
-    if (/\p{L}-$/u.test(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]) ?? '')) {
-      skipped.push({ key: finding.key, reason: '上段以连字符断词结尾，合段会多出空格，这一版不合，留给 BUB-537' })
+    // A line-end hyphen keeps its hyphen and joins with no space (「AI-generated」); one that
+    // only breaks a word before a suffix goes to a person (Fable 2026-12-19, BUB-537).
+    const hyphen = hyphenBreak(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]),
+      effectiveBlockText(bundle, sources.materialization, pair.blockIds[1]))
+    if (hyphen?.wordBreak) {
+      owner.push({ key: finding.key, reason: `行末连字符像是把一个词断开了（${hyphen.pair}），不自动合，交人工看` })
       continue
     }
-    try { paragraphJoinReview(bundle, sourceInput, sources, [pair]) } catch (error) {
+    try { paragraphJoinReview(bundle, sourceInput, sources, [pair], { alone: true }) } catch (error) {
       skipped.push({ key: finding.key, reason: error.rule === 'F5.plain'
-        ? '段落里有空格号或多段文字（完形、语法填空），这一版不合，留给 BUB-537' : `合段复核不收：${error.message}` })
+        ? '段落里有强调标记、图或没有文字，合段不收' : `合段复核不收：${error.message}` })
       continue
     }
+    if (hyphen) pair.reason = `${pair.reason}（行末连字符保留：${hyphen.pair}）`
     pairs.push({ ...pair, keys: [finding.key] })
   }
-  const chained = chainJoinPairs(pairs, { position, documents,
-    textOf: blockId => effectiveBlockText(bundle, sources.materialization, blockId) })
+  // An earlier join reads as one paragraph under its first block: its whole joined text.
+  const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)
+  const joinedText = join => join.fragments.map(fragment => textOf(fragment.blockId))
+    .reduce((left, right) => (left === null || right === null ? null : `${left}${joinSeparator(left, right)}${right}`))
+  const seeded = new Map(earlier.map(join => [join.fragments[0].blockId, join]))
+  // A pair continuing an earlier join is a pair between the two kept blocks.
+  const keptOf = blockId => (lastOf.get(blockId)?.fragments[0].blockId ?? blockId)
+  const chained = chainJoinPairs(pairs.map(pair => ({ ...pair, blockIds: [keptOf(pair.blockIds[0]), pair.blockIds[1]],
+    itemIds: [lastOf.has(pair.blockIds[0]) ? itemOf(keptOf(pair.blockIds[0])) : pair.itemIds[0], pair.itemIds[1]] })), { position, documents,
+    textOf: blockId => (seeded.has(blockId) ? joinedText(seeded.get(blockId)) : textOf(blockId)) })
   for (const name of Object.keys(documents)) documents[name] = chained.documents[name]
   owner.push(...chained.owner)
   fixed.push(...chained.fixed)
-  const chains = chained.chains
-  const joins = chains.map(chain => {
-    return { key: chain.keys.join(','), groupId: chain.groupId, blockIds: chain.blockIds, itemIds: chain.itemIds,
-      kind: joinKind(sources, chain.blockIds), reason: chain.reasons.join('；') }
-  })
+  // Chains were built between kept blocks; put each earlier join's own fragments back and fuse.
+  const chains = chained.chains.map(chain => ({ ...chain, blockIds: chain.blockIds.flatMap((blockId, index) =>
+    (seeded.has(blockId) && index === 0 ? seeded.get(blockId).fragments.map(fragment => fragment.blockId) : [blockId])),
+  itemIds: chain.blockIds.flatMap((blockId, index) =>
+    (seeded.has(blockId) && index === 0 ? seeded.get(blockId).fragments.map(fragment => fragment.itemId) : [chain.itemIds[index]])) }))
+  const fused = fuseWithEarlierJoins(chains, earlier, position)
+  const joins = fused.joins.map(join => ({ ...join, kind: joinKind(sources, join.blockIds) }))
   if (!joins.length) return []
   // ADR-0031: joins go into the review overlay, never into the materialization bytes,
   // so every materialization version (v4…v16, confirmation v2 or v3) can carry them.
-  writeParagraphJoinReview(bundle, sourceInput, sources, joins)
+  writeParagraphJoinReview(bundle, sourceInput, sources, joins, { replaces: fused.replaces })
   const summariesFile = path.join(bundle, SUMMARIES_FILE)
   if (existsSync(summariesFile)) {
     let summaries = readJson(summariesFile)
