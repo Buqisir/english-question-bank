@@ -1,8 +1,8 @@
-# 词图第 011 批（已出 148 张，画风 v3）
+# 词图第 011 批（已出 226 张，画风 v3）
 
-第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 200 个：A 46 / B 36 / C 66 / N 52；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 011 批 = 「画满所有义项」圈一第六批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2061–2560 个义项（第 010 批之后）逐条判能不能画（已判 300 个：A 66 / B 65 / C 95 / N 74；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 27 / 多人 71 / 只有手 13 / 无人 37（无人或只有手 33.8%）。例句：新写已批 128、真题 18、已批 2。
+统计：一个人 50 / 多人 102 / 只有手 22 / 无人 52（无人或只有手 32.7%）。例句：新写已批 200、真题 24、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -154,3 +154,81 @@
 | 146 | make | v. 适合当……；会是个合适的…… | He will make a good teacher. | 新写已批 | people | sport | A teenager patiently teaches little kids to kick in a swimming pool. |
 | 147 | make | v. 赚得；获得收入 | She makes ten dollars a day selling lemonade. | 新写已批 | person | street | A girl at a lemonade stand counts coins into a jar. |
 | 148 | practice | v. 执业 | Dr. Li practices medicine in a small village. | 新写已批 | people | work | A village doctor checks an old woman's pulse in a simple clinic. |
+| 149 | defensive | adj. 防御性的；保护性的 | The goalkeeper took a defensive position. | 新写已批 | person | sport | A goalkeeper crouches low in front of the goal, arms spread, watching the ball. |
+| 150 | fresh | adj. 清新的 | She took a deep breath of fresh mountain air. | 新写已批 | person | nature | A girl on a mountain path breathes in deeply with arms open, pine trees around her. |
+| 151 | informal | adj. 非正式的；不拘礼的 | It was an informal party in the backyard. | 新写已批 | people | home | Friends in casual clothes eat snacks on the grass and around a small grill in a backyard. |
+| 152 | make sense of | 短语 理解；弄懂 | She tried to make sense of the instructions for the new bookshelf. | 新写已批 | person | home | A girl sits on the floor among bookshelf parts and screws, frowning at a picture-only instruction sheet. |
+| 153 | perfect | v. 使完善；使精通 | He spent years perfecting his bread recipe. | 新写已批 | hands | close-up | Floury hands knead dough on a wooden board beside a row of slightly different loaves. |
+| 154 | thinker | n. 思考者 | Mia is a careful thinker; she plans every chess move. | 新写已批 | person | home | A girl studies a chessboard, chin on her hand, about to move a piece. |
+| 155 | awaken | v. 唤醒；叫醒 | The birds awakened me at dawn. | 新写已批 | person | home | A woman wakes in bed at dawn as birds sing on the windowsill. |
+| 156 | calendar | n. 日程表；活动安排 | Her calendar is packed with after-school clubs. | 新写已批 | person | home | A girl rushes out of the front door with a violin case, football boots and a swim bag. |
+| 157 | discharge | n. 释放；出院 | Grandpa's discharge from hospital was a happy day. | 新写已批 | people | public | Outside a hospital, a family helps a smiling grandfather from a wheelchair into their car. |
+| 158 | fire | v. 激发 | The museum trip fired his interest in dinosaurs. | 新写已批 | person | public | A boy gazes up in awe at a huge dinosaur skeleton in a museum hall. |
+| 159 | football | n. 美式橄榄球运动 | They play football every Friday night. | 新写已批 | people | sport | American football players in helmets clash under stadium lights. |
+| 160 | freshman | n. 大一新生；第一年成员 | The freshmen carried boxes into the dorm. | 新写已批 | people | school | New university students carry boxes and lamps up the steps of a dorm. |
+| 161 | lengthy | adj. 冗长的；持续很久的 | The meeting was lengthy, and everyone was tired. | 新写已批 | people | work | People slumped around a meeting table, one yawning, cups empty. |
+| 162 | password | n. 密码；口令 | She covered the keyboard as she typed her password. | 新写已批 | hands | close-up | One hand shields the other as it types on a laptop keyboard. |
+| 163 | red | adj. 脸红的 | The woman’s face immediately turned red with embarrassment. | 真题 | person | public | A woman covers her flushed cheeks with her hands, embarrassed, after dropping a tray. |
+| 164 | room | n. 空间 | There's no room for another chair. | 新写已批 | people | home | A boy holds a chair beside a small crowded dinner table where everyone is squeezed together. |
+| 165 | rough | adj. 粗略的 | She drew a rough sketch of the park. | 新写已批 | hands | close-up | A hand makes quick loose pencil lines of trees and paths on paper. |
+| 166 | taste | n. 品味 | He has good artistic taste. | 真题 | person | home | A man hangs a painting on a wall carefully arranged with frames, pottery and plants. |
+| 167 | voyage | n. 长途航行 | The ship set off on a long voyage. | 新写已批 | none | travel | A tall sailing ship leaving harbour for the open ocean. |
+| 168 | anytime | adv. 随时；任何时候 | Come over anytime! | 新写已批 | people | home | At a front door, a family waves goodbye to departing friends. |
+| 169 | boredom | n. 无聊；乏味状态 | The kids yawned with boredom on the long drive. | 新写已批 | people | travel | Two kids yawn and slump in the back seat of a car on an endless flat road. |
+| 170 | care | v. 照顾；照料 | He cares for the stray cats in the neighbourhood. | 新写已批 | hands | street | Hands set down a bowl of food as three stray cats gather. |
+| 171 | encourage | adj. 令人振奋的 | The doctor had encouraging news. | 新写已批 | people | public | A doctor smiles at a relieved family in a hospital corridor. |
+| 172 | fresh | adj. 新近出现的 | There are fresh footprints in the snow. | 新写已批 | none | nature | A line of crisp new footprints across fresh snow toward a forest. |
+| 173 | get to | 短语 有机会做；获准做 | We got to feed the giraffes at the zoo. | 新写已批 | people | public | Children on a platform hold out leaves to a giraffe. |
+| 174 | Miss | v. 没注意到；漏掉 | She missed a button on her coat. | 新写已批 | person | home | A girl in a coat buttoned crookedly, one button skipped, hurrying out. |
+| 175 | programme | v. 为……设定程序 | Dad programmed the robot to dance. | 新写已批 | people | home | A father and daughter watch a small robot dance on a table next to a laptop. |
+| 176 | unforgettable | adj. 难以忘怀的 | Seeing the whales was unforgettable. | 新写已批 | people | travel | Tourists on a boat gasp as a whale leaps from the sea. |
+| 177 | backside | n. 背面；后侧 | The backside of the painting had a hidden sketch. | 新写已批 | hands | close-up | Hands turn over a canvas to reveal a pencil sketch on its back. |
+| 178 | bring sb/sth home | 短语 把（人、动物或物品）带回家 | Dad brought home a puppy. | 新写已批 | people | home | A father comes through the front door holding a puppy as children rush to him. |
+| 179 | check in | 短语 登记报到；办理入住或登机手续 | We checked in at the airport. | 新写已批 | people | travel | A family with suitcases at an airport check-in counter. |
+| 180 | circle back | 短语 绕回来；折返 | The dog circled back to find us. | 新写已批 | none | nature | A dog running back along a forest trail. |
+| 181 | clear (sth) up | 短语 清理干净；收拾整齐 | We cleared up the fallen leaves in the yard. | 新写已批 | people | home | A family rakes leaves into piles and bags in a yard. |
+| 182 | contractor | n. 建筑承包商 | The contractor checks the new roof. | 新写已批 | person | work | A contractor in a hard hat inspects a new roof from a ladder. |
+| 183 | drive | n. 驾车行程；车程 | It's a short drive to the lake. | 新写已批 | people | travel | A family in a car on a country road with a lake just ahead. |
+| 184 | expressway | n. 高速公路 | The expressway crosses the valley on tall bridges. | 新写已批 | none | travel | An expressway on tall concrete pillars crossing a green valley. |
+| 185 | freezer | n. 冷冻柜；冰柜 | There's ice cream in the freezer. | 新写已批 | hands | close-up | A hand reaches into a chest freezer for a tub of ice cream. |
+| 186 | gatekeeper | n. 把关者；入口控制者 | The gatekeeper checks every visitor. | 新写已批 | people | work | At a factory gate, a gatekeeper checks a visitor's pass. |
+| 187 | get in touch with | 短语 与……取得联系 | Get in touch with your local food bank to learn more about volunteer opportunities. | 真题 | person | public | A young woman on the phone stands outside a food bank where volunteers unload boxes. |
+| 188 | give back | 短语 归还；使重新获得 | He added that in about a year, we’d give Shyla back to The Seeing Eye. | 真题 | people | public | A family hands the leash of a young guide dog to a trainer. |
+| 189 | give sb a call | 短语 给某人打电话 | Give me a call when you get home. | 新写已批 | hands | close-up | Hands hold a phone and tap a contact. |
+| 190 | go off | 短语 离开；动身去某处 | The kids went off to the beach. | 新写已批 | people | nature | Kids with towels and buckets run off down a path toward the sea. |
+| 191 | go through | 短语 穿过；（寒意等）掠过全身 | A cold wave went through me. | 真题 | person | street | A man steps out of a door into winter wind and shivers, hugging himself. |
+| 192 | go with sb/sth | 短语 和某人一起去；陪同 | I'll go with you to the doctor. | 新写已批 | people | public | A girl walks arm in arm with her nervous friend into a clinic. |
+| 193 | grandchild | n. 孙辈；孙子或孙女 | Grandpa plays with his grandchild. | 新写已批 | people | home | A grandfather on the floor builds a block tower with a toddler. |
+| 194 | immediate | adj. 立即的；马上发生的 | The cut needed immediate care. | 新写已批 | people | sport | On a football field, a coach kneels at once to clean a boy's grazed knee. |
+| 195 | in front of | 短语 当着……的面 | He sang in front of the whole school. | 新写已批 | person | school | A boy sings on a school stage facing a big hall of students. |
+| 196 | invisible | adj. 看不见的；隐形的 | The fishing line is almost invisible in the water. | 新写已批 | none | nature | A fishing float on still water with a barely visible line running down. |
+| 197 | laborer | n. 体力劳动者 | Laborers carry bricks at the building site. | 新写已批 | people | work | Laborers carry loads of bricks across a building site. |
+| 198 | landlady | n. 女房东 | The landlady handed me the keys. | 新写已批 | people | home | A landlady hands keys to a young tenant at an apartment door. |
+| 199 | listen for sth | 短语 留心听某种声音 | The deer listened for danger. | 新写已批 | none | nature | A deer stands still in a clearing, ears raised and turned. |
+| 200 | live | adj. 实时的 | We watched the match live on TV. | 新写已批 | people | home | Fans in a living room leap up cheering at a TV showing a football match. |
+| 201 | mess sth up | 短语 把……搞糟；把……做砸 | The rain messed up her hair. | 新写已批 | person | home | A girl with soaked messy hair steps in from the rain. |
+| 202 | plantation | n. 大型种植农场 | The banana plantation stretches to the sea. | 新写已批 | none | nature | Rows of banana trees stretching down to the coast. |
+| 203 | pop | n. 流行音乐 | She loves pop and sings along to the radio. | 新写已批 | person | home | A girl sings into a hairbrush beside a radio in her room. |
+| 204 | quarterback | n. 四分卫（橄榄球） | The quarterback threw the ball. | 新写已批 | person | sport | A quarterback in a helmet throws a football downfield. |
+| 205 | ranger | n. 巡护员；护林员 | A ranger shows the children a bird's nest. | 新写已批 | people | nature | A park ranger kneels to show children a bird's nest in a bush. |
+| 206 | send (sb/sth) out | 短语 寄出；发送 | We sent out the party invitations. | 新写已批 | hands | close-up | Hands drop a stack of envelopes into a mailbox. |
+| 207 | set foot | 短语 踏上；踏进某地 | It was the first time I set foot on a snowy mountain. | 新写已批 | person | nature | A boy takes his first step onto deep snow from a cable car platform. |
+| 208 | spokeswoman | n. 女性发言人 | The spokeswoman answered questions. | 新写已批 | person | public | A spokeswoman at a podium answers questions. |
+| 209 | stairway | n. 楼梯；阶梯 | A stone stairway leads up to the temple. | 新写已批 | none | travel | A long stone stairway climbing a hill to a temple. |
+| 210 | steamer | n. 蒸汽装置 | Grandma cooks buns in a bamboo steamer. | 新写已批 | none | close-up | A bamboo steamer with its lid lifted, steaming buns inside. |
+| 211 | thunderstorm | n. 雷暴；雷雨 | A thunderstorm rolled over the hills. | 新写已批 | none | nature | Dark thunderclouds and a lightning bolt over rolling hills. |
+| 212 | communication | n. 通信；通信系统 | Workers repaired the communication lines after the storm. | 新写已批 | people | work | Two workers on a lift repair cables on a pole after a storm. |
+| 213 | redirect | v. 重新改变方向 | Police redirected traffic around the accident. | 新写已批 | person | street | A police officer waves cars onto a side road past a minor crash. |
+| 214 | remotely | adv. 在远处；远程地 | She works remotely from a mountain cabin. | 新写已批 | person | work | A woman works on a laptop at a cabin window with mountains outside. |
+| 215 | basket | n. （篮球）篮筐；投篮得分 | He jumped and dropped the ball into the basket. | 新写已批 | person | sport | A basketball player leaps and dunks the ball through the hoop. |
+| 216 | fruit | n. 果实 | The tomato plants are heavy with fruit. | 新写已批 | none | nature | Tomato plants in a garden bed, stems bent with fruit. |
+| 217 | grader | n. 评分者 | The grader marks a big pile of exam papers. | 新写已批 | person | work | A grader at a desk with a tall stack of exam papers, pen in hand. |
+| 218 | laugh | v. 笑着说 | Mum laughed, “With whose money?” | 真题 | people | home | A mother laughs at her son who holds out a toy catalogue. |
+| 219 | lifeless | adj. 无生命的 | The garden looked lifeless in winter. | 新写已批 | none | nature | A bare garden in winter with dead stalks and empty pots. |
+| 220 | officer | n. 负责某类工作的人员 | A security officer checks bags at the gate. | 新写已批 | people | public | A security officer looks into a visitor's bag at a gate. |
+| 221 | paper | n. 试卷 | The teacher collected our papers. | 新写已批 | people | school | A teacher gathers papers from students at the end of an exam. |
+| 222 | precise | adj. 精确的；准确的 | The watchmaker fitted a tiny gear with precise movements. | 新写已批 | hands | close-up | Hands with tweezers place a tiny gear into an open watch. |
+| 223 | rice | n. 米饭 | We had rice with vegetables for lunch. | 新写已批 | none | close-up | A bowl of rice beside a plate of vegetables and chopsticks. |
+| 224 | run | v. 延伸 | A long wall runs along the hill. | 新写已批 | none | nature | A long stone wall following the ridge of a hill. |
+| 225 | shower | n. 淋浴设备 | The hotel room has a big shower. | 新写已批 | none | travel | A modern hotel bathroom with a big glass shower. |
+| 226 | storyteller | n. 讲故事的人 | The storyteller held the children's attention. | 新写已批 | people | public | An old storyteller with expressive hands talks to children sitting spellbound. |
