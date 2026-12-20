@@ -18,7 +18,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, isHyphenBreak, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
@@ -430,6 +430,7 @@ function paragraphJoinReview(bundle, sourceInput, sources, joins, { replaces = [
     joins: [...kept, ...joins.map(join => ({
       joinId: join.joinId ?? next(`join:${join.groupId.split(':').at(-1)}`), groupId: join.groupId, kind: join.kind ?? joinKind(sources, join.blockIds),
       fragments: join.blockIds.map((blockId, index) => ({ blockId, itemId: join.itemIds[index] })), reason: join.reason,
+      ...(join.noSpaceBefore?.length ? { noSpaceBefore: join.noSpaceBefore } : {}),
     }))],
   }
   // The adapter checks the same bytes again; fail here with the same located reason first.
@@ -573,13 +574,20 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   for (const name of Object.keys(documents)) documents[name] = chained.documents[name]
   owner.push(...chained.owner)
   fixed.push(...chained.fixed)
-  // Chains were built between kept blocks; put each earlier join's own fragments back and fuse.
-  const chains = chained.chains.map(chain => ({ ...chain, blockIds: chain.blockIds.flatMap((blockId, index) =>
-    (seeded.has(blockId) && index === 0 ? seeded.get(blockId).fragments.map(fragment => fragment.blockId) : [blockId])),
-  itemIds: chain.blockIds.flatMap((blockId, index) =>
-    (seeded.has(blockId) && index === 0 ? seeded.get(blockId).fragments.map(fragment => fragment.itemId) : [chain.itemIds[index]])) }))
-  const fused = fuseWithEarlierJoins(chains, earlier, position)
-  const joins = fused.joins.map(join => ({ ...join, kind: joinKind(sources, join.blockIds) }))
+  // Chains were built between kept blocks, for the lecture offsets. The joins themselves come from
+  // the proved pairs, by their own blocks, fused with the earlier joins they touch.
+  const accepted = new Set(chained.fixed)
+  const proved = pairs.filter(pair => pair.keys.every(key => accepted.has(key)))
+    .map(pair => ({ groupId: pair.groupId, blockIds: pair.blockIds, itemIds: pair.itemIds, keys: pair.keys, reasons: [pair.reason] }))
+  const fused = fuseWithEarlierJoins(proved, earlier, position)
+  const joins = fused.joins.map(join => {
+    const noSpaceBefore = join.blockIds.flatMap((blockId, index) => {
+      if (!index) return []
+      const [left, right] = [textOf(join.blockIds[index - 1]), textOf(blockId)]
+      return left !== null && right !== null && isHyphenBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
+    })
+    return { ...join, kind: joinKind(sources, join.blockIds), ...(noSpaceBefore.length ? { noSpaceBefore } : {}) }
+  })
   if (!joins.length) return []
   // ADR-0031: joins go into the review overlay, never into the materialization bytes,
   // so every materialization version (v4…v16, confirmation v2 or v3) can carry them.

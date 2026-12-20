@@ -112,11 +112,18 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
   return review.joins.map(join => {
     const joinId = join?.joinId
     const fail = (rule, message, fragment) => { throw rejection(rule, message, { joinId: nonempty(joinId) ? joinId : '?', fragment }) }
-    if (!exactKeys(join, ['joinId', 'groupId', 'kind', 'fragments', 'reason'])
+    const hyphenKeys = Object.hasOwn(join ?? {}, 'noSpaceBefore') ? ['noSpaceBefore'] : []
+    if (!exactKeys(join, ['joinId', 'groupId', 'kind', 'fragments', 'reason', ...hyphenKeys])
       || !/^[a-z0-9][a-z0-9:._-]*$/u.test(joinId ?? '') || !nonempty(join.groupId) || !nonempty(join.reason)
       || !['cross_page', 'same_page'].includes(join.kind)
       || !Array.isArray(join.fragments) || join.fragments.length < 2) {
       fail('J1.shape', 'closed join (joinId, groupId, kind cross_page|same_page, at least two fragments, reason) is invalid')
+    }
+    // Optional (BUB-537): fragment indexes whose break is a line-end hyphen; no space goes there.
+    if (hyphenKeys.length && (!Array.isArray(join.noSpaceBefore) || !join.noSpaceBefore.length
+      || join.noSpaceBefore.some((index, at) => !Number.isInteger(index) || index < 1 || index >= join.fragments.length
+        || (at && index <= join.noSpaceBefore[at - 1])))) {
+      fail('J4.hyphen', 'noSpaceBefore must list ascending fragment indexes after the first')
     }
     if (ids.has(joinId)) fail('J2.unique', 'joinId repeats')
     ids.add(joinId)
@@ -186,6 +193,7 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
     }
     return {
       joinId, groupId: join.groupId, origin: 'review', kind: join.kind, reason: join.reason,
+      ...(hyphenKeys.length ? { noSpaceBefore: [...join.noSpaceBefore] } : {}),
       fragments: fragments.map(({ blockId, itemId, source }) => ({ blockId, itemId, source })),
     }
   })
@@ -201,18 +209,28 @@ function plainParagraphContent(content) {
 
 /**
  * Whether two halves need a space between them: not when one side already has whitespace at the
- * break, and not after a word broken with a hyphen at the line end before a lowercase word
- * (「AI- ⏎ generated」 → 「AI-generated」; the hyphen always stays, Fable 2026-12-19, BUB-537).
- * The repair tool computes lecture offsets with this same rule.
+ * break, and not at a break the review marks as a line-end hyphen (「AI- ⏎ generated」 →
+ * 「AI-generated」; the hyphen always stays, Fable 2026-12-19, BUB-537). The repair tool computes
+ * lecture offsets with this same rule.
  */
-export function needsJoinSpace(leftText, rightText) {
+export function needsJoinSpace(leftText, rightText, { hyphen = false } = {}) {
   if (/\s$/u.test(leftText) || /^\s/u.test(rightText)) return false
-  return !(/\p{L}-$/u.test(leftText) && /^\p{Ll}/u.test(rightText))
+  return !hyphen
 }
 
+/** A line-end hyphen break: a letter and a hyphen, then a lowercase word. */
+export const isHyphenBreak = (leftText, rightText) => /\p{L}-$/u.test(leftText) && /^\p{Ll}/u.test(rightText)
+
 const blankIdsOf = inlines => inlines.filter(inline => inline.kind === 'blank_ref').map(inline => inline.blankId)
-// The text at a join boundary; a blank prints as an underline, never as whitespace.
-const boundaryText = inline => (inline?.kind === 'text' ? inline.text : '')
+// The text at a join boundary, as the analysis text reads it: empty text runs are skipped, and a
+// blank (an underline, never whitespace) reads as no text.
+function boundaryText(inlines, side) {
+  for (const inline of side === 'end' ? [...inlines].reverse() : inlines) {
+    if (inline.kind !== 'text') return ''
+    if (inline.text) return inline.text
+  }
+  return ''
+}
 
 /** The one join list every reader uses: the materialization's own, then the review's. */
 export function effectiveParagraphJoins(materialization, reviewJoins = []) {
@@ -246,13 +264,16 @@ export function applyReviewedParagraphJoins(source, joins) {
       return block
     })
     const [kept, ...rest] = parts
-    const blanksBefore = parts.flatMap(block => blankIdsOf(block.inlines))
+    const groupBlanks = () => blocks.flatMap(block => (block.kind === 'paragraph' ? blankIdsOf(block.inlines ?? []) : []))
+    const blanksBefore = groupBlanks()
     const refsOf = block => group.sourceSpanRefsByTarget[`content_node:${block.nodeId}`] ?? []
     const keptRefs = [...new Set(parts.flatMap(refsOf))]
     rest.forEach((block, offset) => {
-      const leftText = boundaryText(kept.inlines.at(-1))
-      const rightText = boundaryText(block.inlines[0])
-      if (needsJoinSpace(leftText, rightText)) {
+      const leftText = boundaryText(kept.inlines, 'end')
+      const rightText = boundaryText(block.inlines, 'start')
+      const hyphen = join.noSpaceBefore?.includes(offset + 1) ?? false
+      if (hyphen && !isHyphenBreak(leftText, rightText)) fail('C7.hyphen', 'a no-space break is not a line-end hyphen before a lowercase word', offset + 1)
+      if (needsJoinSpace(leftText, rightText, { hyphen })) {
         const separator = { kind: 'text', nodeId: `text:paragraph-join:${join.joinId}:separator:${offset + 1}`, text: ' ' }
         const neighbourRefs = [...new Set([
           ...(group.sourceSpanRefsByTarget[`content_node:${kept.inlines.at(-1).nodeId}`] ?? []),
@@ -264,10 +285,10 @@ export function applyReviewedParagraphJoins(source, joins) {
       kept.inlines.push(...block.inlines)
       delete group.sourceSpanRefsByTarget[`content_node:${block.nodeId}`]
     })
-    // Every blank of the halves is in the kept paragraph, once, in the same order (BUB-537).
-    if (JSON.stringify(blankIdsOf(kept.inlines)) !== JSON.stringify(blanksBefore)) fail('C6.blanks', 'blanks changed number or order in the join', 0)
     if (keptRefs.length) group.sourceSpanRefsByTarget[`content_node:${kept.nodeId}`] = keptRefs
     blocks.splice(start + 1, rest.length)
+    // Every blank of the group's paragraphs survives the join, once, in the same order (BUB-537).
+    if (JSON.stringify(groupBlanks()) !== JSON.stringify(blanksBefore)) fail('C6.blanks', 'blanks changed number or order in the join', 0)
     const { variant } = group
     const writingRefs = variant?.promptBlockRefs ?? variant?.materialBlockRefs
     if (writingRefs) {

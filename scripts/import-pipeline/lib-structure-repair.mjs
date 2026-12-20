@@ -10,7 +10,7 @@
 // Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { isHyphenBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
 
 export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
 // A line start this far right of the paragraph's left edge (page-width fraction) is an indent.
@@ -205,7 +205,8 @@ export function effectiveText(text, corrections = []) {
 // none when one side already carries whitespace at the boundary or a line-end hyphen meets a
 // lowercase word.
 export function joinSeparator(left, right) {
-  return needsJoinSpace(left, right) ? ' ' : ''
+  // The repair tool marks every line-end hyphen break it joins (noSpaceBefore), so none gets a space.
+  return needsJoinSpace(left, right, { hyphen: isHyphenBreak(left, right) }) ? ' ' : ''
 }
 
 // A located sentence completed by the join may now hold the answer that its bridge pointed to

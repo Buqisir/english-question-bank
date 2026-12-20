@@ -144,3 +144,31 @@ test('a derived paragraph with anything but text and blanks is refused at compil
   assert.throws(() => applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }]),
     error => error.rule === 'C3.plain')
 })
+
+test('a line-end hyphen joins with no space only where the review marks it (BUB-537)', () => {
+  const run = (left, right, noSpaceBefore) => {
+    const source = { groups: [{ groupId, content: { blocks: [
+      { kind: 'paragraph', nodeId: 'b1', inlines: [{ kind: 'text', nodeId: 't1', text: left }] },
+      { kind: 'paragraph', nodeId: 'b2', inlines: [{ kind: 'text', nodeId: 't2', text: right }] },
+    ] }, sourceSpanRefsByTarget: {} }] }
+    applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }], ...(noSpaceBefore ? { noSpaceBefore } : {}) }])
+    return source.groups[0].content.blocks[0].inlines.map(inline => inline.text).join('')
+  }
+  assert.equal(run('include AI-', 'generated images', [1]), 'include AI-generated images')
+  // Without the mark the join is as before: earlier overlays compile to the same text.
+  assert.equal(run('include AI-', 'generated images'), 'include AI- generated images')
+  assert.throws(() => run('include AI', 'generated images', [1]), error => error.rule === 'C7.hyphen')
+  const { verify } = fixture()
+  rejects(() => verify([{ ...join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), noSpaceBefore: [0] }]), 'J4.hyphen')
+  rejects(() => verify([{ ...join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), noSpaceBefore: [] }]), 'J4.hyphen')
+  assert.deepEqual(verify([{ ...join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), noSpaceBefore: [1] }])[0].noSpaceBefore, [1])
+})
+
+test('an empty text run at the break reads through to the text before it', () => {
+  const source = { groups: [{ groupId, content: { blocks: [
+    { kind: 'paragraph', nodeId: 'b1', inlines: [{ kind: 'text', nodeId: 't1', text: 'were ' }, { kind: 'text', nodeId: 't0', text: '' }] },
+    { kind: 'paragraph', nodeId: 'b2', inlines: [{ kind: 'text', nodeId: 't2', text: 'gone.' }] },
+  ] }, sourceSpanRefsByTarget: {} }] }
+  applyReviewedParagraphJoins(source, [{ joinId: 'j', groupId, fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }])
+  assert.equal(source.groups[0].content.blocks[0].inlines.map(inline => inline.text).join(''), 'were gone.')
+})

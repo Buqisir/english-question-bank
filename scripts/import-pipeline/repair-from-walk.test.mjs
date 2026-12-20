@@ -272,3 +272,14 @@ test('new chains fuse end to end with earlier overlay joins and replace them (BU
   same(fused.joins, [{ joinId: 'join:x:1', groupId: 'g', blockIds: ['a', 'b', 'c', 'd', 'e'], itemIds: ['ia', 'ib', 'ic', 'id', 'ie'],
     key: 'k1,k2', reason: 'r1；r2；n1；n2' }])
 })
+
+test('an earlier join extended at both ends in one run keeps all its blocks (BUB-537 review)', async () => {
+  const { fuseWithEarlierJoins } = await import('./repair-from-walk.mjs')
+  const { deepStrictEqual: same } = await import('node:assert/strict')
+  const position = new Map(['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((id, index) => [id, index]))
+  const earlier = [{ joinId: 'join:x:1', groupId: 'g', fragments: [{ blockId: 'b3', itemId: 'i3' }, { blockId: 'b4', itemId: 'i4' }], reason: 'old' }]
+  const pair = (upper, lower, key) => ({ groupId: 'g', blockIds: [upper, lower], itemIds: [`i${upper.slice(1)}`, `i${lower.slice(1)}`], keys: [key], reasons: [key] })
+  const fused = fuseWithEarlierJoins([pair('b2', 'b3', 'k1'), pair('b4', 'b5', 'k2')], earlier, position)
+  same(fused.replaces, ['join:x:1'])
+  same(fused.joins.map(join => [join.joinId, join.blockIds, join.itemIds]), [['join:x:1', ['b2', 'b3', 'b4', 'b5'], ['i2', 'i3', 'i4', 'i5']]])
+})
