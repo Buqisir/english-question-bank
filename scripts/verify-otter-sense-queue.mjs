@@ -650,7 +650,7 @@ try {
     assert.deepEqual(dropFoldedSingleSense(queue, new Set()).items.map(item => item.singleSense), [null, 'w:develop#s1'],
       'an old server answer for developed is dropped; develops keeps it')
     assert.deepEqual(sensesForSurface(develop.senses, 'develops').map(sense => sense.senseId), ['w:develop#s1'])
-    assert.deepEqual(formHit(queue.items[0], queue.entries), [{ entryId: 'w:develop', form: 'developed' }])
+    assert.deepEqual(formHit(queue.items[0], queue.entries), [{ entryId: 'w:develop', form: 'developed', senseForm: 'developed' }])
     assert.deepEqual(formHit(queue.items[1], queue.entries), [])
     const item = { paperId: 'p', blockKey: 'b', sentence: 0, start: 4, end: 13, blockHash: 'hhhhhhhh', surface: 'developed',
       sentenceText: 'Old developed towns', candidates: ['w:develop'] }
@@ -672,7 +672,7 @@ try {
     assert.equal(formStatus(catalog, metas, [{ e: 'w:develop', form: 'developed' }])[0].released, true)
     // 英式词头的 form 用英式拼写（organised），卷里多是美式：两边折叠后比；三份 foldForm 规则一致。
     // 优先用词条自己的拼写变体（formAltsOf），foldForm 兜底；neighbor.py 的 fold_form 和 foldForm 对拍。
-    const { foldForm, formAltsOf } = await import('../shared/paper-dictionary/senseForm.mjs')
+    const { foldForm, formAltsOf } = await import('../shared/paper-dictionary/formOnlySenseMatch.mjs')
     const words = ['organised', 'organized', 'neighbouring', 'neighboring', 'laboured', 'labored', 'coloured', 'colored', 'travelled',
       'traveled', 'centred', 'centered', 'practised', 'filled', 'four', 'analysis', 'Developed']
     const { execFileSync: runPy } = await import('node:child_process')
@@ -695,7 +695,9 @@ try {
     const organise = senseEntryOf({ entryId: 'w:organise', senses: [{ senseId: 'w:organise#s1' }, { senseId: 'w:organise#s3', form: 'organised' }] })
     assert.equal(singleSenseOf(organise, 'mock', null, 'organized'), null, 'the American spelling of a British form is held too')
     assert.equal(singleSenseOf(organise, 'mock', null, 'organises'), 'w:organise#s1')
-    assert.deepEqual(formHit({ candidates: ['w:organise'], surface: 'Organized' }, { 'w:organise': organise }), [{ entryId: 'w:organise', form: 'organized' }])
+    assert.deepEqual(formHit({ candidates: ['w:organise'], surface: 'Organized' }, { 'w:organise': organise }), [{ entryId: 'w:organise', form: 'organized', senseForm: 'organised' }])
+    assert.match(packetItem({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 9, blockHash: 'hhhhhhhh', surface: 'Organized', sentenceText: 'Organized trips',
+      candidates: ['w:organise'] }, { paper: { tier: 'mock' }, entries: { 'w:organise': organise } }, 0).formNote, /仅 organised.*另一种拼法/, 'the note names the sense label the Agent sees')
     console.log('ok form senses: form rows skip single-sense and neighbor until released; other forms keep the shortcut; release counts only agent/editor rows on that form')
   }
   const { thinContext } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

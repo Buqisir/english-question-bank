@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { senseEntryOf } from './otter.mjs'
-import { formMatches } from '../../shared/paper-dictionary/senseForm.mjs'
+import { formMatches } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 import { roleOf } from './otterIndex.mjs'
 import { coveredByParts, judgedPhraseParts, phrasePartsOf } from './phraseCover.mjs'
 
