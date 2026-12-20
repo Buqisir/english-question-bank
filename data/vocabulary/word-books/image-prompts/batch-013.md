@@ -1,8 +1,8 @@
-# 词图第 013 批（已出 298 张，画风 v3）
+# 词图第 013 批（已出 309 张，画风 v3）
 
-第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 500 个：A 2 / B 68 / C 228 / N 202；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 500 个：A 2 / B 68 / C 239 / N 191；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 97 / 多人 103 / 只有手 23 / 无人 75（无人或只有手 32.9%）。例句：新写已批 281、真题 15、已批 2。
+统计：一个人 100 / 多人 110 / 只有手 23 / 无人 76（无人或只有手 32.0%）。例句：新写已批 292、真题 15、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -304,3 +304,14 @@
 | 296 | make the best of sth | 短语 尽量利用现有资源或机会 | We made the best of the sunny day and went swimming. | 新写已批 | people | nature | Kids jump into a lake on a sunny day. |
 | 297 | push for sth | 短语 努力争取；大力推动 | The students pushed for a new playground. | 新写已批 | people | school | Students hand a big drawing of a playground to the headmaster. |
 | 298 | take pride in sb/sth | 短语 为……感到自豪；以……为荣 | She takes pride in her garden. | 新写已批 | person | home | A woman stands smiling in a neat, blooming garden. |
+| 299 | time | n. 时刻 | It's time for bed, so put the book down. | 新写已批 | people | home | A mother in a bedroom doorway nods at a wall clock while a boy in pyjamas closes his book. |
+| 300 | break (sth) down | 短语 拆分；分步骤说明 | The teacher broke the problem down into three small steps. | 新写已批 | people | school | A teacher at the board draws three boxes in a row joined by lines while students copy. |
+| 301 | break | adj. 破产；身无分文 | After buying the gifts, I was completely broke. | 新写已批 | person | home | A boy turns out his empty trouser pockets beside a pile of wrapped gifts. |
+| 302 | classified | adj. 分门别类的 | The library books are classified by subject. | 新写已批 | none | school | Library shelves with books grouped by shape icons on shelf edges: globes, plants, rockets. |
+| 303 | overestimate | v. 高估 | He overestimated how many books he could carry. | 新写已批 | person | school | A boy staggers as a too-tall stack of books topples from his arms in a corridor. |
+| 304 | private | adj. 私下的 | The coach spoke to him in private after the game. | 新写已批 | people | sport | A coach and a player talk quietly in an empty changing room, teammates leaving through the far door. |
+| 305 | pricey | adj. 昂贵的 | Those trainers are too pricey for me. | 新写已批 | person | public | A girl in a shoe shop flips a price tag on a trainer and pulls a face. |
+| 306 | unhelpful | adj. 没有帮助的 | The unhelpful clerk kept looking at his phone. | 新写已批 | people | public | An old woman at a counter holds up a form while the clerk scrolls his phone. |
+| 307 | get over sb/sth | 短语 从情绪打击中走出来；不再为某事介怀 | He soon got over losing the final. | 新写已批 | people | sport | A boy with a silver medal laughs with teammates over pizza. |
+| 308 | magic | adj. 奇妙的 | Watching the first snow was a magic moment. | 新写已批 | people | home | Two small children with faces pressed to a window watch snowflakes falling at night. |
+| 309 | over | prep. 通过某种媒介 | We talked to Grandma over a video call. | 新写已批 | people | home | Two kids wave at a tablet on the kitchen table showing their grandmother's face. |
