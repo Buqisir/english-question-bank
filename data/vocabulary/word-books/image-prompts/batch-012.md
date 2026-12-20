@@ -1,8 +1,8 @@
-# 词图第 012 批（已出 156 张，画风 v3）
+# 词图第 012 批（已出 230 张，画风 v3）
 
-第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 200 个：A 30 / B 59 / C 67 / N 44；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 300 个：A 43 / B 94 / C 93 / N 70；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 32 / 多人 51 / 只有手 20 / 无人 53（无人或只有手 46.8%）。例句：新写已批 144、真题 9、已批 3。
+统计：一个人 56 / 多人 74 / 只有手 27 / 无人 73（无人或只有手 43.5%）。例句：新写已批 210、真题 17、已批 3。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -162,3 +162,77 @@
 | 154 | football | n. 美式橄榄球（球） | He threw the football across the yard. | 新写已批 | person | home | A boy throws an American football in a backyard. |
 | 155 | full | adj. 充实的 | Grandma has lived a full life. | 新写已批 | person | home | An old woman smiles over a photo album of travels and family. |
 | 156 | get along | 短语 相处；相处融洽 | Our cat and dog get along well. | 新写已批 | none | home | A cat and a dog curled up together on a rug. |
+| 157 | high point | 名词短语 （地形的）高点；最高处 | We rested at the high point of the trail. | 新写已批 | people | nature | Hikers rest on rocks at the top of a trail with valleys below. |
+| 158 | home | n. 家乡 | Grandpa's home is a small mountain village. | 新写已批 | none | nature | A small village of old houses in a green mountain valley. |
+| 159 | house | v. 给……提供住处 | This shelter houses lost dogs. | 新写已批 | none | public | Dogs resting in clean kennels inside a shelter. |
+| 160 | in print | 短语 以印刷形式；以纸质版呈现 | My poem appeared in print in the school magazine. | 新写已批 | person | school | A girl proudly holds open a school magazine with her poem page. |
+| 161 | make money | 短语 赚钱；获利 | The kids made money by washing cars. | 新写已批 | people | home | Kids with sponges and buckets wash a car in a driveway. |
+| 162 | offender | n. 肇事者 | The park keeper caught the offender throwing litter. | 新写已批 | people | nature | A park keeper stops a man who has just dropped a can on the grass. |
+| 163 | pocket money | 短语 零花钱 | I save my pocket money in a jar. | 新写已批 | hands | close-up | Hands drop coins into a glass jar. |
+| 164 | pound | v. （头部）阵阵钝痛 | My head was pounding after the long exam. | 新写已批 | person | school | A student leaves an exam hall holding her temples. |
+| 165 | procession | n. 队伍；游行 | A long procession of lanterns moved through the street. | 新写已批 | people | street | A line of people carrying paper lanterns walks down a night street. |
+| 166 | pull | v. 拔出 | Dad pulled the nail out of the board. | 新写已批 | hands | close-up | Hands pull a nail from a board with a claw hammer. |
+| 167 | quarter | n. 圈舍；动物的栖身处 | The horses returned to their winter quarters. | 新写已批 | none | nature | Horses walking into a long stable in the snow. |
+| 168 | radio | v. 用无线电联络 | I radioed the camp manager for help. | 真题 | person | nature | A woman in a tent talks into a walkie-talkie. |
+| 169 | read | v. 解读 | The old sailor read the sky and said a storm was coming. | 新写已批 | person | travel | An old sailor on a dock studies dark clouds on the horizon. |
+| 170 | rise | n. 小山坡 | The house stands on a small rise. | 新写已批 | none | nature | A farmhouse on a gentle rise above flat fields. |
+| 171 | run | v. 刊登 | The local paper ran a story about our school garden. | 新写已批 | people | school | Students gather round a newspaper showing a photo of their garden. |
+| 172 | season | adj. 经验丰富的 | A seasoned volunteer, he has been singing in care homes since he was six. | 真题 | people | public | A boy sings to elderly people in a care home lounge. |
+| 173 | separate | adj. 各自的 | The twins have separate bedrooms. | 新写已批 | people | home | Two twins wave goodnight from two side-by-side bedroom doors. |
+| 174 | set | v. 位于 | The family-run park is set in a wonderful woodland environment. | 真题 | none | nature | A small family park of picnic tables and paths among tall woodland trees. |
+| 175 | skate | n. 鳐 | A skate glided over the sea floor. | 新写已批 | none | nature | A skate with wide flat fins glides over sand underwater. |
+| 176 | skirt | v. 沿着……的边缘 | The path skirts the lake. | 新写已批 | none | nature | A path running along the edge of a lake. |
+| 177 | spare | v. 使免受 | The fire spared the old church. | 新写已批 | none | nature | An old stone church standing untouched among burnt trees. |
+| 178 | success | n. 成功的事物 | The school play was a big success. | 新写已批 | people | school | Actors bow on stage as the audience stands and claps. |
+| 179 | surface | v. 浮出水面 | The diver surfaced next to the boat. | 新写已批 | person | nature | A diver's head breaks the water surface beside a small boat. |
+| 180 | throw | v. 甩开 | The horse threw its rider. | 新写已批 | person | sport | A rider tumbles off a bucking horse into soft sand. |
+| 181 | throw | n. 盖毯 | A warm throw lies on the sofa. | 新写已批 | none | home | A knitted throw over the arm of a sofa. |
+| 182 | top | adj. 最高处的 | The cookies are on the top shelf. | 新写已批 | person | home | A small boy on tiptoe reaches up toward a cookie jar on the top shelf. |
+| 183 | watch | n. 监视 | A goose kept watch over the farm. | 新写已批 | none | nature | A goose stands alert at a farm gate. |
+| 184 | wide | adj. 大张着的 | The baby's eyes were wide with surprise. | 新写已批 | person | home | A baby with wide eyes watches a soap bubble. |
+| 185 | zoo | n. 乱糟糟的地方 | My bedroom is a zoo! | 新写已批 | none | home | A very messy bedroom with clothes, toys and books everywhere. |
+| 186 | hello | n. 问候；一声「你好」 | She said a shy hello to the new girl. | 新写已批 | people | school | A girl gives a small wave to a new classmate at the desk beside her. |
+| 187 | in vain | 短语 徒劳地；白费力气 | He ran in vain to catch the bus. | 新写已批 | person | street | A boy runs after a bus that is pulling away. |
+| 188 | new | adj. 新手的；刚开始从事的 | One of the biggest mistakes new runners make is doing too much too soon. | 真题 | people | sport | A group of beginner runners sprints too fast at the start of a park run. |
+| 189 | social | adj. 群居的 | Ants are social insects. | 新写已批 | none | close-up | Ants working together carrying a leaf into their nest. |
+| 190 | work wonders | 短语 产生奇效；取得出乎意料的好效果 | A hot bath works wonders after a long day. | 新写已批 | person | home | A woman relaxes in a bath with her eyes closed. |
+| 191 | confidently | adv. 自信地；有把握地 | She answered the question confidently. | 新写已批 | person | school | A girl stands at her desk answering, chin up. |
+| 192 | disconnect | v. 断开连接 | He disconnected the old printer. | 新写已批 | hands | close-up | Hands unplug a cable from the back of a printer. |
+| 193 | loyal | adj. 忠诚的 | For 180 days, Molly, a loyal dog, kept waiting by the gate. | 真题 | none | home | A dog sits waiting by a garden gate in falling leaves. |
+| 194 | secret | n. 诀窍 | The secret of Grandma's dumplings is fresh ginger. | 新写已批 | hands | close-up | Old hands grate fresh ginger into a bowl of dumpling filling. |
+| 195 | sharply | adv. 尖锐地；陡然地 | The road turns sharply at the cliff. | 新写已批 | none | travel | A mountain road with a sharp hairpin bend. |
+| 196 | bad | adj. 变质的；腐坏的 | This milk is bad. | 新写已批 | person | home | A boy sniffs a glass of milk and pulls a face. |
+| 197 | bring (sb/sth) in | 短语 引进；纳入（物种、观点、规则等） | The farm brought in a new kind of sheep. | 新写已批 | none | nature | Woolly sheep of a new breed stepping off a truck onto a farm. |
+| 198 | difficult | adj. （人）难相处的；难应付的 | Our grumpy neighbour is difficult. | 新写已批 | people | home | An old man scowls holding a football that kids kicked into his garden. |
+| 199 | give up on sb/sth | 短语 对某人或某事失去信心；不再抱希望 | The coach never gave up on the weakest player. | 新写已批 | people | sport | A coach stays late to practise passing with one boy. |
+| 200 | go into sth | 短语 （资金、精力等）投入；用于 | Weeks of work went into the wedding cake. | 新写已批 | person | work | A baker adds the last sugar flower to a tall cake. |
+| 201 | great | int. 太好了 | "Great! We won!" shouted my brother. | 新写已批 | people | home | A boy jumps up cheering on the sofa with his sister. |
+| 202 | look | n. 审视 | The doctor took a look at my throat. | 新写已批 | people | public | A doctor looks into a girl's open mouth with a small light. |
+| 203 | through | adv. 从头到尾 | She read the book through in one night. | 新写已批 | person | home | A girl in bed closes a thick book as dawn shows at the window. |
+| 204 | without a second thought | 短语 不假思索地；毫不犹豫地 | Without a second thought, he jumped in to save the dog. | 新写已批 | person | nature | A boy jumps into a pond toward a struggling dog. |
+| 205 | address | v. 向某人或一群人讲话 | The headmaster addressed the whole school. | 新写已批 | people | school | A headmaster speaks from a stage to rows of students. |
+| 206 | along the way | 短语 沿途；一路上 | We picked flowers along the way. | 新写已批 | people | nature | Two kids pick wildflowers beside a country path. |
+| 207 | awake | v. 醒来；唤醒 | On the morning of her seventh birthday, Zahara awoke feeling excited. | 真题 | person | home | A girl wakes up in bed, eyes bright and excited. |
+| 208 | be good for | 短语 对……有益 | Fruit is good for you. | 新写已批 | person | home | A child bites into a fresh apple. |
+| 209 | by mistake | 短语 由于弄错；无意中做错 | He got on a train by mistake. | 真题 | person | travel | A man on a train looks out at an unexpected station, worried. |
+| 210 | by myself | 短语 我独自一人；无人陪伴 | I walked home by myself. | 新写已批 | person | street | A girl walks alone along a quiet street with her backpack. |
+| 211 | come true | 短语 （愿望、预言等）成真；成为现实 | Her dream of flying came true. | 新写已批 | person | travel | A young woman pilot smiles in a small plane's cockpit. |
+| 212 | correctly | adv. 正确地 | He set the table correctly. | 新写已批 | hands | home | Hands place forks on the left of a neatly set plate. |
+| 213 | disagree | v. 不同意；持不同看法 | The two friends disagreed about the film. | 新写已批 | people | public | Two friends leaving a cinema, one thumbs up, one thumbs down. |
+| 214 | hold | v. 吸引住（注意力） | The puppet show held the children's attention. | 新写已批 | people | school | Children sit spellbound before a puppet theatre. |
+| 215 | hold | v. 憋住（气） | She held her breath under water. | 新写已批 | person | sport | A girl underwater with puffed cheeks and pinched nose. |
+| 216 | inside | prep. 到……里面 | The cat ran inside the box. | 新写已批 | none | home | A cat leaping into a cardboard box. |
+| 217 | lead to | 短语 通向；通往 | This path leads to the beach. | 新写已批 | none | nature | A sandy path through dunes to the sea. |
+| 218 | live | adj. 活的 | The market sells live crabs. | 新写已批 | none | public | Live crabs crawling in a basket at a market stall. |
+| 219 | lost | adj. 丢失的 | We found the lost key under the sofa. | 新写已批 | hands | home | A hand reaches under a sofa and finds a key. |
+| 220 | medical | adj. 学医的 | The medical students practised on a dummy. | 新写已批 | people | school | Students in white coats practise CPR on a training dummy. |
+| 221 | operate | v. 经营；管理 | Her family operates a small hotel by the sea. | 新写已批 | people | travel | A family greets guests at the door of a small seaside hotel. |
+| 222 | place | n. 位置；座位 | He kept a place for me in the line. | 新写已批 | people | public | A boy in a queue waves his friend over to the spot beside him. |
+| 223 | pull | v. 牵引 | Two horses pulled the cart. | 新写已批 | none | nature | Two horses pulling a wooden cart along a country road. |
+| 224 | short | adj. 矮的 | The short boy stood on a box to see the parade. | 新写已批 | person | street | A short boy on a crate peers over a crowd. |
+| 225 | stop | v. 短暂停留 | We stopped at a café for lunch. | 新写已批 | people | travel | A family sits down at a roadside café table, car parked behind. |
+| 226 | suffering from | 短语 患有（疾病）；受（病痛等）困扰 | She is suffering from hay fever. | 新写已批 | person | nature | A girl sneezes in a field of flowers. |
+| 227 | treat | v. 请客 | Dad treated us to ice cream. | 新写已批 | people | street | A father hands ice cream cones to two kids at a stand. |
+| 228 | underestimate | v. 低估 | Never underestimate a small dog. | 新写已批 | none | nature | A tiny dog chases a big dog across a lawn. |
+| 229 | use sth up | 短语 用完；耗尽 | We used up all the paint. | 新写已批 | hands | close-up | Hands squeeze an empty paint tube over a finished painting. |
+| 230 | absent | adj. 不存在的；缺少的 | His usual big toothy smile was absent today. | 真题 | person | school | A boy at the school gate without his usual big smile, looking down. |
