@@ -1,8 +1,8 @@
-# 词图第 012 批（已出 294 张，画风 v3）
+# 词图第 012 批（已出 359 张，画风 v3）
 
-第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 400 个：A 46 / B 119 / C 129 / N 106；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 012 批 = 「画满所有义项」圈一第七批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 2561–3060 个义项（第 011 批之后）逐条判能不能画（已判 500 个：A 56 / B 152 / C 151 / N 141；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 76 / 多人 103 / 只有手 30 / 无人 85（无人或只有手 39.1%）。例句：新写已批 269、真题 22、已批 3。
+统计：一个人 96 / 多人 131 / 只有手 34 / 无人 98（无人或只有手 36.8%）。例句：新写已批 323、真题 32、已批 4。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -300,3 +300,68 @@
 | 292 | to the best of one's ability | 固定短语 尽自己所能；尽力而为 | He always participated to the best of his ability in whatever they were doing. | 真题 | person | sport | A boy in a wheelchair throws a ball as hard as he can in a team game. |
 | 293 | adaptive | adj. 适应性的；会随情况调整的 | The adaptive bike lets my brother ride with us. | 新写已批 | people | nature | A boy pedals a hand-cycle alongside his sister on a park path. |
 | 294 | affection | n. 喜爱；依恋 | The cat showed affection by rubbing my leg. | 新写已批 | none | home | A cat rubs against a person's ankle. |
+| 295 | overly | adv. 过度地 | The puppy was overly excited to see us. | 新写已批 | none | home | A puppy leaps and spins at the front door, knocking over a shoe. |
+| 296 | programme | v. 编写计算机程序 | She programmed the robot to dance. | 新写已批 | person | school | A girl at a laptop watches a small robot dance on the table. |
+| 297 | relax | adj. 令人放松的 | A walk by the sea is relaxing. | 新写已批 | person | nature | A woman walks barefoot along the shore at sunset. |
+| 298 | spirit | n. 心情 | She was in high spirits. | 真题 | person | school | A girl skips happily down the school steps. |
+| 299 | all of a sudden | 短语 突然；一下子 | All of a sudden, Mateo jumped up from where he was sitting on the kitchen floor. | 真题 | person | home | A boy suddenly jumps up from the kitchen floor where he was sitting. |
+| 300 | by herself | 短语 她独力完成；靠她自己 | She built the treehouse by herself. | 新写已批 | person | home | A girl hammers the last board onto a treehouse. |
+| 301 | come in | 短语 （比赛中）取得某个名次 | I came in last, but I finished! | 新写已批 | person | sport | A smiling boy crosses the finish line alone, the other runners resting. |
+| 302 | daydream | n. 白日幻想 | He was lost in a daydream during class. | 新写已批 | person | school | A boy rests his chin on his hand, gazing out of the classroom window. |
+| 303 | eye-catching | adj. 引人注意的 | She wore an eye-catching hat. | 新写已批 | person | public | A woman in a huge flowered hat at a garden party, heads turning. |
+| 304 | grow | v. 长出 | The tadpole grew legs. | 新写已批 | none | close-up | A tadpole with small back legs swimming among pond weeds. |
+| 305 | have a good time | 短语 玩得开心；过得愉快 | We had a good time at the beach. | 新写已批 | people | nature | Friends splash and laugh in the shallow waves. |
+| 306 | in order | 短语 井井有条；收拾妥当 | Keep your desk in order. | 新写已批 | none | school | A neat school desk with books stacked and pencils lined up. |
+| 307 | intentionally | adv. 有意地；故意地 | He intentionally left the door open for the cat. | 新写已批 | person | home | A man props the back door open with a shoe as a cat comes up the path. |
+| 308 | know-how | n. 技能；诀窍 | Grandpa has the know-how to fix any bike. | 新写已批 | person | home | An old man repairs a bike wheel in his garage full of tools. |
+| 309 | lift | n. 电梯 | We took the lift up. | 新写已批 | people | public | A family stands inside an open lift with shopping bags. |
+| 310 | mess | n. 混乱或棘手的局面 | The traffic jam was a real mess. | 新写已批 | none | street | Cars jammed in every direction at a crossroads. |
+| 311 | move on to sth | 短语 转到下一项；接着做…… | After lunch, we moved on to painting. | 新写已批 | people | school | Kids clear lunch boxes off a table and spread out paints. |
+| 312 | on business | 短语 因公；出差 | She has to travel on business. | 真题 | person | travel | A woman in a suit with a small suitcase walks through an airport. |
+| 313 | praise | n. 称赞 | The teacher gave her praise for her painting. | 新写已批 | people | school | A teacher smiles warmly at a girl holding up her painting. |
+| 314 | produce | v. 培养出（人才） | This small school has produced many good runners. | 新写已批 | people | school | Young runners train on a rough track beside a small country school. |
+| 315 | read | n. 供阅读的作品 | This book is a good read. | 新写已批 | person | home | A boy on a beanbag can't put a book down. |
+| 316 | read | v. 朗读（过去时） | Dad read us a story last night. | 新写已批 | people | home | A father reads a picture book to two kids in bed. |
+| 317 | ready | adj. 可以立即使用的 | The tent is ready to use in a minute. | 新写已批 | none | nature | A pop-up tent springing open on a grassy campsite. |
+| 318 | row | v. 划船 | We rowed across the lake. | 新写已批 | people | nature | Two kids row a small boat across a calm lake. |
+| 319 | rush hour | 短语 交通高峰期 | The trains are packed at rush hour. | 新写已批 | people | travel | A crowded train carriage full of standing commuters. |
+| 320 | show | v. 给……指路 | A kind girl showed us the way to the station. | 新写已批 | people | street | A girl walks with a lost tourist couple carrying suitcases along a street. |
+| 321 | space | v. 按间隔排列 | Space the seeds evenly in the soil. | 新写已批 | hands | close-up | Hands press seeds into soil in an even row. |
+| 322 | stop | n. 停留 | Our first stop was a waterfall. | 新写已批 | people | travel | A family stands at a viewing rail in front of a waterfall. |
+| 323 | straight | adj. 直的 | The road runs straight through the desert for miles. | 已批 | none | travel | A straight road running through a flat desert to the horizon. |
+| 324 | turn | n. 弯道 | The runner leaned into the turn on the track. | 新写已批 | person | sport | A sprinter leans into the bend of a running track. |
+| 325 | uneasy | adj. 不安的；担忧的 | The dog felt uneasy at the vet's. | 新写已批 | none | public | A dog with its tail tucked hides behind a chair in a vet's waiting room. |
+| 326 | unused | adj. 未使用的 | The unused room is full of boxes. | 新写已批 | none | home | A dusty spare room piled with boxes and an old chair. |
+| 327 | viewpoint | n. 观察位置；观景点 | We stopped at a viewpoint above the valley. | 新写已批 | people | travel | Travellers at a lookout point gaze over a wide valley. |
+| 328 | weigh | v. 称重 | The nurse weighed the baby. | 新写已批 | people | public | A nurse places a baby on a scale while the mother watches. |
+| 329 | at one's best | 固定短语 处于最佳状态；展现最高水平 | The garden is at its best in spring. | 新写已批 | none | home | A garden in full spring bloom. |
+| 330 | be good for | 短语 适合（某种用途或活动） | This gentle slope is good for beginners. | 新写已批 | people | sport | Young skiers wobble down a gentle snowy slope with an instructor. |
+| 331 | be made up of sth | 句型 由……组成 | Our team is made up of boys and girls. | 新写已批 | people | sport | A mixed team of boys and girls poses with a ball. |
+| 332 | bring (sb/sth) up | 短语 提起（话题）；提出（问题） | She brought up the school trip at dinner. | 新写已批 | people | home | A girl talks excitedly at the dinner table while her parents listen. |
+| 333 | by himself | 短语 他靠自己；独力完成 | He fixed the bike by himself. | 新写已批 | person | home | A boy proudly spins the wheel of an upturned bike he has fixed. |
+| 334 | corner office | 名词短语 高管的转角办公室；借指高管或高管地位 | Mum finally got the corner office. | 新写已批 | person | work | A woman unpacks a box in an office with big windows on two sides. |
+| 335 | day out | 名词短语 当天往返的出游；一日游 | We had a day out at the seaside. | 新写已批 | people | travel | A family walks along a seaside pier eating ice cream. |
+| 336 | dirty look | 名词短语 表示不满或责怪的眼神 | The librarian gave us a dirty look. | 新写已批 | people | school | A librarian glares over her glasses at two giggling kids. |
+| 337 | do business | 动词短语 做生意；进行商业往来 | Farmers do business at the weekly market. | 新写已批 | people | public | Farmers sell vegetables to buyers at a busy outdoor market. |
+| 338 | eat away | 短语 逐渐侵蚀；慢慢损坏 | The sea has eaten away the cliff. | 新写已批 | none | nature | A cliff with a deep cave cut by waves at its base. |
+| 339 | get in the way | 短语 挡路；挡在前面 | The cat got in the way when I did my homework. | 新写已批 | none | home | A cat lies across an open exercise book on a desk. |
+| 340 | go to sleep | 动词短语 入睡；睡着 | The baby went to sleep. | 新写已批 | person | home | A baby asleep in a cot. |
+| 341 | high season | 名词短语 旅游旺季 | The beach is crowded in high season. | 新写已批 | people | travel | A crowded beach covered with umbrellas and towels. |
+| 342 | in the middle of sth | 短语 在……的中央；在……之中 | We were stuck in the middle of the lake with a dead motor. | 真题 | people | nature | Two people sit in a small motorboat in the middle of a lake, the motor silent. |
+| 343 | inside | n. 内瓤 | The inside of the melon is juicy and sweet. | 新写已批 | hands | close-up | Hands cut open a melon to show its juicy inside. |
+| 344 | just in time | 固定短语 刚好来得及；及时赶上 | I caught her just in time and noticed her swollen knee. | 真题 | people | home | A girl catches her little sister just before she falls on the stairs. |
+| 345 | look up to sb | 短语 敬佩；仰慕 | Oliver’s skills got better, but he still looked up to Peter. | 真题 | people | sport | A younger boy watches an older boy dribble a ball, full of admiration. |
+| 346 | missing | adj. 失踪的；找不到的 | One day, while shopping, I noticed that one of my mittens was missing. | 真题 | hands | public | A hand holds up one mitten in a shop aisle, the other mitten gone. |
+| 347 | open | v. 开立账户 | Dad helped me open a bank account. | 新写已批 | people | public | A father and teenager sit at a bank desk with a clerk. |
+| 348 | part | v. 把……分开 | She parted the curtains to let in the sun. | 新写已批 | hands | home | Hands part curtains, sunlight streaming in. |
+| 349 | part | adj. 告别时的 | At every stop, Jim accepted the parting good wishes of families that had become his own. | 真题 | people | street | A mailman waves goodbye to families on their doorsteps. |
+| 350 | peace and quiet | 短语 不受打扰的安宁；清静 | Grandpa went fishing for some peace and quiet. | 新写已批 | person | nature | An old man fishes alone from a quiet riverbank at dawn. |
+| 351 | period | n. 一节课 | We had PE in the last period. | 新写已批 | people | school | Students run onto the field in PE kit in the afternoon sun. |
+| 352 | pick | v. 接电话 | She picked up the phone. | 新写已批 | person | home | A woman lifts a ringing phone to her ear. |
+| 353 | please | v. 使高兴；使满意 | The gift pleased Grandma. | 新写已批 | people | home | A grandmother smiles as she unwraps a knitted scarf from a child. |
+| 354 | point | adj. 尖的 | It has a pointed roof. | 真题 | none | street | A small house with a tall pointed roof. |
+| 355 | produce | v. 繁殖出（后代） | Our cat produced a litter of kittens. | 新写已批 | none | home | A mother cat lies in a basket with newborn kittens. |
+| 356 | put (sth) on | 短语 露出（笑容等）；做出（某种表情） | As they came in my direction, I put on my brightest and happiest smile. | 真题 | person | street | A girl puts on her brightest smile as people walk toward her. |
+| 357 | question | adj. 带着疑惑的 | She gave me a questioning look. | 新写已批 | person | school | A girl raises an eyebrow, head tilted. |
+| 358 | race | n. 争相赶在某时间前做某事 | It was a race to bring in the hay before the rain. | 新写已批 | people | nature | Farmers rush to load hay onto a cart under dark clouds. |
+| 359 | readily | adv. 欣然地；毫不犹豫地 | He readily agreed to help. | 新写已批 | people | home | A boy nods eagerly as a neighbour asks for help carrying boxes. |
