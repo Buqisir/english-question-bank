@@ -3,25 +3,25 @@
   "batch": 13,
   "createdAt": "2026-12-20",
   "styleGuide": "style-guide-v2.md",
-  "note": "第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 200 个：A 2 / B 40 / C 85 / N 73；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。",
+  "note": "第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 300 个：A 2 / B 56 / C 127 / N 115；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。",
   "promptPrefix": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. ",
   "stats": {
-    "items": 127,
-    "none": 36,
-    "hands": 10,
-    "person": 35,
-    "people": 46,
-    "noPeopleShare": 0.362,
+    "items": 185,
+    "none": 50,
+    "hands": 16,
+    "person": 56,
+    "people": 63,
+    "noPeopleShare": 0.357,
     "sentenceTypes": {
-      "new-owner-approved": 119,
-      "exam-sentence": 7,
-      "approved": 1
+      "new-owner-approved": 174,
+      "exam-sentence": 9,
+      "approved": 2
     },
-    "judged": 200,
+    "judged": 300,
     "grades": {
-      "C": 85,
-      "N": 73,
-      "B": 40,
+      "C": 127,
+      "N": 115,
+      "B": 56,
       "A": 2
     },
     "plannedCandidates": 500,
@@ -1227,6 +1227,606 @@
       "headword": "downside",
       "gloss": "不利的一面；缺点",
       "grade": "N"
+    },
+    {
+      "senseId": "w:energize#s1",
+      "headword": "energize",
+      "gloss": "使精力充沛",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:free-sb-sth-up#s1",
+      "headword": "free sb/sth up",
+      "gloss": "使某人腾出时间或精力；腾出（时间、空间、资源等）",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:fundraising#s1",
+      "headword": "fundraising",
+      "gloss": "筹款；募捐",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:happy#s2",
+      "headword": "happy",
+      "gloss": "满意的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:helpless#s1",
+      "headword": "helpless",
+      "gloss": "无法自卫的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:ignorant#s1",
+      "headword": "ignorant",
+      "gloss": "无知的；缺乏知识的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:imaginary#s1",
+      "headword": "imaginary",
+      "gloss": "想象中的；虚构的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:incoming#s1",
+      "headword": "incoming",
+      "gloss": "进来的；即将到来的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:insignificant#s1",
+      "headword": "insignificant",
+      "gloss": "不重要的；影响很小的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:irrelevant#s1",
+      "headword": "irrelevant",
+      "gloss": "不相关的；不切题的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:legend#s1",
+      "headword": "legend",
+      "gloss": "传说",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:literal#s1",
+      "headword": "literal",
+      "gloss": "字面上的；按原话的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:nonstop#s1",
+      "headword": "nonstop",
+      "gloss": "不停地；连续不断地",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:openness#s1",
+      "headword": "openness",
+      "gloss": "开放；包容",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:optional#s1",
+      "headword": "optional",
+      "gloss": "可选的；非必需的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:organizational#s1",
+      "headword": "organizational",
+      "gloss": "组织方面的；组织结构的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:overestimate#s1",
+      "headword": "overestimate",
+      "gloss": "高估",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:popular#s3",
+      "headword": "popular",
+      "gloss": "面向大众的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:regenerative#s1",
+      "headword": "regenerative",
+      "gloss": "再生的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:result#s3",
+      "headword": "result",
+      "gloss": "成绩",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:silver-lining#s1",
+      "headword": "silver lining",
+      "gloss": "坏事中好的一面；困境中的一线希望",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:terrible#s3",
+      "headword": "terrible",
+      "gloss": "严重的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:thought#s3",
+      "headword": "thought",
+      "gloss": "思想",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:translate#s4",
+      "headword": "translate",
+      "gloss": "转化为结果",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:understandable#s1",
+      "headword": "understandable",
+      "gloss": "容易理解的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:unintentionally#s1",
+      "headword": "unintentionally",
+      "gloss": "无意地；不是故意地",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:uninterrupted#s1",
+      "headword": "uninterrupted",
+      "gloss": "不中断的；连续的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:whoever#s1",
+      "headword": "whoever",
+      "gloss": "无论谁；不管谁",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:willpower#s1",
+      "headword": "willpower",
+      "gloss": "意志力；坚持力",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:wonderland#s1",
+      "headword": "wonderland",
+      "gloss": "奇迹之地；神奇的地方",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:worth#s2",
+      "headword": "worth",
+      "gloss": "价值相当于",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:as-usual#s1",
+      "headword": "as usual",
+      "gloss": "像往常一样；照例",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:bias#s2",
+      "headword": "bias",
+      "gloss": "（统计、测量等的）系统性偏差",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:brave#s2",
+      "headword": "brave",
+      "gloss": "勇敢面对；冒着",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:economical#s1",
+      "headword": "economical",
+      "gloss": "节俭的；花钱谨慎的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:economically#s1",
+      "headword": "economically",
+      "gloss": "节省地；不浪费地",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:get-in-the-way#s1",
+      "headword": "get in the way",
+      "gloss": "妨碍；干扰（行动或进展）",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:hold-sb-sth-back#s1",
+      "headword": "hold (sb/sth) back",
+      "gloss": "阻碍；拖累；妨碍进展",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:ignorance#s1",
+      "headword": "ignorance",
+      "gloss": "无知；不了解",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:multicultural#s1",
+      "headword": "multicultural",
+      "gloss": "多种文化的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:photographic#s1",
+      "headword": "photographic",
+      "gloss": "摄影的；照片的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:politic#s1",
+      "headword": "politic",
+      "gloss": "明智的；审慎的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:prehistoric#s1",
+      "headword": "prehistoric",
+      "gloss": "史前的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:secondhand#s1",
+      "headword": "secondhand",
+      "gloss": "二手的；旧的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:sense#s4",
+      "headword": "sense",
+      "gloss": "理解",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:service#s3",
+      "headword": "service",
+      "gloss": "服务质量",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:smart#s4",
+      "headword": "smart",
+      "gloss": "聪明地",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:step-out-of#s1",
+      "headword": "step out of sth",
+      "gloss": "走出（舒适区等）；离开熟悉的环境或状态",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:take-over#s1",
+      "headword": "take (sth) over",
+      "gloss": "接手；接替",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:trouble#s2",
+      "headword": "trouble",
+      "gloss": "额外的麻烦",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:true#s5",
+      "headword": "true",
+      "gloss": "忠实于",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:unhappy#s1",
+      "headword": "unhappy",
+      "gloss": "不快乐的；难过的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:anyway#s3",
+      "headword": "anyway",
+      "gloss": "不管怎样；话说回来",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:applicable#s1",
+      "headword": "applicable",
+      "gloss": "适用的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:away#s4",
+      "headword": "away",
+      "gloss": "收起来；放到一边",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:capitalize#s1",
+      "headword": "capitalize",
+      "gloss": "用大写字母书写",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:cleanliness#s1",
+      "headword": "cleanliness",
+      "gloss": "清洁卫生",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:colour#s3",
+      "headword": "colour",
+      "gloss": "给某物上色；染色",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:colour#s4",
+      "headword": "colour",
+      "gloss": "肤色",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:continually#s1",
+      "headword": "continually",
+      "gloss": "反复地；频繁地",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:dryness#s1",
+      "headword": "dryness",
+      "gloss": "干燥",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:english#s5",
+      "headword": "English",
+      "gloss": "英格兰文学的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:enrichment#s1",
+      "headword": "enrichment",
+      "gloss": "丰富；充实",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:finalize#s1",
+      "headword": "finalize",
+      "gloss": "敲定；定案",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:inconsistency#s1",
+      "headword": "inconsistency",
+      "gloss": "不一致；前后不符",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:interplay#s1",
+      "headword": "interplay",
+      "gloss": "相互作用；互动关系",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:limitless#s1",
+      "headword": "limitless",
+      "gloss": "无限的；无边界的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:mind#s2",
+      "headword": "mind",
+      "gloss": "介意；在意",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:misconception#s1",
+      "headword": "misconception",
+      "gloss": "错误观念；误解",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:mislead#s1",
+      "headword": "mislead",
+      "gloss": "把……带错路",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:misunderstand#s1",
+      "headword": "misunderstand",
+      "gloss": "误解；误会",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:mystery#s2",
+      "headword": "mystery",
+      "gloss": "悬疑作品",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:natural#s4",
+      "headword": "natural",
+      "gloss": "自然的；不做作的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:needless#s1",
+      "headword": "needless",
+      "gloss": "不必要的；多余的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:off#s6",
+      "headword": "off",
+      "gloss": "休息；不工作或不上学",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:orderly#s1",
+      "headword": "orderly",
+      "gloss": "整齐的；井然有序的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:poor#s3",
+      "headword": "poor",
+      "gloss": "可怜的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:powerfully#s1",
+      "headword": "powerfully",
+      "gloss": "强有力地；用力地",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:progressive#s1",
+      "headword": "progressive",
+      "gloss": "进步的；先进的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:russian#s1",
+      "headword": "Russian",
+      "gloss": "俄罗斯人",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:silly#s2",
+      "headword": "silly",
+      "gloss": "逗趣的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:simple#s4",
+      "headword": "simple",
+      "gloss": "纯粹的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:take-action#s1",
+      "headword": "take action",
+      "gloss": "采取行动；采取措施",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:theatre#s2",
+      "headword": "theatre",
+      "gloss": "戏剧或舞台表演这种艺术",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:unanswered#s1",
+      "headword": "unanswered",
+      "gloss": "未回答的；未处理的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:uncontrollable#s1",
+      "headword": "uncontrollable",
+      "gloss": "无法控制的",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:uniformity#s1",
+      "headword": "uniformity",
+      "gloss": "一致；统一",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:unnatural#s1",
+      "headword": "unnatural",
+      "gloss": "不自然的；反常的",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:welcome#s3",
+      "headword": "welcome",
+      "gloss": "令人欣喜的",
+      "grade": "B"
+    },
+    {
+      "senseId": "w:work-out#s2",
+      "headword": "work (sth) out",
+      "gloss": "进展顺利；结果如愿",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:a-big-deal#s1",
+      "headword": "a big deal",
+      "gloss": "大事；重要的事",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:african#s2",
+      "headword": "African",
+      "gloss": "非洲人",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:be-yourself#s1",
+      "headword": "be yourself",
+      "gloss": "做真实的自己；表现出本来的样子",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:before#s4",
+      "headword": "before",
+      "gloss": "在……前面；在……面前",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:come-alive#s1",
+      "headword": "come alive",
+      "gloss": "（画面、故事等）变得生动；活起来",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:cut-down-on#s1",
+      "headword": "cut down on",
+      "gloss": "减少；削减（用量、消耗、产量等）",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:decide-on#s1",
+      "headword": "decide on sth",
+      "gloss": "选定；决定采用",
+      "grade": "C"
+    },
+    {
+      "senseId": "w:distinctly#s1",
+      "headword": "distinctly",
+      "gloss": "清楚地；明确地",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:downgrade#s1",
+      "headword": "downgrade",
+      "gloss": "降低等级",
+      "grade": "N"
+    },
+    {
+      "senseId": "w:earthen#s1",
+      "headword": "earthen",
+      "gloss": "泥土制的",
+      "grade": "B"
     }
   ],
   "drawQueue": [
@@ -1356,7 +1956,65 @@
     124,
     125,
     126,
-    127
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185
   ],
   "items": [
     {
@@ -5204,6 +5862,1757 @@
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I did my best in the race. Scene: A swimmer touches the wall, gasping, having given everything. Avoid: No numbers."
+    },
+    {
+      "seq": 128,
+      "candidate": 201,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:energize#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "energize",
+      "pos": "v.",
+      "sense": "使精力充沛",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "A morning swim energizes me.",
+        "chinese": "早上游个泳让我精神十足。",
+        "highlight": "energizes",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl climbs out of a lake at sunrise, arms raised, full of energy.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "nature",
+        "altZh": "配图：早上游个泳让我精神十足。",
+        "outputFile": "otter-energize--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: A morning swim energizes me. Scene: A girl climbs out of a lake at sunrise, arms raised, full of energy. Avoid: No text."
+    },
+    {
+      "seq": 129,
+      "candidate": 202,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:free-sb-sth-up#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "free sb/sth up",
+      "pos": "短语",
+      "sense": "使某人腾出时间或精力；腾出（时间、空间、资源等）",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Clearing the desk freed up space for my model.",
+        "chinese": "收拾桌子给我的模型腾出了地方。",
+        "highlight": "freed up",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Hands sweep books aside to make room for a model ship.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "home",
+        "altZh": "配图：收拾桌子给我的模型腾出了地方。",
+        "outputFile": "otter-free-sb-sth-up--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Clearing the desk freed up space for my model. Scene: Hands sweep books aside to make room for a model ship. Avoid: No text."
+    },
+    {
+      "seq": 130,
+      "candidate": 203,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:fundraising#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "fundraising",
+      "pos": "n.",
+      "sense": "筹款；募捐",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "Our class held a bake sale for fundraising.",
+        "chinese": "我们班办了个糕点义卖来筹款。",
+        "highlight": "fundraising",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Students sell cakes at a table in the school hall.",
+        "avoid": "No signs or prices.",
+        "people": "people",
+        "sceneCategory": "school",
+        "altZh": "配图：我们班办了个糕点义卖来筹款。",
+        "outputFile": "otter-fundraising--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Our class held a bake sale for fundraising. Scene: Students sell cakes at a table in the school hall. Avoid: No signs or prices."
+    },
+    {
+      "seq": 131,
+      "candidate": 204,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:happy#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "happy",
+      "pos": "adj.",
+      "sense": "满意的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The customer was happy with her new haircut.",
+        "chinese": "顾客对新发型很满意。",
+        "highlight": "happy",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A woman smiles at a mirror as the hairdresser holds up a hand mirror behind her.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：顾客对新发型很满意。",
+        "outputFile": "otter-happy--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The customer was happy with her new haircut. Scene: A woman smiles at a mirror as the hairdresser holds up a hand mirror behind her. Avoid: No text."
+    },
+    {
+      "seq": 132,
+      "candidate": 205,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:helpless#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "helpless",
+      "pos": "adj.",
+      "sense": "无法自卫的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The baby bird was helpless on the ground.",
+        "chinese": "小鸟掉在地上，毫无自卫能力。",
+        "highlight": "helpless",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A tiny featherless chick on the grass below a nest.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：小鸟掉在地上，毫无自卫能力。",
+        "outputFile": "otter-helpless--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The baby bird was helpless on the ground. Scene: A tiny featherless chick on the grass below a nest. Avoid: No people."
+    },
+    {
+      "seq": 133,
+      "candidate": 207,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:imaginary#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "imaginary",
+      "pos": "adj.",
+      "sense": "想象中的；虚构的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "My little sister has an imaginary friend.",
+        "chinese": "我妹妹有个想象中的朋友。",
+        "highlight": "imaginary",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A small girl pours pretend tea for an empty chair.",
+        "avoid": "No ghost figures.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：我妹妹有个想象中的朋友。",
+        "outputFile": "otter-imaginary--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: My little sister has an imaginary friend. Scene: A small girl pours pretend tea for an empty chair. Avoid: No ghost figures."
+    },
+    {
+      "seq": 134,
+      "candidate": 208,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:incoming#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "incoming",
+      "pos": "adj.",
+      "sense": "进来的；即将到来的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The incoming tide covered the sandcastle.",
+        "chinese": "涨上来的潮水淹没了沙堡。",
+        "highlight": "incoming",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Waves washing around a sandcastle on a beach.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：涨上来的潮水淹没了沙堡。",
+        "outputFile": "otter-incoming--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The incoming tide covered the sandcastle. Scene: Waves washing around a sandcastle on a beach. Avoid: No people."
+    },
+    {
+      "seq": 135,
+      "candidate": 211,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:legend#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "legend",
+      "pos": "n.",
+      "sense": "传说",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Grandpa told us the legend of the dragon.",
+        "chinese": "爷爷给我们讲了龙的传说。",
+        "highlight": "legend",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "An old man tells a story to kids by a fire.",
+        "avoid": "No dragon drawing.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：爷爷给我们讲了龙的传说。",
+        "outputFile": "otter-legend--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Grandpa told us the legend of the dragon. Scene: An old man tells a story to kids by a fire. Avoid: No dragon drawing."
+    },
+    {
+      "seq": 136,
+      "candidate": 213,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:nonstop#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "nonstop",
+      "pos": "adv.",
+      "sense": "不停地；连续不断地",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "It rained nonstop for three days.",
+        "chinese": "雨不停地下了三天。",
+        "highlight": "nonstop",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A flooded garden under steady heavy rain.",
+        "avoid": "No people, no numbers.",
+        "people": "none",
+        "sceneCategory": "home",
+        "altZh": "配图：雨不停地下了三天。",
+        "outputFile": "otter-nonstop--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: It rained nonstop for three days. Scene: A flooded garden under steady heavy rain. Avoid: No people, no numbers."
+    },
+    {
+      "seq": 137,
+      "candidate": 218,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:popular#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "popular",
+      "pos": "adj.",
+      "sense": "面向大众的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "He reads a popular science magazine.",
+        "chinese": "他读一本大众科普杂志。",
+        "highlight": "popular",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy reads a magazine with a rocket on the cover.",
+        "avoid": "No readable text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：他读一本大众科普杂志。",
+        "outputFile": "otter-popular--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He reads a popular science magazine. Scene: A boy reads a magazine with a rocket on the cover. Avoid: No readable text."
+    },
+    {
+      "seq": 138,
+      "candidate": 219,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:regenerative#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "regenerative",
+      "pos": "adj.",
+      "sense": "再生的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Lizards have regenerative tails.",
+        "chinese": "蜥蜴的尾巴能再生。",
+        "highlight": "regenerative",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A lizard on a rock with a short new tail growing back.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：蜥蜴的尾巴能再生。",
+        "outputFile": "otter-regenerative--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Lizards have regenerative tails. Scene: A lizard on a rock with a short new tail growing back. Avoid: No people."
+    },
+    {
+      "seq": 139,
+      "candidate": 220,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:result#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "result",
+      "pos": "n.",
+      "sense": "成绩",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "She got good exam results.",
+        "chinese": "她考试成绩很好。",
+        "highlight": "results",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl hugs her mother holding a report card.",
+        "avoid": "No readable text or marks.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：她考试成绩很好。",
+        "outputFile": "otter-result--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She got good exam results. Scene: A girl hugs her mother holding a report card. Avoid: No readable text or marks."
+    },
+    {
+      "seq": 140,
+      "candidate": 221,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:silver-lining#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "silver lining",
+      "pos": "短语",
+      "sense": "坏事中好的一面；困境中的一线希望",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The rain had a silver lining: a rainbow.",
+        "chinese": "这场雨也有好处：出了彩虹。",
+        "highlight": "silver lining",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A rainbow over wet fields after a storm.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：这场雨也有好处：出了彩虹。",
+        "outputFile": "otter-silver-lining--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The rain had a silver lining: a rainbow. Scene: A rainbow over wet fields after a storm. Avoid: No people."
+    },
+    {
+      "seq": 141,
+      "candidate": 222,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:terrible#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "terrible",
+      "pos": "adj.",
+      "sense": "严重的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "He had a terrible headache.",
+        "chinese": "他头痛得厉害。",
+        "highlight": "terrible",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A man lies on a sofa with a cold cloth on his forehead.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：他头痛得厉害。",
+        "outputFile": "otter-terrible--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He had a terrible headache. Scene: A man lies on a sofa with a cold cloth on his forehead. Avoid: No text."
+    },
+    {
+      "seq": 142,
+      "candidate": 226,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:unintentionally#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "unintentionally",
+      "pos": "adv.",
+      "sense": "无意地；不是故意地",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "He unintentionally stepped on the cat's tail.",
+        "chinese": "他无意中踩到了猫尾巴。",
+        "highlight": "unintentionally",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy jumps back as a cat leaps away from his foot.",
+        "avoid": "No motion lines.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：他无意中踩到了猫尾巴。",
+        "outputFile": "otter-unintentionally--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He unintentionally stepped on the cat's tail. Scene: A boy jumps back as a cat leaps away from his foot. Avoid: No motion lines."
+    },
+    {
+      "seq": 143,
+      "candidate": 227,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:uninterrupted#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "uninterrupted",
+      "pos": "adj.",
+      "sense": "不中断的；连续的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Mum wanted an hour of uninterrupted reading.",
+        "chinese": "妈妈想不受打扰地读一小时书。",
+        "highlight": "uninterrupted",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A woman reads in a garden hammock alone.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：妈妈想不受打扰地读一小时书。",
+        "outputFile": "otter-uninterrupted--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Mum wanted an hour of uninterrupted reading. Scene: A woman reads in a garden hammock alone. Avoid: No text."
+    },
+    {
+      "seq": 144,
+      "candidate": 229,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:willpower#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "willpower",
+      "pos": "n.",
+      "sense": "意志力；坚持力",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "It took willpower to say no to the cake.",
+        "chinese": "拒绝那块蛋糕需要意志力。",
+        "highlight": "willpower",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy pushes away a plate of chocolate cake with his eyes closed.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：拒绝那块蛋糕需要意志力。",
+        "outputFile": "otter-willpower--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: It took willpower to say no to the cake. Scene: A boy pushes away a plate of chocolate cake with his eyes closed. Avoid: No text."
+    },
+    {
+      "seq": 145,
+      "candidate": 230,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:wonderland#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "wonderland",
+      "pos": "n.",
+      "sense": "奇迹之地；神奇的地方",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The snowy park was a winter wonderland.",
+        "chinese": "下雪的公园像个冬日仙境。",
+        "highlight": "wonderland",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A park covered in fresh snow with frosted trees.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：下雪的公园像个冬日仙境。",
+        "outputFile": "otter-wonderland--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The snowy park was a winter wonderland. Scene: A park covered in fresh snow with frosted trees. Avoid: No people."
+    },
+    {
+      "seq": 146,
+      "candidate": 231,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:worth#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "worth",
+      "pos": "adj.",
+      "sense": "价值相当于",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "This old coin is worth a lot of money.",
+        "chinese": "这枚老硬币很值钱。",
+        "highlight": "worth",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Hands hold an old coin under a magnifying glass.",
+        "avoid": "No numbers.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：这枚老硬币很值钱。",
+        "outputFile": "otter-worth--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: This old coin is worth a lot of money. Scene: Hands hold an old coin under a magnifying glass. Avoid: No numbers."
+    },
+    {
+      "seq": 147,
+      "candidate": 232,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:as-usual#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "as usual",
+      "pos": "短语",
+      "sense": "像往常一样；照例",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The dog met me at the door as usual.",
+        "chinese": "狗像往常一样在门口迎我。",
+        "highlight": "as usual",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A dog waits at a front door wagging its tail.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "home",
+        "altZh": "配图：狗像往常一样在门口迎我。",
+        "outputFile": "otter-as-usual--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The dog met me at the door as usual. Scene: A dog waits at a front door wagging its tail. Avoid: No people."
+    },
+    {
+      "seq": 148,
+      "candidate": 234,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:brave#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "brave",
+      "pos": "v.",
+      "sense": "勇敢面对；冒着",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "We braved the storm to get home.",
+        "chinese": "我们冒着暴风雨赶回家。",
+        "highlight": "braved",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A family pushes through wind and rain on a street.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "street",
+        "altZh": "配图：我们冒着暴风雨赶回家。",
+        "outputFile": "otter-brave--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: We braved the storm to get home. Scene: A family pushes through wind and rain on a street. Avoid: No text."
+    },
+    {
+      "seq": 149,
+      "candidate": 235,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:economical#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "economical",
+      "pos": "adj.",
+      "sense": "节俭的；花钱谨慎的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Gran is economical: she reuses every jar.",
+        "chinese": "奶奶很节俭，每个罐子都重复用。",
+        "highlight": "economical",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "An old woman fills washed jars with jam at her kitchen table.",
+        "avoid": "No labels.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：奶奶很节俭，每个罐子都重复用。",
+        "outputFile": "otter-economical--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Gran is economical: she reuses every jar. Scene: An old woman fills washed jars with jam at her kitchen table. Avoid: No labels."
+    },
+    {
+      "seq": 150,
+      "candidate": 237,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:get-in-the-way#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "get in the way",
+      "pos": "短语",
+      "sense": "妨碍；干扰（行动或进展）",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Phones get in the way of family dinner.",
+        "chinese": "手机妨碍了家人一起吃饭。",
+        "highlight": "get in the way",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A family at dinner, each looking down at a phone.",
+        "avoid": "No screen text.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：手机妨碍了家人一起吃饭。",
+        "outputFile": "otter-get-in-the-way--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Phones get in the way of family dinner. Scene: A family at dinner, each looking down at a phone. Avoid: No screen text."
+    },
+    {
+      "seq": 151,
+      "candidate": 238,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:hold-sb-sth-back#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "hold (sb/sth) back",
+      "pos": "短语",
+      "sense": "阻碍；拖累；妨碍进展",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "A sore ankle held her back in the race.",
+        "chinese": "脚踝疼拖慢了她的比赛。",
+        "highlight": "held her back",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A runner limps, falling behind the others.",
+        "avoid": "No numbers.",
+        "people": "person",
+        "sceneCategory": "sport",
+        "altZh": "配图：脚踝疼拖慢了她的比赛。",
+        "outputFile": "otter-hold-sb-sth-back--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: A sore ankle held her back in the race. Scene: A runner limps, falling behind the others. Avoid: No numbers."
+    },
+    {
+      "seq": 152,
+      "candidate": 240,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:multicultural#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "multicultural",
+      "pos": "adj.",
+      "sense": "多种文化的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Our school is multicultural.",
+        "chinese": "我们学校是多元文化的。",
+        "highlight": "multicultural",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Students from many backgrounds chat in a school courtyard.",
+        "avoid": "No flags.",
+        "people": "people",
+        "sceneCategory": "school",
+        "altZh": "配图：我们学校是多元文化的。",
+        "outputFile": "otter-multicultural--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Our school is multicultural. Scene: Students from many backgrounds chat in a school courtyard. Avoid: No flags."
+    },
+    {
+      "seq": 153,
+      "candidate": 241,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:photographic#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "photographic",
+      "pos": "adj.",
+      "sense": "摄影的；照片的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Grandpa keeps his photographic equipment in a box.",
+        "chinese": "爷爷把摄影器材放在一个盒子里。",
+        "highlight": "photographic",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Hands lift an old camera and lenses from a wooden box.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：爷爷把摄影器材放在一个盒子里。",
+        "outputFile": "otter-photographic--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Grandpa keeps his photographic equipment in a box. Scene: Hands lift an old camera and lenses from a wooden box. Avoid: No text."
+    },
+    {
+      "seq": 154,
+      "candidate": 243,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:prehistoric#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "prehistoric",
+      "pos": "adj.",
+      "sense": "史前的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "We saw prehistoric bones at the museum.",
+        "chinese": "我们在博物馆看到了史前的骨头。",
+        "highlight": "prehistoric",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Kids look up at a dinosaur skeleton in a museum hall.",
+        "avoid": "No signs.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：我们在博物馆看到了史前的骨头。",
+        "outputFile": "otter-prehistoric--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: We saw prehistoric bones at the museum. Scene: Kids look up at a dinosaur skeleton in a museum hall. Avoid: No signs."
+    },
+    {
+      "seq": 155,
+      "candidate": 244,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:secondhand#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "secondhand",
+      "pos": "adj.",
+      "sense": "二手的；旧的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "I bought a secondhand bike.",
+        "chinese": "我买了一辆二手自行车。",
+        "highlight": "secondhand",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy wheels a scratched old bike out of a yard sale.",
+        "avoid": "No prices.",
+        "people": "person",
+        "sceneCategory": "street",
+        "altZh": "配图：我买了一辆二手自行车。",
+        "outputFile": "otter-secondhand--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I bought a secondhand bike. Scene: A boy wheels a scratched old bike out of a yard sale. Avoid: No prices."
+    },
+    {
+      "seq": 156,
+      "candidate": 246,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:service#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "service",
+      "pos": "n.",
+      "sense": "服务质量",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The service at this café is slow.",
+        "chinese": "这家咖啡馆服务很慢。",
+        "highlight": "service",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Customers wait at tables while one busy waiter rushes around.",
+        "avoid": "No menu text.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：这家咖啡馆服务很慢。",
+        "outputFile": "otter-service--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The service at this café is slow. Scene: Customers wait at tables while one busy waiter rushes around. Avoid: No menu text."
+    },
+    {
+      "seq": 157,
+      "candidate": 248,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:step-out-of#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "step out of sth",
+      "pos": "短语",
+      "sense": "走出（舒适区等）；离开熟悉的环境或状态",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Joining the drama club helped me step out of my comfort zone.",
+        "chinese": "加入戏剧社帮我走出了舒适区。",
+        "highlight": "step out of",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A shy boy speaks his first line on a school stage.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "school",
+        "altZh": "配图：加入戏剧社帮我走出了舒适区。",
+        "outputFile": "otter-step-out-of--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Joining the drama club helped me step out of my comfort zone. Scene: A shy boy speaks his first line on a school stage. Avoid: No text."
+    },
+    {
+      "seq": 158,
+      "candidate": 249,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:take-over#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "take (sth) over",
+      "pos": "短语",
+      "sense": "接手；接替",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "My sister took over the driving.",
+        "chinese": "姐姐接手开车。",
+        "highlight": "took over",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Two sisters swap seats beside a car at a rest stop.",
+        "avoid": "No signs.",
+        "people": "people",
+        "sceneCategory": "travel",
+        "altZh": "配图：姐姐接手开车。",
+        "outputFile": "otter-take-over--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: My sister took over the driving. Scene: Two sisters swap seats beside a car at a rest stop. Avoid: No signs."
+    },
+    {
+      "seq": 159,
+      "candidate": 250,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:trouble#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "trouble",
+      "pos": "n.",
+      "sense": "额外的麻烦",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Thanks for going to the trouble of baking a cake.",
+        "chinese": "谢谢你特意费心烤了蛋糕。",
+        "highlight": "trouble",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl receives a homemade cake from a neighbour at the door.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：谢谢你特意费心烤了蛋糕。",
+        "outputFile": "otter-trouble--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Thanks for going to the trouble of baking a cake. Scene: A girl receives a homemade cake from a neighbour at the door. Avoid: No text."
+    },
+    {
+      "seq": 160,
+      "candidate": 252,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:unhappy#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "unhappy",
+      "pos": "adj.",
+      "sense": "不快乐的；难过的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The child looked unhappy in the rain.",
+        "chinese": "孩子在雨中看起来很不开心。",
+        "highlight": "unhappy",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A small child in a raincoat frowns in the rain.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "street",
+        "altZh": "配图：孩子在雨中看起来很不开心。",
+        "outputFile": "otter-unhappy--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The child looked unhappy in the rain. Scene: A small child in a raincoat frowns in the rain. Avoid: No text."
+    },
+    {
+      "seq": 161,
+      "candidate": 255,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:away#s4",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "away",
+      "pos": "adv.",
+      "sense": "收起来；放到一边",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "Put your toys away.",
+        "chinese": "把玩具收起来。",
+        "highlight": "away",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Small hands put toys into a toy box.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "home",
+        "altZh": "配图：把玩具收起来。",
+        "outputFile": "otter-away--s4--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Put your toys away. Scene: Small hands put toys into a toy box. Avoid: No text."
+    },
+    {
+      "seq": 162,
+      "candidate": 257,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:cleanliness#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "cleanliness",
+      "pos": "n.",
+      "sense": "清洁卫生",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The kitchen's cleanliness impressed us.",
+        "chinese": "厨房的干净让我们印象深刻。",
+        "highlight": "cleanliness",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A spotless kitchen with shining pots.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "home",
+        "altZh": "配图：厨房的干净让我们印象深刻。",
+        "outputFile": "otter-cleanliness--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The kitchen's cleanliness impressed us. Scene: A spotless kitchen with shining pots. Avoid: No people."
+    },
+    {
+      "seq": 163,
+      "candidate": 258,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:colour#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "colour",
+      "pos": "v.",
+      "sense": "给某物上色；染色",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "My mom coloured her hair.",
+        "chinese": "妈妈染了头发。",
+        "highlight": "coloured",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A woman with a towel on her shoulders checks her newly dyed hair in a mirror.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：妈妈染了头发。",
+        "outputFile": "otter-colour--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: My mom coloured her hair. Scene: A woman with a towel on her shoulders checks her newly dyed hair in a mirror. Avoid: No text."
+    },
+    {
+      "seq": 164,
+      "candidate": 261,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:dryness#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "dryness",
+      "pos": "n.",
+      "sense": "干燥",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The dryness cracked the soil.",
+        "chinese": "干燥让土地开裂了。",
+        "highlight": "dryness",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Cracked dry ground in a field.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：干燥让土地开裂了。",
+        "outputFile": "otter-dryness--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The dryness cracked the soil. Scene: Cracked dry ground in a field. Avoid: No people."
+    },
+    {
+      "seq": 165,
+      "candidate": 267,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:limitless#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "limitless",
+      "pos": "adj.",
+      "sense": "无限的；无边界的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The desert seemed limitless.",
+        "chinese": "沙漠好像无边无际。",
+        "highlight": "limitless",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Endless sand dunes under a wide sky.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "nature",
+        "altZh": "配图：沙漠好像无边无际。",
+        "outputFile": "otter-limitless--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The desert seemed limitless. Scene: Endless sand dunes under a wide sky. Avoid: No people."
+    },
+    {
+      "seq": 166,
+      "candidate": 268,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:mind#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "mind",
+      "pos": "v.",
+      "sense": "介意；在意",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "Do you mind if I open the window?",
+        "chinese": "你介意我打开窗户吗？",
+        "highlight": "mind",
+        "type": "approved",
+        "exampleId": "gaokao-frequency-0235-mind:a"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "In a stuffy classroom, a student asks the teacher before opening a window.",
+        "avoid": "No speech bubbles.",
+        "people": "people",
+        "sceneCategory": "school",
+        "altZh": "配图：你介意我打开窗户吗？",
+        "outputFile": "otter-mind--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Do you mind if I open the window? Scene: In a stuffy classroom, a student asks the teacher before opening a window. Avoid: No speech bubbles."
+    },
+    {
+      "seq": 167,
+      "candidate": 270,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:mislead#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "mislead",
+      "pos": "v.",
+      "sense": "把……带错路",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The old map misled us.",
+        "chinese": "那张旧地图把我们带错了路。",
+        "highlight": "misled",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Hikers with a map stand at a dead end by a river.",
+        "avoid": "No readable text.",
+        "people": "people",
+        "sceneCategory": "nature",
+        "altZh": "配图：那张旧地图把我们带错了路。",
+        "outputFile": "otter-mislead--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The old map misled us. Scene: Hikers with a map stand at a dead end by a river. Avoid: No readable text."
+    },
+    {
+      "seq": 168,
+      "candidate": 272,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:mystery#s2",
+      "book": null,
+      "kind": "word",
+      "headword": "mystery",
+      "pos": "n.",
+      "sense": "悬疑作品",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "I love reading mysteries at night.",
+        "chinese": "我爱在晚上读悬疑小说。",
+        "highlight": "mysteries",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl reads under a blanket with a torch.",
+        "avoid": "No readable text.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：我爱在晚上读悬疑小说。",
+        "outputFile": "otter-mystery--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I love reading mysteries at night. Scene: A girl reads under a blanket with a torch. Avoid: No readable text."
+    },
+    {
+      "seq": 169,
+      "candidate": 273,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:natural#s4",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "natural",
+      "pos": "adj.",
+      "sense": "自然的；不做作的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Her smile in the photo looks natural.",
+        "chinese": "照片里她的笑容很自然。",
+        "highlight": "natural",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl laughs naturally as a friend takes her photo.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "nature",
+        "altZh": "配图：照片里她的笑容很自然。",
+        "outputFile": "otter-natural--s4--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Her smile in the photo looks natural. Scene: A girl laughs naturally as a friend takes her photo. Avoid: No text."
+    },
+    {
+      "seq": 170,
+      "candidate": 275,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:off#s6",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "off",
+      "pos": "adv. / adj.",
+      "sense": "休息；不工作或不上学",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Mum has the day off and sleeps late.",
+        "chinese": "妈妈今天休息，睡了个懒觉。",
+        "highlight": "off",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A woman asleep in bed with sunlight on the pillow.",
+        "avoid": "No clocks.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：妈妈今天休息，睡了个懒觉。",
+        "outputFile": "otter-off--s6--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Mum has the day off and sleeps late. Scene: A woman asleep in bed with sunlight on the pillow. Avoid: No clocks."
+    },
+    {
+      "seq": 171,
+      "candidate": 276,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:orderly#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "orderly",
+      "pos": "adj.",
+      "sense": "整齐的；井然有序的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The children waited in an orderly line.",
+        "chinese": "孩子们排着整齐的队等候。",
+        "highlight": "orderly",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Children stand in a neat line at a school gate.",
+        "avoid": "No signs.",
+        "people": "people",
+        "sceneCategory": "school",
+        "altZh": "配图：孩子们排着整齐的队等候。",
+        "outputFile": "otter-orderly--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The children waited in an orderly line. Scene: Children stand in a neat line at a school gate. Avoid: No signs."
+    },
+    {
+      "seq": 172,
+      "candidate": 277,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:poor#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "poor",
+      "pos": "adj.",
+      "sense": "可怜的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "The poor kitten was stuck in the rain.",
+        "chinese": "可怜的小猫被困在雨里。",
+        "highlight": "poor",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A wet kitten huddled under a bench in the rain.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "street",
+        "altZh": "配图：可怜的小猫被困在雨里。",
+        "outputFile": "otter-poor--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The poor kitten was stuck in the rain. Scene: A wet kitten huddled under a bench in the rain. Avoid: No people."
+    },
+    {
+      "seq": 173,
+      "candidate": 278,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:powerfully#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "powerfully",
+      "pos": "adv.",
+      "sense": "强有力地；用力地",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The swimmer kicked powerfully.",
+        "chinese": "游泳的人有力地蹬水。",
+        "highlight": "powerfully",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A swimmer kicking hard, water churning behind.",
+        "avoid": "No numbers.",
+        "people": "person",
+        "sceneCategory": "sport",
+        "altZh": "配图：游泳的人有力地蹬水。",
+        "outputFile": "otter-powerfully--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The swimmer kicked powerfully. Scene: A swimmer kicking hard, water churning behind. Avoid: No numbers."
+    },
+    {
+      "seq": 174,
+      "candidate": 281,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:silly#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "silly",
+      "pos": "adj.",
+      "sense": "逗趣的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "He talked about his grandchildren and told Heidi a silly joke as he examined her injury.",
+        "chinese": "",
+        "highlight": "silly",
+        "type": "exam-sentence",
+        "exampleId": "w:silly#e-9217747e3a3e8e34",
+        "source": {
+          "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+          "tier": "mock"
+        }
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "An old doctor smiles and jokes as he checks a girl's sprained wrist.",
+        "avoid": "No speech bubbles.",
+        "people": "people",
+        "sceneCategory": "public",
+        "altZh": "配图：",
+        "outputFile": "otter-silly--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He talked about his grandchildren and told Heidi a silly joke as he examined her injury. Scene: An old doctor smiles and jokes as he checks a girl's sprained wrist. Avoid: No speech bubbles."
+    },
+    {
+      "seq": 175,
+      "candidate": 283,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:take-action#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "take action",
+      "pos": "短语",
+      "sense": "采取行动；采取措施",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "When the river was dirty, the kids took action.",
+        "chinese": "河水脏了，孩子们就行动起来。",
+        "highlight": "took action",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Kids in boots pull rubbish out of a stream.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "nature",
+        "altZh": "配图：河水脏了，孩子们就行动起来。",
+        "outputFile": "otter-take-action--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: When the river was dirty, the kids took action. Scene: Kids in boots pull rubbish out of a stream. Avoid: No text."
+    },
+    {
+      "seq": 176,
+      "candidate": 284,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:theatre#s2",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "theatre",
+      "pos": "n.",
+      "sense": "戏剧或舞台表演这种艺术",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "She studies musical theatre.",
+        "chinese": "她学习音乐剧。",
+        "highlight": "theatre",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A girl sings and dances in a rehearsal studio.",
+        "avoid": "No music notes.",
+        "people": "person",
+        "sceneCategory": "school",
+        "altZh": "配图：她学习音乐剧。",
+        "outputFile": "otter-theatre--s2--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She studies musical theatre. Scene: A girl sings and dances in a rehearsal studio. Avoid: No music notes."
+    },
+    {
+      "seq": 177,
+      "candidate": 285,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:unanswered#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "unanswered",
+      "pos": "adj.",
+      "sense": "未回答的；未处理的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The phone rang unanswered.",
+        "chinese": "电话响着没人接。",
+        "highlight": "unanswered",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A phone ringing on a table in an empty room.",
+        "avoid": "No people, no sound lines.",
+        "people": "none",
+        "sceneCategory": "home",
+        "altZh": "配图：电话响着没人接。",
+        "outputFile": "otter-unanswered--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The phone rang unanswered. Scene: A phone ringing on a table in an empty room. Avoid: No people, no sound lines."
+    },
+    {
+      "seq": 178,
+      "candidate": 286,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:uncontrollable#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "uncontrollable",
+      "pos": "adj.",
+      "sense": "无法控制的",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "He had uncontrollable giggles.",
+        "chinese": "他笑得停不下来。",
+        "highlight": "uncontrollable",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A boy doubled over laughing in class.",
+        "avoid": "No text.",
+        "people": "person",
+        "sceneCategory": "school",
+        "altZh": "配图：他笑得停不下来。",
+        "outputFile": "otter-uncontrollable--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He had uncontrollable giggles. Scene: A boy doubled over laughing in class. Avoid: No text."
+    },
+    {
+      "seq": 179,
+      "candidate": 289,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:welcome#s3",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "welcome",
+      "pos": "adj.",
+      "sense": "令人欣喜的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "On a hot summer day, a cold drink is a welcome treat.",
+        "chinese": "",
+        "highlight": "welcome",
+        "type": "exam-sentence",
+        "exampleId": "w:welcome#e-03a6a27f4e219736",
+        "source": {
+          "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+          "tier": "mock"
+        }
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A hand holds a cold glass of lemonade with ice on a hot day.",
+        "avoid": "No text.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：",
+        "outputFile": "otter-welcome--s3--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: On a hot summer day, a cold drink is a welcome treat. Scene: A hand holds a cold glass of lemonade with ice on a hot day. Avoid: No text."
+    },
+    {
+      "seq": 180,
+      "candidate": 291,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:a-big-deal#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "a big deal",
+      "pos": "短语",
+      "sense": "大事；重要的事",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "Losing a tooth is a big deal for a six-year-old.",
+        "chinese": "对六岁孩子来说，掉牙可是件大事。",
+        "highlight": "a big deal",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A small girl proudly shows the gap in her teeth.",
+        "avoid": "No numbers.",
+        "people": "person",
+        "sceneCategory": "home",
+        "altZh": "配图：对六岁孩子来说，掉牙可是件大事。",
+        "outputFile": "otter-a-big-deal--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Losing a tooth is a big deal for a six-year-old. Scene: A small girl proudly shows the gap in her teeth. Avoid: No numbers."
+    },
+    {
+      "seq": 181,
+      "candidate": 294,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:before#s4",
+      "book": "junior-screen",
+      "kind": "word",
+      "headword": "before",
+      "pos": "prep.",
+      "sense": "在……前面；在……面前",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The road stretched before us.",
+        "chinese": "路在我们面前延伸。",
+        "highlight": "before",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A long road stretching ahead through open country.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "travel",
+        "altZh": "配图：路在我们面前延伸。",
+        "outputFile": "otter-before--s4--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The road stretched before us. Scene: A long road stretching ahead through open country. Avoid: No people."
+    },
+    {
+      "seq": 182,
+      "candidate": 295,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:come-alive#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "come alive",
+      "pos": "短语",
+      "sense": "（画面、故事等）变得生动；活起来",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "The story came alive in the puppet show.",
+        "chinese": "故事在木偶戏里活了起来。",
+        "highlight": "came alive",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "Children watch shadow puppets of animals on a lit screen.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "school",
+        "altZh": "配图：故事在木偶戏里活了起来。",
+        "outputFile": "otter-come-alive--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The story came alive in the puppet show. Scene: Children watch shadow puppets of animals on a lit screen. Avoid: No text."
+    },
+    {
+      "seq": 183,
+      "candidate": 296,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:cut-down-on#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "cut down on",
+      "pos": "短语",
+      "sense": "减少；削减（用量、消耗、产量等）",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "We cut down on sugar.",
+        "chinese": "我们减少了糖的用量。",
+        "highlight": "cut down on",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A hand puts only half a spoon of sugar into tea.",
+        "avoid": "No labels.",
+        "people": "hands",
+        "sceneCategory": "close-up",
+        "altZh": "配图：我们减少了糖的用量。",
+        "outputFile": "otter-cut-down-on--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: We cut down on sugar. Scene: A hand puts only half a spoon of sugar into tea. Avoid: No labels."
+    },
+    {
+      "seq": 184,
+      "candidate": 297,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:decide-on#s1",
+      "book": null,
+      "kind": "phrase",
+      "headword": "decide on sth",
+      "pos": "短语",
+      "sense": "选定；决定采用",
+      "examCount": 1,
+      "drawability": "C",
+      "sentence": {
+        "english": "We decided on a name for the puppy.",
+        "chinese": "我们给小狗定了个名字。",
+        "highlight": "decided on",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A family on the floor around a puppy, everyone smiling.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "home",
+        "altZh": "配图：我们给小狗定了个名字。",
+        "outputFile": "otter-decide-on--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: We decided on a name for the puppy. Scene: A family on the floor around a puppy, everyone smiling. Avoid: No text."
+    },
+    {
+      "seq": 185,
+      "candidate": 300,
+      "gaokaoEntryId": null,
+      "otterSenseId": "w:earthen#s1",
+      "book": null,
+      "kind": "word",
+      "headword": "earthen",
+      "pos": "adj.",
+      "sense": "泥土制的",
+      "examCount": 1,
+      "drawability": "B",
+      "sentence": {
+        "english": "Water stays cool in an earthen jar.",
+        "chinese": "水在陶罐里保持凉爽。",
+        "highlight": "earthen",
+        "type": "new-owner-approved"
+      },
+      "drawStatus": "draw",
+      "draw": {
+        "scene": "A clay water jar in the shade of a courtyard.",
+        "avoid": "No people.",
+        "people": "none",
+        "sceneCategory": "close-up",
+        "altZh": "配图：水在陶罐里保持凉爽。",
+        "outputFile": "otter-earthen--s1--b011--v3.svg"
+      },
+      "styleVersion": 3,
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Water stays cool in an earthen jar. Scene: A clay water jar in the shade of a courtyard. Avoid: No people."
     }
   ]
 }

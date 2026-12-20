@@ -1,8 +1,8 @@
-# 词图第 013 批（已出 127 张，画风 v3）
+# 词图第 013 批（已出 185 张，画风 v3）
 
-第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 200 个：A 2 / B 40 / C 85 / N 73；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
+第 013 批 = 「画满所有义项」圈一第八批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 3061–3560 个义项（第 012 批之后）逐条判能不能画（已判 300 个：A 2 / B 56 / C 127 / N 115；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 35 / 多人 46 / 只有手 10 / 无人 36（无人或只有手 36.2%）。例句：新写已批 119、真题 7、已批 1。
+统计：一个人 56 / 多人 63 / 只有手 16 / 无人 50（无人或只有手 35.7%）。例句：新写已批 174、真题 9、已批 2。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -133,3 +133,61 @@
 | 125 | beforehand | adv. 事先；提前 | Wash your hands beforehand. | 新写已批 | hands | home | Hands washed under a tap before kneading dough. |
 | 126 | by chance | 短语 偶然地；碰巧；凭运气 | We found the cave by chance. | 新写已批 | people | nature | Two hikers pull back bushes to find a cave entrance. |
 | 127 | do one's best | 短语 尽力；竭尽全力 | I did my best in the race. | 新写已批 | person | sport | A swimmer touches the wall, gasping, having given everything. |
+| 128 | energize | v. 使精力充沛 | A morning swim energizes me. | 新写已批 | person | nature | A girl climbs out of a lake at sunrise, arms raised, full of energy. |
+| 129 | free sb/sth up | 短语 使某人腾出时间或精力；腾出（时间、空间、资源等） | Clearing the desk freed up space for my model. | 新写已批 | hands | home | Hands sweep books aside to make room for a model ship. |
+| 130 | fundraising | n. 筹款；募捐 | Our class held a bake sale for fundraising. | 新写已批 | people | school | Students sell cakes at a table in the school hall. |
+| 131 | happy | adj. 满意的 | The customer was happy with her new haircut. | 新写已批 | people | public | A woman smiles at a mirror as the hairdresser holds up a hand mirror behind her. |
+| 132 | helpless | adj. 无法自卫的 | The baby bird was helpless on the ground. | 新写已批 | none | nature | A tiny featherless chick on the grass below a nest. |
+| 133 | imaginary | adj. 想象中的；虚构的 | My little sister has an imaginary friend. | 新写已批 | person | home | A small girl pours pretend tea for an empty chair. |
+| 134 | incoming | adj. 进来的；即将到来的 | The incoming tide covered the sandcastle. | 新写已批 | none | nature | Waves washing around a sandcastle on a beach. |
+| 135 | legend | n. 传说 | Grandpa told us the legend of the dragon. | 新写已批 | people | home | An old man tells a story to kids by a fire. |
+| 136 | nonstop | adv. 不停地；连续不断地 | It rained nonstop for three days. | 新写已批 | none | home | A flooded garden under steady heavy rain. |
+| 137 | popular | adj. 面向大众的 | He reads a popular science magazine. | 新写已批 | person | home | A boy reads a magazine with a rocket on the cover. |
+| 138 | regenerative | adj. 再生的 | Lizards have regenerative tails. | 新写已批 | none | nature | A lizard on a rock with a short new tail growing back. |
+| 139 | result | n. 成绩 | She got good exam results. | 新写已批 | person | home | A girl hugs her mother holding a report card. |
+| 140 | silver lining | 短语 坏事中好的一面；困境中的一线希望 | The rain had a silver lining: a rainbow. | 新写已批 | none | nature | A rainbow over wet fields after a storm. |
+| 141 | terrible | adj. 严重的 | He had a terrible headache. | 新写已批 | person | home | A man lies on a sofa with a cold cloth on his forehead. |
+| 142 | unintentionally | adv. 无意地；不是故意地 | He unintentionally stepped on the cat's tail. | 新写已批 | person | home | A boy jumps back as a cat leaps away from his foot. |
+| 143 | uninterrupted | adj. 不中断的；连续的 | Mum wanted an hour of uninterrupted reading. | 新写已批 | person | home | A woman reads in a garden hammock alone. |
+| 144 | willpower | n. 意志力；坚持力 | It took willpower to say no to the cake. | 新写已批 | person | home | A boy pushes away a plate of chocolate cake with his eyes closed. |
+| 145 | wonderland | n. 奇迹之地；神奇的地方 | The snowy park was a winter wonderland. | 新写已批 | none | nature | A park covered in fresh snow with frosted trees. |
+| 146 | worth | adj. 价值相当于 | This old coin is worth a lot of money. | 新写已批 | hands | close-up | Hands hold an old coin under a magnifying glass. |
+| 147 | as usual | 短语 像往常一样；照例 | The dog met me at the door as usual. | 新写已批 | none | home | A dog waits at a front door wagging its tail. |
+| 148 | brave | v. 勇敢面对；冒着 | We braved the storm to get home. | 新写已批 | people | street | A family pushes through wind and rain on a street. |
+| 149 | economical | adj. 节俭的；花钱谨慎的 | Gran is economical: she reuses every jar. | 新写已批 | person | home | An old woman fills washed jars with jam at her kitchen table. |
+| 150 | get in the way | 短语 妨碍；干扰（行动或进展） | Phones get in the way of family dinner. | 新写已批 | people | home | A family at dinner, each looking down at a phone. |
+| 151 | hold (sb/sth) back | 短语 阻碍；拖累；妨碍进展 | A sore ankle held her back in the race. | 新写已批 | person | sport | A runner limps, falling behind the others. |
+| 152 | multicultural | adj. 多种文化的 | Our school is multicultural. | 新写已批 | people | school | Students from many backgrounds chat in a school courtyard. |
+| 153 | photographic | adj. 摄影的；照片的 | Grandpa keeps his photographic equipment in a box. | 新写已批 | hands | close-up | Hands lift an old camera and lenses from a wooden box. |
+| 154 | prehistoric | adj. 史前的 | We saw prehistoric bones at the museum. | 新写已批 | people | public | Kids look up at a dinosaur skeleton in a museum hall. |
+| 155 | secondhand | adj. 二手的；旧的 | I bought a secondhand bike. | 新写已批 | person | street | A boy wheels a scratched old bike out of a yard sale. |
+| 156 | service | n. 服务质量 | The service at this café is slow. | 新写已批 | people | public | Customers wait at tables while one busy waiter rushes around. |
+| 157 | step out of sth | 短语 走出（舒适区等）；离开熟悉的环境或状态 | Joining the drama club helped me step out of my comfort zone. | 新写已批 | person | school | A shy boy speaks his first line on a school stage. |
+| 158 | take (sth) over | 短语 接手；接替 | My sister took over the driving. | 新写已批 | people | travel | Two sisters swap seats beside a car at a rest stop. |
+| 159 | trouble | n. 额外的麻烦 | Thanks for going to the trouble of baking a cake. | 新写已批 | people | home | A girl receives a homemade cake from a neighbour at the door. |
+| 160 | unhappy | adj. 不快乐的；难过的 | The child looked unhappy in the rain. | 新写已批 | person | street | A small child in a raincoat frowns in the rain. |
+| 161 | away | adv. 收起来；放到一边 | Put your toys away. | 新写已批 | hands | home | Small hands put toys into a toy box. |
+| 162 | cleanliness | n. 清洁卫生 | The kitchen's cleanliness impressed us. | 新写已批 | none | home | A spotless kitchen with shining pots. |
+| 163 | colour | v. 给某物上色；染色 | My mom coloured her hair. | 新写已批 | person | home | A woman with a towel on her shoulders checks her newly dyed hair in a mirror. |
+| 164 | dryness | n. 干燥 | The dryness cracked the soil. | 新写已批 | none | nature | Cracked dry ground in a field. |
+| 165 | limitless | adj. 无限的；无边界的 | The desert seemed limitless. | 新写已批 | none | nature | Endless sand dunes under a wide sky. |
+| 166 | mind | v. 介意；在意 | Do you mind if I open the window? | 已批 | people | school | In a stuffy classroom, a student asks the teacher before opening a window. |
+| 167 | mislead | v. 把……带错路 | The old map misled us. | 新写已批 | people | nature | Hikers with a map stand at a dead end by a river. |
+| 168 | mystery | n. 悬疑作品 | I love reading mysteries at night. | 新写已批 | person | home | A girl reads under a blanket with a torch. |
+| 169 | natural | adj. 自然的；不做作的 | Her smile in the photo looks natural. | 新写已批 | person | nature | A girl laughs naturally as a friend takes her photo. |
+| 170 | off | adv. / adj. 休息；不工作或不上学 | Mum has the day off and sleeps late. | 新写已批 | person | home | A woman asleep in bed with sunlight on the pillow. |
+| 171 | orderly | adj. 整齐的；井然有序的 | The children waited in an orderly line. | 新写已批 | people | school | Children stand in a neat line at a school gate. |
+| 172 | poor | adj. 可怜的 | The poor kitten was stuck in the rain. | 新写已批 | none | street | A wet kitten huddled under a bench in the rain. |
+| 173 | powerfully | adv. 强有力地；用力地 | The swimmer kicked powerfully. | 新写已批 | person | sport | A swimmer kicking hard, water churning behind. |
+| 174 | silly | adj. 逗趣的 | He talked about his grandchildren and told Heidi a silly joke as he examined her injury. | 真题 | people | public | An old doctor smiles and jokes as he checks a girl's sprained wrist. |
+| 175 | take action | 短语 采取行动；采取措施 | When the river was dirty, the kids took action. | 新写已批 | people | nature | Kids in boots pull rubbish out of a stream. |
+| 176 | theatre | n. 戏剧或舞台表演这种艺术 | She studies musical theatre. | 新写已批 | person | school | A girl sings and dances in a rehearsal studio. |
+| 177 | unanswered | adj. 未回答的；未处理的 | The phone rang unanswered. | 新写已批 | none | home | A phone ringing on a table in an empty room. |
+| 178 | uncontrollable | adj. 无法控制的 | He had uncontrollable giggles. | 新写已批 | person | school | A boy doubled over laughing in class. |
+| 179 | welcome | adj. 令人欣喜的 | On a hot summer day, a cold drink is a welcome treat. | 真题 | hands | close-up | A hand holds a cold glass of lemonade with ice on a hot day. |
+| 180 | a big deal | 短语 大事；重要的事 | Losing a tooth is a big deal for a six-year-old. | 新写已批 | person | home | A small girl proudly shows the gap in her teeth. |
+| 181 | before | prep. 在……前面；在……面前 | The road stretched before us. | 新写已批 | none | travel | A long road stretching ahead through open country. |
+| 182 | come alive | 短语 （画面、故事等）变得生动；活起来 | The story came alive in the puppet show. | 新写已批 | people | school | Children watch shadow puppets of animals on a lit screen. |
+| 183 | cut down on | 短语 减少；削减（用量、消耗、产量等） | We cut down on sugar. | 新写已批 | hands | close-up | A hand puts only half a spoon of sugar into tea. |
+| 184 | decide on sth | 短语 选定；决定采用 | We decided on a name for the puppy. | 新写已批 | people | home | A family on the floor around a puppy, everyone smiling. |
+| 185 | earthen | adj. 泥土制的 | Water stays cool in an earthen jar. | 新写已批 | none | close-up | A clay water jar in the shade of a courtyard. |
