@@ -25,9 +25,13 @@ function shardKeys(count) {
 }
 
 // A shard finishes no sooner than its longest script, its serialized scripts
-// (browser-render or exclusive run one at a time) or its total over two slots.
-function shardCost({ total, serial, longest }) {
-  return Math.max(total / RUNNER_SLOTS, serial, longest)
+// (browser-render run one at a time) or its total over two slots. An exclusive
+// script runs with nothing beside it, so its time adds to the rest instead of
+// overlapping it (2026-12-21 weekly shard check: verify-8 spent 225 s on
+// review-compatibility-store alone before its other checks began, and the old
+// model counted that time as shared, so the job ran 40% over the median).
+function shardCost({ total, serial, longest, exclusive = 0 }) {
+  return exclusive + Math.max((total - exclusive) / RUNNER_SLOTS, serial - exclusive, longest)
 }
 
 // Longest-processing-time-first packing. Deterministic for a given script set:
@@ -49,7 +53,7 @@ export function createVerificationShards(scripts, {
     }
   }
   const ordered = [...entries].sort((a, b) => b.seconds - a.seconds || (a.script < b.script ? -1 : 1))
-  const bins = shardKeys(count).map(key => ({ key, total: 0, serial: 0, longest: 0, entries: [] }))
+  const bins = shardKeys(count).map(key => ({ key, total: 0, serial: 0, exclusive: 0, longest: 0, entries: [] }))
   for (const entry of ordered) {
     let best = null
     let bestCost = Infinity
@@ -57,13 +61,15 @@ export function createVerificationShards(scripts, {
       const cost = shardCost({
         total: bin.total + entry.seconds,
         serial: bin.serial + (entry.serial || entry.exclusive ? entry.seconds : 0),
-        longest: Math.max(bin.longest, entry.seconds),
+        exclusive: bin.exclusive + (entry.exclusive ? entry.seconds : 0),
+        longest: Math.max(bin.longest, entry.exclusive ? 0 : entry.seconds),
       })
       if (cost < bestCost) { best = bin; bestCost = cost }
     }
     best.total += entry.seconds
     if (entry.serial || entry.exclusive) best.serial += entry.seconds
-    best.longest = Math.max(best.longest, entry.seconds)
+    if (entry.exclusive) best.exclusive += entry.seconds
+    else best.longest = Math.max(best.longest, entry.seconds)
     best.entries.push(entry)
   }
   const shards = Object.fromEntries(bins.map(bin => [bin.key, Object.freeze(
@@ -86,8 +92,9 @@ export function estimateVerificationShards(shards, {
       const policy = policyOf(script)
       return sum + (policy.serial || policy.exclusive ? seconds(script) : 0)
     }, 0)
-    const longest = Math.max(0, ...list.map(seconds))
-    return [key, { scripts: list.length, total, estimate: shardCost({ total, serial, longest }) }]
+    const exclusive = list.reduce((sum, script) => sum + (policyOf(script).exclusive ? seconds(script) : 0), 0)
+    const longest = Math.max(0, ...list.filter(script => !policyOf(script).exclusive).map(seconds))
+    return [key, { scripts: list.length, total, estimate: shardCost({ total, serial, longest, exclusive }) }]
   }))
 }
 
