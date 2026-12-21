@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 把升词条的共性修补落到已提交的 indexTier 词条上（不重跑生成器，已上线的 1,446 批也覆盖到）：
 //   1. promotion-ipa-overrides.json 里有的词：只有一个读音时换成人工核定的那个；
-//   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）。
+//   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）；
+//   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）。
 // 改完由 entry-lint.test.mjs（verify-word-breakdown）全量把关。用法：node scripts/paper-dictionary/word-breakdown/apply-entry-fixes.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -10,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const entriesDir = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
 const overrides = JSON.parse(readFileSync(path.join(here, 'promotion-ipa-overrides.json'), 'utf8')).words
+const senseOrder = JSON.parse(readFileSync(path.join(here, 'promotion-sense-order.json'), 'utf8')).words
 const changed = []
 for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
   const full = path.join(entriesDir, file)
@@ -26,6 +28,23 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
   }
   if (/(?:ed|less|ful|ing)$/u.test(entry.headword) && entry.forms) {
     entry.forms = entry.forms.filter(form => !form.tags?.some(tag => tag === 'comparative' || tag === 'superlative'))
+  }
+  const order = senseOrder[entry.headword]
+  if (order) {
+    for (const [id, zh] of Object.entries(order.gloss ?? {})) {
+      const sense = entry.senses.find(item => item.senseId === id)
+      if (!sense) throw new Error(`${entry.headword}: 没有义项 ${id}`)
+      sense.glossZh = zh
+    }
+    for (const item of order.add ?? []) {
+      if (entry.senses.some(sense => sense.glossZh === item.zh)) continue
+      const next = Math.max(...entry.senses.map(sense => Number(/#s(\d+)$/u.exec(sense.senseId)?.[1] ?? 0))) + 1
+      const like = entry.senses.find(sense => sense.pos === item.pos) ?? entry.senses[0]
+      entry.senses.push({ senseId: `${entry.entryId}#s${next}`, pos: item.pos, glossZh: item.zh, pronunciationId: like.pronunciationId,
+        origin: 'dictionary', counts: { gaokao: 0, mock: 0 }, folded: true, examples: [] })
+    }
+    const front = (order.order ?? []).map(id => entry.senses.find(sense => sense.senseId === id) ?? (() => { throw new Error(`${entry.headword}: 没有义项 ${id}`) })())
+    entry.senses = [...front, ...entry.senses.filter(sense => !front.includes(sense))]
   }
   const after = `${JSON.stringify(entry, null, 2)}\n`
   if (after !== before) {

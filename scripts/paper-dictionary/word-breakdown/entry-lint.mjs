@@ -6,6 +6,8 @@
 //   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored）
 //   oddDegree    -ed/-less/-ful/-ing 形容词带 -er/-est（beloveder、cheerfuller、worthlesser）
 //   spellingPair 英美拼写两个都立了词条、互相不挂变体（colourful/colorful；规矩同 e-mail→email、labour→labor）
+//   senseOrder   同一词性里义项不按来源词典顺序（id 编号）排、又没在 promotion-sense-order.json 登记理由（empower 授权/赋能）；
+//                生成器按来源顺序编 id，显示顺序要改只能走登记，id 不动
 // 确实例外的写进 EXCEPTIONS，带理由。
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
@@ -16,7 +18,7 @@ const EXCEPTIONS = {
 const codaRs = word => (word.toLowerCase().replace(/rr/gu, 'r').match(/r(?![aeiouy])/gu) ?? []).length
 const ipaLetters = ipa => ipa.replace(/[/ˈˌː\s.-]/gu, '').length
 
-export function lintPromotedEntry(entry) {
+export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
   const problems = []
   const word = entry.headword
   const letters = word.replace(/[^a-z]/giu, '').length
@@ -33,6 +35,15 @@ export function lintPromotedEntry(entry) {
   if (/(?:ed|less|ful|ing)$/u.test(word)) {
     for (const form of entry.forms ?? []) {
       if (form.tags?.some(tag => tag === 'comparative' || tag === 'superlative')) problems.push({ rule: 'oddDegree', detail: form.form })
+    }
+  }
+  if (!senseOrder[word]) {
+    const last = new Map()
+    for (const sense of entry.senses ?? []) {
+      const n = Number(/#s(\d+)$/u.exec(sense.senseId)?.[1])
+      if (!Number.isFinite(n)) continue
+      if (last.has(sense.pos) && n < last.get(sense.pos)) problems.push({ rule: 'senseOrder', detail: `${sense.senseId} 排在同词性的后号前面` })
+      last.set(sense.pos, Math.max(n, last.get(sense.pos) ?? 0))
     }
   }
   return problems
