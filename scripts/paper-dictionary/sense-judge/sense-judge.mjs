@@ -413,7 +413,8 @@ export function queueOrder(papers) {
   const rank = paper => [paper.tier === 'gaokao' ? 0 : 1, paper.visibility === 'public' ? 0 : 1]
   return papers.filter(paper => paper.pending > 0).sort((a, b) => {
     const [ra, rb] = [rank(a), rank(b)]
-    return ra[0] - rb[0] || ra[1] - rb[1] || String(b.indexedAt ?? '').localeCompare(String(a.indexedAt ?? ''))
+    // 同一类（真题 / 可见模拟卷 / 其余模拟卷）里按年份从新到旧（指导验收线程 12-20），再按入库时间。
+    return ra[0] - rb[0] || ra[1] - rb[1] || (b.year ?? 0) - (a.year ?? 0) || String(b.indexedAt ?? '').localeCompare(String(a.indexedAt ?? ''))
       || b.pending - a.pending || a.paperId.localeCompare(b.paperId)
   })
 }
@@ -445,6 +446,8 @@ const latestReview = () => {
 // 写回每小时 ≤ OTTER_SENSE_HOURLY_ROWS（默认 10,000，存储线程逐档上调）行，每块 ≤500 行且 ≤4 卷，块间 ≥20 s；
 // PT 4:00–4:30 整库自检期间不写不读，等到 4:30。服务端 5xx 或没回应就停（调用方 break）。两本账照记，日报照算。
 export const CONCENTRATED = process.argv.includes('--concentrated')
+// --tier gaokao|mock：daily / phrases 只读这一档的卷（集中判先清真题）。
+const TIER = (() => { const at = process.argv.indexOf('--tier'); return at > 0 ? process.argv[at + 1] : null })()
 export const HOURLY_ROWS = Number(process.env.OTTER_SENSE_HOURLY_ROWS ?? 10_000)
 export const HOURLY_READS = Number(process.env.OTTER_SENSE_HOURLY_READS ?? 20)
 export const CHUNK_ROWS = 500
@@ -579,7 +582,7 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   const autoSweptFile = path.join(LIBRARY, 'auto-swept.ndjson')
   const swept = autoSweptPapers(readLines(autoSweptFile), papers)
   const ordered = queueOrder(papers)
-  const todo = ordered.filter(paper => !swept.has(paper.paperId)).slice(0, max)
+  const todo = ordered.filter(paper => !swept.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
   if (swept.size) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
   const results = []
   let failed = null
@@ -671,7 +674,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
   // 已扫过短语的卷（短语行都答过：判义、误配或拿不准）7 天内不再读，免得每天读的 12 份都花在同一批剩下的误配行上。
   const swept = recentlySwept(readLines(path.join(LIBRARY, 'phrase-swept.ndjson')))
   const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
-  for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId)).slice(0, max)) {
+  for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)) {
     if (packet.length >= maxRows) break
     if (!inWindow()) { say('过了 PT 6:00，今天停止读取'); break }
     if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
