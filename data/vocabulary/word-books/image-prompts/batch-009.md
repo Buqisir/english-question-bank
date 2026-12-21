@@ -378,7 +378,7 @@
 | 373 | pizza | n. 比萨饼 | We shared a big pizza for dinner. | 新写已批 | people | home | Friends around a table each pull a slice from one big pizza. |
 | 374 | increase | adj. 增加了的 | Increased rain filled the lake. | 新写已批 | none | nature | A lake brimming right up to the edge of a path and a half-covered bench. |
 | 376 | accessible | adj. 容易到达的 | The museum is accessible to wheelchair users. | 新写已批 | people | public | A wheelchair user rolls up a gentle ramp into a museum as a visitor holds the door. |
-| 377 | come | v. 以某种形式存在、提供或呈现 | These shoes come in three colours. | 新写已批 | none | public | Three pairs of the same shoe in white, grey and black on a shop shelf. |
+| 377 | come | v. 以某种形式存在、提供或呈现 | These shoes come in three sizes. | 新写已批 | none | public | On a shop shelf, three pairs of the same shoe in small, medium and large lined up in a row, the same laces and stitching pattern on each. |
 | 378 | save | v. 救助 | Thanks to them, a family was saved from the fire. | 真题 | people | street | Firefighters lead a family away from a burning house to safety. |
 | 379 | have fun | 短语 玩得开心；享受乐趣 | The kids had fun in the snow. | 新写已批 | people | nature | Children build a snowman and throw snowballs in a park. |
 | 380 | line | n. 电线 | Drones are already being used to examine high-tension electrical lines. | 真题 | none | nature | A small drone flies along high-voltage power lines across fields. |
@@ -417,7 +417,7 @@
 | 413 | woodland | n. 林地；树木覆盖的土地 | Deer live in the woodland behind our school. | 新写已批 | none | nature | Deer among trees in a woodland, a school roof just visible beyond. |
 | 414 | clear | v. 清理；移走；清除 | Workers cleared the snow from the road. | 新写已批 | people | street | Workers with shovels and a small plough clear snow from a road. |
 | 415 | flame | n. 火焰 | The flame of the candle moved in the wind. | 新写已批 | none | close-up | A candle flame bends in a draught by an open window. |
-| 416 | light (sth) up | 短语 照亮；使……发亮 | Lanterns lit up the street. | 新写已批 | none | street | Rows of lanterns light up a narrow street at night. |
+| 416 | light (sth) up | 短语 照亮；使……发亮 | Lanterns lit up the street. | 新写已批 | none | street | A narrow street at night, stars and a crescent moon above the rooftops, rows of paper lanterns hanging across it, a ring-shaped bright patch outlined on the ground under each lantern. |
 | 417 | line (sb/sth) up | 短语 排队；使排成一列 | The children lined up for lunch. | 新写已批 | people | school | Children line up with trays at a school canteen counter. |
 | 418 | organism | n. 生物；有机体 | Moss and other tiny organisms grow on this rock. | 新写已批 | none | nature | A close view of a damp rock covered in moss, lichen and tiny plants. |
 | 419 | hour | n. 工作或营业时间 | The bakery's hours end at six, so we had to hurry. | 新写已批 | people | street | At dusk, a baker is pulling down the metal shutter of a small bakery while a boy and his mother hurry along the sidewalk toward it. |
@@ -427,3 +427,5 @@
 | 423 | argument | n. 论据；论点 | Her main argument was that homework should be shorter. | 新写已批 | people | school | In a classroom debate, a girl stands at her desk raising two fingers as she makes her second point, while students at the opposite desks frown and think. |
 
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 33 张 west（西部的）、第 145 张 east（东部的；东方的）、第 335 张 west（美国西部）、第 375 张 northwestern（西北的；来自或朝向西北的）改判不配图撤图。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 416 张、第 377 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

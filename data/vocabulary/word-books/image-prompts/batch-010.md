@@ -336,7 +336,7 @@
 | 330 | upload | v. 上传数据 | She uploaded the photos to her blog. | 新写已批 | hands | close-up | Hands on a laptop keyboard; the screen shows a grid of small photos. |
 | 331 | cover (sb/sth) up | 动词短语 遮住；盖严 | She covered up the cake with a cloth. | 新写已批 | hands | close-up | Hands spread a cloth over a cake on a plate. |
 | 332 | cut out | 短语 剪出；切出 | The kids cut out paper stars. | 新写已批 | hands | close-up | Small hands cut a star out of paper with scissors; finished stars lie on the table. |
-| 333 | daylight | n. 太阳光；日光 | Daylight poured into the room. | 新写已批 | none | home | Morning daylight floods through a tall window into a quiet room. |
+| 333 | daylight | n. 太阳光；日光 | Daylight poured into the room. | 新写已批 | none | home | A quiet room in the morning: a tall window, a window-pane-shaped bright patch on the floor, outlined by the shadow of the window frame, reaching across the rug to a chair. |
 | 334 | fire (sb/sth) up | 短语 发动；启动（发动机、电脑等） | He fired up the engine of the old boat. | 新写已批 | person | travel | A fisherman pulls the cord of an outboard motor on a small boat. |
 | 335 | moonlight | n. 月光 | The lake shone in the moonlight. | 新写已批 | none | nature | A lake at night under a full moon, silver light on the water. |
 | 336 | potter | n. 制陶工匠 | The potter sells her vases at the market. | 新写已批 | person | public | At a market stall, a potter arranges handmade vases and bowls. |
@@ -397,3 +397,5 @@
 12-20 PT 指导线程共性扫描（看真图定）：第 314 张 数值刻度：加薪涨多少画不出 改判不配图撤图。
 
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 111 张、第 315 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 333 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

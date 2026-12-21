@@ -52,7 +52,7 @@
 | 44 | smile | n. 笑容 | The boy lifted the last bag onto his shoulder, and flashed a bright smile. | 真题 | person | nature | On a farm path, a boy with a heavy sack on his shoulder turns his head and smiles brightly. |
 | 45 | listen to | 短语 听；倾听 | She likes to listen to music on the bus. | 新写已批 | person | travel | On a city bus, a girl in a window seat wears headphones and looks out at the street. |
 | 46 | plant | v. 种植 | We planted trees on the hill. | 新写已批 | people | nature | On a hillside, students with spades plant young trees in a row while one carries a bucket of water. |
-| 47 | become | v. 变得；开始处于某种状态 | The father’s face became red. | 真题 | person | home | At a dinner table, a father's face turns red as his little son holds up a broken vase piece. |
+| 47 | become | v. 变得；开始处于某种状态 | The boy became sleepy after lunch. | 真题 | person | home | A classroom just after lunch: the boy yawning and slumping over his desk, his head on one arm, an empty lunch box beside his book. |
 | 48 | into | prep. 变成；成为 | The caterpillar turned into a beautiful butterfly. | 新写已批 | none | nature | A leafy branch with an empty cocoon and a butterfly resting beside it, wings open. |
 | 49 | family | n. 家人 | My family has dinner together every Sunday. | 新写已批 | people | home | A family of five sits around a dining table sharing dishes, the youngest reaching for the rice. |
 | 50 | as | conj. 当……时；随着；一边……一边…… | As night fell, panic set in. | 真题 | people | nature | A group of hikers in the woods at dusk huddle together, one shining a torch at a map while the others look around nervously. |
@@ -511,3 +511,5 @@
 12-20 PT 指导线程共性扫描（看真图定）：第 445 张按 clue 重画（出图文件名加 r，画完前不显示）。
 
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 215 张、第 291 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 47 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

@@ -414,7 +414,7 @@
 | 409 | responsible | adj. 承担职责的 | Parents are responsible for their children's safety. | 已批 | people | street | A street crossing: a mother holds her two children's hands and waits at the curb. |
 | 410 | restore | v. 修复 | Workers are restoring the old temple. | 新写已批 | people | work | An old temple roof with scaffolding: craftsmen repaint carved beams and replace broken tiles. |
 | 411 | reward | v. 使有所回报 | Her hard work was rewarded with a place on the team. | 新写已批 | people | sport | A gym: a coach hands a team shirt to a sweaty girl who has just finished training. |
-| 412 | roll | v. 发出隆隆声 | Thunder rolled across the hills. | 新写已批 | none | nature | A wide prairie under huge dark storm clouds, lightning in the distance. |
+| 412 | roll | v. 发出隆隆声 | Thunder rolled across the hills. | 新写已批 | none | nature | A farmhouse yard under huge dark storm clouds rolling over the hills, distant lightning: the dog shrinking under the porch and the woman at the clothesline looking up at the sky, a sheet flapping in her hands. |
 | 413 | root | n. 根源 | Lack of sleep is the root of many problems. | 新写已批 | people | school | A classroom: a student falls asleep on her desk during a lesson, notes unfinished. |
 | 414 | routine | adj. 例行的 | The doctor gave me a routine check-up. | 新写已批 | people | public | A clinic: a doctor listens to a teenager's chest with a stethoscope. |
 | 415 | ruin | n. 废墟 | We walked among the ruins of the old castle. | 新写已批 | none | nature | Broken stone walls and arches of a ruined castle on a hill, grass growing between the stones. |
@@ -630,7 +630,6 @@
 | 627 | stage | n. 戏剧界 | She has worked on the stage for thirty years. | 新写已批 | person | public | Backstage, an older actress sits at a mirror ringed with bulbs, putting on stage make-up, costumes hanging on a rail behind her. |
 | 628 | string | v. 串联 | The toddler can now string a few words together. | 新写已批 | people | home | On a living room rug, a toddler talks to his grandmother, who listens with delight while holding a picture book open. |
 | 629 | suffer | n. 痛苦 | The vet eased the dog's suffering. | 新写已批 | person | public | In a vet clinic, a vet gently wraps a bandage around a dog's leg on the examination table, the dog resting its head calmly. |
-| 630 | super | n. 双倍马拉松 | She ran a super, a race twice as long as a marathon. | 新写已批 | person | sport | A lone runner on a long road through hills at sunset, sweat on her face, water bottle in hand, the road stretching far behind her. |
 | 631 | sustain | v. 遭受 | The old car sustained serious damage in the storm. | 新写已批 | none | street | A small old car on a wet street after a storm with a large fallen tree branch on its crushed roof, leaves everywhere. |
 | 632 | sweep | n. 延伸的一大片 | We gazed at the wide sweep of the valley. | 新写已批 | people | nature | Two hikers seen from behind stand on a ridge looking out over a huge green valley stretching to far mountains. |
 | 633 | target | n. 被攻击的对象 | An unlocked bike is an easy target for thieves. | 新写已批 | none | street | A single bicycle leaning against a lamp post on a quiet night street with no lock on it, other bikes locked to a rack nearby. |
@@ -671,3 +670,7 @@
 12-20 PT 指导线程共性扫描（看真图定）：第 78 张 数值刻度：数字义要靠具体数字才能表达 改判不配图撤图；第 244 张 制度类（学分） 改判不配图撤图；第 264 张 抽象义 改判不配图撤图；第 184 张按 clue 重画（出图文件名加 r，画完前不显示）；第 458 张按 clue 重画（出图文件名加 r，画完前不显示）；第 304 张按 clue 重画（出图文件名加 r，画完前不显示）；第 614 张按 clue 重画（出图文件名加 r，画完前不显示）。
 
 12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）：第 557 张 average（计算平均值；求平均）改判不配图撤图。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 412 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 630 张 super（双倍马拉松）改判不配图撤图。
