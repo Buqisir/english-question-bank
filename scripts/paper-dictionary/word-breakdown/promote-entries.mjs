@@ -362,7 +362,7 @@ for (const word of words) {
   if (skip) { (report.skipped[skip] ??= []).push(word); continue }
   report.written.push(word)
   // 共性检查（entry-lint.mjs）：读音乱码/截断、美音缺卷舌、怪比较级。有问题先列出来，整批不写。
-  for (const problem of lintPromotedEntry(entry)) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
+  for (const problem of lintPromotedEntry(entry, { senseOrder: sideFile('promotion-sense-order.json').words })) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
   if (!dryRun && !report.lint?.length) writeFileSync(path.join(entriesDir, `w-${word}.json`), `${JSON.stringify(entry, null, 2)}\n`)
 }
 if (!dryRun) {

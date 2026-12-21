@@ -77,9 +77,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:reception#s3",
+      "pos": "n.",
+      "glossZh": "（酒店、公司的）前台；接待处",
+      "pronunciationId": "w:reception#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

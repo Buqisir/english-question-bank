@@ -9,7 +9,8 @@ import { lintPromotedEntry, spellingVariantPairs } from './entry-lint.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
 const entriesDir = path.join(dataDir, 'entries')
-const rules = entry => lintPromotedEntry(entry).map(problem => problem.rule)
+const rules = (entry, options) => lintPromotedEntry(entry, options).map(problem => problem.rule)
+const senseOrder = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/promotion-sense-order.json'), 'utf8')).words
 const entry = (headword, uk, us, forms = []) => ({ entryId: `w:${headword}`, headword, kind: 'word', indexTier: 'derived',
   pronunciations: [{ pronunciationId: `w:${headword}#p-main`, ipa: { uk, us } }], forms })
 
@@ -21,6 +22,10 @@ test('each rule catches the error it was written for', () => {
   assert.deepEqual(rules(entry('beloved', '/bɪˈlʌvd/', '/bɪˈlʌvd/', [{ form: 'beloveder', tags: ['comparative'] }])), ['oddDegree'])
   assert.deepEqual(rules(entry('overcharge', '/ˌəʊvəˈtʃɑːdʒ/', '/ˌoʊvərˈtʃɑːrdʒ/')), [])
   assert.deepEqual(rules(entry('rainfall', '/ˈreɪnfɔːl/', '/ˈreɪnfɔːl/')), [])
+  const empower = { ...entry('empower', '/ɪmˈpaʊə/', '/ɪmˈpaʊər/'), senses: [{ senseId: 'w:empower#s2', pos: 'v.' }, { senseId: 'w:empower#s1', pos: 'v.' }] }
+  assert.deepEqual(rules(empower), ['senseOrder'])
+  assert.deepEqual(rules(empower, { senseOrder: { empower: { order: ['w:empower#s2'] } } }), [])
+  assert.deepEqual(rules({ ...empower, senses: [{ senseId: 'w:x#s3', pos: 'n.' }, { senseId: 'w:x#s1', pos: 'v.' }] }), [])
   const colourful = { entryId: 'w:colourful', headword: 'colourful', kind: 'word', indexTier: 'derived' }
   const colorful = { entryId: 'w:colorful', headword: 'colorful', kind: 'word', indexTier: 'opaque' }
   assert.deepEqual(spellingVariantPairs([colourful, colorful]), [['w:colourful', 'w:colorful']])
@@ -33,7 +38,7 @@ test('every committed promoted entry passes, and no British/American twin stands
   const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8')).redirects))
   const promoted = entries.filter(item => item.indexTier && !redirected.has(item.entryId))
   assert.ok(promoted.length > 2000, `promoted entries: ${promoted.length}`)
-  const bad = promoted.flatMap(item => lintPromotedEntry(item).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
+  const bad = promoted.flatMap(item => lintPromotedEntry(item, { senseOrder }).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
   assert.deepEqual(bad, [])
   assert.deepEqual(spellingVariantPairs(entries, redirected), [])
 })

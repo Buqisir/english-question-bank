@@ -1,0 +1,10 @@
+{
+ "note": "已升词条的义项显示顺序例外（BUB-518，规划线程 12-21 定）。senseId 不动（已判行挂在 id 上），只改 senses 数组的先后：order 列出要排在最前面的义项，其余保持原顺序接在后面；gloss 按 senseId 改释义文字；add 在末尾补折叠新义（id 接着编号）。由 apply-entry-fixes.mjs 落到词条上，entry-lint 的 senseOrder 规则只放过这里登记的词。同一词性里义项按来源词典顺序排，这里的都是来源顺序和高中实际常用义不一致、规划逐个定过的。",
+ "words": {
+  "empower": { "order": ["w:empower#s2"], "gloss": { "w:empower#s2": "使有能力；增强自主权" }, "reason": "高中语料里几乎都是「赋能、使有能力」，「授权」是法律用语" },
+  "lecturer": { "order": ["w:lecturer#s2"], "reason": "常用义是大学讲师" },
+  "originate": { "order": ["w:originate#s2"], "gloss": { "w:originate#s2": "起源于；发端于" }, "reason": "常用义是起源于（originate from/in）" },
+  "perception": { "order": ["w:perception#s2"], "reason": "阅读里多指看法、认识" },
+  "reception": { "add": [{ "pos": "n.", "zh": "（酒店、公司的）前台；接待处" }], "reason": "听力常考前台，来源词典漏了这一义" }
+ }
+}
