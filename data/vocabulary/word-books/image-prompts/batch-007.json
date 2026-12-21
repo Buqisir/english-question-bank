@@ -10540,7 +10540,13 @@
         "clue": "the hiker drinking from a big water bottle with two more full bottles strapped to her backpack",
         "redraw": true,
         "redrawReason": "12-20 PT 指导线程共性扫描（同词条同句、指点动作）",
-        "replaces": "otter-make-sure--s1--b007--v3.svg"
+        "replaces": "otter-make-sure--s1--b007--v3.svg",
+        "replacesSentence": {
+          "english": "Make sure the door is locked.",
+          "chinese": "一定要确认门锁好了。",
+          "highlight": "Make sure",
+          "type": "new-owner-approved"
+        }
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Make sure you drink enough water on the hike. Scene: A sunny mountain trail: the hiker drinking from a big water bottle with two more full bottles strapped to her backpack, the path climbing behind her. Avoid: No text, no logos."
@@ -12843,7 +12849,18 @@
         "clue": "grandma setting down a big steaming pot of noodles on the table",
         "redraw": true,
         "redrawReason": "12-20 PT 指导线程共性扫描（同词条同句、指点动作）",
-        "replaces": "otter-serve-up--s1--b007--v3.svg"
+        "replaces": "otter-serve-up--s1--b007--v3.svg",
+        "replacesSentence": {
+          "english": "Not only does this cafe serve up drinks, it also serves up smiles.",
+          "chinese": "这家咖啡馆不仅供应饮料，还送上笑容。",
+          "highlight": "serve up",
+          "type": "exam-sentence",
+          "exampleId": "w:serve-up#e-46854b4a2a2b7679",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "tier": "gaokao"
+          }
+        }
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Grandma served up a big pot of noodles. Scene: A home dining room: grandma setting down a big steaming pot of noodles on the table while the family reach for their bowls. Avoid: No text; steam as a few soft curls only."
@@ -17531,7 +17548,18 @@
         "clue": "the café owner handing her a pay envelope across the counter at the end of her shift",
         "redraw": true,
         "redrawReason": "12-20 指导线程共性扫描：画面缺例句关键成分，按 clue 重画",
-        "replaces": "otter-pay--s2--b007--v3.svg"
+        "replaces": "otter-pay--s2--b007--v3.svg",
+        "replacesSentence": {
+          "english": "Bill has got a pay raise.",
+          "chinese": "比尔涨工资了。",
+          "highlight": "pay",
+          "type": "exam-sentence",
+          "exampleId": "w:pay#e-2c71ae3978c4595a",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "tier": "gaokao"
+          }
+        }
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She got her first pay from the café. Scene: A small café at closing time, chairs stacked on tables: the café owner handing her a pay envelope across the counter at the end of her shift. Avoid: No text or papers with words."
