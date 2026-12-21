@@ -255,6 +255,8 @@ try {
   const whole = pendingForPaper(index, senseEntries, 'paper-mock-queue', { priority: readSensePriority(root) })
   assert.deepEqual(fromDictionary.payload, JSON.parse(JSON.stringify(whole)), 'the route uses the loaded dictionary\'s sense entries')
   assert(fromDictionary.bytes > 0 && fromDictionary.head['content-type'].startsWith('application/json'), 'the worker\'s bytes go out as JSON')
+  // 判义接口带进程启动时间（只在员工/导题账号接口上，不进公开 /api/health），集中判据此认出冷重启。
+  assert(!Number.isNaN(Date.parse(fromDictionary.headers['x-eqb-started-at'])), 'the sense queue tells when the server process started')
   // kind / limit / cursor（规划线程 12-13）：worker 里筛选分页；inBudget 按整份卷算，翻完等于整份筛出来的。
   const phrasePaper = pendingForPaper(index, senseEntries, 'paper-mock-phrase', { priority: readSensePriority(root) })
   const isPhrase = item => item.candidates.some(id => phrasePaper.entries[id]?.kind === 'phrase')
@@ -834,6 +836,15 @@ try {
   assert.equal(inQuietWindow(new Date('2026-12-21T07:59:00Z')), false, '23:59 PT is fine')
   assert.equal(inReadQuietWindow(new Date('2026-12-21T09:00:00Z')), false, 'reads go on during the PDF window')
   assert.equal(inReadQuietWindow(new Date('2026-12-21T12:10:00Z')), true, 'reads pause for the 04:00 self-check')
+  // 重启后 5 分钟内的超时线先等 2 分钟重试一次（指导验收 12-21：09:41 PT 部署后 26 秒读头 1,023 ms，冷缓存）。
+  const { justRestarted, RESTART_GRACE_MS } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const bootAt = '2026-12-21T17:38:30Z'
+  assert.equal(RESTART_GRACE_MS, 300_000)
+  assert.equal(justRestarted(bootAt, Date.parse('2026-12-21T17:41:24Z')), true, '3 minutes after a restart counts as cold')
+  assert.equal(justRestarted(bootAt, Date.parse('2026-12-21T17:43:31Z')), false, 'past 5 minutes a slow read is a slow server')
+  assert.equal(justRestarted(null, Date.parse('2026-12-21T17:41:24Z')), false, 'no start time from the server: no grace')
+  assert.equal(justRestarted('not a date'), false)
+  assert.equal(justRestarted('2026-12-21T17:45:00Z', Date.parse('2026-12-21T17:41:24Z')), false, 'a start time in the future (clock skew) gives no grace')
   const hourNow = Date.parse("2026-12-21T10:00:00Z")
   const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
