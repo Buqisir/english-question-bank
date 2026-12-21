@@ -205,7 +205,7 @@
 | 197 | test | v. 检测 | Scientists test the water from the river. | 新写已批 | person | nature | A scientist in boots fills a test tube with river water and holds it up to the light. |
 | 198 | burst | n. 突发的一阵；短时间的涌现 | There was a sudden burst of laughter in class. | 新写已批 | people | school | A whole class bursts out laughing at the same moment. |
 | 199 | fall | n. 秋天 | Leaves cover the park in the fall. | 新写已批 | none | nature | A park path covered in fallen leaves, a few still drifting down from the trees. |
-| 200 | sun | n. 阳光 | The cat is lying in the sun. | 新写已批 | none | home | A cat stretches out in a patch of sunlight on a wooden floor. |
+| 200 | sun | n. 阳光 | The cat is lying in the sun. | 新写已批 | none | nature | （重画）Outdoors on a sunny afternoon: a cat lies stretched out on top of a low garden wall, the sun drawn as a plain circle in the sky, and a clear outlined shadow of the cat falls on the wall below it. |
 | 201 | take (sb/sth) out | 短语 拿出；取出；移走 | He took out the rubbish after dinner. | 新写已批 | person | street | A man carries a full rubbish bag out to the bins in front of his house in the evening. |
 | 202 | into | prep. 用于；投入到 | She puts a lot of time into her garden. | 新写已批 | person | home | A woman kneels in a large, carefully tended vegetable garden, weeding. |
 | 203 | way | n. 方向 | We asked a farmer the way to the village. | 新写已批 | people | nature | Two hikers talk with a farmer at a fork in a country road. |
@@ -221,7 +221,7 @@
 | 213 | cry | v. 叫喊；大声说 | "Look, a rainbow!" she cried. | 新写已批 | person | nature | A girl in a wet field shouts with excitement as a rainbow appears. |
 | 214 | sale | n. 销量 | Sales of umbrellas go up on rainy days. | 新写已批 | people | street | In the rain, a crowd buys umbrellas at a street stall. |
 | 215 | search | n. 搜寻 | The police searched the area for clues. | 已批 | people | nature | Police officers search a grassy area for clues. |
-| 216 | smart | adj. 智能的 | Our smart speaker turns on the lights. | 新写已批 | none | home | A small round smart speaker on a shelf in a cosy living room as the lamps come on. |
+| 216 | smart | adj. 智能的 | Our smart speaker turns on the lights. | 新写已批 | person | home | （重画）A person has just come in the front door holding shopping bags and speaks toward a small speaker on a shelf; the ceiling lamp above has just switched on, with a few short light-edge lines under the lampshade only, and a round bright area outlined on the floor below it. |
 | 217 | have a go | 短语 试一试；尝试做某事 | Grandpa had a go on my skateboard. | 新写已批 | person | street | A grandfather wobbles carefully on a skateboard in a driveway. |
 | 218 | breathtaking | adj. 美得惊人 | The view from the mountain top was breathtaking. | 新写已批 | people | nature | Two hikers stand on a summit looking out at a sea of clouds and peaks. |
 | 219 | turn (sth) into | 短语 变成；演变为 | The little stream turned into a river after the storm. | 新写已批 | none | nature | A swollen brown stream rushes over its banks through a forest after a storm. |

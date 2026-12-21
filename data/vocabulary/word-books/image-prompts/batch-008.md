@@ -111,7 +111,7 @@
 | 103 | tidy (sth) up | 短语 收拾；整理整齐 | I tidied up my room before my friends came. | 新写已批 | person | home | A girl puts the last toys into a box in her now neat bedroom. |
 | 104 | best | n. 最优秀的人或事物；最佳部分 | Mom always gives the best of the fruit to Grandma. | 新写已批 | people | home | A mother hands the biggest, ripest peach from a bowl to an old woman. |
 | 105 | fit | adj. 身体健康的 | Grandpa stays fit by swimming every day. | 新写已批 | person | sport | An old man swims strongly in an outdoor pool in the morning. |
-| 106 | serve | v. 任职 | Mr. Lee has served as our head teacher for ten years. | 新写已批 | person | school | A middle-aged teacher stands at the classroom door, greeting students as they come in. |
+| 106 | serve | v. 任职 | Mr. Lee has served as our head teacher for ten years. | 新写已批 | people | school | （重画）In a classroom, students hand a bunch of flowers to their grey-haired teacher at the front; paper streamers hang across the blackboard. |
 | 107 | speed (sth) up | 短语 加速；变快 | The train sped up as it left the station. | 新写已批 | none | travel | A train speeds away from a station platform, blurred by motion. |
 | 108 | move into | 短语 搬进；迁入（新住所或工作地点） | We moved into a new flat last week. | 新写已批 | people | home | Two children run excitedly into an empty new flat while parents carry in boxes. |
 | 109 | rise | n. 增加 | There has been a rise in the number of cyclists. | 新写已批 | none | street | A bike rack outside a station packed and overflowing with bicycles. |
@@ -168,7 +168,7 @@
 | 160 | surprise | adj. 令人吃惊的 | Finding a turtle in our garden was a surprising moment. | 新写已批 | person | home | A boy kneels in the grass, staring wide-eyed at a turtle under a bush. |
 | 161 | history | n. 历史学；历史课 | Our history teacher brought an old sword to class. | 新写已批 | people | school | Students crowd around a teacher holding up an old sword in a classroom. |
 | 162 | hallway | n. 走廊；过道 | Coats hang on hooks in the hallway. | 新写已批 | none | home | A narrow hallway with coats on hooks, boots below and a mirror on the wall. |
-| 163 | sunshine | n. 阳光；太阳光和热 | The cat is lying in the sunshine. | 新写已批 | none | home | A cat stretches out asleep in a warm patch of sunshine on a wooden floor. |
+| 163 | sunshine | n. 阳光；太阳光和热 | The cat is lying in the sunshine. | 新写已批 | none | home | （重画）A cat sleeps curled in the middle of a bright window-shaped patch of sunshine on a wooden floor; the shadow of the window frame crosses the bright patch in clean outlines. |
 | 164 | be on one's side | 短语 支持某人；站在某人一边 | My big brother is always on my side. | 新写已批 | people | school | In a schoolyard, an older boy stands beside his little brother, an arm around his shoulders, facing a group of kids. |
 | 165 | in | prep. 到……里面 | She put the eggs in the basket. | 新写已批 | hands | home | Hands place brown eggs one by one into a straw basket. |
 | 166 | work | n. 工作地点 | Mom rides her bike to work. | 新写已批 | person | street | A woman in work clothes rides her bike past an office building in the morning. |
@@ -250,7 +250,7 @@
 | 242 | introduction | n. 入门介绍 | This class is an introduction to painting. | 新写已批 | people | school | Adult beginners paint simple still lifes at easels in a community art room. |
 | 243 | hand sth in | 短语 交上；提交 | The students handed in their tests. | 新写已批 | people | school | Students pass their papers forward along the rows to the teacher. |
 | 244 | land | n. 国家；地区 | He returned to his native land after twenty years. | 新写已批 | person | travel | A middle-aged man with a suitcase stands on a hill path looking down at his home village. |
-| 245 | ring | v. 响铃 | Then the phone rang. | 真题 | none | home | An old telephone on a hallway table, its receiver shaking as it rings. |
+| 245 | ring | v. 响铃 | Then the phone rang. | 真题 | person | home | （重画）A woman turns away from the kitchen stove, still holding a spatula, and hurries toward the telephone on the hallway table. |
 | 246 | out of | 短语 用……制成；以……为材料 | The kids made a boat out of old bottles. | 新写已批 | people | nature | Children push a raft made of plastic bottles into a pond. |
 | 247 | meaningful | adj. 有意义的；重要的 | Volunteering at the animal shelter is meaningful work. | 新写已批 | people | work | Teen volunteers feed and brush dogs at an animal shelter. |
 | 248 | tell | v. 辨别 | Even their mother can hardly tell the twins apart. | 新写已批 | people | home | A mother looks closely at identical twin boys in matching clothes standing side by side. |
@@ -382,7 +382,7 @@
 | 374 | from | prep. 从（出发地点） | The children walked home from school. | 新写已批 | people | street | Children with school bags walk along a country lane, the school behind them. |
 | 375 | make | v. 制定 | The class made rules for the new school garden. | 新写已批 | people | school | Students and a teacher sit on the grass beside garden beds, talking and raising hands. |
 | 376 | page turner | 短语 翻谱员 | The page turner sat next to the pianist. | 新写已批 | people | public | At a concert, a page turner sits beside a pianist, ready to turn the music. |
-| 377 | produce | v. 发出（声音） | The old car produced a loud noise. | 新写已批 | none | street | An old car rattles down a street, black smoke puffing from its exhaust. |
+| 377 | produce | v. 发出（声音） | The old car produced a loud noise. | 新写已批 | people | street | （重画）An old car rattles past on a street; on the pavement two people wince and cover their ears as it goes by. Only a small puff from the exhaust. |
 | 378 | halfway | adv. 到一半；途中 | We stopped to rest halfway up the mountain. | 新写已批 | people | nature | Hikers sit on a rock halfway up a mountain path, the summit still far above. |
 | 379 | survey | n. 问卷 | The students filled in a survey about school lunches. | 新写已批 | people | school | Students tick boxes on paper sheets at lunch tables. |
 | 380 | medicine | n. 医学 | Students of medicine practise on a model patient. | 新写已批 | people | school | Students in white coats practise listening to a lifelike dummy patient in a training room. |

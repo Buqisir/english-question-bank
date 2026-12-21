@@ -47,7 +47,7 @@
 | 39 | test | n. 测试 | We have a maths test tomorrow. | 新写已批 | people | school | In a classroom, students sit at separate desks writing on test papers while the teacher walks between rows. |
 | 40 | think | v. 思考 | Let’s take a minute to think about the water we use. | 真题 | hands | close-up | Close-up of a kitchen tap running into a sink, a boy's hand paused just above the handle. |
 | 41 | call | n. 电话；通话 | I got a call from my grandma. | 新写已批 | person | home | A girl sits on the stairs at home with a phone to her ear, smiling as she listens. |
-| 42 | get | v. 取得 | He has got a new job. | 真题 | person | public | A young man in a new uniform stands behind the counter of a bicycle shop on his first day, tidying tools. |
+| 42 | get | v. 取得 | He has got a new job. | 真题 | people | public | （重画）On his first morning at a small bakery, the shop owner hands a young man a new folded apron at the doorway; he takes it with both hands. |
 | 43 | look | v. 寻找 | She is looking for a job. | 新写已批 | hands | close-up | Close-up of a hand circling a job advert in a newspaper with a pen, a laptop and a coffee cup beside it. |
 | 44 | smile | n. 笑容 | The boy lifted the last bag onto his shoulder, and flashed a bright smile. | 真题 | person | nature | On a farm path, a boy with a heavy sack on his shoulder turns his head and smiles brightly. |
 | 45 | listen to | 短语 听；倾听 | She likes to listen to music on the bus. | 新写已批 | person | travel | On a city bus, a girl in a window seat wears headphones and looks out at the street. |
@@ -244,7 +244,7 @@
 | 236 | take | v. 修读（课程） | She is taking a cooking course. | 新写已批 | people | public | In a cooking school kitchen, students in aprons knead dough while a chef watches. |
 | 237 | note | v. 指出；提到 | The guide noted that the castle is very old. | 新写已批 | people | street | A tour guide stands before an old castle wall speaking to a group of tourists. |
 | 238 | time | n. 时机 | It was time to say goodbye. | 新写已批 | people | travel | At a train platform, a grandmother hugs her grandson before he boards. |
-| 239 | report | v. 报告（发现、体验等） | Many people reported feeling happier after the walk. | 新写已批 | people | nature | After a forest walk, a group of adults sit on logs chatting and smiling. |
+| 239 | report | v. 报告（发现、体验等） | Many people reported feeling happier after the walk. | 新写已批 | people | nature | （重画）At the end of a forest trail, a woman in walking shoes fills in a short paper questionnaire on a clipboard held by a park staff member; trees and the path behind them. |
 | 240 | grow | v. 增长 | The town has grown a lot. | 新写已批 | none | street | A town spreading into the hills with new houses next to older ones. |
 | 241 | free | adj. 免费的 | Entry to the museum is free. | 新写已批 | people | public | Families walk through the open gate of a museum without stopping at a ticket desk. |
 | 242 | build | v. 建立；发展；培养 | Team games build friendship. | 新写已批 | people | school | On a playground, children play tug-of-war together and fall laughing. |
@@ -260,7 +260,7 @@
 | 252 | serve | v. 供应餐饮 | This street stall serves noodles and soup. | 新写已批 | people | street | A street food stall with steaming pots of noodles and soup; customers sit eating at small folding tables beside it. |
 | 253 | take | v. 耗时 | The puzzle took us three hours. | 新写已批 | people | home | Late in the evening, two children place the last piece of a huge jigsaw puzzle on a table, empty snack plates and a wall clock without numbers behind them. |
 | 254 | exercise | n. 练习 | I finished my math exercises before dinner. | 新写已批 | hands | home | A hand with a pencil works through a page of practice problems in an exercise book, an eraser and ruler beside it. |
-| 255 | light | n. 光；光线 | Morning light came through the window. | 新写已批 | none | home | Sunbeams stream through a window into a quiet bedroom, a bright shaft of light falling across the floor. |
+| 255 | light | n. 光；光线 | Morning light came through the window. | 新写已批 | none | home | （重画）Early morning in a quiet bedroom: a bright window-shaped patch of light lies on the wooden floor, the shadow of the window frame crossing it, and a cat sleeps curled inside the bright patch. |
 | 256 | sound | n. 语音 | She practices English sounds in front of a mirror. | 新写已批 | person | home | A girl stands in front of a bathroom mirror, watching the shape of her mouth as she practises speaking. |
 | 257 | girl | n. 年轻女子 | The girl at the front desk gave us our room keys. | 新写已批 | people | travel | At a hotel front desk, a young woman in uniform hands room keys to a travelling family with suitcases. |
 | 258 | step | n. 举措 | The town took steps to clean up the river. | 新写已批 | people | nature | Volunteers in boots pull rubbish out of a river with nets, full bags piled on the bank. |
@@ -448,7 +448,7 @@
 | 440 | side | n. 一方 | The two sides shook hands after the match. | 新写已批 | people | sport | Two teams of young footballers line up and shake hands in a row after a match. |
 | 441 | daily | adv. 每天；每日 | The baker makes fresh bread daily. | 新写已批 | person | work | Early morning in a bakery, a baker pulls a tray of fresh loaves out of the oven. |
 | 442 | city | n. 市政府；市政当局 | The city planted new trees along the street. | 新写已批 | people | street | City workers in vests plant young trees along a sidewalk. |
-| 443 | name | v. 给……命名 | The children named the puppy Lucky. | 新写已批 | people | home | Children sit on the floor around a tiny puppy, smiling. |
+| 443 | name | v. 给……命名 | The children named the puppy Lucky. | 新写已批 | hands | home | （重画）Close-up of a child's hands fastening a small blank round name tag onto a new puppy's collar; the puppy sits beside a new food bowl. |
 | 444 | social | adj. 社会的 | Social workers visit old people living alone. | 新写已批 | people | home | A young social worker chats with an old woman in her small kitchen over tea. |
 | 445 | pay | n. 工资；报酬 | Bill has got a pay raise. | 真题 | people | work | In an office, a man smiles as his boss shakes his hand. |
 | 446 | role | n. 职责 | Each student has a role in the group project. | 新写已批 | people | school | Four students work around a big poster: one cuts, one glues, one draws, one writes. |
