@@ -25,9 +25,9 @@
  "alignment": {
   "teachingSenses": 4293,
   "byMethod": {
-   "review": 1096,
-   "rule": 2556,
-   "single-sense": 641
+   "review": 1105,
+   "rule": 2554,
+   "single-sense": 634
   },
   "unaligned": [
    "take【抱】",
@@ -70,9 +70,9 @@
    "primaryCards": 1499,
    "primaryWithImage": 1494,
    "primaryWithDisplayableImage": 1494,
-   "cardsWithBorrowedImage": 3,
-   "primaryWithBorrowedImage": 2,
-   "primaryWithBorrowedDisplayableImage": 2,
+   "cardsWithBorrowedImage": 0,
+   "primaryWithBorrowedImage": 0,
+   "primaryWithBorrowedDisplayableImage": 0,
    "wordsWithImage": 1494,
    "imageNotOnPrimarySense": 395,
    "imageSenseUnaligned": 0,
@@ -481,14 +481,14 @@
   },
   "juniorScreen": {
    "cards": 3830,
-   "cardsWithImage": 1569,
-   "cardsWithDisplayableImage": 1504,
+   "cardsWithImage": 3196,
+   "cardsWithDisplayableImage": 3190,
    "primaryCards": 1501,
-   "primaryWithImage": 1214,
-   "primaryWithDisplayableImage": 1211,
-   "cardsWithBorrowedImage": 48,
-   "primaryWithBorrowedImage": 4,
-   "primaryWithBorrowedDisplayableImage": 4,
+   "primaryWithImage": 1443,
+   "primaryWithDisplayableImage": 1442,
+   "cardsWithBorrowedImage": 8,
+   "primaryWithBorrowedImage": 1,
+   "primaryWithBorrowedDisplayableImage": 1,
    "wordsWithImage": 1501,
    "imageNotOnPrimarySense": 358,
    "imageSenseUnaligned": 0,

@@ -6572,6 +6572,60 @@
    "teachingSense": "黑暗的",
    "pick": "s1",
    "note": "规则挂到 n.黑暗，教学义和例句是形容词（2026-12-18 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0285-result",
+   "teachingSense": "产生",
+   "pick": "s8",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
+   "teachingSense": "使恼怒",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
+   "teachingSense": "打扰",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1288-dry",
+   "teachingSense": "干的",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1301-wind",
+   "teachingSense": "蜿蜒",
+   "pick": "s5",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1405-motivate",
+   "teachingSense": "激发",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1444-conflict",
+   "teachingSense": "矛盾",
+   "pick": "s3",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1807-accompany",
+   "teachingSense": "伴随",
+   "pick": "s2",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1880-bend",
+   "teachingSense": "弯曲",
+   "pick": "s2",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
   }
  ]
 }

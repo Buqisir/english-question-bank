@@ -39,7 +39,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }
+const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true, 13: true, 14: true }
 
 const otter = loadOtterEntries()
 const senseById = new Map()
@@ -186,7 +186,7 @@ const captionFrom = (sentence) => sentence ? {
 const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) => [item.outputFile, item]))
 
 const noImageCaption = new Map()
-for (const n of [1, 2, 3, 4, 5, 6]) {
+for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
   const loaded = loadBatch(n)
   if (!loaded) continue
   const { batch, done, redo } = loaded
