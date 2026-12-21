@@ -226,7 +226,7 @@
 | 218 | laugh | v. 笑着说 | Mum laughed, “With whose money?” | 真题 | people | home | A mother laughs at her son who holds out a toy catalogue. |
 | 219 | lifeless | adj. 无生命的 | The garden looked lifeless in winter. | 新写已批 | none | nature | A bare garden in winter with dead stalks and empty pots. |
 | 220 | officer | n. 负责某类工作的人员 | A security officer checks bags at the gate. | 新写已批 | people | public | A security officer looks into a visitor's bag at a gate. |
-| 221 | paper | n. 试卷 | The teacher collected our papers. | 新写已批 | people | school | A teacher gathers papers from students at the end of an exam. |
+| 221 | paper | n. 试卷 | The teacher collected our papers. | 新写已批 | people | school | （重画）A teacher walks slowly down the aisle between desks, a growing stack of test papers in her arms; a student reaches up and places his own paper on top of the pile. |
 | 222 | precise | adj. 精确的；准确的 | The watchmaker fitted a tiny gear with precise movements. | 新写已批 | hands | close-up | Hands with tweezers place a tiny gear into an open watch. |
 | 223 | rice | n. 米饭 | We had rice with vegetables for lunch. | 新写已批 | none | close-up | A bowl of rice beside a plate of vegetables and chopsticks. |
 | 224 | run | v. 延伸 | A long wall runs along the hill. | 新写已批 | none | nature | A long stone wall following the ridge of a hill. |
