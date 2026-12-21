@@ -6033,32 +6033,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I agree with your opinion. Scene: Two colleagues at a desk shaking hands across papers after a discussion, both smiling. Avoid: No text."
     },
     {
-      "seq": 238,
-      "gaokaoEntryId": "gaokao-frequency-1186-thousand",
-      "otterSenseId": "w:thousand#s1",
-      "cardSenseId": "w:thousand#s2",
-      "headword": "thousand",
-      "pos": "num.",
-      "sense": "一千",
-      "sentence": {
-        "english": "There are about a thousand students in our school.",
-        "chinese": "我们学校大约有一千名学生。",
-        "highlight": "thousand",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-1186-thousand:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A wide view of a large school campus from above with many students in the playground.",
-        "avoid": "No text, no numbers.",
-        "people": "none",
-        "altZh": "配图：我们学校大约有一千名学生。",
-        "outputFile": "gaokao-frequency-1186-thousand--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are about a thousand students in our school. Scene: A wide view of a large school campus from above with many students in the playground. Avoid: No text, no numbers."
-    },
-    {
       "seq": 239,
       "gaokaoEntryId": "gaokao-frequency-1048-difficulty",
       "otterSenseId": "w:difficulty#s1",
@@ -8122,31 +8096,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Yesterday was my birthday. Scene: A girl in her room looking at birthday cards and gifts from the day before, one balloon slowly sinking. Avoid: No text on cards."
     },
     {
-      "seq": 322,
-      "gaokaoEntryId": "gaokao-frequency-0927-hundred",
-      "otterSenseId": "w:hundred#s1",
-      "headword": "hundred",
-      "pos": "num.",
-      "sense": "百",
-      "sentence": {
-        "english": "There are one hundred students in the hall.",
-        "chinese": "大厅里有一百名学生。",
-        "highlight": "hundred",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-0927-hundred:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A large school hall filled with rows of students listening to a speaker.",
-        "avoid": "No numbers or text.",
-        "people": "people",
-        "altZh": "配图：大厅里有一百名学生。",
-        "outputFile": "gaokao-frequency-0927-hundred--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are one hundred students in the hall. Scene: A large school hall filled with rows of students listening to a speaker. Avoid: No numbers or text."
-    },
-    {
       "seq": 323,
       "gaokaoEntryId": "gaokao-frequency-2095-pronunciation",
       "otterSenseId": "w:pronunciation#s1",
@@ -8773,31 +8722,6 @@
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Factories should not pollute the rivers. Scene: A factory pipe pouring dirty water into a river with dead fish on the bank. Avoid: No people."
-    },
-    {
-      "seq": 349,
-      "gaokaoEntryId": "gaokao-frequency-1642-thirty",
-      "otterSenseId": "w:thirty#s1",
-      "headword": "thirty",
-      "pos": "num.",
-      "sense": "三十",
-      "sentence": {
-        "english": "There are thirty students in our class.",
-        "chinese": "我们班有三十名学生。",
-        "highlight": "thirty",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-1642-thirty:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A large classroom seen from the side, thirty students in rows.",
-        "avoid": "No numbers.",
-        "people": "people",
-        "altZh": "配图：我们班有三十名学生。",
-        "outputFile": "gaokao-frequency-1642-thirty--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are thirty students in our class. Scene: A large classroom seen from the side, thirty students in rows. Avoid: No numbers."
     },
     {
       "seq": 350,
@@ -11160,31 +11084,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The ugly building was torn down last year. Scene: A rundown grey concrete building with broken windows, a demolition machine next to it. Avoid: No people, no text."
     },
     {
-      "seq": 444,
-      "gaokaoEntryId": "gaokao-frequency-2550-forty",
-      "otterSenseId": "w:forty#s1",
-      "headword": "forty",
-      "pos": "num.",
-      "sense": "四十",
-      "sentence": {
-        "english": "There are forty students in our class.",
-        "chinese": "我们班有四十名学生。",
-        "highlight": "forty",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-2550-forty:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A large classroom with forty students, seen from the back row.",
-        "avoid": "No numbers.",
-        "people": "people",
-        "altZh": "配图：我们班有四十名学生。",
-        "outputFile": "gaokao-frequency-2550-forty--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are forty students in our class. Scene: A large classroom with forty students, seen from the back row. Avoid: No numbers."
-    },
-    {
       "seq": 445,
       "gaokaoEntryId": "gaokao-frequency-2632-indian",
       "otterSenseId": "w:indian#s1",
@@ -11415,31 +11314,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Anybody can learn to cook with practice. Scene: A community kitchen where people of all ages are learning to cook side by side. Avoid: No text."
     },
     {
-      "seq": 454,
-      "gaokaoEntryId": "gaokao-frequency-2712-seventy",
-      "otterSenseId": "w:seventy#s1",
-      "headword": "seventy",
-      "pos": "num.",
-      "sense": "七十",
-      "sentence": {
-        "english": "My grandmother is seventy years old.",
-        "chinese": "我奶奶七十岁了。",
-        "highlight": "seventy",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-2712-seventy:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A grandmother with grey hair doing tai chi in the park in the morning.",
-        "avoid": "No numbers.",
-        "people": "people",
-        "altZh": "配图：我奶奶七十岁了。",
-        "outputFile": "gaokao-frequency-2712-seventy--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: My grandmother is seventy years old. Scene: A grandmother with grey hair doing tai chi in the park in the morning. Avoid: No numbers."
-    },
-    {
       "seq": 455,
       "gaokaoEntryId": "gaokao-frequency-2760-sixteen",
       "otterSenseId": "w:sixteen#s1",
@@ -11463,31 +11337,6 @@
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are sixteen candles on the birthday cake. Scene: A birthday cake with sixteen candles burning on a table. Avoid: No people, no writing on the cake."
-    },
-    {
-      "seq": 456,
-      "gaokaoEntryId": "gaokao-frequency-2470-sixty",
-      "otterSenseId": "w:sixty#s1",
-      "headword": "sixty",
-      "pos": "num.",
-      "sense": "六十",
-      "sentence": {
-        "english": "There are sixty students in our class.",
-        "chinese": "我们班有六十名学生。",
-        "highlight": "sixty",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-2470-sixty:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A large lecture room filled with students in rows.",
-        "avoid": "No numbers.",
-        "people": "people",
-        "altZh": "配图：我们班有六十名学生。",
-        "outputFile": "gaokao-frequency-2470-sixty--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are sixty students in our class. Scene: A large lecture room filled with students in rows. Avoid: No numbers."
     },
     {
       "seq": 457,
@@ -11869,31 +11718,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Add a little oil to the pan. Scene: Close-up: a hand pouring a little oil into a frying pan on a stove. Avoid: No text on the bottle."
     },
     {
-      "seq": 472,
-      "gaokaoEntryId": "gaokao-frequency-2489-fifty",
-      "otterSenseId": "w:fifty#s1",
-      "headword": "fifty",
-      "pos": "num.",
-      "sense": "五十",
-      "sentence": {
-        "english": "There are fifty students in our class.",
-        "chinese": "我们班有五十名学生。",
-        "highlight": "fifty",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-2489-fifty:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "A large classroom with fifty students, seen from the window side.",
-        "avoid": "No numbers.",
-        "people": "people",
-        "altZh": "配图：我们班有五十名学生。",
-        "outputFile": "gaokao-frequency-2489-fifty--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are fifty students in our class. Scene: A large classroom with fifty students, seen from the window side. Avoid: No numbers."
-    },
-    {
       "seq": 473,
       "gaokaoEntryId": "gaokao-frequency-2671-snowy",
       "otterSenseId": "w:snowy#s1",
@@ -12227,31 +12051,6 @@
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There are eighteen students in our class. Scene: A classroom with eighteen students working in groups. Avoid: No numbers."
     },
     {
-      "seq": 486,
-      "gaokaoEntryId": "gaokao-frequency-2852-eighty",
-      "otterSenseId": "w:eighty#s1",
-      "headword": "eighty",
-      "pos": "num.",
-      "sense": "八十",
-      "sentence": {
-        "english": "My grandfather is eighty years old.",
-        "chinese": "我祖父八十岁了。",
-        "highlight": "eighty",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-2852-eighty:a"
-      },
-      "drawStatus": "draw",
-      "draw": {
-        "scene": "An eighty-year-old grandfather playing chess with his grandson in a courtyard.",
-        "avoid": "No text.",
-        "people": "people",
-        "altZh": "配图：我祖父八十岁了。",
-        "outputFile": "gaokao-frequency-2852-eighty--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: My grandfather is eighty years old. Scene: An eighty-year-old grandfather playing chess with his grandson in a courtyard. Avoid: No text."
-    },
-    {
       "seq": 487,
       "gaokaoEntryId": "gaokao-frequency-2902-fever",
       "otterSenseId": "w:fever#s1",
@@ -12451,33 +12250,6 @@
       },
       "styleVersion": 3,
       "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I have a terrible toothache and need to see a dentist. Scene: A girl in a dentist's waiting room holding her cheek with an ice pack. Avoid: No text."
-    },
-    {
-      "seq": 495,
-      "gaokaoEntryId": "gaokao-frequency-0596-million",
-      "otterSenseId": "w:million#s1",
-      "headword": "million",
-      "pos": "n.",
-      "sense": "百万",
-      "sentence": {
-        "english": "The city has a population of over two million.",
-        "chinese": "这个城市人口超过两百万。",
-        "highlight": "million",
-        "type": "approved",
-        "exampleId": "gaokao-frequency-0596-million:a"
-      },
-      "drawStatus": "draw",
-      "tail": "text-in-old-image",
-      "replacesImage": "eqb-original-svg-v1/gaokao-frequency-0596-million.svg",
-      "draw": {
-        "scene": "A wide aerial view of a huge city at dusk: endless blocks of apartment towers stretching to the horizon, rivers of car lights between them.",
-        "avoid": "No text, no numbers.",
-        "people": "none",
-        "altZh": "配图：这个城市人口超过两百万。",
-        "outputFile": "gaokao-frequency-0596-million--b004--v3.svg"
-      },
-      "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The city has a population of over two million. Scene: A wide aerial view of a huge city at dusk: endless blocks of apartment towers stretching to the horizon, rivers of car lights between them. Avoid: No text, no numbers."
     },
     {
       "seq": 496,
@@ -12992,7 +12764,6 @@
     235,
     236,
     237,
-    238,
     239,
     240,
     241,
@@ -13074,7 +12845,6 @@
     319,
     320,
     321,
-    322,
     323,
     324,
     325,
@@ -13100,7 +12870,6 @@
     345,
     347,
     348,
-    349,
     350,
     351,
     352,
@@ -13195,7 +12964,6 @@
     441,
     442,
     443,
-    444,
     445,
     446,
     447,
@@ -13205,9 +12973,7 @@
     451,
     452,
     453,
-    454,
     455,
-    456,
     457,
     458,
     459,
@@ -13223,7 +12989,6 @@
     469,
     470,
     471,
-    472,
     473,
     474,
     475,
@@ -13237,7 +13002,6 @@
     483,
     484,
     485,
-    486,
     487,
     488,
     489,
@@ -13246,7 +13010,6 @@
     492,
     493,
     494,
-    495,
     496,
     497,
     498,
@@ -13265,7 +13028,25 @@
       "headword": "south",
       "sense": "南方",
       "outputFile": "gaokao-frequency-1100-south--b004--v3.svg",
-      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）"
+      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-1100-south",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1100-south--b004--v3.svg",
+        "alt": "配图：鸟儿冬天飞向南方。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "Birds fly south for the winter.",
+          "chinese": "鸟儿冬天飞向南方。",
+          "highlight": "south"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
     },
     {
       "seq": 314,
@@ -13273,7 +13054,25 @@
       "headword": "western",
       "sense": "西方的",
       "outputFile": "gaokao-frequency-1425-western--b004--v3.svg",
-      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）"
+      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-1425-western",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1425-western--b004--v3.svg",
+        "alt": "配图：西方文化影响了世界上许多国家。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "Western culture has influenced many countries around the world.",
+          "chinese": "西方文化影响了世界上许多国家。",
+          "highlight": "Western"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
     },
     {
       "seq": 346,
@@ -13281,7 +13080,259 @@
       "headword": "southern",
       "sense": "南方的",
       "outputFile": "gaokao-frequency-2119-southern--b004--v3.svg",
-      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）"
+      "reason": "12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2119-southern",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2119-southern--b004--v3.svg",
+        "alt": "配图：这个国家的南部更温暖。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "The southern part of the country is warmer.",
+          "chinese": "这个国家的南部更温暖。",
+          "highlight": "southern"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 238,
+      "otterSenseId": "w:thousand#s1",
+      "headword": "thousand",
+      "sense": "一千",
+      "outputFile": "gaokao-frequency-1186-thousand--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-1186-thousand",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1186-thousand--b004--v3.svg",
+        "alt": "配图：我们学校大约有一千名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are about a thousand students in our school.",
+          "chinese": "我们学校大约有一千名学生。",
+          "highlight": "thousand"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 322,
+      "otterSenseId": "w:hundred#s1",
+      "headword": "hundred",
+      "sense": "百",
+      "outputFile": "gaokao-frequency-0927-hundred--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-0927-hundred",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0927-hundred--b004--v3.svg",
+        "alt": "配图：大厅里有一百名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are one hundred students in the hall.",
+          "chinese": "大厅里有一百名学生。",
+          "highlight": "hundred"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 349,
+      "otterSenseId": "w:thirty#s1",
+      "headword": "thirty",
+      "sense": "三十",
+      "outputFile": "gaokao-frequency-1642-thirty--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-1642-thirty",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1642-thirty--b004--v3.svg",
+        "alt": "配图：我们班有三十名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are thirty students in our class.",
+          "chinese": "我们班有三十名学生。",
+          "highlight": "thirty"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 444,
+      "otterSenseId": "w:forty#s1",
+      "headword": "forty",
+      "sense": "四十",
+      "outputFile": "gaokao-frequency-2550-forty--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2550-forty",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2550-forty--b004--v3.svg",
+        "alt": "配图：我们班有四十名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are forty students in our class.",
+          "chinese": "我们班有四十名学生。",
+          "highlight": "forty"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 454,
+      "otterSenseId": "w:seventy#s1",
+      "headword": "seventy",
+      "sense": "七十",
+      "outputFile": "gaokao-frequency-2712-seventy--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2712-seventy",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2712-seventy--b004--v3.svg",
+        "alt": "配图：我奶奶七十岁了。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "My grandmother is seventy years old.",
+          "chinese": "我奶奶七十岁了。",
+          "highlight": "seventy"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 456,
+      "otterSenseId": "w:sixty#s1",
+      "headword": "sixty",
+      "sense": "六十",
+      "outputFile": "gaokao-frequency-2470-sixty--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2470-sixty",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2470-sixty--b004--v3.svg",
+        "alt": "配图：我们班有六十名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are sixty students in our class.",
+          "chinese": "我们班有六十名学生。",
+          "highlight": "sixty"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 472,
+      "otterSenseId": "w:fifty#s1",
+      "headword": "fifty",
+      "sense": "五十",
+      "outputFile": "gaokao-frequency-2489-fifty--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2489-fifty",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2489-fifty--b004--v3.svg",
+        "alt": "配图：我们班有五十名学生。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "There are fifty students in our class.",
+          "chinese": "我们班有五十名学生。",
+          "highlight": "fifty"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 486,
+      "otterSenseId": "w:eighty#s1",
+      "headword": "eighty",
+      "sense": "八十",
+      "outputFile": "gaokao-frequency-2852-eighty--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-2852-eighty",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-2852-eighty--b004--v3.svg",
+        "alt": "配图：我祖父八十岁了。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "My grandfather is eighty years old.",
+          "chinese": "我祖父八十岁了。",
+          "highlight": "eighty"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
+    },
+    {
+      "seq": 495,
+      "otterSenseId": "w:million#s1",
+      "headword": "million",
+      "sense": "百万",
+      "outputFile": "gaokao-frequency-0596-million--b004--v3.svg",
+      "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+      "scope": "vocab-only",
+      "vocabKeep": {
+        "entryId": "gaokao-frequency-0596-million",
+        "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0596-million--b004--v3.svg",
+        "alt": "配图：这个城市人口超过两百万。",
+        "version": "word-books-eqb-original-svg-v2",
+        "example": {
+          "candidateId": "a",
+          "english": "The city has a population of over two million.",
+          "chinese": "这个城市人口超过两百万。",
+          "highlight": "million"
+        },
+        "binding": {
+          "mode": "sentence-scene",
+          "sentenceId": "candidate-a",
+          "displayContract": "image_and_exact_sentence_with_target_highlight"
+        }
+      }
     }
   ]
 }

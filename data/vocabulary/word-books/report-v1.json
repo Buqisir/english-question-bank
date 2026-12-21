@@ -66,15 +66,15 @@
  "images": {
   "gaokaoCore": {
    "cards": 2469,
-   "cardsWithImage": 2410,
-   "cardsWithDisplayableImage": 2406,
+   "cardsWithImage": 2408,
+   "cardsWithDisplayableImage": 2404,
    "primaryCards": 1499,
-   "primaryWithImage": 1491,
-   "primaryWithDisplayableImage": 1491,
+   "primaryWithImage": 1489,
+   "primaryWithDisplayableImage": 1489,
    "cardsWithBorrowedImage": 0,
    "primaryWithBorrowedImage": 0,
    "primaryWithBorrowedDisplayableImage": 0,
-   "wordsWithImage": 1489,
+   "wordsWithImage": 1487,
    "imageNotOnPrimarySense": 392,
    "imageSenseUnaligned": 0,
    "imageSenseHasNoCard": 114,
@@ -473,22 +473,22 @@
     "socialist: 图=社会主义者 / 常考=社会主义的(0)"
    ],
    "sets": {
-    "eqb-original-svg-v1": 573,
+    "eqb-original-svg-v1": 571,
     "koboyo-full-v1": 916
    }
   },
   "juniorScreen": {
    "cards": 3830,
-   "cardsWithImage": 3198,
-   "cardsWithDisplayableImage": 3192,
+   "cardsWithImage": 3190,
+   "cardsWithDisplayableImage": 3184,
    "primaryCards": 1501,
-   "primaryWithImage": 1441,
-   "primaryWithDisplayableImage": 1440,
+   "primaryWithImage": 1434,
+   "primaryWithDisplayableImage": 1433,
    "cardsWithBorrowedImage": 7,
    "primaryWithBorrowedImage": 1,
    "primaryWithBorrowedDisplayableImage": 1,
-   "wordsWithImage": 1497,
-   "imageNotOnPrimarySense": 356,
+   "wordsWithImage": 1489,
+   "imageNotOnPrimarySense": 355,
    "imageSenseUnaligned": 0,
    "imageSenseHasNoCard": 56,
    "imageNotOnPrimarySenseWords": [
@@ -724,7 +724,6 @@
     "spare: 图=备用的 / 常考=空闲的(3)",
     "east: 图=东 / 常考=向东；在东面(4)",
     "agree: 图=达成一致 / 常考=答应；商定(5)",
-    "thousand: 图=千 / 常考=数千(5)",
     "rich: 图=有钱的 / 常考=丰富的(6)",
     "cross: 图=穿过 / 常考=交叉；使交叉(7)",
     "opposite: 图=相反的 / 常考=对立面；相反的人或事物(8)",

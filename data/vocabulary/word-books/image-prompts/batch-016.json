@@ -17846,8 +17846,7 @@
       "sense": "十亿",
       "outputFile": "otter-billion--s1--b016r1--v3.svg",
       "reason": "12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）",
-      "scope": "rotation",
-      "scopeNote": "过生词 3000 词保图例外：保留已上线主图，不再出轮换图（指导线程 12-21 PT）"
+      "scope": "vocab-only"
     },
     {
       "seq": 256,
@@ -17856,8 +17855,7 @@
       "sense": "十亿",
       "outputFile": "otter-billion--s1--b016r2--v3.svg",
       "reason": "12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）",
-      "scope": "rotation",
-      "scopeNote": "过生词 3000 词保图例外：保留已上线主图，不再出轮换图（指导线程 12-21 PT）"
+      "scope": "vocab-only"
     },
     {
       "seq": 257,
@@ -17866,8 +17864,7 @@
       "sense": "十亿",
       "outputFile": "otter-billion--s1--b016r3--v3.svg",
       "reason": "12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）",
-      "scope": "rotation",
-      "scopeNote": "过生词 3000 词保图例外：保留已上线主图，不再出轮换图（指导线程 12-21 PT）"
+      "scope": "vocab-only"
     },
     {
       "seq": 200,

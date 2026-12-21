@@ -42,7 +42,7 @@ const items = [
 
 const problems = []
 const entries = {}
-const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0 }
+const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0, vocabOnlyKept: 0 }
 const missing = []
 const publicFile = (path) => existsSync(new URL(`app/public${path}`, ROOT))
 const learning = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
@@ -72,13 +72,27 @@ function sceneExample(id, bound) {
   return { candidateId: own?.candidateId ?? 'v', english: bound.english, chinese: bound.chinese, highlight: bound.highlight }
 }
 
+// 过生词保图例外（指导线程 12-21 PT）：判了 N 的义项在词典和背词里撤图（withdrawn scope 'vocab-only'），
+// 但这个词在过生词 3000 词表里、原来有图的，单词纸照旧显示撤图前的那张（vocabKeep，抄自撤图前线上的覆盖表）。
+const vocabKeep = new Map()
+for (const n of REGISTERED_BATCHES) {
+  const rel = `data/vocabulary/word-books/image-prompts/batch-${String(n).padStart(3, '0')}.json`
+  if (!existsSync(new URL(rel, ROOT))) continue
+  for (const w of readJson(rel).withdrawn ?? []) {
+    if (w.scope !== 'vocab-only' || !w.vocabKeep) continue
+    const { entryId, ...keep } = w.vocabKeep
+    vocabKeep.set(entryId, keep)
+  }
+}
+
 for (const item of items) {
   const id = item.gaokaoEntryId
   const current = manifest.get(id)
   if (!current) { problems.push({ kind: 'not-in-manifest', id }); continue }
   stats.words += 1
-  let chosen = null
-  for (const key of item.cards) {
+  let chosen = vocabKeep.get(id) ?? null
+  if (chosen) stats.vocabOnlyKept += 1
+  for (const key of chosen ? [] : item.cards) {
     const image = cards.get(key)?.image
     if (!image?.display) continue
     const base = { path: `${VISUAL_BASE}/${image.set}/${image.file}`, alt: image.alt || current.alt, version: `word-books-${image.set}` }
@@ -123,7 +137,7 @@ for (const item of items) {
 
 const out = {
   schemaVersion: 'vocabulary-visual-overrides-v1',
-  note: '过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。',
+  note: '过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。',
   stats,
   missing,
   entries,

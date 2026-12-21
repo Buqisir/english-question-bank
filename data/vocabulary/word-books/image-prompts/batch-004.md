@@ -243,7 +243,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 235 | east | 向东；在东面 | At sunrise we drove east, straight toward the rising sun. | none | An empty country road at dawn seen from behind a small car: the car driving straight toward the sun rising on the horizon ahead, fields on both sides. |
 | 236 | himself | 他自己（反身代词） | He taught himself to play the guitar. | people | A young man alone in his room practising guitar from a video on a tablet. |
 | 237 | agree | 同意；意见一致 | I agree with your opinion. | people | Two colleagues at a desk shaking hands across papers after a discussion, both smiling. |
-| 238 | thousand | 一千 | There are about a thousand students in our school. | none | A wide view of a large school campus from above with many students in the playground. |
 | 239 | difficulty | 困难 | She had difficulty understanding the instructions. | people | A girl frowning at a self-assembly furniture leaflet with parts spread around her on the floor. |
 | 240 | harmful | 有害的 | Smoking is harmful to your health. | hands | Close-up: a hand pushing away an offered cigarette pack on a table. |
 | 241 | spring | 春天 | Spring is my favorite season because of the warm weather. | none | A spring park with cherry blossoms in bloom, a stream and green grass. |
@@ -325,7 +324,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 319 | guess | 猜测 | Can you guess the answer to this riddle? | people | Children sitting in a circle, one covering her eyes and guessing while the others smile. |
 | 320 | asleep | 睡着的 | The baby is asleep in the crib. | people | A baby sleeping in a crib, a mother quietly closing the curtain. |
 | 321 | yesterday | 昨天 | Yesterday was my birthday. | people | A girl in her room looking at birthday cards and gifts from the day before, one balloon slowly sinking. |
-| 322 | hundred | 百 | There are one hundred students in the hall. | people | A large school hall filled with rows of students listening to a speaker. |
 | 323 | pronunciation | 发音 | Your pronunciation of this word is excellent. | people | A teacher listening closely as a student reads a word aloud, giving a thumbs up. |
 | 324 | hen | 母鸡 | The farmer feeds the hen every morning before collecting eggs. | people | A farmer in the early morning scattering grain for hens, an egg basket on his arm. |
 | 325 | dark | 昏暗的；天黑的 | The room was so dark that I couldn't see anything. | people | A boy in a dark room with his hands out feeling for the light switch. |
@@ -351,7 +349,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 345 | tonight | 今晚 | We are going to have a party tonight. | hands | Close-up: hands hanging a string of small lights along a living-room window in the evening, balloons below. |
 | 347 | invent | 发明 | Thomas Edison invented the light bulb. | hands | Close-up: hands holding an old-fashioned light bulb up to a candle in a workshop. |
 | 348 | pollute | 污染 | Factories should not pollute the rivers. | none | A factory pipe pouring dirty water into a river with dead fish on the bank. |
-| 349 | thirty | 三十 | There are thirty students in our class. | people | A large classroom seen from the side, thirty students in rows. |
 | 350 | advise | 建议 | The doctor advised him to take more exercise. | people | A doctor talking to a middle-aged man in a clinic, gesturing toward the window where people are jogging. |
 | 351 | refuse | 拒绝 | She refused to answer the question. | people | A woman at a press conference turning away and raising her hand as reporters hold microphones toward her. |
 | 352 | nervous | 紧张的 | She felt nervous before the exam. | people | A girl outside an exam room biting her lip and gripping her pencil case. |
@@ -446,7 +443,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 441 | Russia | 俄罗斯 | Russia is the largest country in the world. | none | A wide snowy landscape with a forest, a river and a train crossing into the distance. |
 | 442 | plenty | 充足 | We have plenty of time to finish the work. | people | A relaxed group of students in a library with books open and lots of daylight, one stretching calmly. |
 | 443 | ugly | 丑陋的 | The ugly building was torn down last year. | none | A rundown grey concrete building with broken windows, a demolition machine next to it. |
-| 444 | forty | 四十 | There are forty students in our class. | people | A large classroom with forty students, seen from the back row. |
 | 445 | Indian | 印度(人)的 | Indian food is famous for its rich spices. | none | A table set with bowls of curry, rice and flatbread, spices in small dishes. |
 | 446 | shut | 关上 | Please shut the window before you leave. | people | A girl pulling a window shut before leaving her room, her coat on. |
 | 447 | hers | 她的 | This book is hers, not mine. | people | Two girls at a table: one girl sliding the book back to her friend, who reaches for it. |
@@ -456,9 +452,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 451 | Japanese | 日本的 | I love Japanese food, especially sushi. | none | A table with a plate of sushi, chopsticks and a small bowl of soy sauce. |
 | 452 | clever | 聪明的 | She is a clever student who always asks good questions. | people | A girl raising her hand in class with a bright question while classmates turn to her. |
 | 453 | anybody | 任何人 | Anybody can learn to cook with practice. | people | A community kitchen where people of all ages are learning to cook side by side. |
-| 454 | seventy | 七十 | My grandmother is seventy years old. | people | A grandmother with grey hair doing tai chi in the park in the morning. |
 | 455 | sixteen | 十六 | There are sixteen candles on the birthday cake. | none | A birthday cake with sixteen candles burning on a table. |
-| 456 | sixty | 六十 | There are sixty students in our class. | people | A large lecture room filled with students in rows. |
 | 457 | X-ray | X 光检查 | The doctor ordered an X-ray to check the injury. | people | A doctor holding up an X-ray film of an arm to a window while a boy with a sling watches. |
 | 458 | lay | 放置 | Please lay the book on the table. | hands | Close-up: a hand gently laying a book down on a wooden table. |
 | 459 | pale | 脸色苍白的 | She looked pale after the long illness. | people | A young woman wrapped in a blanket in an armchair looking pale and tired, her friend bringing tea. |
@@ -474,7 +468,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 469 | palace | 宫殿 | The emperor lived in a magnificent palace. | none | A grand old palace with golden roofs and a long stone path leading to it. |
 | 470 | bottom | 底部 | The keys are at the bottom of the bag. | hands | Close-up: a hand digging deep into a bag to find keys at the bottom. |
 | 471 | oil | 食用油 | Add a little oil to the pan. | hands | Close-up: a hand pouring a little oil into a frying pan on a stove. |
-| 472 | fifty | 五十 | There are fifty students in our class. | people | A large classroom with fifty students, seen from the window side. |
 | 473 | snowy | 下雪的 | The snowy weather made the roads dangerous. | none | A snowy road with cars driving slowly and snow piled at the sides. |
 | 474 | Pacific | 太平洋(的) | The Pacific Ocean is the largest ocean on Earth. | none | A vast ocean from a cliff with waves and a horizon that seems endless. |
 | 475 | gun | 枪 | He aimed the gun at the target. | people | A sport shooter at an indoor range taking careful aim at a round paper target, ear protectors on. |
@@ -488,7 +481,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 483 | shall | 将要 | We shall meet at the station tomorrow. | people | Two friends shaking hands at a railway station entrance, agreeing to meet there. |
 | 484 | seventh | 第七 | This is the seventh time I have visited Beijing. | people | A tourist taking photos at the Forbidden City gate. |
 | 485 | eighteen | 十八 | There are eighteen students in our class. | people | A classroom with eighteen students working in groups. |
-| 486 | eighty | 八十 | My grandfather is eighty years old. | people | An eighty-year-old grandfather playing chess with his grandson in a courtyard. |
 | 487 | fever | 发烧 | The baby has a high fever and needs to see a doctor. | people | A mother holding a baby wrapped in a blanket, touching the baby's forehead in a doctor's waiting room. |
 | 488 | thirteen | 十三 | There are thirteen students in the class. | people | A small class of thirteen students on a field trip in a park. |
 | 489 | nineteen | 十九 | There are nineteen students in the class. | people | A classroom with nineteen students taking a test. |
@@ -497,7 +489,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 492 | handsome | 英俊的 | The handsome actor walked on the red carpet. | people | A handsome actor in a suit walking on a red carpet while photographers take pictures. |
 | 493 | stomachache | 胃痛 | He had a stomachache after eating too much. | people | A boy lying on the sofa holding his stomach after a big meal, empty plates on the table. |
 | 494 | toothache | 牙痛 | I have a terrible toothache and need to see a dentist. | people | A girl in a dentist's waiting room holding her cheek with an ice pack. |
-| 495 队尾 | million | 百万 | The city has a population of over two million. | none | A wide aerial view of a huge city at dusk: endless blocks of apartment towers stretching to the horizon, rivers of car lights between them. |
 | 496 队尾 | likely | 可能的 | It is likely to rain this afternoon. | none | An apartment balcony in the afternoon with laundry still on the line while heavy dark clouds roll in over the rooftops. |
 | 497 队尾 | novel | 小说 | She is reading a novel about a young detective. | people | A girl curled up in a library armchair reading a thick novel, totally absorbed, a pile of other mystery books on the floor beside her. |
 | 498 队尾 | only | 仅仅 | I only have five dollars. | hands | Close-up at a shop counter: hands opening a nearly empty wallet that holds a single banknote and two coins. |
@@ -512,3 +503,5 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 3 张、第 114 张、第 187 张、第 235 张、第 255 张、第 295 张、第 6 张、第 71 张、第 160 张、第 167 张、第 208 张、第 228 张、第 293 张、第 447 张、第 476 张、第 482 张、第 501 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 309 张 south（南方）、第 314 张 western（西方的）、第 346 张 southern（南方的）改判不配图撤图。
+
+12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图：第 238 张 thousand（一千）、第 322 张 hundred（百）、第 349 张 thirty（三十）、第 444 张 forty（四十）、第 454 张 seventy（七十）、第 456 张 sixty（六十）、第 472 张 fifty（五十）、第 486 张 eighty（八十）、第 495 张 million（百万）在词典和背词里撤图，过生词单词纸照旧用原图（vocab-only）。

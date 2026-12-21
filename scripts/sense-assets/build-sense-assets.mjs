@@ -196,9 +196,9 @@ for (const n of REGISTERED_BATCHES) {
   const doneFiles = new Map(done.map((d) => [d.outputFile, d]))
   const redoFiles = new Set(redo.map((d) => d.outputFile ?? d.file).filter(Boolean))
   // 撤图（指导线程 12-21 PT）：withdrawn[].scope 缺省 'sense' = 整个义项判 N 不配图，别处的图（原装图、Koboyo 图标、别批的轮换图）也收起来；
-  // 'rotation' = 只撤轮换图、保留已上线主图（million/billion 过生词保图例外）；'image' = 只撤这一张坏图。后两种这里不用管（条目已从 items 删掉）。
+  // 'vocab-only' 在这里同 'sense'（词典和背词判 N），只是过生词单词纸照旧用 vocabKeep 那张（build-vocabulary-visuals）；'image' = 只撤这一张坏图（条目已从 items 删掉）。
   for (const w of batch.withdrawn ?? []) {
-    if ((w.scope ?? 'sense') !== 'sense') continue
+    if (!['sense', 'vocab-only'].includes(w.scope ?? 'sense')) continue
     const { senseId } = resolveSense(w.otterSenseId)
     if (senseId) rowFor(senseId).noImage ??= { by: 'guidance', decided: w.reason ?? null, batch: n }
   }
