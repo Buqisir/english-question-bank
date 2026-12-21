@@ -850,6 +850,12 @@ try {
   const whole = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
     send: async (_source, chunk) => ({ accepted: chunk.length, rejected: [] }) })
   assert.equal(whole.sent.length, 1200); assert.equal(whole.unsent.length, 0); assert.equal(whole.problem, null)
+  let calls = 0
+  const broken = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => { if (++calls === 2) throw Object.assign(new Error('HTTP 502'), { status: 502 }); return { accepted: chunk.length, rejected: [] } } })
+  assert.equal(broken.sent.length, 500, 'a server error keeps the rows of the chunks before it booked')
+  assert.equal(broken.unsent.length, 700, 'the failed chunk and the rest come back as unsent')
+  assert.equal(broken.problem, 'HTTP 502')
   const { hourlyLimit } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   assert.equal(hourlyLimit(undefined, 10_000, 500, 'X'), 10_000, 'unset keeps the default')
   assert.equal(hourlyLimit('30000', 10_000, 500, 'X'), 30_000)

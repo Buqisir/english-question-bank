@@ -83,6 +83,11 @@ async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
   if (response.status === 503 && restartRetry && justRestarted(serverStartedAt)) {
     say(`${method} ${url} HTTP 503，服务端 ${serverStartedAt} 刚重启，等 2 分钟重试一次`)
     await sleep(RESTART_RETRY_WAIT_MS)
+    // 重发前照样守停写/自检窗口；读卷重试也记进读题账本。
+    if (method === 'GET') {
+      const paper = /\/sense-queue\/([^/?]+)/.exec(url)?.[1]
+      if (paper && !(await takeQueueRead(decodeURIComponent(paper)))) throw queueReadsExhausted()
+    } else await waitQuietWindow()
     return api(method, url, body, { restartRetry: false })
   }
   if (!response.ok) throw Object.assign(new Error(`${method} ${url} HTTP ${response.status}：${payload.error ?? ''}`), { status: response.status })
@@ -566,7 +571,13 @@ export async function writeBackConcentrated(source, rows,
     await waitSlot(chunk.length)
     record(source, chunk)
     const started = Date.now()
-    const result = await send(source, chunk)
+    let result
+    try {
+      result = await send(source, chunk)
+    } catch (error) {
+      // 服务端出错或超时：前面各块照常记账；这一块是否写进去不确定，和后面的块一起算没发（写回按锚点覆盖，重发安全）。
+      return { ...stopAt(index, error.message), unsent: chunks.slice(index).flat(), status: error.status }
+    }
     accepted += result.accepted
     rejected.push(...result.rejected)
     sent.push(...chunk)
