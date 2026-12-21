@@ -3488,7 +3488,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Your ticket includes entry to the Divinity School after the tour.",
-        "chinese": "你的门票包含参观结束后进入神学院的费用。",
+        "chinese": "你的门票包含参观结束后进入神学院。",
         "highlight": "entry",
         "type": "exam-sentence",
         "exampleId": "w:entry#e-b0e771132bd4436a",
@@ -3509,7 +3509,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：你的门票包含参观结束后进入神学院的费用。",
+        "altZh": "配图：你的门票包含参观结束后进入神学院。",
         "outputFile": "otter-entry--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
