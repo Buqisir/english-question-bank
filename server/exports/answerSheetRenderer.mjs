@@ -198,6 +198,12 @@ function packPages(model, layout) {
         space -= rowHeight(rows[0])
         taken.push(rows.shift())
       }
+      // The drawing box (row height 0) keeps enough lines under it on its page.
+      const drawingAt = taken.findIndex(row => row.type === 'drawing')
+      if (drawingAt >= 0 && rows.length && page().blocks.length
+        && taken.slice(drawingAt + 1).reduce((sum, row) => sum + rowHeight(row), 0) < taken[drawingAt].side + 1) {
+        rows.unshift(...taken.splice(drawingAt))
+      }
       // A sign-off never starts a page: it keeps the last line with it.
       while (taken.length && rows.length && rows[0].type === 'closing') rows.unshift(taken.pop())
       // 续写 breaks only between paragraphs; other writing keeps at least

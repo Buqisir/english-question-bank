@@ -15,6 +15,7 @@ import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
 import { renderAnswerSheetPdf } from '../exports/answerSheetRenderer.mjs'
+import { logError } from '../observability.mjs'
 import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
@@ -241,8 +242,13 @@ function applicationGivenParts(consumption) {
   for (const selection of consumption?.selections ?? []) {
     if (selection.familyContractId !== 'application-writing' || selection.mode !== 'canonical') continue
     for (const groupId of selection.groupIds ?? []) {
-      const region = projectCanonicalConsumerGroup({ consumption, familyContractId: 'application-writing', groupId }).answerRegion
-      given[groupId] = { top: parts(region?.givenTop), bottom: parts(region?.givenBottom), drawing: region?.drawingArea?.text ?? null }
+      // A group that does not project prints no given text; the sheet still renders.
+      try {
+        const region = projectCanonicalConsumerGroup({ consumption, familyContractId: 'application-writing', groupId }).answerRegion
+        given[groupId] = { top: parts(region?.givenTop), bottom: parts(region?.givenBottom), drawing: region?.drawingArea?.text ?? null }
+      } catch (error) {
+        logError('answer_sheet_given_projection_failed', error, { paperId: consumption.paperId, groupId })
+      }
     }
   }
   return given

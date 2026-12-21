@@ -94,6 +94,12 @@ const drawn = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: 
 assert.equal(drawn.writing[0].drawing, '（做图处）')
 assert.ok(buildAnswerSheetHtml(drawn).includes('class="drawing-box"'))
 assert.ok(packAnswerSheet(drawn).pages.length <= 2)
+// Wherever the application box breaks, the drawing box has its own height of
+// lines under it on its page.
+for (const page of packAnswerSheet(drawn).pages) for (const block of page.blocks) {
+  const at = block.rows?.findIndex(row => row.type === 'drawing') ?? -1
+  if (at >= 0) assert.ok(block.rows.slice(at + 1).reduce((sum, row) => sum + row.pitch, 0) >= block.rows[at].side)
+}
 assert.deepEqual(applicationFrame({ top: [{ role: 'opening', text: 'Good morning! Today I’m honored to talk about my handicraft.' }], bottom: [{ role: 'closing', text: 'Thank you for listening.' }] }),
   { headings: [], salutation: '', opening: 'Good morning! Today I’m honored to talk about my handicraft.', closing: ['Thank you for listening.'], drawing: null })
 assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You Note to ________' }, { role: 'title', text: 'An Apology to ________' }], bottom: [] }).headings,
