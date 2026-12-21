@@ -559,7 +559,6 @@
 | 554 | wrinkle | n. 有待解决的小问题 | There are still a few wrinkles in our plan. | 新写已批 | people | work | In an office meeting room, three colleagues stand around a table covered with a large paper floor plan, one frowning and tapping a corner of it with a pencil while the others lean in. |
 | 555 | advocate | n. 倡导者；支持者 | She is a strong advocate of cycling to school. | 新写已批 | people | street | On a city street in the morning, a woman on a bicycle leads a line of children on bikes and helmets along a bike lane, all pedalling together. |
 | 556 | aside | adv. 撇开；置之不理 | Let's put our differences aside and finish the project. | 新写已批 | people | school | In a classroom after school, two students who had turned away from each other now shake hands over a half-built model volcano on the desk. |
-| 557 | average | v. 计算平均值；求平均 | We averaged the heights of the three plants. | 新写已批 | people | school | In a school science room, two students measure three potted bean plants with a ruler, one writing in a notebook. |
 | 558 | broad | adj. 广泛的；宽泛的；整体的 | The library has books on a broad range of subjects. | 新写已批 | none | public | A tall library hall with many shelves of books of all sizes, a globe, a model skeleton and a telescope displayed on top of the shelves. |
 | 559 | challenge | adj. （在某方面）有困难的 | My grandpa is a little challenged when it comes to smartphones. | 新写已批 | people | home | On a sofa at home, an elderly man holds a smartphone at arm's length and squints at it, while his granddaughter beside him leans over to show him where to tap. |
 | 560 | chat | v. 在网上聊天 | She chats online with her cousin every evening. | 新写已批 | person | home | In her bedroom in the evening, a girl sits cross-legged on her bed typing on a laptop and smiling at the screen, a desk lamp on. |
@@ -670,3 +669,5 @@
 | 666 | sweet spot | 短语 最有利的时机或条件组合；最佳平衡点 | Spring is the sweet spot for hiking here. | 新写已批 | people | nature | Hikers walk along a mountain trail lined with blossoming trees, light jackets tied around their waists. |
 
 12-20 PT 指导线程共性扫描（看真图定）：第 78 张 数值刻度：数字义要靠具体数字才能表达 改判不配图撤图；第 244 张 制度类（学分） 改判不配图撤图；第 264 张 抽象义 改判不配图撤图；第 184 张按 clue 重画（出图文件名加 r，画完前不显示）；第 458 张按 clue 重画（出图文件名加 r，画完前不显示）；第 304 张按 clue 重画（出图文件名加 r，画完前不显示）；第 614 张按 clue 重画（出图文件名加 r，画完前不显示）。
+
+12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）：第 557 张 average（计算平均值；求平均）改判不配图撤图。

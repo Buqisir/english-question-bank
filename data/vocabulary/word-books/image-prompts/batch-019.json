@@ -518,28 +518,23 @@
       "examCount": 2,
       "drawability": "B",
       "sentence": {
-        "english": "Be sure to schedule set times to watch your lectures, read materials and contribute to online discussion boards.",
-        "chinese": "务必定好固定时间看课程视频、读材料，并参与网上讨论区的讨论。",
-        "highlight": "boards",
-        "type": "exam-sentence",
-        "exampleId": "w:board#e-8bb0f8a7810331bd",
-        "source": {
-          "paperId": "paper-gaokao-2024-zhejiang-jan",
-          "tier": "gaokao"
-        }
+        "english": "I asked for help on the class discussion board.",
+        "chinese": "我在班级讨论区里求助。",
+        "highlight": "board",
+        "type": "new-owner-approved"
       },
       "drawStatus": "draw",
       "draw": {
-        "scene": "Hands at a laptop; the screen shows a discussion board with stacked comment boxes and small round avatars, text as wavy lines. Key detail: stacked comment boxes with avatars on the screen.",
-        "avoid": "Screen text as wavy lines, no faces on avatars.",
+        "scene": "A desk at home: hands typing a question into a discussion board of stacked comment boxes with small round avatars on the laptop screen.",
+        "avoid": "No readable text, no signs, no pointing.",
         "people": "hands",
         "sceneCategory": "school",
-        "altZh": "配图：务必定好固定时间看课程视频、读材料，并参与网上讨论区的讨论。",
+        "altZh": "配图：我在班级讨论区里求助。",
         "outputFile": "otter-board--s2--b019--v3.svg",
-        "clue": "stacked comment boxes with avatars on the screen"
+        "clue": "hands typing a question into a discussion board of stacked comment boxes with small round avatars on the laptop screen"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Be sure to schedule set times to watch your lectures, read materials and contribute to online discussion boards. Scene: Hands at a laptop; the screen shows a discussion board with stacked comment boxes and small round avatars, text as wavy lines. Key detail: stacked comment boxes with avatars on the screen. Avoid: Screen text as wavy lines, no faces on avatars."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: I asked for help on the class discussion board. Scene: A desk at home: hands typing a question into a discussion board of stacked comment boxes with small round avatars on the laptop screen. Avoid: No readable text, no signs, no pointing."
     },
     {
       "seq": 10,

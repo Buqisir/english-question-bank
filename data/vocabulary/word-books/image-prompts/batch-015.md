@@ -72,8 +72,6 @@
 | 64 | company | n. 陪伴；作伴的人 | 2 | The old dog enjoys our company. | 新写已批 | people | home | A family sits on the floor around an old dog by the fire. | eqb-v3 -/people：I enjoy the company of my friends. |
 | 65 | creative | adj. 有创造力的；有创意的；创作的 | 1 | The creative kids built a castle from boxes. | 新写已批 | people | home | Kids inside a cardboard box castle with towers. | eqb-v2 -/person：She is a creative designer who always comes up with new ideas. |
 | 66 | creative | adj. 有创造力的；有创意的；创作的 | 2 | She found a creative way to reuse old jars. | 新写已批 | hands | close-up | Hands place a candle inside a glass jar with string handles. | eqb-v2 -/person：She is a creative designer who always comes up with new ideas. |
-| 67 | million | num. 百万 | 1 | Millions of stars filled the night sky. | 新写已批 | none | nature | A sky packed with stars over a dark hillside. | eqb-v3 home/none：The city has a population of over two million. |
-| 68 | million | num. 百万 | 2 | It felt like a million people were cheering. | 新写已批 | people | sport | A packed stadium crowd cheering with arms raised. | eqb-v3 home/none：The city has a population of over two million. |
 | 69 | adult | n. 成年人 | 1 | Children under 12 years accompanied by an adult are admitted free. | 真题 | people | public | A father and small son at a museum ticket desk. | eqb-v2 sport/people：Only adults are allowed to enter the competition. |
 | 70 | adult | n. 成年人 | 2 | An adult must hold the ladder. | 新写已批 | people | home | A mother holds a ladder while her son hangs a lantern on a tree. | eqb-v2 sport/people：Only adults are allowed to enter the competition. |
 | 71 | adult | adj. 成年的；成人的；供成年人使用的 | 1 升主图 | The adult frog sat beside its tadpoles. | 新写已批 | none | nature | A frog on a stone at a pond edge, tadpoles in the water. | koboyo-icon school/people：The adult education program helps people improve their skills. |
@@ -84,7 +82,7 @@
 | 76 | audience | n. 听众；观众 | 1 升主图 | The audience laughed at the clown. | 新写已批 | people | public | Children and parents laugh as a clown juggles in a hall. | koboyo-icon -/people：The audience applauded loudly. |
 | 77 | audience | n. 听众；观众 | 2 | Talk directly to your audience, be yourself and make a connection. | 真题 | people | school | （重画）A girl speaks at the front of a classroom; every seat is filled with classmates facing her, and several of them nod as they listen. | koboyo-icon -/people：The audience applauded loudly. |
 | 78 | audience | n. 听众；观众 | 3 | The audience stood up and cheered after the match. | 新写已批 | people | sport | Spectators on their feet in the stands. | koboyo-icon -/people：The audience applauded loudly. |
-| 79 | audience | n. 读者；受众；服务对象 | 1 | When children write for real audiences and real purposes, they can learn to choose their words accordingly. | 真题 | people | school | Kids write letters at desks to send to pen pals. | eqb-v3 nature/people：This magazine is written for a young audience. |
+| 79 | audience | n. 读者；受众；服务对象 | 1 | The magazine's audience is mostly young parents. | 真题 | people | school | A park in the morning: young parents with strollers reading copies of the same magazine on park benches. | eqb-v3 nature/people：This magazine is written for a young audience. |
 | 80 | audience | n. 读者；受众；服务对象 | 2 | This picture book is for a very young audience. | 新写已批 | person | home | A toddler holds a big picture book open on the rug. | eqb-v3 nature/people：This magazine is written for a young audience. |
 | 81 | effort | n. 努力；投入的精力 | 1 | It took a lot of effort to carry the canoe to the lake. | 新写已批 | people | nature | Two kids carry a canoe over their heads along a forest path. | eqb-v1 -/-：With more effort, you can achieve your goal. |
 | 82 | effort | n. 努力；投入的精力 | 2 | She put a lot of effort into her science poster. | 新写已批 | person | school | A girl glues pictures onto a big poster board. | eqb-v1 -/-：With more effort, you can achieve your goal. |
@@ -163,8 +161,6 @@
 | 155 | title | v. 给……命名 | 2 | The class titled their poster "Our River". | 新写已批 | people | school | Students finish a big poster of a river on the classroom floor. | eqb-v3 nature/person：She titled her painting after the lake near her home. |
 | 156 | title | n. 冠军头衔 | 1 | The team brought the title home to their school. | 新写已批 | people | school | Players carry a trophy through the school gate as students cheer. | eqb-v3 sport/people：She won the national title last year. |
 | 157 | title | n. 冠军头衔 | 2 | The chess player defended her title. | 新写已批 | person | public | A young woman makes a final chess move in a quiet hall. | eqb-v3 sport/people：She won the national title last year. |
-| 158 | percent | 数词构式 百分之……，跟在数字后面 | 1 | Ninety percent of the class came by bike. | 新写已批 | none | school | A school bike rack packed with bikes, one space empty. | eqb-v1 -/-：The discount is 20 percent off. |
-| 159 | percent | 数词构式 百分之……，跟在数字后面 | 2 | The battery is at ten percent, so charge it. | 新写已批 | hands | close-up | Hands plug a charger into a phone. | eqb-v1 -/-：The discount is 20 percent off. |
 | 160 | plastic | adj. 塑料制的 | 1 升主图 | He filled a plastic bucket with sand. | 新写已批 | person | nature | A small boy scoops sand into a bucket on a beach. | koboyo-icon -/none：Please put empty plastic bottles in the recycling bin. |
 | 161 | plastic | adj. 塑料制的 | 2 | Plastic bags blew across the empty car park. | 新写已批 | none | street | Plastic bags blowing across an empty car park. | koboyo-icon -/none：Please put empty plastic bottles in the recycling bin. |
 | 162 | plastic | adj. 塑料制的 | 3 | Mum put the sandwiches in a plastic box. | 新写已批 | hands | close-up | Hands put sandwiches into a lunch box with a snap lid. | koboyo-icon -/none：Please put empty plastic bottles in the recycling bin. |
@@ -245,9 +241,9 @@
 | 237 | tip | n. 尖端 | 2 | Snow covered the tip of the mountain. | 新写已批 | none | travel | A mountain with a snowy peak above green slopes. | eqb-v3 close-up/none：The tip of the pencil is sharp. |
 | 238 | collection | n. 收藏品；汇编；一批聚在一起的事物 | 1 升主图 | Her shell collection fills a whole shelf. | 新写已批 | none | home | A shelf lined with shells of many shapes. | koboyo-icon -/person：He has a large collection of stamps. |
 | 239 | collection | n. 收藏品；汇编；一批聚在一起的事物 | 2 | The museum has a huge collection of old clocks. | 新写已批 | people | public | Visitors look at a wall of old clocks. | koboyo-icon -/person：He has a large collection of stamps. |
-| 240 | collection | n. 收藏品；汇编；一批聚在一起的事物 | 3 | The gardens are beautifully laid out with two lakes, which are home to a vast collection of fish. | 真题 | none | nature | A garden lake with many fish under the surface. | koboyo-icon -/person：He has a large collection of stamps. |
+| 240 | collection | n. 收藏品；汇编；一批聚在一起的事物 | 3 | Grandpa's stamp collection fills three thick albums. | 真题 | none | nature | A dining table: three thick open albums full of stamps spread on the table, tweezers beside them. | koboyo-icon -/person：He has a large collection of stamps. |
 | 241 | collection | n. 收集；采集；收取 | 1 升主图 | The workers started the rubbish collection at dawn. | 新写已批 | people | street | Workers lift bins into a rubbish truck on a quiet street at dawn. | koboyo-icon -/-：Rubbish collection takes place every Monday morning. |
-| 242 | collection | n. 收集；采集；收取 | 2 | We’ll explore beautiful park sites while conducting invasive plant removal, winter planting, and seed collection. | 真题 | people | nature | Volunteers collect seeds into paper bags in a park meadow. | koboyo-icon -/-：Rubbish collection takes place every Monday morning. |
+| 242 | collection | n. 收集；采集；收取 | 2 | The children helped with the collection of fallen apples. | 真题 | people | nature | An orchard in autumn: children picking fallen apples off the grass into baskets. | koboyo-icon -/-：Rubbish collection takes place every Monday morning. |
 | 243 | collection | n. 收集；采集；收取 | 3 | Mail collection from this box is at five. | 新写已批 | hands | close-up | A hand drops a letter into a postbox slot. | koboyo-icon -/-：Rubbish collection takes place every Monday morning. |
 | 244 | partner | n. 共同活动的搭档 | 1 | My lab partner and I mixed the colours. | 新写已批 | people | school | Two students mix liquids in beakers at a lab bench. | eqb-v3 sport/people：She is my tennis partner. |
 | 245 | partner | n. 共同活动的搭档 | 2 | Find a partner and dance! | 新写已批 | people | public | Couples of all ages dance in a community hall. | eqb-v3 sport/people：She is my tennis partner. |
@@ -260,7 +256,7 @@
 | 252 | tend | v. 照料 | 2 | Nurses tended the sick children all night. | 新写已批 | people | public | A nurse checks on a sleeping child in a dim ward. | eqb-v3 close-up/hands：Tending to plants is an exercise in patience and learning. |
 | 253 | approach | n. 方法；方式；思路 | 1 | The teacher tried a new approach: learning outside. | 新写已批 | people | nature | A class sits on the grass under a tree with their teacher. | eqb-v3 work/-：We need a new approach to solve this problem. |
 | 254 | approach | n. 方法；方式；思路 | 2 | Dad has a calm approach to bedtime. | 新写已批 | people | home | A father reads quietly to two kids in bunk beds. | eqb-v3 work/-：We need a new approach to solve this problem. |
-| 255 | approach | v. 接近；靠近；临近 | 1 | Although she had heard warnings about an approaching snowstorm, she didn’t give it much thought. | 真题 | person | home | A woman at a window looks out as dark clouds roll toward the house. | eqb-v1 travel/-：The train approached the station slowly. |
+| 255 | approach | v. 接近；靠近；临近 | 1 | A storm was approaching the coast. | 真题 | person | home | A quiet beach: a wall of dark storm clouds moving in over the sea toward the beach, boats hurrying back. | eqb-v1 travel/-：The train approached the station slowly. |
 | 256 | approach | v. 接近；靠近；临近 | 2 | A deer approached the edge of the lake. | 新写已批 | none | nature | A deer stepping toward still water at dawn. | eqb-v1 travel/-：The train approached the station slowly. |
 | 257 | approach | v. 着手处理；对待 | 1 | She approached the hard sum one step at a time. | 新写已批 | person | school | A girl works through a problem on the board in small boxes. | eqb-v3 home/person：She approached the problem in a new way. |
 | 258 | approach | v. 着手处理；对待 | 2 | The coach approached the problem by watching the video. | 新写已批 | people | sport | A coach and players study a game on a laptop in the changing room. | eqb-v3 home/person：She approached the problem in a new way. |
@@ -282,7 +278,7 @@
 | 274 | performance | n. 表现；成绩 | 1 | The swimmer was happy with her performance. | 新写已批 | person | sport | A swimmer smiles and slaps the water at the end of a lane. | eqb-v3 school/person：Her performance in the exam was disappointing. |
 | 275 | performance | n. 表现；成绩 | 2 | The boss praised his performance at work. | 新写已批 | people | work | A manager shakes a young worker's hand in a workshop. | eqb-v3 school/person：Her performance in the exam was disappointing. |
 | 276 | performance | n. 表演；演出 | 1 升主图 | The children's dance performance made the parents cry. | 新写已批 | people | school | Small children dance on a school stage as parents wipe their eyes. | koboyo-icon -/-：The performance of the play was excellent. |
-| 277 | performance | n. 表演；演出 | 2 | While eating and enjoying street performances, they chat with each other and share stories of their daily lives. | 真题 | people | street | People eat at street stalls while a juggler performs nearby. | koboyo-icon -/-：The performance of the play was excellent. |
+| 277 | performance | n. 表演；演出 | 2 | The street performance drew a big crowd. | 真题 | people | street | A city square: a crowd in a ring around two acrobats performing in the middle. | koboyo-icon -/-：The performance of the play was excellent. |
 | 278 | performance | n. 表演；演出 | 3 | We watched a circus performance in a big tent. | 新写已批 | people | public | An audience in a tent watches acrobats on a trapeze. | koboyo-icon -/-：The performance of the play was excellent. |
 | 279 | performance | n. 性能；运行表现 | 1 | The new phone's battery performance is great. | 新写已批 | hands | close-up | Hands hold a phone showing a full battery shape. | eqb-v3 nature/people：Engineers tested the car's performance on ice. |
 | 280 | performance | n. 性能；运行表现 | 2 | Mechanics checked the plane's engine performance. | 新写已批 | people | work | Mechanics test an engine under a plane's wing. | eqb-v3 nature/people：Engineers tested the car's performance on ice. |
@@ -339,7 +335,6 @@
 | 331 | goal | n. 目标 | 3 | The team's goal this season is to win the cup. | 新写已批 | people | sport | Players huddle on a pitch, hands stacked together. | koboyo-icon -/-：My goal is to become a doctor. |
 | 332 | spot | n. 地点 | 1 | Then she concentrated on jogging to the spot where the track curved. | 真题 | person | sport | A girl jogs toward the bend in a running track. | eqb-v3 nature/none：This is a perfect spot for a picnic. |
 | 333 | spot | n. 地点 | 2 | We found a quiet spot in the library. | 新写已批 | people | public | Two students settle into a quiet corner table between shelves. | eqb-v3 nature/none：This is a perfect spot for a picnic. |
-| 334 | spot | v. 发现 | 1（升主图暂缓） | I spotted my mum in the crowd. | 新写已批 | person | public | （重画）A boy at a station waves to his mother among travellers. | koboyo-icon nature/-：I spotted a rare bird in the forest. |
 | 335 | spot | v. 发现 | 2 | She spotted a mistake in her homework. | 新写已批 | person | school | A girl at her desk circles something on her worksheet. | koboyo-icon nature/-：I spotted a rare bird in the forest. |
 | 336 | spot | v. 发现 | 3 | Dad spotted a parking space. | 新写已批 | people | street | A car with a family turns into the only empty space on a busy street. | koboyo-icon nature/-：I spotted a rare bird in the forest. |
 | 337 | spot | n. 名额 | 1 | There is one spot left on the team. | 新写已批 | people | sport | A coach looks over kids lined up to try out on a field. | eqb-v3 travel/people：She got the last spot on the trip to the museum. |
@@ -354,8 +349,6 @@
 | 346 | interaction | n. 交流；互动 | 3 | The game encourages interaction between grandparents and kids. | 新写已批 | people | public | Grandparents and kids play a board game in a community centre. | koboyo-icon school/people：The teacher encourages interaction among students in class. |
 | 347 | interaction | n. 与外界的接触 | 1 | The farm gives city kids interaction with animals. | 新写已批 | people | work | City children pat goats at a small farm. | eqb-v3 nature/people：Children need more interaction with nature. |
 | 348 | interaction | n. 与外界的接触 | 2 | The summer camp gives kids interaction with the sea. | 新写已批 | people | travel | Kids explore rock pools at the shore with a guide. | eqb-v3 nature/people：Children need more interaction with nature. |
-| 349 | rate | n. 比率 | 1 | The hatching rate was high: almost every egg hatched. | 新写已批 | none | work | A tray of eggs with many fluffy chicks and broken shells. | eqb-v3 nature/none：The survival rate of the young trees is very high. |
-| 350 | rate | n. 比率 | 2 | Crime rates fell after the street lights were put in. | 新写已批 | none | street | A street lit by new lamps at night, quiet and safe. | eqb-v3 nature/none：The survival rate of the young trees is very high. |
 | 351 | rate | n. 速率 | 1 | The snow melted at a fast rate in the sun. | 新写已批 | none | nature | Snow melting into streams on a sunny hillside. | eqb-v3 sport/people：The heart beats at a faster rate during exercise. |
 | 352 | rate | n. 速率 | 2 | She reads at a rate of a book a week. | 新写已批 | person | home | A girl on the sofa with a stack of finished books beside her. | eqb-v3 sport/people：The heart beats at a faster rate during exercise. |
 | 353 | rate | v. 评估并打分 | 1 升主图 | Diners can rate the food on a card. | 新写已批 | hands | close-up | A hand ticks a smiley face on a small card next to a plate. | koboyo-icon public/-：Customers can rate each restaurant from one to five stars. |
@@ -510,3 +503,9 @@
 12-20 PT 指导线程共性扫描（看真图定）：第 418 张按 clue 重画（出图文件名加 r，画完前不显示）。
 
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 132 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）：第 67 张 million（百万）、第 68 张 million（百万）、第 158 张 percent（百分之……，跟在数字后面）、第 159 张 percent（百分之……，跟在数字后面）、第 349 张 rate（比率）、第 350 张 rate（比率）改判不配图撤图。
+
+12-20 PT 指导线程 016 抽检：spot 334 两次都没画对（Codex 画不出这个画面），撤掉，升 336 为主图，缺的轮换图下一批换场景补：第 334 张 spot（发现）改判不配图撤图。
+
+12-20 PT 指导线程 016 抽检 C 类（高亮词在句子次要位置，改新写句）：第 79 张、第 240 张、第 242 张、第 255 张、第 277 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

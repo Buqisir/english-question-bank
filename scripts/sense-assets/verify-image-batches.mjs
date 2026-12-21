@@ -13,6 +13,9 @@
 //   unknown-word      词典和词形表里都查不到、也拆不开的小写词（拼写错或超纲词，人工看）
 //   duplicate-sentence 同一例句（去大小写和标点后相同）挂在两个不同义项上；任一方在 020 起的批次为错误，都在旧批为警告
 //   pointing          scene 或 clue 里写了 point / points / pointing（防止写进指点动作；Nobody points / No pointing 不算）
+//   numeric-sense     判画的义项词性是 num. 或释义带平均/倍/百分/总数/十亿/百万/比率（数值刻度类按口径一判 N）
+//   colour-word       scene 或 clue 里有颜色词（黑白线稿画不出颜色区别）；颜色词本身的义项（颜色词填色表）除外
+//   sound-light       释义是声音或光（声/响/音/噪/叫/光/亮/照/闪），scene 里却没写人的反应或投影、亮斑（声音画人的反应，光画投影或亮斑轮廓）
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
 // 2026-12-20 起（Owner 规则「多做共性修复，不要只改个别词」），线程「画满所有义项的词图」。
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
@@ -112,6 +115,10 @@ const batches = readdirSync(PROMPTS)
   .filter((n) => n >= from && n <= to)
   .sort((a, b) => a - b)
 
+const COLOURS = ['red', 'yellow', 'blue', 'green', 'pink', 'purple', 'orange', 'brown', 'grey', 'gray', 'golden']
+const colourFillFile = join(PROMPTS, 'color-word-fills-v1.json')
+const colourFillSenses = new Set(existsSync(colourFillFile) ? (JSON.parse(readFileSync(colourFillFile, 'utf8')).entries ?? []).map((e) => e.senseId) : [])
+const NUMERIC_GLOSS = /平均|倍|百分|总数|十亿|百万|比率/
 const problems = []
 const sentenceOwners = new Map() // 规范化例句 → [{batch, item}]
 const normSentence = (t) => (String(t).toLowerCase().replace(/['’‘]/g, '').match(/[a-z0-9]+/g) ?? []).join(' ')
@@ -138,6 +145,17 @@ for (const n of batches) {
       const clue = String(item.draw?.clue ?? '').trim()
       if (!clue) add('error', 'clue-missing', n, item, '')
       else if (!String(item.draw?.scene ?? '').toLowerCase().includes(clue.toLowerCase())) add('error', 'clue-not-in-scene', n, item, clue)
+    }
+    if (/\bnum\b/i.test(item.pos ?? '') || NUMERIC_GLOSS.test(item.sense ?? '')) add('warn', 'numeric-sense', n, item, `${item.pos ?? ''} ${item.sense ?? ''}`)
+    const isColourSense = colourFillSenses.has(item.otterSenseId) || COLOURS.includes(String(item.headword ?? '').toLowerCase())
+    if (!isColourSense) {
+      const text = `${item.draw?.scene ?? ''} ${item.draw?.clue ?? ''}`
+      const hit = COLOURS.find((c) => new RegExp(`\\b${c}\\b`, 'i').test(text))
+      if (hit) add('warn', 'colour-word', n, item, (text.match(new RegExp(`.{0,30}\\b${hit}\\b.{0,20}`, 'i')) ?? [hit])[0])
+    }
+    if (/声音|叹气声|敲击声|叫声|喊声|撞击声|隆隆声|响声|巨响|回响|响起|吹响|大声|噪音|吵闹|光线|日光|月光|阳光|闪着光|闪烁|照亮|发亮|变亮|亮光/.test(item.sense ?? '')) {
+      const text = `${item.draw?.scene ?? ''} ${item.draw?.clue ?? ''}`
+      if (!/cover|ears|turns?\b|turning|wince|startl|jump|looks? up|stares?|shadow|patch|pool of|outline/i.test(text)) add('warn', 'sound-light', n, item, item.sense)
     }
     for (const field of ['scene', 'clue']) {
       const text = String(item.draw?.[field] ?? '').replace(/\b(no|nobody|not|never|without)\s+(one\s+)?point(s|ing|ed)?\b/gi, '')
