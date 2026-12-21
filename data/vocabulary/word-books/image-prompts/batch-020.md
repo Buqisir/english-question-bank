@@ -4,6 +4,8 @@
 
 统计：一个人 102 / 多人 234 / 只有手 58 / 无人 107（无人或只有手 32.9%）。例句：新写已批 497、真题 4。
 
+> 12-21 PT 撤下 6 张（不画）：连接副词 moreover 265–266；派生义 roll 连绵起伏的 421–422、detail 详细的 475–476。见 batch-020.json withdrawn。
+
 | # | 词 | 义项 | 第几张 | 例句 | 来源 | 人 | 场景 | 画面 | 主图（场景/人：图注） |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | spot | v. 发现 | 1 | On the trail, the hiker spotted a deer between the trees. | 新写已批 | person | nature | A forest trail in the morning: the hiker stopping mid-step and staring at a deer half hidden between the trees, one hand on a trunk. | eqb-v3 street/people：Dad spotted a parking space. |
@@ -270,8 +272,6 @@
 | 262 | witness | v. 亲眼看到 | 3 | Fans witnessed a new world record. | 新写已批 | people | sport | A stadium: fans jumping up as a sprinter crosses the finish line. | koboyo-icon travel/-：We witnessed a beautiful sunset during our trip. |
 | 263 | witness | n. 目击者 | 1 | The witness told the police what she saw. | 新写已批 | people | public | A street: a woman talking to a police officer who writes in a notebook. | eqb-v3 street/people：Did you witness the accident yesterday? |
 | 264 | witness | n. 目击者 | 2 | A witness took a photo of the car. | 新写已批 | person | travel | A roadside: a man holding up his phone to photograph a car driving away. | eqb-v3 street/people：Did you witness the accident yesterday? |
-| 265 | moreover | adv. 此外；而且 | 1 | The room is small; moreover, it has no window. | 新写已批 | none | home | A tiny bare room with a bed and walls on all sides, no window. | eqb-v3 public/none：The hotel is clean; moreover, it offers free breakfast. |
-| 266 | moreover | adv. 此外；而且 | 2 | The trail is long; moreover, it is steep. | 新写已批 | people | nature | A mountain trail: hikers bent forward climbing a steep zigzag path that goes far up. | eqb-v3 public/none：The hotel is clean; moreover, it offers free breakfast. |
 | 267 | optimistic | adj. 乐观的 | 1 | The farmer is optimistic about this year's harvest. | 新写已批 | person | nature | A field of ripe wheat: a farmer smiling and rubbing grain from an ear in his palm. | eqb-v3 work/people：She is optimistic about her future career. |
 | 268 | optimistic | adj. 乐观的 | 2 | Despite the rain, the team stayed optimistic. | 新写已批 | people | sport | A rainy pitch: players laughing and high-fiving in the mud. | eqb-v3 work/people：She is optimistic about her future career. |
 | 269 | deserve | v. 值得；应得；应受 | 1 | The hardworking dog deserves a treat. | 新写已批 | people | nature | A farm: a shepherd giving a biscuit to a sheepdog after herding sheep into a pen. | eqb-v3 home/people：You deserve a break after all that hard work. |
@@ -426,8 +426,6 @@
 | 418 | salary | n. 薪水 | 2 | With her first salary, she bought her mother a warm coat. | 新写已批 | people | street | A clothes shop: a young woman helping her mother try on a new thick coat, the mother moved to tears. | eqb-v3 school/people：She was satisfied with her monthly salary. |
 | 419 | roll | v. （车辆）缓缓移动 | 1 | The train rolled slowly into the station. | 新写已批 | people | travel | A station platform: a steam train slowing beside the platform, puffs of steam rising, passengers stepping back with bags. | eqb-v3 school/people：The school bus rolled slowly into the station and stopped. |
 | 420 | roll | v. （车辆）缓缓移动 | 2 | The truck rolled down the hill with nobody inside. | 新写已批 | none | street | A steep street: an empty truck creeping downhill, its driver's door open and the cab empty. | eqb-v3 school/people：The school bus rolled slowly into the station and stopped. |
-| 421 | roll | adj. 连绵起伏的 | 1 | We watched the rolling hills from the train. | 新写已批 | none | travel | Through a train window: gentle hills rising and falling into the distance, sheep dotted over them. | eqb-v3 nature/none：After five days of driving across rolling prairie, we see mountaintops on the horizon. |
-| 422 | roll | adj. 连绵起伏的 | 2 | Our farmhouse looks out over rolling fields. | 新写已批 | none | home | A farmhouse porch: the view over gentle rises and dips of fields stretching away. | eqb-v3 nature/none：After five days of driving across rolling prairie, we see mountaintops on the horizon. |
 | 423 | roll | v. 翻转 | 1 升主图 | Children rolled down the grassy hill. | 新写已批 | people | public | A park hill: children rolling sideways down the grass, laughing. | koboyo-icon nature/-：The gymnast rolled gracefully across the mat and landed on her feet. |
 | 424 | roll | v. 翻转 | 2 | The puppy rolled onto its back. | 新写已批 | none | home | A rug: a puppy lying on its back, paws in the air, tongue out. | koboyo-icon nature/-：The gymnast rolled gracefully across the mat and landed on her feet. |
 | 425 | roll | v. 翻转 | 3 | The diver rolled backwards off the boat. | 新写已批 | person | sport | A small boat: a diver in tank and mask tipping backwards over the side into the sea. | koboyo-icon nature/-：The gymnast rolled gracefully across the mat and landed on her feet. |
@@ -480,8 +478,6 @@
 | 472 | highlight | v. 成为……的亮点 | 2 | Dolphins jumping beside the boat highlighted our day. | 新写已批 | people | travel | A boat deck: passengers cheering as dolphins leap out of the water beside the boat. | eqb-v3 nature/people：A boat trip on the lake highlighted our holiday. |
 | 473 | detail | n. 细节；详情；具体事项 | 1 | Look at the fine detail on this old door. | 新写已批 | none | home | An old wooden door: tiny carved leaves, birds and curls covering its frame. | eqb-v3 close-up/people：The painting is famous for its fine details. |
 | 474 | detail | n. 细节；详情；具体事项 | 2 | She painted every detail of the bird's feathers. | 新写已批 | hands | school | An art class: a hand with a thin brush painting the tiny lines of each feather on a bird picture. | eqb-v3 close-up/people：The painting is famous for its fine details. |
-| 475 | detail | adj. 详细的；细致的 | 1 | The model ship is very detailed. | 新写已批 | none | home | A shelf: a model sailing ship with tiny ropes, sails, cannons and lifeboats. | eqb-v3 school/hands：She drew a detailed map of the village. |
-| 476 | detail | adj. 详细的；细致的 | 2 | She keeps a detailed diary of her plants. | 新写已批 | hands | close-up | Close-up: hands sketching a leaf in a notebook full of small plant drawings, a pot plant and ruler beside it. | eqb-v3 school/hands：She drew a detailed map of the village. |
 | 477 | reflect | v. 反映 | 1 | His muddy boots reflect a hard day on the farm. | 新写已批 | none | nature | A farmhouse doorstep at evening: a pair of boots caked in thick mud, a spade leaning beside them. | eqb-v3 school/none：His grades reflect his hard work. |
 | 478 | reflect | v. 反映 | 2 | The crowded clinic reflects the need for more doctors. | 新写已批 | people | public | A small clinic: a long line of patients on benches and standing, one tired doctor at the far door. | eqb-v3 school/none：His grades reflect his hard work. |
 | 479 | reflect | v. 仔细思考 | 1 | On the long train ride, he reflected on his choices. | 新写已批 | person | travel | A train seat: a young man gazing out of the window at passing fields, chin in his hand. | eqb-v3 nature/person：Listen to inner thoughts and reflect on them. |
