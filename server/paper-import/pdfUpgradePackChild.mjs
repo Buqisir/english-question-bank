@@ -5,13 +5,19 @@
 // reads them, plans and renders, writes each PDF back into the directory, sends
 // the plans and page counts over IPC, closes its own Chromium and exits.
 import { fork } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { readdir, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { logEvent } from '../observability.mjs'
 
 export const UPGRADE_PACK_TEMP_PREFIX = 'eqb-pdf-pack-'
+// On disk under data/ (linked to the host's shared data), not /tmp: a tmpfs
+// /tmp would count the two ~33 MB HTML files against eqb's cgroup memory.
+export function upgradePackTempRoot(env = process.env) {
+  return env.EQB_PDF_PACK_TMP_ROOT
+    || path.join(path.dirname(fileURLToPath(import.meta.url)), '../../data/tmp/pdf-upgrade-pack')
+}
 
 function childError(message, details = {}) {
   return Object.assign(new Error(`PDF 升级包制作进程失败：${message}`), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, ...details })
@@ -48,7 +54,8 @@ function revive(error) {
 
 const STOP_GRACE_MS = 10_000
 
-export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, root = tmpdir() }) {
+export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, root = upgradePackTempRoot() }) {
+  mkdirSync(root, { recursive: true, mode: 0o700 })
   const directory = mkdtempSync(path.join(root, UPGRADE_PACK_TEMP_PREFIX))
   try {
     writeFileSync(path.join(directory, 'plain.html'), plain, { mode: 0o600 })
@@ -99,7 +106,12 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
         clearTimeout(graceTimer)
         killGroup()
         if (timedOut) { finish(timeoutError()); return }
-        if (reply?.ok && code === 0) { finish(null, reply.results); return }
+        if (reply?.ok && code === 0) {
+          // Chromium / Node warnings of a good build still reach the log.
+          const warnings = stderr.split('\n').filter(line => line.trim() && !/ExperimentalWarning|--trace-warnings/.test(line)).join('\n')
+          if (warnings) logEvent('pdf-upgrade-pack-child-stderr', { tail: warnings.slice(-1_000) })
+          finish(null, reply.results); return
+        }
         if (reply && !reply.ok) { finish(revive(reply.error)); return }
         finish(childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
       })
@@ -112,7 +124,7 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
 
 // At start-up: directories left by a crashed API process. Only ones older than
 // any build may run (the deadline), so a concurrent build is never touched.
-export async function sweepUpgradePackTempDirs({ root = tmpdir(), olderThanMs = upgradePackChildConfig().deadlineMs, now = Date.now() } = {}) {
+export async function sweepUpgradePackTempDirs({ root = upgradePackTempRoot(), olderThanMs = upgradePackChildConfig().deadlineMs, now = Date.now() } = {}) {
   let removed = 0
   for (const name of await readdir(root).catch(() => [])) {
     if (!name.startsWith(UPGRADE_PACK_TEMP_PREFIX)) continue
