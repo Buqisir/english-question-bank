@@ -2503,5 +2503,35 @@
     "seq": 501,
     "outputFile": "otter-remove--s3--b015r3--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 28,
+    "outputFile": "otter-system--s2--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-audience--s1--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-likely--s1--b015r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "otter-spot--s1--b015r1r--v3.svg",
+    "note": "按单人要求，母亲和旅客在画外。"
+  },
+  {
+    "seq": 461,
+    "outputFile": "otter-apply--s3--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 483,
+    "outputFile": "otter-platform--s4--b015r2r--v3.svg",
+    "note": ""
   }
 ]

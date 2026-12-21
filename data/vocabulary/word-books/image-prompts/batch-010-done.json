@@ -1943,5 +1943,10 @@
     "seq": 389,
     "outputFile": "otter-red--s3--b010--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 124,
+    "outputFile": "otter-size--s3--b010r--v3.svg",
+    "note": "按场景保留试鞋的脚和手。"
   }
 ]
