@@ -42,8 +42,12 @@ export function upgradePackChildConfig(env = process.env) {
 }
 
 // Memory a build needs free under the unit's memory.high before it starts.
+// With a leaf, never less than the leaf's memory.max: the API's anon plus a
+// full leaf must still fit under the unit's limit.
 export function upgradePackReserveMb(env = process.env) {
-  return budget(env, 'EQB_PDF_PACK_MEMORY_RESERVE_MB', 1400, 0, 8192)
+  let leafMaxMb = 0
+  try { leafMaxMb = upgradePackCgroupLimits(env)?.maxMb ?? 0 } catch {}
+  return Math.max(budget(env, 'EQB_PDF_PACK_MEMORY_RESERVE_MB', leafMaxMb || 1400, 0, 8192), leafMaxMb)
 }
 
 // BUB-553 C: with the unit's memory delegated (Delegate=memory,
@@ -199,7 +203,7 @@ export async function runUpgradePackChild({ plain, full, job = null, check = () 
         let cgroupOom = false
         try { cgroupOom = Boolean(leaf) && leaf.oomKills() > oomBefore } catch {}
         finish(cgroupOom
-          ? childError(`超过 PDF 制作内存上限 ${leaf.limits.maxMb} MB，被系统终止（cgroup oom）`, { reason: 'cgroup-oom', stderrTail: stderr.trim().slice(-1_000) })
+          ? childError(`内存不够，被系统终止（cgroup oom；PDF 制作上限 ${leaf.limits.maxMb} MB，或整个服务的上限）`, { reason: 'cgroup-oom', stderrTail: stderr.trim().slice(-1_000) })
           : childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
       })
     })
