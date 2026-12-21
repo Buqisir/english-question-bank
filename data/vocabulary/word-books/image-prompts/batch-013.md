@@ -265,10 +265,10 @@
 | 257 | rush | v. 迅速送往 | The injured player was rushed to hospital. | 新写已批 | people | sport | Paramedics wheel a player on a stretcher into an ambulance by a pitch. |
 | 258 | securely | adv. 安全地；稳妥地 | Tie the boat securely. | 新写已批 | hands | close-up | Hands tie a strong knot around a post at a dock. |
 | 259 | set in | 短语 （尤指不好的情况）开始出现并持续 | As night fell, panic set in. | 真题 | person | nature | A boy alone in a forest at dusk looks around in panic. |
-| 260 | think twice | 短语 三思；行动前仔细权衡 | Think twice before you jump. | 新写已批 | person | nature | A boy on a high rock looks down at the water, hesitating. |
+| 260 | think twice | 短语 三思；行动前仔细权衡 | Think twice before you jump. | 新写已批 | person | sport | （重画）At a public swimming pool, a boy stands at the top of the diving-board ladder, looking down at the water with one hand still gripping the rail, hesitating. |
 | 261 | unbeatable | adj. 不可战胜的；无与伦比的 | Our goalkeeper seemed unbeatable. | 新写已批 | person | sport | A goalkeeper makes a flying save. |
 | 262 | uninteresting | adj. 无聊的；乏味的 | The film was uninteresting. | 新写已批 | people | public | Kids yawning and slumping in cinema seats. |
-| 263 | unprotected | adj. 未受保护的；没有防护的 | The seedlings were unprotected from the frost. | 新写已批 | none | home | Frost-covered young plants in an open garden bed. |
+| 263 | unprotected | adj. 未受保护的；没有防护的 | The seedlings were unprotected from the frost. | 新写已批 | none | nature | （重画）A vegetable garden on a frosty morning: one row of seedlings sits under small clear plastic covers, standing upright; the next row has no covers, its leaves drooping, with small white frost dots on the soil around them. |
 | 264 | unruly | adj. 难以管束的；混乱的 | The unruly class ignored the new teacher. | 新写已批 | people | school | Students throw paper planes while a young teacher stands at the front. |
 | 265 | weighty | adj. 沉重的 | The weighty suitcase would not close. | 新写已批 | person | home | A boy sits on an overstuffed suitcase to close it. |
 | 266 | welcome | adj. 可以自由做某事的 | You're welcome to use my bike. | 新写已批 | people | home | A girl hands her bike to a friend at the gate. |
