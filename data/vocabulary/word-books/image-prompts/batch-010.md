@@ -318,7 +318,6 @@
 | 311 | go | n. 围棋 | Grandpa and I play Go after dinner. | 新写已批 | people | home | A grandfather and a boy play Go at a low table, black and white stones on the board. |
 | 312 | in black and white | 短语 呈黑白色；以黑白形式 | The old photos are in black and white. | 新写已批 | hands | close-up | Hands hold an old photo of a young couple over a box of more old photos. |
 | 313 | leave home | 短语 离开父母家，独立生活 | She left home at eighteen to study in the city. | 新写已批 | people | travel | At a train station, a girl with a suitcase hugs her parents goodbye. |
-| 314 | raise | n. 加薪 | Bill has got a pay raise. | 真题 | people | work | In an office, a manager shakes hands with a delighted employee. |
 | 315 | read | n. 一次阅读 | This book is a good read. | 新写已批 | person | home | A woman curled in an armchair reads a book, completely absorbed. |
 | 316 | read | v. 读乐谱 | She can read music. | 新写已批 | person | home | A girl plays the violin while reading sheet music on a stand. |
 | 317 | set | n. 电视机 | He fixed a TV set. | 真题 | person | work | A repairman works on an old TV set with its back panel off. |
@@ -394,3 +393,5 @@
 | 387 | forbidden fruit | 短语 禁果；被禁止却有吸引力的东西 | The cake for the party was forbidden fruit to the kids. | 新写已批 | people | home | Two kids peek longingly at a big cake on the kitchen counter. |
 | 388 | sustainability | n. 可持续性 | The farm cares about sustainability: it uses rainwater and compost. | 新写已批 | none | nature | A small farm with rainwater tanks, compost bins and neat vegetable beds. |
 | 389 | red | n. 红色 | Red means stop. | 新写已批 | person | street | A girl waits at the curb as the traffic light glows red, cars passing. |
+
+12-20 PT 指导线程共性扫描（看真图定）：第 314 张 数值刻度：加薪涨多少画不出 改判不配图撤图。

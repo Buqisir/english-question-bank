@@ -422,7 +422,7 @@
 | 415 | function | v. 起……的作用 | 1 | The sofa functions as a bed for guests. | 新写已批 | none | home | A sofa made up with a pillow and blanket. | eqb-v3 nature/people：The big tent now functions as a hospital. |
 | 416 | function | v. 起……的作用 | 2 | This old bus now functions as a library. | 新写已批 | people | street | Children climb into a bus lined with bookshelves. | eqb-v3 nature/people：The big tent now functions as a hospital. |
 | 417 | memory | n. 记忆；记忆系统 | 1 | The smell of bread brought back a memory of Grandma's kitchen. | 新写已批 | person | home | A woman pauses, eyes closed, holding a warm loaf. | eqb-v3 close-up/people：The trip left a lasting memory. |
-| 418 | memory | n. 记忆；记忆系统 | 2 | The old song stirred a memory of summer camp. | 新写已批 | person | travel | A young woman smiles while driving as music plays. | eqb-v3 close-up/people：The trip left a lasting memory. |
+| 418 | memory | n. 记忆；记忆系统 | 2 | The old song stirred a memory of summer camp. | 新写已批 | person | travel | Inside a car: a young woman smiles while driving as music plays, a photo of a summer camp bonfire clipped to the driver's sun visor above her. | eqb-v3 close-up/people：The trip left a lasting memory. |
 | 419 | memory | n. 记忆力 | 1 | Chess players need a good memory. | 新写已批 | person | public | A boy at a chess table recalls a move with eyes closed. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 420 | memory | n. 记忆力 | 2 | Elephants have excellent memories. | 新写已批 | none | nature | An elephant herd walking to a water hole. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 421 | memory | n. 回忆；记得的经历 | 1 | Those trips are among my fondest memories. | 真题 | person | home | A girl smiles over a photo album on her bed. | eqb-v3 travel/people：The trip to the mountains is one of my best memories. |
@@ -506,3 +506,5 @@
 | 499 | remove | v. 脱下 | 1 升主图 | The doctor removed his gloves. | 新写已批 | hands | close-up | Hands peel off thin medical gloves. | koboyo-icon home/-：Please remove your shoes before entering the room. |
 | 500 | remove | v. 脱下 | 2 | Players removed their helmets after the game. | 新写已批 | people | sport | Players take off helmets on a field. | koboyo-icon home/-：Please remove your shoes before entering the room. |
 | 501 | remove | v. 脱下 | 3 | She removed her coat in the warm classroom. | 新写已批 | person | school | A girl takes off her coat at her desk. | koboyo-icon home/-：Please remove your shoes before entering the room. |
+
+12-20 PT 指导线程共性扫描（看真图定）：第 418 张按 clue 重画（出图文件名加 r，画完前不显示）。

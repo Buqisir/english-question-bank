@@ -11,6 +11,8 @@
 //   glued-word        词典和词形表里都查不到、但能拆成两个已知词的词（多半是粘连，如 thebook）
 // 警告（不影响退出码）：
 //   unknown-word      词典和词形表里都查不到、也拆不开的小写词（拼写错或超纲词，人工看）
+//   duplicate-sentence 同一例句（去大小写和标点后相同）挂在两个不同义项上；任一方在 020 起的批次为错误，都在旧批为警告
+//   pointing          scene 或 clue 里写了 point / points / pointing（防止写进指点动作；Nobody points / No pointing 不算）
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
 // 2026-12-20 起（Owner 规则「多做共性修复，不要只改个别词」），线程「画满所有义项的词图」。
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
@@ -111,6 +113,8 @@ const batches = readdirSync(PROMPTS)
   .sort((a, b) => a - b)
 
 const problems = []
+const sentenceOwners = new Map() // 规范化例句 → [{batch, item}]
+const normSentence = (t) => (String(t).toLowerCase().replace(/['’‘]/g, '').match(/[a-z0-9]+/g) ?? []).join(' ')
 const add = (level, rule, batch, item, detail) =>
   problems.push({
     level,
@@ -135,7 +139,18 @@ for (const n of batches) {
       if (!clue) add('error', 'clue-missing', n, item, '')
       else if (!String(item.draw?.scene ?? '').toLowerCase().includes(clue.toLowerCase())) add('error', 'clue-not-in-scene', n, item, clue)
     }
+    for (const field of ['scene', 'clue']) {
+      const text = String(item.draw?.[field] ?? '').replace(/\b(no|nobody|not|never|without)\s+(one\s+)?point(s|ing|ed)?\b/gi, '')
+      if (/\bpoint(s|ing|ed)?\b/i.test(text) && !/\b(boiling|freezing|melting|starting|turning|high|low|focal|vantage|view|match|bullet)\s+points?\b/i.test(text)) {
+        add('warn', 'pointing', n, item, `${field}: ${(text.match(/.{0,30}\bpoint\w*.{0,20}/i) ?? [''])[0]}`)
+      }
+    }
     const en = String(item.sentence?.english ?? '').trim()
+    if (en) {
+      const key = normSentence(en)
+      if (!sentenceOwners.has(key)) sentenceOwners.set(key, [])
+      sentenceOwners.get(key).push({ batch: n, item })
+    }
     const zh = String(item.sentence?.chinese ?? '').trim()
     if (!en) continue
     if (item.sentence?.exampleId && exampleText.has(item.sentence.exampleId)) {
@@ -165,6 +180,14 @@ for (const n of batches) {
       }
     })
   }
+}
+
+for (const owners of sentenceOwners.values()) {
+  const senses = new Set(owners.map((o) => o.item.otterSenseId))
+  if (senses.size < 2) continue
+  const level = owners.some((o) => o.batch >= CLUE_REQUIRED_FROM) ? 'error' : 'warn'
+  const where = owners.map((o) => `${String(o.batch).padStart(3, '0')}#${o.item.seq} ${o.item.otterSenseId}`).join(' / ')
+  for (const o of owners) add(level, 'duplicate-sentence', o.batch, o.item, where)
 }
 
 const summary = {}

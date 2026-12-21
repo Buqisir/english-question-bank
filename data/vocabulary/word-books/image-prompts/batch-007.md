@@ -450,7 +450,7 @@
 | 442 | city | n. 市政府；市政当局 | The city planted new trees along the street. | 新写已批 | people | street | City workers in vests plant young trees along a sidewalk. |
 | 443 | name | v. 给……命名 | The children named the puppy Lucky. | 新写已批 | hands | home | （重画）Close-up of a child's hands fastening a small blank round name tag onto a new puppy's collar; the puppy sits beside a new food bowl. |
 | 444 | social | adj. 社会的 | Social workers visit old people living alone. | 新写已批 | people | home | A young social worker chats with an old woman in her small kitchen over tea. |
-| 445 | pay | n. 工资；报酬 | Bill has got a pay raise. | 真题 | people | work | In an office, a man smiles as his boss shakes his hand. |
+| 445 | pay | n. 工资；报酬 | She got her first pay from the café. | 真题 | people | work | A small café at closing time, chairs stacked on tables: the café owner handing her a pay envelope across the counter at the end of her shift. |
 | 446 | role | n. 职责 | Each student has a role in the group project. | 新写已批 | people | school | Four students work around a big poster: one cuts, one glues, one draws, one writes. |
 | 447 | on one's own | 短语 独自；靠自己 | My little brother can tie his shoes on his own now. | 新写已批 | person | home | A small boy sits on a step tying his shoelaces by himself. |
 | 448 | add | v. 补充说 | Mom added that we should bring our coats. | 新写已批 | people | home | At the front door, a mother calls after her children as they head out, holding up their coats. |
@@ -507,3 +507,5 @@
 | 499 | from | prep. 从……移开 | She took the cake from the oven. | 新写已批 | hands | home | Hands in oven gloves lift a round cake out of a hot oven. |
 | 500 | state | n. 州 | We drove across three states on our road trip. | 新写已批 | people | travel | A car with luggage on the roof drives along an empty highway through wide desert plains. |
 | 501 | physical | adj. 物质世界的；自然界的 | Mountains and rivers are part of the physical world. | 新写已批 | none | nature | A wide landscape of mountains, a winding river and forests under a big sky. |
+
+12-20 PT 指导线程共性扫描（看真图定）：第 445 张按 clue 重画（出图文件名加 r，画完前不显示）。
