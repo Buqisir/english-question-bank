@@ -2563,5 +2563,30 @@
     "seq": 471,
     "outputFile": "otter-charge--s2--b017r1r--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 219,
+    "outputFile": "otter-gas--s1--b017r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "otter-error--s1--b017r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 376,
+    "outputFile": "otter-monitor--s1--b017r3r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 89,
+    "outputFile": "otter-entry--s5--b017r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 432,
+    "outputFile": "otter-boil--s1--b017r1r--v3.svg",
+    "note": ""
   }
 ]
