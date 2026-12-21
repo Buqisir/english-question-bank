@@ -16,7 +16,7 @@
 | 8 | real | adj. 十足的 | The puppy is a real troublemaker. | 新写已批 | none | home | A puppy sits among torn cushions and feathers on a sofa. |
 | 9 | take on | 短语 呈现出（新特征）；获得（新含义） | In autumn, the hills take on a golden colour. | 新写已批 | none | nature | Rolling hills covered in autumn trees. |
 | 10 | take (sth) over | 短语 接管；控制；占据 | Weeds have taken over the garden. | 新写已批 | none | home | An old garden overrun with tall weeds around a rusty bench. |
-| 11 | wash over sb | 短语 （情绪）涌上某人心头 | A feeling of helplessness washed over me as I saw the bus queue thinning out. | 真题 | person | street | A girl at a bus stop watches the last people in the queue board the bus without her. |
+| 11 | wash over sb | 短语 （情绪）涌上某人心头 | A feeling of helplessness washed over me as I saw the bus queue thinning out. | 真题 | person | street | A bus stop in the evening: a girl at a bus stop watches the last people in the queue board the bus without her, the doors closing, her shoulders dropping. |
 | 12 | course | n. 赛道；比赛路线；球场 | The golf course is green and hilly. | 新写已批 | none | sport | A golf course with rolling greens and a flag on a hole. |
 | 13 | die | v. 消失；停止；失去活力 | The wind died, and the sails hung loose. | 新写已批 | none | nature | A sailboat sits on flat water with limp sails. |
 | 14 | fill | v. 变满 | As she gazed over the honeysuckle in the garden, her eyes filled with tears. | 真题 | person | home | A woman in a garden gazes at honeysuckle, tears in her eyes. |
@@ -228,7 +228,7 @@
 | 221 | operate | v. 经营；管理 | Her family operates a small hotel by the sea. | 新写已批 | people | travel | A family greets guests at the door of a small seaside hotel. |
 | 222 | place | n. 位置；座位 | He kept a place for me in the line. | 新写已批 | people | public | A boy in a queue waves his friend over to the spot beside him. |
 | 223 | pull | v. 牵引 | Two horses pulled the cart. | 新写已批 | none | nature | Two horses pulling a wooden cart along a country road. |
-| 224 | short | adj. 矮的 | The short boy stood on a box to see the parade. | 新写已批 | person | street | A short boy on a crate peers over a crowd. |
+| 224 | short | adj. 矮的 | The short boy stood on a box to see the parade. | 新写已批 | person | street | A town street: a short boy standing on a wooden box to see the parade over the heads of a crowd, a drum band marching past. |
 | 225 | stop | v. 短暂停留 | We stopped at a café for lunch. | 新写已批 | people | travel | A family sits down at a roadside café table, car parked behind. |
 | 226 | suffering from | 短语 患有（疾病）；受（病痛等）困扰 | She is suffering from hay fever. | 新写已批 | person | nature | A girl sneezes in a field of flowers. |
 | 227 | treat | v. 请客 | Dad treated us to ice cream. | 新写已批 | people | street | A father hands ice cream cones to two kids at a stand. |
@@ -360,7 +360,7 @@
 | 353 | please | v. 使高兴；使满意 | The gift pleased Grandma. | 新写已批 | people | home | A grandmother smiles as she unwraps a knitted scarf from a child. |
 | 354 | point | adj. 尖的 | It has a pointed roof. | 真题 | none | street | A small house with a tall pointed roof. |
 | 355 | produce | v. 繁殖出（后代） | Our cat produced a litter of kittens. | 新写已批 | none | home | A mother cat lies in a basket with newborn kittens. |
-| 356 | put (sth) on | 短语 露出（笑容等）；做出（某种表情） | As they came in my direction, I put on my brightest and happiest smile. | 真题 | person | street | A girl puts on her brightest smile as people walk toward her. |
+| 356 | put (sth) on | 短语 露出（笑容等）；做出（某种表情） | As they came in my direction, I put on my brightest and happiest smile. | 真题 | person | street | A shop door: a girl putting on her brightest smile as a group of visitors walk toward her, her hands holding a tray of samples. |
 | 357 | question | adj. 带着疑惑的 | She gave me a questioning look. | 新写已批 | person | school | A girl raises an eyebrow, head tilted. |
 | 358 | race | n. 争相赶在某时间前做某事 | It was a race to bring in the hay before the rain. | 新写已批 | people | nature | Farmers rush to load hay onto a cart under dark clouds. |
 | 359 | readily | adv. 欣然地；毫不犹豫地 | He readily agreed to help. | 新写已批 | people | home | A boy nods eagerly as a neighbour asks for help carrying boxes. |
@@ -384,3 +384,5 @@
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 363 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 84 张 double（两倍的；双份的）改判不配图撤图。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 11 张、第 224 张、第 356 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

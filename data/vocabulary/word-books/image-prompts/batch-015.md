@@ -110,7 +110,7 @@
 | 104 | host | v. 主办；举办 | 2 | Our school hosted the city chess match. | 新写已批 | people | school | Students play chess at long tables in a school hall. | eqb-v3 work/people：China will host the next international conference. |
 | 105 | host | n. 主人；接待客人的人 | 1 升主图 | Our host showed us to our room. | 新写已批 | people | travel | A woman leads a family with suitcases along a guesthouse corridor. | koboyo-icon home/-：The host welcomed us warmly at the door. |
 | 106 | host | n. 主人；接待客人的人 | 2 | The host poured tea for every guest. | 新写已批 | hands | close-up | A hand pours tea into a row of cups on a low table. | koboyo-icon home/-：The host welcomed us warmly at the door. |
-| 107 | host | n. 主人；接待客人的人 | 3 | The host waved goodbye to the guests at the gate. | 新写已批 | person | street | A man at a garden gate waves as guests walk off. | koboyo-icon home/-：The host welcomed us warmly at the door. |
+| 107 | host | n. 主人；接待客人的人 | 3 | The host waved goodbye to the guests at the gate. | 新写已批 | person | street | A garden gate in the evening: a man at a garden gate waves goodbye to a group of guests walking off down the lane, the guests waving back. | koboyo-icon home/-：The host welcomed us warmly at the door. |
 | 108 | host | v. 主持（节目） | 1 | He’s hosting a program. | 真题 | person | work | A man talks to the camera in a small TV studio. | eqb-v3 -/people：She hosts a weekly radio show about science. |
 | 109 | host | v. 主持（节目） | 2 | Two students host the school's morning show. | 新写已批 | people | school | Two students speak into microphones in a school studio. | eqb-v3 -/people：She hosts a weekly radio show about science. |
 | 110 | host | n. 主持人 | 1 | She’s a radio host. | 真题 | person | public | A woman speaks into a radio microphone wearing headphones. | eqb-v3 home/people：The host of the TV show asked the guest a funny question. |
@@ -131,7 +131,7 @@
 | 125 | quality | adj. 优质的 | 2 | The shop sells quality furniture made by hand. | 新写已批 | none | public | Handmade wooden chairs and tables in a small showroom. | eqb-v3 close-up/hands：The shop only sells quality tea. |
 | 126 | concern | n. 担忧；忧虑；引起担忧的问题 | 1 | The flood was a big concern for the farmers. | 新写已批 | people | nature | Farmers look at a flooded field from a muddy road. | eqb-v3 street/none：Air pollution is a growing concern in many big cities. |
 | 127 | concern | n. 担忧；忧虑；引起担忧的问题 | 2 | Rising prices are a concern for many families. | 新写已批 | people | home | Parents at a kitchen table look worried over a pile of bills. | eqb-v3 street/none：Air pollution is a growing concern in many big cities. |
-| 128 | concern | n. 关切的事；关心的问题 | 1 | The baby's sleep is Mum's main concern. | 新写已批 | person | home | A mother gently tucks a sleeping baby into a cot. | eqb-v3 school/people：Student safety is our main concern. |
+| 128 | concern | n. 关切的事；关心的问题 | 1 | The baby's sleep is Mum's main concern. | 新写已批 | person | home | A nursery at night: a mother gently tucks a blanket around a baby sleeping in a cot, the baby's face showing, her face full of care. | eqb-v3 school/people：Student safety is our main concern. |
 | 129 | concern | n. 关切的事；关心的问题 | 2 | The players' safety is the coach's first concern. | 新写已批 | people | sport | A coach checks helmets on young players before a game. | eqb-v3 school/people：Student safety is our main concern. |
 | 130 | concern | v. / adj. 使担心；担心的；关切的 | 1 | The vet looked concerned as she checked the dog. | 新写已批 | people | public | A vet examines a dog while its owner watches anxiously. | eqb-v3 home/people：Her parents were concerned because she came home late. |
 | 131 | concern | v. / adj. 使担心；担心的；关切的 | 2 | Fans were concerned when the player fell. | 新写已批 | people | sport | Fans in the stands cover their mouths as a player lies on the pitch. | eqb-v3 home/people：Her parents were concerned because she came home late. |
@@ -391,7 +391,7 @@
 | 390 | stage | n. 阶段 | 1 | The frog is still at the tadpole stage. | 新写已批 | none | nature | Tadpoles with tiny legs in a clear pond. | eqb-v3 school/people：We are at an important stage of our project. |
 | 391 | stage | n. 阶段 | 2 | The house is in its final stage of building. | 新写已批 | none | street | A nearly finished house with scaffolding only on one side. | eqb-v3 school/people：We are at an important stage of our project. |
 | 392 | stage | n. 戏剧界 | 1 | After years on the stage, she now teaches acting. | 新写已批 | people | school | A woman coaches teenagers acting a scene in a classroom. | eqb-v3 public/person：She has worked on the stage for thirty years. |
-| 393 | stage | n. 戏剧界 | 2 | The old actor left the stage and opened a café. | 新写已批 | person | street | An old man with a theatrical bow welcomes customers at a café door. | eqb-v3 public/person：She has worked on the stage for thirty years. |
+| 393 | stage | n. 戏剧界 | 2 | The old actor left the stage and opened a café. | 新写已批 | person | street | A café door: an old man with a theatrical bow welcomes two customers at his café door, old theatre masks hanging on the wall inside. | eqb-v3 public/person：She has worked on the stage for thirty years. |
 | 394 | respect | v. 尊重 | 1 | She respects others' privacy. | 真题 | people | home | A girl hands back her sister's closed diary without opening it. | eqb-v3 school/people：The students respect their teacher for her patience. |
 | 395 | respect | v. 尊重 | 2 | Hikers respect the rules of the park. | 新写已批 | people | nature | Hikers stay on a marked path, stepping around flowers. | eqb-v3 school/people：The students respect their teacher for her patience. |
 | 396 | respect | n. 尊敬 | 1 | The players shook hands to show respect. | 新写已批 | people | sport | Two teams shake hands in a line after a game. | eqb-v3 travel/people：The young man stood up to show respect for the old man. |
@@ -509,3 +509,5 @@
 12-20 PT 指导线程 016 抽检：spot 334 两次都没画对（Codex 画不出这个画面），撤掉，升 336 为主图，缺的轮换图下一批换场景补：第 334 张 spot（发现）改判不配图撤图。
 
 12-20 PT 指导线程 016 抽检 C 类（高亮词在句子次要位置，改新写句）：第 79 张、第 240 张、第 242 张、第 255 张、第 277 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 107 张、第 128 张、第 393 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

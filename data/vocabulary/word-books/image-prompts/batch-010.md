@@ -60,7 +60,7 @@
 | 52 | celebrate | v. 赞扬；肯定；颂扬 | The teacher celebrated every small step the kids made. | 新写已批 | people | school | A teacher high-fives a small child who has just finished reading a page aloud; classmates clap. |
 | 53 | single | adj. 单身的 | My aunt is single and lives with her two cats. | 新写已批 | person | home | A woman relaxes alone on her sofa reading, with two cats curled beside her. |
 | 54 | sorry | 感叹词 对不起 | “Sorry, sir,” Mohi murmured, hurrying to his seat. | 真题 | people | school | A late boy hurries to his desk with head lowered while the teacher looks at him from the front. |
-| 55 | cheerful | adj. 愉快乐观的 | The cheerful old man waves to everyone. | 新写已批 | person | street | An old man with a big smile waves from his front gate to people passing on the street. |
+| 55 | cheerful | adj. 愉快乐观的 | The cheerful old man waves to everyone. | 新写已批 | person | street | A quiet street in the morning: an old man with a big smile waves from his front gate to a mother and child passing on the street, who wave back. |
 | 56 | desperately | adv. 拼命地；不顾危险地 | He swam desperately toward the boat. | 新写已批 | person | nature | In rough water, a man swims hard toward a rowing boat, splashing. |
 | 57 | lively | adj. 热闹而有活力的 | The night market is lively and full of people. | 新写已批 | people | street | A busy night market street with food stalls, lanterns and crowds of people. |
 | 58 | very | adj. 正是这个的 | At that very moment, the helicopter arrived. | 真题 | people | nature | Two climbers on a snowy mountain ledge look up as a rescue helicopter arrives overhead. |
@@ -239,7 +239,7 @@
 | 232 | shut (sth) down | 短语 关掉（机器、系统等）；停止运转 | He shut down the computer before leaving. | 新写已批 | hands | close-up | A hand presses the power button of a desktop computer; a jacket is draped over the chair. |
 | 233 | tomb | n. 坟墓 | The ancient tomb is guarded by stone figures. | 新写已批 | none | travel | A long path to an ancient tomb mound lined with large stone statues of animals and officials. |
 | 234 | finish | n. 终点 | The boats rowed hard toward the finish. | 新写已批 | people | sport | Two rowing boats race side by side toward a line of floats at the finish. |
-| 235 | remain | v. 留下 | She remained at home while the others went out. | 新写已批 | person | home | A girl stands at a window watching her family walk away down the street. |
+| 235 | remain | v. 留下 | She remained at home while the others went out. | 新写已批 | person | home | A living room window: a girl stands at a window watching her family walk away down the street, her parents and brother small figures heading for the bus stop. |
 | 236 | by herself | 短语 她独自一人；无人陪伴 | She often traveled by herself. | 真题 | person | travel | A woman with a backpack walks alone along a mountain road. |
 | 237 | full | adj. 饱的 | I'm too full to eat dessert. | 新写已批 | person | home | A man leans back from the dinner table holding his belly and gently pushes away a slice of cake. |
 | 238 | go green | 短语 转向更环保的做法；践行环保生活 | Our town is going green with solar panels. | 新写已批 | none | street | Rooftops of a small town covered with solar panels, bikes parked along the street. |
@@ -261,7 +261,7 @@
 | 254 | toolbox | n. 工具箱 | Dad keeps his tools in a toolbox. | 新写已批 | none | close-up | An open toolbox with a hammer, screwdrivers and a tape measure. |
 | 255 | go on | 短语 继续；持续 | The rain went on all day. | 新写已批 | none | home | A garden seen through a rain-streaked window; puddles cover the path. |
 | 256 | relax | adj. 放松的 | “Coming here calms me down and makes me feel relaxed,” Amber says. | 真题 | person | nature | A woman sits in a beach chair by a calm lake, eyes closed, shoulders loose. |
-| 257 | by himself | 短语 他独自一人；无人陪伴 | While his classmates relaxed and enjoyed themselves after class, Ricky stayed by himself. | 真题 | person | school | In a schoolyard, a boy sits alone on a bench while other children play far behind him. |
+| 257 | by himself | 短语 他独自一人；无人陪伴 | While his classmates relaxed and enjoyed themselves after class, Ricky stayed by himself. | 真题 | person | school | A schoolyard after class: a boy sits alone on a bench while other children play together far behind him, kicking a ball and laughing. |
 | 258 | centre | n. （某项活动的）中心；焦点 | I was always the center of attention, and I loved that feeling. | 真题 | people | home | At a party, a smiling girl stands in the middle of a circle of friends who are all watching her. |
 | 259 | clear | adj. 晴朗的；无云的 | The day was cold but clear: tourists and Londoners stopped to watch the skaters. | 真题 | people | public | On a clear cold day, people stop at an outdoor ice rink to watch skaters. |
 | 260 | daily | n. 日报 | Grandpa reads the local daily every morning. | 新写已批 | hands | close-up | Old hands hold an open newspaper beside a cup of tea on a breakfast table. |
@@ -399,3 +399,5 @@
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 111 张、第 315 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 333 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 55 张、第 235 张、第 257 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

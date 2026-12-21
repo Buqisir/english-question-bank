@@ -101,7 +101,7 @@
 | 94 | get | v. 进入 | The kids got into the car. | 新写已批 | people | street | Two kids climb into the back seat of a car parked outside a house. |
 | 95 | with | prep. 随身带着 | She always carries an umbrella with her. | 新写已批 | person | street | A woman walks down a sunny street with a folded umbrella hanging from her bag. |
 | 96 | with | prep. 表示提供或给予的东西 | The teacher provided us with paper and pencils. | 新写已批 | people | school | In an art room, a teacher hands out paper and pencils to students at a long table. |
-| 97 | over | prep. 在……上方；覆盖在……上 | She put a blanket over the sleeping baby. | 新写已批 | person | home | A mother gently lays a blanket over a baby asleep in a cot. |
+| 97 | over | prep. 在……上方；覆盖在……上 | She put a blanket over the sleeping baby. | 新写已批 | person | home | A nursery: a mother gently lays a blanket over a sleeping baby whose face shows above it, the baby lying on its back in a cot. |
 | 98 | favourite | n. 最喜欢的人或事物 | Strawberries are my favourite. | 新写已批 | hands | close-up | A hand picks a strawberry out of a bowl of mixed fruit. |
 | 99 | hide | v. 躲藏 | The cat hid under the bed. | 已批 | none | home | A cat hides under a bed; only its eyes and tail show from the shadow. |
 | 100 | home | adj. 本地的；原属的 | The home team won the match. | 新写已批 | people | sport | Home fans in a stadium leap up cheering as their team celebrates on the pitch. |
@@ -429,3 +429,5 @@
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 33 张 west（西部的）、第 145 张 east（东部的；东方的）、第 335 张 west（美国西部）、第 375 张 northwestern（西北的；来自或朝向西北的）改判不配图撤图。
 
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 416 张、第 377 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 97 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

@@ -142,7 +142,7 @@
 | 134 | talk | n. 演讲 | The scientist gave a talk about the stars. | 新写已批 | people | public | In a small hall, a scientist stands beside a large photo of the night sky while an audience listens. |
 | 135 | in front of | 短语 在……前面 | There is a tree in front of our house. | 新写已批 | none | home | A small house with a big tree in front of it. |
 | 136 | down | adv. / adj. 下降；到较低程度或数量 | The temperature went down at night. | 新写已批 | none | nature | A garden at night covered with frost, the moon shining. |
-| 137 | new | adj. 陌生的；未曾体验过的 | On her first day, everything in the new school felt strange. | 新写已批 | person | school | In a busy school corridor, a new girl holding her timetable stands still against the wall while other students rush past. |
+| 137 | new | adj. 陌生的；未曾体验过的 | On her first day, everything in the new school felt strange. | 新写已批 | person | school | A busy school corridor on the first day: a new girl holding her timetable stands still against the wall while other students rush past her in groups, chatting. |
 | 138 | car | n. （火车的）车厢 | We slept in the sleeping car of the train. | 新写已批 | people | travel | Inside a train sleeping car at night: bunk beds with curtains, a child asleep on the top bunk and a mother reading below. |
 | 139 | news | n. 新闻；时事报道 | Grandpa watches the news every evening. | 新写已批 | person | home | An old man sits in his armchair watching television in the evening, a cup of tea in hand. |
 | 140 | be born | 短语 出生；降生 | Spot and Stripe are the first tiger cubs that have ever been born here. | 真题 | none | nature | In a zoo enclosure, two tiny tiger cubs curl up together beside their resting mother on straw. |
@@ -513,3 +513,5 @@
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 215 张、第 291 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 47 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 137 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
