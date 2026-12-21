@@ -9,8 +9,8 @@
     "items": 31,
     "none": 5,
     "hands": 15,
-    "person": 6,
-    "people": 5,
+    "person": 5,
+    "people": 6,
     "noPeopleShare": 0.645,
     "sentenceTypes": {
       "exam-sentence": 4,
@@ -341,7 +341,7 @@
       "draw": {
         "scene": "A crying toddler on the floor goes calm the moment an adult lifts her up; she rests her head on the shoulder. Key detail: the toddler going calm the moment she is lifted.",
         "avoid": "Show only the adult from behind.",
-        "people": "person",
+        "people": "people",
         "sceneCategory": "home",
         "altZh": "配图：我一把她抱起来，她就不再挣扎了。",
         "outputFile": "otter-the-instant--s1--b019--v3.svg",

@@ -20,6 +20,10 @@
 //                     hundred、thousand 以上的大数和倍数、比率、平均、百分比、统计、总数照报（已按 vocab-only 撤图的不在 items 里，自然不报）。
 //   colour-word       scene 或 clue 里有颜色词（黑白线稿画不出颜色区别）；颜色词本身的义项（颜色词填色表）除外
 //   sound-light       释义是声音或光（声/响/音/噪/叫/光/亮/照/闪），scene 里却没写人的反应或投影、亮斑（声音画人的反应，光画投影或亮斑轮廓）
+//   second-party      （020 起为错误，旧批为警告）scene 或 clue 里点了第二方（观众、人群、孩子、学生、球迷、一家人、婴儿、乘客、客人……），draw.people 却是 person：
+//                     Codex 按 person 只画一个人，第二方就缺了（017 抽检 E 类）。改 people 为 people，并在 clue 里写全两方；第二方确实在画外时把画外写进 scene（off-frame / out of the picture）。
+//   invisible-thing   例句、释义或 scene 涉及气体、蒸汽、雾、气味、沸腾（gas/steam/vapour/mist/fog/smell/boil…），scene 里却没写看得见的载体
+//                     （冒白汽、起雾的镜子、呼出的白气、翻滚的气泡、捂鼻子的人……），017 抽检 D 类扩展
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
 // 2026-12-20 起（Owner 规则「多做共性修复，不要只改个别词」），线程「画满所有义项的词图」。
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
@@ -30,6 +34,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const PROMPTS = join(ROOT, 'data/vocabulary/word-books/image-prompts')
 const OTTER = join(ROOT, 'server/paper-dictionary/otter-data')
 const CLUE_REQUIRED_FROM = 20
+// 第二方：画面要的另一个人或一群人（person 只画一个人时会被漏掉）
+const SECOND_PARTY = /\b(audiences?|crowds?|child|children|kids?|students|pupils|classmates|fans|team(mates)?|famil(y|ies)|staff|bab(y|ies)|toddlers?|others|passengers|guests|players|spectators|visitors|customers|villagers|neighbours|people|onlookers|listeners|viewers)\b/i
+const stripOwnSubject = (t) => t
+  .replace(/^(an?|the)\s+(\w+\s+){0,2}?(child|kid|baby|toddler)\b/i, '')
+  .replace(/\bkey detail:\s*(an?|the)\s+(\w+\s+){0,2}?(child|kid|baby|toddler)\b/gi, '')
+  .replace(/\bfamily\s+(table|kitchen|photos?|pictures?|car|home|house|dog|cat|album|dinner|meal)\b/gi, '')
+const OFF_FRAME = /off[- ]frame|out of (the )?(picture|frame)|outside the frame|not shown/i
+const INVISIBLE = /\b(?!steam (train|engine|locomotive|age|era|ship|boat)s?\b)(gas(es)?|steam(ing|y)?|vapou?rs?|mist(y)?|fog(gy)?|smell(s|ed|ing)?|odou?rs?|scents?|boil(s|ed|ing)?|fumes?)\b/i
+const VISIBLE_CARRIER = /\b(wisps?|puffs?|plumes?|clouds? of|curl(s|ing)?|swirl(s|ing)?|rising|drifting|bubbl(e|es|ing)|shooting|billowing|puffing|pouring out|boil(s|ing)? over|fogged|misted|condensation|white breath|breath (shows|showing|visible)|haze|hazy|blurr(ed|ing)|holding (his|her|their) nose|pinch(es|ing)? (his|her|their) nose|covers? (his|her|their) nose|wrinkl(es|ing)? (his|her|their) nose|sniff(s|ing)?)\b/i
 
 const args = process.argv.slice(2)
 const opt = (name, fallback) => {
@@ -181,6 +194,15 @@ for (const n of batches) {
     if (/声音|叹气声|敲击声|叫声|喊声|撞击声|隆隆声|响声|巨响|回响|响起|吹响|大声|噪音|吵闹|光线|日光|月光|阳光|闪着光|闪烁|照亮|发亮|变亮|亮光/.test(item.sense ?? '')) {
       const text = `${item.draw?.scene ?? ''} ${item.draw?.clue ?? ''}`
       if (!/cover|ears|turns?\b|turning|wince|startl|jump|looks? up|stares?|shadow|patch|pool of|outline/i.test(text)) add('warn', 'sound-light', n, item, item.sense)
+    }
+    {
+      const text = `${item.draw?.scene ?? ''} ${item.draw?.clue ?? ''}`
+      // 场景主语本身就是那个孩子（A child … / The toddler …）、family 作定语（family table / family photos）不算第二方
+      const rest = [item.draw?.scene ?? '', item.draw?.clue ?? ''].map(stripOwnSubject).join(' ')
+      const hit = rest.match(SECOND_PARTY)
+      if (item.draw?.people === 'person' && hit && !OFF_FRAME.test(text)) add(n >= CLUE_REQUIRED_FROM ? 'error' : 'warn', 'second-party', n, item, `person 但写了「${hit[0]}」：${(text.match(new RegExp(`.{0,30}${hit[0]}.{0,20}`, 'i')) ?? [hit[0]])[0]}`)
+      const about = `${item.sentence?.english ?? ''} ${item.sense ?? ''} ${item.draw?.scene ?? ''}`.replace(/\bgas (knob|stove|cooker|ring|burner|station|bottle|cylinder)s?\b/gi, '')
+      if (INVISIBLE.test(about) && !VISIBLE_CARRIER.test(text)) add('warn', 'invisible-thing', n, item, (about.match(INVISIBLE) ?? [''])[0])
     }
     for (const field of ['scene', 'clue']) {
       const text = String(item.draw?.[field] ?? '').replace(/\b(no|nobody|not|never|without)\s+(one\s+)?point(s|ing|ed)?\b/gi, '')
