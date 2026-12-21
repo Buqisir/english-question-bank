@@ -59,6 +59,15 @@ async function login() {
 let slowSeen = false
 // 最近一次请求到拿到响应头的毫秒数（近似服务端处理时间 + 往返），短语题包按它停手。
 let lastHeaderMs = 0
+// 服务端进程启动时间（判义接口的 x-eqb-started-at 响应头，指导验收 12-21）：刚重启时页缓存是冷的，第一批读写会慢。
+let serverStartedAt = null
+// 重启后 5 分钟内碰到超时线（读头 >1 s、单块写 >15 s）：先等 2 分钟重试一次，再超线才停。
+export const RESTART_GRACE_MS = 5 * 60_000
+export const RESTART_RETRY_WAIT_MS = 2 * 60_000
+export function justRestarted(startedAt, now = Date.now()) {
+  const at = Date.parse(startedAt ?? '')
+  return Number.isFinite(at) && now - at >= 0 && now - at < RESTART_GRACE_MS
+}
 
 async function api(method, url, body) {
   if (!cookie) await login()
@@ -66,6 +75,7 @@ async function api(method, url, body) {
   const response = await fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(120_000) })
   lastHeaderMs = Date.now() - started
+  serverStartedAt = response.headers.get('x-eqb-started-at') ?? serverStartedAt
   const payload = await response.json().catch(() => ({}))
   if (Date.now() - started > 30_000) slowSeen = true
   if (!response.ok) throw Object.assign(new Error(`${method} ${url} HTTP ${response.status}：${payload.error ?? ''}`), { status: response.status })
@@ -268,7 +278,13 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const skipLines = readLines(path.join(LIBRARY, 'phrase-skip.ndjson'))
   const skipped = new Set(skipLines.map(skipKey))
   const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
-  const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`)
+  const queueUrl = `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`
+  let fetched = await api('GET', queueUrl)
+  if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS && justRestarted(serverStartedAt)) {
+    say(`${paperId} 读题用了 ${lastHeaderMs} ms，服务端 ${serverStartedAt} 刚重启（冷缓存），等 2 分钟重试一次`)
+    await sleep(RESTART_RETRY_WAIT_MS)
+    fetched = await api('GET', queueUrl)
+  }
   if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS) throw Object.assign(new Error(`${paperId} 读题用了 ${lastHeaderMs} ms（> 1 秒），停`), { readSlow: true })
   const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
@@ -500,6 +516,7 @@ async function waitWriteSlot(rows) {
     return
   }
 }
+let slowWriteRetried = false
 async function writeBackConcentrated(source, rows) {
   let accepted = 0
   const rejected = []
@@ -513,10 +530,19 @@ async function writeBackConcentrated(source, rows) {
     accepted += result.accepted
     rejected.push(...result.rejected)
     const took = Date.now() - started
-    if (took > 15_000) throw Object.assign(new Error(`单块写回用了 ${took} ms（> 15 秒），停`), { writeBack: true })
     // 每块写完就查一次：这一块被大批拒收（接受 0 或拒收 >5%）就不再发后面的块。
     const problem = writeBackProblem(source, chunk.length, result.accepted, result.rejected)
     if (problem) return { accepted, rejected, problem }
+    if (took > 15_000) {
+      // 这一块已经写进去了（接受数照记）。刚重启时先等 2 分钟再发下一块，再超线才停。
+      if (!slowWriteRetried && justRestarted(serverStartedAt)) {
+        slowWriteRetried = true
+        say(`单块写回用了 ${took} ms，服务端 ${serverStartedAt} 刚重启（冷缓存），等 2 分钟再写下一块`)
+        await sleep(RESTART_RETRY_WAIT_MS)
+        continue
+      }
+      throw Object.assign(new Error(`单块写回用了 ${took} ms（> 15 秒），停`), { writeBack: true })
+    }
   }
   return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
 }
