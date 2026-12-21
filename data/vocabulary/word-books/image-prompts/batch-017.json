@@ -912,7 +912,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Toumi estimates that some 3 million acacia trees are needed to protect Tunisia’s farmland.",
-        "chinese": "",
+        "chinese": "图米估计，需要大约 300 万棵金合欢树才能保护突尼斯的农田。",
         "highlight": "estimates",
         "type": "exam-sentence",
         "exampleId": "w:estimate#e-778540ac2dd87732",
@@ -933,7 +933,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：图米估计，需要大约 300 万棵金合欢树才能保护突尼斯的农田。",
         "outputFile": "otter-estimate--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -986,7 +986,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I was grateful that my family was there to help.",
-        "chinese": "",
+        "chinese": "我很感激家人在身边帮忙。",
         "highlight": "grateful",
         "type": "exam-sentence",
         "exampleId": "w:grateful#e-5f167675f54009a2",
@@ -1007,7 +1007,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我很感激家人在身边帮忙。",
         "outputFile": "otter-grateful--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -1025,7 +1025,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Grateful and relieved, Emily accepted the offer.",
-        "chinese": "",
+        "chinese": "埃米莉既感激又松了口气，接受了这个提议。",
         "highlight": "Grateful",
         "type": "exam-sentence",
         "exampleId": "w:grateful#e-17a77e6e1ff12e70",
@@ -1046,7 +1046,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：埃米莉既感激又松了口气，接受了这个提议。",
         "outputFile": "otter-grateful--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -1133,7 +1133,7 @@
       "drawability": "B",
       "sentence": {
         "english": "These qualities, in turn, are mapped onto products that have been assigned a gender.",
-        "chinese": "",
+        "chinese": "这些特质又被套用到了被划分性别的产品上。",
         "highlight": "gender",
         "type": "exam-sentence",
         "exampleId": "w:gender#e-4abeb5e4d99c75fb",
@@ -1154,7 +1154,7 @@
         "avoid": "No people, no text.",
         "people": "none",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：这些特质又被套用到了被划分性别的产品上。",
         "outputFile": "otter-gender--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -1343,7 +1343,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I thought my pronunciation was the problem, so I explained again more slowly, but he still looked confused.",
-        "chinese": "",
+        "chinese": "我以为是我的发音有问题，就放慢速度又解释了一遍，可他看上去还是很困惑。",
         "highlight": "confused",
         "type": "exam-sentence",
         "exampleId": "w:confused#e-12cf542ce0bdce24",
@@ -1364,7 +1364,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：我以为是我的发音有问题，就放慢速度又解释了一遍，可他看上去还是很困惑。",
         "outputFile": "otter-confused--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -1382,7 +1382,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Katherine asked, obviously confused.",
-        "chinese": "",
+        "chinese": "凯瑟琳问道，显然一头雾水。",
         "highlight": "confused",
         "type": "exam-sentence",
         "exampleId": "w:confused#e-0ab4416c2c7fbb98",
@@ -1403,7 +1403,7 @@
         "avoid": "Board as wavy lines.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：凯瑟琳问道，显然一头雾水。",
         "outputFile": "otter-confused--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -1592,7 +1592,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Rereading because you did not understand is a reasonable fix-up strategy.",
-        "chinese": "",
+        "chinese": "因为没读懂而重读，是一种合理的补救策略。",
         "highlight": "strategy",
         "type": "exam-sentence",
         "exampleId": "w:strategy#e-c76d09eeeb7a0c50",
@@ -1613,7 +1613,7 @@
         "avoid": "Text as wavy lines.",
         "people": "hands",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：因为没读懂而重读，是一种合理的补救策略。",
         "outputFile": "otter-strategy--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -1699,7 +1699,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The book records the military strategies.",
-        "chinese": "",
+        "chinese": "这本书记载了军事战略。",
         "highlight": "strategies",
         "type": "exam-sentence",
         "exampleId": "w:strategy#e-aacdd923cdd108c8",
@@ -1720,7 +1720,7 @@
         "avoid": "Text as wavy lines.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：这本书记载了军事战略。",
         "outputFile": "otter-strategy--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -1908,7 +1908,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The youngster immediately jumps on to its mother’s back and they travel off together.",
-        "chinese": "",
+        "chinese": "幼崽立刻跳到妈妈背上，它们一起出发了。",
         "highlight": "immediately",
         "type": "exam-sentence",
         "exampleId": "w:immediately#e-e39a182c3e182005",
@@ -1929,7 +1929,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：幼崽立刻跳到妈妈背上，它们一起出发了。",
         "outputFile": "otter-immediately--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -2152,8 +2152,8 @@
       "sense": "挣扎",
       "drawability": "B",
       "sentence": {
-        "english": "As a tiny crackappeared and a wet yellow chick struggled out, my heart cracked open too.",
-        "chinese": "",
+        "english": "As a tiny crack appeared and a wet yellow chick struggled out, my heart cracked open too.",
+        "chinese": "当一道细小的裂缝出现、一只湿漉漉的黄色小鸡挣扎着钻出来时，我的心也被打开了。",
         "highlight": "struggled",
         "type": "exam-sentence",
         "exampleId": "w:struggle#e-7137fc76c5c374f1",
@@ -2174,11 +2174,11 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：当一道细小的裂缝出现、一只湿漉漉的黄色小鸡挣扎着钻出来时，我的心也被打开了。",
         "outputFile": "otter-struggle--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: As a tiny crackappeared and a wet yellow chick struggled out, my heart cracked open too. Scene: A wet chick pushing out of a cracked egg. Avoid: No people."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: As a tiny crack appeared and a wet yellow chick struggled out, my heart cracked open too. Scene: A wet chick pushing out of a cracked egg. Avoid: No people."
     },
     {
       "seq": 48,
@@ -2464,7 +2464,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Toumi recognized that farming practices needed to change.",
-        "chinese": "",
+        "chinese": "图米认识到，耕作方式需要改变。",
         "highlight": "recognized",
         "type": "exam-sentence",
         "exampleId": "w:recognise#e-0a779fec5366de7e",
@@ -2485,7 +2485,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：图米认识到，耕作方式需要改变。",
         "outputFile": "otter-recognise--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -2605,7 +2605,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Komodo National Park, officially recognized in 1980, is popular for ecotourism because of its unique biodiversity.",
-        "chinese": "",
+        "chinese": "科莫多国家公园 1980 年被正式认定，因独特的生物多样性成为生态旅游热门地。",
         "highlight": "recognized",
         "type": "exam-sentence",
         "exampleId": "w:recognise#e-ca9d1d11ca397392",
@@ -2626,7 +2626,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：科莫多国家公园 1980 年被正式认定，因独特的生物多样性成为生态旅游热门地。",
         "outputFile": "otter-recognise--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -2849,7 +2849,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He tried hard to ignore the noise, yet his anger never faded away.",
-        "chinese": "",
+        "chinese": "他努力不去理会噪音，可怒气一直没有消。",
         "highlight": "ignore",
         "type": "exam-sentence",
         "exampleId": "w:ignore#e-9ad088382d0cbf95",
@@ -2870,7 +2870,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：他努力不去理会噪音，可怒气一直没有消。",
         "outputFile": "otter-ignore--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -2888,7 +2888,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He ignores the audience.",
-        "chinese": "",
+        "chinese": "他不理会观众。",
         "highlight": "ignores",
         "type": "exam-sentence",
         "exampleId": "w:ignore#e-2b8d650f999e0721",
@@ -2909,7 +2909,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：他不理会观众。",
         "outputFile": "otter-ignore--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -2996,7 +2996,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The results show that consumers generally trust negative reviews more than positive ones.",
-        "chinese": "",
+        "chinese": "结果显示，消费者通常更相信差评而不是好评。",
         "highlight": "negative",
         "type": "exam-sentence",
         "exampleId": "w:negative#e-a79971437129804e",
@@ -3017,7 +3017,7 @@
         "avoid": "Stars as shapes, text as wavy lines.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：结果显示，消费者通常更相信差评而不是好评。",
         "outputFile": "otter-negative--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -3035,7 +3035,7 @@
       "drawability": "B",
       "sentence": {
         "english": "A long, negative review of a hotel, complete with lots of information, tended to convince participants.",
-        "chinese": "",
+        "chinese": "一条信息详尽的长篇酒店差评，往往能说服参与者。",
         "highlight": "negative",
         "type": "exam-sentence",
         "exampleId": "w:negative#e-d90ab1d911cb0d1e",
@@ -3056,7 +3056,7 @@
         "avoid": "Text as wavy lines.",
         "people": "person",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：一条信息详尽的长篇酒店差评，往往能说服参与者。",
         "outputFile": "otter-negative--s2--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -3346,8 +3346,8 @@
       "sense": "获得某种机会的途径",
       "drawability": "B",
       "sentence": {
-        "english": "Friends membership is your entry to many opportunities",
-        "chinese": "",
+        "english": "Friends membership is your entry to many opportunities.",
+        "chinese": "「之友」会员资格是你获得许多机会的入口。",
         "highlight": "entry",
         "type": "exam-sentence",
         "exampleId": "w:entry#e-3fae461f2a489cd6",
@@ -3368,11 +3368,11 @@
         "avoid": "Card without text.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：「之友」会员资格是你获得许多机会的入口。",
         "outputFile": "otter-entry--s4--b017r1--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Friends membership is your entry to many opportunities Scene: A woman shows a membership card at a museum entrance desk. Avoid: Card without text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Friends membership is your entry to many opportunities. Scene: A woman shows a membership card at a museum entrance desk. Avoid: Card without text."
     },
     {
       "seq": 82,
@@ -3488,7 +3488,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Your ticket includes entry to the Divinity School after the tour.",
-        "chinese": "",
+        "chinese": "你的门票包含参观结束后进入神学院的费用。",
         "highlight": "entry",
         "type": "exam-sentence",
         "exampleId": "w:entry#e-b0e771132bd4436a",
@@ -3509,7 +3509,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：你的门票包含参观结束后进入神学院的费用。",
         "outputFile": "otter-entry--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -4005,7 +4005,7 @@
       "drawability": "B",
       "sentence": {
         "english": "“I’m going to miss you so much, Poppy,” said the tall, thin teenager.",
-        "chinese": "",
+        "chinese": "「我会很想你的，波比。」那个又高又瘦的少年说。",
         "highlight": "teenager",
         "type": "exam-sentence",
         "exampleId": "w:teenager#e-66cf4b076b66c7d4",
@@ -4026,7 +4026,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：「我会很想你的，波比。」那个又高又瘦的少年说。",
         "outputFile": "otter-teenager--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -4180,7 +4180,7 @@
       "drawability": "B",
       "sentence": {
         "english": "They made a living as divers, spearfishing or harvesting shellfish.",
-        "chinese": "",
+        "chinese": "他们以潜水为生，叉鱼或采集贝类。",
         "highlight": "living",
         "type": "exam-sentence",
         "exampleId": "w:living#e-32e528dd6ce486f0",
@@ -4201,7 +4201,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：他们以潜水为生，叉鱼或采集贝类。",
         "outputFile": "otter-living--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -4219,7 +4219,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Millions of people make a living in the fishing industry.",
-        "chinese": "",
+        "chinese": "数百万人在渔业中谋生。",
         "highlight": "living",
         "type": "exam-sentence",
         "exampleId": "w:living#e-56495b3c2d8759da",
@@ -4240,7 +4240,7 @@
         "avoid": "No labels.",
         "people": "people",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：数百万人在渔业中谋生。",
         "outputFile": "otter-living--s3--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -4326,7 +4326,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Bangkok is a highly desirable destination for food lovers.",
-        "chinese": "",
+        "chinese": "曼谷是美食爱好者非常向往的目的地。",
         "highlight": "destination",
         "type": "exam-sentence",
         "exampleId": "w:destination#e-e28406c32c7322b6",
@@ -4347,7 +4347,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：曼谷是美食爱好者非常向往的目的地。",
         "outputFile": "otter-destination--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -4365,7 +4365,7 @@
       "drawability": "B",
       "sentence": {
         "english": "SoFi Stadium is the go-to destination in the heart of Los Angeles for sports fans.",
-        "chinese": "",
+        "chinese": "SoFi 体育场位于洛杉矶市中心，是体育迷的必去之地。",
         "highlight": "destination",
         "type": "exam-sentence",
         "exampleId": "w:destination#e-c740a582c12d2924",
@@ -4386,7 +4386,7 @@
         "avoid": "No signs or logos.",
         "people": "people",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：SoFi 体育场位于洛杉矶市中心，是体育迷的必去之地。",
         "outputFile": "otter-destination--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -4917,7 +4917,7 @@
       "drawability": "B",
       "sentence": {
         "english": "A cold wave went through me.",
-        "chinese": "",
+        "chinese": "一股寒意掠过我的全身。",
         "highlight": "wave",
         "type": "exam-sentence",
         "exampleId": "w:wave#e-327d576690d0f3bc",
@@ -4938,7 +4938,7 @@
         "avoid": "Letter as wavy lines.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：一股寒意掠过我的全身。",
         "outputFile": "otter-wave--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -4956,7 +4956,7 @@
       "drawability": "B",
       "sentence": {
         "english": "A wave of fear and anxiety swept over me, cold and sharp as the wind outside.",
-        "chinese": "",
+        "chinese": "一阵恐惧和焦虑涌上心头，像外面的风一样冰冷刺骨。",
         "highlight": "wave",
         "type": "exam-sentence",
         "exampleId": "w:wave#e-412683c15f622a41",
@@ -4977,7 +4977,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：一阵恐惧和焦虑涌上心头，像外面的风一样冰冷刺骨。",
         "outputFile": "otter-wave--s2--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -4995,7 +4995,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Xie Jun waved his arms like a conductor, declaring he’d build a time-travel watch.",
-        "chinese": "",
+        "chinese": "谢军像指挥家一样挥舞着手臂，宣布他要造一块时光旅行手表。",
         "highlight": "waved",
         "type": "exam-sentence",
         "exampleId": "w:wave#e-2f8b55d7fc317419",
@@ -5016,7 +5016,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：谢军像指挥家一样挥舞着手臂，宣布他要造一块时光旅行手表。",
         "outputFile": "otter-wave--s6--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5136,7 +5136,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The two main reasons for food recalls are labeling errors and potential pollution.",
-        "chinese": "",
+        "chinese": "食品召回的两大原因是标签错误和潜在污染。",
         "highlight": "errors",
         "type": "exam-sentence",
         "exampleId": "w:error#e-6592b6e0770245d8",
@@ -5157,7 +5157,7 @@
         "avoid": "Labels blank.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：食品召回的两大原因是标签错误和潜在污染。",
         "outputFile": "otter-error--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5210,7 +5210,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I quickly searched the crowd for the school’s coach and asked him what had happened.",
-        "chinese": "",
+        "chinese": "我赶紧在人群中寻找学校的教练，问他发生了什么。",
         "highlight": "crowd",
         "type": "exam-sentence",
         "exampleId": "w:crowd#e-e7b2580b75400ce7",
@@ -5231,7 +5231,7 @@
         "avoid": "No numbers.",
         "people": "person",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：我赶紧在人群中寻找学校的教练，问他发生了什么。",
         "outputFile": "otter-crowd--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5385,7 +5385,7 @@
       "drawability": "B",
       "sentence": {
         "english": "In 1993 the United Nations decided that March 22nd is the World Day for Water.",
-        "chinese": "",
+        "chinese": "1993 年，联合国决定把 3 月 22 日定为世界水日。",
         "highlight": "March",
         "type": "exam-sentence",
         "exampleId": "w:march#e-e91fd82313fdad7a",
@@ -5406,7 +5406,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：1993 年，联合国决定把 3 月 22 日定为世界水日。",
         "outputFile": "otter-march--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5562,7 +5562,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Simple and relatively harmless household objects can draw extreme fear responses from a bird.",
-        "chinese": "",
+        "chinese": "简单、相对无害的家居物品也可能引起鸟类极度的恐惧反应。",
         "highlight": "household",
         "type": "exam-sentence",
         "exampleId": "w:household#e-99e4bd6468052eda",
@@ -5583,7 +5583,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：简单、相对无害的家居物品也可能引起鸟类极度的恐惧反应。",
         "outputFile": "otter-household--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5669,7 +5669,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Before the film began, each woman was asked to help herself to a snack.",
-        "chinese": "",
+        "chinese": "电影开始前，每位女士都被请自取一份零食。",
         "highlight": "snack",
         "type": "exam-sentence",
         "exampleId": "w:snack#e-bba3022b39cb5a0e",
@@ -5690,7 +5690,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：电影开始前，每位女士都被请自取一份零食。",
         "outputFile": "otter-snack--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5708,7 +5708,7 @@
       "drawability": "B",
       "sentence": {
         "english": "All campers should bring their own bagged lunch and snacks.",
-        "chinese": "",
+        "chinese": "所有营员都应自带装好的午餐和零食。",
         "highlight": "snacks",
         "type": "exam-sentence",
         "exampleId": "w:snack#e-d55f46fc1a74c829",
@@ -5729,7 +5729,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：所有营员都应自带装好的午餐和零食。",
         "outputFile": "otter-snack--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -5816,7 +5816,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It crashed through a wooden fence and disappeared.",
-        "chinese": "",
+        "chinese": "它撞穿一道木栅栏，不见了。",
         "highlight": "fence",
         "type": "exam-sentence",
         "exampleId": "w:fence#e-8faf6d7711442796",
@@ -5837,7 +5837,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：它撞穿一道木栅栏，不见了。",
         "outputFile": "otter-fence--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -5923,8 +5923,8 @@
       "sense": "养殖水池",
       "drawability": "B",
       "sentence": {
-        "english": "She put on her scuba gearand jumped into the tank for her usual, underwater sweep.",
-        "chinese": "",
+        "english": "She put on her scuba gear and jumped into the tank for her usual, underwater sweep.",
+        "chinese": "她穿上潜水装备，跳进水箱，像往常一样在水下清扫。",
         "highlight": "tank",
         "type": "exam-sentence",
         "exampleId": "w:tank#e-73fc24a0c3c18771",
@@ -5945,11 +5945,11 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：她穿上潜水装备，跳进水箱，像往常一样在水下清扫。",
         "outputFile": "otter-tank--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She put on her scuba gearand jumped into the tank for her usual, underwater sweep. Scene: A diver in scuba gear cleans the glass inside a big aquarium tank. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: She put on her scuba gear and jumped into the tank for her usual, underwater sweep. Scene: A diver in scuba gear cleans the glass inside a big aquarium tank. Avoid: No text."
     },
     {
       "seq": 155,
@@ -6032,7 +6032,7 @@
       "drawability": "B",
       "sentence": {
         "english": "First, he constructed a series of clear fiberglass tanks connected to each other.",
-        "chinese": "",
+        "chinese": "首先，他造了一组相互连通的透明玻璃纤维水箱。",
         "highlight": "tanks",
         "type": "exam-sentence",
         "exampleId": "w:tank#e-79c5d3cbc159f063",
@@ -6053,7 +6053,7 @@
         "avoid": "No labels.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：首先，他造了一组相互连通的透明玻璃纤维水箱。",
         "outputFile": "otter-tank--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -6311,7 +6311,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He is a professional stage actor.",
-        "chinese": "",
+        "chinese": "他是一名职业舞台剧演员。",
         "highlight": "professional",
         "type": "exam-sentence",
         "exampleId": "w:professional#e-ec5b6b310986eb5b",
@@ -6332,7 +6332,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：他是一名职业舞台剧演员。",
         "outputFile": "otter-professional--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -6793,7 +6793,7 @@
       "drawability": "B",
       "sentence": {
         "english": "She went over the speed limit.",
-        "chinese": "",
+        "chinese": "她超速了。",
         "highlight": "limit",
         "type": "exam-sentence",
         "exampleId": "w:limit#e-44a00411338169f9",
@@ -6814,7 +6814,7 @@
         "avoid": "No signs or numbers.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：她超速了。",
         "outputFile": "otter-limit--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7003,7 +7003,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I shared my joy with that year’s class.",
-        "chinese": "",
+        "chinese": "我和那一届的学生分享了我的喜悦。",
         "highlight": "joy",
         "type": "exam-sentence",
         "exampleId": "w:joy#e-68e147ce6b5c3290",
@@ -7024,7 +7024,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：我和那一届的学生分享了我的喜悦。",
         "outputFile": "otter-joy--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7042,7 +7042,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I realise now that Mum didn’t find the joy in these tasks: she created it.",
-        "chinese": "",
+        "chinese": "我现在才明白，妈妈不是在这些家务里找到了乐趣，而是她创造了乐趣。",
         "highlight": "joy",
         "type": "exam-sentence",
         "exampleId": "w:joy#e-a93168bf20cc5639",
@@ -7063,7 +7063,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我现在才明白，妈妈不是在这些家务里找到了乐趣，而是她创造了乐趣。",
         "outputFile": "otter-joy--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -7115,7 +7115,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Producing food that no one eats wastes the water, fuel, and other resources used to grow it.",
-        "chinese": "",
+        "chinese": "生产没人吃的食物，浪费了种植它所用的水、燃料和其他资源。",
         "highlight": "resources",
         "type": "exam-sentence",
         "exampleId": "w:resource#e-5d1e46865f5c8fd3",
@@ -7136,7 +7136,7 @@
         "avoid": "No labels.",
         "people": "hands",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：生产没人吃的食物，浪费了种植它所用的水、燃料和其他资源。",
         "outputFile": "otter-resource--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7188,7 +7188,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Use digital resources.",
-        "chinese": "",
+        "chinese": "使用数字资源。",
         "highlight": "resources",
         "type": "exam-sentence",
         "exampleId": "w:resource#e-892d14736326e0c0",
@@ -7209,7 +7209,7 @@
         "avoid": "Screen without text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：使用数字资源。",
         "outputFile": "otter-resource--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7262,7 +7262,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Pumpkin carving at Halloween is a family tradition.",
-        "chinese": "",
+        "chinese": "万圣节雕南瓜是家里的传统。",
         "highlight": "tradition",
         "type": "exam-sentence",
         "exampleId": "w:tradition#e-30ca4e2b749c31b9",
@@ -7283,7 +7283,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：万圣节雕南瓜是家里的传统。",
         "outputFile": "otter-tradition--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7369,7 +7369,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Pay an extra fee for delivery.",
-        "chinese": "",
+        "chinese": "送货要另付一笔费用。",
         "highlight": "fee",
         "type": "exam-sentence",
         "exampleId": "w:fee#e-a5ae30587ad6c49c",
@@ -7390,7 +7390,7 @@
         "avoid": "No logos.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：送货要另付一笔费用。",
         "outputFile": "otter-fee--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7578,7 +7578,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Game playing continued until the dogs related each toy to either “pull” or “throw.”",
-        "chinese": "",
+        "chinese": "游戏一直玩到狗把每个玩具都和「拉」或「扔」联系起来为止。",
         "highlight": "related",
         "type": "exam-sentence",
         "exampleId": "w:relate#e-dd8e0184df632754",
@@ -7599,7 +7599,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：游戏一直玩到狗把每个玩具都和「拉」或「扔」联系起来为止。",
         "outputFile": "otter-relate--s4--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -7787,7 +7787,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Carbon removal is crucial for fighting climate change.",
-        "chinese": "",
+        "chinese": "碳清除对应对气候变化至关重要。",
         "highlight": "Carbon",
         "type": "exam-sentence",
         "exampleId": "w:carbon#e-19b8b9952a6d988b",
@@ -7808,7 +7808,7 @@
         "avoid": "No people, no text.",
         "people": "none",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：碳清除对应对气候变化至关重要。",
         "outputFile": "otter-carbon--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8031,7 +8031,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Any restrictions established by the lending library will be indicated on the label.",
-        "chinese": "",
+        "chinese": "借出图书馆规定的任何限制都会在标签上注明。",
         "highlight": "indicated",
         "type": "exam-sentence",
         "exampleId": "w:indicate#e-3f9814f7f1a6c6bc",
@@ -8052,7 +8052,7 @@
         "avoid": "Label as wavy lines.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：借出图书馆规定的任何限制都会在标签上注明。",
         "outputFile": "otter-indicate--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8105,7 +8105,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Thankfully, Jeff stayed calm and turned off the gas quickly.",
-        "chinese": "",
+        "chinese": "幸好杰夫保持冷静，迅速关掉了煤气。",
         "highlight": "gas",
         "type": "exam-sentence",
         "exampleId": "w:gas#e-24622a24f338c3f7",
@@ -8126,7 +8126,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：幸好杰夫保持冷静，迅速关掉了煤气。",
         "outputFile": "otter-gas--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8213,7 +8213,7 @@
       "drawability": "B",
       "sentence": {
         "english": "When this happens, some of the water evaporates into the air, turning into a gas called vapor.",
-        "chinese": "",
+        "chinese": "这时，一部分水蒸发到空气中，变成一种叫水蒸气的气体。",
         "highlight": "gas",
         "type": "exam-sentence",
         "exampleId": "w:gas#e-7828b8f6687720b3",
@@ -8234,7 +8234,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：这时，一部分水蒸发到空气中，变成一种叫水蒸气的气体。",
         "outputFile": "otter-gas--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8389,7 +8389,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Instead, she focused on reaching the shadow cast on the track by an oak tree up ahead.",
-        "chinese": "",
+        "chinese": "于是，她把注意力放在跑到前方一棵橡树投在跑道上的树影那里。",
         "highlight": "ahead",
         "type": "exam-sentence",
         "exampleId": "w:ahead#e-a361cb66a34d744c",
@@ -8410,7 +8410,7 @@
         "avoid": "No numbers.",
         "people": "person",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：于是，她把注意力放在跑到前方一棵橡树投在跑道上的树影那里。",
         "outputFile": "otter-ahead--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8496,7 +8496,7 @@
       "drawability": "B",
       "sentence": {
         "english": "However, while some of her classmates edged ahead, others actually fell behind.",
-        "chinese": "",
+        "chinese": "不过，她的一些同学渐渐领先，另一些反而落后了。",
         "highlight": "ahead",
         "type": "exam-sentence",
         "exampleId": "w:ahead#e-07c94a7a962c8af6",
@@ -8517,7 +8517,7 @@
         "avoid": "No numbers.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：不过，她的一些同学渐渐领先，另一些反而落后了。",
         "outputFile": "otter-ahead--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -8637,7 +8637,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It is also being used to help patients suffering from dementia, a serious illness of the mind.",
-        "chinese": "",
+        "chinese": "它还被用来帮助患痴呆症的病人，这是一种严重的精神疾病。",
         "highlight": "suffering",
         "type": "exam-sentence",
         "exampleId": "w:suffer#e-0eb7490aff715b0b",
@@ -8658,7 +8658,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：它还被用来帮助患痴呆症的病人，这是一种严重的精神疾病。",
         "outputFile": "otter-suffer--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -9018,7 +9018,7 @@
       "drawability": "B",
       "sentence": {
         "english": "This popular psychology course highlights the different theories of creativity.",
-        "chinese": "",
+        "chinese": "这门很受欢迎的心理学课程重点讲解关于创造力的不同理论。",
         "highlight": "psychology",
         "type": "exam-sentence",
         "exampleId": "w:psychology#e-bf737e843b7fe892",
@@ -9039,7 +9039,7 @@
         "avoid": "Board as wavy lines.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：这门很受欢迎的心理学课程重点讲解关于创造力的不同理论。",
         "outputFile": "otter-psychology--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -9194,7 +9194,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It was an extremely cold winter’s evening and freezing fog hung in the air.",
-        "chinese": "",
+        "chinese": "那是一个极其寒冷的冬夜，冰冷的雾气弥漫在空中。",
         "highlight": "extremely",
         "type": "exam-sentence",
         "exampleId": "w:extremely#e-14f153532b24ef63",
@@ -9215,7 +9215,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：那是一个极其寒冷的冬夜，冰冷的雾气弥漫在空中。",
         "outputFile": "otter-extremely--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -9438,7 +9438,7 @@
       "drawability": "B",
       "sentence": {
         "english": "You don’t need to apologize for a minor slip.",
-        "chinese": "",
+        "chinese": "一个小失误不必道歉。",
         "highlight": "apologize",
         "type": "exam-sentence",
         "exampleId": "w:apologise#e-8fde9a73feadb55f",
@@ -9459,7 +9459,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：一个小失误不必道歉。",
         "outputFile": "otter-apologise--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -9648,7 +9648,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The amazing food is mainly consumed by local farmers.",
-        "chinese": "",
+        "chinese": "这种美食主要由当地农民食用。",
         "highlight": "consumed",
         "type": "exam-sentence",
         "exampleId": "w:consume#e-b0d48a0d5942d88d",
@@ -9669,7 +9669,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：这种美食主要由当地农民食用。",
         "outputFile": "otter-consume--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -9858,7 +9858,7 @@
       "drawability": "B",
       "sentence": {
         "english": "In 1511, Tan wrote a book, Sayings of a Female Doctor, describing her life as a physician.",
-        "chinese": "",
+        "chinese": "1511 年，谈允贤写了《女医杂言》一书，记述她行医的一生。",
         "highlight": "Female",
         "type": "exam-sentence",
         "exampleId": "w:female#e-58decedac411671c",
@@ -9879,7 +9879,7 @@
         "avoid": "Writing as wavy lines.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：1511 年，谈允贤写了《女医杂言》一书，记述她行医的一生。",
         "outputFile": "otter-female--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10033,7 +10033,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Female moths don’t rely on sight or smell alone.",
-        "chinese": "",
+        "chinese": "雌蛾并不只靠视觉或嗅觉。",
         "highlight": "Female",
         "type": "exam-sentence",
         "exampleId": "w:female#e-aa61e018661f489b",
@@ -10054,7 +10054,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：雌蛾并不只靠视觉或嗅觉。",
         "outputFile": "otter-female--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10174,7 +10174,7 @@
       "drawability": "B",
       "sentence": {
         "english": "My older brother couldn’t be bothered to play with me.",
-        "chinese": "",
+        "chinese": "我哥哥懒得和我玩。",
         "highlight": "bothered",
         "type": "exam-sentence",
         "exampleId": "w:bother#e-7067d80318c116cf",
@@ -10195,7 +10195,7 @@
         "avoid": "Screen without text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我哥哥懒得和我玩。",
         "outputFile": "otter-bother--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10247,7 +10247,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Don’t be afraid or embarrassed to discuss something that is bothering you.",
-        "chinese": "",
+        "chinese": "有烦心事时，别害怕或不好意思说出来。",
         "highlight": "bothering",
         "type": "exam-sentence",
         "exampleId": "w:bother#e-51d486941a7eb029",
@@ -10268,7 +10268,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：有烦心事时，别害怕或不好意思说出来。",
         "outputFile": "otter-bother--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10285,8 +10285,8 @@
       "sense": "使烦恼；打扰",
       "drawability": "B",
       "sentence": {
-        "english": "However, my consciencekept bothering me.",
-        "chinese": "",
+        "english": "However, my conscience kept bothering me.",
+        "chinese": "可是，我的良心一直让我不安。",
         "highlight": "bothering",
         "type": "exam-sentence",
         "exampleId": "w:bother#e-3cdbfcca6782851a",
@@ -10307,11 +10307,11 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：可是，我的良心一直让我不安。",
         "outputFile": "otter-bother--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: However, my consciencekept bothering me. Scene: A boy lies awake in bed, a broken vase hidden on the shelf. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: However, my conscience kept bothering me. Scene: A boy lies awake in bed, a broken vase hidden on the shelf. Avoid: No text."
     },
     {
       "seq": 279,
@@ -10326,7 +10326,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Everything was going smoothly until Jeff started frying the bread.",
-        "chinese": "",
+        "chinese": "一切都很顺利，直到杰夫开始煎面包。",
         "highlight": "frying",
         "type": "exam-sentence",
         "exampleId": "w:fry#e-5ea939588f253217",
@@ -10347,7 +10347,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：一切都很顺利，直到杰夫开始煎面包。",
         "outputFile": "otter-fry--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10501,7 +10501,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Some individuals are born with a gift for public speaking.",
-        "chinese": "",
+        "chinese": "有些人天生就有当众演讲的才能。",
         "highlight": "individuals",
         "type": "exam-sentence",
         "exampleId": "w:individual#e-5ebb43c8fc7a9d8c",
@@ -10522,7 +10522,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：有些人天生就有当众演讲的才能。",
         "outputFile": "otter-individual--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10914,7 +10914,7 @@
       "drawability": "B",
       "sentence": {
         "english": "They felt stressed while waiting for the sunset.",
-        "chinese": "",
+        "chinese": "他们在等日落时感到很紧张。",
         "highlight": "stressed",
         "type": "exam-sentence",
         "exampleId": "w:stress#e-44269ef531df80aa",
@@ -10935,7 +10935,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：他们在等日落时感到很紧张。",
         "outputFile": "otter-stress--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -10987,7 +10987,7 @@
       "drawability": "B",
       "sentence": {
         "english": "As the monthly exam approached, his stress built up day by day.",
-        "chinese": "",
+        "chinese": "随着月考临近，他的压力一天天增加。",
         "highlight": "stress",
         "type": "exam-sentence",
         "exampleId": "w:stress#e-7ead7b410206c822",
@@ -11008,7 +11008,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：随着月考临近，他的压力一天天增加。",
         "outputFile": "otter-stress--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11026,7 +11026,7 @@
       "drawability": "B",
       "sentence": {
         "english": "She is always under stress.",
-        "chinese": "",
+        "chinese": "她总是压力很大。",
         "highlight": "stress",
         "type": "exam-sentence",
         "exampleId": "w:stress#e-5830ca693a57243b",
@@ -11047,7 +11047,7 @@
         "avoid": "Papers as wavy lines.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：她总是压力很大。",
         "outputFile": "otter-stress--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -11201,7 +11201,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The best way to ease pressure on over-touristed destinations is to go somewhere else.",
-        "chinese": "",
+        "chinese": "缓解过度旅游景点压力的最好办法，就是去别的地方。",
         "highlight": "pressure",
         "type": "exam-sentence",
         "exampleId": "w:pressure#e-3b2e74cb48e2c50c",
@@ -11222,7 +11222,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：缓解过度旅游景点压力的最好办法，就是去别的地方。",
         "outputFile": "otter-pressure--s4--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11240,7 +11240,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The electric grid is under growing pressure.",
-        "chinese": "",
+        "chinese": "电网承受的压力越来越大。",
         "highlight": "pressure",
         "type": "exam-sentence",
         "exampleId": "w:pressure#e-34a10b389c5948a4",
@@ -11261,7 +11261,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：电网承受的压力越来越大。",
         "outputFile": "otter-pressure--s4--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -11518,7 +11518,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It made me wonder if giving her advice on snacks was having an unintentionally negative impact.",
-        "chinese": "",
+        "chinese": "这让我想到，给她提零食方面的建议，是不是无意中产生了负面影响。",
         "highlight": "impact",
         "type": "exam-sentence",
         "exampleId": "w:impact#e-11e59ef980982bd3",
@@ -11539,7 +11539,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：这让我想到，给她提零食方面的建议，是不是无意中产生了负面影响。",
         "outputFile": "otter-impact--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11592,7 +11592,7 @@
       "drawability": "B",
       "sentence": {
         "english": "At 9:30am, the full red/yellow/green signal cycle might be 140 seconds.",
-        "chinese": "",
+        "chinese": "上午 9:30，红黄绿信号灯走完一整轮可能要 140 秒。",
         "highlight": "cycle",
         "type": "exam-sentence",
         "exampleId": "w:cycle#e-23f1c3c6f7316d8e",
@@ -11613,7 +11613,7 @@
         "avoid": "No people, no numbers.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：上午 9:30，红黄绿信号灯走完一整轮可能要 140 秒。",
         "outputFile": "otter-cycle--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11700,7 +11700,7 @@
       "drawability": "B",
       "sentence": {
         "english": "For example, aerobic exercises like walking and cycling are great choices.",
-        "chinese": "",
+        "chinese": "比如，散步和骑车这样的有氧运动是很好的选择。",
         "highlight": "cycling",
         "type": "exam-sentence",
         "exampleId": "w:cycle#e-a65d2a343c85e518",
@@ -11721,7 +11721,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：比如，散步和骑车这样的有氧运动是很好的选择。",
         "outputFile": "otter-cycle--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11807,7 +11807,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It organizes free cycle tours.",
-        "chinese": "",
+        "chinese": "它组织免费的骑行游览。",
         "highlight": "cycle",
         "type": "exam-sentence",
         "exampleId": "w:cycle#e-5bee57481386d823",
@@ -11828,7 +11828,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：它组织免费的骑行游览。",
         "outputFile": "otter-cycle--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -11983,7 +11983,7 @@
       "drawability": "B",
       "sentence": {
         "english": "His report was scientific.",
-        "chinese": "",
+        "chinese": "他的报告很科学。",
         "highlight": "scientific",
         "type": "exam-sentence",
         "exampleId": "w:scientific#e-a563d96a1180a256",
@@ -12004,7 +12004,7 @@
         "avoid": "Charts without numbers or text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：他的报告很科学。",
         "outputFile": "otter-scientific--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -12568,7 +12568,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It turns rotten arugula into clean fuel.",
-        "chinese": "",
+        "chinese": "它把腐烂的芝麻菜变成清洁燃料。",
         "highlight": "fuel",
         "type": "exam-sentence",
         "exampleId": "w:fuel#e-e3176e1fd3346b25",
@@ -12589,7 +12589,7 @@
         "avoid": "No people, no labels.",
         "people": "none",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：它把腐烂的芝麻菜变成清洁燃料。",
         "outputFile": "otter-fuel--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -12811,7 +12811,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Bring your medical history, including a list of your current medicines.",
-        "chinese": "",
+        "chinese": "带上你的病史，包括目前在吃的药的清单。",
         "highlight": "current",
         "type": "exam-sentence",
         "exampleId": "w:current#e-7e377a61ab29d8e5",
@@ -12832,7 +12832,7 @@
         "avoid": "List as wavy lines.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：带上你的病史，包括目前在吃的药的清单。",
         "outputFile": "otter-current--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -13055,7 +13055,7 @@
       "drawability": "B",
       "sentence": {
         "english": "It adopts a no-pet policy.",
-        "chinese": "",
+        "chinese": "它实行不准带宠物的规定。",
         "highlight": "policy",
         "type": "exam-sentence",
         "exampleId": "w:policy#e-b12b613b45afd9c4",
@@ -13076,7 +13076,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：它实行不准带宠物的规定。",
         "outputFile": "otter-policy--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -13299,7 +13299,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Adopt a healthy lifestyle.",
-        "chinese": "",
+        "chinese": "养成健康的生活方式。",
         "highlight": "Adopt",
         "type": "exam-sentence",
         "exampleId": "w:adopt#e-02daeb25d60212fa",
@@ -13320,7 +13320,7 @@
         "avoid": "No logos.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：养成健康的生活方式。",
         "outputFile": "otter-adopt--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -13476,7 +13476,7 @@
       "drawability": "B",
       "sentence": {
         "english": "AI transforms a standard museum trip into a personalized and interactive adventure.",
-        "chinese": "",
+        "chinese": "人工智能把普通的博物馆参观变成了个性化、互动式的冒险。",
         "highlight": "transforms",
         "type": "exam-sentence",
         "exampleId": "w:transform#e-2e8e9c2c055ed49d",
@@ -13497,7 +13497,7 @@
         "avoid": "Screens without text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：人工智能把普通的博物馆参观变成了个性化、互动式的冒险。",
         "outputFile": "otter-transform--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -13686,7 +13686,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Good readers who monitor their own comprehension use it in the reading process.",
-        "chinese": "",
+        "chinese": "会监控自己理解程度的优秀读者，会在阅读中运用这一点。",
         "highlight": "monitor",
         "type": "exam-sentence",
         "exampleId": "w:monitor#e-07147a6bb518029b",
@@ -13707,7 +13707,7 @@
         "avoid": "Text as wavy lines.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：会监控自己理解程度的优秀读者，会在阅读中运用这一点。",
         "outputFile": "otter-monitor--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -13966,7 +13966,7 @@
       "drawability": "B",
       "sentence": {
         "english": "On August 5, the number of postcards exchanged by members topped 31 million.",
-        "chinese": "",
+        "chinese": "8 月 5 日，会员交换的明信片数量突破了 3100 万张。",
         "highlight": "exchanged",
         "type": "exam-sentence",
         "exampleId": "w:exchange#e-6c2a15d8b8907815",
@@ -13987,7 +13987,7 @@
         "avoid": "No text or stamps with writing.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：8 月 5 日，会员交换的明信片数量突破了 3100 万张。",
         "outputFile": "otter-exchange--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14278,7 +14278,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Eventually, she fell asleep.",
-        "chinese": "",
+        "chinese": "最后，她睡着了。",
         "highlight": "Eventually",
         "type": "exam-sentence",
         "exampleId": "w:eventually#e-e074c6dba075a116",
@@ -14299,7 +14299,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：最后，她睡着了。",
         "outputFile": "otter-eventually--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14454,7 +14454,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The researchers examined various levels of noise on participants as they completed tests of creative thinking.",
-        "chinese": "",
+        "chinese": "研究人员考察了不同噪音水平对参与者完成创造性思维测试的影响。",
         "highlight": "examined",
         "type": "exam-sentence",
         "exampleId": "w:examine#e-3569469d8505c359",
@@ -14475,7 +14475,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：研究人员考察了不同噪音水平对参与者完成创造性思维测试的影响。",
         "outputFile": "otter-examine--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14561,7 +14561,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Next, they were examined on what they retained from the lectures.",
-        "chinese": "",
+        "chinese": "接着，他们接受测试，看还记得多少讲座内容。",
         "highlight": "examined",
         "type": "exam-sentence",
         "exampleId": "w:examine#e-71a1a7fdb0bde7d2",
@@ -14582,7 +14582,7 @@
         "avoid": "Papers as wavy lines.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：接着，他们接受测试，看还记得多少讲座内容。",
         "outputFile": "otter-examine--s4--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14634,7 +14634,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Drones are already being used to examine high-tension electrical lines.",
-        "chinese": "",
+        "chinese": "无人机已经被用来检查高压电线。",
         "highlight": "examine",
         "type": "exam-sentence",
         "exampleId": "w:examine#e-9d534da534e2ed0e",
@@ -14655,7 +14655,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：无人机已经被用来检查高压电线。",
         "outputFile": "otter-examine--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14708,7 +14708,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Through it all, she remained in good academic standing and graduated with honors.",
-        "chinese": "",
+        "chinese": "这期间她一直保持良好的学业成绩，并以优异成绩毕业。",
         "highlight": "graduated",
         "type": "exam-sentence",
         "exampleId": "w:graduate#e-6275fd2441bb8998",
@@ -14729,7 +14729,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：这期间她一直保持良好的学业成绩，并以优异成绩毕业。",
         "outputFile": "otter-graduate--s3--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14883,7 +14883,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Farber, a graduate of Colorado State University, started out as a more conventional veterinarian.",
-        "chinese": "",
+        "chinese": "法伯毕业于科罗拉多州立大学，起初是一名比较传统的兽医。",
         "highlight": "graduate",
         "type": "exam-sentence",
         "exampleId": "w:graduate#e-88b2d954339f3208",
@@ -14904,7 +14904,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：法伯毕业于科罗拉多州立大学，起初是一名比较传统的兽医。",
         "outputFile": "otter-graduate--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -14921,8 +14921,8 @@
       "sense": "毕业生",
       "drawability": "B",
       "sentence": {
-        "english": "Jennifer is a first-generation graduate and an inspiration to her family-and that's pretty powerful.",
-        "chinese": "",
+        "english": "Jennifer is a first-generation graduate and an inspiration to her family — and that's pretty powerful.",
+        "chinese": "詹妮弗是家里第一代大学毕业生，也是家人的榜样，这一点意义重大。",
         "highlight": "graduate",
         "type": "exam-sentence",
         "exampleId": "w:graduate#e-aaa8688305df5b7a",
@@ -14943,11 +14943,11 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：詹妮弗是家里第一代大学毕业生，也是家人的榜样，这一点意义重大。",
         "outputFile": "otter-graduate--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Jennifer is a first-generation graduate and an inspiration to her family-and that's pretty powerful. Scene: A family hugs a young graduate in cap and gown on their doorstep. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Jennifer is a first-generation graduate and an inspiration to her family — and that's pretty powerful. Scene: A family hugs a young graduate in cap and gown on their doorstep. Avoid: No text."
     },
     {
       "seq": 411,
@@ -15201,7 +15201,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Make sure to download your parking pass to your smartphone before arrival.",
-        "chinese": "",
+        "chinese": "到达前务必把停车证下载到手机上。",
         "highlight": "parking",
         "type": "exam-sentence",
         "exampleId": "w:parking#e-644d6d21bc33f1f6",
@@ -15222,7 +15222,7 @@
         "avoid": "Screen shows a simple code shape, no text.",
         "people": "hands",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：到达前务必把停车证下载到手机上。",
         "outputFile": "otter-parking--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15240,7 +15240,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Free parking will be introduced.",
-        "chinese": "",
+        "chinese": "将推出免费停车。",
         "highlight": "parking",
         "type": "exam-sentence",
         "exampleId": "w:parking#e-d07cf37486b2cc80",
@@ -15261,7 +15261,7 @@
         "avoid": "No people, no signs.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：将推出免费停车。",
         "outputFile": "otter-parking--s1--b017r2--v3.svg"
       },
       "styleVersion": 3,
@@ -15382,7 +15382,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He’s a tailor.",
-        "chinese": "",
+        "chinese": "他是一名裁缝。",
         "highlight": "tailor",
         "type": "exam-sentence",
         "exampleId": "w:tailor#e-a3b2a47ab57ddb13",
@@ -15403,7 +15403,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：他是一名裁缝。",
         "outputFile": "otter-tailor--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15489,7 +15489,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Her former employer was out of business.",
-        "chinese": "",
+        "chinese": "她以前的雇主已经倒闭了。",
         "highlight": "former",
         "type": "exam-sentence",
         "exampleId": "w:former#e-28c3fe65b6421cce",
@@ -15510,7 +15510,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：她以前的雇主已经倒闭了。",
         "outputFile": "otter-former--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15562,7 +15562,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Some predators make attacks only during the day while others hunt in the night.",
-        "chinese": "",
+        "chinese": "有些捕食者只在白天进攻，另一些则在夜里捕猎。",
         "highlight": "hunt",
         "type": "exam-sentence",
         "exampleId": "w:hunt#e-20db4fbbe43ed5dc",
@@ -15583,7 +15583,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：有些捕食者只在白天进攻，另一些则在夜里捕猎。",
         "outputFile": "otter-hunt--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15704,7 +15704,7 @@
       "drawability": "B",
       "sentence": {
         "english": "“Did I already boil water for tea?”",
-        "chinese": "",
+        "chinese": "「我已经烧过泡茶的水了吗？」",
         "highlight": "boil",
         "type": "exam-sentence",
         "exampleId": "w:boil#e-a93c6fe42f1a19fb",
@@ -15725,7 +15725,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：「我已经烧过泡茶的水了吗？」",
         "outputFile": "otter-boil--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15811,7 +15811,7 @@
       "drawability": "B",
       "sentence": {
         "english": "By six, mom trusted me with chopping boiled eggs and mixing up cookie dough.",
-        "chinese": "",
+        "chinese": "到六岁时，妈妈就放心让我切煮鸡蛋、搅拌饼干面团了。",
         "highlight": "boiled",
         "type": "exam-sentence",
         "exampleId": "w:boil#e-c4517605ffd1d6c2",
@@ -15832,7 +15832,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：到六岁时，妈妈就放心让我切煮鸡蛋、搅拌饼干面团了。",
         "outputFile": "otter-boil--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -15987,7 +15987,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Also, there is a convenient app that provides growing data in real time.",
-        "chinese": "",
+        "chinese": "另外，还有一个方便的应用程序能实时提供生长数据。",
         "highlight": "convenient",
         "type": "exam-sentence",
         "exampleId": "w:convenient#e-328abdf8525720b5",
@@ -16008,7 +16008,7 @@
         "avoid": "Screen shows a simple chart, no text or numbers.",
         "people": "hands",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：另外，还有一个方便的应用程序能实时提供生长数据。",
         "outputFile": "otter-convenient--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -16128,7 +16128,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Its access was blocked by many people.",
-        "chinese": "",
+        "chinese": "它的通道被许多人堵住了。",
         "highlight": "access",
         "type": "exam-sentence",
         "exampleId": "w:access#e-4c02bfa5cfd6440e",
@@ -16149,7 +16149,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：它的通道被许多人堵住了。",
         "outputFile": "otter-access--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -16268,8 +16268,8 @@
       "sense": "情绪",
       "drawability": "B",
       "sentence": {
-        "english": "He stood up, hugged his parents, and smiled, trying not to let his emotionsget the better of him.",
-        "chinese": "",
+        "english": "He stood up, hugged his parents, and smiled, trying not to let his emotions get the better of him.",
+        "chinese": "他站起来，拥抱父母，微笑着，努力不让情绪失控。",
         "highlight": "emotions",
         "type": "exam-sentence",
         "exampleId": "w:emotion#e-4dacfc49b53e7d00",
@@ -16290,11 +16290,11 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：他站起来，拥抱父母，微笑着，努力不让情绪失控。",
         "outputFile": "otter-emotion--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He stood up, hugged his parents, and smiled, trying not to let his emotionsget the better of him. Scene: A boy stands and hugs his parents, smiling, eyes wet. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He stood up, hugged his parents, and smiled, trying not to let his emotions get the better of him. Scene: A boy stands and hugs his parents, smiling, eyes wet. Avoid: No text."
     },
     {
       "seq": 449,
@@ -16342,7 +16342,7 @@
       "drawability": "B",
       "sentence": {
         "english": "AI also significantly enhances the educational value of museums, particularly for children and families.",
-        "chinese": "",
+        "chinese": "人工智能还大大提高了博物馆的教育价值，尤其是对孩子和家庭来说。",
         "highlight": "enhances",
         "type": "exam-sentence",
         "exampleId": "w:enhance#e-f61a55a23109e925",
@@ -16363,7 +16363,7 @@
         "avoid": "Screen without text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：人工智能还大大提高了博物馆的教育价值，尤其是对孩子和家庭来说。",
         "outputFile": "otter-enhance--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -16416,7 +16416,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Once we found the place, it was stressful getting lights and cameras set up in the limited time.",
-        "chinese": "",
+        "chinese": "找到地方后，要在有限的时间里布好灯光和摄像机，压力很大。",
         "highlight": "limited",
         "type": "exam-sentence",
         "exampleId": "w:limited#e-e9ac35b26f3b6817",
@@ -16437,7 +16437,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：找到地方后，要在有限的时间里布好灯光和摄像机，压力很大。",
         "outputFile": "otter-limited--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -16695,7 +16695,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Just 9% of global plastic waste is recycled.",
-        "chinese": "",
+        "chinese": "全球的塑料垃圾只有 9% 被回收利用。",
         "highlight": "recycled",
         "type": "exam-sentence",
         "exampleId": "w:recycle#e-a6ccf5af8514b52e",
@@ -16716,7 +16716,7 @@
         "avoid": "No people, no labels.",
         "people": "none",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：全球的塑料垃圾只有 9% 被回收利用。",
         "outputFile": "otter-recycle--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -16802,7 +16802,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He represented the local people.",
-        "chinese": "",
+        "chinese": "他代表当地人。",
         "highlight": "represented",
         "type": "exam-sentence",
         "exampleId": "w:represent#e-9f7747c0a133ac47",
@@ -16823,7 +16823,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：他代表当地人。",
         "outputFile": "otter-represent--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -17148,7 +17148,7 @@
       "drawability": "B",
       "sentence": {
         "english": "After two to four hours of mowing, the robot navigates to a charging station.",
-        "chinese": "",
+        "chinese": "割草两到四个小时后，机器人会自己开到充电站。",
         "highlight": "charging",
         "type": "exam-sentence",
         "exampleId": "w:charge#e-40d51cc82609fb0f",
@@ -17169,7 +17169,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：割草两到四个小时后，机器人会自己开到充电站。",
         "outputFile": "otter-charge--s5--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -17255,7 +17255,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Crucially, the group doesn’t charge for its services.",
-        "chinese": "",
+        "chinese": "关键是，这个团体的服务不收费。",
         "highlight": "charge",
         "type": "exam-sentence",
         "exampleId": "w:charge#e-e2823959aa97e0a1",
@@ -17276,7 +17276,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：关键是，这个团体的服务不收费。",
         "outputFile": "otter-charge--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -17396,7 +17396,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Conservation measures will have to be put in place if these deep-sea fish are to survive.",
-        "chinese": "",
+        "chinese": "要想让这些深海鱼活下去，就必须采取保护措施。",
         "highlight": "Conservation",
         "type": "exam-sentence",
         "exampleId": "w:conservation#e-72ff58cf7e508af1",
@@ -17417,7 +17417,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：要想让这些深海鱼活下去，就必须采取保护措施。",
         "outputFile": "otter-conservation--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -17776,7 +17776,7 @@
       "drawability": "B",
       "sentence": {
         "english": "With genuine warmth in her voice, Rachel said they could take Emily to a nearby cafe they knew.",
-        "chinese": "",
+        "chinese": "雷切尔语气真诚而温暖，说可以带埃米莉去附近一家她们熟悉的咖啡馆。",
         "highlight": "nearby",
         "type": "exam-sentence",
         "exampleId": "w:nearby#e-7d988295a91dbce7",
@@ -17797,7 +17797,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：雷切尔语气真诚而温暖，说可以带埃米莉去附近一家她们熟悉的咖啡馆。",
         "outputFile": "otter-nearby--s1--b017r1--v3.svg"
       },
       "styleVersion": 3,
@@ -17849,7 +17849,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I was sitting on the grass nearby waiting for the sun to set.",
-        "chinese": "",
+        "chinese": "我坐在附近的草地上，等着太阳落山。",
         "highlight": "nearby",
         "type": "exam-sentence",
         "exampleId": "w:nearby#e-6fe09a7150aea29c",
@@ -17870,7 +17870,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我坐在附近的草地上，等着太阳落山。",
         "outputFile": "otter-nearby--s2--b017r1--v3.svg"
       },
       "styleVersion": 3,

@@ -13176,7 +13176,7 @@
       "drawability": "A",
       "sentence": {
         "english": "I’ve been farming sheep on a hillside for 54 years.",
-        "chinese": "",
+        "chinese": "我在山坡上养羊已经 54 年了。",
         "highlight": "farming",
         "type": "exam-sentence",
         "exampleId": "w:farm#e-cd5c9ac6aaf87d1b",
@@ -13191,7 +13191,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我在山坡上养羊已经 54 年了。",
         "outputFile": "otter-farm--s2--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13271,7 +13271,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I use a small tractor to get about.",
-        "chinese": "",
+        "chinese": "我开一台小拖拉机四处走动。",
         "highlight": "get about",
         "type": "exam-sentence",
         "exampleId": "w:get-about#e-7cdbac51717d878b",
@@ -13286,7 +13286,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我开一台小拖拉机四处走动。",
         "outputFile": "otter-get-about--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13336,7 +13336,7 @@
       "drawability": "A",
       "sentence": {
         "english": "He got lost while playing in the street.",
-        "chinese": "",
+        "chinese": "他在街上玩的时候迷路了。",
         "highlight": "got lost",
         "type": "exam-sentence",
         "exampleId": "w:get-lost#e-2f64abb82266d73f",
@@ -13351,7 +13351,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：他在街上玩的时候迷路了。",
         "outputFile": "otter-get-lost--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13401,7 +13401,7 @@
       "drawability": "B",
       "sentence": {
         "english": "She goes back and forth between machines to make the drinks.",
-        "chinese": "",
+        "chinese": "她在几台机器之间来回走动，做饮料。",
         "highlight": "goes back and forth",
         "type": "exam-sentence",
         "exampleId": "w:go-back-and-forth#e-5daf02e04102ad22",
@@ -13416,7 +13416,7 @@
         "avoid": "No menu text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：她在几台机器之间来回走动，做饮料。",
         "outputFile": "otter-go-back-and-forth--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13466,7 +13466,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Just before serving, add the lemon juice, mint, and basil.",
-        "chinese": "",
+        "chinese": "上菜前，加入柠檬汁、薄荷和罗勒。",
         "highlight": "juice",
         "type": "exam-sentence",
         "exampleId": "w:juice#e-fa1560585b3b61f1",
@@ -13481,7 +13481,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：上菜前，加入柠檬汁、薄荷和罗勒。",
         "outputFile": "otter-juice--s2--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13591,7 +13591,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The position enabled us to look over the lake with the sunset in the background.",
-        "chinese": "",
+        "chinese": "在这个位置，我们能俯瞰湖面，背后是落日。",
         "highlight": "look over",
         "type": "exam-sentence",
         "exampleId": "w:look-over#e-1d533be9e90ef0a0",
@@ -13606,7 +13606,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：在这个位置，我们能俯瞰湖面，背后是落日。",
         "outputFile": "otter-look-over--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -13926,7 +13926,7 @@
       "drawability": "A",
       "sentence": {
         "english": "And don’t forget to put out some cookies and fruits.",
-        "chinese": "",
+        "chinese": "别忘了摆出一些饼干和水果。",
         "highlight": "put out",
         "type": "exam-sentence",
         "exampleId": "w:put-out#e-23a96de1d519c408",
@@ -13941,7 +13941,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：别忘了摆出一些饼干和水果。",
         "outputFile": "otter-put-out--s2--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -14111,7 +14111,7 @@
       "drawability": "A",
       "sentence": {
         "english": "April showers bring May flowers.",
-        "chinese": "",
+        "chinese": "四月的阵雨带来五月的花。",
         "highlight": "showers",
         "type": "exam-sentence",
         "exampleId": "w:shower#e-18f954575fd5bd6a",
@@ -14126,7 +14126,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：四月的阵雨带来五月的花。",
         "outputFile": "otter-shower--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -14296,7 +14296,7 @@
       "drawability": "A",
       "sentence": {
         "english": "Dad opened the box and a sweet little dog appeared.",
-        "chinese": "",
+        "chinese": "爸爸打开盒子，一只可爱的小狗露了出来。",
         "highlight": "sweet",
         "type": "exam-sentence",
         "exampleId": "w:sweet#e-37f1aca1ba0da969",
@@ -14311,7 +14311,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：爸爸打开盒子，一只可爱的小狗露了出来。",
         "outputFile": "otter-sweet--s2--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -15111,7 +15111,7 @@
       "drawability": "A",
       "sentence": {
         "english": "I tried – and spilled a whole bowl of soup on the floor.",
-        "chinese": "",
+        "chinese": "我试了一下，结果把一整碗汤洒在了地上。",
         "highlight": "bowl",
         "type": "exam-sentence",
         "exampleId": "w:bowl#e-f05c21b52b1da352",
@@ -15126,7 +15126,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我试了一下，结果把一整碗汤洒在了地上。",
         "outputFile": "otter-bowl--s2--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -15566,7 +15566,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The woman froze for a second, and then broke into a faint smile.",
-        "chinese": "",
+        "chinese": "那位女士愣了一秒，然后露出了淡淡的微笑。",
         "highlight": "second",
         "type": "exam-sentence",
         "exampleId": "w:second#e-3b2e94163f962995",
@@ -15581,7 +15581,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：那位女士愣了一秒，然后露出了淡淡的微笑。",
         "outputFile": "otter-second--s4--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -15631,7 +15631,7 @@
       "drawability": "A",
       "sentence": {
         "english": "As I rushed outdoors to empty the wastepaper baskets, the door swung shut behind me.",
-        "chinese": "",
+        "chinese": "我冲到外面去倒废纸篓，门在我身后砰地关上了。",
         "highlight": "shut",
         "type": "exam-sentence",
         "exampleId": "w:shut#e-5171316d2a469de3",
@@ -15646,7 +15646,7 @@
         "avoid": "No motion lines.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我冲到外面去倒废纸篓，门在我身后砰地关上了。",
         "outputFile": "otter-shut--s1--b011--v3.svg"
       },
       "styleVersion": 3,
@@ -15696,7 +15696,7 @@
       "drawability": "A",
       "sentence": {
         "english": "I stuck the chicken in the freezer.",
-        "chinese": "",
+        "chinese": "我把鸡肉塞进了冰箱冷冻室。",
         "highlight": "stuck",
         "type": "exam-sentence",
         "exampleId": "w:stick#e-51f7267a7e524e81",
@@ -15711,7 +15711,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我把鸡肉塞进了冰箱冷冻室。",
         "outputFile": "otter-stick--s4--b011--v3.svg"
       },
       "styleVersion": 3,

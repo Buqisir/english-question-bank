@@ -145,7 +145,7 @@
 | 137 | new | adj. 陌生的；未曾体验过的 | On her first day, everything in the new school felt strange. | 新写已批 | person | school | In a busy school corridor, a new girl holding her timetable stands still against the wall while other students rush past. |
 | 138 | car | n. （火车的）车厢 | We slept in the sleeping car of the train. | 新写已批 | people | travel | Inside a train sleeping car at night: bunk beds with curtains, a child asleep on the top bunk and a mother reading below. |
 | 139 | news | n. 新闻；时事报道 | Grandpa watches the news every evening. | 新写已批 | person | home | An old man sits in his armchair watching television in the evening, a cup of tea in hand. |
-| 140 | be born | 短语 出生；降生 | Spot and Stripe are the first tiger cubsthat have ever been born here. | 真题 | none | nature | In a zoo enclosure, two tiny tiger cubs curl up together beside their resting mother on straw. |
+| 140 | be born | 短语 出生；降生 | Spot and Stripe are the first tiger cubs that have ever been born here. | 真题 | none | nature | In a zoo enclosure, two tiny tiger cubs curl up together beside their resting mother on straw. |
 | 141 | only | adj. 唯一的 | She is the only girl in the chess club. | 新写已批 | people | school | In a chess club room, one girl plays among several boys at chess tables. |
 | 142 | with | prep. 用；借助 | He cut the paper with scissors. | 新写已批 | hands | close-up | Close-up of hands cutting a sheet of coloured paper with scissors on a craft table. |
 | 143 | close | adj. 亲密的；关系密切的 | The two sisters are very close. | 新写已批 | people | home | Two sisters sit shoulder to shoulder on a bed laughing over a photo album. |

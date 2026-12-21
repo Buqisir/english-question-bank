@@ -1799,7 +1799,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Eventually, Sam’s curiosity got the better of him.",
-        "chinese": "",
+        "chinese": "最后，萨姆的好奇心占了上风。",
         "highlight": "got the better of",
         "type": "exam-sentence",
         "exampleId": "w:get-the-better-of-sb#e-2ec6bdf49c35eb6e",
@@ -1814,7 +1814,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：最后，萨姆的好奇心占了上风。",
         "outputFile": "otter-get-the-better-of-sb--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -1834,7 +1834,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Getting the most out of going to galleries involves more than just showing up.",
-        "chinese": "",
+        "chinese": "要充分享受逛美术馆的乐趣，光是人到了还不够。",
         "highlight": "Getting the most out of",
         "type": "exam-sentence",
         "exampleId": "w:get-the-most-out-of#e-4cfc5337e6be6862",
@@ -1849,7 +1849,7 @@
         "avoid": "Painting abstract shapes, no text.",
         "people": "person",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：要充分享受逛美术馆的乐趣，光是人到了还不够。",
         "outputFile": "otter-get-the-most-out-of--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -1989,7 +1989,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Anne’s twin brother and her dad all jumped in to help.",
-        "chinese": "",
+        "chinese": "安妮的双胞胎哥哥和爸爸都过来帮忙。",
         "highlight": "jumped in",
         "type": "exam-sentence",
         "exampleId": "w:jump-in#e-1403bb7ecae72c2e",
@@ -2004,7 +2004,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：安妮的双胞胎哥哥和爸爸都过来帮忙。",
         "outputFile": "otter-jump-in--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -2295,7 +2295,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Dandan noodles and mapo tofu are sure bets.",
-        "chinese": "",
+        "chinese": "担担面和麻婆豆腐是稳妥的选择。",
         "highlight": "sure",
         "type": "exam-sentence",
         "exampleId": "w:sure#e-74d19ab43f97dcde",
@@ -2310,7 +2310,7 @@
         "avoid": "No people, no text.",
         "people": "none",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：担担面和麻婆豆腐是稳妥的选择。",
         "outputFile": "otter-sure--s3--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -2510,7 +2510,7 @@
       "drawability": "C",
       "sentence": {
         "english": "For months now, cheerleading had been on his mind.",
-        "chinese": "",
+        "chinese": "几个月来，啦啦队一直萦绕在他心头。",
         "highlight": "been on his mind",
         "type": "exam-sentence",
         "exampleId": "w:be-on-ones-mind#e-db940ad33fa1803e",
@@ -2525,7 +2525,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：几个月来，啦啦队一直萦绕在他心头。",
         "outputFile": "otter-be-on-ones-mind--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -2635,7 +2635,7 @@
       "drawability": "C",
       "sentence": {
         "english": "A mushroom I painted came out better than expected, so I kept at it.",
-        "chinese": "",
+        "chinese": "我画的一个蘑菇效果比预想的好，所以我坚持画了下去。",
         "highlight": "came out",
         "type": "exam-sentence",
         "exampleId": "w:come-out#e-9af13b3f812a8b8f",
@@ -2650,7 +2650,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我画的一个蘑菇效果比预想的好，所以我坚持画了下去。",
         "outputFile": "otter-come-out--s5--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -2760,7 +2760,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Visit a running specialty store and ask an employee to fit you for a shoe.",
-        "chinese": "",
+        "chinese": "去一家跑步专卖店，请店员帮你挑一双合脚的鞋。",
         "highlight": "fit",
         "type": "exam-sentence",
         "exampleId": "w:fit#e-36ca21fc9fe8b510",
@@ -2775,7 +2775,7 @@
         "avoid": "No logos.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：去一家跑步专卖店，请店员帮你挑一双合脚的鞋。",
         "outputFile": "otter-fit--s7--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -2885,7 +2885,7 @@
       "drawability": "C",
       "sentence": {
         "english": "It’s important to set ground rules from the start, like keeping the car a phone-free zone.",
-        "chinese": "",
+        "chinese": "从一开始就定好基本规矩很重要，比如车里不许玩手机。",
         "highlight": "ground rules",
         "type": "exam-sentence",
         "exampleId": "w:ground-rule#e-418ce682b220e740",
@@ -2900,7 +2900,7 @@
         "avoid": "No screens.",
         "people": "people",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：从一开始就定好基本规矩很重要，比如车里不许玩手机。",
         "outputFile": "otter-ground-rule--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -3221,7 +3221,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Rosie was fairly mobile again, chasing rabbits in the park.",
-        "chinese": "",
+        "chinese": "罗茜又能灵活行动了，在公园里追兔子。",
         "highlight": "mobile",
         "type": "exam-sentence",
         "exampleId": "w:mobile#e-40848f50089b2521",
@@ -3236,7 +3236,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：罗茜又能灵活行动了，在公园里追兔子。",
         "outputFile": "otter-mobile--s2--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -3256,7 +3256,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Beijing is a city bridging the ancient and the modern.",
-        "chinese": "",
+        "chinese": "北京是一座连接古代与现代的城市。",
         "highlight": "modern",
         "type": "exam-sentence",
         "exampleId": "w:modern#e-53cbd1f61997d3e6",
@@ -3271,7 +3271,7 @@
         "avoid": "No people, no signs.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：北京是一座连接古代与现代的城市。",
         "outputFile": "otter-modern--s2--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -3382,7 +3382,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Put her through to Mr. Burton’s secretary.",
-        "chinese": "",
+        "chinese": "请帮她转接到伯顿先生的秘书那里。",
         "highlight": "Put her through",
         "type": "exam-sentence",
         "exampleId": "w:put-sb-through#e-d8d479291146bfa0",
@@ -3397,7 +3397,7 @@
         "avoid": "No screens with text.",
         "people": "person",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：请帮她转接到伯顿先生的秘书那里。",
         "outputFile": "otter-put-sb-through--s2--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -3538,7 +3538,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Some toddlers are very social, but others are shy.",
-        "chinese": "",
+        "chinese": "有些幼儿很爱和人交往，有些则很害羞。",
         "highlight": "social",
         "type": "exam-sentence",
         "exampleId": "w:social#e-378a978728abce49",
@@ -3553,7 +3553,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：有些幼儿很爱和人交往，有些则很害羞。",
         "outputFile": "otter-social--s3--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -3843,7 +3843,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Summer is upon us.",
-        "chinese": "",
+        "chinese": "夏天到了。",
         "highlight": "is upon",
         "type": "exam-sentence",
         "exampleId": "w:be-upon-sb#e-9c7f239d4f4d827c",
@@ -3858,7 +3858,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：夏天到了。",
         "outputFile": "otter-be-upon-sb--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -4358,7 +4358,7 @@
       "drawability": "C",
       "sentence": {
         "english": "People from near and far crowd into these markets on daji days.",
-        "chinese": "",
+        "chinese": "每逢大集，远近的人们都挤到这些集市上来。",
         "highlight": "from near and far",
         "type": "exam-sentence",
         "exampleId": "w:from-near-and-far#e-9b0bf47a4aeb2886",
@@ -4373,7 +4373,7 @@
         "avoid": "No signs.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：每逢大集，远近的人们都挤到这些集市上来。",
         "outputFile": "otter-from-near-and-far--s1--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -4963,7 +4963,7 @@
       "drawability": "C",
       "sentence": {
         "english": "But it is the harbor that makes the city.",
-        "chinese": "",
+        "chinese": "但真正让这座城市出名的是它的港口。",
         "highlight": "makes",
         "type": "exam-sentence",
         "exampleId": "w:make#e-818bb40bbf2861c5",
@@ -4978,7 +4978,7 @@
         "avoid": "No people, no signs.",
         "people": "none",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：但真正让这座城市出名的是它的港口。",
         "outputFile": "otter-make--s40--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -5148,7 +5148,7 @@
       "drawability": "C",
       "sentence": {
         "english": "He prepared a retirement party.",
-        "chinese": "",
+        "chinese": "他筹备了一场退休派对。",
         "highlight": "prepared",
         "type": "exam-sentence",
         "exampleId": "w:prepare#e-9abe2e08bea891c4",
@@ -5163,7 +5163,7 @@
         "avoid": "No banners with text.",
         "people": "people",
         "sceneCategory": "work",
-        "altZh": "配图：",
+        "altZh": "配图：他筹备了一场退休派对。",
         "outputFile": "otter-prepare--s5--b014--v3.svg"
       },
       "styleVersion": 3,
@@ -5212,8 +5212,8 @@
       "examCount": 1,
       "drawability": "C",
       "sentence": {
-        "english": "The arugulawas to make a nice green salad, rounding out a roast chicken dinner.",
-        "chinese": "",
+        "english": "The arugula was to make a nice green salad, rounding out a roast chicken dinner.",
+        "chinese": "芝麻菜是用来做一份漂亮的绿色沙拉的，让这顿烤鸡晚餐更完整。",
         "highlight": "rounding out",
         "type": "exam-sentence",
         "exampleId": "w:round-out#e-8c05870069a340ce",
@@ -5228,11 +5228,11 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：芝麻菜是用来做一份漂亮的绿色沙拉的，让这顿烤鸡晚餐更完整。",
         "outputFile": "otter-round-out--s1--b014--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The arugulawas to make a nice green salad, rounding out a roast chicken dinner. Scene: A roast chicken dinner with a green salad on a table. Avoid: No people."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The arugula was to make a nice green salad, rounding out a roast chicken dinner. Scene: A roast chicken dinner with a green salad on a table. Avoid: No people."
     },
     {
       "seq": 117,
@@ -5518,7 +5518,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Each year my children would write up their Christmas wish lists.",
-        "chinese": "",
+        "chinese": "每年我的孩子们都会写下他们的圣诞愿望清单。",
         "highlight": "write up",
         "type": "exam-sentence",
         "exampleId": "w:write-up#e-f00751939976a3f7",
@@ -5533,7 +5533,7 @@
         "avoid": "Lists as wavy lines.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：每年我的孩子们都会写下他们的圣诞愿望清单。",
         "outputFile": "otter-write-up--s1--b014--v3.svg"
       },
       "styleVersion": 3,

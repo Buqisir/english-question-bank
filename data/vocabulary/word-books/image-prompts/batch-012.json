@@ -3481,7 +3481,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I got a good bike and rode a lot.",
-        "chinese": "",
+        "chinese": "我买了一辆好自行车，骑了很多。",
         "highlight": "a lot",
         "type": "exam-sentence",
         "exampleId": "w:a-lot#e-b3fc4b4afba22723",
@@ -3496,7 +3496,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：我买了一辆好自行车，骑了很多。",
         "outputFile": "otter-a-lot--s3--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -3726,7 +3726,7 @@
       "drawability": "C",
       "sentence": {
         "english": "A feeling of helplessness washed over me as I saw the bus queue thinning out.",
-        "chinese": "",
+        "chinese": "看着等车的队伍越来越短，一阵无助感涌上我的心头。",
         "highlight": "washed over",
         "type": "exam-sentence",
         "exampleId": "w:wash-over-sb#e-64ab809c462ad716",
@@ -3741,7 +3741,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：看着等车的队伍越来越短，一阵无助感涌上我的心头。",
         "outputFile": "otter-wash-over-sb--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -3821,7 +3821,7 @@
       "drawability": "B",
       "sentence": {
         "english": "As she gazed over the honeysuckle in the garden, her eyes filled with tears.",
-        "chinese": "",
+        "chinese": "她望着花园里的金银花，眼里充满了泪水。",
         "highlight": "filled",
         "type": "exam-sentence",
         "exampleId": "w:fill#e-c7eb7073f80fb78d",
@@ -3836,7 +3836,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：她望着花园里的金银花，眼里充满了泪水。",
         "outputFile": "otter-fill--s2--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -4486,7 +4486,7 @@
       "drawability": "A",
       "sentence": {
         "english": "The food has gone bad.",
-        "chinese": "",
+        "chinese": "食物坏了。",
         "highlight": "gone bad",
         "type": "exam-sentence",
         "exampleId": "w:go-bad#e-abb42b008b556565",
@@ -4501,7 +4501,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：食物坏了。",
         "outputFile": "otter-go-bad--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -4791,7 +4791,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He stood on his back legs and pushed at the wooden fence posts.",
-        "chinese": "",
+        "chinese": "它用后腿站起来，推着木栅栏的柱子。",
         "highlight": "posts",
         "type": "exam-sentence",
         "exampleId": "w:post#e-42f2fd880b71cc40",
@@ -4806,7 +4806,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：它用后腿站起来，推着木栅栏的柱子。",
         "outputFile": "otter-post--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -5066,7 +5066,7 @@
       "drawability": "A",
       "sentence": {
         "english": "Then, with two minutes left to go, the referee blew the whistle.",
-        "chinese": "",
+        "chinese": "比赛还剩两分钟时，裁判吹响了哨子。",
         "highlight": "blew",
         "type": "exam-sentence",
         "exampleId": "w:blow#e-c6d1e9298666291c",
@@ -5081,7 +5081,7 @@
         "avoid": "No numbers.",
         "people": "person",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：比赛还剩两分钟时，裁判吹响了哨子。",
         "outputFile": "otter-blow--s2--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -5401,7 +5401,7 @@
       "drawability": "B",
       "sentence": {
         "english": "You should feel satisfied at the end of a meal, but not too full.",
-        "chinese": "",
+        "chinese": "吃完一顿饭应该感到满足，但不要太撑。",
         "highlight": "satisfied",
         "type": "exam-sentence",
         "exampleId": "w:satisfy#e-d437b1eae85ac63c",
@@ -5416,7 +5416,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：吃完一顿饭应该感到满足，但不要太撑。",
         "outputFile": "otter-satisfy--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -5736,7 +5736,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Henry Tyler made the catch of the year on the weekend.",
-        "chinese": "",
+        "chinese": "亨利·泰勒在周末钓到了年度最大的一条鱼。",
         "highlight": "catch",
         "type": "exam-sentence",
         "exampleId": "w:catch#e-1ff3b0ab4bf89ffd",
@@ -5751,7 +5751,7 @@
         "avoid": "No numbers.",
         "people": "person",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：亨利·泰勒在周末钓到了年度最大的一条鱼。",
         "outputFile": "otter-catch--s12--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -5982,7 +5982,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Mrs. Hill’s front window faced Mr. and Mrs. Green’s house across the street.",
-        "chinese": "",
+        "chinese": "希尔太太家的前窗正对着街对面格林夫妇的房子。",
         "highlight": "faced",
         "type": "exam-sentence",
         "exampleId": "w:face#e-e6f58cb1e1535050",
@@ -5997,7 +5997,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：希尔太太家的前窗正对着街对面格林夫妇的房子。",
         "outputFile": "otter-face--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -8479,7 +8479,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I radioed the camp manager for help.",
-        "chinese": "",
+        "chinese": "我用无线电呼叫营地负责人求助。",
         "highlight": "radioed",
         "type": "exam-sentence",
         "exampleId": "w:radio#e-286315199073aced",
@@ -8494,7 +8494,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我用无线电呼叫营地负责人求助。",
         "outputFile": "otter-radio--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -8604,7 +8604,7 @@
       "drawability": "B",
       "sentence": {
         "english": "A seasoned volunteer, he has been singing in care homes since he was six.",
-        "chinese": "",
+        "chinese": "他是一位经验丰富的志愿者，从六岁起就在养老院唱歌。",
         "highlight": "seasoned",
         "type": "exam-sentence",
         "exampleId": "w:season#e-71ce426c81b936c7",
@@ -8619,7 +8619,7 @@
         "avoid": "No music notes.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：他是一位经验丰富的志愿者，从六岁起就在养老院唱歌。",
         "outputFile": "otter-season--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -8669,7 +8669,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The family-run park is set in a wonderful woodland environment.",
-        "chinese": "",
+        "chinese": "这个家庭经营的公园坐落在一片美丽的林地里。",
         "highlight": "set",
         "type": "exam-sentence",
         "exampleId": "w:set#e-efc6fce0d3eddd09",
@@ -8684,7 +8684,7 @@
         "avoid": "No people, no signs.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：这个家庭经营的公园坐落在一片美丽的林地里。",
         "outputFile": "otter-set--s11--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -9094,7 +9094,7 @@
       "drawability": "C",
       "sentence": {
         "english": "One of the biggest mistakes new runners make is doing too much too soon.",
-        "chinese": "",
+        "chinese": "新手跑步者最常犯的错误之一，就是一开始跑得太多。",
         "highlight": "new",
         "type": "exam-sentence",
         "exampleId": "w:new#e-98b7b2815325e795",
@@ -9109,7 +9109,7 @@
         "avoid": "No numbers.",
         "people": "people",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：新手跑步者最常犯的错误之一，就是一开始跑得太多。",
         "outputFile": "otter-new--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -9249,7 +9249,7 @@
       "drawability": "A",
       "sentence": {
         "english": "For 180 days, Molly, a loyal dog, kept waiting by the gate.",
-        "chinese": "",
+        "chinese": "180 天里，忠诚的小狗莫莉一直守在门口等待。",
         "highlight": "loyal",
         "type": "exam-sentence",
         "exampleId": "w:loyal#e-0560f6eedb963d82",
@@ -9264,7 +9264,7 @@
         "avoid": "No people, no numbers.",
         "people": "none",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：180 天里，忠诚的小狗莫莉一直守在门口等待。",
         "outputFile": "otter-loyal--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -9674,7 +9674,7 @@
       "drawability": "A",
       "sentence": {
         "english": "On the morning of her seventh birthday, Zahara awoke feeling excited.",
-        "chinese": "",
+        "chinese": "在七岁生日的早上，扎哈拉醒来时满心兴奋。",
         "highlight": "awoke",
         "type": "exam-sentence",
         "exampleId": "w:awake#e-9ef44419f1793732",
@@ -9689,7 +9689,7 @@
         "avoid": "No numbers, no cake.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：在七岁生日的早上，扎哈拉醒来时满心兴奋。",
         "outputFile": "otter-awake--s2--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -9739,7 +9739,7 @@
       "drawability": "B",
       "sentence": {
         "english": "He got on a train by mistake.",
-        "chinese": "",
+        "chinese": "他坐错了火车。",
         "highlight": "by mistake",
         "type": "exam-sentence",
         "exampleId": "w:by-mistake#e-b77161845ef5ede0",
@@ -9754,7 +9754,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：他坐错了火车。",
         "outputFile": "otter-by-mistake--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -10374,7 +10374,7 @@
       "drawability": "C",
       "sentence": {
         "english": "His usual big toothy smile was absent today.",
-        "chinese": "",
+        "chinese": "他平时那露出牙齿的大笑容今天不见了。",
         "highlight": "absent",
         "type": "exam-sentence",
         "exampleId": "w:absent#e-f7fe03bedeb657ed",
@@ -10389,7 +10389,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：他平时那露出牙齿的大笑容今天不见了。",
         "outputFile": "otter-absent--s2--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -11039,7 +11039,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Ricky attended classes regularly, yet he found it hard to follow the instructor.",
-        "chinese": "",
+        "chinese": "里基按时上课，但他觉得很难跟上老师。",
         "highlight": "follow",
         "type": "exam-sentence",
         "exampleId": "w:follow#e-5a7502fb6ae107e3",
@@ -11054,7 +11054,7 @@
         "avoid": "No board writing.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：里基按时上课，但他觉得很难跟上老师。",
         "outputFile": "otter-follow--s6--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -11104,7 +11104,7 @@
       "drawability": "A",
       "sentence": {
         "english": "Then a full moon rose.",
-        "chinese": "",
+        "chinese": "接着，一轮满月升了起来。",
         "highlight": "full",
         "type": "exam-sentence",
         "exampleId": "w:full#e-29635d97ae0cc9d2",
@@ -11119,7 +11119,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：接着，一轮满月升了起来。",
         "outputFile": "otter-full--s7--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -11259,7 +11259,7 @@
       "drawability": "C",
       "sentence": {
         "english": "I had never seen a humanities class so full.",
-        "chinese": "",
+        "chinese": "我从没见过人文课的教室坐得这么满。",
         "highlight": "humanities",
         "type": "exam-sentence",
         "exampleId": "w:humanity#e-f186d36c58aafc00",
@@ -11274,7 +11274,7 @@
         "avoid": "No board writing.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：我从没见过人文课的教室坐得这么满。",
         "outputFile": "otter-humanity--s3--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -12014,7 +12014,7 @@
       "drawability": "B",
       "sentence": {
         "english": "But Jeff’s hand touched the hot burner and he gave a cry of pain.",
-        "chinese": "",
+        "chinese": "可是杰夫的手碰到了滚烫的灶头，他痛得叫了一声。",
         "highlight": "gave",
         "type": "exam-sentence",
         "exampleId": "w:give#e-20cb48c1787a8ff6",
@@ -12029,7 +12029,7 @@
         "avoid": "No sound lines.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：可是杰夫的手碰到了滚烫的灶头，他痛得叫了一声。",
         "outputFile": "otter-give--s5--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -12259,7 +12259,7 @@
       "drawability": "C",
       "sentence": {
         "english": "He always participated to the best of his ability in whatever they were doing.",
-        "chinese": "",
+        "chinese": "无论做什么，他总是尽自己最大的努力参与。",
         "highlight": "to the best of his ability",
         "type": "exam-sentence",
         "exampleId": "w:to-the-best-of-ones-ability#e-93941ec03f90a25a",
@@ -12274,7 +12274,7 @@
         "avoid": "No numbers.",
         "people": "person",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：无论做什么，他总是尽自己最大的努力参与。",
         "outputFile": "otter-to-the-best-of-ones-ability--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -12444,7 +12444,7 @@
       "drawability": "B",
       "sentence": {
         "english": "She was in high spirits.",
-        "chinese": "",
+        "chinese": "她情绪高涨。",
         "highlight": "spirits",
         "type": "exam-sentence",
         "exampleId": "w:spirit#e-c4c4c1286c654a2b",
@@ -12459,7 +12459,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：她情绪高涨。",
         "outputFile": "otter-spirit--s2--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -12479,7 +12479,7 @@
       "drawability": "B",
       "sentence": {
         "english": "All of a sudden, Mateo jumped up from where he was sitting on the kitchen floor.",
-        "chinese": "",
+        "chinese": "突然，马特奥从厨房地板上跳了起来。",
         "highlight": "All of a sudden",
         "type": "exam-sentence",
         "exampleId": "w:all-of-a-sudden#e-dac095c240e6b449",
@@ -12494,7 +12494,7 @@
         "avoid": "No motion lines.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：突然，马特奥从厨房地板上跳了起来。",
         "outputFile": "otter-all-of-a-sudden--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -12874,7 +12874,7 @@
       "drawability": "B",
       "sentence": {
         "english": "She has to travel on business.",
-        "chinese": "",
+        "chinese": "她得出差。",
         "highlight": "on business",
         "type": "exam-sentence",
         "exampleId": "w:on-business#e-7c26cd0164935fe6",
@@ -12889,7 +12889,7 @@
         "avoid": "No signs.",
         "people": "person",
         "sceneCategory": "travel",
-        "altZh": "配图：",
+        "altZh": "配图：她得出差。",
         "outputFile": "otter-on-business--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -13780,7 +13780,7 @@
       "drawability": "B",
       "sentence": {
         "english": "We were stuck in the middle of the lake with a dead motor.",
-        "chinese": "",
+        "chinese": "我们被困在湖中央，马达也坏了。",
         "highlight": "in the middle of",
         "type": "exam-sentence",
         "exampleId": "w:in-the-middle-of-sth#e-e8f0d51d334adda2",
@@ -13795,7 +13795,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我们被困在湖中央，马达也坏了。",
         "outputFile": "otter-in-the-middle-of-sth--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -13845,7 +13845,7 @@
       "drawability": "B",
       "sentence": {
         "english": "I caught her just in time and noticed her swollen knee.",
-        "chinese": "",
+        "chinese": "我及时扶住了她，发现她的膝盖肿了。",
         "highlight": "just in time",
         "type": "exam-sentence",
         "exampleId": "w:just-in-time#e-70b889521f66d5bb",
@@ -13860,7 +13860,7 @@
         "avoid": "No motion lines.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我及时扶住了她，发现她的膝盖肿了。",
         "outputFile": "otter-just-in-time--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -13880,7 +13880,7 @@
       "drawability": "B",
       "sentence": {
         "english": "Oliver’s skills got better, but he still looked up to Peter.",
-        "chinese": "",
+        "chinese": "奥利弗的技术进步了，但他仍然敬佩彼得。",
         "highlight": "looked up to",
         "type": "exam-sentence",
         "exampleId": "w:look-up-to#e-a5566cf55c98a2d7",
@@ -13895,7 +13895,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "sport",
-        "altZh": "配图：",
+        "altZh": "配图：奥利弗的技术进步了，但他仍然敬佩彼得。",
         "outputFile": "otter-look-up-to--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -13915,7 +13915,7 @@
       "drawability": "B",
       "sentence": {
         "english": "One day, while shopping, I noticed that one of my mittens was missing.",
-        "chinese": "",
+        "chinese": "有一天购物时，我发现一只连指手套不见了。",
         "highlight": "missing",
         "type": "exam-sentence",
         "exampleId": "w:missing#e-42e46ffb71d88014",
@@ -13930,7 +13930,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：有一天购物时，我发现一只连指手套不见了。",
         "outputFile": "otter-missing--s1--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -14010,7 +14010,7 @@
       "drawability": "C",
       "sentence": {
         "english": "At every stop, Jim accepted the parting good wishes of families that had become his own.",
-        "chinese": "",
+        "chinese": "每到一站，吉姆都接受那些已成为他家人的人们的临别祝福。",
         "highlight": "parting",
         "type": "exam-sentence",
         "exampleId": "w:part#e-18196fec4d7e5631",
@@ -14025,7 +14025,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：每到一站，吉姆都接受那些已成为他家人的人们的临别祝福。",
         "outputFile": "otter-part--s7--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -14165,7 +14165,7 @@
       "drawability": "A",
       "sentence": {
         "english": "It has a pointed roof.",
-        "chinese": "",
+        "chinese": "它有一个尖尖的屋顶。",
         "highlight": "pointed",
         "type": "exam-sentence",
         "exampleId": "w:point#e-76dedeae8744c923",
@@ -14180,7 +14180,7 @@
         "avoid": "No people.",
         "people": "none",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：它有一个尖尖的屋顶。",
         "outputFile": "otter-point--s11--b012--v3.svg"
       },
       "styleVersion": 3,
@@ -14230,7 +14230,7 @@
       "drawability": "B",
       "sentence": {
         "english": "As they came in my direction, I put on my brightest and happiest smile.",
-        "chinese": "",
+        "chinese": "他们朝我走来时，我露出了最灿烂、最开心的笑容。",
         "highlight": "put on",
         "type": "exam-sentence",
         "exampleId": "w:put-on#e-567801981975849c",
@@ -14245,7 +14245,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：他们朝我走来时，我露出了最灿烂、最开心的笑容。",
         "outputFile": "otter-put-on--s1--b012--v3.svg"
       },
       "styleVersion": 3,

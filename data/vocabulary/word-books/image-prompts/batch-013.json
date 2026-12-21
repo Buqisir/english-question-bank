@@ -4835,7 +4835,7 @@
       "drawability": "C",
       "sentence": {
         "english": "With his heart in his mouth, Kevin grabbed Mrs. Hill’s home phone and called the police.",
-        "chinese": "",
+        "chinese": "凯文心都提到了嗓子眼，抓起希尔太太家的电话报了警。",
         "highlight": "heart in his mouth",
         "type": "exam-sentence",
         "exampleId": "w:heart-in-ones-mouth#e-698f59af6eef0fd7",
@@ -4850,7 +4850,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：凯文心都提到了嗓子眼，抓起希尔太太家的电话报了警。",
         "outputFile": "otter-heart-in-ones-mouth--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -5080,7 +5080,7 @@
       "drawability": "B",
       "sentence": {
         "english": "As far as I can remember, I’ve always been a night owl.",
-        "chinese": "",
+        "chinese": "在我的记忆里，我一直是个夜猫子。",
         "highlight": "night owl",
         "type": "exam-sentence",
         "exampleId": "w:night-owl#e-9171f10056d5ec37",
@@ -5095,7 +5095,7 @@
         "avoid": "No clocks.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：在我的记忆里，我一直是个夜猫子。",
         "outputFile": "otter-night-owl--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -5625,7 +5625,7 @@
       "drawability": "A",
       "sentence": {
         "english": "I was sitting on the grass nearby waiting for the sun to set.",
-        "chinese": "",
+        "chinese": "我坐在附近的草地上，等着太阳落山。",
         "highlight": "set",
         "type": "exam-sentence",
         "exampleId": "w:set#e-b98f9f6ea67431c0",
@@ -5640,7 +5640,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：我坐在附近的草地上，等着太阳落山。",
         "outputFile": "otter-set--s12--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -5990,7 +5990,7 @@
       "drawability": "B",
       "sentence": {
         "english": "The neighborhood children would sometimes look over the fence, their eyes wide with wonder.",
-        "chinese": "",
+        "chinese": "附近的孩子们有时会从篱笆上往里看，眼睛里满是惊奇。",
         "highlight": "wonder",
         "type": "exam-sentence",
         "exampleId": "w:wonder#e-4fef05c886a361c4",
@@ -6005,7 +6005,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：附近的孩子们有时会从篱笆上往里看，眼睛里满是惊奇。",
         "outputFile": "otter-wonder--s3--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -6325,7 +6325,7 @@
       "drawability": "B",
       "sentence": {
         "english": "We cleaned out the mud and lined the edge with pretty stones.",
-        "chinese": "",
+        "chinese": "我们把泥清理干净，在边上摆了一圈漂亮的石头。",
         "highlight": "pretty",
         "type": "exam-sentence",
         "exampleId": "w:pretty#e-6adf76306936b69e",
@@ -6340,7 +6340,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：我们把泥清理干净，在边上摆了一圈漂亮的石头。",
         "outputFile": "otter-pretty--s2--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -6691,7 +6691,7 @@
       "drawability": "C",
       "sentence": {
         "english": "The years went by, and my first grandchild Gordon was born.",
-        "chinese": "",
+        "chinese": "一年年过去，我的第一个孙子戈登出生了。",
         "highlight": "went by",
         "type": "exam-sentence",
         "exampleId": "w:go-by#e-63420a248ee806c1",
@@ -6706,7 +6706,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：一年年过去，我的第一个孙子戈登出生了。",
         "outputFile": "otter-go-by--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -6996,7 +6996,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Leo leaned comfortably against her arm, completely absorbed in their shared discovery.",
-        "chinese": "",
+        "chinese": "利奥舒服地靠在她的胳膊上，完全沉浸在他们共同的发现里。",
         "highlight": "shared",
         "type": "exam-sentence",
         "exampleId": "w:share#e-e48aee83d5ac99fa",
@@ -7011,7 +7011,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：利奥舒服地靠在她的胳膊上，完全沉浸在他们共同的发现里。",
         "outputFile": "otter-share--s5--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -8592,7 +8592,7 @@
       "drawability": "C",
       "sentence": {
         "english": "He talked about his grandchildren and told Heidi a silly joke as he examined her injury.",
-        "chinese": "",
+        "chinese": "他给海蒂检查伤口时，聊起了他的孙子孙女，还讲了个傻乎乎的笑话。",
         "highlight": "silly",
         "type": "exam-sentence",
         "exampleId": "w:silly#e-9217747e3a3e8e34",
@@ -8607,7 +8607,7 @@
         "avoid": "No speech bubbles.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：他给海蒂检查伤口时，聊起了他的孙子孙女，还讲了个傻乎乎的笑话。",
         "outputFile": "otter-silly--s2--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -8747,7 +8747,7 @@
       "drawability": "B",
       "sentence": {
         "english": "On a hot summer day, a cold drink is a welcome treat.",
-        "chinese": "",
+        "chinese": "炎热的夏日里，一杯冷饮是令人开心的享受。",
         "highlight": "welcome",
         "type": "exam-sentence",
         "exampleId": "w:welcome#e-03a6a27f4e219736",
@@ -8762,7 +8762,7 @@
         "avoid": "No text.",
         "people": "hands",
         "sceneCategory": "close-up",
-        "altZh": "配图：",
+        "altZh": "配图：炎热的夏日里，一杯冷饮是令人开心的享受。",
         "outputFile": "otter-welcome--s3--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -9892,7 +9892,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Practice makes perfect.",
-        "chinese": "",
+        "chinese": "熟能生巧。",
         "highlight": "Practice makes perfect",
         "type": "exam-sentence",
         "exampleId": "w:practice-makes-perfect#e-ee498da6f1c64b8d",
@@ -9907,7 +9907,7 @@
         "avoid": "No music notes.",
         "people": "person",
         "sceneCategory": "home",
-        "altZh": "配图：",
+        "altZh": "配图：熟能生巧。",
         "outputFile": "otter-practice-makes-perfect--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -10047,7 +10047,7 @@
       "drawability": "C",
       "sentence": {
         "english": "After a while, she packed her knitting and slowly walked away into the crowd.",
-        "chinese": "",
+        "chinese": "过了一会儿，她收起毛线活，慢慢走进了人群。",
         "highlight": "After a while",
         "type": "exam-sentence",
         "exampleId": "w:after-a-while#e-cd735dd99c075dab",
@@ -10062,7 +10062,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "street",
-        "altZh": "配图：",
+        "altZh": "配图：过了一会儿，她收起毛线活，慢慢走进了人群。",
         "outputFile": "otter-after-a-while--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -10802,7 +10802,7 @@
       "drawability": "C",
       "sentence": {
         "english": "The boy is in the hospital and doctors say he’ll be OK.",
-        "chinese": "",
+        "chinese": "男孩在医院里，医生说他会没事的。",
         "highlight": "OK",
         "type": "exam-sentence",
         "exampleId": "w:ok#e-97d0a6e35d87cd69",
@@ -10817,7 +10817,7 @@
         "avoid": "No text.",
         "people": "people",
         "sceneCategory": "public",
-        "altZh": "配图：",
+        "altZh": "配图：男孩在医院里，医生说他会没事的。",
         "outputFile": "otter-ok--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -11167,7 +11167,7 @@
       "drawability": "C",
       "sentence": {
         "english": "As night fell, panic set in.",
-        "chinese": "",
+        "chinese": "夜幕降临，恐慌开始蔓延。",
         "highlight": "set in",
         "type": "exam-sentence",
         "exampleId": "w:set-in#e-b5f791082f7332ca",
@@ -11182,7 +11182,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "nature",
-        "altZh": "配图：",
+        "altZh": "配图：夜幕降临，恐慌开始蔓延。",
         "outputFile": "otter-set-in--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -11504,7 +11504,7 @@
       "drawability": "C",
       "sentence": {
         "english": "Each detail brought her creation to life, and she couldn’t help but smile with pride.",
-        "chinese": "",
+        "chinese": "每个细节都让她的作品活了起来，她忍不住骄傲地笑了。",
         "highlight": "couldn’t help but",
         "type": "exam-sentence",
         "exampleId": "w:couldnt-help-but#e-538c54faef80c952",
@@ -11519,7 +11519,7 @@
         "avoid": "No text.",
         "people": "person",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：每个细节都让她的作品活了起来，她忍不住骄傲地笑了。",
         "outputFile": "otter-couldnt-help-but--s1--b013--v3.svg"
       },
       "styleVersion": 3,
@@ -11599,7 +11599,7 @@
       "drawability": "C",
       "sentence": {
         "english": "In the silence, each sound drew looks from other readers.",
-        "chinese": "",
+        "chinese": "在寂静中，每一点声响都引来其他读者的目光。",
         "highlight": "drew looks from",
         "type": "exam-sentence",
         "exampleId": "w:draw-sth-from-sth#e-abd292d5e55b8a19",
@@ -11614,7 +11614,7 @@
         "avoid": "No sound lines.",
         "people": "people",
         "sceneCategory": "school",
-        "altZh": "配图：",
+        "altZh": "配图：在寂静中，每一点声响都引来其他读者的目光。",
         "outputFile": "otter-draw-sth-from-sth--s3--b013--v3.svg"
       },
       "styleVersion": 3,

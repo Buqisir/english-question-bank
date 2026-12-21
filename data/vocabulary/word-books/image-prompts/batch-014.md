@@ -121,7 +121,7 @@
 | 113 | play one's part | 短语 尽自己的一份力；发挥应有的作用 | Everyone played their part in cleaning the beach. | 新写已批 | people | nature | Kids with bags and gloves pick up litter on a beach. |
 | 114 | prepare | v. 筹备（活动） | He prepared a retirement party. | 真题 | people | work | A man hangs streamers in a hall for a party while colleagues set out food. |
 | 115 | put down roots | 短语 在某地扎根；安顿下来长期居住 | They bought a small house and put down roots. | 新写已批 | people | home | A young couple plants a tree in front of a small new house. |
-| 116 | round out | 短语 补充所缺的部分，使整体更完整 | The arugulawas to make a nice green salad, rounding out a roast chicken dinner. | 真题 | none | home | A roast chicken dinner with a green salad on a table. |
+| 116 | round out | 短语 补充所缺的部分，使整体更完整 | The arugula was to make a nice green salad, rounding out a roast chicken dinner. | 真题 | none | home | A roast chicken dinner with a green salad on a table. |
 | 117 | size (sb/sth) up | 短语 估量某人或某事；判断形势 | The cat sized up the jump to the wall. | 新写已批 | none | home | A cat crouches, eyes fixed on the top of a garden wall. |
 | 118 | special | n. 特色菜 | The waiter brought us the chef's special. | 新写已批 | hands | public | Hands set a steaming special dish on a restaurant table. |
 | 119 | stick the landing | 短语 漂亮地收尾；出色地完成最后一步 | The gymnast stuck the landing. | 新写已批 | person | sport | A gymnast lands with arms raised off a balance beam. |

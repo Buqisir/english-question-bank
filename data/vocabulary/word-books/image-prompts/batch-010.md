@@ -25,7 +25,7 @@
 | 17 | sale | n. 出售物品的活动 | She went to a yard sale. | 真题 | people | street | A front-yard sale: tables of old toys, lamps and books on the lawn; a woman picks up a lamp while the owner waits nearby. |
 | 18 | burn | v. 灼伤；使灼痛；感到灼热 | The hot pan burned her finger. | 新写已批 | hands | close-up | A hand jerks back from the handle of a hot frying pan on a stove, steam rising. |
 | 19 | circle | n. 圈子；团体 | She has a small circle of close friends. | 新写已批 | people | nature | Four friends sit in a circle on the grass in a park, laughing and sharing snacks. |
-| 20 | dark | n. 黑暗；天黑 | A torchalong with suitable clothing is essential for walking in the dark. | 真题 | people | nature | Two hikers in warm jackets walk along a forest path at night, one torch beam lighting the way. |
+| 20 | dark | n. 黑暗；天黑 | A torch along with suitable clothing is essential for walking in the dark. | 真题 | people | nature | Two hikers in warm jackets walk along a forest path at night, one torch beam lighting the way. |
 | 21 | glass | n. 眼镜 | She wears glasses. | 真题 | person | close-up | A girl at a desk pushes her round glasses up her nose while reading. |
 | 22 | instruction | n. 教学；指导 | The coach gives swimming instruction to beginners. | 新写已批 | people | sport | At a pool, a coach in the water holds a child's hands as the child practices kicking; other kids wait on the edge. |
 | 23 | sit | v. 位于某处 | A lunch bag sat on the table, with a sandwich, snacks, a drink, and coffee inside. | 真题 | none | home | An open paper lunch bag on a kitchen table with a sandwich, snacks, a drink bottle and a coffee cup peeking out. |
