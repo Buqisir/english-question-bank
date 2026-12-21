@@ -9,15 +9,15 @@
 //   lowercase-start   英文例句以小写字母开头
 //   exam-drift        真题句（带 exampleId）和词典里同一例句的现文不一致（词典修过字，批次还是旧抄本）
 //   glued-word        词典和词形表里都查不到、但能拆成两个已知词的词（多半是粘连，如 thebook）
-//   withdrawn-sense-drawn  义项在某批 withdrawn[] 里整个撤了（scope 缺省 'sense' = 判 N 不配图），别的批次却还有它的条目（不论 --from/--to 都查全部批次）
-//   rotation-after-exception 义项撤图时定了 scope 'rotation'（保留已上线主图、不再出轮换图，如 million/billion 过生词保图例外），又出了轮换图
+//   withdrawn-sense-drawn  义项在某批 withdrawn[] 里整个撤了（scope 缺省 'sense' 或 'vocab-only' = 词典和背词判 N 不配图），别的批次却还有它的条目（不论 --from/--to 都查全部批次）
+//   withdrawn-scope   withdrawn[].scope 不是 sense / vocab-only / image；或 vocab-only 的义项在所有批次里都没写 vocabKeep（过生词要照旧显示的那张图）
 // 警告（不影响退出码）：
 //   unknown-word      词典和词形表里都查不到、也拆不开的小写词（拼写错或超纲词，人工看）
 //   duplicate-sentence 同一例句（去大小写和标点后相同）挂在两个不同义项上；任一方在 020 起的批次为错误，都在旧批为警告
 //   pointing          scene 或 clue 里写了 point / points / pointing（防止写进指点动作；Nobody points / No pointing 不算）
 //   numeric-sense     判画的义项词性是 num. 或释义带平均/倍/百分/总数/十亿/百万/比率（数值刻度类按口径一判 N）。
-//                     例外（指导线程 12-21 PT）：数得清的小数词（zero–twenty、first–twentieth 的 num. 义项，画面里几样东西能一个个数清）不报；
-//                     scope 'rotation' 定过保图例外的不报。hundred、thousand 以上的大数和倍数、比率、平均、百分比、统计、总数照报。
+//                     例外（指导线程 12-21 PT）：数得清的小数词（zero–twenty、first–twentieth 的 num. 义项，画面里几样东西能一个个数清）不报。
+//                     hundred、thousand 以上的大数和倍数、比率、平均、百分比、统计、总数照报（已按 vocab-only 撤图的不在 items 里，自然不报）。
 //   colour-word       scene 或 clue 里有颜色词（黑白线稿画不出颜色区别）；颜色词本身的义项（颜色词填色表）除外
 //   sound-light       释义是声音或光（声/响/音/噪/叫/光/亮/照/闪），scene 里却没写人的反应或投影、亮斑（声音画人的反应，光画投影或亮斑轮廓）
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
@@ -125,15 +125,23 @@ const colourFillSenses = new Set(existsSync(colourFillFile) ? (JSON.parse(readFi
 const NUMERIC_GLOSS = /平均|倍|百分|总数|十亿|百万|比率/
 const SMALL_NUMBERS = new Set(('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty ' +
   'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth').split(' '))
-// 撤图口径（指导线程 12-21 PT）：withdrawn[].scope 缺省 'sense'（整个义项判 N）；'rotation'（保留已上线主图、不再出轮换图）；'image'（只撤这一张坏图，义项照常）。
+// 撤图口径（指导线程 12-21 PT）：withdrawn[].scope 缺省 'sense'（整个义项判 N）；'vocab-only'（词典和背词判 N，过生词 3000 词照旧显示
+// vocabKeep 那张图，「过生词保图例外」）；'image'（只撤这一张坏图，义项照常）。
+const SCOPES = new Set(['sense', 'vocab-only', 'image'])
 const withdrawnScope = new Map()
+const vocabKept = new Set()
+const scopeProblems = []
 for (const f of readdirSync(PROMPTS).filter((f) => /^batch-\d{3}\.json$/.test(f)).sort()) {
   for (const w of JSON.parse(readFileSync(join(PROMPTS, f), 'utf8')).withdrawn ?? []) {
     const scope = w.scope ?? 'sense'
-    if (scope === 'image' || withdrawnScope.get(w.otterSenseId)?.scope === 'sense') continue
-    withdrawnScope.set(w.otterSenseId, { scope, where: `${f.slice(6, 9)}#${w.seq ?? w.batchIndex}` })
+    const where = `${f.slice(6, 9)}#${w.seq ?? w.batchIndex}`
+    if (!SCOPES.has(scope)) scopeProblems.push({ w, where, detail: `scope ${scope} 不认识` })
+    if (w.vocabKeep) vocabKept.add(w.otterSenseId)
+    if (scope === 'image' || withdrawnScope.has(w.otterSenseId)) continue
+    withdrawnScope.set(w.otterSenseId, { scope, where })
   }
 }
+for (const [senseId, w] of withdrawnScope) if (w.scope === 'vocab-only' && !vocabKept.has(senseId)) scopeProblems.push({ w: { otterSenseId: senseId }, where: w.where, detail: 'vocab-only 没有 vocabKeep' })
 const allBatches = readdirSync(PROMPTS).map((f) => /^batch-(\d{3})\.json$/.exec(f)).filter(Boolean).map((m) => Number(m[1])).sort((a, b) => a - b)
 const problems = []
 const sentenceOwners = new Map() // 规范化例句 → [{batch, item}]
@@ -163,8 +171,7 @@ for (const n of batches) {
       else if (!String(item.draw?.scene ?? '').toLowerCase().includes(clue.toLowerCase())) add('error', 'clue-not-in-scene', n, item, clue)
     }
     const smallNumber = /\bnum\b/i.test(item.pos ?? '') && SMALL_NUMBERS.has(String(item.headword ?? '').toLowerCase()) && !NUMERIC_GLOSS.test(item.sense ?? '')
-    const keptException = withdrawnScope.get(item.otterSenseId)?.scope === 'rotation'
-    if ((/\bnum\b/i.test(item.pos ?? '') || NUMERIC_GLOSS.test(item.sense ?? '')) && !smallNumber && !keptException) add('warn', 'numeric-sense', n, item, `${item.pos ?? ''} ${item.sense ?? ''}`)
+    if ((/\bnum\b/i.test(item.pos ?? '') || NUMERIC_GLOSS.test(item.sense ?? '')) && !smallNumber) add('warn', 'numeric-sense', n, item, `${item.pos ?? ''} ${item.sense ?? ''}`)
     const isColourSense = colourFillSenses.has(item.otterSenseId) || COLOURS.includes(String(item.headword ?? '').toLowerCase())
     if (!isColourSense) {
       const text = `${item.draw?.scene ?? ''} ${item.draw?.clue ?? ''}`
@@ -222,10 +229,10 @@ for (const n of allBatches) {
   for (const item of JSON.parse(readFileSync(join(PROMPTS, `batch-${String(n).padStart(3, '0')}.json`), 'utf8')).items ?? []) {
     const w = withdrawnScope.get(item.otterSenseId)
     if (!w) continue
-    if (w.scope === 'sense') add('error', 'withdrawn-sense-drawn', n, item, `已在 ${w.where} 整个撤图`)
-    else if (w.scope === 'rotation' && item.slot === 'rotation') add('error', 'rotation-after-exception', n, item, `${w.where} 定了保留主图、不再出轮换图`)
+    add('error', 'withdrawn-sense-drawn', n, item, `已在 ${w.where} 整个撤图（${w.scope}）`)
   }
 }
+for (const p of scopeProblems) problems.push({ level: 'error', rule: 'withdrawn-scope', batch: Number(p.where.slice(0, 3)), seq: p.w.seq ?? null, senseId: p.w.otterSenseId, headword: p.w.headword ?? null, type: null, english: null, detail: p.detail })
 
 for (const owners of sentenceOwners.values()) {
   const senses = new Set(owners.map((o) => o.item.otterSenseId))

@@ -17685,8 +17685,7 @@
       "sense": "百万",
       "outputFile": "otter-million--s1--b015r1--v3.svg",
       "reason": "12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）",
-      "scope": "rotation",
-      "scopeNote": "过生词 3000 词保图例外：保留已上线主图，不再出轮换图（指导线程 12-21 PT）"
+      "scope": "vocab-only"
     },
     {
       "seq": 68,
@@ -17695,8 +17694,7 @@
       "sense": "百万",
       "outputFile": "otter-million--s1--b015r2--v3.svg",
       "reason": "12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）",
-      "scope": "rotation",
-      "scopeNote": "过生词 3000 词保图例外：保留已上线主图，不再出轮换图（指导线程 12-21 PT）"
+      "scope": "vocab-only"
     },
     {
       "seq": 158,

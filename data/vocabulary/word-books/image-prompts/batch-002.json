@@ -1109,36 +1109,6 @@
    "styleVersion": 3
   },
   {
-   "seq": 43,
-   "chunk": 1,
-   "learningOrder": 149,
-   "gaokaoEntryId": "gaokao-frequency-1752-billion",
-   "otterSenseId": "w:billion#s1",
-   "headword": "billion",
-   "sense": "十亿",
-   "sentence": {
-    "english": "The population of the country is over one billion.",
-    "chinese": "这个国家的人口超过十亿。",
-    "highlight": "billion",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-1752-billion:a"
-   },
-   "drawStatus": "library-pick",
-   "library": {
-    "source": "koboyo",
-    "slug": "crowd-people",
-    "file": "data/vocabulary/word-books/image-prompts/library-picks-002/crowd-people.svg",
-    "sha256": "d478d505568c74eb2eb43d1e76a13a19cdfa024ca1308fd509b37dee45de8da2",
-    "officialPageUrl": "https://koboyo.com/icons/crowd-people",
-    "officialSvgUrl": "https://koboyo.com/icons/svg/crowd-people.svg",
-    "checkedAt": "2026-12-14",
-    "mode": "direct-sense",
-    "weak": true,
-    "sha256Recorded": "4e273d65fd27bafb4bb08f212b31f59f833568d129643c0ad14e468f1273097f"
-   },
-   "note": "偏弱：图和义项只是大致对得上"
-  },
-  {
    "seq": 44,
    "chunk": 1,
    "learningOrder": 150,
@@ -25901,6 +25871,25 @@
    "sense": "平均数",
    "outputFile": "gaokao-frequency-0675-average--glasses-water-average--v3.svg",
    "reason": "12-21 PT 指导线程：数值义项（比率、平均）主图和已撤的轮换图口径一致，一起撤"
+  },
+  {
+   "seq": 43,
+   "otterSenseId": "w:billion#s1",
+   "headword": "billion",
+   "sense": "十亿",
+   "outputFile": "crowd-people.svg",
+   "reason": "12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图",
+   "scope": "vocab-only",
+   "vocabKeep": {
+    "entryId": "gaokao-frequency-1752-billion",
+    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/crowd-people.svg",
+    "alt": "上行是 1 后接三组三个零，下行是 1,000 million",
+    "version": "word-books-koboyo-full-v1",
+    "binding": {
+     "mode": "direct-sense",
+     "displayContract": "image_may_appear_with_headword_only"
+    }
+   }
   }
  ]
 }
