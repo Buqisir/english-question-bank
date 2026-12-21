@@ -167,3 +167,15 @@ test('validateBlockPlan: orphanAccepted is only ever true and only on the contin
   assert.throws(() => validateBlockPlan({ ...plan, orphanAccepted: false }, 'listening8'), /分块分页计划无效/)
   assert.throws(() => validateBlockPlan({ ...plan, tier: 'over' }, 'listening8'), /分块分页计划无效/)
 })
+
+test('a k-page block fills k − 0.5 pages, unless it cannot fit one page fewer and pages are the lever (R2, halfRelaxed)', () => {
+  // About 1.1 pages at 15pt and 1.4 pages at 20pt: one page never fits.
+  const m = model(1, { fixed: 275, slope: 35 })
+  const tier = { ...options(flex15), budget: 2, maxSpan: 2 }
+  assert.equal(solveBlockPlan(m, units(1), tier), null)
+  const relaxed = solveBlockPlan(m, units(1), { ...tier, halfRelaxed: true })
+  assert.equal(relaxed.plan[0].span, 2)
+  // A block that fits one page fewer is still never stretched over a mostly empty page.
+  const short = solveBlockPlan(model(1), units(1), { ...tier, halfRelaxed: true })
+  assert.equal(short.plan[0].span, 1)
+})

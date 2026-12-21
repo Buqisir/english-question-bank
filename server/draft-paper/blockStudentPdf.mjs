@@ -299,7 +299,8 @@ function solveOnce(model, units, options, target, good) {
         if (block.lh === null) continue
         // Fable 12-20 (2021 浙江 1 月): a spare page is not spent stretching a
         // block that fits one page fewer into a mostly empty last page.
-        if (span > 1 && blockHeight(model, units, from, to, block.lh, { ...STANDARD_BOX, ...block.box }) < (span - 0.5) * model.areaPt) continue
+        if (span > 1 && blockHeight(model, units, from, to, block.lh, { ...STANDARD_BOX, ...block.box }) < (span - 0.5) * model.areaPt
+          && (!options.halfRelaxed || evaluateBlock(model, units, from, to, span - 1, target, options).lh !== null)) continue
         const rest = solve(to + 1, used + span)
         if (!rest) continue
         const candidate = {
@@ -729,12 +730,34 @@ function clozeLayouts(tier, layouts, units) {
 // not a target). Only when all three fail does it keep the no-listening plan
 // and run over 12 pages (reported to the Owner, never dropped).
 const COMFORT_PAGE_LIMIT = 12
-function comfortBodyTiers(budget) {
-  return [
-    Object.freeze({ ...NO_LISTENING_TIERS[0], budget, maxSpan: Math.min(3, budget) }),
-    Object.freeze({ ...NO_LISTENING_TIERS[1], budget, maxSpan: budget }),
-    Object.freeze({ ...NO_LISTENING_TIERS[2], budget, maxSpan: budget }),
-  ]
+// Guidance 12-21 (R2): when the listening-comfort body has to leave the
+// no-listening plan it keeps that plan's tier and never goes below its boxes,
+// adding one page at a time up to the pages left; only then may the boxes
+// shrink to the paper's floor (again from the fewest pages), and only then
+// does the tier drop. Within one page count the solver trades as everywhere
+// else: the box yields first, then the leading (Owner 12-17), but never below
+// the kept boxes before the second step.
+// Guidance 12-21 (R2, 黄冈二模): here pages are the lever, so the rule that a
+// k-page block fills at least k − 0.5 pages applies only when the block would
+// fit one page fewer at all (halfRelaxed); without that a group a little over
+// one page could never take the extra page it needs.
+function comfortYieldTiers(tiers, firstBudget, lastBudget, keepBox) {
+  return tiers.flatMap(tier => {
+    const first = Math.min(firstBudget(tier), lastBudget)
+    const budgets = Array.from({ length: lastBudget - first + 1 }, (_, extra) => first + extra)
+    const at = (budget, floor) => Object.freeze({ ...tier, budget, halfRelaxed: true, ...(floor ? { floor } : {}),
+      maxSpan: tier.maxSpan === 3 ? Math.min(3, budget) : Math.min(tier.maxSpan, budget) })
+    return [...budgets.map(budget => at(budget, keepBox)), ...budgets.map(budget => at(budget, null))]
+  })
+}
+
+// The boxes a no-listening plan used (standard where a family is absent).
+function keptBox(plan) {
+  return Object.freeze({ ...STANDARD_BOX, ...plan.answerBoxHeightsMm })
+}
+
+function comfortBodyTiers(budget, keepBox) {
+  return comfortYieldTiers(NO_LISTENING_TIERS.slice(0, 3), () => budget, budget, keepBox)
 }
 
 async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null) {
@@ -758,7 +781,7 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
   if (target + noListeningPlan.pageCount > COMFORT_PAGE_LIMIT) {
     if (!bodyHtml) throw planError('有听力大字会超过 12 页，需要无听力正文重新规划')
     try {
-      const replanned = await planNoListening8(bodyHtml, render, comfortBodyTiers(COMFORT_PAGE_LIMIT - target))
+      const replanned = await planNoListening8(bodyHtml, render, comfortBodyTiers(COMFORT_PAGE_LIMIT - target, keptBox(noListeningPlan)))
       body = replanned.plan
       log.push({ tier: 'body', budget: COMFORT_PAGE_LIMIT - target, picked: body.tier, pages: body.pageCount })
     } catch (error) {
@@ -792,12 +815,7 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
       orphanRounds += 1
       forced.push(...orphans.map(at => units[at].id).filter(id => !forced.includes(id)))
       const from = Math.max(0, NO_LISTENING_TIERS.findIndex(tier => tier.tier === body.tier))
-      // Fewest extra pages first inside each tier (one more page at a time).
-      const tiers = NO_LISTENING_TIERS.slice(from).flatMap(tier => {
-        const first = Math.min(tier.budget, bodyBudget)
-        return Array.from({ length: bodyBudget - first + 1 }, (_, extra) => ({ ...tier, budget: first + extra,
-          maxSpan: tier.maxSpan === 3 ? 3 : Math.min(tier.maxSpan, first + extra) }))
-      })
+      const tiers = comfortYieldTiers(NO_LISTENING_TIERS.slice(from), tier => tier.budget, bodyBudget, keptBox(noListeningPlan))
       try {
         body = (await planNoListening8(bodyHtml, render, tiers, forced)).plan
       } catch (error) {
@@ -818,8 +836,8 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
   throw planError('有听力大字：听力在 16pt 也排不进计划页数，或后面的块未按计划落页', { log })
 }
 
-// One leading for the whole paper, listening first, natural flow. The box
-// yields first, but only when it buys ≥0.5pt of leading.
+// One leading for the whole paper, listening first, natural flow. Candidates
+// compare by pages, then leading, then box (R1, see searchContinuous).
 async function planListening8(html, render) {
   const parts = splitUnits(styledBase(html, 'listening8', STANDARD_BOX))
   assertListening(parts, true)
@@ -890,30 +908,47 @@ async function planListening8(html, render) {
     return {}
   }
   async function searchContinuous() {
+    // Guidance 12-21 (R1, Owner 12-17「框先让、行距后让」): candidates compare by
+    // pages, then leading (larger first), then box (larger first). So the
+    // largest leading is found at the smallest box the floors allow, and then
+    // the largest box that still fits at that leading is taken. (Before, a
+    // smaller box had to buy ≥0.5pt and the search stopped at 16pt, which kept
+    // big boxes at smaller leading.)
     let pick = null
     let raisedFloor = { ...floor }
-    // The model ignores atomic-question gaps in natural flow; learn its bias from
-    // each rendered fit so the next box starts close to its answer.
-    let bias = 0.75
-    for (const box of boxes) {
-      if (box.application < raisedFloor.application || box.continuation < raisedFloor.continuation) continue
-      // Start just above the calibrated estimate; every candidate is rendered.
+    const unusable = new Set()
+    const allowed = () => boxes.filter(box => box.application >= raisedFloor.application
+      && box.continuation >= raisedFloor.continuation && !unusable.has(box))
+    const bias = 0.75 // the model ignores atomic-question gaps in natural flow
+    for (let box = allowed().at(-1); box && !pick; box = allowed().at(-1)) {
       const estimate = largestLeading(model, units, 0, units.length - 1, SMALL.budget, box, { min: SMALL.min - 4, max: SMALL.max + 4 })
       const start = Math.max(SMALL.min, Math.min(SMALL.max, estimate === null ? SMALL.min : roundStep(estimate - bias + 0.5)))
-      // A smaller box is only worth rendering when it can buy ≥0.5pt.
-      if (pick && estimate !== null && estimate - bias + 0.5 < pick.lh + 0.5 - 1e-9) continue
       let found = null
+      let failedBox = false
       for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
         const { result, cuts, scales, used, overflow } = await renderFlow(lh, box, [])
         if (overflow) {
           if (overflow !== 'layout') raisedFloor = { ...raisedFloor, [overflow]: box[overflow] + 1 }
+          else unusable.add(box)
+          failedBox = true
           break
         }
         if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts, scales, used }; break }
       }
-      if (found !== null && estimate !== null) bias = estimate - found.lh
-      if (found !== null && (!pick || found.lh >= pick.lh + 0.5)) pick = { box, ...found }
-      if (pick && pick.lh >= SMALL.comfort) break
+      if (failedBox) continue
+      if (!found) break
+      // The estimate may sit low: step the leading up while it still fits.
+      for (let lh = found.lh + STEP; lh <= SMALL.max + 1e-9; lh += STEP) {
+        const { result, cuts, scales, used } = await renderFlow(lh, box, [])
+        if (!(result && fits(result))) break
+        found = { lh, pages: result.pageCount, cuts, scales, used }
+      }
+      pick = { box, ...found }
+    }
+    // Then the largest box that fits at that leading.
+    for (const box of pick ? allowed().filter(entry => entry.application > pick.box.application || entry.continuation > pick.box.continuation) : []) {
+      const { result, cuts, scales, used } = await renderFlow(pick.lh, box, [])
+      if (result && fits(result)) { pick = { box, lh: pick.lh, pages: result.pageCount, cuts, scales, used }; break }
     }
     // Fable 12-18 (2022 浙江 6 月): a paper that ends before page 8 opens its
     // leading up to 18pt to fill the eighth page, top-aligned. Two ways, the
@@ -950,13 +985,21 @@ async function planListening8(html, render) {
       return split
     }
     if (pick && pick.pages < SMALL.budget) {
+      // R1: leading opens first (at the smallest box), then the box grows back.
+      const small = allowed().at(-1) ?? pick.box
       let grown = pick
       for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
-        const fit = await tryFlow(lh, pick.box, pick.cuts, { fill: 'flow' }, pick.scales)
+        const fit = await tryFlow(lh, small, pick.cuts, { fill: 'flow' }, pick.scales)
         if (!fit) break
-        grown = { ...pick, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }
+        grown = { ...pick, box: small, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }
       }
-      const split = grown.pages < SMALL.budget ? await continuationPage(pick.box, grown.lh, pick.cuts, pick.scales) : null
+      if (grown !== pick) {
+        for (const box of allowed().filter(entry => entry.application > grown.box.application || entry.continuation > grown.box.continuation)) {
+          const fit = await tryFlow(grown.lh, box, grown.cuts, { fill: 'restoreBox' }, grown.scales)
+          if (fit) { grown = { ...grown, box, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
+        }
+      }
+      const split = grown.pages < SMALL.budget ? await continuationPage(small, grown.lh, pick.cuts, pick.scales) : null
       pick = split ?? grown
     }
     if (!pick) {
