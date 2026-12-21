@@ -82,7 +82,15 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
         process.removeListener('exit', onParentExit)
         if (error) reject(error); else resolve(value)
       }
-      const timer = setTimeout(() => { stop(); finish(childError(`超过 ${Math.round(deadlineMs / 1000)} 秒未完成`, { timedOut: true })) }, deadlineMs)
+      // On the deadline the build answers once the child (and its Chromium) is
+      // gone, so a retry never overlaps it; the group kill bounds the wait.
+      let timedOut = false
+      const timeoutError = () => childError(`超过 ${Math.round(deadlineMs / 1000)} 秒未完成`, { timedOut: true })
+      const timer = setTimeout(() => {
+        timedOut = true
+        stop()
+        setTimeout(() => finish(timeoutError()), STOP_GRACE_MS + 5_000).unref?.()
+      }, deadlineMs)
       child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-4_000) })
       child.on('message', message => { reply = message })
       child.on('error', error => { stop(); finish(childError(error.message)) })
@@ -90,6 +98,7 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
       child.on('close', (code, signal) => {
         clearTimeout(graceTimer)
         killGroup()
+        if (timedOut) { finish(timeoutError()); return }
         if (reply?.ok && code === 0) { finish(null, reply.results); return }
         if (reply && !reply.ok) { finish(revive(reply.error)); return }
         finish(childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
