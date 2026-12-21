@@ -57,6 +57,16 @@ const NOT_OPENING = {
   'server/unit-pack/routes.mjs::^\\/api\\/unit-packs\\/([^/]+)\\/practice$': 'a practice draft has content blocks only (buildDraftPrintHtml resolves no items)',
 }
 
+// Routes that open through a bounded loader (listeningPlaybackMaxBytes): it refuses an
+// oversized playback before reading it and never uses the validation cache, so a worker
+// prepare cannot help and would read the whole file outside the route's admission.
+// `file::pattern source` -> reason.
+const BOUNDED = {
+  'server/listening-notebook/sharing.mjs::detailPattern': 'shared notebook: bounded playback loader (maxSharedPlaybackBytes), no validation cache',
+  'server/listening-notebook/sharing.mjs::reviewPattern': 'shared notebook: bounded playback loader (maxSharedPlaybackBytes), no validation cache',
+  'server/listening-notebook/sharing.mjs::audioPattern': 'shared clip: bounded playback loader inside the clip admission (maxConcurrent)',
+}
+
 const EXPLICIT = {
   'server/draft-paper/draftPaperRoutes.mjs::^\\/api\\/draft-papers\\/current$': 'only the non-summary read opens the draft',
   'server/draft-paper/draftPaperRoutes.mjs::^\\/api\\/draft-papers\\/current\\/items$': 'the added group comes from the body',
@@ -308,6 +318,7 @@ function main() {
       if (route.declares || (draftById && route.pattern.startsWith('^\\/api\\/draft-papers\\/([^/]+)'))) continue
       if (route.prepares && explicitReason) continue
       if (NOT_OPENING[key]) continue
+      if (BOUNDED[key]) continue
       failures.push(route.prepares
         ? `${file}:${route.line} ${route.pattern} prepares inside the handler but is not listed in EXPLICIT with a reason`
         : `${file}:${route.line} ${route.pattern} opens canonical papers synchronously (via ${route.via.join(', ')}) without canonicalTargets (prepare them off the main thread)`)
@@ -326,6 +337,11 @@ function main() {
   for (const key of Object.keys(EXPLICIT)) {
     const route = routesByKey.get(key)
     if (!route || !route.opens || !route.prepares) failures.push(`EXPLICIT names no route that opens and prepares now: ${key} — update or remove it`)
+  }
+  for (const key of Object.keys(BOUNDED)) {
+    const route = routesByKey.get(key)
+    if (!route || !route.opens) failures.push(`BOUNDED names no route the analysis takes to open: ${key} — remove it`)
+    else if (route.declares) failures.push(`${key} is BOUNDED but declares canonicalTargets: a worker prepare reads the playback unbounded — remove one`)
   }
   for (const key of Object.keys(NOT_OPENING)) {
     const route = routesByKey.get(key)
