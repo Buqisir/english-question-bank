@@ -25,7 +25,7 @@
 | 17 | remain | n. 遗迹 | We visited the remains of an old castle. | 新写已批 | none | travel | Broken stone walls of a castle on a green hill. |
 | 18 | set (sb/sth) against sth | 短语 以……为背景；在……的映衬下 | The white temple was set against the blue mountains. | 新写已批 | none | travel | A small white temple in front of a mountain range. |
 | 19 | somewhere | pron. 某个地方 | Let's find somewhere to sit. | 新写已批 | people | nature | A family with a picnic basket looks around a crowded park lawn. |
-| 20 | step away from sb/sth | 短语 暂时退出；暂时停止参与 | He stepped away from his phone for a week. | 新写已批 | person | nature | A boy fishing at a lake, his phone left in a drawer at home inset shows nothing; just the boy relaxed by the water. |
+| 20 | step away from sb/sth | 短语 暂时退出；暂时停止参与 | He stepped away from his phone for a week. | 新写已批 | hands | home | （重画）By the front door: one hand lays a phone face down on a hallway table while the other hand lifts the strap of a fishing-rod bag; through the open door a path leads down to a lake. |
 | 21 | sure | adj. 稳妥的 | Dandan noodles and mapo tofu are sure bets. | 真题 | none | close-up | Bowls of noodles and a plate of tofu on a restaurant table. |
 | 22 | tomorrow | n. 明天 | I packed my bag for tomorrow. | 新写已批 | hands | home | Hands pack a sandwich and a water bottle into a school bag. |
 | 23 | trouble | n. 故障 | We had car trouble on the way home. | 新写已批 | none | travel | A car with its bonnet up and steam rising, parked on a country road. |
@@ -50,7 +50,7 @@
 | 42 | kill two birds with one stone | 短语 一举两得；一石二鸟 | I walked the dog to the shop and killed two birds with one stone. | 新写已批 | person | street | A girl walks her dog while carrying a bag of groceries. |
 | 43 | level | n. 楼层 | Our car is parked on the top level. | 新写已批 | none | street | A car alone on the open roof level of a multi-storey car park. |
 | 44 | lighten up | 短语 放轻松；别太严肃 | "Lighten up!" his friend laughed. | 新写已批 | people | school | A grinning boy nudges his frowning friend on a bench. |
-| 45 | like magic | 短语 像变魔术一样；神奇地 | The stain disappeared like magic. | 新写已批 | hands | close-up | Hands wipe a clean white shirt with a cloth. |
+| 45 | like magic | 短语 像变魔术一样；神奇地 | The stain disappeared like magic. | 新写已批 | hands | close-up | （重画）Close-up of hands at a table: a cloth has just been lifted from a shirt sleeve, showing clean fabric underneath; a small dish of used stain remover sits beside it, and the other sleeve cuff still has the same dark stain. |
 | 46 | love | adj. 充满关爱的 | She grew up in a loving family. | 新写已批 | people | home | Parents hug their small daughter on the front step. |
 | 47 | make it through (sth) | 短语 熬过去；挺过难关；活下来 | The little tree made it through the cold winter. | 新写已批 | none | nature | A young tree with new buds standing in melting snow. |
 | 48 | make it | 短语 活下来；挺过去 | Thanks to the vet, the puppy made it. | 新写已批 | people | public | A vet hands a bandaged puppy back to a relieved boy. |
@@ -59,13 +59,13 @@
 | 51 | mobile | adj. 能自由活动的 | Rosie was fairly mobile again, chasing rabbits in the park. | 真题 | none | nature | A small dog chasing rabbits across a park lawn. |
 | 52 | modern | n. 现代事物；现代的一面 | Beijing is a city bridging the ancient and the modern. | 真题 | none | street | An old city gate in front of modern glass towers. |
 | 53 | no worries | 短语 别担心；没关系 | "No worries," he said when I spilled his juice. | 新写已批 | people | home | A boy waves off a spilled glass of juice as his friend looks sorry. |
-| 54 | over | adv. 往前俯身 | She bent over to tie her shoe. | 新写已批 | person | street | A girl bends over on a path to tie her shoelace. |
+| 54 | over | adv. 往前俯身 | She bent over to tie her shoe. | 新写已批 | person | street | （重画）Side view on a park path: a girl keeps her legs straight and bends forward at the waist to tie her shoelace. |
 | 55 | over | adv. 翻转；翻到另一面 | Flip the pancake over. | 新写已批 | hands | close-up | Hands flip a pancake in a pan. |
 | 56 | put sb through | 短语 给某人接通或转接电话 | Put her through to Mr. Burton’s secretary. | 真题 | person | work | A receptionist at a desk speaks into a phone headset. |
 | 57 | put | v. 涂抹 | Put some cream on your arm. | 新写已批 | hands | close-up | Fingers rub cream onto a scraped arm. |
 | 58 | rule | v. 统治 | The old king ruled the land for many years. | 新写已批 | person | public | An old king on a throne in a stone hall. |
 | 59 | separate (sth) out | 短语 从整体中分离出来；把……单独分出 | Separate out the egg yolk. | 新写已批 | hands | close-up | Hands pass an egg yolk between shell halves over a bowl. |
-| 60 | shame | n. 遗憾 | It's a shame it rained on sports day. | 新写已批 | none | school | An empty rain-soaked running track with hurdles and abandoned flags. |
+| 60 | shame | n. 遗憾 | It's a shame it rained on sports day. | 新写已批 | people | school | （重画）Inside a classroom on sports day, two or three students in sports clothes lean on the windowsill looking out at the rain; outside the window the wet running track and hurdles stand empty. |
 | 61 | social | adj. 爱交际的 | Some toddlers are very social, but others are shy. | 真题 | people | home | Toddlers play together in a playroom while one hides behind a mother's leg. |
 | 62 | speak up for sb/sth | 短语 为……发声；为……辩护 | She spoke up for the new boy. | 新写已批 | people | school | A girl steps forward beside a quiet new boy as other kids look on. |
 | 63 | talk (sb) through sth | 短语 充分讨论；通过交谈把问题理清楚 | Mum talked me through my worries. | 新写已批 | people | home | A mother sits on a bed talking calmly with her son. |
