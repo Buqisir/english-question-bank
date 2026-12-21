@@ -73,33 +73,32 @@ const gdColumns = packAnswerSheet(gd).pages[0].blocks[0].geometry.columns
   .map(column => `${column[0].number}-${column.at(-1).number}`)
 assert.deepEqual(gdColumns, ['21-29', '30-35', '36-40', '41-49', '50-55'])
 
-// Writing frames come from the task text.
-const cq = buildAnswerSheetModel(chongqing)
+// The application box prints what the paper's own box prints: the canonical
+// given parts the route projects (answerRegion.givenTop / givenBottom), as is.
+const cqGroup = Object.keys(chongqing.content.groups).find(id => /application/.test(id))
+const cq = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: {
+  top: [{ role: 'salutation', text: 'Dear Chris,' }, { role: 'opening', text: 'I’m Li Hua, a student reporter for our school newspaper.' }],
+  bottom: [{ role: 'closing', text: 'Yours,' }, { role: 'signature', text: 'Li Hua' }],
+} } })
 assert.deepEqual(cq.writing[0], {
-  kind: 'application', title: '应用文写作', salutation: 'Dear Chris,',
-  opening: 'I’m Li Hua, a student reporter for our school newspaper.', closing: ['Yours,', 'Li Hua'], heading: '',
+  kind: 'application', title: '应用文写作', headings: [], salutation: 'Dear Chris,',
+  opening: 'I’m Li Hua, a student reporter for our school newspaper.', closing: ['Yours,', 'Li Hua'], drawing: null,
 })
+// No canonical parts: nothing is guessed from the prompt text.
+assert.deepEqual(buildAnswerSheetModel(chongqing).writing[0], { kind: 'application', title: '应用文写作', headings: [], salutation: '', opening: '', closing: [], drawing: null })
 assert.equal(cq.writing[1].starters[0], 'What Skimmy had said made a lot of sense.')
-// The given English sits in the group's last paragraphs on live papers (the
-// instruction holds only the Chinese prompt): letters, notices, speeches.
-const given = lines => ({ passage: { paragraphs: ['假定你是李华……内容包括：', '注意：', '（1）写作词数应为80左右；', ...lines].map(text => ({ text })) } })
-assert.deepEqual(applicationFrame({ instruction: '假定你是李华，……写一封邮件，' }, given(['Dear Chris,', 'I’m writing to share with you an art class I had in a park last Friday', 'Yours,', 'Li Hua'])),
-  { heading: '', salutation: 'Dear Chris,', opening: 'I’m writing to share with you an art class I had in a park last Friday', closing: ['Yours,', 'Li Hua'] })
-assert.deepEqual(applicationFrame({}, given(['Youth and Me'])), { heading: 'Youth and Me', salutation: '', opening: '', closing: [] })
-assert.deepEqual(applicationFrame({}, given(['Notice', 'Dear schoolmates,', 'English Corner', 'September 26, 2025'])),
-  { heading: 'Notice', salutation: 'Dear schoolmates,', opening: '', closing: ['English Corner', 'September 26, 2025'] })
-assert.deepEqual(applicationFrame({}, given(['Mr Harrington,', 'I’m Li Hua, an exchange student at our school.', 'Yours,', 'Li Hua'])),
-  { heading: '', salutation: 'Mr Harrington,', opening: 'I’m Li Hua, an exchange student at our school.', closing: ['Yours,', 'Li Hua'] })
-assert.deepEqual(applicationFrame({}, given(['Should Parents Track Their Children?', 'Good morning, everyone!'])),
-  { heading: 'Should Parents Track Their Children?', salutation: 'Good morning, everyone!', opening: '', closing: [] })
-assert.deepEqual(applicationFrame({}, given(['Good morning, everyone!', 'Thank you for listening.'])),
-  { heading: '', salutation: 'Good morning, everyone!', opening: '', closing: ['Thank you for listening.'] })
-assert.deepEqual(applicationFrame({}, given(['NOTICE', 'The School English Club'])), { heading: 'NOTICE', salutation: '', opening: '', closing: ['The School English Club'] })
+// A title, a speech opening, two titles to choose from: printed as the box has them.
+assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'Youth and Me' }], bottom: [] }), { headings: ['Youth and Me'], salutation: '', opening: '', closing: [], drawing: null })
+// The paper's drawing box comes along, and still fits two faces.
+const drawn = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: { top: [{ role: 'salutation', text: 'Dear Tom,' }], bottom: [], drawing: '（做图处）' } } })
+assert.equal(drawn.writing[0].drawing, '（做图处）')
+assert.ok(buildAnswerSheetHtml(drawn).includes('class="drawing-box"'))
+assert.ok(packAnswerSheet(drawn).pages.length <= 2)
+assert.deepEqual(applicationFrame({ top: [{ role: 'opening', text: 'Good morning! Today I’m honored to talk about my handicraft.' }], bottom: [{ role: 'closing', text: 'Thank you for listening.' }] }),
+  { headings: [], salutation: '', opening: 'Good morning! Today I’m honored to talk about my handicraft.', closing: ['Thank you for listening.'], drawing: null })
+assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You Note to ________' }, { role: 'title', text: 'An Apology to ________' }], bottom: [] }).headings,
+  ['A Thank-You Note to ________', 'An Apology to ________'])
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
-assert.deepEqual(applicationFrame({ instruction: '写一封信。\nDear Tom,\nYours,\nLi Hua' }),
-  { salutation: 'Dear Tom,', opening: '', closing: ['Yours,', 'Li Hua'], heading: '' })
-assert.deepEqual(applicationFrame({ instruction: '写一篇演讲稿。', applicationGiven: 'Should Clubs Set Requirements?' }),
-  { salutation: '', opening: '', closing: [], heading: 'Should Clubs Set Requirements?' })
 
 // Unknown blank questions fall back to number + line, with their group title.
 const unknown = structuredClone(withListening)

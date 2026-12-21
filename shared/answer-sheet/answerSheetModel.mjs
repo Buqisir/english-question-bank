@@ -57,70 +57,40 @@ export function continuationStarter(value) {
   return text(value).replace(/^(?:paragraph|para\.?)\s*\d+\s*[:：.]\s*/iu, '').replace(/^第[一二12]段\s*[:：]\s*/u, '')
 }
 
-// The English the paper gives for the application task (给定语), as the
-// student copies it onto the sheet: a title, a salutation or greeting and a
-// first sentence above the writing lines; the sign-off, signature and date
-// below. Imports print it as the group's last paragraphs, after the Chinese
-// prompt and 「注意」 lines (all 324 live papers on 2026-12-21: 164 letters,
-// 160 notices, speeches, reports with a title or greeting), and a few keep it
-// in the task's instruction instead, so read both.
-const CJK = /[\u3400-\u9fff\uff01-\uff5e]/u
-const SALUTATION = /^(?:(?:my\s+)?dear\s+\S.*|(?:mr|mrs|ms|miss|dr|prof)\.?\s+\S.*|hi\s+\S.*|hello\s+\S.*)[,，]$/iu
-const GREETING = /^(?:good\s+(?:morning|afternoon|evening)|hello|hi|ladies\s+and\s+gentlemen|dear\s+\w+)\b.*[!！.,，]$/iu
-const CLOSING = /^(?:yours|best(?:\s+wishes|\s+regards)?|warm\s+regards|sincerely|regards|with\s+love|love|that[’']?s\s+all|thanks?(?:\s+you)?(?:\s+(?:for\s+(?:your\s+)?(?:listening|attention|reading|time)|very\s+much|again))?[.!。！]?$)/iu
-const words = line => line.split(/\s+/u).filter(Boolean).length
-// A title: short, not a sentence, and set in title case (Youth and Me, NOTICE).
-const titleShaped = line => !!line && !SALUTATION.test(line) && !GREETING.test(line) && !CLOSING.test(line)
-  && words(line) <= 12 && !/[.,，。]$/u.test(line)
-function isTitle(line) {
-  if (!titleShaped(line)) return false
-  const lettered = line.split(/\s+/u).filter(word => /\p{L}/u.test(word))
-  return lettered.filter(word => /^\P{L}*\p{Lu}/u.test(word)).length * 2 >= lettered.length
-}
-
-function givenLines(task, group) {
-  const fromParagraphs = array(group?.passage?.paragraphs).map(paragraph => text(paragraph?.text))
-  for (const source of [fromParagraphs, text(task?.instruction).split(/\n/u)]) {
-    const lines = source.map(line => line.trim()).filter(line => /\p{L}/u.test(line))
-    const lastChinese = lines.findLastIndex(line => CJK.test(line))
-    const given = lines.slice(lastChinese + 1)
-    if (given.length) return given
+// What the paper prints inside the application writing box (给定内容: a
+// title, a salutation, a given first sentence above the lines; a sign-off and
+// signature below), taken from the published canonical paper, the same parts
+// the paper PDF draws in that box (answerRegion.givenTop / givenBottom). The
+// sheet prints them as they are, nothing guessed from the prompt text.
+// `given` is { top, bottom: [{ role, text }], drawing?: label }, as the route
+// projects it.
+export function applicationFrame(given) {
+  const top = array(given?.top)
+  const bottom = array(given?.bottom)
+  const of = (parts, role) => parts.filter(part => part?.role === role).map(part => text(part.text)).filter(Boolean)
+  return {
+    headings: of(top, 'title'),
+    salutation: of(top, 'salutation').join(' '),
+    opening: of(top, 'opening').join(' '),
+    closing: bottom.map(part => text(part?.text)).filter(Boolean),
+    // A drawing box the paper prints at the top right (「做图处」), by its label.
+    drawing: text(given?.drawing) || null,
   }
-  return []
 }
 
-export function applicationFrame(task, group = null) {
-  let lines = givenLines(task, group)
-  // English material before the frame (a crossword, a poster) is not given
-  // text: start at the salutation, or the title just above it.
-  const salutationAt = lines.findIndex(line => SALUTATION.test(line))
-  if (salutationAt > 0) lines = lines.slice(isTitle(lines[salutationAt - 1]) ? salutationAt - 1 : salutationAt)
-  let at = 0
-  let heading = ''
-  let salutation = ''
-  const opening = []
-  // A title first (case is the paper's own: 「What success means to me」).
-  if (titleShaped(lines[at])) heading = lines[at++]
-  if (lines[at] && (SALUTATION.test(lines[at]) || GREETING.test(lines[at])) && !CLOSING.test(lines[at])) salutation = lines[at++]
-  // First sentences the paper gives (the last may stop mid-sentence for the
-  // student to go on), until the sign-off or a short signature/date line.
-  while (lines[at] && !CLOSING.test(lines[at]) && (words(lines[at]) >= 5 || /[.!?,。！？，]["”’]?$/u.test(lines[at]))) opening.push(lines[at++])
-  const closing = lines.slice(at)
-  if (!heading && !salutation && !opening.length && !closing.length) heading = text(task?.applicationGiven)
-  return { salutation, opening: opening.join(' '), closing, heading }
-}
-
-function writingSection(task, group) {
+function writingSection(task, group, given) {
   const taskType = text(task?.taskType)
   if (taskType === 'continuation') {
     const starters = array(task?.continuationStarters).map(continuationStarter).filter(Boolean)
     return { kind: 'continuation', title: text(group?.title) || '读后续写', starters: starters.length ? starters : ['', ''] }
   }
-  if (taskType === 'application') return { kind: 'application', title: text(group?.title) || '应用文写作', ...applicationFrame(task, group) }
-  return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(task, group) }
+  if (taskType === 'application') return { kind: 'application', title: text(group?.title) || '应用文写作', ...applicationFrame(given) }
+  return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(given) }
 }
 
-export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto', color = 'ink' } = {}) {
+// applicationGiven: groupId → { top, bottom } from the canonical paper (see
+// applicationFrame); a group without it prints no given text.
+export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto', color = 'ink', applicationGiven = {} } = {}) {
   const paper = asset?.paper || {}
   const questions = asset?.content?.questions || {}
   const tasks = asset?.content?.writingTasks || {}
@@ -136,7 +106,7 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
     if (kind === 'writing' || kind === 'continuation') {
       const task = Object.values(tasks).find(entry => entry?.groupId === group.groupId)
         || tasks[group.writingTaskId]
-      if (task) writing.push(writingSection(task, group))
+      if (task) writing.push(writingSection(task, group, applicationGiven[group.groupId]))
       continue
     }
     const bank = labelsOf(group.optionBank)

@@ -10,6 +10,7 @@
 
 import { ANSWER_SHEET_LAYOUTS, GENERIC_WRITING_LINES } from '../../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetModel } from '../../shared/answer-sheet/answerSheetModel.mjs'
+import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { rendererPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
 import { glyphBoxSvg } from './centeredGlyphs.mjs'
@@ -115,8 +116,15 @@ function writingRows(section, layout) {
     })
     return rows
   }
-  if (section.heading) rows.push({ type: 'heading', pitch, text: section.heading })
+  for (const heading of section.headings ?? []) rows.push({ type: 'heading', pitch, text: heading })
   if (section.salutation) rows.push({ type: 'plain', pitch, text: section.salutation })
+  // The paper's drawing box (做图处): same width share and shape as on the
+  // paper, at the top right over the first writing lines (they stop at its
+  // edge), so it takes no lines away and the sheet stays two faces.
+  if (section.drawing) {
+    const side = Math.round(layout.contentWidth * applicationDrawingAreaPolicy.widthRatio / applicationDrawingAreaPolicy.aspectRatio)
+    rows.push({ type: 'drawing', pitch: 0, text: section.drawing, side })
+  }
   const count = section.kind === 'application' ? layout.applicationLines : GENERIC_WRITING_LINES
   for (let line = 0; line < count; line += 1) rows.push({ type: 'line', pitch, text: line === 0 ? section.opening : '', starter: line === 0 && !!section.opening })
   for (const closing of section.closing) rows.push({ type: 'closing', pitch: layout.closingRowHeight, text: closing })
@@ -255,6 +263,7 @@ function renderWriting(block, layout) {
   const continuation = block.section.kind === 'continuation'
   const rows = block.rows.map((row) => {
     const style = `height:${row.pitch}mm${row.gapBefore ? ';margin-top:2mm' : ''}`
+    if (row.type === 'drawing') return `<div class="w-row drawing" style="${style}"><div class="drawing-box" style="width:${row.side}mm;height:${row.side}mm">${esc(row.text)}</div></div>`
     if (row.type === 'heading') return `<div class="w-row heading" style="${style}">${esc(row.text)}</div>`
     if (row.type === 'plain') return `<div class="w-row plain" style="${style}">${esc(row.text)}</div>`
     // Sign-offs sit on the right, as on most papers' letter frames.
@@ -341,6 +350,8 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .w-row.line { border-bottom: 0.25mm solid #77736b; }
 .w-row.plain, .w-row.heading { padding-left: 1mm; }
 .w-row.heading { justify-content: center; font-weight: 600; }
+.w-row.drawing { position: relative; padding: 0; }
+.drawing-box { position: absolute; right: 0; top: 1mm; z-index: 1; background: #fff; border: 0.25mm solid #1f1d1a; padding: 1mm; font-size: 9pt; color: var(--label); }
 .w-row.closing.right { justify-content: flex-end; padding-right: 8mm; }
 .w-row.closing.left { padding-left: 1mm; }
 .w-row .opening, .w-row .starter { padding-left: 8mm; }

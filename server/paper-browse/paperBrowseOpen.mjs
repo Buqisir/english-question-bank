@@ -15,6 +15,7 @@ import { sendPaperBrowseOpen, setPaperOpenVary } from './paperBrowseMedia.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { readSliceGroupIds, sliceOpenPayload } from '../../shared/paper-browse/paperSlice.mjs'
 import { renderAnswerSheetPdf } from '../exports/answerSheetRenderer.mjs'
+import { projectCanonicalConsumerGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
@@ -231,6 +232,22 @@ function paperRegion(db, asset) {
   }
 }
 
+// What each application writing box prints on the paper (title, salutation,
+// given first sentence; sign-off, signature), from the same canonical
+// projection the paper PDF draws, so the answer sheet copies the box as is.
+function applicationGivenParts(consumption) {
+  const given = {}
+  const parts = list => (list ?? []).map(part => ({ role: part.role, text: part.text }))
+  for (const selection of consumption?.selections ?? []) {
+    if (selection.familyContractId !== 'application-writing' || selection.mode !== 'canonical') continue
+    for (const groupId of selection.groupIds ?? []) {
+      const region = projectCanonicalConsumerGroup({ consumption, familyContractId: 'application-writing', groupId }).answerRegion
+      given[groupId] = { top: parts(region?.givenTop), bottom: parts(region?.givenBottom), drawing: region?.drawingArea?.text ?? null }
+    }
+  }
+  return given
+}
+
 // 练习用答题卡 (2026-12-10): a printable A4 answer sheet for one published
 // paper, drawn from its question numbers, option counts and writing tasks.
 // Same visibility as the paper page; the sheet carries no answers.
@@ -253,11 +270,11 @@ function paperAnswerSheetRoute() {
       }
       const target = readTarget(url.searchParams)
       // BUB-554: prepared off the main thread by canonicalTargets below.
-      const { asset, region } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
+      const { asset, region, applicationGiven } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
         const published = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
-        return { asset: published, region: paperRegion(db, published) }
+        return { asset: published, region: paperRegion(db, published), applicationGiven: applicationGivenParts(consumption) }
       }, { includeScreenSource: true })
-      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening, color })
+      const { pdfBytes, fileName, fit, model } = await renderAnswerSheetPdf(asset, { region, listening, color, applicationGiven })
       if (response.destroyed) return
       response.writeHead(200, {
         'content-type': 'application/pdf',
