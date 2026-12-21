@@ -133,6 +133,47 @@ try {
   indexPaper(index, { ...paper, versionName: 'v4', publicationDigest: 'sha256:misfit-4' }, { match, matcherVersion: 'test-1' })
   assert.equal(index.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:sky' AND sense_id IS NULL").get().n, skyRow.length - 1,
     'after the re-match the cleared row stays pending')
+  // 按类清理旧数据（12-21 指导验收）：legacy 只在 sources 里显式写了才清，且要 ruleVersion；agent、editor 怎么都不清；
+  // 带 legacy 的预演指纹和默认的不同，拿默认预演的 expect 去执行会 409。
+  const kindRow = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o
+    JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:kind-of' AND o.sense_id IS NULL ORDER BY o.id`).get()
+  index.writeSenseAnnotations([{ ...anchorOf(skyRow[0]), senseId: 'w:sky#s1' }], { source: 'legacy', ruleVersion: 'legacy-import' })
+  index.writeSenseAnnotations([{ ...anchorOf(kindRow), senseId: 'w:kind-of#s1' }], { source: 'editor', ruleVersion: 'editor-v1' })
+  const legacyRows = [skyRow[0], skyRow[1], kindRow].map(anchorOf)
+  const legacyBody = over => ({ action: 'clear', reason: 'form 义项按类清理', rows: legacyRows, ...over })
+  const defaultDry = await call(owner, legacyBody({ dryRun: true }))
+  assert.equal(defaultDry.payload.rows, 0, 'without sources legacy stays protected')
+  assert.deepEqual(defaultDry.payload.rejected.map(item => item.reason), ['protectedSource', 'protectedSource', 'protectedSource'])
+  assert.deepEqual(defaultDry.payload.sources, ['neighbor', 'single-sense'])
+  assert.equal((await call(owner, legacyBody({ dryRun: true, sources: ['legacy'] }))).status, 400, 'legacy needs a ruleVersion')
+  for (const sources of [['agent'], ['editor'], ['legacy', 'agent'], [], 'legacy']) {
+    assert.equal((await call(owner, legacyBody({ dryRun: true, sources, ruleVersion: 'form-class-1' }))).status, 400, `sources ${JSON.stringify(sources)} is refused`)
+  }
+  assert.equal((await call(owner, { ...legacyBody({ dryRun: true, sources: ['legacy'], ruleVersion: 'form-class-1' }), action: 'revoke' })).status, 400,
+    'sources only goes with clear')
+  assert.throws(() => planSenseMisfits(index.db, legacyRows, 'clear', { sources: ['editor'] }), /sources/)
+  const legacyDry = await call(owner, legacyBody({ dryRun: true, sources: ['legacy', 'neighbor', 'single-sense'], ruleVersion: 'form-class-1' }))
+  assert.equal(legacyDry.payload.rows, 1, 'only the legacy row is accepted')
+  assert.deepEqual(legacyDry.payload.rejected.map(item => item.reason), ['protectedSource', 'protectedSource'], 'agent and editor stay protected')
+  assert.deepEqual(legacyDry.payload.sources, ['legacy', 'neighbor', 'single-sense'])
+  assert.notEqual(legacyDry.payload.digest, planSenseMisfits(index.db, [anchorOf(skyRow[0])], 'clear').digest, 'the digest carries the sources')
+  const staleExpect = await call(owner, legacyBody({ sources: ['legacy', 'neighbor', 'single-sense'], ruleVersion: 'form-class-1',
+    expect: { rows: 1, digest: planSenseMisfits(index.db, [anchorOf(skyRow[0])], 'clear', { sources: ['legacy'] }).digest } }))
+  assert.equal(staleExpect.status, 409, 'an expect from another source set does not run')
+  const legacyCleared = await call(owner, legacyBody({ sources: ['legacy', 'neighbor', 'single-sense'], ruleVersion: 'form-class-1',
+    expect: { rows: legacyDry.payload.rows, digest: legacyDry.payload.digest } }))
+  assert.equal(legacyCleared.status, 200)
+  assert.equal(legacyCleared.payload.accepted, 1)
+  assert.deepEqual(index.db.prepare("SELECT source FROM sense_annotation WHERE entry_id IN ('w:sky', 'w:kind-of') ORDER BY source").all()
+    .map(row => row.source), ['agent', 'editor'], 'agent and editor annotations stay')
+  const legacyLog = index.db.prepare("SELECT actor, reason, rule_version, detail FROM sense_misfit_log WHERE action = 'clear' ORDER BY id DESC LIMIT 1").get()
+  assert.deepEqual({ ...legacyLog, detail: JSON.parse(legacyLog.detail) }, { actor: 'owner:u1', reason: 'form 义项按类清理', rule_version: 'form-class-1',
+    detail: { senseId: 'w:sky#s1', source: 'legacy', ruleVersion: 'legacy-import' } }, 'the clear is in the audit log')
+  indexPaper(index, { ...paper, versionName: 'v5', publicationDigest: 'sha256:misfit-5' }, { match, matcherVersion: 'test-1' })
+  auditClean('after a legacy clear + re-match')
+  index.writeSenseAnnotations([{ ...anchorOf(skyRow[0]), senseId: 'w:sky#s1' }], { source: 'legacy-moved', ruleVersion: 'legacy-move' })
+  assert.deepEqual(planSenseMisfits(index.db, [anchorOf(skyRow[0])], 'clear', { sources: ['legacy'] }).rejected.map(item => item.reason),
+    ['protectedSource'], 'legacy-moved stays protected even with legacy listed')
   // 已判义的一处不能直接 mark（歧义组靠判义定下时组里其他候选回不来）：先 clear 再 mark。
   assert.deepEqual(planSenseMisfits(index.db, [anchorOf(skyRow[1])], 'mark').rejected.map(item => item.reason), ['annotated'])
   // 存储线程审查 12-15：一批只能让 15 份卷排重新匹配（含之前没跑完的），否则对账走整库重算；写入按卷分块。
@@ -156,7 +197,7 @@ try {
   assert.deepEqual(big.map(chunk => chunk.length), [500, 500, 200], 'and at most 500 rows')
   assert.deepEqual(misfitChunks([]), [[]])
   console.log('ok sense misfits: revoke/clear cap the papers waiting for a re-match; writes go a few papers per transaction')
-  console.log('ok sense misfits: Owner/import only, dry run first and read-only, stale plans refused, marked rows leave and come back on revoke; clear touches only automatic senses')
+  console.log('ok sense misfits: Owner/import only, dry run first and read-only, stale plans refused, marked rows leave and come back on revoke; clear touches only automatic senses, legacy only when asked, never agent/editor')
   index.close()
 
   // 已判短语的固定词不算待判（存储线程 75a492c5e）；短语行被标误配删掉后，它的固定词回到待判，

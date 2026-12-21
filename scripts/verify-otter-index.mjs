@@ -12,7 +12,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
+import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
@@ -1021,6 +1021,27 @@ async function verifyWriterWorker() {
   assert(service.index.generation >= wrote.generation, 'the read side knows it before the write resolves')
   assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
     AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s1')
+  // BUB-557: a clear that lists legacy, through the worker, deletes the legacy annotation and leaves the Agent one.
+  const legacySpot = service.index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.paper_id = ? AND o.sense_id IS NULL AND NOT (o.block_key = ? AND o.sentence = ? AND o.start_cp = ?) ORDER BY o.id LIMIT 1`)
+    .get(papers[0], spot.block_key, spot.sentence, spot.start_cp)
+  const legacyAnchor = { paperId: legacySpot.paper_id, blockKey: legacySpot.block_key, sentence: legacySpot.sentence, start: legacySpot.start_cp,
+    end: legacySpot.end_cp, entryId: legacySpot.entry_id, blockHash: legacySpot.block_hash }
+  const agentAnchor = { paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence, start: spot.start_cp, end: spot.end_cp,
+    entryId: 'w:address', blockHash: service.index.db.prepare('SELECT block_hash FROM block WHERE paper_id = ? AND block_key = ?')
+      .get(spot.paper_id, spot.block_key).block_hash }
+  const legacySense = `${legacySpot.entry_id}#s1`
+  assert.equal((await service.index.writeSenseAnnotations([{ ...legacyAnchor, senseId: legacySense }], { source: 'legacy', ruleVersion: 'legacy-import' })).accepted, 1)
+  const legacyPlan = planSenseMisfits(service.index.db, [legacyAnchor, agentAnchor], 'clear', { sources: ['legacy'] })
+  assert.deepEqual([legacyPlan.rows, legacyPlan.rejected.map(item => item.reason)], [1, ['protectedSource']])
+  const legacyClear = await service.index.writeSenseMisfits([legacyAnchor, agentAnchor], { action: 'clear', actor: 'owner:t', reason: 'BUB-557 worker',
+    ruleVersion: 'form-class-1', sources: ['legacy'], expect: { rows: legacyPlan.rows, digest: legacyPlan.digest } })
+  assert.equal(legacyClear.accepted, 1, 'the legacy row is cleared through the worker')
+  const annotationSources = service.index.db.prepare('SELECT source FROM sense_annotation WHERE paper_id = ? ORDER BY source').all(papers[0])
+    .map(row => row.source)
+  assert.deepEqual(annotationSources, ['agent'], 'the Agent annotation stays, the legacy one is gone')
+  await service.reconcile()
   writePaper('paper-gaokao-2024-w5')
   publishTo('paper-gaokao-2024-w5', 'v1')
   // Sense writes sent while the worker writes the new paper wait in its queue: none answers 503.
