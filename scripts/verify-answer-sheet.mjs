@@ -2,7 +2,10 @@
 // Model and packing checks, then one real PDF render. The route itself is
 // checked in verify-paper-browse-open-bindings.mjs (direct).
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
 import { ANSWER_SHEET_LAYOUTS, GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH_9_0, NATIONAL_LINE_PITCH_LAST } from '../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetHtml, packAnswerSheet, renderAnswerSheetPdf } from '../server/exports/answerSheetRenderer.mjs'
@@ -146,6 +149,97 @@ try {
   assert.ok(box && Math.abs(Number(box[1]) - 595.3) < 1 && Math.abs(Number(box[2]) - 841.9) < 1, `A4 media box: ${box?.[0]}`)
   assert.equal(fileName, '26.3广东深圳高三一模-英语答题卡.pdf')
   console.log(`PASS answer sheet PDF: ${pdfBytes.length} bytes, two A4 pages`)
+
+  // Every option letter sits at the centre of its box on the printed page, in
+  // both colours (Owner 12-10 and 12-21: some letters were off-centre). Read
+  // from pixels: the PDF rasterised at 600 dpi, each box frame found by size,
+  // the ink inside it measured. Tolerance 0.07 mm, under 2 px at 600 dpi; the
+  // old HTML boxes were off by up to 0.19 mm.
+  for (const color of ['ink', 'red']) {
+    const { pdfBytes: bytes } = await renderAnswerSheetPdf(withListening, { color })
+    const offsets = bubbleOffsets(bytes)
+    // The options, plus √ and × in the 填涂样例 (the filled sample has no ink inside).
+    const expected = national.choices.reduce((sum, choice) => sum + choice.options.length, 0) + 2
+    assert.equal(offsets.length, expected, `${color}: found ${offsets.length} option boxes, expected ${expected}`)
+    const worst = offsets.reduce((max, box) => Math.max(max, Math.abs(box.dx), Math.abs(box.dy)), 0)
+    const off = offsets.filter(box => Math.abs(box.dx) > 0.07 || Math.abs(box.dy) > 0.07)
+    assert.equal(off.length, 0, `${color}: letters off-centre: ${JSON.stringify(off.slice(0, 5))}`)
+    console.log(`PASS answer sheet ${color}: ${offsets.length} option letters centred, worst ${worst.toFixed(3)} mm`)
+  }
 } finally {
   await closeChromiumPool()
+}
+
+// Rasterise page 1 at 600 dpi (grey) and, for each component the size of an
+// option box (4 × 2.6 mm), return how far the ink inside it sits from the
+// frame's centre, in mm (dx right, dy down).
+function bubbleOffsets(pdfBytes) {
+  const dir = mkdtempSync(join(tmpdir(), 'answer-sheet-'))
+  try {
+    writeFileSync(join(dir, 'sheet.pdf'), pdfBytes)
+    execFileSync('pdftoppm', ['-r', '600', '-gray', '-f', '1', '-l', '1', join(dir, 'sheet.pdf'), join(dir, 'page')])
+    const pgm = readFileSync(join(dir, 'page-1.pgm'))
+    const header = pgm.toString('latin1', 0, 40).match(/^P5\s+(\d+)\s+(\d+)\s+(\d+)\s/)
+    const [width, height] = [Number(header[1]), Number(header[2])]
+    const pixels = pgm.subarray(header[0].length)
+    const dark = index => pixels[index] < 200
+    const mm = 600 / 25.4
+    // Connected components of dark pixels (union-find over pixels, 4-neighbour).
+    const parent = new Int32Array(width * height).fill(-1)
+    const find = node => { while (parent[node] !== node) { parent[node] = parent[parent[node]]; node = parent[node] } return node }
+    const join2 = (a, b) => { const ra = find(a); const rb = find(b); if (ra !== rb) parent[rb] = ra }
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const index = y * width + x
+        if (!dark(index)) continue
+        parent[index] = index
+        if (x && parent[index - 1] >= 0) join2(index - 1, index)
+        if (y && parent[index - width] >= 0) join2(index - width, index)
+      }
+    }
+    const boxes = new Map()
+    for (let index = 0; index < parent.length; index += 1) {
+      if (parent[index] < 0) continue
+      const root = find(index)
+      const x = index % width
+      const y = (index - x) / width
+      const box = boxes.get(root) ?? { x0: x, x1: x, y0: y, y1: y }
+      box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y)
+      boxes.set(root, box)
+    }
+    const inset = Math.round(0.3 * mm)
+    const offsets = []
+    for (const [root, box] of boxes) {
+      const w = box.x1 - box.x0 + 1
+      const h = box.y1 - box.y0 + 1
+      if (Math.abs(w / mm - 4) > 0.4 || Math.abs(h / mm - 2.6) > 0.4) continue
+      // A frame: its own pixels on all four sides at their midpoints.
+      const own = (x, y) => [-2, -1, 0, 1, 2].some(step => {
+        const index = (y + (x === box.x0 || x === box.x1 ? step : 0)) * width + x + (x === box.x0 || x === box.x1 ? 0 : step)
+        return parent[index] >= 0 && find(index) === root
+      })
+      const midX = (box.x0 + box.x1) >> 1
+      const midY = (box.y0 + box.y1) >> 1
+      if (!own(box.x0, midY) || !own(box.x1, midY) || !own(midX, box.y0) || !own(midX, box.y1)) continue
+      let ink = null
+      for (let y = box.y0 + inset; y <= box.y1 - inset; y += 1) {
+        for (let x = box.x0 + inset; x <= box.x1 - inset; x += 1) {
+          const index = y * width + x
+          if (parent[index] < 0 || find(index) === root) continue
+          ink = ink ?? { x0: x, x1: x, y0: y, y1: y }
+          ink.x0 = Math.min(ink.x0, x); ink.x1 = Math.max(ink.x1, x); ink.y0 = Math.min(ink.y0, y); ink.y1 = Math.max(ink.y1, y)
+        }
+      }
+      if (!ink) continue
+      const round = value => Math.round(value * 1000) / 1000
+      offsets.push({
+        at: [round(box.x0 / mm), round(box.y0 / mm)],
+        dx: round(((ink.x0 + ink.x1) / 2 - (box.x0 + box.x1) / 2) / mm),
+        dy: round(((ink.y0 + ink.y1) / 2 - (box.y0 + box.y1) / 2) / mm),
+      })
+    }
+    return offsets
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }

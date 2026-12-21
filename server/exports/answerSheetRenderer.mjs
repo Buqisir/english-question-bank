@@ -12,6 +12,7 @@ import { ANSWER_SHEET_LAYOUTS, GENERIC_WRITING_LINES } from '../../shared/answer
 import { buildAnswerSheetModel } from '../../shared/answer-sheet/answerSheetModel.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { rendererPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
+import { glyphBoxSvg } from './centeredGlyphs.mjs'
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -67,8 +68,17 @@ function choiceGeometry(model, layout) {
   return { columns, rows, height: rows * layout.choiceRowPitch + 2 * layout.boxPad, columnWidth }
 }
 
+// One fill-in box: frame and letter in one SVG, the letter centred on its ink
+// (centeredGlyphs.mjs says why not HTML text in a bordered span).
+const BUBBLE_STROKE = 0.2
+const BUBBLE_FONT_PT = 5.6
+const bubble = (layout, label, filled = false) => glyphBoxSvg({
+  label, filled, width: layout.choiceBubble.width, height: layout.choiceBubble.height,
+  stroke: BUBBLE_STROKE, fontSizePt: BUBBLE_FONT_PT, className: 'bubble',
+})
+
 function choiceRow(choice, layout) {
-  const bubbles = choice.options.map(label => `<span class="bubble">${esc(label)}</span>`).join('')
+  const bubbles = choice.options.map(label => bubble(layout, label)).join('')
   return `<div class="choice" style="height:${layout.choiceRowPitch}mm"><span class="qno">${choice.number}</span>${bubbles}</div>`
 }
 
@@ -224,7 +234,7 @@ function renderHeader(model, layout) {
     <h1><span class="paper-name">${esc(model.title)}</span><span class="sheet-name">英语答题卡</span></h1>
     <div class="info">
       <div class="notice"><b>注意事项</b><ol>${NOTICES.map(item => `<li>${esc(item)}</li>`).join('')}</ol>
-        <div class="sample">填涂样例　正确 <span class="bubble filled"></span>　错误 <span class="bubble">√</span> <span class="bubble">×</span></div></div>
+        <div class="sample">填涂样例　正确 ${bubble(layout, '', true)}　错误 ${bubble(layout, '√')} ${bubble(layout, '×')}</div></div>
       <div class="fields">
         <div class="field"><span class="field-label">姓　名</span><span class="field-line"></span></div>
         <div class="field"><span class="field-label">考生号</span>${grid(10)}</div>
@@ -309,13 +319,13 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .choice-body { flex: 1; padding-left: 2mm; }
 .choice-band { display: flex; }
 .choice { display: flex; align-items: center; font-family: 'EQB Termes', serif; }
-.qno { color: var(--label); width: ${NUMBER_WIDTH}mm; text-align: right; padding-right: 1.4mm; font-size: 7.5pt; }
-.bubble { display: inline-flex; align-items: center; justify-content: center; width: ${choiceBubble.width}mm; height: ${choiceBubble.height}mm;
-  margin-right: ${choiceBubble.gap}mm; border: 0.2mm solid var(--soft); font-size: 5.6pt; color: var(--bubble-text); line-height: 1;
-  /* Flex centres the line box; Termes capitals sit above its middle, so push
-     the letter down by half of this (measured at 600 dpi, 2026-12-10). */
-  padding-top: 0.38mm; }
-.bubble.filled { background: #1f1d1a; border-color: #1f1d1a; }
+.qno { color: var(--label); width: ${NUMBER_WIDTH}mm; text-align: right; padding-right: 1.4mm; font-size: 7.5pt;
+  /* Centre the digits, not the font's ascent/descent, on the box row. */
+  text-box: trim-both cap alphabetic; }
+.bubble { display: inline-block; flex: 0 0 auto; margin-right: ${choiceBubble.gap}mm; overflow: visible; }
+.bubble .glyph-box-frame { fill: none; stroke: var(--soft); }
+.bubble .glyph-box-letter { fill: var(--bubble-text); }
+.bubble.filled .glyph-box-frame { fill: #1f1d1a; stroke: #1f1d1a; }
 .notice .bubble { vertical-align: -0.4mm; margin-right: 0.6mm; }
 .sync-col { position: absolute; top: 0; bottom: 0; width: 4mm; } .sync-col.left { left: -10mm; } .sync-col.right { right: -10mm; }
 .sync { position: absolute; left: 0; width: 4mm; height: 1.2mm; background: #1f1d1a; }
