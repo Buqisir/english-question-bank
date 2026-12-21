@@ -1390,12 +1390,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // 误配标记 / 撤销（契约 §7.5）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
   // 标记：每份卷 captureScope → 记 sense_misfit + 日志 → 删这一处这个词条的出现行（歧义组只剩一个候选就不再歧义）
   // → 差额更新统计和小表 → 卷计数。撤销：改 revoked + 日志，把卷的 matcher_version 置空，下次对账重新匹配放回。
-  function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null } = {}) {
+  function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null, sources = null } = {}) {
     if (typeof actor !== 'string' || !actor) throw new TypeError('misfit actor is required')
     const at = new Date(now()).toISOString()
     let result = null
     const write = () => {
-      const plan = planSenseMisfits(db, rows, action)
+      const plan = planSenseMisfits(db, rows, action, { sources })
       if (expect && (plan.rows !== expect.rows || plan.digest !== expect.digest)) {
         throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行（${plan.digest}），预演 ${expect.rows} 行（${expect.digest}），请重新预演`),
           { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
@@ -2180,15 +2180,30 @@ const WARM_INDEX_ROWS = 2000
 // rows: [{ paperId, blockKey, sentence, start, end, entryId, blockHash }]；action 'mark' 去掉这一处的这个词条，
 // 'revoke' 撤销已有标记（这份卷要重新匹配才放回）。返回接受的行、拒收原因、会去掉的出现行数和预演指纹
 // （执行时重算，必须一致：执行量不会超过预演量）。
-// 'clear'：清掉自动判义（只认 neighbor / single-sense）的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。
+// 'clear'：清掉自动判义的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。默认只认 neighbor / single-sense；
+// 旧数据 legacy 要调用方显式写进 sources 才清（按类清理，12-21 指导验收定）；agent、editor 任何时候都不清。
 export const MISFIT_ACTIONS = Object.freeze(['mark', 'revoke', 'clear'])
 export const CLEARABLE_SOURCES = Object.freeze(['neighbor', 'single-sense'])
+export const OPT_IN_CLEARABLE_SOURCES = Object.freeze(['legacy'])
+export const NEVER_CLEARABLE_SOURCES = Object.freeze(['agent', 'editor'])
+// clear 的 sources：省略 = 默认两种；只能从默认两种加 legacy 里挑，去重排序（指纹按这个算）。不合法就抛 400。
+export function clearSourcesOf(sources) {
+  if (sources === undefined || sources === null) return [...CLEARABLE_SOURCES]
+  const allowed = [...CLEARABLE_SOURCES, ...OPT_IN_CLEARABLE_SOURCES]
+  if (!Array.isArray(sources) || sources.length === 0 || !sources.every(source => allowed.includes(source))) {
+    throw Object.assign(new Error(`sources 只能从 ${allowed.join('、')} 里选（${NEVER_CLEARABLE_SOURCES.join('、')} 不能清）`), { status: 400 })
+  }
+  return [...new Set(sources)].sort()
+}
+const isDefaultClearSources = sources => sources.length === CLEARABLE_SOURCES.length && CLEARABLE_SOURCES.every(source => sources.includes(source))
 // revoke / clear 让整卷排重新匹配。对账一次超过 20 份卷（otterWriter BULK_THRESHOLD）就走整库重算（生产十几分钟、
 // 快读全返回 updating），所以等重新匹配的卷（含之前批次还没跑完的）最多 15 份，留 5 份余量给同时发卷；
 // 超出的行预演时就拒收为 tooManyPapers，分批再来。
 export const MISFIT_REMATCH_MAX_PAPERS = 15
-export function planSenseMisfits(db, rows, action) {
+export function planSenseMisfits(db, rows, action, { sources } = {}) {
   if (!MISFIT_ACTIONS.includes(action)) throw new TypeError(`unknown misfit action ${action}`)
+  if (action !== 'clear' && sources !== undefined && sources !== null) throw Object.assign(new Error('sources 只用于 clear'), { status: 400 })
+  const clearable = action === 'clear' ? clearSourcesOf(sources) : []
   const blockAt = db.prepare('SELECT group_id, locator, block_hash FROM block WHERE paper_id = ? AND block_key = ?')
   const hitAt = db.prepare(`SELECT id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
     AND end_cp = ? AND entry_id = ?`)
@@ -2215,7 +2230,9 @@ export function planSenseMisfits(db, rows, action) {
     if (action === 'clear') {
       const annotation = annotationAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)
       if (!annotation) { rejected.push({ row, reason: 'notAnnotated' }); continue }
-      if (!CLEARABLE_SOURCES.includes(annotation.source)) { rejected.push({ row, reason: 'protectedSource' }); continue }
+      if (NEVER_CLEARABLE_SOURCES.includes(annotation.source) || !clearable.includes(annotation.source)) {
+        rejected.push({ row, reason: 'protectedSource' }); continue
+      }
       accepted.push({ ...anchor, cleared: { senseId: annotation.sense_id, source: annotation.source, ruleVersion: annotation.rule_version } })
     } else if (action === 'mark') {
       if (mark?.status === 'active') { rejected.push({ row, reason: 'alreadyMarked' }); continue }
@@ -2246,8 +2263,11 @@ export function planSenseMisfits(db, rows, action) {
     }
   }
   const keys = accepted.map(row => JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId, row.blockHash])).sort()
-  const digest = `sha256:${createHash('sha256').update(`${action}\n${keys.join('\n')}`).digest('hex')}`
-  return { action, accepted, rejected, rows: accepted.length, papers: [...new Set(accepted.map(row => row.paperId))].length, digest }
+  // 默认 sources 的指纹和改动前一样；显式加了 legacy 的预演指纹不同，拿默认预演的 expect 去执行会 409。
+  const header = action === 'clear' && !isDefaultClearSources(clearable) ? `${action} sources=${clearable.join(',')}` : action
+  const digest = `sha256:${createHash('sha256').update(`${header}\n${keys.join('\n')}`).digest('hex')}`
+  return { action, accepted, rejected, rows: accepted.length, papers: [...new Set(accepted.map(row => row.paperId))].length, digest,
+    ...(action === 'clear' ? { sources: clearable } : {}) }
 }
 
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.

@@ -872,7 +872,7 @@ export function createOtterWriter({
       }
       // expect 只在第一块前对整批核对；之后的块若被同时发卷改掉，那部分拒收，不会写得比预演多（契约 §7.5）。
       if (i === 0 && options?.expect) {
-        const plan = planSenseMisfits(target.db, rows, options.action)
+        const plan = planSenseMisfits(target.db, rows, options.action, { sources: options.sources })
         if (plan.rows !== options.expect.rows || plan.digest !== options.expect.digest) {
           throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行，预演 ${options.expect.rows} 行，请重新预演`),
             { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
