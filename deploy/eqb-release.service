@@ -34,7 +34,11 @@ MemoryAccounting=yes
 MemoryHigh=2611M
 MemoryMax=2700M
 MemorySwapMax=256M
-OOMPolicy=stop
+# BUB-553: continue, not stop. memory.events counts OOM kills hierarchically, so with the pdf-pack
+# leaf (memory.max) an OOM kill of a PDF build would count as this unit's and "stop" would take the
+# whole API down. A kernel OOM of the main process still ends the main process, and Restart=always
+# brings eqb back; any other killed process (a build, a promotion child) is handled by its caller.
+OOMPolicy=continue
 # BUB-553 (2026-12-21): the unit's processes run in eqb.service/main; eqb (as the eqb user) adds a
 # sibling leaf eqb.service/pdf-pack with its own memory.high/max for PDF upgrade-pack children, so
 # reclaim and throttling for a pack stay in that leaf instead of stalling the API's main thread.
