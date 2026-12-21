@@ -478,5 +478,15 @@
     "seq": 96,
     "outputFile": "gaokao-frequency-2048-faith--s1--b005--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "gaokao-frequency-0839-lie--s6--b005r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 95,
+    "outputFile": "gaokao-frequency-1214-oil--s7--b005r--v3.svg",
+    "note": ""
   }
 ]
