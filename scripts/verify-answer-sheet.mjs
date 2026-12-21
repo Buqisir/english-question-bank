@@ -80,6 +80,21 @@ assert.deepEqual(cq.writing[0], {
   opening: 'I’m Li Hua, a student reporter for our school newspaper.', closing: ['Yours,', 'Li Hua'], heading: '',
 })
 assert.equal(cq.writing[1].starters[0], 'What Skimmy had said made a lot of sense.')
+// The given English sits in the group's last paragraphs on live papers (the
+// instruction holds only the Chinese prompt): letters, notices, speeches.
+const given = lines => ({ passage: { paragraphs: ['假定你是李华……内容包括：', '注意：', '（1）写作词数应为80左右；', ...lines].map(text => ({ text })) } })
+assert.deepEqual(applicationFrame({ instruction: '假定你是李华，……写一封邮件，' }, given(['Dear Chris,', 'I’m writing to share with you an art class I had in a park last Friday', 'Yours,', 'Li Hua'])),
+  { heading: '', salutation: 'Dear Chris,', opening: 'I’m writing to share with you an art class I had in a park last Friday', closing: ['Yours,', 'Li Hua'] })
+assert.deepEqual(applicationFrame({}, given(['Youth and Me'])), { heading: 'Youth and Me', salutation: '', opening: '', closing: [] })
+assert.deepEqual(applicationFrame({}, given(['Notice', 'Dear schoolmates,', 'English Corner', 'September 26, 2025'])),
+  { heading: 'Notice', salutation: 'Dear schoolmates,', opening: '', closing: ['English Corner', 'September 26, 2025'] })
+assert.deepEqual(applicationFrame({}, given(['Mr Harrington,', 'I’m Li Hua, an exchange student at our school.', 'Yours,', 'Li Hua'])),
+  { heading: '', salutation: 'Mr Harrington,', opening: 'I’m Li Hua, an exchange student at our school.', closing: ['Yours,', 'Li Hua'] })
+assert.deepEqual(applicationFrame({}, given(['Should Parents Track Their Children?', 'Good morning, everyone!'])),
+  { heading: 'Should Parents Track Their Children?', salutation: 'Good morning, everyone!', opening: '', closing: [] })
+assert.deepEqual(applicationFrame({}, given(['Good morning, everyone!', 'Thank you for listening.'])),
+  { heading: '', salutation: 'Good morning, everyone!', opening: '', closing: ['Thank you for listening.'] })
+assert.deepEqual(applicationFrame({}, given(['NOTICE', 'The School English Club'])), { heading: 'NOTICE', salutation: '', opening: '', closing: ['The School English Club'] })
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
 assert.deepEqual(applicationFrame({ instruction: '写一封信。\nDear Tom,\nYours,\nLi Hua' }),
   { salutation: 'Dear Tom,', opening: '', closing: ['Yours,', 'Li Hua'], heading: '' })

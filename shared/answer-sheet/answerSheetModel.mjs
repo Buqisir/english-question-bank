@@ -57,19 +57,57 @@ export function continuationStarter(value) {
   return text(value).replace(/^(?:paragraph|para\.?)\s*\d+\s*[:：.]\s*/iu, '').replace(/^第[一二12]段\s*[:：]\s*/u, '')
 }
 
-// Application letter frame from the task's instruction: 「Dear X,」, the
-// given first sentence and the sign-off lines, when the paper prints them.
-export function applicationFrame(task) {
-  const lines = text(task?.instruction).split(/\n/u).map(line => line.trim()).filter(Boolean)
-  const salutationAt = lines.findIndex(line => /^dear\s+\S.*[,，]$/iu.test(line))
-  const closingAt = lines.findIndex((line, index) => index > salutationAt
-    && /^(?:yours(?:\s+\w+)?|best\s+(?:wishes|regards)|sincerely(?:\s+yours)?|regards)[,，]?$/iu.test(line))
-  const salutation = salutationAt >= 0 ? lines[salutationAt] : ''
-  const openingCandidate = salutationAt >= 0 ? lines[salutationAt + 1] || '' : ''
-  const opening = openingCandidate && salutationAt + 1 !== closingAt ? openingCandidate : ''
-  const closing = closingAt >= 0 ? lines.slice(closingAt, closingAt + 2).filter(line => /^[A-Za-z][A-Za-z ,.'’-]*$/u.test(line)) : []
-  const heading = !salutation ? text(task?.applicationGiven) : ''
-  return { salutation, opening, closing, heading }
+// The English the paper gives for the application task (给定语), as the
+// student copies it onto the sheet: a title, a salutation or greeting and a
+// first sentence above the writing lines; the sign-off, signature and date
+// below. Imports print it as the group's last paragraphs, after the Chinese
+// prompt and 「注意」 lines (all 324 live papers on 2026-12-21: 164 letters,
+// 160 notices, speeches, reports with a title or greeting), and a few keep it
+// in the task's instruction instead, so read both.
+const CJK = /[\u3400-\u9fff\uff01-\uff5e]/u
+const SALUTATION = /^(?:(?:my\s+)?dear\s+\S.*|(?:mr|mrs|ms|miss|dr|prof)\.?\s+\S.*|hi\s+\S.*|hello\s+\S.*)[,，]$/iu
+const GREETING = /^(?:good\s+(?:morning|afternoon|evening)|hello|hi|ladies\s+and\s+gentlemen|dear\s+\w+)\b.*[!！.,，]$/iu
+const CLOSING = /^(?:yours|best(?:\s+wishes|\s+regards)?|warm\s+regards|sincerely|regards|with\s+love|love|that[’']?s\s+all|thanks?(?:\s+you)?(?:\s+(?:for\s+(?:your\s+)?(?:listening|attention|reading|time)|very\s+much|again))?[.!。！]?$)/iu
+const words = line => line.split(/\s+/u).filter(Boolean).length
+// A title: short, not a sentence, and set in title case (Youth and Me, NOTICE).
+const titleShaped = line => !!line && !SALUTATION.test(line) && !GREETING.test(line) && !CLOSING.test(line)
+  && words(line) <= 12 && !/[.,，。]$/u.test(line)
+function isTitle(line) {
+  if (!titleShaped(line)) return false
+  const lettered = line.split(/\s+/u).filter(word => /\p{L}/u.test(word))
+  return lettered.filter(word => /^\P{L}*\p{Lu}/u.test(word)).length * 2 >= lettered.length
+}
+
+function givenLines(task, group) {
+  const fromParagraphs = array(group?.passage?.paragraphs).map(paragraph => text(paragraph?.text))
+  for (const source of [fromParagraphs, text(task?.instruction).split(/\n/u)]) {
+    const lines = source.map(line => line.trim()).filter(line => /\p{L}/u.test(line))
+    const lastChinese = lines.findLastIndex(line => CJK.test(line))
+    const given = lines.slice(lastChinese + 1)
+    if (given.length) return given
+  }
+  return []
+}
+
+export function applicationFrame(task, group = null) {
+  let lines = givenLines(task, group)
+  // English material before the frame (a crossword, a poster) is not given
+  // text: start at the salutation, or the title just above it.
+  const salutationAt = lines.findIndex(line => SALUTATION.test(line))
+  if (salutationAt > 0) lines = lines.slice(isTitle(lines[salutationAt - 1]) ? salutationAt - 1 : salutationAt)
+  let at = 0
+  let heading = ''
+  let salutation = ''
+  const opening = []
+  // A title first (case is the paper's own: 「What success means to me」).
+  if (titleShaped(lines[at])) heading = lines[at++]
+  if (lines[at] && (SALUTATION.test(lines[at]) || GREETING.test(lines[at])) && !CLOSING.test(lines[at])) salutation = lines[at++]
+  // First sentences the paper gives (the last may stop mid-sentence for the
+  // student to go on), until the sign-off or a short signature/date line.
+  while (lines[at] && !CLOSING.test(lines[at]) && (words(lines[at]) >= 5 || /[.!?,。！？，]["”’]?$/u.test(lines[at]))) opening.push(lines[at++])
+  const closing = lines.slice(at)
+  if (!heading && !salutation && !opening.length && !closing.length) heading = text(task?.applicationGiven)
+  return { salutation, opening: opening.join(' '), closing, heading }
 }
 
 function writingSection(task, group) {
@@ -78,8 +116,8 @@ function writingSection(task, group) {
     const starters = array(task?.continuationStarters).map(continuationStarter).filter(Boolean)
     return { kind: 'continuation', title: text(group?.title) || '读后续写', starters: starters.length ? starters : ['', ''] }
   }
-  if (taskType === 'application') return { kind: 'application', title: text(group?.title) || '应用文写作', ...applicationFrame(task) }
-  return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(task) }
+  if (taskType === 'application') return { kind: 'application', title: text(group?.title) || '应用文写作', ...applicationFrame(task, group) }
+  return { kind: 'generic', title: text(task?.title) || text(group?.title) || '书面表达', ...applicationFrame(task, group) }
 }
 
 export function buildAnswerSheetModel(asset, { region = '', listening: listeningChoice = 'auto', color = 'ink' } = {}) {
