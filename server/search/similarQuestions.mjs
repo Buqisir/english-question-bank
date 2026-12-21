@@ -11,6 +11,7 @@ import { SIMILAR_VECTORS_SCHEMA_VERSION } from '../../shared/similar/profile.mjs
 import { LISTENING_VECTORS_SCHEMA_VERSION } from '../../shared/similar/listeningProfile.mjs'
 import { LISTENING_VECTOR_KIND, listPendingListeningVectors } from '../listening-rec/listeningVectors.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
+import { timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 
 /**
  * similar-engine v2 (E5, docs/cuts/similar-v2-engine/plan.md).
@@ -648,14 +649,14 @@ function findSimilarPassages(db, input, deps) {
   const mode = deps.engineMode || 'shadow'
   // Seed checks (hidden → 404, writing / unsupported type → 400, not indexed)
   // stay exactly as in v2, so every mode answers the same errors.
-  const rules = () => ({ engine: 'rules', ...findSimilarPassagesByRules(db, input, deps) })
+  const rules = () => timeServerPhase('similar-rules', () => ({ engine: 'rules', ...findSimilarPassagesByRules(db, input, deps) }))
   if (mode === 'rules') return { result: rules() }
 
   let vector = null
   let vectorError = null
   const ruleResult = rules()
   try {
-    vector = findSimilarPassagesByVector(db, input, deps)
+    vector = timeServerPhase('similar-vector', () => findSimilarPassagesByVector(db, input, deps))
   } catch (error) {
     if (error instanceof SimilarQuestionsError) throw error
     vectorError = error
@@ -1023,13 +1024,17 @@ export function createSimilarQuestionsStore({
     vectorStore?.invalidate()
   }
 
+  // BUB-559: each index read is a request phase (req log `phases`), so a slow
+  // search shows whether an index was (re)built inside it.
+  const timedFacetIndex = () => timeServerPhase('similar-facet-index', getTeachingFacetIndex)
+  const timedRawIndex = () => timeServerPhase('similar-raw-index', getRawIndex)
   const passageDeps = {
-    getTeachingFacetIndex, getRawIndex, engineMode, warn,
-    getVectorSnapshot: vectorStore ? () => vectorStore.getSnapshot() : null,
+    getTeachingFacetIndex: timedFacetIndex, getRawIndex: timedRawIndex, engineMode, warn,
+    getVectorSnapshot: vectorStore ? () => timeServerPhase('similar-vector-snapshot', () => vectorStore.getSnapshot()) : null,
   }
 
   return {
-    findSimilar: (db, input) => findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }),
+    findSimilar: (db, input) => findSimilar(db, input, { getTeachingFacetIndex: timedFacetIndex, getRawIndex: timedRawIndex }),
     // Returns { result, shadow? }; the route shows `result` and logs `shadow`.
     findSimilarPassagesWithShadow: (db, input) => findSimilarPassages(db, input, passageDeps),
     findSimilarPassages: (db, input) => findSimilarPassages(db, input, passageDeps).result,
@@ -1060,7 +1065,13 @@ function routeErrorMessage(error) {
  * gated same as every other non-public route — see api.mjs applyAuthGate; no
  * ownerOnly here, matches plan.md "登录态，与既有 API 同鉴权层").
  */
-async function handleSimilarSearch({ request, response, context }, search) {
+// BUB-559: phases in the req log split a slow search (2–6 s in production) into
+// draft refs, search (rules / vector, index reads) and the group cards.
+function handleSimilarSearch(args, search) {
+  return withServerTiming(args.response, () => runSimilarSearch(args, search))
+}
+
+async function runSimilarSearch({ request, response, context }, search) {
   let input
   try {
     input = await context.readJsonBody(request)
@@ -1070,21 +1081,23 @@ async function handleSimilarSearch({ request, response, context }, search) {
   }
 
   try {
-    const refs = context.draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context))
+    const refs = timeServerPhase('similar-draft-refs', () => context.draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context)))
     const db = context.openDatabase({ readOnly: true })
     let result
     try {
       let shadow = null
       result = context.withQuestionGroupWorkset(db, workset => {
         let searchResult
-        if (search === 'findSimilarPassages' && context.similarQuestionsStore.findSimilarPassagesWithShadow) {
-          ;({ result: searchResult, shadow = null } = context.similarQuestionsStore.findSimilarPassagesWithShadow(db, input))
-        } else {
-          searchResult = context.similarQuestionsStore[search](db, input)
-        }
+        timeServerPhase('similar-search', () => {
+          if (search === 'findSimilarPassages' && context.similarQuestionsStore.findSimilarPassagesWithShadow) {
+            ;({ result: searchResult, shadow = null } = context.similarQuestionsStore.findSimilarPassagesWithShadow(db, input))
+          } else {
+            searchResult = context.similarQuestionsStore[search](db, input)
+          }
+        })
         const ids = searchResult.results.map(row => row.groupId)
-        const { draftContext } = context.draftPaperStore.projectCurrentDraftPaper(refs, workset)
-        return { ...searchResult, groupCards: context.selectBoundedQuestionGroupCards(db, ids, draftContext) }
+        const { draftContext } = timeServerPhase('similar-draft-context', () => context.draftPaperStore.projectCurrentDraftPaper(refs, workset))
+        return { ...searchResult, groupCards: timeServerPhase('similar-cards', () => context.selectBoundedQuestionGroupCards(db, ids, draftContext)) }
       })
       if (search === 'findSimilarPassages') logPassagesShown(context, input, result, shadow)
     } finally {
