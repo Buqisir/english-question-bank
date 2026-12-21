@@ -1,8 +1,8 @@
-# 词图第 010 批（已出 389 张，画风 v3）
+# 词图第 010 批（已出 388 张，画风 v3）
 
 第 010 批 = 「画满所有义项」圈一第五批（BUB-544）。按 main 上新排队（BUB-545，next-image-queue-v2，高中书卡按书序、其余按分）的 drawRank 第 1561–2060 个义项（第 009 批之后）逐条判能不能画（已判 500 个：A 99 / B 141 / C 149 / N 111；N 不配图）。例句先挑真题里短而完整、好画的原句（exam-sentence，带 exampleId 和 source），已有批准例句的沿用（approved），都不合适才新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人；draw.redraw=true 的是画面改过的。本文件分段写成：Codex 每画 100 张 git pull 一次，seq 会往后追加。
 
-统计：一个人 103 / 多人 161 / 只有手 41 / 无人 84（无人或只有手 32.1%）。例句：新写已批 328、真题 56、已批 5。
+统计：一个人 102 / 多人 160 / 只有手 42 / 无人 84（无人或只有手 32.5%）。例句：新写已批 327、真题 56、已批 5。12-20 指导线程抽检 100 张通过；第 98 张 man「老兄」（感叹词）改判不配图撤图；第 124 张 size 换画面重画（出图文件名改成 --b010r--v3.svg，画完前不显示）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +103,6 @@
 | 95 | group | n. 山群 | A group of tall mountains stood in the distance. | 新写已批 | none | nature | A group of jagged mountain peaks rising together on the horizon beyond a valley. |
 | 96 | human | adj. 符合人性的 | Making mistakes is human. | 新写已批 | people | home | At breakfast, a small boy has knocked over a glass of milk; his mother smiles kindly and hands him a cloth. |
 | 97 | judgment | n. 判断 | Crossing a busy road needs good judgment. | 新写已批 | person | street | A girl waits at the curb of a busy street, watching the cars carefully before stepping out. |
-| 98 | man | interj. 老兄 | Man, that was close! | 新写已批 | people | street | Two friends jump back onto the curb as a bike speeds past them. |
 | 99 | obvious | adj. 明显的；显而易见的 | It was obvious that he had eaten the cake. | 新写已批 | person | home | A small boy with cream all over his face sits beside an empty cake plate. |
 | 100 | people | n. 民族；族群 | The Dai people celebrate the Water-Splashing Festival. | 新写已批 | people | street | On a village street, people in traditional clothes splash water at each other from bowls, laughing. |
 | 101 | race | v. 飞奔 | The boy raced down the hill on his bike. | 新写已批 | person | street | A boy speeds down a hillside road on a bike, leaning forward. |
@@ -129,7 +128,7 @@
 | 121 | lose one's way | 短语 迷路；找不到该走的路 | They have lost their way. | 真题 | people | nature | Two hikers stand at a fork in a forest path looking around, unsure which way to go. |
 | 122 | message | v. 发消息 | She messaged her mom to say she was safe. | 新写已批 | hands | close-up | Two thumbs type on a phone held over a backpack on a train seat. |
 | 123 | pick | v. 学会；学到 | Kids pick up new languages quickly. | 新写已批 | people | school | In a classroom, young children sing and clap with a teacher holding up picture cards. |
-| 124 | size | n. 尺码 | These shoes are not my size. | 新写已批 | person | public | In a shoe shop, a girl tries on a shoe that is far too big, a gap at the heel. |
+| 124 | size | n. 尺码 | These shoes are not my size. | 新写已批 | hands | close-up | （重画）Close-up of a shoe-shop fitting: a foot in a shoe that is too small, the heel sticking out of the back of the shoe and the toes pressed hard against the front; a hand pulls at the shoe's heel. |
 | 125 | wake | v. 叫醒 | The twins carried the breakfast upstairs and woke their mother up. | 真题 | people | home | Twin children carry a breakfast tray into a bedroom while their mother wakes up in bed. |
 | 126 | clean | n. 打扫；清洁 | The house needs a good clean. | 新写已批 | people | home | A family cleans their living room together: mopping, dusting shelves and shaking out a rug. |
 | 127 | curve | v. 弯曲；转弯；使弯曲 | The road curves along the river. | 新写已批 | none | nature | A country road curving beside a winding river through hills. |
