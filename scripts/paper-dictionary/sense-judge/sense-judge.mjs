@@ -9,7 +9,7 @@
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
 //   sense-judge.mjs review-settle <work>                       按裁决算错误率，只记账，不停用也不启用
 //   sense-judge.mjs review-decide [--reenable]                 当天所有复核结算完后跑一次：按 7 天滚动决定近邻/Agent 停不停；--reenable 达标时重新启用
-//   sense-judge.mjs agent-pack <work...> [--max-rows 1500]     把当天 daily 出的真题 Agent 题包并成一包：跳过虚词名单，同词条合组、义项只列一次
+//   sense-judge.mjs agent-pack <work...> [--max-rows 1500] [--tier gaokao|mock|all] 把当天 daily 出的真题 Agent 题包并成一包：跳过虚词名单，同词条合组、义项只列一次
 //   sense-judge.mjs agent-review [--count 30] [--since ISO]    抽 Agent 写回的处出盲审题包（作答交新起的子代理），再走 review-apply / review-settle
 //
 // Agent 题包 packet.ndjson 每行 { idx, marked（目标词用【】标出的句子）, sentence（句号，整数锚点）, start, end, ..., entries: [{ entryId, headword, senses }] }，
@@ -459,6 +459,13 @@ const HOUR_MS = 3_600_000
 export function inQuietWindow(at = new Date()) {
   const [hour, minute] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
     .formatToParts(at).filter(part => part.type === 'hour' || part.type === 'minute').map(part => Number(part.value))
+  // PT 0:00–2:30 留给 PDF 批量（指导验收 12-21 定，判义只读不写）；PT 4:00–4:30 整库自检。
+  return hour < 2 || (hour === 2 && minute < 30) || (hour === 4 && minute < 30)
+}
+// 读题只避开 4:00–4:30 自检；0:00–2:30 PDF 窗口里照常读（只读不写）。
+export function inReadQuietWindow(at = new Date()) {
+  const [hour, minute] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(at).filter(part => part.type === 'hour' || part.type === 'minute').map(part => Number(part.value))
   return hour === 4 && minute < 30
 }
 // 滚动 1 小时内的写回行数 / 读题次数（按账本里的 at 算）。
@@ -478,7 +485,7 @@ export function writeChunks(rows, maxRows = CHUNK_ROWS, maxPapers = CHUNK_PAPERS
   return chunks
 }
 async function waitQuietWindow() {
-  while (inQuietWindow()) { say('PT 4:00–4:30 整库自检，暂停到 4:30'); await sleep(60_000) }
+  while (inQuietWindow()) { say('PT 0:00–2:30（PDF 批量）或 4:00–4:30（整库自检）停写，等到窗口结束'); await sleep(60_000) }
 }
 async function waitWriteSlot(rows) {
   const ledger = path.join(LIBRARY, 'sent-ledger.ndjson')
@@ -539,7 +546,7 @@ async function takeQueueRead(paperId) {
   const file = path.join(LIBRARY, 'queue-read-ledger.ndjson')
   if (CONCENTRATED) {
     for (;;) {
-      await waitQuietWindow()
+      while (inReadQuietWindow()) { say('PT 4:00–4:30 整库自检，读题暂停到 4:30'); await sleep(60_000) }
       const lines = readLines(file)
       const gap = READ_GAP_MS - (Date.now() - (lines.length ? Date.parse(lines.at(-1).at) : 0))
       if (gap > 0) { await sleep(gap); continue }
@@ -791,7 +798,7 @@ export function isProperNameItem(item) {
 // gaokaoFirst：只在真题里排前的词条（规划 12-19：分词常作形容词的 26 个词条，未判义时快卡默认义容易不对）。
 // 和 priority 不同：不收模拟卷，1–3 个词的句子照样跳过，只是在真题的处里排在前面。
 export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set(), unsure = new Set(),
-  { phraseSpans = new Map(), gaokaoFirst = new Set() } = {}) {
+  { phraseSpans = new Map(), gaokaoFirst = new Set(), tiers = new Set(['gaokao']) } = {}) {
   const seen = new Set()
   const keep = []
   const urgent = item => item.entries.some(entry => priority.has(entry.entryId))
@@ -799,7 +806,7 @@ export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS,
   const all = packets.flat()
   for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(early),
     ...all.filter(item => !urgent(item) && !early(item))]) {
-    if (item.tier !== 'gaokao' && !urgent(item)) continue
+    if (!tiers.has(item.tier) && !urgent(item)) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
     if (!urgent(item) && isBareItem(item)) continue
     if (!urgent(item) && isProperNameItem(item)) continue
@@ -860,7 +867,10 @@ function loadJudgedPhraseSpans(paperIds) {
   return judgedPhraseSpans({ occurrenceLines, ledgerLines, phraseIds })
 }
 
-function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null, gaokaoFirstFile = null } = {}) {
+function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = null, gaokaoFirstFile = null, tier = 'gaokao' } = {}) {
+  // --tier gaokao（默认，每日任务照旧只收真题）| mock（集中判模拟卷，指导验收 12-21）| all
+  if (!['gaokao', 'mock', 'all'].includes(tier)) throw new Error('agent-pack --tier 只能是 gaokao、mock 或 all')
+  const tiers = new Set(tier === 'all' ? ['gaokao', 'mock'] : [tier])
   if (!dirs.length) throw new Error('agent-pack 要给当天 daily 的工作目录（daily 输出 results[].work）')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   const skip = agentSkipEntries()
@@ -870,7 +880,7 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   const gaokaoFirst = new Set(gaokaoFirstFile ? readPriority(gaokaoFirstFile) : [])
   const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
   const phraseSpans = loadJudgedPhraseSpans(new Set(packets.flat().map(item => item.paperId)))
-  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst })
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst, tiers })
   const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
   const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
@@ -1224,11 +1234,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'review-decide': () => reviewDecide({ reenable: [command, ...args].includes('--reenable') }),
     'agent-pack': () => agentPack(args.filter((arg, i) => !arg.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')),
       { maxRows: Number(option(args, '--max-rows', AGENT_PACK_DEFAULT_ROWS)), priorityFile: option(args, '--priority', null),
-        gaokaoFirstFile: option(args, '--gaokao-first', null) }),
+        gaokaoFirstFile: option(args, '--gaokao-first', null), tier: option(args, '--tier', 'gaokao') }),
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
