@@ -766,6 +766,28 @@ export function insideJudgedPhrase(item, spans) {
 // 句子只有 1–3 个词的处（答案、选项里单列的词）：Agent 判不出（12-17 有 160 处），跳过；缺例句优先的词条除外（规划 12-17）。
 export const AGENT_MIN_WORDS = 4
 export const isBareItem = item => String(item.sentenceText ?? '').trim().split(/\s+/).filter(Boolean).length < AGENT_MIN_WORDS
+// 句中专名（指导验收 12-21 定，按类修）：词不在句首、首字母大写，且紧挨着另一个首字母大写的词（New York、Habitat Restoration Team），
+// 词条词头本身小写、整句不是标题式大写、相邻词不是全大写缩写时，算专名，不进 Agent 题包（留在待判里），summary 计 skippedProperName。
+// 单个大写人名（Mark、Rose）这条规则不管，照常进包。第一包实测：命中 23 处，Agent 都判了 NONE。
+const CAP_WORD = /^[A-Z][a-z][\w'’.-]*$/
+const SENTENCE_BREAK = /(^|[.!?:;"“”‘’(—–•·-])\s*$/
+function titleCaseLine(text) {
+  const words = (text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []).slice(1).filter(word => word.length > 2)
+  return words.length > 0 && words.filter(word => /^[A-Z]/.test(word)).length / words.length > 0.6
+}
+export function isProperNameItem(item) {
+  const text = String(item.sentenceText ?? '')
+  const word = text.slice(item.start, item.end)
+  if (!CAP_WORD.test(word)) return false
+  const before = text.slice(0, item.start)
+  if (SENTENCE_BREAK.test(before)) return false
+  if (item.entries.some(entry => /^[A-Z]/.test(entry.headword ?? ''))) return false
+  if (/^\s*[•·*-]/.test(text) || titleCaseLine(text)) return false
+  const prev = before.match(/([A-Za-z][\w'’.-]*)\s+$/)
+  const prevOk = prev && CAP_WORD.test(prev[1]) && !SENTENCE_BREAK.test(before.slice(0, before.length - prev[0].length))
+  const next = text.slice(item.end).match(/^\s+([A-Za-z][\w'’-]*)/)
+  return Boolean(prevOk || (next && CAP_WORD.test(next[1])))
+}
 // gaokaoFirst：只在真题里排前的词条（规划 12-19：分词常作形容词的 26 个词条，未判义时快卡默认义容易不对）。
 // 和 priority 不同：不收模拟卷，1–3 个词的句子照样跳过，只是在真题的处里排在前面。
 export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS, priority = new Set(), unsure = new Set(),
@@ -780,6 +802,7 @@ export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS,
     if (item.tier !== 'gaokao' && !urgent(item)) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
     if (!urgent(item) && isBareItem(item)) continue
+    if (!urgent(item) && isProperNameItem(item)) continue
     if (insideJudgedPhrase(item, phraseSpans)) continue
     const key = agentItemKey(item)
     if (seen.has(key) || unsure.has(key)) continue
@@ -851,15 +874,16 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
   const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
+  const properSkipped = packets.flat().filter(item => !isBareItem(item) && isProperNameItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
   const dir = mkdtempSync(path.join(tmpdir(), 'otter-sense-agent-'))
   writeLines(path.join(dir, 'packet.ndjson'), items)
   writeFileSync(path.join(dir, 'grouped.md'), groupedText(items))
   const skipped = packets.flat().filter(item => item.entries.every(entry => skip.has(entry.entryId))).length
   const urgentRows = items.filter(item => item.entries.some(entry => priority.has(entry.entryId))).length
-  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, skippedInJudgedPhrase: inPhraseSkipped, skippedBare: bareSkipped, priorityRows: urgentRows,
+  writeFileSync(path.join(dir, 'summary.json'), JSON.stringify({ agentPack: true, sources: dirs, rows: items.length, inSources: all, skippedFunctionWords: skipped, skippedUnsure: unsureSkipped, skippedInJudgedPhrase: inPhraseSkipped, skippedBare: bareSkipped, skippedProperName: properSkipped, priorityRows: urgentRows,
     gaokaoFirstRows: items.filter(item => item.entries.some(entry => gaokaoFirst.has(entry.entryId))).length }, null, 2))
   if (priority.size) say(`缺例句词条优先：${urgentRows} 处`)
-  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}，已判短语里的单词跳过 ${inPhraseSkipped}，1–3 个词的句子跳过 ${bareSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
+  say(`Agent 题包 ${items.length} 处（来自 ${dirs.length} 个目录共 ${all} 处，虚词跳过 ${skipped}，7 天内判不出的跳过 ${unsureSkipped}，已判短语里的单词跳过 ${inPhraseSkipped}，1–3 个词的句子跳过 ${bareSkipped}，句中专名跳过 ${properSkipped}）：看 ${path.join(dir, 'grouped.md')}，`
     + `答案按 idx 写 ${path.join(dir, 'answers.ndjson')}，再跑 sense-judge.mjs apply ${dir}`)
   return dir
 }

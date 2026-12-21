@@ -586,6 +586,21 @@ try {
       { ...row(3, 'w:engage'), sentenceText: 'engaged' }]], skip, 10, new Set(), new Set(), { gaokaoFirst: new Set(['w:engage']) })
     assert.deepEqual(first.map(item => [item.entries[0].entryId, item.tier]), [['w:engage', 'gaokao'], ['w:make', 'gaokao']],
       'gaokao-first entries lead among gaokao rows; no mock rows, bare words still skipped')
+    // 句中专名（指导验收 12-21）：句中连着的大写词（New York、Habitat Restoration Team）不进题包；句首、标题式大写行、
+    // 列表项、词头本身大写（Chinese）、单个人名（Mark）、相邻是缩写（AI）的照常进包。
+    const { isProperNameItem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const nameAt = (text, word, headword = word.toLowerCase()) => ({ ...row(0, `w:${headword}`), sentenceText: text,
+      start: text.indexOf(word), end: text.indexOf(word) + word.length, entries: [{ entryId: `w:${headword}`, headword, senses: senses(`w:${headword}`) }] })
+    for (const [text, word] of [['I moved to New York last year.', 'New'], ['I moved to New York last year.', 'York'],
+      ['What is the aim of the Habitat Restoration Team?', 'Restoration'], ['They walked from the Marin Headlands to the sea.', 'Headlands']])
+      assert(isProperNameItem(nameAt(text, word)), `${word} in "${text}" is a name`)
+    for (const [text, word, headword] of [['New ideas came to us during the trip.', 'New'], ['What does Mark say about live drawing?', 'Mark'],
+      ['Ways to Teach Kids Work Ethic Early', 'Work'], ['• Visual Art Submission: please send a sketch.', 'Submission'],
+      ['He met Chinese Students there in May.', 'Chinese', 'Chinese'], ['As we learn from AI Design, it is smart.', 'Design'],
+      ['We had a good rest after the long walk.', 'good']])
+      assert(!isProperNameItem(nameAt(text, word, headword)), `${word} in "${text}" is not skipped as a name`)
+    assert.deepEqual(agentPackItems([[nameAt('I moved to New York last year.', 'York'), row(1, 'w:make')]], skip, 10).map(item => item.entries[0].entryId),
+      ['w:make'], 'a mid-sentence name stays out of the Agent packet')
     // 判不出（UNSURE）的处 7 天内不再出题包（规划 12-17）。
     const { recentAgentUnsure, agentItemKey } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
     const day = 86400_000
