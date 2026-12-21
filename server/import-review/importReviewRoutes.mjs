@@ -16,6 +16,7 @@ import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
+import { childUpgradePlanner, sweepUpgradePackTempDirs, upgradePackChildConfig } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -1611,6 +1612,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // Serving stays behind EQB_BLOCK_PDF_PRODUCTS (exports and paper pages).
   let upgradePackBusy = false
   const renderPackPdf = pdfOnlyRender(renderUpgradePackPdf) // BUB-542
+  // BUB-553: with the production renderer a build runs in a child process with
+  // its own heap cap; an injected renderer (tests) plans in this process.
+  const packInChild = renderUpgradePackPdf === renderPaginatedPaper
+  const planProducts = packInChild ? childUpgradePlanner(upgradePackChildConfig()) : null
+  if (packInChild) sweepUpgradePackTempDirs().catch(error => logEvent('pdf-upgrade-pack-sweep-failed', { error: error.message }))
   const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
     || (isHumanReviewOwner(context) ? 'owner' : null)
   const withBankDatabase = (readOnly, action) => {
@@ -1674,7 +1680,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       if (input?.dryRun === true) {
         // Plans only: nothing is stored or recorded. Compares with the
         // recorded pack's plans so a planner change can be checked per paper.
-        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPackPdf, studentHtml })
+        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPackPdf, studentHtml, planProducts })
         const current = withBankDatabase(true, db => readUpgradePackRow(db, source.paperId, source.publicationDigest))
         const recorded = current ? await readUpgradePackManifest({ row: current, blobStore }) : null
         const plans = Object.fromEntries(manifest.files.map(file => [file.edition, file.plan]))
@@ -1684,7 +1690,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
           recordedPlans: recorded ? Object.fromEntries(recorded.files.map(file => [file.edition, file.plan])) : null })
         return
       }
-      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml })
+      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml, planProducts })
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })

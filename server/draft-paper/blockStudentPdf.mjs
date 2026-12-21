@@ -17,6 +17,7 @@
 import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
 import { applyStudentProductLayout } from './studentProductPdf.mjs'
 import { applyPlannedGroupBreaks, inspectGroups } from './fixedPagePdfPlanner.mjs'
+import { withRendererPaperFonts } from '../paper-fonts.mjs'
 
 export const BLOCK_PDF_EDITIONS = Object.freeze(['noListening8', 'listening8', 'listeningComfort'])
 export const BLOCK_PLANNER_VERSION = 'block-student-pdf-v1'
@@ -1007,7 +1008,13 @@ async function planListening8(html, render) {
   throw planError('有听力小字：12 页内也排不下', { log })
 }
 
+// BUB-553: ~33 MB of each print HTML is the embedded paper fonts, which the
+// renderer swaps for routed URLs on every load anyway. Swapping them once here
+// keeps every try's string work (block HTML, CSS, inspection) under ~1 MB;
+// Chromium loads the identical document, so plans and PDFs do not change.
 export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null, bodyHtml = null }) {
+  html = withRendererPaperFonts(html)
+  if (bodyHtml) bodyHtml = withRendererPaperFonts(bodyHtml)
   if (edition === 'noListening8') return planNoListening8(html, render)
   if (edition === 'listening8') return planListening8(html, render)
   if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan, bodyHtml)
@@ -1050,6 +1057,7 @@ export function validateBlockPlan(plan, edition) {
 
 export async function renderExplicitBlockStudentPdf(html, { edition, plan, render }) {
   validateBlockPlan(plan, edition)
+  html = withRendererPaperFonts(html)
   const parts = splitUnits(styledBase(html, edition, plan.answerBoxHeightsMm))
   const index = new Map(parts.units.map((unit, at) => [unit.id, at]))
   let expected = 0

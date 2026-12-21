@@ -230,3 +230,23 @@ test('collectGarbage runs a full GC without --expose-gc', async () => {
   collectGarbage()
   collectGarbage()
 })
+
+test('BUB-553: a build runs in a child process; its errors come back and its temp directory goes', async () => {
+  const { readdirSync, mkdirSync, utimesSync } = await import('node:fs')
+  const { runUpgradePackChild, sweepUpgradePackTempDirs, upgradePackChildConfig, UPGRADE_PACK_TEMP_PREFIX } = await import('./pdfUpgradePackChild.mjs')
+  const root = mkdtempSync(path.join(tmpdir(), 'pack-child-test-'))
+  // Not a print HTML: the planner refuses in the child, before any render.
+  await assert.rejects(runUpgradePackChild({ plain: Buffer.from('<html><body><p>x</p></body></html>'), full: '<html><body></body></html>',
+    heapMb: 256, deadlineMs: 60_000, root }), /canonical A4 print geometry/)
+  assert.deepEqual(readdirSync(root), [])
+  // Start-up sweep: only directories older than any build.
+  mkdirSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}old`))
+  mkdirSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}new`))
+  mkdirSync(path.join(root, 'other'))
+  const old = new Date(Date.now() - 3_600_000)
+  utimesSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}old`), old, old)
+  assert.equal(await sweepUpgradePackTempDirs({ root, olderThanMs: 600_000 }), 1)
+  assert.deepEqual(readdirSync(root).sort(), [`${UPGRADE_PACK_TEMP_PREFIX}new`, 'other'])
+  assert.deepEqual(upgradePackChildConfig({}), { heapMb: 768, deadlineMs: 1_200_000 })
+  assert.throws(() => upgradePackChildConfig({ EQB_PDF_PACK_HEAP_MB: '64' }), /EQB_PDF_PACK_HEAP_MB/)
+})

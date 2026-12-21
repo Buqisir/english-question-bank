@@ -72,23 +72,40 @@ export function collectGarbage() {
   exposedGc()
 }
 
-export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {} }) {
-  const plain = String(await studentHtml(false))
-  const full = String(await studentHtml(true))
+const asBytes = value => (Buffer.isBuffer(value) ? value : Buffer.from(String(value)))
+
+// Plans the products in this process: [{ edition, pageCount, plan, pdfBytes }].
+export async function planUpgradeProducts({ plain, full, render }) {
+  plain = String(plain)
+  full = String(full)
   const listening = listeningGroups(full)
   if (listening !== 0 && listening !== 2) throw packError('听力题组数不是 0 或 2')
-  const files = []
-  const add = async (edition, html, result) => {
-    const blob = await blobStore.put(Buffer.from(result.pdfBytes), 'application/pdf')
-    files.push({ edition, path: `products/${edition}.pdf`, pageCount: result.pageCount, sha256: blob.sha256,
-      byteLength: blob.byteLength, inputSha256: sha256(Buffer.from(html)), plan: result.plan })
-    log({ edition, pageCount: result.pageCount, tier: result.plan.tier })
-  }
+  const results = []
+  const keep = (edition, result) => results.push({ edition, pageCount: result.pageCount, plan: result.plan, pdfBytes: result.pdfBytes })
   const noListening = await planBlockStudentPdf(plain, { edition: 'noListening8', render })
-  await add('noListening8', plain, noListening)
+  keep('noListening8', noListening)
   if (listening) {
-    await add('listening8', full, await planBlockStudentPdf(full, { edition: 'listening8', render }))
-    await add('listeningComfort', full, await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan, bodyHtml: plain }))
+    keep('listening8', await planBlockStudentPdf(full, { edition: 'listening8', render }))
+    keep('listeningComfort', await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan, bodyHtml: plain }))
+  }
+  return results
+}
+
+// studentHtml(includeListening) is the reviewed student print HTML of
+// source.revisionId (string or UTF-8 bytes). Papers without listening get
+// 无听力大字 only. planProducts runs the planner: in this process (tests), or
+// in a child process (BUB-553, see pdfUpgradePackChild.mjs).
+export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {}, planProducts = null }) {
+  const plain = asBytes(await studentHtml(false))
+  const full = asBytes(await studentHtml(true))
+  const inputSha256 = { noListening8: sha256(plain), listening8: sha256(full), listeningComfort: sha256(full) }
+  const results = await (planProducts ?? planUpgradeProducts)({ plain, full, render })
+  const files = []
+  for (const result of results) {
+    const blob = await blobStore.put(Buffer.from(result.pdfBytes), 'application/pdf')
+    files.push({ edition: result.edition, path: `products/${result.edition}.pdf`, pageCount: result.pageCount, sha256: blob.sha256,
+      byteLength: blob.byteLength, inputSha256: inputSha256[result.edition], plan: result.plan })
+    log({ edition: result.edition, pageCount: result.pageCount, tier: result.plan.tier })
   }
   const manifest = {
     schemaVersion: UPGRADE_PACK_SCHEMA, planner: BLOCK_PLANNER_VERSION,
