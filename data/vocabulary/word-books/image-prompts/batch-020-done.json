@@ -1593,5 +1593,505 @@
     "seq": 353,
     "outputFile": "otter-interrupt--s1--b020r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 271,
+    "outputFile": "otter-virtual--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 275,
+    "outputFile": "otter-firm--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 300,
+    "outputFile": "otter-sculpture--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 306,
+    "outputFile": "otter-goods--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 318,
+    "outputFile": "otter-harvest--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 319,
+    "outputFile": "otter-harvest--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 350,
+    "outputFile": "otter-panel--s4--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 354,
+    "outputFile": "otter-interrupt--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 355,
+    "outputFile": "otter-interrupt--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 274,
+    "outputFile": "otter-firm--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 276,
+    "outputFile": "otter-firm--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 320,
+    "outputFile": "otter-harvest--s3--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 357,
+    "outputFile": "otter-interrupt--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 358,
+    "outputFile": "otter-reputation--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 360,
+    "outputFile": "otter-contribution--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 361,
+    "outputFile": "otter-contribution--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 362,
+    "outputFile": "otter-conclude--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 363,
+    "outputFile": "otter-conclude--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 365,
+    "outputFile": "otter-conclude--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 273,
+    "outputFile": "otter-virtual--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 277,
+    "outputFile": "otter-firm--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "otter-harvest--s5--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "otter-recover--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 359,
+    "outputFile": "otter-reputation--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 366,
+    "outputFile": "otter-panic--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "otter-panic--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 369,
+    "outputFile": "otter-panic--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 370,
+    "outputFile": "otter-panic--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 371,
+    "outputFile": "otter-band--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 372,
+    "outputFile": "otter-band--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 374,
+    "outputFile": "otter-band--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 375,
+    "outputFile": "otter-band--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 376,
+    "outputFile": "otter-wine--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 377,
+    "outputFile": "otter-wine--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 378,
+    "outputFile": "otter-wine--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 379,
+    "outputFile": "otter-sink--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 380,
+    "outputFile": "otter-sink--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 381,
+    "outputFile": "otter-sink--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 382,
+    "outputFile": "otter-sink--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 272,
+    "outputFile": "otter-virtual--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 321,
+    "outputFile": "otter-harvest--s5--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 385,
+    "outputFile": "otter-incident--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 386,
+    "outputFile": "otter-incident--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 387,
+    "outputFile": "otter-jam--s4--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 388,
+    "outputFile": "otter-jam--s4--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 389,
+    "outputFile": "otter-jam--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 390,
+    "outputFile": "otter-jam--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 391,
+    "outputFile": "otter-jam--s5--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 394,
+    "outputFile": "otter-disappointed--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 270,
+    "outputFile": "otter-deserve--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 310,
+    "outputFile": "otter-guarantee--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-guarantee--s3--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 324,
+    "outputFile": "otter-harvest--s4--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 325,
+    "outputFile": "otter-harvest--s4--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 327,
+    "outputFile": "otter-vast--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 329,
+    "outputFile": "otter-vast--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 333,
+    "outputFile": "otter-recover--s4--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 345,
+    "outputFile": "otter-panel--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 283,
+    "outputFile": "otter-switch--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 326,
+    "outputFile": "otter-vast--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 328,
+    "outputFile": "otter-vast--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 330,
+    "outputFile": "otter-recover--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 331,
+    "outputFile": "otter-recover--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 356,
+    "outputFile": "otter-interrupt--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 364,
+    "outputFile": "otter-conclude--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 367,
+    "outputFile": "otter-panic--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 373,
+    "outputFile": "otter-band--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 383,
+    "outputFile": "otter-sink--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 392,
+    "outputFile": "otter-jam--s5--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 396,
+    "outputFile": "otter-frank--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 397,
+    "outputFile": "otter-frank--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 398,
+    "outputFile": "otter-minor--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 399,
+    "outputFile": "otter-minor--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 400,
+    "outputFile": "otter-load--s5--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 401,
+    "outputFile": "otter-load--s5--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 402,
+    "outputFile": "otter-load--s5--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 403,
+    "outputFile": "otter-load--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 405,
+    "outputFile": "otter-load--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 406,
+    "outputFile": "otter-load--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 407,
+    "outputFile": "otter-load--s6--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 408,
+    "outputFile": "otter-load--s6--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 409,
+    "outputFile": "otter-prejudice--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 410,
+    "outputFile": "otter-prejudice--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 411,
+    "outputFile": "otter-association--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 412,
+    "outputFile": "otter-association--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 414,
+    "outputFile": "otter-association--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 416,
+    "outputFile": "otter-lawyer--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 417,
+    "outputFile": "otter-salary--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 418,
+    "outputFile": "otter-salary--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 419,
+    "outputFile": "otter-roll--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 424,
+    "outputFile": "otter-roll--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 429,
+    "outputFile": "otter-broadcast--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 430,
+    "outputFile": "otter-broadcast--s2--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 432,
+    "outputFile": "otter-broadcast--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 434,
+    "outputFile": "otter-neat--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 323,
+    "outputFile": "otter-harvest--s4--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 435,
+    "outputFile": "otter-neat--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 436,
+    "outputFile": "otter-cheat--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 437,
+    "outputFile": "otter-cheat--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 438,
+    "outputFile": "otter-cheat--s3--b020r1--v3.svg",
+    "note": ""
   }
 ]
