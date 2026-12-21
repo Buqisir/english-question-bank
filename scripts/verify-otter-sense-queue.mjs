@@ -570,6 +570,10 @@ try {
       [[0, 'w:make', 1], [1, 'w:make', 3], [2, 'w:take', 2], [3, 'w:take', 50]],
       'gaokao only, function words out, duplicates once, rows of one entry together, idx renumbered')
     assert.equal(agentPackItems(packets, skip, 3).length, 2, 'a group that does not fit waits for tomorrow')
+    // --tier mock（集中判模拟卷）：只收模拟卷，真题不进；all 两档都收。
+    assert.deepEqual(agentPackItems(packets, skip, 10, new Set(), new Set(), { tiers: new Set(['mock']) }).map(item => [item.tier, item.start]),
+      [['mock', 40]], 'mock tier packs only mock rows')
+    assert.equal(agentPackItems(packets, skip, 10, new Set(), new Set(), { tiers: new Set(['gaokao', 'mock']) }).length, 5, 'all packs both tiers')
     const text = groupedText(items)
     assert.equal(text.split('w:make#s1').length - 1, 1, 'senses listed once per group')
     assert.match(text, /w:take#s2 {2}v\. 义2（折叠义）/)
@@ -816,7 +820,7 @@ try {
   assert.equal(posMismatchOf({ entryId: 'w:greetings' }, { 'w:greetings': { headword: 'greetings', kind: 'word', senses: [{ pos: 'int.' }] } }), 'minor-pos',
     'the queue shape (entries keyed by id, no entryId inside) is read the same way')
   // 集中判（12-20）：写回切块 ≤500 行 ≤4 卷；PT 4:00–4:30 不写；滚动 1 小时按账本 at 算。
-  const { writeChunks, inQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const { writeChunks, inQuietWindow, inReadQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const rowsOf = (paper, n) => Array.from({ length: n }, (_, i) => ({ paperId: paper, start: i }))
   const chunks = writeChunks([...rowsOf('p1', 700), ...rowsOf('p2', 10), ...rowsOf('p3', 10), ...rowsOf('p4', 10), ...rowsOf('p5', 10), ...rowsOf('p6', 10)])
   assert(chunks.every(chunk => chunk.length <= 500 && new Set(chunk.map(row => row.paperId)).size <= 4), 'every chunk has at most 500 rows and 4 papers')
@@ -824,6 +828,12 @@ try {
   assert.equal(inQuietWindow(new Date('2026-12-21T12:10:00Z')), true, '04:10 PT is the self-check window')
   assert.equal(inQuietWindow(new Date('2026-12-21T12:31:00Z')), false, '04:31 PT writes again')
   assert.equal(inQuietWindow(new Date('2026-12-21T11:59:00Z')), false, '03:59 PT is fine')
+  assert.equal(inQuietWindow(new Date('2026-12-21T08:00:00Z')), true, '00:00 PT starts the PDF batch window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T10:29:00Z')), true, '02:29 PT is still the PDF batch window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T10:30:00Z')), false, '02:30 PT writes again')
+  assert.equal(inQuietWindow(new Date('2026-12-21T07:59:00Z')), false, '23:59 PT is fine')
+  assert.equal(inReadQuietWindow(new Date('2026-12-21T09:00:00Z')), false, 'reads go on during the PDF window')
+  assert.equal(inReadQuietWindow(new Date('2026-12-21T12:10:00Z')), true, 'reads pause for the 04:00 self-check')
   const hourNow = Date.parse("2026-12-21T10:00:00Z")
   const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
