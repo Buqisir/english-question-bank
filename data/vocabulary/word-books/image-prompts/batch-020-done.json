@@ -2393,5 +2393,75 @@
     "seq": 500,
     "outputFile": "otter-belief--s1--b020r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 486,
+    "outputFile": "otter-critical--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 490,
+    "outputFile": "otter-critical--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 493,
+    "outputFile": "otter-contact--s2--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 480,
+    "outputFile": "otter-reflect--s4--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 482,
+    "outputFile": "otter-essential--s1--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 485,
+    "outputFile": "otter-critical--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 487,
+    "outputFile": "otter-critical--s3--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 489,
+    "outputFile": "otter-critical--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 491,
+    "outputFile": "otter-critical--s1--b020r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 494,
+    "outputFile": "otter-contact--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 472,
+    "outputFile": "otter-highlight--s3--b020r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 483,
+    "outputFile": "otter-essential--s2--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 481,
+    "outputFile": "otter-essential--s1--b020r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 492,
+    "outputFile": "otter-contact--s2--b020r1--v3.svg",
+    "note": ""
   }
 ]
