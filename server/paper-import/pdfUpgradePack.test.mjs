@@ -286,7 +286,8 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
     assertIdentity: () => { throw Object.assign(new Error('mismatch'), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' }) } }),
   config: () => ({ heapMb: 1536, deadlineMs: 600_000 }) })
   await assert.rejects(refusing(revisionId)(), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' })
-  // Past its heap cap the child dies and the build answers 500, never hangs.
-  const starved = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 128, deadlineMs: 600_000 }) })
-  await assert.rejects(starved(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500 })
+  // A child that does not finish in time is stopped and the build answers 500, never hangs.
+  // (A small heap cap is not a reliable way to kill it: this fixture fits in 128 MB on CI.)
+  const stalled = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 1536, deadlineMs: 1 }) })
+  await assert.rejects(stalled(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, timedOut: true })
 })
