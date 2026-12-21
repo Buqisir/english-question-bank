@@ -589,7 +589,15 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   const autoSweptFile = path.join(LIBRARY, 'auto-swept.ndjson')
   const swept = autoSweptPapers(readLines(autoSweptFile), papers)
   const ordered = queueOrder(papers)
-  const todo = ordered.filter(paper => !swept.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
+  // 集中判中途停过再接着跑（--skip-read-since ISO）：这之后已读过的卷不再读，读取额度留给没读过的卷。
+  // --skip-read-until ISO 可选：只算这之前读的（停的那一刻正在读、没判完的卷照读）。
+  const readSince = option(process.argv, '--skip-read-since', null)
+  const readUntil = option(process.argv, '--skip-read-until', null)
+  const readAlready = new Set(readSince ? readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson'))
+    .filter(line => Date.parse(line.at) >= Date.parse(readSince) && (!readUntil || Date.parse(line.at) < Date.parse(readUntil)))
+    .map(line => line.paperId) : [])
+  if (readAlready.size) say(`跳过 ${readAlready.size} 份 ${readSince} 之后已读过的卷（--skip-read-since）`)
+  const todo = ordered.filter(paper => !swept.has(paper.paperId) && !readAlready.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
   if (swept.size) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
   const results = []
   let failed = null
