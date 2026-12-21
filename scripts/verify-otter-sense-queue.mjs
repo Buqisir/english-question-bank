@@ -784,6 +784,23 @@ try {
   assert.equal(reviewSource('single-sense'), 'single-sense')
   assert.throws(() => reviewSource('agent'), /agent-review/, 'review --source takes only neighbor or single-sense')
   console.log('ok single sense: no shortcut for capitalized words mid-sentence, name-like entries or bare option words')
+  // 规划 12-20：唯一义项只有小词性（greetings 只有 int.，句中是名词）的不走单义项/近邻，交 Agent。
+  const { posFormMismatch, posMismatchOf } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const one = (headword, pos, extra = {}) => ({ entryId: `w:${headword}`, headword, kind: 'word', senses: [{ senseId: 'x#s1', pos }], ...extra })
+  const none = new Set()
+  assert.equal(posFormMismatch(one('greetings', 'int.'), null, none), 'minor-pos', 'greetings: a lone int. sense is not direct-judged (holiday greetings is a noun)')
+  assert.equal(posFormMismatch(one('despite', 'prep.'), null, none), 'minor-pos')
+  assert.equal(posFormMismatch(one('until', 'prep. / conj.'), null, none), 'minor-pos')
+  assert.equal(posFormMismatch(one('reintroduced', 'adj.'), null, none), null, 'reintroduced: adj. sense used as a passive reads the same, stays')
+  for (const [word, pos] of [['grassroots', 'adj.'], ['nowadays', 'adv.'], ['milkweed', 'n.'], ['eight', 'num.'], ['uk', '缩写'], ['africa', '专名'], ['behalf', 'noun'], ['aboard', 'prep. / adv.']]) {
+    assert.equal(posFormMismatch(one(word, pos), null, none), null, `${word} ${pos} keeps the shortcut`)
+  }
+  assert.equal(posFormMismatch(one('because', 'conj.'), null, new Set(['w:because'])), null, 'function words (agent-skip list) are left to the automatic paths, Agent never sees them')
+  assert.equal(posFormMismatch({ entryId: 'w:pass', kind: 'word', senses: [{ pos: 'int.' }, { pos: 'v.' }] }, null, none), null, 'only single-sense entries are checked')
+  assert.equal(posFormMismatch(one('give-up', 'int.', { kind: 'phrase' }), null, none), null, 'phrases are left alone')
+  assert.equal(posMismatchOf({ entryId: 'w:greetings' }, { 'w:greetings': { headword: 'greetings', kind: 'word', senses: [{ pos: 'int.' }] } }), 'minor-pos',
+    'the queue shape (entries keyed by id, no entryId inside) is read the same way')
+  console.log('ok single sense: a lone sense whose part of speech does not fit the headword goes to Agent')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }
 

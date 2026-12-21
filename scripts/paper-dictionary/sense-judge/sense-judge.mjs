@@ -163,6 +163,31 @@ export function thinContext(item) {
   return (rest.match(/[A-Za-z]+/g) ?? []).length < 3
 }
 
+// 唯一义项的词性是小词性（规划 12-20，第二批抽样 greetings：唯一义项是 int.，句中是名词「节日问候」）：
+// 只有感叹/介词/连词/代词/限定词/助动词义项的单义项词条，不走单义项直判也不走近邻（近邻只能投这一个义项），交 Agent
+// （缺义项判 NONE）。三类不拦：①虚词名单（agent-skip-entries.json）里的词条——它们本来就不进 Agent 题包，拦了就永远判不了；
+// ②专名、缩写、数词（africa、uk、eight）——没有别的词性可错；③意思对得上的词形用法（reintroduced 是 adj. 义项、句中是被动）。
+// 复数/-ing/-ed 词头配错词性这一类，全库扫过（12-20）只在小词性里出现（greetings），配开放词性的都是对的
+// （grassroots adj.、nowadays adv.、indeed adv.、milkweed n.），所以不另设词形规则。
+const OPEN_POS = new Set(['n.', 'noun', 'v.', 'adj.', 'adv.', 'modal v.', 'linking v.',
+  '专名', 'name.', '缩写', 'abbr.', 'num.', '数词构式'])
+const posTokens = pos => String(pos ?? '').split('/').map(token => token.trim()).filter(Boolean)
+let functionWords = null
+const functionWordIds = () => functionWords ??= new Set(readJson(path.join(here, 'agent-skip-entries.json')).groups.flatMap(group => group.entryIds))
+export function posFormMismatch(entry, surface = null, skip = functionWordIds()) {
+  if (!entry || entry.kind === 'phrase' || skip.has(entry.entryId)) return null
+  const senses = sensesForSurface(entry.senses ?? [], surface)
+  if (senses.length !== 1) return null
+  const tokens = posTokens(senses[0].pos)
+  if (!tokens.length || tokens.some(token => OPEN_POS.has(token))) return null
+  return 'minor-pos'
+}
+// 这处（近邻或单义项的结果，带 entryId）挂的词条命中上面的规则就返回原因。
+export function posMismatchOf(row, entries = {}) {
+  const entry = entries[row.entryId]
+  return entry ? posFormMismatch({ entryId: row.entryId, ...entry }, row.surface ?? null) : null
+}
+
 // 单义项直判不碰有折叠义的词条（BUB-509，规划线程 12-13 定）：服务端 singleSenseOf 修好之前，旧服务会把
 // 「1 个常见义 + 几个折叠义」当单义项给出 singleSense；这里一律去掉，这些处交近邻/Agent。
 export function dropFoldedSingleSense(queue, nameLike = singleSenseSkipEntries()) {
@@ -264,12 +289,24 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const indexOf = new Map(queue.items.map((item, i) => [keyOf(item), i]))
   const thinPicks = judged.picks.filter(pick => thinContext(queue.items[indexOf.get(keyOf(pick))] ?? {}))
   const thin = new Set(thinPicks.map(keyOf))
+  // 唯一义项是小词性的（posFormMismatch）同样退回 Agent 题包，按原因计数进 summary。
+  const itemOf = pick => queue.items[indexOf.get(keyOf(pick))] ?? {}
+  const posPicks = judged.picks.filter(pick => !thin.has(keyOf(pick))
+    && posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries))
+  const posMismatch = {}
+  for (const pick of posPicks) {
+    const why = posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries)
+    posMismatch[why] = (posMismatch[why] ?? 0) + 1
+    thin.add(keyOf(pick))
+  }
+  thinPicks.push(...posPicks)
   // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
   const autoReady = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick)))
   const picks = autoReady.slice(0, Math.max(0, rowBudget))
   const rest = [...judged.rest, ...[...new Set(thinPicks.map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
     .filter(i => !inPhrase(queue.items[i]))
-  if (thin.size) say(`原句太短（孤词）的 ${thin.size} 处不走近邻/单义项，交 Agent 题包`)
+  if (thin.size - posPicks.length) say(`原句太短（孤词）的 ${thin.size - posPicks.length} 处不走近邻/单义项，交 Agent 题包`)
+  if (posPicks.length) say(`唯一义项是小词性的 ${posPicks.length} 处不走近邻/单义项，交 Agent 题包（${JSON.stringify(posMismatch)}）`)
   const written = {}
   for (const source of ['single-sense', 'neighbor']) {
     const rows = picks.filter(pick => pick.source === source)
@@ -290,7 +327,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size,
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size - posPicks.length, posMismatch,
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
     autoCandidates: autoReady.length, neighborOn: Boolean(library.length) && !readJson(path.join(LIBRARY, 'manifest.json')).disabled }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
@@ -494,7 +531,10 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
     const known = Object.hasOwn(pendingContentByTier, tier) ? pendingContentByTier[tier] : 0
     pendingContentByTier[tier] = known === null || paper.pendingContent == null ? null : known + paper.pendingContent
   }
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, results, failed }, null, 2))
+  // 唯一义项是小词性、退回 Agent 的处数，按原因合计（日报去向计数，规划 12-20）。
+  const posMismatch = {}
+  for (const result of results) for (const [why, count] of Object.entries(result.posMismatch ?? {})) posMismatch[why] = (posMismatch[why] ?? 0) + count
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, posMismatch, results, failed }, null, 2))
   if (failed) throw new Error(failed)
 }
 

@@ -259,5 +259,5 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ### 7.7 真题单义项直判放行名单（2026-12-19）
 - 真题默认不走单义项直判（2026-12-10 规划定，`senseQueue.singleSenseOf`）。唯一例外是放行名单 `scripts/paper-dictionary/sense-judge/single-sense-gaokao-allow.json` 里的词条：真题上该词条恰好 1 个义项（折叠义也算）、且不是歧义组时，队列给出 `singleSense`。名单来源是 BUB-518 单义项词条的两轮抽样（47/50 未过；加句中大写和人名名单两条跳过后重抽 50/50），共 808 个（819 减去同时是常见人名/地名的词条）。
 - 名单缺失或读坏等同空名单（真题一律不直判）。服务端进程启动后只读一次，改名单（包括清空停用）要重新部署或重启 eqb 才生效。
-- 客户端只会去掉 `singleSense`（折叠义、`single-sense-skip-entries.json` 人名名单、句中非句首大写、`thinContext`），不会自己补。
+- 客户端只会去掉 `singleSense`（折叠义、`single-sense-skip-entries.json` 人名名单、句中非句首大写、`thinContext`、唯一义项是小词性 `posFormMismatch`），不会自己补。12-20 名单加派生词第二批 655 个（抽样 49/50，greetings 由小词性规则拦、不放），共 1,463 个。
 - 保险：放开后前三天每天 `review --source single-sense --count 10` 抽这批直判写回，计入 review-2、日报单列；错 1 处以上就清空名单、部署停用并报规划线程。
