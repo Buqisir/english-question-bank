@@ -279,7 +279,8 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
   const { results, inputSha256 } = await build(revisionId)()
   assert.deepEqual(results.map(result => result.edition), ['noListening8', 'listening8', 'listeningComfort'])
   assert.deepEqual(inputSha256, { noListening8: await worker(false), listening8: await worker(true), listeningComfort: await worker(true) })
-  assert.deepEqual(checked, ['paper-pack-step0', 'paper-pack-step0'])
+  // First the revision alone (before the build), then each returned identity.
+  assert.deepEqual(checked, [undefined, 'paper-pack-step0', 'paper-pack-step0'])
   // A projection that does not match the store's revision fails the build.
   const refusing = childRevisionBuilder({ source: async id => ({ ...await store.revisionTaskSource(id),
     assertIdentity: () => { throw Object.assign(new Error('mismatch'), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' }) } }),

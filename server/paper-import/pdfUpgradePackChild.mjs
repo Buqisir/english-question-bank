@@ -54,6 +54,8 @@ export function childUpgradePlanner(config = () => upgradePackChildConfig()) {
 export function childRevisionBuilder({ source, check = () => {}, config = () => upgradePackChildConfig() }) {
   return revisionId => async () => {
     const job = await source(revisionId)
+    // The revision's own kind is known here: refuse before any build.
+    check({}, job.revision)
     return runUpgradePackChild({ job: { directory: job.directory, revision: job.revision },
       check: identity => { job.assertIdentity(identity); check(identity, job.revision) }, ...config() })
   }
@@ -139,6 +141,8 @@ export async function runUpgradePackChild({ plain, full, job = null, check = () 
     })
     // The projection's identity (and the Candidate requirement) is checked
     // before a task error surfaces, as the in-process routes do.
+    // A revision job must come back with both HTMLs' identities (fail closed).
+    if (job && reply.ok && reply.identities?.length !== 2) throw childError('子进程没有交回投影身份')
     for (const identity of reply.identities ?? []) check(identity)
     if (!reply.ok) throw revive(reply.error)
     return { inputSha256: reply.inputSha256,

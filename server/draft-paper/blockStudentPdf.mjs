@@ -747,7 +747,8 @@ function comfortYieldTiers(tiers, firstBudget, lastBudget, keepBox) {
     const budgets = Array.from({ length: lastBudget - first + 1 }, (_, extra) => first + extra)
     const at = (budget, floor) => Object.freeze({ ...tier, budget, halfRelaxed: true, ...(floor ? { floor } : {}),
       maxSpan: tier.maxSpan === 3 ? Math.min(3, budget) : Math.min(tier.maxSpan, budget) })
-    return [...budgets.map(budget => at(budget, keepBox)), ...budgets.map(budget => at(budget, null))]
+    const kept = budgets.map(budget => at(budget, keepBox))
+    return keepBox ? [...kept, ...budgets.map(budget => at(budget, null))] : kept
   })
 }
 
@@ -757,7 +758,9 @@ function keptBox(plan) {
 }
 
 function comfortBodyTiers(budget, keepBox) {
-  return comfortYieldTiers(NO_LISTENING_TIERS.slice(0, 3), () => budget, budget, keepBox)
+  // Flexible tiers may span the whole budget here (as before R2).
+  const tiers = NO_LISTENING_TIERS.slice(0, 3).map(tier => tier.maxSpan === 3 ? tier : { ...tier, maxSpan: budget })
+  return comfortYieldTiers(tiers, () => budget, budget, keepBox)
 }
 
 async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null) {
