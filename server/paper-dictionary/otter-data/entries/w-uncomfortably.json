@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌʌnˈkʌmftəbli/",
-    "us": "/ˌʌnˈkʌmftəbli/"
+    "uk": "/ʌnˈkʌmftəbli/",
+    "us": "/ʌnˈkʌmftərbli/"
   },
   "audio": {
     "uk": null,
@@ -36,10 +36,10 @@
     {
       "pronunciationId": "w:uncomfortably#p-main",
       "ipa": {
-        "uk": "/ˌʌnˈkʌmftəbli/",
-        "us": "/ˌʌnˈkʌmftəbli/"
+        "uk": "/ʌnˈkʌmftəbli/",
+        "us": "/ʌnˈkʌmftərbli/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

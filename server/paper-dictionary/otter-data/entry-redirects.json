@@ -67,6 +67,12 @@
     },
     "w:used-to-do": {
       "to": "w:used-to"
+    },
+    "w:colorful": {
+      "to": "w:colourful"
+    },
+    "w:behavioral": {
+      "to": "w:behavioural"
     }
   }
 }

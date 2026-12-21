@@ -22,6 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
+import { lintPromotedEntry } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const args = process.argv.slice(2)
@@ -82,6 +83,8 @@ function fromEcdict(phonetic) {
     .replace(/iə/gu, 'ɪə').replace(/uə/gu, 'ʊə').replace(/ə:/gu, 'ɜː')
     .replace(/i:/gu, 'iː').replace(/u:/gu, 'uː').replace(/:/gu, 'ː').replace(/i(?!ː)/gu, 'ɪ').replace(/u(?!ː)/gu, 'ʊ').replace(/g/gu, 'ɡ')
     .replace(/(?<![eaɔoəʊ])ɪ$/u, 'i').replace(/(?<![eaɔoəʊ])ɪ(?=\s)/gu, 'i').replace(/ɔ(?![ːɪ])/gu, 'ɒ')
+    // ECDICT 的另几种写法（entry-lint 的 ipaJunk 一类）：ɒː→ɔː（rainfall）、auː→aʊ（farmhouse）、(r) 去掉（caregiver）、ʊ(ː)→uː（renewable）、(ə)→ə。
+    .replace(/ɒː/gu, 'ɔː').replace(/auː/gu, 'aʊ').replace(/\(r\)/gu, '').replace(/ʊ\(ː\)/gu, 'uː').replace(/\(ː\)/gu, 'ː').replace(/\(ə\)/gu, 'ə')
   let primary = 0
   return `/${out.replace(/ˈ/gu, mark => (primary++ ? 'ˌ' : mark))}/`
 }
@@ -358,7 +361,9 @@ for (const word of words) {
   const { entry, skip } = buildEntry(word)
   if (skip) { (report.skipped[skip] ??= []).push(word); continue }
   report.written.push(word)
-  if (!dryRun) writeFileSync(path.join(entriesDir, `w-${word}.json`), `${JSON.stringify(entry, null, 2)}\n`)
+  // 共性检查（entry-lint.mjs）：读音乱码/截断、美音缺卷舌、怪比较级。有问题先列出来，整批不写。
+  for (const problem of lintPromotedEntry(entry)) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
+  if (!dryRun && !report.lint?.length) writeFileSync(path.join(entriesDir, `w-${word}.json`), `${JSON.stringify(entry, null, 2)}\n`)
 }
 if (!dryRun) {
   const written = new Set(report.written)
@@ -400,4 +405,5 @@ if (!dryRun) {
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
 }
+if (report.lint?.length) throw new Error(`共性检查没过（补 promotion-ipa-overrides.json 或修规则后重跑）：\n${report.lint.join('\n')}`)
 console.log(JSON.stringify({ written: report.written.length, skipped: Object.fromEntries(Object.entries(report.skipped).map(([k, v]) => [k, v])), strayRemoved: report.strayRemoved ?? 0, formRows: report.formRows ?? [], rootOfListedRemoved: report.rootOfListedRemoved ?? 0, sharedForms: report.sharedForms ?? [] }, null, 1))

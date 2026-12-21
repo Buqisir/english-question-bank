@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈmɑːkɪtˌpleɪs/",
-    "us": "/ˈmɑːkɪtˌpleɪs/"
+    "uk": "/ˈmɑːkɪtpleɪs/",
+    "us": "/ˈmɑːrkɪtpleɪs/"
   },
   "audio": {
     "uk": null,
@@ -32,17 +32,14 @@
     {
       "pronunciationId": "w:marketplace#p-main",
       "ipa": {
-        "uk": "/ˈmɑːkɪtˌpleɪs/",
-        "us": "/ˈmɑːkɪtˌpleɪs/"
+        "uk": "/ˈmɑːkɪtpleɪs/",
+        "us": "/ˈmɑːrkɪtpleɪs/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -90,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

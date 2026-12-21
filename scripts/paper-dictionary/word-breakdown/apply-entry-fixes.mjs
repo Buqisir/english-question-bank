@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// 把升词条的共性修补落到已提交的 indexTier 词条上（不重跑生成器，已上线的 1,446 批也覆盖到）：
+//   1. promotion-ipa-overrides.json 里有的词：只有一个读音时换成人工核定的那个；
+//   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）。
+// 改完由 entry-lint.test.mjs（verify-word-breakdown）全量把关。用法：node scripts/paper-dictionary/word-breakdown/apply-entry-fixes.mjs
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const entriesDir = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
+const overrides = JSON.parse(readFileSync(path.join(here, 'promotion-ipa-overrides.json'), 'utf8')).words
+const changed = []
+for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
+  const full = path.join(entriesDir, file)
+  const before = readFileSync(full, 'utf8')
+  const entry = JSON.parse(before)
+  if (!entry.indexTier) continue
+  const fixed = overrides[entry.headword]
+  if (fixed && entry.pronunciations?.length === 1) {
+    const p = entry.pronunciations[0]
+    p.ipa = { uk: fixed.uk, us: fixed.us }
+    p.ipaSource = '人工核定（《牛津高阶》记音）'
+    delete p.needsCheck
+    if (entry.ipa) entry.ipa = { uk: fixed.uk, us: fixed.us }
+  }
+  if (/(?:ed|less|ful|ing)$/u.test(entry.headword) && entry.forms) {
+    entry.forms = entry.forms.filter(form => !form.tags?.some(tag => tag === 'comparative' || tag === 'superlative'))
+  }
+  const after = `${JSON.stringify(entry, null, 2)}\n`
+  if (after !== before) {
+    entry.version = (entry.version ?? 1) + 1
+    entry.updatedAt = new Date().toISOString().slice(0, 10)
+    writeFileSync(full, `${JSON.stringify(entry, null, 2)}\n`)
+    changed.push(entry.headword)
+  }
+}
+console.log(JSON.stringify({ changed: changed.length, words: changed }))

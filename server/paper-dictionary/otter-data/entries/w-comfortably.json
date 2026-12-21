@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈkʌmftəbli/",
-    "us": "/ˈkʌmftəbli/"
+    "us": "/ˈkʌmftərbli/"
   },
   "audio": {
     "uk": null,
@@ -33,9 +33,9 @@
       "pronunciationId": "w:comfortably#p-main",
       "ipa": {
         "uk": "/ˈkʌmftəbli/",
-        "us": "/ˈkʌmftəbli/"
+        "us": "/ˈkʌmftərbli/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈwɜːsnɪŋ/",
-    "us": "/ˈwɜːsnɪŋ/"
+    "uk": "/ˈwɜːsənɪŋ/",
+    "us": "/ˈwɜːrsənɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -36,17 +36,14 @@
     {
       "pronunciationId": "w:worsening#p-main",
       "ipa": {
-        "uk": "/ˈwɜːsnɪŋ/",
-        "us": "/ˈwɜːsnɪŋ/"
+        "uk": "/ˈwɜːsənɪŋ/",
+        "us": "/ˈwɜːrsənɪŋ/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -81,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

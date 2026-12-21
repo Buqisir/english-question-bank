@@ -15,7 +15,8 @@ export function readSharedForms(rootDir) {
   return { forms: new Map(Object.entries(forms)), exclusive: new Map(Object.entries(exclusive)) }
 }
 
-const indexedWord = entry => entry.kind !== 'phrase' && ((entry.lists ?? []).some(list => list === '3000' || list === '3100') || entry.curriculumRoot === true
+// 并进别的词条的源（entry-redirects.json，colorful→colourful）不参与匹配，也就不算同形。
+const indexedWord = entry => entry.kind !== 'phrase' && !entry.redirectTo && ((entry.lists ?? []).some(list => list === '3000' || list === '3100') || entry.curriculumRoot === true
   || Boolean(entry.indexTier))
 
 // Every headword that is also a standard form of another indexed word entry, with the entries that claim it.

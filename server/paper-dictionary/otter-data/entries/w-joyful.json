@@ -42,20 +42,7 @@
       }
     }
   ],
-  "forms": [
-    {
-      "form": "joyfuller",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "joyfullest",
-      "tags": [
-        "superlative"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -80,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }
