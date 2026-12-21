@@ -237,7 +237,9 @@ test('BUB-553: a build runs in a child process; its errors come back and its tem
   const root = mkdtempSync(path.join(tmpdir(), 'pack-child-test-'))
   // Not a print HTML: the planner refuses in the child, before any render.
   await assert.rejects(runUpgradePackChild({ plain: Buffer.from('<html><body><p>x</p></body></html>'), full: '<html><body></body></html>',
-    heapMb: 256, deadlineMs: 60_000, root }), /canonical A4 print geometry/)
+    heapMb: 256, deadlineMs: 60_000, root }), error => /canonical A4 print geometry/.test(error.message)
+    // No invented status: the route maps it exactly as it did in-process.
+    && error.status === undefined && error.name === 'Error')
   assert.deepEqual(readdirSync(root), [])
   // Start-up sweep: only directories older than any build.
   mkdirSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}old`))

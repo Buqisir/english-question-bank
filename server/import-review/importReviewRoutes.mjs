@@ -16,7 +16,7 @@ import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
-import { childUpgradePlanner, sweepUpgradePackTempDirs, upgradePackChildConfig } from '../paper-import/pdfUpgradePackChild.mjs'
+import { childUpgradePlanner, sweepUpgradePackTempDirs } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -1615,7 +1615,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // BUB-553: with the production renderer a build runs in a child process with
   // its own heap cap; an injected renderer (tests) plans in this process.
   const packInChild = renderUpgradePackPdf === renderPaginatedPaper
-  const planProducts = packInChild ? childUpgradePlanner(upgradePackChildConfig()) : null
+  const planProducts = packInChild ? childUpgradePlanner() : null
   if (packInChild) sweepUpgradePackTempDirs().catch(error => logEvent('pdf-upgrade-pack-sweep-failed', { error: error.message }))
   const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
     || (isHumanReviewOwner(context) ? 'owner' : null)

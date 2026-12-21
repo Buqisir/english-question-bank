@@ -32,9 +32,21 @@ export function upgradePackChildConfig(env = process.env) {
 }
 
 // planProducts for buildUpgradePack: same results as planUpgradeProducts.
-export function childUpgradePlanner({ heapMb, deadlineMs }) {
-  return async ({ plain, full }) => runUpgradePackChild({ plain, full, heapMb, deadlineMs })
+// The configuration is read per build, so a bad value fails that build only.
+export function childUpgradePlanner(config = () => upgradePackChildConfig()) {
+  return async ({ plain, full }) => runUpgradePackChild({ plain, full, ...config() })
 }
+
+// Fields a route needs to answer as it did in-process (status, transient and
+// font mappings, planner log); only what survives JSON.
+const ERROR_FIELDS = ['name', 'code', 'status', 'retryable', 'details', 'errcode', 'reasonCode', 'log', 'actualPages']
+function revive(error) {
+  const revived = new Error(error.message)
+  for (const field of ERROR_FIELDS) if (error[field] !== undefined) revived[field] = error[field]
+  return revived
+}
+
+const STOP_GRACE_MS = 10_000
 
 export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, root = tmpdir() }) {
   const directory = mkdtempSync(path.join(root, UPGRADE_PACK_TEMP_PREFIX))
@@ -42,14 +54,25 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
     writeFileSync(path.join(directory, 'plain.html'), plain, { mode: 0o600 })
     writeFileSync(path.join(directory, 'full.html'), full, { mode: 0o600 })
     const results = await new Promise((resolve, reject) => {
+      // stdout (logEvent lines) goes to the service log like the parent's own.
       const child = fork(fileURLToPath(import.meta.url), ['--child', directory], {
         execArgv: [`--max-old-space-size=${heapMb}`, '--expose-gc'], detached: true,
-        stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+        stdio: ['ignore', 'inherit', 'pipe', 'ipc'],
       })
       let stderr = ''
       let reply = null
       let settled = false
       const killGroup = () => { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
+      // Chromium is launched detached by Playwright (its own process group), so
+      // the child must close it: SIGTERM lets the child close its pool, and only
+      // after a grace period is the child's group killed. Chromium also exits
+      // when its DevTools pipe to the killed child closes.
+      let graceTimer = null
+      const stop = () => {
+        try { process.kill(child.pid, 'SIGTERM') } catch {}
+        graceTimer = setTimeout(killGroup, STOP_GRACE_MS)
+        graceTimer.unref?.()
+      }
       const onParentExit = () => killGroup()
       process.once('exit', onParentExit)
       const finish = (error, value) => {
@@ -57,20 +80,18 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
         settled = true
         clearTimeout(timer)
         process.removeListener('exit', onParentExit)
-        if (error) { killGroup(); reject(error) } else resolve(value)
+        if (error) reject(error); else resolve(value)
       }
-      const timer = setTimeout(() => finish(childError(`超过 ${Math.round(deadlineMs / 1000)} 秒未完成`, { timedOut: true })), deadlineMs)
+      const timer = setTimeout(() => { stop(); finish(childError(`超过 ${Math.round(deadlineMs / 1000)} 秒未完成`, { timedOut: true })) }, deadlineMs)
       child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-4_000) })
       child.on('message', message => { reply = message })
-      child.on('error', error => finish(childError(error.message)))
-      child.on('exit', (code, signal) => {
-        // Chromium belongs to the child's process group: nothing outlives it.
+      child.on('error', error => { stop(); finish(childError(error.message)) })
+      // close: after exit and after the IPC channel delivered every message.
+      child.on('close', (code, signal) => {
+        clearTimeout(graceTimer)
         killGroup()
         if (reply?.ok && code === 0) { finish(null, reply.results); return }
-        if (reply && !reply.ok) {
-          finish(Object.assign(new Error(reply.error.message), { code: reply.error.code, status: reply.error.status ?? 500 }))
-          return
-        }
+        if (reply && !reply.ok) { finish(revive(reply.error)); return }
         finish(childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
       })
     })
@@ -112,13 +133,22 @@ async function childMain(directory) {
     })
     await new Promise(resolve => process.send({ ok: true, results: out }, resolve))
   } catch (error) {
-    await new Promise(resolve => process.send({ ok: false, error: { message: error.message, code: error.code, status: error.status } }, resolve))
+    const fields = Object.fromEntries(ERROR_FIELDS.filter(field => error?.[field] !== undefined).map(field => [field, error[field]]))
+    let payload = { message: error?.message ?? String(error), ...fields }
+    try { JSON.stringify(payload) } catch { payload = { message: payload.message, code: error?.code, name: error?.name } }
+    await new Promise(resolve => process.send({ ok: false, error: payload }, resolve))
   } finally {
     await closeChromiumPool()
   }
 }
 
 if (process.argv[2] === '--child' && process.send) {
+  // SIGTERM (deadline): close Chromium, then go.
+  process.once('SIGTERM', async () => {
+    const { closeChromiumPool } = await import('../draft-paper/chromiumPool.mjs')
+    await closeChromiumPool().catch(() => {})
+    process.exit(143)
+  })
   await childMain(process.argv[3])
   process.disconnect()
 }
