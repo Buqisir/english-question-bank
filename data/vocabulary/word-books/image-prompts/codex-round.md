@@ -8,7 +8,7 @@
 3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批（批号三位数，加 1：batch-009.json 之后是 batch-010.json、batch-011.json……）。还没有下一批时，每 10 分钟 git pull 一次等它出现。
 4. draw.redraw 为 true、但之前已经画过的条目，在这一批末尾回头重画。
 5. 每次 git pull 后，也看一眼已经画完的前几批（从 batch-006 起）：凡是 draw.outputFile 在那批 done.json 里找不到的条目（批尾追加的新 seq，或 draw.redraw 为 true、画面改了、文件名改成 --b00Nr--v3.svg 的重画），先把它们补上，done.json 照样追加一条（同一个 seq 可以有两条），再接着画当前批。重画的旧文件不用删。
-6. 第 002–005 批（12-20 起）：只看 draw.redraw 为 true、draw.outputFile 不在该批 done.json 里的条目（共 22 张），照第 5 条补画，done.json 追加一条；这几批的其他条目不要动。
+6. 第 002–005 批（12-20 起）：只看 draw.redraw 为 true、draw.outputFile 不在该批 done.json 里的条目（共 23 张），照第 5 条补画，done.json 追加一条；这几批的其他条目不要动。
 
 画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。另外：
 
