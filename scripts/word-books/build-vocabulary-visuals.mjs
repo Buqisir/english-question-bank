@@ -20,6 +20,7 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson } from './sources.mjs'
+import { REGISTERED_BATCHES } from '../sense-assets/registered-batches.mjs'
 
 const OUT_REL = 'server/vocabulary/visual-overrides-v1.json'
 const VISUAL_BASE = '/vocabulary-assets/gaokao-frequency-v1/visuals'
@@ -47,11 +48,13 @@ const publicFile = (path) => existsSync(new URL(`app/public${path}`, ROOT))
 const learning = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
 // 重画批次图的绑定句类型（按出图文件名查）；第一批图绑的都是 3000 词已审例句。
 const batchSentenceType = new Map()
-for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+for (const n of REGISTERED_BATCHES) {
   const rel = `data/vocabulary/word-books/image-prompts/batch-${String(n).padStart(3, '0')}.json`
   if (!existsSync(new URL(rel, ROOT))) continue
   for (const item of readJson(rel).items ?? []) {
     for (const file of [item.draw?.outputFile, item.outputFile, item.library?.file, item.library?.outputFile].filter(Boolean)) batchSentenceType.set(file.split('/').pop(), item.sentence?.type ?? null)
+    // 重画没画好前显示的旧图（draw.replaces），绑的是旧句（换句的记在 draw.replacesSentence）。
+    if (item.draw?.redraw && item.draw.replaces && !batchSentenceType.has(item.draw.replaces)) batchSentenceType.set(item.draw.replaces, (item.draw.replacesSentence ?? item.sentence)?.type ?? null)
   }
 }
 const sentenceType = (image) => (image.batch ? batchSentenceType.get(image.file) ?? null : 'approved')

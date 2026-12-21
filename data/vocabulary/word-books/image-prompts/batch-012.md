@@ -89,7 +89,6 @@
 | 81 | country | n. / adj. 乡村音乐；乡村音乐的 | The band played country music at the fair. | 新写已批 | people | public | A band with guitar and fiddle plays on a hay-bale stage. |
 | 82 | couple | v. 连接；结合；与……同时发生 | The workers coupled the two train cars. | 新写已批 | hands | work | Gloved hands join the couplings of two train cars. |
 | 83 | diary | n. 日程本；约会记录本 | Mum checked her diary for a free day. | 新写已批 | person | home | A woman at a kitchen table turns pages of a small planner. |
-| 84 | double | adj. / det. 两倍的；双份的 | She ordered a double espresso. | 已批 | people | public | At a café counter, a barista hands a woman a small cup of double espresso. |
 | 85 | face | v. 朝向 | Mrs. Hill’s front window faced Mr. and Mrs. Green’s house across the street. | 真题 | none | street | Two houses facing each other across a quiet street, front windows looking at each other. |
 | 86 | flower | v. 开花 | The cherry trees flowered in spring. | 新写已批 | none | nature | A row of cherry trees in full blossom along a path. |
 | 87 | girl | n. 对雌性动物的亲昵称呼 | "Good girl!" Grandpa said to his dog. | 新写已批 | person | nature | An old man pats his female sheepdog that has brought the sheep in. |
@@ -368,7 +367,7 @@
 | 360 | left | n. 左方 | At the corner, she turned to the left. | 新写已批 | person | street | A girl on a bike turns left at a street corner beside a bakery. |
 | 361 | right | n. 右边 | The hotel is on the right. | 新写已批 | none | travel | A car turns right off a country road into a hotel drive. |
 | 362 | by | prep. 在……旁边；靠近 | The cat sleeps by the fire. | 新写已批 | none | home | A cat curled on a rug next to a fireplace. |
-| 363 | over there | 短语 在那边；那边的 | "Our tent is over there, by the big tree." | 新写已批 | people | nature | A boy points across a campsite to a tent under a big tree while his friend looks. |
+| 363 | over there | 短语 在那边；那边的 | "Our tent is over there, by the big tree." | 新写已批 | people | nature | A campsite at dusk: a tent under the big tree across the campsite while the boy leads his friend toward it, carrying firewood. |
 | 364 | to | prep. 给 | She gave the ball to her little brother. | 新写已批 | people | home | A girl hands a ball to her small brother in a garden. |
 | 365 | score | n. 乐谱 | The pianist turned a page of the score. | 新写已批 | hands | close-up | Hands turn a page of sheet music on a piano stand. |
 | 366 | underline | n. 下划线 | Draw an underline under the key words. | 新写已批 | hands | school | A hand draws a line under a row of wavy lines on paper. |
@@ -381,3 +380,7 @@
 | 373 | top | v. 位居榜首 | She topped the competition and stood on the highest step. | 新写已批 | people | sport | A girl stands on the top step of a podium, two others lower beside her. |
 | 374 | advancement | n. 进步；晋升 | The firefighters celebrated her advancement to captain. | 新写已批 | people | work | Firefighters cheer as a woman is handed a captain's helmet at the station. |
 | 375 | vitality | n. 生命力 | The dancers in the square are full of vitality. | 新写已批 | people | public | Older people dance energetically in a town square in the evening. |
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 363 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 84 张 double（两倍的；双份的）改判不配图撤图。

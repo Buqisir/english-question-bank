@@ -52,7 +52,7 @@
 | 44 | smile | n. 笑容 | The boy lifted the last bag onto his shoulder, and flashed a bright smile. | 真题 | person | nature | On a farm path, a boy with a heavy sack on his shoulder turns his head and smiles brightly. |
 | 45 | listen to | 短语 听；倾听 | She likes to listen to music on the bus. | 新写已批 | person | travel | On a city bus, a girl in a window seat wears headphones and looks out at the street. |
 | 46 | plant | v. 种植 | We planted trees on the hill. | 新写已批 | people | nature | On a hillside, students with spades plant young trees in a row while one carries a bucket of water. |
-| 47 | become | v. 变得；开始处于某种状态 | The father’s face became red. | 真题 | person | home | At a dinner table, a father's face turns red as his little son holds up a broken vase piece. |
+| 47 | become | v. 变得；开始处于某种状态 | The boy became sleepy after lunch. | 真题 | person | home | A classroom just after lunch: the boy yawning and slumping over his desk, his head on one arm, an empty lunch box beside his book. |
 | 48 | into | prep. 变成；成为 | The caterpillar turned into a beautiful butterfly. | 新写已批 | none | nature | A leafy branch with an empty cocoon and a butterfly resting beside it, wings open. |
 | 49 | family | n. 家人 | My family has dinner together every Sunday. | 新写已批 | people | home | A family of five sits around a dining table sharing dishes, the youngest reaching for the rice. |
 | 50 | as | conj. 当……时；随着；一边……一边…… | As night fell, panic set in. | 真题 | people | nature | A group of hikers in the woods at dusk huddle together, one shining a torch at a map while the others look around nervously. |
@@ -220,7 +220,7 @@
 | 212 | increase | v. 使增加；提高 | Regular exercise increases your energy. | 新写已批 | person | nature | A woman jogs up a park staircase two steps at a time. |
 | 213 | highway | n. 主要公路 | The highway runs through the mountains. | 新写已批 | none | travel | A wide highway winding through mountains, a few cars and a truck on it. |
 | 214 | common | adj. 常见的；普遍的；普通的 | Sparrows are common birds in the city. | 新写已批 | none | street | A city square with many sparrows pecking crumbs near benches. |
-| 215 | make sure | 短语 确保；务必做到 | Make sure the door is locked. | 新写已批 | hands | home | Close-up of a hand turning a key in a front door lock. |
+| 215 | make sure | 短语 确保；务必做到 | Make sure you drink enough water on the hike. | 新写已批 | hands | home | A sunny mountain trail: the hiker drinking from a big water bottle with two more full bottles strapped to her backpack, the path climbing behind her. |
 | 216 | great | adj. 很棒的 | We had a great time at the beach. | 新写已批 | people | nature | A family laughs together on the beach, children splashing in the waves. |
 | 217 | care | n. 照顾；护理；保养；照管 | The nurse gives the old man good care. | 新写已批 | people | public | In a care home, a nurse helps an old man drink tea. |
 | 218 | speed | v. 加快 | The new machines speeded up the checkout. | 新写已批 | people | public | At a supermarket, customers scan their goods at self-checkout machines. |
@@ -296,7 +296,7 @@
 | 288 | inside | adv. 在里面；在室内 | It was raining, so the children played inside. | 新写已批 | people | home | Children build a blanket fort in the living room while rain streaks down the window. |
 | 289 | dance | n. 舞蹈；舞蹈艺术；一支舞 | The girls performed a traditional dance at the festival. | 新写已批 | people | public | Girls in traditional dress dance in a circle at an outdoor festival, onlookers clapping. |
 | 290 | go out | 短语 出去；外出活动 | Fishermen go out to sea daily and sell their fish in harbor-side markets. | 真题 | none | nature | Small fishing boats leave a harbour at dawn, heading out to open sea. |
-| 291 | serve up | 短语 端上；供应（食物或饮料） | Not only does this cafe serve up drinks, it also serves up smiles. | 真题 | people | public | A café worker smiles as she hands a drink across the counter to a customer. |
+| 291 | serve up | 短语 端上；供应（食物或饮料） | Grandma served up a big pot of noodles. | 真题 | people | public | A home dining room: grandma setting down a big steaming pot of noodles on the table while the family reach for their bowls. |
 | 292 | recent | adj. 最近的 | This is a recent photo of my family. | 新写已批 | hands | home | Hands hold an instant photo just out of the camera, showing a smiling family of four. |
 | 293 | may | n. 五月 | My birthday is in May. | 已批 | people | home | A birthday party in a garden full of spring flowers; children around a cake on an outdoor table. |
 | 294 | point out | 短语 指出（事实、问题等）；提醒注意 | My friend pointed out a mistake in my essay. | 新写已批 | hands | school | Two students' hands at a desk: one hand circles a spot on the other's essay with a pencil. |
@@ -450,7 +450,7 @@
 | 442 | city | n. 市政府；市政当局 | The city planted new trees along the street. | 新写已批 | people | street | City workers in vests plant young trees along a sidewalk. |
 | 443 | name | v. 给……命名 | The children named the puppy Lucky. | 新写已批 | hands | home | （重画）Close-up of a child's hands fastening a small blank round name tag onto a new puppy's collar; the puppy sits beside a new food bowl. |
 | 444 | social | adj. 社会的 | Social workers visit old people living alone. | 新写已批 | people | home | A young social worker chats with an old woman in her small kitchen over tea. |
-| 445 | pay | n. 工资；报酬 | Bill has got a pay raise. | 真题 | people | work | In an office, a man smiles as his boss shakes his hand. |
+| 445 | pay | n. 工资；报酬 | She got her first pay from the café. | 真题 | people | work | A small café at closing time, chairs stacked on tables: the café owner handing her a pay envelope across the counter at the end of her shift. |
 | 446 | role | n. 职责 | Each student has a role in the group project. | 新写已批 | people | school | Four students work around a big poster: one cuts, one glues, one draws, one writes. |
 | 447 | on one's own | 短语 独自；靠自己 | My little brother can tie his shoes on his own now. | 新写已批 | person | home | A small boy sits on a step tying his shoelaces by himself. |
 | 448 | add | v. 补充说 | Mom added that we should bring our coats. | 新写已批 | people | home | At the front door, a mother calls after her children as they head out, holding up their coats. |
@@ -507,3 +507,9 @@
 | 499 | from | prep. 从……移开 | She took the cake from the oven. | 新写已批 | hands | home | Hands in oven gloves lift a round cake out of a hot oven. |
 | 500 | state | n. 州 | We drove across three states on our road trip. | 新写已批 | people | travel | A car with luggage on the roof drives along an empty highway through wide desert plains. |
 | 501 | physical | adj. 物质世界的；自然界的 | Mountains and rivers are part of the physical world. | 新写已批 | none | nature | A wide landscape of mountains, a winding river and forests under a big sky. |
+
+12-20 PT 指导线程共性扫描（看真图定）：第 445 张按 clue 重画（出图文件名加 r，画完前不显示）。
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 215 张、第 291 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 47 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

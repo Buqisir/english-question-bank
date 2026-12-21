@@ -30,6 +30,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries } from '../word-books/sources.mjs'
 import { SCENES, styleOf, tagImage } from './imageTags.mjs'
+import { REGISTERED_BATCHES } from './registered-batches.mjs'
 
 const VERSION = 'sense-assets-v2'
 const OUT_REL = 'server/paper-dictionary/otter-data/sense-assets-v2.json'
@@ -39,7 +40,7 @@ const PROMPTS = 'data/vocabulary/word-books/image-prompts'
 const CHECK = process.argv.includes('--check')
 
 // 重画批次的图哪些已登记进词书（由词书线程登记时改）。没登记的图词典照样显示，词书暂不取，词书卡片保持现状。
-const WORD_BOOK_REGISTERED = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true, 13: true, 14: true }
+const WORD_BOOK_REGISTERED = Object.fromEntries(REGISTERED_BATCHES.map((n) => [n, true]))
 
 const otter = loadOtterEntries()
 const senseById = new Map()
@@ -186,19 +187,33 @@ const captionFrom = (sentence) => sentence ? {
 const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) => [item.outputFile, item]))
 
 const noImageCaption = new Map()
-for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+// 升主图的标记（指导线程 12-20 PT）：Koboyo 主图的卡，由写批次的人挑一张最能脱离例句表意的 v3 轮换图标 promotesToPrimary，只升这张。
+const promoteMarks = new Map()
+for (const n of REGISTERED_BATCHES) {
   const loaded = loadBatch(n)
   if (!loaded) continue
   const { batch, done, redo } = loaded
   const doneFiles = new Map(done.map((d) => [d.outputFile, d]))
   const redoFiles = new Set(redo.map((d) => d.outputFile ?? d.file).filter(Boolean))
+  // 撤图（指导线程 12-21 PT）：withdrawn[].scope 缺省 'sense' = 整个义项判 N 不配图，别处的图（原装图、Koboyo 图标、别批的轮换图）也收起来；
+  // 'rotation' = 只撤轮换图、保留已上线主图（million/billion 过生词保图例外）；'image' = 只撤这一张坏图。后两种这里不用管（条目已从 items 删掉）。
+  for (const w of batch.withdrawn ?? []) {
+    if ((w.scope ?? 'sense') !== 'sense') continue
+    const { senseId } = resolveSense(w.otterSenseId)
+    if (senseId) rowFor(senseId).noImage ??= { by: 'guidance', decided: w.reason ?? null, batch: n }
+  }
   for (const item of batch.items) {
     const { senseId, movedFrom, redirectedEntry } = resolveSense(item.otterSenseId)
     if (!senseId) { problems.push({ kind: `batch-${n}-sense-gone`, seq: item.seq ?? item.batchIndex, senseId: item.otterSenseId, redirectedEntry }); continue }
+    if (item.promotesToPrimary) {
+      const marks = promoteMarks.get(senseId) ?? []
+      marks.push({ batch: n, seq: item.seq, file: item.draw?.outputFile ?? item.outputFile, slot: item.slot ?? null, styleVersion: item.styleVersion ?? null })
+      promoteMarks.set(senseId, marks)
+    }
     const status = item.drawStatus ?? 'draw'
     const caption = captionFrom(item.sentence)
     // 新写例句没批的不当图注（batch-001 里的 new-pending-owner）。
-    const usableCaption = caption && caption.source !== 'new-pending-owner' ? caption : null
+    let usableCaption = caption && caption.source !== 'new-pending-owner' ? caption : null
     const row = rowFor(senseId)
     addWord(row, item.gaokaoEntryId)
     if (status === 'no-image') {
@@ -221,13 +236,18 @@ for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
         wordBooks: WORD_BOOK_REGISTERED[n],
       }
     } else {
-      const file = item.draw?.outputFile ?? item.outputFile
-      const drawn = doneFiles.has(file) && !redoFiles.has(file) && publicFile('eqb-original-svg-v2', file)
-      if (!drawn) continue
+      // 重画（draw.redraw，文件名加 r）没画好前，继续显示 draw.replaces 指的旧图，避免断图（指导线程 12-20 PT）。
+      let file = item.draw?.outputFile ?? item.outputFile
+      const isDrawn = (f) => Boolean(f) && doneFiles.has(f) && !redoFiles.has(f) && publicFile('eqb-original-svg-v2', f)
+      let redrawPending = false
+      if (!isDrawn(file) && item.draw?.redraw && isDrawn(item.draw.replaces)) { file = item.draw.replaces; redrawPending = true }
+      // 换了例句的重画：旧图配旧例句（draw.replacesSentence），不拿旧图配新句。
+      if (redrawPending && item.draw.replacesSentence) usableCaption = captionFrom(item.draw.replacesSentence)
+      if (!isDrawn(file)) continue
       image = {
         set: 'eqb-original-svg-v2', file, mode: item.mode || item.library?.mode || 'sentence-scene',
-        alt: item.draw?.altZh ?? item.altZh ?? null, width: 1024, height: 768,
-        source: `batch-${String(n).padStart(3, '0')}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: 'redrawn',
+        alt: (redrawPending && item.draw.replacesSentence?.chinese ? `配图：${item.draw.replacesSentence.chinese}` : null) ?? item.draw?.altZh ?? item.altZh ?? null, width: 1024, height: 768,
+        source: `batch-${String(n).padStart(3, '0')}-draw`, batch: n, qaStatus: 'owner_round', display: true, displayReason: redrawPending ? 'redraw-pending-old' : 'redrawn',
         review: doneFiles.get(file).note ? { note: doneFiles.get(file).note } : null,
         wordBooks: WORD_BOOK_REGISTERED[n],
         ...(item.styleVersion ? { styleVersion: item.styleVersion } : {}),
@@ -246,31 +266,53 @@ for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
       // 轮换图（第二版）：不和主图比高下，单独排进 rotation；能不能用在第 4 步校验。
       if (!image.display || !usableCaption) continue
       row.rotation ??= []
-      row.rotation.push({ ...image, caption: usableCaption })
+      // 标了升主图、但标的是还没画好的重画（暂时显示旧图）：先不升，Koboyo 照旧当主图，记 promotePending。
+      row.rotation.push({ ...image, caption: usableCaption, ...(item.promotesToPrimary && image.displayReason !== 'redraw-pending-old' ? { promotesToPrimary: true } : {}) })
       continue
     }
     placeImage(row, image, usableCaption)
   }
 }
 
-// Owner 定不配图的义项：旧图收进 otherImages，词典不显示。词书卡片上的旧图由词书线程登记第 002 批时一起撤。
+// 定不配图的义项（Owner 定的 no-image，或指导线程撤图 scope=sense）：旧图和轮换图收进 otherImages，词典和词书都不显示。
 for (const row of rows.values()) {
   if (!row.noImage) continue
   if (row.image) row.otherImages.push({ ...row.image, caption: row.caption, ownerNoImage: true })
+  for (const image of row.rotation ?? []) row.otherImages.push({ ...image, display: false, ownerNoImage: true })
+  delete row.rotation
   row.image = null
   row.caption = noImageCaption.get(row.senseId) ?? row.caption
 }
 
-// 主图是 Koboyo 图标的：第一张 v3 轮换图画好后升为主图，图标退进 otherImages 不显示、也不进轮换（画风差太多，规划线程 12-19 验收）。
+// 主图是 Koboyo 图标的：批次里标了 promotesToPrimary 的那张 v3 轮换图画好后升为主图，图标退进 otherImages 不显示、也不进轮换
+// （画风差太多，规划线程 12-19 验收）。没标的不升，Koboyo 照旧当主图（指导线程 12-20 PT：不一律升第一张）。
 // 主图是原装 eqb-v1/v2 的保留为主图，照常补轮换图。
+// 硬查：每个义项最多一张标记；标记只能在 v3 轮换条目上；标了但还没画好（含没画完的重画）的不升，记 promotePending。
 let koboyoReplaced = 0
+const promotePending = []
+for (const [senseId, marks] of promoteMarks) {
+  if (marks.length > 1) problems.push({ kind: 'promote-more-than-one', senseId, marks })
+  for (const mark of marks) if (mark.slot !== 'rotation' || mark.styleVersion !== 3) problems.push({ kind: 'promote-not-v3-rotation', senseId, mark })
+}
 for (const row of rows.values()) {
-  if (row.image?.style !== 'koboyo-icon' || !row.rotation?.length) continue
-  const [first, ...others] = row.rotation
-  const { caption: firstCaption, ...firstImage } = first
+  const pick = row.rotation?.find((image) => image.promotesToPrimary)
+  if (!pick) {
+    if (promoteMarks.has(row.senseId) && row.image?.style === 'koboyo-icon') promotePending.push(row.senseId)
+    for (const image of row.rotation ?? []) delete image.promotesToPrimary
+    continue
+  }
+  const others = row.rotation.filter((image) => image !== pick)
+  for (const image of others) delete image.promotesToPrimary
+  const { caption: pickCaption, promotesToPrimary: _mark, ...pickImage } = pick
+  if (row.image?.style !== 'koboyo-icon') {
+    problems.push({ kind: 'promote-on-non-koboyo', senseId: row.senseId, file: pick.file, primaryStyle: row.image?.style ?? null })
+    row.rotation = [{ ...pickImage, caption: pickCaption }, ...others]
+    continue
+  }
+  if (pickImage.style !== 'eqb-v3') problems.push({ kind: 'promote-not-v3', senseId: row.senseId, file: pick.file })
   row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: 'koboyo-replaced-by-v3' })
-  row.image = { ...firstImage, displayReason: 'rotation-promoted' }
-  row.caption = firstCaption
+  row.image = { ...pickImage, displayReason: 'rotation-promoted' }
+  row.caption = pickCaption
   if (others.length) row.rotation = others
   else delete row.rotation
   koboyoReplaced++
@@ -303,11 +345,17 @@ for (const group of conceptGroups.values()) {
       }
       const row = rowFor(memberId)
       if (row.pos !== source.pos) { problems.push({ kind: 'concept-borrow-mixed-pos', conceptId: group.conceptId, senseId: memberId, from: sourceId }); continue }
+      // borrowable 逐条钉住批准借出的那张文件（12-21 PT 起）：被借的义项后来换了主图（如 Koboyo 图标被 v3 例句图升掉），
+      // 借的一方仍用批准的那张（在被借义项的 otherImages 里），不跟着换成别人例句的场景图。
+      const pinned = (group.borrowable ?? []).find((b) => b.image === sourceId && b.members.includes(memberId))?.file
+      if (!pinned) { problems.push({ kind: 'concept-borrow-unpinned', conceptId: group.conceptId, senseId: memberId, from: sourceId }); continue }
+      const lendable = source.image.file === pinned ? source.image : source.otherImages.find((o) => o.file === pinned && o.displayReason === 'koboyo-replaced-by-v3')
+      if (!lendable) { problems.push({ kind: 'concept-borrow-pinned-file-gone', conceptId: group.conceptId, senseId: memberId, from: sourceId, file: pinned }); continue }
       if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
       // 借来的这份按义项挂卡（不带 fromWord，免得词书把它当成原词的第一批图）；替代文字里点了原词名的不要。
-      const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
+      const { review, movedFrom, replacedSense, fromWord, teachingSense, caption: _caption, display: _display, ...rest } = lendable
       const alt = rest.alt && !new RegExp(`\\b${source.headword}\\b`, 'i').test(rest.alt) ? rest.alt : null
-      row.image = { ...rest, alt, conceptFrom: sourceId, conceptId: group.conceptId, displayReason: 'concept-borrow' }
+      row.image = { ...rest, display: true, alt, conceptFrom: sourceId, conceptId: group.conceptId, displayReason: 'concept-borrow' }
       // 组员自己的图注只留已批的（真题配套例句、已审教学例句、Owner 批的新例句）。
       if (row.caption && !['bound-example', 'teaching-example', 'owner-approved-new'].includes(row.caption.source)) row.caption = null
       conceptBorrows.push({ senseId: memberId, from: sourceId, conceptId: group.conceptId })
@@ -385,10 +433,13 @@ for (const row of rows.values()) {
   if (row.noImage && row.image) problems.push({ kind: 'no-image-has-image', senseId: row.senseId })
   if (row.image?.display && row.image.mode === 'sentence-scene' && !row.caption && !row.image.conceptFrom && !row.image.derivedFrom) problems.push({ kind: 'scene-without-caption', senseId: row.senseId })
   if (row.image?.conceptFrom) {
-    // 借来的图：被借的义项要有能显示的、自己的图（不是借来的），同一张文件，同词性，组里写了 borrowable。
+    // 借来的图：被借的义项要有能显示的、自己的图（不是借来的），同词性，组里写了 borrowable；借的是钉住的那张文件
+    // （被借义项的主图，或它被 v3 升掉、收进 otherImages 的 Koboyo 主图）。
     const from = rows.get(row.image.conceptFrom)
     const group = conceptGroups.get(row.image.conceptId)
-    const ok = from?.image?.display && !from.image.conceptFrom && from.image.file === row.image.file && from.pos === row.pos
+    const pinned = (group?.borrowable ?? []).find((b) => b.image === from?.senseId && b.members.includes(row.senseId))?.file
+    const sameFile = from?.image?.file === row.image.file || from?.otherImages?.some((o) => o.file === row.image.file && o.displayReason === 'koboyo-replaced-by-v3')
+    const ok = from?.image?.display && !from.image.conceptFrom && sameFile && pinned === row.image.file && from.pos === row.pos
       && group?.members.includes(row.senseId) && listedBorrowers(group, from.senseId).includes(row.senseId)
     if (!ok) problems.push({ kind: 'concept-borrow-invalid', senseId: row.senseId, from: row.image.conceptFrom })
   }
@@ -458,6 +509,7 @@ const stats = {
   conceptBorrowed: conceptBorrows.length,
   derivedBorrowed: derivedBorrows.length,
   koboyoReplacedByV3: koboyoReplaced,
+  promotePending: promotePending.length,
   conceptBorrowCandidates: conceptBorrowCandidates.length,
   problems: problems.length,
 }

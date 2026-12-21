@@ -343,6 +343,7 @@ const registry = {
   'scripts/verify-otter-sense-misfits.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
   'scripts/verify-sense-assets.mjs',
+  'scripts/sense-assets/verify-image-batches.mjs',
   'scripts/verify-stray-word.mjs',
   'scripts/verify-otter-insights.mjs',
   'scripts/verify-otter-insights-worker.mjs',

@@ -1,3 +1,49 @@
+# 给本地 Codex 的长期提示词：第 007 批起连续画（画满所有义项，v3 画风，12-19 PT 起）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
+
+**任务：** 从第 007 批开始，一批接一批画下去，不用停下来等 Owner。
+1. 当前批：data/vocabulary/word-books/image-prompts/ 下编号最小、还没画完的 batch-NNN.json（三位批号，先是 batch-007.json；009 之后是 batch-010.json）。按 items 的 seq 顺序画；中断后从 batch-00N-done.json 里还没记的第一个接着画。
+2. 批次文件是分段写的：stats.complete 为 false 时，后面还会追加 seq。每画满 100 张提交、推送后先 git pull，按最新文件接着画。画到当前末尾、但 stats.complete 还是 false 时，每 10 分钟 git pull 一次，等新条目。
+3. 一批画完（stats.complete 为 true，且每个 seq 都记进了 done.json）后 git pull，接着画下一批（批号三位数，加 1：batch-009.json 之后是 batch-010.json、batch-011.json……）。还没有下一批时，每 10 分钟 git pull 一次等它出现。
+4. draw.redraw 为 true、但之前已经画过的条目，在这一批末尾回头重画。
+5. 每次 git pull 后，也看一眼已经画完的前几批（从 batch-006 起）：凡是 draw.outputFile 在那批 done.json 里找不到的条目（批尾追加的新 seq，或 draw.redraw 为 true、画面改了、文件名改成 --b00Nr--v3.svg 的重画），先把它们补上，done.json 照样追加一条（同一个 seq 可以有两条），再接着画当前批。重画的旧文件不用删。
+6. 第 002–005 批（12-20 起）：只看 draw.redraw 为 true、draw.outputFile 不在该批 done.json 里的条目（共 23 张），照第 5 条补画，done.json 追加一条；这几批的其他条目不要动。
+
+画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。另外：
+
+- 文件名用 draw.outputFile（以 --b00N--v3.svg 结尾，带义项号）。同一个词有好几张（不同义项）时，画面一定要分得开：先看这个词在本批和上一批里的其他条目，不要画成同一个场景。
+- people：none 整张不画人；hands 只画手；person 只画一个人；people 画多人。不给 none/hands 加人。
+- 光和声音（12-20 抽检发现）：模型不会自己画光，猫躺在「阳光」里常常画成没有光的地板。scene 里写了亮斑、投影、窗框影子、人的反应（捂耳朵、转身去接电话）时，一定要画出来：光用投影或亮斑的边线表示，不画排线、不画放射线（scene 里明确点名的一处除外）。
+- 第 019 批是圈一补画的小批（31 张，排在 018 之后，之后是 020）：letter 字母那张只画冰箱上散放的单个 A、B、C 磁贴形状，不拼成词；America、north（北美）两张的地球仪只画大陆轮廓，不写任何字。
+- 第 017 批起：批次文件 stats.cluesReady 为 true 才开始画这一批（每条都补好了 draw.clue）；还不是 true 就每 10 分钟 git pull 一次等，不要先画。
+- 看得出词义的那样东西（12-21 起）：条目有 draw.clue 时，它写的是「图里靠哪样东西或哪个动作看出这个义项」，scene 里也包含这句。clue 是这张图的主体，必须画得清楚、占画面主要位置，不能被背景挤掉或画成别的动作（例如 over 俯身要画成膝盖伸直、腰向前弯，不能画成蹲下）。
+- 016 抽检（12-20 PT）定的三条：①画面主体必须是例句里高亮的那个词（写批次的人挑真题句时，高亮词必须是句子主干——主语、谓语或宾语的核心，不能只是修饰别的词的定语或从句里一笔带过的词；画的时候如果 scene/clue 围绕的东西和高亮词对不上，在 done.json 的 note 里写「主体对不上」并跳过，不要硬画）。②黑白线稿画不出颜色区别：scene 里写了颜色词的，只按形状、大小、图案、位置画，不靠颜色区分（颜色词本身的义项除外）。③数字、平均、倍数、百分比这类义项不画（已判 N，批次里不会再出现）。
+- 每张画完先自查再记进 done.json：对照 scene 和 clue，主体和关键动作在不在图里、是不是 clue 说的那个样子；不在、不像或画成了无关的场景（例如该画「斑点」却画成看书），就重画，合格了才提交。
+- 很多是抽象义或虚一点的意思，画面就是例句里的一个现实场景，图注会显示例句。照 scene 画，不要加符号、箭头、对比格来解释意思。
+- 记录：batch-00N-done.json 追加 {"seq", "outputFile", "note"}。每画满 100 张，拼一张联系表 review/batch-00N-NN.png（每格写 seq 和单词），提交信息「词图第 00N 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+- 每画完一整批，在提交信息里写上：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围。
+
+---
+
+# 给本地 Codex 的提示词：第 006 批（画满所有义项·圈一第一批，666 张，v3 画风，12-19 PT）
+
+在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。
+
+**任务：** 按 data/vocabulary/word-books/image-prompts/batch-006.json 里 items 的顺序（seq 从 1 起）一口气画完，不用停下来等 Owner。中断后从 batch-006-done.json 里还没记的第一个接着画。
+
+**这批文件还会更新：** 每画满 100 张提交后先 git pull，再按最新的 batch-006.json 接着画。12-19 已追加 seq 544–666（123 条），以后可能还有；个别条目的例句或画面被改（只要还没画，就照新的画；已经画过的条目，如果 batch-006.json 里它的 draw.redraw 是 true，画完全部后再回头重画）。
+
+画风要求、每张的做法（读 sentence / draw.scene / draw.avoid / draw.people，直接用 prompt 字段，图像模型出图，绝不手写 SVG，potrace 转 SVG 的规格、存放目录、参考图）都和下面第 004 批完全一样。这批不同的只有：
+
+1. 文件名用 draw.outputFile，以 --b006--v3.svg 结尾，带义项号（otter-<词>--s<N>--b006--v3.svg）。同一个词有好几张的（不同义项），画面一定要互相分得开：先看这个词在本批里的其他条目，别画成同一个场景。
+2. 这批无人或只画手 202 张（30.3%）：people 是 none 的 126 张整张不画人，hands 的 76 张只画手；person 是一个人，people 是多人。draw.sceneCategory 是场景类别，照 scene 画就自然符合，不用另外处理。
+3. 这批很多是抽象义（C 档 360 个里能画的部分），画面是「一句话里的一个现实场景」，图注会显示例句；照 scene 画即可，不要为了表达抽象意思加符号、箭头、对比格。
+4. 记录：batch-006-done.json 追加 {"seq", "outputFile", "note"}；每画满 100 张拼一张联系表 review/batch-006-NN.png（每格写 seq 和单词），提交一次，提交信息「词图第 006 批：第 X–Y 张」，推到同一分支。不要推 main，不要开 PR。
+5. 画完回报：画了多少张、无人/只画手各多少张、哪几张没把握、文件大小范围、最后的提交号。
+
+---
+
 # 给本地 Codex 的提示词：第 005 批（词书教学义新卡补图，96 张，v3 画风，12-18 PT）
 
 在仓库 Buqisir/english-question-bank 的分支 claude/project-thread-owy4ad 上工作，先 git pull。第 004 批还没画完的话，先把 004 画完再画这批。

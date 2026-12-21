@@ -2503,5 +2503,25 @@
     "seq": 501,
     "outputFile": "otter-physical--s1--b007--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 42,
+    "outputFile": "otter-get--s1--b007r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 239,
+    "outputFile": "otter-report--s4--b007r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 255,
+    "outputFile": "otter-light--s2--b007r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 443,
+    "outputFile": "otter-name--s2--b007r--v3.svg",
+    "note": ""
   }
 ]

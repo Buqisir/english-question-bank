@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { compactSenseAssets, createSenseAssets, dedupeEntryAssets } from '../server/paper-dictionary/senseAssets.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -74,6 +74,7 @@ assert.deepEqual(v2.get('w:gish#s1').borrowed, { root: 'g', affixes: ['ish'] })
 assert.equal(v2.get('w:g#s1').borrowed, undefined, '自己的图不标词根')
 
 // 真表：conceptFrom 指向能显示的、自己的图（同文件、同词性），并且组里逐张写了 borrowable（direct-sense 只进候选）。
+// borrowable 钉住批准借出的文件（file）；被借义项的主图被 v3 升掉时，借的一方仍用那张（在被借义项的 otherImages 里）。
 const real = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8'))
 const groups = new Map(JSON.parse(readFileSync(new URL('../data/vocabulary/word-books/image-prompts/sense-concepts-v1.json', import.meta.url), 'utf8')).groups
   .map(group => [group.conceptId, group]))
@@ -83,7 +84,10 @@ for (const row of real.rows) {
   if (!image?.conceptFrom) continue
   const from = rowById.get(image.conceptFrom)
   assert.ok(from?.image?.display && !from.image.conceptFrom, `${row.senseId} 借的 ${image.conceptFrom} 要有能显示的自己的图`)
-  assert.equal(from.image.file, image.file, `${row.senseId} 和被借的图是同一张`)
+  const pin = groups.get(image.conceptId)?.borrowable?.find(b => b.image === image.conceptFrom && b.members.includes(row.senseId))
+  assert.equal(pin?.file, image.file, `${row.senseId} 借的是 borrowable 里钉住的那张`)
+  assert.ok(from.image.file === image.file || from.otherImages?.some(o => o.file === image.file && o.displayReason === 'koboyo-replaced-by-v3'),
+    `${row.senseId} 和被借的图是同一张（主图，或被 v3 升掉的 Koboyo 主图）`)
   assert.equal(from.pos, row.pos, `${row.senseId} 和 ${image.conceptFrom} 词性相同`)
   const group = groups.get(image.conceptId)
   assert.ok(group?.borrowable?.some(b => b.image === image.conceptFrom && b.members.includes(row.senseId) && b.reason),
@@ -112,6 +116,31 @@ for (const row of real.rows) {
 }
 for (const item of derived.values()) {
   if (item.code === 'NEG') assert.equal(item.decision, 'no', `${item.senseId} 否定或反向词缀不借图`)
+}
+// 升主图（指导线程 12-20 PT）：Koboyo 主图只升批次里标了 promotesToPrimary 的那张。硬查：每个义项最多一张标记、只标在 v3 轮换条目上；
+// 升上来的主图必须是 v3、就是那张标记、而且已经画好（在该批 done.json 里，不是还没画完的重画）。
+{
+  const promptsDir = `${root}/data/vocabulary/word-books/image-prompts`
+  const marks = new Map()
+  for (const name of readdirSync(promptsDir).filter((f) => /^batch-\d{3}\.json$/.test(f))) {
+    const batch = JSON.parse(readFileSync(`${promptsDir}/${name}`, 'utf8'))
+    const doneName = name.replace('.json', '-done.json')
+    const done = new Set(existsSync(`${promptsDir}/${doneName}`) ? JSON.parse(readFileSync(`${promptsDir}/${doneName}`, 'utf8')).map((d) => d.outputFile) : [])
+    for (const item of batch.items ?? []) {
+      if (!item.promotesToPrimary) continue
+      const file = item.draw?.outputFile ?? item.outputFile
+      assert.ok(item.slot === 'rotation' && item.styleVersion === 3, `${name} seq ${item.seq} 升主图标记只能标在 v3 轮换条目上`)
+      assert.ok(!marks.has(item.otterSenseId), `${item.otterSenseId} 有不止一张升主图标记（${marks.get(item.otterSenseId)?.file}、${file}）`)
+      marks.set(item.otterSenseId, { file, drawn: done.has(file) })
+    }
+  }
+  for (const row of real.rows) {
+    if (row.image?.displayReason !== 'rotation-promoted') continue
+    const mark = marks.get(row.senseId)
+    assert.ok(mark && mark.file === row.image.file, `${row.senseId} 升上来的主图 ${row.image.file} 不是批次里标了 promotesToPrimary 的那张`)
+    assert.ok(mark.drawn, `${row.senseId} 升上来的主图 ${row.image.file} 还没画好`)
+    assert.equal(row.image.style, 'eqb-v3', `${row.senseId} 升上来的主图要是 v3`)
+  }
 }
 console.log('sense assets ok')
 

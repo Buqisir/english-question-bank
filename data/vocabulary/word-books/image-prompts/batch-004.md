@@ -8,10 +8,10 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 |---|---|---|---|---|---|
 | 1 | them | 他们 | I invited them to my birthday party. | people | A doorway seen from inside a living room with balloons on the ceiling: a girl holds the door open as three classmates arrive carrying small wrapped gifts. |
 | 2 | just | 只是 | I just want to say thank you. | people | Side view at a school gate: a girl hands a small bunch of flowers to her older teacher, both smiling gently. |
-| 3 | new | 新出现或新近做成的 | She bought a new dress for the party. | people | Inside a small clothing shop: a young woman holds up a new dress on a hanger in front of a mirror, a price tag hanging from the sleeve. |
+| 3 | new | 新出现或新近做成的 | A new café opened on our street last week. | people | A street corner: a freshly opened café with flower baskets on both sides of its door, the first customers going in while a worker carries away the last scaffold boards. |
 | 4 | speaker | 说话者 | The speaker talked about climate change. | people | Wide view of a small lecture hall from the back rows: a speaker at a podium far ahead, gesturing toward a large photo of a melting glacier on the screen; audience seen from behind. |
 | 5 | most | 最(多) | This is the most interesting book I have read. | hands | Close-up of an armchair arm: an open thick novel lies face-down on it next to a cup of tea, a bookmark sticking out near the end. |
-| 6 | ask | 要求 | The teacher asked us to finish the homework. | people | Classroom from the side: a teacher stands by the board pointing at a stack of workbooks while students at desks open them and start writing. |
+| 6 | ask | 要求 | The teacher asked us to finish the homework. | people | Classroom from the side: the teacher handing out workbooks as students start writing at their desks. |
 | 7 | try | 试图 | He tried to open the door. | people | A front door seen from the porch: a man with a grocery bag on one arm tries to turn a stuck door handle, pushing with his shoulder. |
 | 8 | eat | 吃 | We usually eat dinner at seven. | people | A family of three at a dinner table seen from the side in the evening, bowls of rice and dishes in the middle, a wall clock in the background. |
 | 9 | around | 在周围；在附近；在场 | The children sat around the teacher. | people | A classroom corner with a carpet: young children sit in a circle around a teacher who reads a picture book to them. |
@@ -76,7 +76,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 68 | American | 美国(人)的 | She is an American student. | people | A foreign exchange student with a backpack walking across a Chinese school playground with classmates. |
 | 69 | or | 或者 | Would you like tea or coffee? | people | A host at a kitchen counter holding up a teapot in one hand and a coffee pot in the other, a guest seated across the counter. |
 | 70 | neighbour | 邻居 | My neighbour is very friendly. | people | Two neighbours chatting over a low garden fence, one holding a basket of tomatoes. |
-| 71 | advice | 建议 | Can you give me some advice on how to improve my English? | people | An older student and a younger student sitting at a library table, the older one pointing to a page in an English book. |
+| 71 | advice | 建议 | Can you give me some advice on how to improve my English? | people | A library table: the older student sliding an English storybook across to the younger one, who listens and nods. |
 | 72 | beautiful | 美丽的；漂亮的 | She wore a beautiful dress to the party. | people | A young woman in a long flowing dress at an evening garden party with string lights. |
 | 73 | communicate | 交流 | We communicate by email. | hands | Close-up of a laptop keyboard and a hand typing an email, a cup of tea beside it. |
 | 74 | accept | 接受；收下（给予的事物、提议等） | He accepted the invitation to the party. | people | A girl at her front door receiving an envelope from a friend and smiling, a party hat on the friend's head. |
@@ -119,7 +119,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 111 | subject | 科目 | Mathematics is my favorite subject in school. | people | A boy at a classroom desk working happily on a geometry problem with a ruler and compass. |
 | 112 | interesting | 有趣的 | The documentary about space was really interesting. | people | A family on a sofa watching a space documentary, the screen showing planets and stars. |
 | 113 | successful | 成功的 | She is a successful businesswoman. | people | A businesswoman in a suit walking confidently out of an office building with a briefcase. |
-| 114 | spell | 拼写 | Can you spell your name for me? | people | A receptionist writing on a form while a young man spells his name, both at a hotel counter. |
+| 114 | spell | 拼写 | She checked the spelling of every word in her essay. | people | Close-up of a desk: a hand erasing and rewriting one word in the handwritten essay, a dictionary open beside it; the essay lines are wavy lines. |
 | 115 | August | 八月 | My birthday is in August. | none | A summer garden table in August: sliced watermelon, a birthday cake and paper cups under a leafy tree, a cicada on the trunk. |
 | 116 | active | 积极的 | She is an active member of the school's environmental club. | people | Students in a school environmental club planting young trees on a hillside, one girl digging eagerly. |
 | 117 | true | 符合事实的 | Is it true that you are moving? | people | A girl asks her friend at a school locker while the friend holds a cardboard moving box. |
@@ -165,14 +165,14 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 157 | dear | 亲爱的 | Dear friends, welcome to our school. | people | A headteacher on a stage spreading her arms in welcome to a hall of new students seen from behind. |
 | 158 | green | 绿色的 | The green leaves are beautiful in spring. | none | Close-up of fresh green spring leaves on a branch, a few buds opening, sunlight behind. |
 | 159 | wear | 穿 | She wears a red dress to the party. | people | A young woman in a red dress arriving at a party in a garden, other guests in the background. |
-| 160 | direction | 方向；方位 | Which direction is the nearest station? | people | A traveller with a suitcase standing at a crossroads asking a local woman which way to go; she points down one street. |
+| 160 | direction | 方向；方位 | Which direction is the nearest station? | people | A crossroads in a small town: a traveller with a suitcase has asked a local woman the way; the woman and the traveller both turned toward one street, looking down it to a station roof in the distance. |
 | 161 | suggestion | 建议 | Can you give me a suggestion for my essay? | people | A student showing her essay to an older classmate in a library, the older one making a gentle suggestion with a pencil. |
 | 162 | strange | 奇怪的 | A strange smell came from the kitchen, so we went to check. | people | Two children in pajamas standing in a kitchen doorway, sniffing the air and looking around for a strange smell. |
 | 163 | above | 在…上方 | The plane flew above the clouds. | none | A passenger plane flying high above a sea of white clouds, the sun overhead. |
 | 164 | fear | 害怕 | She fears nothing in the dark. | people | A little girl with a flashlight walking calmly into a dark garden at night. |
 | 165 | against | 反对 | Many people are against the new policy. | people | A neighbourhood meeting: several residents raising hands and shaking heads at a man presenting a plan for cutting down a park tree. |
 | 166 | cool | 凉的 | The water in the lake is cool and refreshing. | people | A boy diving into a clear mountain lake on a hot day, trees on the shore. |
-| 167 | difference | 区别 | What is the difference between these two pictures? | hands | Close-up: two almost identical photographs of a kitchen side by side, a hand pointing a pencil at one small difference. |
+| 167 | difference | 区别 | What is the difference between these two pictures? | hands | Close-up of a table: two nearly identical kitchen photos, the cup missing from one, side by side. |
 | 168 | heavy | 重的 | The box is too heavy for me to lift. | people | A girl trying to lift a big cardboard box packed with books, bending her knees, the box barely off the floor. |
 | 169 | a couple of | 几个 | I need a couple of minutes to finish this. | people | A girl at a desk typing the last lines on her laptop while her friend waits at the door with coats. |
 | 170 | manager | 经理 | The manager is in a meeting now. | people | A glass-walled meeting room: a manager at the head of a table talking with four staff, an assistant outside waiting. |
@@ -192,7 +192,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 184 | huge | 巨大 | There is a huge difference between the two. | none | A huge cargo ship docked next to a tiny fishing boat in a harbour. |
 | 185 | spread | 传播 | The news spread quickly across the school. | people | A school corridor: students in small groups whispering and turning to tell one another, phones in a few hands. |
 | 186 | Ms | 女士 | Ms Smith is our new English teacher. | people | A young female English teacher entering a classroom for the first time, students turning to look at her. |
-| 187 | interview | 采访；访谈 | The reporter interviewed the famous actor. | people | A reporter holding a microphone toward an actor on a red carpet, a camera operator behind. |
+| 187 | interview | 采访；访谈 | The singer gave a long interview on the radio. | people | A small radio studio: the singer and the host talking into big studio microphones with headphones on, facing each other across a desk, a glass window to the control room behind. |
 | 188 | race | 赛跑 | He won the 100-meter race in the school sports meeting. | people | A school running track: boys sprinting toward the finish tape, one breaking it first. |
 | 189 | rush | 冲 | The children rushed out of the classroom when the bell rang. | people | Children rushing out of a classroom door into the corridor with backpacks, a bell on the wall. |
 | 190 | total | 总的 | The total cost of the trip was over two thousand yuan. | hands | Close-up of a travel budget: hands adding up a stack of receipts with a calculator on a table. |
@@ -213,7 +213,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 205 | deep | 深的 | The lake is very deep in the middle. | none | A deep blue lake seen from a cliff, the water near the shore light and the middle very dark. |
 | 206 | nearly | 几乎 | It's nearly midnight, so we should go home. | people | A family leaving a friend's house at night, the street lamps on and the moon high. |
 | 207 | anything | 任何事(物) | Is there anything I can do for you? | people | A young man offering to help an elderly woman carrying heavy shopping bags on the street. |
-| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a hand pointing at a city on a large paper map spread on a table. |
+| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a coin placed on one city on the large paper map spread on a table, a hand just letting go of it. |
 | 209 | force | 迫使 | The heavy rain forced us to cancel the picnic. | people | A family packing up a picnic in a hurry as heavy rain starts, running toward their car. |
 | 210 | worth | 值得…的 | The book is worth reading twice. | hands | Close-up: a well-worn book with many sticky bookmarks lying on a bedside table next to reading glasses. |
 | 211 | noise | 噪音 | The noise from the construction site kept me awake all night. | people | A man in bed with a pillow over his head, a construction crane visible through the window at night. |
@@ -233,14 +233,14 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 225 | danger | 危险 | The sign warns of the danger of falling rocks. | none | A mountain road with large rocks fallen on one side below a steep cliff. |
 | 226 | sale | 销售 | The store is having a big sale this weekend. | people | A busy clothing shop full of shoppers looking through racks on a weekend. |
 | 227 | homework | 家庭作业 | I have to finish my homework before dinner. | people | A girl at the dining table doing homework while her mother brings plates of food. |
-| 228 | translate | 翻译 | Can you translate this sentence into English? | people | A girl helping her grandmother at a table, pointing at a sentence in a notebook while writing a line below it. |
+| 228 | translate | 翻译 | Can you translate this sentence into English? | people | A kitchen table: the girl writing a new line under the grandmother's line in the notebook while the grandmother reads along; all writing as wavy lines. |
 | 229 | bill | 账单 | Could you bring me the bill, please? | people | A couple at a restaurant table raising a hand to a waiter who is walking over with a small folder. |
 | 230 | helpful | 有帮助的 | The teacher gave us some helpful advice on studying. | people | A teacher sitting with a small group of students in a library, explaining a study plan as they take notes. |
 | 231 | divide | 划分 | The teacher divided the class into four groups. | people | A teacher in a gym arranging students into four small groups standing in different corners. |
 | 232 | usual | 通常的 | He arrived at the usual time. | people | A man arriving at his usual café table in the morning where the waiter already has his coffee ready. |
 | 233 | Wednesday | 星期三 | We have a math test on Wednesday. | people | Students in a classroom quietly checking answers in pairs after a test. |
 | 234 | borrow | 借 | Can I borrow your pen for a moment? | hands | Close-up: one student's hand passing a pen to another hand across two desks. |
-| 235 | east | 向东；在东面 | The ancient city lies to the east of the river, where the morning light first touches the walls. | none | An ancient walled city on the far side of a river, the morning sun rising behind it and lighting the walls. |
+| 235 | east | 向东；在东面 | At sunrise we drove east, straight toward the rising sun. | none | An empty country road at dawn seen from behind a small car: the car driving straight toward the sun rising on the horizon ahead, fields on both sides. |
 | 236 | himself | 他自己（反身代词） | He taught himself to play the guitar. | people | A young man alone in his room practising guitar from a video on a tablet. |
 | 237 | agree | 同意；意见一致 | I agree with your opinion. | people | Two colleagues at a desk shaking hands across papers after a discussion, both smiling. |
 | 238 | thousand | 一千 | There are about a thousand students in our school. | none | A wide view of a large school campus from above with many students in the playground. |
@@ -260,7 +260,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 252 | ring | 打电话 | I will ring you later tonight. | people | A young man in a hallway holding his phone to his ear, coat half on, a friend nodding at him from a doorway. |
 | 253 | sick | 生病的 | She is sick and cannot come to school. | people | A girl in bed with a blanket and a cup of warm water on the bedside table, her mother touching her forehead. |
 | 254 | heat | 热 | The heat of the sun dried the clothes quickly. | none | A sunny rooftop with clothes drying on a line under a bright summer sun, heat shimmer over the tiles. |
-| 255 | hide | 藏起；掩盖 | The cat hid under the bed. | none | A bedroom floor: a cat peeking out from under the bed, only its eyes and paws visible in the shadow. |
+| 255 | hide | 藏起；掩盖 | He hid the birthday present behind his back. | none | A hallway seen from behind a boy: the wrapped present hidden behind the boy's back, seen from behind, while his mother walks in through the front door. |
 | 256 | address | 设法解决 | The government must address the issue of pollution. | people | Volunteers and city workers cleaning a polluted river bank, lifting plastic waste into bags while a small boat skims the water. |
 | 257 | imagine | 想象 | Can you imagine living on the moon? | people | A boy lying on his back on a rooftop at night looking up at a big moon, a telescope beside him. |
 | 258 | pollution | 污染 | Air pollution is a serious problem in big cities. | none | A big city skyline under thick grey smog, tall chimneys and traffic on a bridge. |
@@ -298,9 +298,9 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 290 | courage | 勇气 | She showed great courage in the face of danger. | people | A firefighter carrying a child out of a smoky doorway. |
 | 291 | foreign | 外国的 | She is learning a foreign language. | people | A teenage girl with headphones practising a foreign language with a language textbook at a café. |
 | 292 | praise | 赞扬 | The teacher praised her for her hard work. | people | A teacher patting a student's shoulder and smiling, holding up the student's neatly finished project. |
-| 293 | straight | 直接地 | Go straight ahead and you will see the bank. | people | A woman on a city pavement pointing straight down a long street for a tourist. |
+| 293 | straight | 直接地 | Go straight ahead and you will see the bank. | people | A city street seen from behind: the tourist walking down the long straight street toward the bank at the far end. |
 | 294 | joke | 开玩笑 | I was only joking when I said that. | people | Two friends laughing on a bench, one raising her hands as if to say she was only teasing. |
-| 295 | terrible | 糟糕的 | We had a terrible storm last night. | none | A street the morning after a big storm: fallen branches, a toppled bin, puddles everywhere. |
+| 295 | terrible | 糟糕的 | The food at the camp was terrible. | none | A camp dining tent: the girl poking at burnt grey porridge with her nose wrinkled, the boy pushing his plate away, metal plates on a long wooden table. |
 | 296 | west | 西方位 | The sun sets in the west. | none | A sunset over the sea, the sun going down on the horizon, a lighthouse on a rocky shore. |
 | 297 | somewhere | 在某处 | I left my keys somewhere in the house. | people | A young man searching under sofa cushions in a messy living room for his keys. |
 | 298 | hole | 洞 | The rabbit dug a hole in the ground. | none | A rabbit digging a hole at the edge of a field, soil flying. |
@@ -314,12 +314,10 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 306 | impossible | 不可能 | It is impossible to finish the project in one day. | people | A student staring at a huge pile of books and papers covering an entire desk. |
 | 307 | careful | 小心的 | You should be careful with the fragile glassware. | hands | Close-up: two hands carefully carrying a tray of thin wine glasses. |
 | 308 | April | 四月 | My birthday is in April. | none | A picnic blanket under blossoming spring trees with a small cake and a wrapped gift on it. |
-| 309 | south | 南方 | Birds fly south for the winter. | none | A V-shaped flock of wild geese flying over autumn fields and distant hills. |
 | 310 | certainly | 当然（用于肯定或否定的答复） | Certainly, you can borrow my book. | people | A girl handing her book to a friend in a school library, smiling. |
 | 311 | wonderful | 极好的 | We had a wonderful time at the beach yesterday. | people | A family playing on a sunny beach, building a sandcastle together. |
 | 312 | hometown | 家乡 | I visit my hometown every summer. | people | A young man with a suitcase walking down a small village road toward his old family home. |
 | 313 | general | 普遍的 | There is a general feeling of excitement before the festival. | people | A town square before a festival, people hanging lanterns and chatting excitedly. |
-| 314 | western | 西方的 | Western culture has influenced many countries around the world. | none | A European-style street with stone buildings and a café, a Chinese tea shop next to it. |
 | 315 | lady | 女士 | The lady in the red dress is my teacher. | people | A lady in a red dress standing at the front of a classroom smiling at students. |
 | 316 | January | 一月 | January is the first month of the year. | none | A snowy January morning: a frozen lake, bare trees and a sky with soft clouds. |
 | 317 | afford | 买得起 | We can't afford a new car right now. | people | A couple at a car showroom looking at a shiny new car, the man scratching his head. |
@@ -351,7 +349,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 343 | whom | 指前面提到的人 | The man whom you met yesterday is my uncle. | people | A man greeting his nephew's friend at a doorway and introducing himself. |
 | 344 | dead | 死的 | The dead leaves fell from the trees in autumn. | none | Dead autumn leaves falling from bare trees onto a park path. |
 | 345 | tonight | 今晚 | We are going to have a party tonight. | hands | Close-up: hands hanging a string of small lights along a living-room window in the evening, balloons below. |
-| 346 | southern | 南方的 | The southern part of the country is warmer. | none | A warm southern coast with palm trees and beaches. |
 | 347 | invent | 发明 | Thomas Edison invented the light bulb. | hands | Close-up: hands holding an old-fashioned light bulb up to a candle in a workshop. |
 | 348 | pollute | 污染 | Factories should not pollute the rivers. | none | A factory pipe pouring dirty water into a river with dead fish on the bank. |
 | 349 | thirty | 三十 | There are thirty students in our class. | people | A large classroom seen from the side, thirty students in rows. |
@@ -452,7 +449,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 444 | forty | 四十 | There are forty students in our class. | people | A large classroom with forty students, seen from the back row. |
 | 445 | Indian | 印度(人)的 | Indian food is famous for its rich spices. | none | A table set with bowls of curry, rice and flatbread, spices in small dishes. |
 | 446 | shut | 关上 | Please shut the window before you leave. | people | A girl pulling a window shut before leaving her room, her coat on. |
-| 447 | hers | 她的 | This book is hers, not mine. | people | Two girls at a table; one points to a book on the table and nods toward her friend. |
+| 447 | hers | 她的 | This book is hers, not mine. | people | Two girls at a table: one girl sliding the book back to her friend, who reaches for it. |
 | 448 | somebody | 某人 | Somebody is knocking at the door. | none | A front door seen from a hallway inside, the door handle jiggling slightly, a coat stand beside it. |
 | 449 | kilo | 千克 | The bag weighs two kilos. | hands | Close-up: a bag of rice on a kitchen scale, a hand steadying it. |
 | 450 | stupid | 愚蠢的 | It was stupid of me to forget the keys. | people | A young man locked outside his apartment door patting his empty pockets. |
@@ -481,13 +478,13 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 473 | snowy | 下雪的 | The snowy weather made the roads dangerous. | none | A snowy road with cars driving slowly and snow piled at the sides. |
 | 474 | Pacific | 太平洋(的) | The Pacific Ocean is the largest ocean on Earth. | none | A vast ocean from a cliff with waves and a horizon that seems endless. |
 | 475 | gun | 枪 | He aimed the gun at the target. | people | A sport shooter at an indoor range taking careful aim at a round paper target, ear protectors on. |
-| 476 | careless | 粗心的 | He made a careless mistake in the math test. | people | A boy slapping his forehead looking at a test paper while a friend points out a mistake. |
+| 476 | careless | 粗心的 | He made a careless mistake in the math test. | people | A classroom desk: the boy slapping his forehead at the one cross on his test paper, his friend beside him grinning. |
 | 477 | actress | 女演员 | The actress won an award for her performance. | people | An actress on a stage holding an award and bowing to an audience. |
 | 478 | eleven | 十一 | There are eleven players in a football team. | people | A football team of eleven players lined up on a pitch before a match. |
 | 479 | seventeen | 十七 | There are seventeen students in the class. | people | A classroom with seventeen students raising their hands. |
 | 480 | sixth | 第六 | This is the sixth time I have called you. | people | A man at a door ringing the bell again while holding a parcel. |
 | 481 | cartoon | 漫画 | The children love watching cartoons on Saturday morning. | people | Children sitting on a sofa watching cartoons on TV on a weekend morning. |
-| 482 | tenth | 第十 | This is the tenth time I have told you. | people | A mother patiently reminding her son again, pointing at his messy room. |
+| 482 | tenth | 第十 | This is the tenth time I have told you. | people | A messy bedroom: the mother at the doorway with hands on hips as the son starts picking up clothes from the messy floor. |
 | 483 | shall | 将要 | We shall meet at the station tomorrow. | people | Two friends shaking hands at a railway station entrance, agreeing to meet there. |
 | 484 | seventh | 第七 | This is the seventh time I have visited Beijing. | people | A tourist taking photos at the Forbidden City gate. |
 | 485 | eighteen | 十八 | There are eighteen students in our class. | people | A classroom with eighteen students working in groups. |
@@ -506,8 +503,12 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 498 队尾 | only | 仅仅 | I only have five dollars. | hands | Close-up at a shop counter: hands opening a nearly empty wallet that holds a single banknote and two coins. |
 | 499 队尾 | country | 国家 | They traveled to many countries. | hands | Close-up of a table: hands sorting a pile of travel photos showing the Great Wall, the pyramids, Mount Fuji and a European old town, a worn suitcase beside them. |
 | 500 队尾 | English | 英语 | She is reading an English novel in the library. | people | A quiet library reading room: a girl seen from the side reading an English novel at a long table, a pencil tucked behind her ear. |
-| 501 队尾 | let | 让，允许 | My parents won't let me stay up late. | people | Late evening in a living room: a boy in pyjamas pleading by the sofa while his father gently points toward the bedroom, the TV already switched off. |
+| 501 队尾 | let | 让，允许 | My parents won't let me stay up late. | people | Late evening in a living room, the TV switched off: the father holding the bedroom door open while the boy in pyjamas pleads by the sofa. |
 | 502 队尾 | Mr | 先生 | Mr. Smith is our new English teacher. | people | A new male teacher walking into a classroom with a stack of books under his arm, students at their desks looking up. |
 | 503 队尾 | matter | 事情 | What matters most is your health. | people | An elderly couple jogging slowly side by side along a riverside path in the morning. |
 | 504 队尾 | value | 价值 | The value of the painting is very high. | people | An auction room: a framed landscape painting on an easel at the front while people in rows raise paddles. |
 | 505 队尾 | least | 最少(的) | She chose the least expensive option. | hands | Close-up of a shop shelf: a hand choosing the plainest, smallest of three teapots while the two fancy ones stay on the shelf. |
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 3 张、第 114 张、第 187 张、第 235 张、第 255 张、第 295 张、第 6 张、第 71 张、第 160 张、第 167 张、第 208 张、第 228 张、第 293 张、第 447 张、第 476 张、第 482 张、第 501 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 309 张 south（南方）、第 314 张 western（西方的）、第 346 张 southern（南方的）改判不配图撤图。

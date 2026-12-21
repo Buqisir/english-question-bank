@@ -83,7 +83,6 @@
 | 75 | familiar | adj. 熟悉……的 | I am familiar with every street in this town. | 新写已批 | person | street | A delivery rider on a scooter turns confidently into a narrow lane between old houses without checking a map. |
 | 76 | fellow | n. 男子 | He is a cheerful fellow who drives a ferry. | 新写已批 | person | travel | A cheerful young man in a ferry captain's jacket steers a small ferryboat, the harbour water and other boats behind him. |
 | 77 | figure | v. 估计；认为 | I figured it would rain, so I took an umbrella. | 新写已批 | person | home | A man at his front door glances up at heavy dark clouds while picking up an umbrella from the stand. |
-| 78 | figure | n. 数字；统计数值 | The latest figures show a rise in unemployment. | 已批 | people | street | A small queue of job seekers waits outside a job centre door in the morning, holding folders. |
 | 79 | flight | n. 逃跑 | Their first choice is to take flight. | 真题 | none | nature | A meadow: a group of deer bound away into the trees, startled, one looking back. |
 | 80 | flood | v. 大量涌入 | Tourists flood into the old town every weekend. | 新写已批 | people | street | A crowded narrow old-town street seen from above, packed shoulder to shoulder with tourists carrying cameras and bags. |
 | 81 | forward | adv. 继续向前发展 | After the flood, the town slowly moved forward. | 新写已批 | people | street | A small town after a flood: people repaint a shopfront and carry new furniture in, mud marks still on the lower walls. |
@@ -189,7 +188,7 @@
 | 181 | trick | v. 欺骗 | The man tricked the old lady into buying fake medicine. | 新写已批 | people | street | A street corner: a smooth-talking man hands a small bottle to an old woman who is opening her purse. |
 | 182 | upset | v. 使心烦 | The news upset her so much that she cried. | 新写已批 | person | home | A girl sitting on a staircase crying, a phone face-down beside her. |
 | 183 | urge | v. 力劝 | My parents urged me to stop playing games so late. | 新写已批 | people | home | A living room: parents sit on either side of a teenager glued to a video game controller, speaking earnestly to him. |
-| 184 | vast | adj. 数量极大的 | Rainforests store vast amounts of carbon. | 新写已批 | none | nature | An aerial view of a vast rainforest stretching to the horizon, a river winding through it. |
+| 184 | vast | adj. 数量极大的 | A vast crowd filled the square. | 新写已批 | none | nature | A wide view from a high window of a city square packed with people, the crowd stretching to the edges of the square, more people still arriving from the side streets. |
 | 185 | academic | adj. 学术的；研究性的 | She has a strong academic background in science. | 已批 | person | public | A university library: a young woman reads a thick scientific journal, notes and research papers spread around her. |
 | 186 | academic | n. 学者；高校教师 | My aunt is an academic at a university in Beijing. | 新写已批 | people | school | A university office lined with bookshelves: a middle-aged woman talks with two students at her desk. |
 | 187 | access | v. 进入；到达；访问（信息、系统等） | We accessed the wall through the South Gate. | 真题 | people | street | A group of tourists walk up stone steps through the arched gate of an old city wall. |
@@ -249,7 +248,6 @@
 | 241 | context | n. 上下文；语境 | Guess the meaning of the word from the context. | 已批 | hands | close-up | An English textbook page: a hand underlines a word in a sentence with a pencil, the surrounding lines visible. |
 | 242 | core | n. 物体的中心；果核；躯干核心部位 | He threw the apple core into the bin. | 新写已批 | hands | home | A hand drops an eaten apple core into a kitchen bin. |
 | 243 | crash | v. 猛撞；撞毁 | The car crashed into the tree. | 已批 | none | nature | A country road: a small car with its bonnet crumpled against a big tree, steam rising. |
-| 244 | credit | n. 学分 | Earn extra credits. | 真题 | people | school | A university classroom: a student hands in a final project to a professor, who nods. |
 | 245 | credit | v. 把……归功于；认为……有某种能力 | She credits these skills to her late grandfather and builder Derek Lloyd. | 真题 | person | home | A woman lays bricks for a garden wall, an old photo of her grandfather in work clothes taped to her toolbox. |
 | 246 | credit | n. 功劳；赞扬；名下的成就 | He took all the credit for our work. | 新写已批 | people | work | An office: a man presents a model to the boss, while two colleagues who built it exchange annoyed looks behind him. |
 | 247 | crew | n. 全体船员或机组人员 | The crew worked on deck during the storm. | 新写已批 | people | travel | A fishing boat in rough sea: crew members in raincoats haul ropes on the wet deck. |
@@ -269,7 +267,6 @@
 | 261 | draft | n. 气流；穿堂风 | A cold draft came in under the door. | 新写已批 | hands | home | Hands stuff a rolled towel along the gap under a door, the curtain beside it stirring. |
 | 262 | dramatic | adj. 显著的；引人注目的 | There has been a dramatic drop in the number of bees. | 新写已批 | none | nature | A field of flowers with only one lonely bee, a row of empty wooden beehives at the edge. |
 | 263 | drill | n. 演习；操练 | The whole school took part in a fire drill. | 新写已批 | people | school | A schoolyard: students walk out in calm lines from the building, teachers counting them. |
-| 264 | dynamic | adj. 动态的；不断变化的 | The dynamic nature of the internet requires constant updates. | 已批 | people | work | A newsroom: several journalists type and talk at once, phones ringing, papers moving between desks. |
 | 265 | ease | v. 缓慢小心地移动；逐步进入状态 | She eased herself into the hot water. | 新写已批 | person | nature | An outdoor hot spring: a woman slowly lowers herself into the steaming water, holding the stone edge. |
 | 266 | ecology | n. 生态；生物与环境的相互关系 | Pollution has damaged the ecology of the lake. | 新写已批 | none | work | A lake edge with dead fish floating among green scum, a pipe pouring dark water in from a factory. |
 | 267 | edge | v. 缓慢移动；逐渐超过 | The runner edged ahead in the last few metres. | 新写已批 | people | sport | A running track: two runners neck and neck near the finish line, one just ahead by a chest. |
@@ -309,7 +306,7 @@
 | 301 | folk | n. 民间音乐 | The old man played folk songs on his guitar. | 新写已批 | people | street | A village square: an old man plays guitar and sings on a bench while neighbours listen. |
 | 302 | forever | adv. 很久 | It seemed to go on forever! | 真题 | people | street | A long queue of people winding around a square and out of sight, a boy at the end sighing. |
 | 303 | formal | adj. 按正规方式进行的 | She had formal education. | 真题 | people | public | A university graduation hall: a young woman in a gown receives her degree from a professor. |
-| 304 | freedom | n. 免于…… | The countryside gave him freedom from city noise. | 新写已批 | person | nature | A man lies in tall grass on a hillside with his eyes closed, a small farmhouse below. |
+| 304 | freedom | n. 免于…… | The countryside gave him freedom from city noise. | 新写已批 | person | nature | A quiet hillside far from town: a small cluster of city buildings far away on the horizon while he lies in the grass with eyes closed, birds beside him. |
 | 305 | freeze | adj. 极冷的 | It was an extremely cold winter’s evening and freezing fog hung in the air. | 真题 | person | street | （重画）A freezing winter evening street: frosted car windows, bare trees, a man hunched in a thick scarf walks with his breath showing as a white cloud. |
 | 306 | fry | n. 炸薯条 | We shared a large portion of fries after the game. | 新写已批 | none | home | A paper tray of golden French fries on a table beside a small dish of ketchup. |
 | 307 | fuel | v. 给……加燃料 | He stopped to fuel his truck before the long drive. | 新写已批 | person | street | A roadside fuel station in the desert: a driver fills a big truck with fuel, the empty road stretching ahead. |
@@ -417,7 +414,7 @@
 | 409 | responsible | adj. 承担职责的 | Parents are responsible for their children's safety. | 已批 | people | street | A street crossing: a mother holds her two children's hands and waits at the curb. |
 | 410 | restore | v. 修复 | Workers are restoring the old temple. | 新写已批 | people | work | An old temple roof with scaffolding: craftsmen repaint carved beams and replace broken tiles. |
 | 411 | reward | v. 使有所回报 | Her hard work was rewarded with a place on the team. | 新写已批 | people | sport | A gym: a coach hands a team shirt to a sweaty girl who has just finished training. |
-| 412 | roll | v. 发出隆隆声 | Thunder rolled across the hills. | 新写已批 | none | nature | A wide prairie under huge dark storm clouds, lightning in the distance. |
+| 412 | roll | v. 发出隆隆声 | Thunder rolled across the hills. | 新写已批 | none | nature | A farmhouse yard under huge dark storm clouds rolling over the hills, distant lightning: the dog shrinking under the porch and the woman at the clothesline looking up at the sky, a sheet flapping in her hands. |
 | 413 | root | n. 根源 | Lack of sleep is the root of many problems. | 新写已批 | people | school | A classroom: a student falls asleep on her desk during a lesson, notes unfinished. |
 | 414 | routine | adj. 例行的 | The doctor gave me a routine check-up. | 新写已批 | people | public | A clinic: a doctor listens to a teenager's chest with a stethoscope. |
 | 415 | ruin | n. 废墟 | We walked among the ruins of the old castle. | 新写已批 | none | nature | Broken stone walls and arches of a ruined castle on a hill, grass growing between the stones. |
@@ -463,7 +460,7 @@
 | 455 | stuff | v. 塞进 | The next morning, I stuffed my sketchbook into my backpack and hurried to Ms. Carson. | 真题 | hands | close-up | Hands shove a sketchbook into a stuffed backpack. |
 | 456 | stuff | v. 塞满 | The wardrobe is stuffed with old clothes. | 新写已批 | none | home | An open wardrobe crammed with clothes spilling out of the shelves. |
 | 457 | style | v. 给……做造型 | The hairdresser styled her hair for the wedding. | 新写已批 | hands | public | A hairdresser's hands pin up a bride's hair, a comb and pins on the table. |
-| 458 | suffer | v. 变差 | It is so easy to let an online course slide, but your grades will suffer as a result. | 真题 | person | home | A boy plays games on his bed while an online class runs on a laptop on his desk, ignored. |
+| 458 | suffer | v. 变差 | It is so easy to let an online course slide, but your grades will suffer as a result. | 真题 | person | home | A bedroom: the boy at his desk looking at a returned test paper covered in crosses, a game console tossed on the bed behind him; a laptop closed at the side of the desk. |
 | 459 | surrounding | adj. 周围的 | The surrounding mountains are very beautiful. | 已批 | none | nature | A small lake village encircled by tall mountains on every side. |
 | 460 | switch | v. 改用 | She switched to a different course. | 真题 | person | school | A university corridor: a student walks out of one classroom and into another across the hall. |
 | 461 | switch | v. 互换 | The two players switched sides at half-time. | 新写已批 | people | sport | A tennis court: two players walk past each other at the net, changing ends. |
@@ -562,7 +559,6 @@
 | 554 | wrinkle | n. 有待解决的小问题 | There are still a few wrinkles in our plan. | 新写已批 | people | work | In an office meeting room, three colleagues stand around a table covered with a large paper floor plan, one frowning and tapping a corner of it with a pencil while the others lean in. |
 | 555 | advocate | n. 倡导者；支持者 | She is a strong advocate of cycling to school. | 新写已批 | people | street | On a city street in the morning, a woman on a bicycle leads a line of children on bikes and helmets along a bike lane, all pedalling together. |
 | 556 | aside | adv. 撇开；置之不理 | Let's put our differences aside and finish the project. | 新写已批 | people | school | In a classroom after school, two students who had turned away from each other now shake hands over a half-built model volcano on the desk. |
-| 557 | average | v. 计算平均值；求平均 | We averaged the heights of the three plants. | 新写已批 | people | school | In a school science room, two students measure three potted bean plants with a ruler, one writing in a notebook. |
 | 558 | broad | adj. 广泛的；宽泛的；整体的 | The library has books on a broad range of subjects. | 新写已批 | none | public | A tall library hall with many shelves of books of all sizes, a globe, a model skeleton and a telescope displayed on top of the shelves. |
 | 559 | challenge | adj. （在某方面）有困难的 | My grandpa is a little challenged when it comes to smartphones. | 新写已批 | people | home | On a sofa at home, an elderly man holds a smartphone at arm's length and squints at it, while his granddaughter beside him leans over to show him where to tap. |
 | 560 | chat | v. 在网上聊天 | She chats online with her cousin every evening. | 新写已批 | person | home | In her bedroom in the evening, a girl sits cross-legged on her bed typing on a laptop and smiling at the screen, a desk lamp on. |
@@ -618,7 +614,7 @@
 | 611 | recognise | v. 纪念 | The town recognised its 300th birthday with a parade. | 新写已批 | people | street | A small town street during a parade: a marching band, people in old-fashioned costumes and families watching from the pavement. |
 | 612 | register | n. 登记簿 | The guests signed the hotel register. | 新写已批 | hands | public | Close-up of a hand signing in a large open book on a hotel front desk, a desk bell and a room key beside it. |
 | 613 | regular | n. 常驻成员 | He is a regular at the corner café. | 新写已批 | people | public | In a small café, a barista hands a cup to an old man who has just walked in, before he has said a word; other customers at tables. |
-| 614 | relate | v. 把……联系起来 | Can you relate this theory to real life? | 已批 | people | school | In a physics classroom, a teacher rolls a ball down a ramp on the desk while students watch; one student points out of the window at children on a playground slide. |
+| 614 | relate | v. 把……联系起来 | Can you relate this theory to real life? | 已批 | people | school | A physics classroom: the teacher holding a swinging pendulum while a child swings on a playground swing outside the window, both visible at once; students watch from their desks. Nobody points. |
 | 615 | represent | v. 描绘 | The painting represents a busy market. | 新写已批 | person | public | In a museum gallery, a visitor seen from behind stands before a large painting of a crowded street market. |
 | 616 | saying | n. 话语 | The book collects the sayings of a wise old doctor. | 新写已批 | people | public | In a hospital courtyard, an old doctor sits on a bench talking while two young doctors listen and take notes. |
 | 617 | sculpture | n. 雕塑般的形态 | I love the sculpture of the old tree's roots. | 新写已批 | none | nature | Close-up of the twisted, curving roots of an old tree on a riverbank, wrapping around rocks like a carving. |
@@ -634,7 +630,6 @@
 | 627 | stage | n. 戏剧界 | She has worked on the stage for thirty years. | 新写已批 | person | public | Backstage, an older actress sits at a mirror ringed with bulbs, putting on stage make-up, costumes hanging on a rail behind her. |
 | 628 | string | v. 串联 | The toddler can now string a few words together. | 新写已批 | people | home | On a living room rug, a toddler talks to his grandmother, who listens with delight while holding a picture book open. |
 | 629 | suffer | n. 痛苦 | The vet eased the dog's suffering. | 新写已批 | person | public | In a vet clinic, a vet gently wraps a bandage around a dog's leg on the examination table, the dog resting its head calmly. |
-| 630 | super | n. 双倍马拉松 | She ran a super, a race twice as long as a marathon. | 新写已批 | person | sport | A lone runner on a long road through hills at sunset, sweat on her face, water bottle in hand, the road stretching far behind her. |
 | 631 | sustain | v. 遭受 | The old car sustained serious damage in the storm. | 新写已批 | none | street | A small old car on a wet street after a storm with a large fallen tree branch on its crushed roof, leaves everywhere. |
 | 632 | sweep | n. 延伸的一大片 | We gazed at the wide sweep of the valley. | 新写已批 | people | nature | Two hikers seen from behind stand on a ridge looking out over a huge green valley stretching to far mountains. |
 | 633 | target | n. 被攻击的对象 | An unlocked bike is an easy target for thieves. | 新写已批 | none | street | A single bicycle leaning against a lamp post on a quiet night street with no lock on it, other bikes locked to a rack nearby. |
@@ -671,3 +666,11 @@
 | 664 | sure bet | 短语 稳妥的选择；很有把握的人或事 | Dandan noodles and mapo tofu are sure bets. | 真题 | none | public | A restaurant table with a bowl of dandan noodles and a dish of mapo tofu, chopsticks and a cup of tea. |
 | 665 | sweep sth aside | 短语 清除；抛在一边 | She swept aside her doubts and walked onto the stage. | 新写已批 | person | public | Backstage at a school concert, a young woman holding a violin takes one deep breath at the edge of the curtain and steps out into the bright stage light, the audience a dark blur beyond. |
 | 666 | sweet spot | 短语 最有利的时机或条件组合；最佳平衡点 | Spring is the sweet spot for hiking here. | 新写已批 | people | nature | Hikers walk along a mountain trail lined with blossoming trees, light jackets tied around their waists. |
+
+12-20 PT 指导线程共性扫描（看真图定）：第 78 张 数值刻度：数字义要靠具体数字才能表达 改判不配图撤图；第 244 张 制度类（学分） 改判不配图撤图；第 264 张 抽象义 改判不配图撤图；第 184 张按 clue 重画（出图文件名加 r，画完前不显示）；第 458 张按 clue 重画（出图文件名加 r，画完前不显示）；第 304 张按 clue 重画（出图文件名加 r，画完前不显示）；第 614 张按 clue 重画（出图文件名加 r，画完前不显示）。
+
+12-20 PT 指导线程 016 抽检 A 类（数值类义项按口径一判 N）：第 557 张 average（计算平均值；求平均）改判不配图撤图。
+
+12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 412 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 630 张 super（双倍马拉松）改判不配图撤图。

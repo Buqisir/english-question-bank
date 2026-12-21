@@ -62,6 +62,24 @@ for (const row of phraseRows) {
   if (grades.has(row.senseId)) problems0.push({ kind: 'phrase-judged-twice', senseId: row.senseId })
   grades.set(row.senseId, row.grade)
 }
+// 撤图（批次 withdrawn[]，指导线程 12-21 PT）：scope 缺省 'sense' = 整个义项判 N，不进画图队、不补轮换图（之前撤掉的又被排回队首，比如 figure 数字义排第 2）；
+// 'rotation' = 保留已上线主图、不再补轮换图（million/billion 过生词保图例外）；'image' = 只撤那一张坏图，义项照常排。
+// --check 时：整个撤了的义项还在别的批次里有条目，报错。
+const withdrawnScope = new Map()
+const batchSenses = new Map()
+for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.json`, ROOT)); n += 1) {
+  const batch = readJson(`${P}/batch-${String(n).padStart(3, '0')}.json`)
+  for (const w of batch.withdrawn ?? []) {
+    const scope = w.scope ?? 'sense'
+    if (scope !== 'image' && withdrawnScope.get(w.otterSenseId) !== 'sense') withdrawnScope.set(w.otterSenseId, scope)
+  }
+  for (const item of batch.items) batchSenses.set(item.otterSenseId, [...(batchSenses.get(item.otterSenseId) ?? []), n])
+}
+for (const [senseId, scope] of withdrawnScope) {
+  if (scope !== 'sense') continue
+  grades.set(senseId, 'N')
+  if (batchSenses.has(senseId)) problems0.push({ kind: 'withdrawn-sense-still-in-batch', senseId, batches: batchSenses.get(senseId) })
+}
 const ACTION_BOOST = 1.5
 const concreteness = readJson(`${P}/word-concreteness-estimate-v1.json`).words
 const derivedBorrow = new Map(readJson(`${P}/derived-borrow-v1.json`).rows.map((row) => [row.senseId, row]))
@@ -205,7 +223,7 @@ const ROTATION_TARGET = 3
 const rotationQueue = []
 for (const [senseId, rank] of [...bookRank].sort((a, b) => a[1] - b[1])) {
   const asset = assets.get(senseId)
-  if (asset?.noImage || grades.get(senseId) === 'N') continue
+  if (asset?.noImage || grades.get(senseId) === 'N' || withdrawnScope.get(senseId) === 'rotation') continue
   const image = asset?.image?.display ? asset.image : null
   if (image && (image.conceptFrom || image.derivedFrom)) continue
   const rotation = asset?.rotation?.length ?? 0

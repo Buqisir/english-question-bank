@@ -1,0 +1,3 @@
+// 已登记的词图批次（batch-NNN.json）。登记新批次只改这一处，三个构建脚本共用：
+// build-sense-assets、build-word-books、build-vocabulary-visuals。
+export const REGISTERED_BATCHES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
