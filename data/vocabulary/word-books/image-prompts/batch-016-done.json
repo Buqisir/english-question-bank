@@ -2508,5 +2508,60 @@
     "seq": 459,
     "outputFile": "otter-novel--s1--b016r1r--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 19,
+    "outputFile": "otter-transport--s3--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-power--s3--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 114,
+    "outputFile": "otter-track--s1--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 261,
+    "outputFile": "otter-distinguish--s2--b016r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 332,
+    "outputFile": "otter-chat--s3--b016r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 356,
+    "outputFile": "otter-chapter--s1--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "otter-application--s3--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 429,
+    "outputFile": "otter-sharp--s5--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 430,
+    "outputFile": "otter-sharp--s5--b016r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 457,
+    "outputFile": "otter-path--s2--b016r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 495,
+    "outputFile": "otter-establish--s2--b016r1r--v3.svg",
+    "note": ""
   }
 ]
