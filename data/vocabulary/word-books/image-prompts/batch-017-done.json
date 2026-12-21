@@ -2498,5 +2498,10 @@
     "seq": 500,
     "outputFile": "otter-release--s4--b017r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 501,
+    "outputFile": "otter-release--s4--b017r2--v3.svg",
+    "note": ""
   }
 ]
