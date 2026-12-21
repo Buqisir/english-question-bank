@@ -290,3 +290,34 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
   const starved = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 128, deadlineMs: 600_000 }) })
   await assert.rejects(starved(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500 })
 })
+
+test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation or a failed write keeps the old path', async () => {
+  const { prepareUpgradePackCgroup, runUpgradePackChild, upgradePackCgroupLimits } = await import('./pdfUpgradePackChild.mjs')
+  const files = { '/proc/self/cgroup': '0::/system.slice/eqb.service/main\n', '/cg/system.slice/eqb.service/cgroup.subtree_control': '\n',
+    '/cg/system.slice/eqb.service/pdf-pack/memory.events': 'oom 0\noom_kill 0\n' }
+  const read = file => { if (!(file in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[file] }
+  const writes = []
+  const leaf = prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1536 }, root: '/cg', read,
+    write: (file, text) => writes.push([file, text]), mkdir: () => {} })
+  assert.equal(leaf.dir, '/cg/system.slice/eqb.service/pdf-pack')
+  assert.deepEqual(writes.map(([file, text]) => [file.replace('/cg/system.slice/eqb.service/', ''), text]), [
+    ['cgroup.subtree_control', '+memory'], ['pdf-pack/memory.max', String(1536 * 2 ** 20)],
+    ['pdf-pack/memory.high', String(1280 * 2 ** 20)], ['pdf-pack/memory.swap.max', '0'], ['pdf-pack/memory.oom.group', '1']])
+  assert.equal(leaf.oomKills(), 0)
+  // Not delegated (the API in the unit's own cgroup): no leaf.
+  files['/proc/self/cgroup'] = '0::/system.slice/eqb.service\n'
+  assert.equal(prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1536 }, root: '/cg', read, write: () => {}, mkdir: () => {} }), null)
+  assert.equal(upgradePackCgroupLimits({ EQB_PDF_PACK_CGROUP: 'off' }), null)
+  assert.deepEqual(upgradePackCgroupLimits({}), { highMb: 1280, maxMb: 1536 })
+  assert.throws(() => upgradePackCgroupLimits({ EQB_PDF_PACK_CGROUP_HIGH_MB: '1600' }), /below/)
+  const root = mkdtempSync(path.join(tmpdir(), 'pack-cgroup-test-'))
+  const html = { plain: Buffer.from('<html><body><p>x</p></body></html>'), full: '<html><body></body></html>', heapMb: 256, deadlineMs: 60_000, root }
+  // A leaf that cannot take the child: the build runs (and fails as before) where it is.
+  await assert.rejects(runUpgradePackChild({ ...html, cgroup: () => ({ oomKills: () => 0, enter: () => { throw new Error('EACCES') }, limits: {} }) }),
+    error => /canonical A4 print geometry/.test(error.message))
+  // Killed by the leaf's OOM: reported as such.
+  let kills = 0
+  await assert.rejects(runUpgradePackChild({ ...html, cgroup: () => ({ limits: { maxMb: 1536 }, oomKills: () => kills,
+    enter: pid => { kills += 1; process.kill(pid, 'SIGKILL') } }) }),
+  error => error.code === 'PDF_UPGRADE_PACK_CHILD_FAILED' && error.status === 500 && error.reason === 'cgroup-oom' && /cgroup oom/.test(error.message))
+})

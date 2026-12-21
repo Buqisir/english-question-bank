@@ -20,7 +20,7 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
 import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
 
-import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { pdfUpgradePackInFlight, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { logEvent } from '../observability.mjs'
 
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
@@ -461,7 +461,9 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       if (held.state === 'reserved') throw promotionOperationError('BUSY', held.operationId)
     }
     // BUB-532: let finalize's memory settle before forking a promotion process.
+    // BUB-553: nor while a PDF upgrade pack is being built.
     await timedPhase('memory_headroom', () => waitForMemory({
+      blocked: () => pdfUpgradePackInFlight() ? 'pdf-upgrade-pack' : null,
       log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
     const owner = await timedPhase('process_identity', async () => {
       await reconcileDeadReviewCompatibilityLeader()

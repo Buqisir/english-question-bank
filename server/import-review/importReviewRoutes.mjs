@@ -16,7 +16,7 @@ import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
-import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs } from '../paper-import/pdfUpgradePackChild.mjs'
+import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs, upgradePackReserveMb } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -33,7 +33,8 @@ import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import { logEvent } from '../observability.mjs'
-import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { beginPdfUpgradePack, promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import {
   renderReviewFixedEdition,
   reviewPaginationMetadata,
@@ -1674,15 +1675,28 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 200, { pack }); return
     }
     upgradePackBusy = true
+    let endPack = null
     try {
       // BUB-542 (2026-12-18 23:32 PT OOM during the pagination regression): wait for
       // room before a build like a publication does; a refusal starts nothing.
+      // BUB-553: room for one whole build (~1.3 GB) under the unit's limit, and
+      // never while a publication holds its slot; publications wait for us too.
       const gate = promotionMemoryGateConfig()
-      await (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
-        config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000) },
+      const publishing = () => inspectPromotionReservation().state === 'reserved' ? 'publication' : null
+      const waitForRoom = () => (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
+        config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000), reserveMb: upgradePackReserveMb(), cacheFloorMb: 0 },
+        blocked: publishing,
         code: 'PDF_UPGRADE_PACK_MEMORY_BUSY', message: '服务器内存紧张，这次没有制作 PDF 升级包。请过一会再试。',
         log: ({ ev, ...fields }) => logEvent(ev.replace('promotion-', 'pdf-upgrade-pack-'), { paperId, ...fields }),
       })
+      await waitForRoom()
+      endPack = beginPdfUpgradePack()
+      // A publication that passed its own gate just before us reserves its slot soon after.
+      if (publishing()) {
+        endPack(); endPack = null
+        await waitForRoom()
+        endPack = beginPdfUpgradePack()
+      }
       const source = withBankDatabase(true, db => upgradePackSource(db, paperId))
       const blobStore = getBlobStore?.()
       if (!blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
@@ -1710,7 +1724,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
-    } finally { upgradePackBusy = false }
+    } finally { endPack?.(); upgradePackBusy = false }
   })))
 
   return routes
