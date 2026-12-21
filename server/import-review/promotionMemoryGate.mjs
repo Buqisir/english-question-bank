@@ -13,6 +13,7 @@
 // within the budget, the publication is refused with a retryable 503 instead of
 // risking another stall.
 import { readFileSync } from 'node:fs'
+import { posix } from 'node:path'
 
 const MB = 1024 ** 2
 const envNumber = (env, name, fallback, min, max) => {
@@ -32,20 +33,30 @@ export function promotionMemoryGateConfig(env = process.env) {
   }
 }
 
+// BUB-553 C: with Delegate=memory + DelegateSubgroup=main the API runs in
+// eqb.service/main (and PDF builds in eqb.service/pdf-pack), where memory.high
+// is "max". The limit to protect is the first level up that sets one, and its
+// anon counts every leaf under it.
 export function readCgroupMemory({ read = path => readFileSync(path, 'utf8') } = {}) {
   try {
     const line = read('/proc/self/cgroup').split('\n').find(entry => entry.startsWith('0::'))
     if (!line) return null
-    const dir = `/sys/fs/cgroup${line.slice(3).trim()}`
-    const high = read(`${dir}/memory.high`).trim()
-    if (!/^\d+$/u.test(high)) return null // "max": no limit to protect
-    const anon = /^anon (\d+)$/mu.exec(read(`${dir}/memory.stat`))
-    if (!anon) return null
-    return { highBytes: Number(high), anonBytes: Number(anon[1]) }
+    for (let cgroup = line.slice(3).trim(); cgroup && cgroup !== '/'; cgroup = posix.dirname(cgroup)) {
+      const dir = `/sys/fs/cgroup${cgroup}`
+      let high
+      try { high = read(`${dir}/memory.high`).trim() } catch { return null }
+      if (!/^\d+$/u.test(high)) continue // "max" here: look at the parent
+      const anon = /^anon (\d+)$/mu.exec(read(`${dir}/memory.stat`))
+      if (!anon) return null
+      return { highBytes: Number(high), anonBytes: Number(anon[1]), cgroup }
+    }
+    return null // no limit to protect
   } catch { return null }
 }
 
-export function promotionMemoryHeadroom(sample, config) {
+export function promotionMemoryHeadroom(sample, config, blockedBy = null) {
+  // BUB-553: a publication and a PDF upgrade pack never start over each other.
+  if (blockedBy) return { ok: false, blockedBy }
   if (!sample || !config) return { ok: true, skipped: true }
   const limitBytes = sample.highBytes - (config.reserveMb + config.cacheFloorMb) * MB
   return { ok: sample.anonBytes <= limitBytes, anonMb: Math.round(sample.anonBytes / MB),
@@ -56,23 +67,34 @@ export async function waitForPromotionMemoryHeadroom({
   config = promotionMemoryGateConfig(), sample = () => readCgroupMemory(),
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = null,
   code = 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', message = '服务器内存紧张，这次没有发布。请过几分钟再试。',
+  blocked = () => null,
 } = {}) {
   if (!config) return { ok: true, skipped: true, waitedMs: 0 }
   const started = now()
-  let state = promotionMemoryHeadroom(sample(), config)
+  const check = () => promotionMemoryHeadroom(sample(), config, blocked())
+  let state = check()
   if (state.ok) return { ...state, waitedMs: 0 }
-  log?.({ ev: 'promotion-memory-wait', anonMb: state.anonMb, limitMb: state.limitMb })
+  log?.({ ev: 'promotion-memory-wait', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy })
   while (now() - started < config.waitMs) {
     await sleep(Math.min(config.pollMs, Math.max(1, config.waitMs - (now() - started))))
-    state = promotionMemoryHeadroom(sample(), config)
+    state = check()
     if (state.ok) {
       log?.({ ev: 'promotion-memory-ready', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
       return { ...state, waitedMs: now() - started }
     }
   }
-  log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
+  log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy, waitedMs: now() - started })
   throw Object.assign(new Error(message), {
     code, reasonCode: 'MEMORY_BUSY',
     status: 503, retryable: true, memory: state,
   })
 }
+
+// BUB-553: PDF upgrade packs in flight in this process (publications see them).
+let pdfPacksInFlight = 0
+export function beginPdfUpgradePack() {
+  pdfPacksInFlight += 1
+  let ended = false
+  return () => { if (!ended) { ended = true; pdfPacksInFlight -= 1 } }
+}
+export function pdfUpgradePackInFlight() { return pdfPacksInFlight > 0 }
