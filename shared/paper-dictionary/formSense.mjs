@@ -34,3 +34,36 @@ export function senseFitsForm(match, surface) {
   const sense = match.entry.senses.find(item => item.senseId === match.senseId)
   return sense && isVerbSense(sense) ? match : null
 }
+
+/**
+ * 没判出本文义时，选中的词形正好是某个义项的 form（experienced →「有经验的」，BUB-518 的分词形容词义）：
+ * 快卡两条都列：这个 form 义项，加同词条第一个动词义（没有动词就用名词）。
+ * 谁在前看前一个词：冠词/指示词、所有格、very/more/most… 这类修饰语后面是形容词用法，form 义项在前；
+ * 否则（he experienced another surgery、I expected the worst）动词义在前。判过义的地方不走这里。
+ */
+const ADJ_CUES = new Set(['a', 'an', 'the', 'this', 'that', 'these', 'those',
+  'my', 'your', 'his', 'her', 'its', 'our', 'their', 'whose',
+  'very', 'more', 'most', 'less', 'least', 'highly', 'well', 'so', 'too', 'quite'])
+// 系动词（be 动词不算：被动和表语分不开，仍是动词义在前）。
+const LINKING = new Set(['become', 'became', 'becomes', 'becoming', 'seem', 'seems', 'seemed', 'seeming',
+  'look', 'looks', 'looked', 'looking', 'feel', 'feels', 'felt', 'feeling', 'get', 'gets', 'got', 'gotten', 'getting',
+  'remain', 'remains', 'remained', 'remaining', 'stay', 'stays', 'stayed', 'staying', 'grow', 'grows', 'grew', 'grown', 'growing',
+  'sound', 'sounds', 'sounded', 'sounding', 'appear', 'appears', 'appeared', 'appearing'])
+
+/** 前一个词是不是形容词用法的信号：上面两份名单，或 Tom's / students' 这样的所有格。 */
+export function adjectiveCue(before) {
+  const word = String(before ?? '').trim().toLowerCase().replace(/[’]/gu, "'")
+  if (!word) return false
+  return ADJ_CUES.has(word) || LINKING.has(word) || /^[a-z]+(?:'s|s')$/u.test(word)
+}
+
+export function formSenseOf(entry, surface, before) {
+  const form = String(surface ?? '').trim().toLowerCase()
+  if (!entry?.senses?.length || !form) return null
+  const sense = entry.senses.find(item => typeof item.form === 'string' && item.form.toLowerCase() === form)
+  if (!sense) return null
+  const others = entry.senses.filter(item => item !== sense && !item.folded)
+  const other = others.find(isVerbSense) ?? others.find(item => /^n/u.test(item.pos ?? '')) ?? null
+  if (!other) return { first: sense, second: null }
+  return adjectiveCue(before) ? { first: sense, second: other } : { first: other, second: sense }
+}

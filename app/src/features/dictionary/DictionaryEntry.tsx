@@ -1,4 +1,4 @@
-import { isVerbSense, pastTenseOnly, verbFormOnly, verbSensesFirst } from '../../../../shared/paper-dictionary/formSense.mjs'
+import { formSenseOf, isVerbSense, pastTenseOnly, verbFormOnly, verbSensesFirst } from '../../../../shared/paper-dictionary/formSense.mjs'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
@@ -36,6 +36,8 @@ type EntryProps = {
     density: 'quick'
     entry?: OtterEntry | null
     surface: string
+    /** 选区前一个词（precedingWordOf）：词形等于 form 义项时按它排形容词义、动词义谁在前。 */
+    before?: string
     pending: boolean
     fallback?: ReactNode
     notice?: ReactNode
@@ -150,7 +152,9 @@ export function DictionaryEntry(props: EntryProps) {
     // 没走底座时读词条自带计数；全 0（新升的派生词条要等判义才有数）整行不显示（规划线程 12-18）。
     : entry.counts && entry.frequencySource !== 'index' && entry.counts.gaokao + entry.counts.mock > 0 ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
-  const quickSense = context ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
+  // 选中的词形正好是某个义项的 form（experienced →「有经验的」）：先给它，再给第一个动词或名词义（多数分词是动词用法）。
+  const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
+  const quickSense = context ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
@@ -216,6 +220,7 @@ export function DictionaryEntry(props: EntryProps) {
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {quick && <>
         {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {formPick?.second && <p className="otter-gloss" data-form-second=""><i lang="en">{formPick.second.pos}</i> {formPick.second.glossZh}</p>}
         {quick.fallback}
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}

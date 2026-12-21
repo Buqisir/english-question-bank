@@ -21,7 +21,7 @@ import {
 } from '../../../services/paperTranslation.ts'
 import { DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
-import { breakdownContextOf } from '../../dictionary/breakdownContext'
+import { breakdownContextOf, precedingWordOf } from '../../dictionary/breakdownContext'
 import { WordBreakdown } from '../../dictionary/WordBreakdown'
 import { Button } from '../../../shared-ui/Button'
 import { Menu } from '../../../shared-ui/Menu'
@@ -1015,6 +1015,7 @@ export function usePaperSelectionTranslation({
           <DictionaryEntry
             density="quick" entry={otter} senseId={otterSenseId} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
+            before={precedingWordOf(snapshot.range)}
             pending={lookupState === 'loading'}
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}

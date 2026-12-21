@@ -14,7 +14,7 @@ import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink
 import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
-import { breakdownContextOf } from './breakdownContext'
+import { breakdownContextOf, precedingWordOf } from './breakdownContext'
 import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -154,6 +154,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
     <DictionaryEntry
       density="quick" entry={entry} onClose={close}
       surface={lookup.word}
+      before={precedingWordOf(lookup.range)}
       pending={lookup.status === 'loading'}
       notice={<>
         {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />}

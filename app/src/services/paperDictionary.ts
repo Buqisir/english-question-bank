@@ -117,6 +117,8 @@ export type OtterSense = {
   origin: 'gaokao' | 'mock' | 'dictionary'
   counts: WordCounts
   folded: boolean
+  /** 只用于某个词形的义项（分词形容词义，如 experienced「有经验的」挂在 w:experience 下，BUB-518）；小写表面形式。 */
+  form?: string | null
   examples: OtterExample[]
   /** 义项配图和图注（义项资产表，BUB-519）；只有能给学生看的图才有。 */
   asset?: OtterSenseAsset

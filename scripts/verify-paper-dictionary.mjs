@@ -1486,7 +1486,7 @@ async function verifyBrowser() {
       }
       return originalFetch(url, init)
     }
-    const sourceText = ${JSON.stringify(text)}
+    const sourceText = new URLSearchParams(location.search).get('text') ?? ${JSON.stringify(text)}
     const secondParagraph = 'Both efforts failed due to rain.'
     function Fixture() {
       const hostRef = useRef(null)
@@ -1718,6 +1718,33 @@ async function verifyBrowser() {
     await page.evaluate(() => window.__dictCalls.sense[1].complete({ otterSenseId: 'w:policy#s2' }))
     await otterGloss.getByText('本文', { exact: true }).waitFor()
     check('the Otter context label marks the selected sense', (await otterGloss.innerText()).includes('政策'))
+
+    // 词形义（BUB-518 form）：未判义处词形等于某义项 form 时两条都列；前一个词是冠词/所有格/修饰语时 adj. 在前，否则 v. 在前。
+    const experience = {
+      entryId: 'w:experience', version: 1, headword: 'experience', lists: [], variants: [], forms: [], pronunciations: [],
+      senses: [
+        { senseId: 'w:experience#s1', pos: 'n.', glossZh: '亲身经历' },
+        { senseId: 'w:experience#s3', pos: 'v.', glossZh: '经历；体验' },
+        { senseId: 'w:experience#s4', pos: 'adj.', glossZh: '有经验的', form: 'experienced' },
+      ],
+    }
+    for (const [text, firstPos, secondPos] of [['An experienced technology team.', 'adj.', 'v.'], ['He experienced another surgery.', 'v.', 'adj.']]) {
+      await page.goto(`http://127.0.0.1:${port}/dict?text=${encodeURIComponent(text)}`)
+      await page.waitForSelector('#passage')
+      await page.evaluate(() => window.__select('experienced'))
+      await page.waitForSelector('.paper-dictionary-card')
+      await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
+      await page.evaluate((otter) => window.__dictCalls.dictionary[0].complete({ otter }), experience)
+      const formGloss = page.locator('.paper-dictionary-card .otter-gloss')
+      await formGloss.first().waitFor()
+      await page.waitForFunction(() => window.__dictCalls.sense.length >= 1)
+      await page.evaluate(() => window.__dictCalls.sense.at(-1).complete({ otterSenseId: null }))
+      await page.waitForTimeout(200)
+      const first = await formGloss.first().innerText()
+      const second = await page.locator('.paper-dictionary-card [data-form-second]').innerText().catch(() => '')
+      check(`unjudged "${text}" puts ${firstPos} first and ${secondPos} second, without 本文`,
+        first.trim().startsWith(firstPos) && second.trim().startsWith(secondPos) && !first.includes('本文'))
+    }
 
     await page.goto(`http://127.0.0.1:${port}/dict?translation=off`)
     await page.waitForSelector('#passage')
