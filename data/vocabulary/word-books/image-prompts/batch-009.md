@@ -38,7 +38,6 @@
 | 30 | line | v. 沿着……排成一列 | Butcher shops, greengrocers, bakeries, and cheese shops line the town square. | 真题 | none | street | A small town square lined on all sides by shops: a butcher, a greengrocer, a bakery and a cheese shop with awnings. |
 | 31 | open | adj. 向……开放；接受……参加 | The rhino section will be open to the public. | 真题 | people | public | Visitors stand at a zoo fence watching two rhinos in a new open area. |
 | 32 | taste | v. 尝起来 | This soup tastes a bit salty. | 新写已批 | person | home | A girl sips soup from a spoon and wrinkles her face at the salty taste. |
-| 33 | west | adj. 西部的 | We drove along the west coast at sunset. | 新写已批 | none | travel | A car on a coastal road; the sun sets over the sea on the left. |
 | 34 | deep | adv. 深入地；在深处 | The divers swam deep into the sea. | 新写已批 | people | nature | Two divers swim down past fish into darker deep water; the surface light is far above. |
 | 35 | picture | v. 想象 | Picture your dream living room. | 真题 | person | home | A woman stands in an empty new flat with paint cans, gazing around dreamily as if furnishing it in her mind. |
 | 36 | agree | v. 答应；商定（要做某事） | Dad agreed to take us to the zoo. | 新写已批 | people | home | In a living room, two kids cheer and hug as their father nods with a smile. |
@@ -150,7 +149,6 @@
 | 142 | appearance | n. 出现；现身 | The sudden appearance of a deer surprised the drivers. | 新写已批 | people | travel | A deer steps onto a country road at dusk and cars stop sharply. |
 | 143 | can | 情态动词 允许；可以 | You can use my bike today. | 新写已批 | people | street | A boy hands his bike over to his friend outside a house. |
 | 144 | can | n. 金属罐；罐头；（盛物的）桶 | He threw the empty can into the recycling bin. | 新写已批 | hands | close-up | A hand drops an empty drink can into a recycling bin. |
-| 145 | east | adj. 东部的；东方的 | The sun rises over the east coast. | 新写已批 | none | nature | The sun rises over the sea beside a rocky coast. |
 | 146 | green | n. 绿灯 | Wait for the green before you cross. | 新写已批 | people | street | A mother and child wait at a crossing as the traffic light changes to the green light at the bottom. |
 | 147 | name | v. 说出名字；列举 | The boy named every bird in the picture book. | 新写已批 | people | home | A boy and his grandfather look at a picture book full of birds. |
 | 148 | pilot | v. 驾驶飞机或船只 | He pilots a ferry across the harbour every day. | 新写已批 | person | travel | A ferry captain steers from the wheelhouse as the boat crosses a harbour. |
@@ -340,7 +338,6 @@
 | 332 | service | n. 公益服务 | They are devoted to community service. | 真题 | people | street | Volunteers sweep a street and plant flowers outside an old people's home. |
 | 333 | move | n. 搬迁 | After the move, the cat hid for days. | 新写已批 | none | home | A cat hides among unpacked boxes in an empty new flat. |
 | 334 | serve | v. 服兵役 | He served in the army. | 真题 | person | home | An old man looks at a framed photo of himself as a young soldier. |
-| 335 | west | n. 美国西部 | They drove across the American West. | 新写已批 | none | travel | A long empty road through a desert with tall red rock mesas. |
 | 336 | be short of | 短语 缺少；（钱、时间等）不够 | He is short of money. | 真题 | person | public | At a shop counter, a man looks into his almost empty wallet. |
 | 337 | break (sth) up | 短语 散会；解散；使集体活动结束 | The meeting broke up at noon. | 新写已批 | people | work | People leave a meeting room, picking up papers and chatting. |
 | 338 | bring sb/sth together | 短语 把不同事物汇集或结合在一起 | The festival brings together people from many countries. | 新写已批 | people | street | People in different traditional clothes dance together at a street festival. |
@@ -380,7 +377,6 @@
 | 372 | look down | 短语 低头看；朝下看 | She looked down from the top of the tower. | 新写已批 | person | street | A girl leans on the railing at the top of a tower and looks down at the tiny streets below. |
 | 373 | pizza | n. 比萨饼 | We shared a big pizza for dinner. | 新写已批 | people | home | Friends around a table each pull a slice from one big pizza. |
 | 374 | increase | adj. 增加了的 | Increased rain filled the lake. | 新写已批 | none | nature | A lake brimming right up to the edge of a path and a half-covered bench. |
-| 375 | northwestern | adj. 西北的；来自或朝向西北的 | The northwestern part of China has great deserts. | 新写已批 | none | nature | Huge sand dunes under a clear sky with a line of camels in the distance. |
 | 376 | accessible | adj. 容易到达的 | The museum is accessible to wheelchair users. | 新写已批 | people | public | A wheelchair user rolls up a gentle ramp into a museum as a visitor holds the door. |
 | 377 | come | v. 以某种形式存在、提供或呈现 | These shoes come in three colours. | 新写已批 | none | public | Three pairs of the same shoe in white, grey and black on a shop shelf. |
 | 378 | save | v. 救助 | Thanks to them, a family was saved from the fire. | 真题 | people | street | Firefighters lead a family away from a burning house to safety. |
@@ -429,3 +425,5 @@
 | 421 | engagement | n. 连接；啮合 | The engagement of the two gears turns the wheel. | 新写已批 | none | close-up | Close view of two metal gears with their teeth locked together inside an open machine, a larger wheel attached to one gear's axle. |
 | 422 | settlement | n. 解决；安顿 | The two families shook hands after reaching a settlement. | 新写已批 | people | public | In a community office, two fathers stand up from a table and shake hands, their families behind them relaxing and smiling. |
 | 423 | argument | n. 论据；论点 | Her main argument was that homework should be shorter. | 新写已批 | people | school | In a classroom debate, a girl stands at her desk raising two fingers as she makes her second point, while students at the opposite desks frown and think. |
+
+12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 33 张 west（西部的）、第 145 张 east（东部的；东方的）、第 335 张 west（美国西部）、第 375 张 northwestern（西北的；来自或朝向西北的）改判不配图撤图。

@@ -66,7 +66,6 @@
 | 58 | photo | v. 给……拍照 | The man photographed a polar bear from a boat. | 新写已批 | person | nature | A man with a long-lens camera on a boat photographs a polar bear on the ice. |
 | 59 | email | n. 电子邮件通信 | We keep in touch by email. | 新写已批 | hands | home | Hands type on a laptop keyboard at a kitchen table, a cup of tea beside it. |
 | 60 | begin | n. 开端；起点 | At the beginning of the race, all the runners were together. | 新写已批 | people | sport | A tight crowd of runners surges forward just after the start of a race. |
-| 61 | south | adj. 南部的 | The South Gate of the old city is very old. | 新写已批 | none | travel | An ancient stone city gate with a tiled roof stands at the end of a road. |
 | 62 | work on sth | 短语 着手做；致力于完成或改进 | Dad is working on an old car in the garage. | 新写已批 | person | home | A man leans under the open bonnet of an old car in a garage full of tools. |
 | 63 | paint | v. 涂漆；粉刷 | We painted the fence white. | 新写已批 | people | home | Two children paint a wooden fence with brushes, a paint tin at their feet. |
 | 64 | run | v. 参加赛跑 | Over a thousand people ran in the city marathon. | 新写已批 | people | sport | A huge crowd of runners fills a wide city street during a marathon. |
@@ -431,3 +430,5 @@
 | 423 | piece | n. 一件；一项（用于计数） | Grandma gave me a piece of cake. | 新写已批 | hands | close-up | An old hand passes a small plate with one piece of cake to a child's hands; the rest of the cake sits on the table. |
 | 424 | for | prep. 给 | This gift is for you, Grandma. | 新写已批 | people | home | A girl hands a wrapped gift to her grandmother in a living room; the grandmother reaches out smiling. |
 | 425 | like | v. 想要 | I would like a cup of hot chocolate, please. | 新写已批 | people | public | At a café counter, a girl orders from a waiter who is about to pour a hot drink. |
+
+12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 61 张 south（南部的）改判不配图撤图。

@@ -357,7 +357,6 @@
 | 349 | shower | n. 阵雨 | April showers bring May flowers. | 真题 | none | nature | Spring rain falling over a garden with young flower buds. |
 | 350 | side by side | 短语 并排；紧挨着 | Two old men sat side by side on the bench. | 新写已批 | people | nature | Two old men sit side by side on a park bench feeding pigeons. |
 | 351 | sideline | n. 副业；附带事项 | Baking cakes is her sideline at the weekend. | 新写已批 | person | public | A woman sells homemade cakes at a small weekend market stall. |
-| 352 | south | adv. 向南 | Birds fly south in winter. | 新写已批 | none | nature | A V of geese flying over bare autumn trees. |
 | 353 | stand | v. 依然存在 | The old stone bridge still stands after 500 years. | 新写已批 | none | nature | An ancient stone arch bridge over a quiet river. |
 | 354 | straighten | v. 使变直 | She straightened the picture on the wall. | 新写已批 | hands | home | Hands adjust a crooked picture frame on a wall. |
 | 355 | sweet | adj. 可爱的 | Dad opened the box and a sweet little dog appeared. | 真题 | people | home | A father opens a box and a puppy pokes its head out; a child watches delighted. |
@@ -422,3 +421,5 @@
 | 414 | spell (sth) out | 短语 逐个字母拼出；完整拼写 | Can you spell out your name for me? | 新写已批 | people | public | At a clinic desk, a girl speaks slowly while a nurse types. |
 | 415 | placement | n. 放置；安排到位 | We tried different placements for the new sofa. | 新写已批 | people | home | A family carries a sofa toward a sunny window in a living room. |
 | 416 | think | v. 心想 | "I can do this," she thought. | 新写已批 | person | sport | A girl stands at the end of a high diving board, eyes closed, fists clenched. |
+
+12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 352 张 south（向南）改判不配图撤图。

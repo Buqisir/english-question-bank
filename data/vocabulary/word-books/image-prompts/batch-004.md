@@ -314,12 +314,10 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 306 | impossible | 不可能 | It is impossible to finish the project in one day. | people | A student staring at a huge pile of books and papers covering an entire desk. |
 | 307 | careful | 小心的 | You should be careful with the fragile glassware. | hands | Close-up: two hands carefully carrying a tray of thin wine glasses. |
 | 308 | April | 四月 | My birthday is in April. | none | A picnic blanket under blossoming spring trees with a small cake and a wrapped gift on it. |
-| 309 | south | 南方 | Birds fly south for the winter. | none | A V-shaped flock of wild geese flying over autumn fields and distant hills. |
 | 310 | certainly | 当然（用于肯定或否定的答复） | Certainly, you can borrow my book. | people | A girl handing her book to a friend in a school library, smiling. |
 | 311 | wonderful | 极好的 | We had a wonderful time at the beach yesterday. | people | A family playing on a sunny beach, building a sandcastle together. |
 | 312 | hometown | 家乡 | I visit my hometown every summer. | people | A young man with a suitcase walking down a small village road toward his old family home. |
 | 313 | general | 普遍的 | There is a general feeling of excitement before the festival. | people | A town square before a festival, people hanging lanterns and chatting excitedly. |
-| 314 | western | 西方的 | Western culture has influenced many countries around the world. | none | A European-style street with stone buildings and a café, a Chinese tea shop next to it. |
 | 315 | lady | 女士 | The lady in the red dress is my teacher. | people | A lady in a red dress standing at the front of a classroom smiling at students. |
 | 316 | January | 一月 | January is the first month of the year. | none | A snowy January morning: a frozen lake, bare trees and a sky with soft clouds. |
 | 317 | afford | 买得起 | We can't afford a new car right now. | people | A couple at a car showroom looking at a shiny new car, the man scratching his head. |
@@ -351,7 +349,6 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 343 | whom | 指前面提到的人 | The man whom you met yesterday is my uncle. | people | A man greeting his nephew's friend at a doorway and introducing himself. |
 | 344 | dead | 死的 | The dead leaves fell from the trees in autumn. | none | Dead autumn leaves falling from bare trees onto a park path. |
 | 345 | tonight | 今晚 | We are going to have a party tonight. | hands | Close-up: hands hanging a string of small lights along a living-room window in the evening, balloons below. |
-| 346 | southern | 南方的 | The southern part of the country is warmer. | none | A warm southern coast with palm trees and beaches. |
 | 347 | invent | 发明 | Thomas Edison invented the light bulb. | hands | Close-up: hands holding an old-fashioned light bulb up to a candle in a workshop. |
 | 348 | pollute | 污染 | Factories should not pollute the rivers. | none | A factory pipe pouring dirty water into a river with dead fish on the bank. |
 | 349 | thirty | 三十 | There are thirty students in our class. | people | A large classroom seen from the side, thirty students in rows. |
@@ -513,3 +510,5 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 505 队尾 | least | 最少(的) | She chose the least expensive option. | hands | Close-up of a shop shelf: a hand choosing the plainest, smallest of three teapots while the two fancy ones stay on the shelf. |
 
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 3 张、第 114 张、第 187 张、第 235 张、第 255 张、第 295 张、第 6 张、第 71 张、第 160 张、第 167 张、第 208 张、第 228 张、第 293 张、第 447 张、第 476 张、第 482 张、第 501 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 309 张 south（南方）、第 314 张 western（西方的）、第 346 张 southern（南方的）改判不配图撤图。
