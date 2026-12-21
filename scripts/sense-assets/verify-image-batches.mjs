@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+// 词图批次（data/vocabulary/word-books/image-prompts/batch-NNN.json）的共性检查。
+//   node scripts/sense-assets/verify-image-batches.mjs [--from 6] [--to 999] [--json out.json] [--quiet]
+// 错误（退出码 1）：
+//   clue-missing      020 起每个要画的条目 draw.clue 必填（一句英文：画面里哪个物件/动作表出这个义项）
+//   clue-not-in-scene 020 起 clue 必须原样出现在 draw.scene 里（Codex 只看 scene/prompt）
+//   zh-missing        例句没有中文
+//   no-final-punct    英文例句不以 . ! ? 结尾（可带收尾引号或括号）
+//   lowercase-start   英文例句以小写字母开头
+//   exam-drift        真题句（带 exampleId）和词典里同一例句的现文不一致（词典修过字，批次还是旧抄本）
+//   glued-word        词典和词形表里都查不到、但能拆成两个已知词的词（多半是粘连，如 thebook）
+// 警告（不影响退出码）：
+//   unknown-word      词典和词形表里都查不到、也拆不开的小写词（拼写错或超纲词，人工看）
+//   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
+// 2026-12-20 起（Owner 规则「多做共性修复，不要只改个别词」），线程「画满所有义项的词图」。
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const PROMPTS = join(ROOT, 'data/vocabulary/word-books/image-prompts')
+const OTTER = join(ROOT, 'server/paper-dictionary/otter-data')
+const CLUE_REQUIRED_FROM = 20
+
+const args = process.argv.slice(2)
+const opt = (name, fallback) => {
+  const i = args.indexOf(name)
+  return i >= 0 ? args[i + 1] : fallback
+}
+const from = Number(opt('--from', 6))
+const to = Number(opt('--to', 999))
+const jsonOut = opt('--json', null)
+const quiet = args.includes('--quiet')
+
+// ---- 词表：词条词头、词形、短语部件 + 真题例句里出现 ≥2 次的词；超纲词条 ----
+const strong = new Set()
+const exampleCounts = new Map()
+const exampleText = new Map()
+const addWords = (set, text) => {
+  for (const w of String(text ?? '').toLowerCase().match(/[a-z]+/g) ?? []) set.add(w)
+}
+for (const file of readdirSync(join(OTTER, 'entries'))) {
+  if (!file.endsWith('.json')) continue
+  const entry = JSON.parse(readFileSync(join(OTTER, 'entries', file), 'utf8'))
+  addWords(strong, entry.headword)
+  for (const form of entry.forms ?? []) addWords(strong, form.form)
+  for (const variant of entry.variants ?? []) addWords(strong, typeof variant === 'string' ? variant : variant?.form ?? variant?.headword)
+  for (const alt of entry.pattern?.alternatives ?? []) for (const token of alt) addWords(strong, token)
+  for (const sense of entry.senses ?? []) {
+    for (const example of sense.examples ?? []) {
+      if (example.exampleId) exampleText.set(example.exampleId, String(example.text ?? ''))
+      for (const w of String(example.text ?? '').toLowerCase().match(/[a-z]+/g) ?? []) {
+        exampleCounts.set(w, (exampleCounts.get(w) ?? 0) + 1)
+      }
+    }
+  }
+}
+const extra = JSON.parse(readFileSync(join(OTTER, 'extra-entries.json'), 'utf8'))
+for (const entry of Object.values(extra.entries ?? {})) {
+  addWords(strong, entry.headword ?? entry.word)
+  for (const form of entry.forms ?? []) addWords(strong, typeof form === 'string' ? form : form?.form)
+}
+// 各批例句里在 ≥3 个不同条目出现的词、各批词头，也算已知（粘连写法不会在三句里重复）
+const batchWordItems = new Map()
+for (const f of readdirSync(PROMPTS).filter((f) => /^batch-\d{3}\.json$/.test(f))) {
+  for (const item of JSON.parse(readFileSync(join(PROMPTS, f), 'utf8')).items ?? []) {
+    addWords(strong, item.headword)
+    for (const w of new Set(String(item.sentence?.english ?? '').toLowerCase().match(/[a-z]+/g) ?? [])) {
+      batchWordItems.set(w, (batchWordItems.get(w) ?? 0) + 1)
+    }
+  }
+}
+const known = (w) => strong.has(w) || (exampleCounts.get(w) ?? 0) >= 2 || (batchWordItems.get(w) ?? 0) >= 3
+// 常见屈折：词形表漏收时兜底（-s/-es/-ed/-ing/-er/-est/-ly、双写辅音、y→i）
+const knownInflected = (w) => {
+  if (known(w)) return true
+  const tries = []
+  for (const suf of ['s', 'es', 'ed', 'd', 'ing', 'er', 'est', 'ly', "'s"]) {
+    if (w.endsWith(suf) && w.length > suf.length + 2) {
+      const stem = w.slice(0, -suf.length)
+      tries.push(stem, stem + 'e')
+      if (/(.)\1$/.test(stem)) tries.push(stem.slice(0, -1))
+      if (stem.endsWith('i')) tries.push(stem.slice(0, -1) + 'y')
+    }
+  }
+  return tries.some((t) => strong.has(t))
+}
+// 粘连只认「虚词 + 已知词」或「已知词 + 虚词」（thebook、dripon、inthe）；
+// 实词复合词（shopkeeper、landmark）词表不全也不算粘连，只进 unknown-word 警告。
+const FUNCTION_HEADS = ['the', 'and', 'of', 'to', 'on', 'at', 'for', 'with', 'from', 'is', 'was', 'are', 'his', 'her', 'my', 'our', 'their', 'your', 'this', 'that', 'they', 'she', 'he', 'we', 'it', 'you', 'not', 'be', 'has', 'had', 'have']
+const FUNCTION_TAILS = ['the', 'an', 'and', 'of', 'to', 'in', 'on', 'at', 'for', 'with', 'from', 'is', 'was', 'are', 'it', 'his', 'her', 'my', 'our', 'their', 'your', 'this', 'that', 'not', 'be']
+const splitGlued = (w) => {
+  if (w.length < 4) return null
+  for (const head of FUNCTION_HEADS) {
+    const rest = w.slice(head.length)
+    if (w.startsWith(head) && rest.length >= 2 && knownInflected(rest)) return `${head} ${rest}`
+  }
+  for (const tail of FUNCTION_TAILS) {
+    const rest = w.slice(0, -tail.length)
+    if (w.endsWith(tail) && rest.length >= 2 && knownInflected(rest)) return `${rest} ${tail}`
+  }
+  return null
+}
+
+// ---- 逐批检查 ----
+const batches = readdirSync(PROMPTS)
+  .map((f) => /^batch-(\d{3})\.json$/.exec(f))
+  .filter(Boolean)
+  .map((m) => Number(m[1]))
+  .filter((n) => n >= from && n <= to)
+  .sort((a, b) => a - b)
+
+const problems = []
+const add = (level, rule, batch, item, detail) =>
+  problems.push({
+    level,
+    rule,
+    batch,
+    seq: item.seq,
+    senseId: item.otterSenseId,
+    headword: item.headword,
+    type: item.sentence?.type ?? null,
+    english: item.sentence?.english ?? null,
+    detail
+  })
+
+for (const n of batches) {
+  const name = String(n).padStart(3, '0')
+  const batch = JSON.parse(readFileSync(join(PROMPTS, `batch-${name}.json`), 'utf8'))
+  for (const item of batch.items ?? []) {
+    if (item.drawStatus && item.drawStatus !== 'draw') continue
+    if (item.withdrawn) continue
+    if (n >= CLUE_REQUIRED_FROM) {
+      const clue = String(item.draw?.clue ?? '').trim()
+      if (!clue) add('error', 'clue-missing', n, item, '')
+      else if (!String(item.draw?.scene ?? '').toLowerCase().includes(clue.toLowerCase())) add('error', 'clue-not-in-scene', n, item, clue)
+    }
+    const en = String(item.sentence?.english ?? '').trim()
+    const zh = String(item.sentence?.chinese ?? '').trim()
+    if (!en) continue
+    if (item.sentence?.exampleId && exampleText.has(item.sentence.exampleId)) {
+      // 只比词序列：批次去掉了词典句里的（中文注释）、补了句末标点、修了空格和引号，这些不算漂移
+      const norm = (t) => (t.replace(/[（(][^()（）]*[\u3400-\u9fff][^()（）]*[)）]/g, ' ').toLowerCase().replace(/['’‘]/g, '').match(/[a-z0-9]+/g) ?? []).join(' ')
+      const dict = norm(exampleText.get(item.sentence.exampleId))
+      if (!dict.includes(norm(en))) add('error', 'exam-drift', n, item, exampleText.get(item.sentence.exampleId).slice(0, 160))
+    }
+    if (!/[\u3400-\u9fff]/.test(zh)) add('error', 'zh-missing', n, item, zh)
+    if (!/[.!?](["'”’)\]]*)$/.test(en)) add('error', 'no-final-punct', n, item, en.slice(-12))
+    const first = /[A-Za-z0-9]/.exec(en)
+    if (first && /[a-z]/.test(first[0])) add('error', 'lowercase-start', n, item, en.slice(0, 20))
+    if (/\s-\s/.test(en) || /\w-\s+[A-Za-z]/.test(en) || /[A-Za-z]\s+-\w/.test(en)) add('warn', 'spaced-hyphen', n, item, (en.match(/.{0,12}\s-|-\s.{0,12}/) ?? [''])[0])
+    const tokens = en.replace(/[’‘]/g, "'").match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? []
+    tokens.forEach((raw, index) => {
+      const w = raw.toLowerCase().replace(/'(s|t|re|ve|ll|d|m)$/, (m) => (m === "'t" ? m : ''))
+      if (/^[A-Z]/.test(raw) && index > 0) return // 句中大写多为专名
+      const bare = w.replace(/'.*$/, '')
+      if (!bare || knownInflected(bare) || knownInflected(w)) return
+      const glued = splitGlued(bare)
+      if (glued) add('error', 'glued-word', n, item, `${raw} → ${glued}?`)
+      else {
+        // 两段都是已知实词的只给提示（snowman 是复合词，carspreading 是粘连，人工分）
+        let hint = ''
+        for (let i = 3; i <= bare.length - 3 && !hint; i += 1) if (strong.has(bare.slice(0, i)) && knownInflected(bare.slice(i))) hint = ` (${bare.slice(0, i)}+${bare.slice(i)}?)`
+        add('warn', 'unknown-word', n, item, raw + hint)
+      }
+    })
+  }
+}
+
+const summary = {}
+for (const p of problems) {
+  const key = `${p.level}:${p.rule}`
+  summary[key] ??= {}
+  summary[key][p.batch] = (summary[key][p.batch] ?? 0) + 1
+}
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ from, to, batches, summary, problems }, null, 2) + '\n')
+const errors = problems.filter((p) => p.level === 'error')
+if (!quiet) {
+  for (const [key, perBatch] of Object.entries(summary)) {
+    const total = Object.values(perBatch).reduce((a, b) => a + b, 0)
+    console.log(`${key} ${total}  ${Object.entries(perBatch).map(([b, c]) => `${String(b).padStart(3, '0')}:${c}`).join(' ')}`)
+  }
+  for (const p of errors.slice(0, 40)) console.log(`  ${String(p.batch).padStart(3, '0')}#${p.seq} ${p.rule} ${p.headword} | ${p.detail} | ${p.english}`)
+  if (errors.length > 40) console.log(`  … 另 ${errors.length - 40} 条错误（--json 看全部）`)
+}
+console.log(`verify-image-batches: ${batches.length} 批，错误 ${errors.length}，警告 ${problems.length - errors.length}`)
+if (!existsSync(PROMPTS)) process.exit(2)
+process.exit(errors.length ? 1 : 0)

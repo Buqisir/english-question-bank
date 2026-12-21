@@ -240,7 +240,7 @@
 | 232 | teamwork | n. 团队合作 | Good teamwork helped them win the boat race. | 新写已批 | people | sport | A rowing team pulls their oars in perfect time across a river. |
 | 233 | again and again | 短语 一再；反复地 | He practised the jump again and again. | 新写已批 | person | sport | A boy tries the same skateboard jump in an empty skate park, falling and getting up. |
 | 234 | part | n. 零件 | He laid out the bike parts on the floor. | 新写已批 | none | home | Bicycle parts laid out neatly on a garage floor: wheels, chain, pedals, bolts. |
-| 235 | below | prep. / adv. 在……下方；在下面 | The water would then dripon the plants below. | 真题 | none | home | Water drips from a hanging basket onto potted plants below. |
+| 235 | below | prep. / adv. 在……下方；在下面 | The water would then drip on the plants below. | 真题 | none | home | Water drips from a hanging basket onto potted plants below. |
 | 236 | activity | n. 活动量；活跃程度；（人体、系统等的）活动 | Bees show high activity in spring. | 新写已批 | none | nature | Bees crowd busily in and out of a hive entrance among spring flowers. |
 | 237 | add up to | 短语 合在一起造成（某种结果） | Small savings add up to a lot. | 新写已批 | person | home | A boy counts a big pile of coins poured out of his piggy bank. |
 | 238 | begin | adj. 刚开始的；初级的 | This is a class for beginning swimmers. | 新写已批 | people | sport | Young children with floats learn to kick in the shallow end of a pool with a coach. |
