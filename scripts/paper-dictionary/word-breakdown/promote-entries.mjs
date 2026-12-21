@@ -22,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
-import { lintPromotedEntry } from './entry-lint.mjs'
+import { lintPromotedEntry, senseLedgerProblems } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const args = process.argv.slice(2)
@@ -404,6 +404,14 @@ if (!dryRun) {
     shared.forms = Object.fromEntries(Object.entries(shared.forms).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
+}
+// 重跑时已提交的义项 id 不许换编号（promoted-sense-ids.json，规划 12-21）。
+{
+  const ledger = existsSync(path.join(import.meta.dirname, 'promoted-sense-ids.json')) ? sideFile('promoted-sense-ids.json').entries : {}
+  const written = report.written.filter(word => existsSync(path.join(entriesDir, `w-${word}.json`))).map(word => JSON.parse(readFileSync(path.join(entriesDir, `w-${word}.json`), 'utf8')))
+  const mine = Object.fromEntries(written.filter(entry => ledger[entry.entryId]).map(entry => [entry.entryId, ledger[entry.entryId]]))
+  // 义项增补（promotion-sense-order 的 add）在 apply-entry-fixes 里补，这里只拦换了编号的（同一 id 词性变了）；缺的由 apply-entry-fixes 全量核。
+  for (const problem of senseLedgerProblems(written, mine).filter(text => !text.endsWith('不见了'))) (report.lint ??= []).push(problem)
 }
 if (report.lint?.length) throw new Error(`共性检查没过（补 promotion-ipa-overrides.json 或修规则后重跑）：\n${report.lint.join('\n')}`)
 console.log(JSON.stringify({ written: report.written.length, skipped: Object.fromEntries(Object.entries(report.skipped).map(([k, v]) => [k, v])), strayRemoved: report.strayRemoved ?? 0, formRows: report.formRows ?? [], rootOfListedRemoved: report.rootOfListedRemoved ?? 0, sharedForms: report.sharedForms ?? [] }, null, 1))

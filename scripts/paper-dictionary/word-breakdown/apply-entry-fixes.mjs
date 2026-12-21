@@ -2,11 +2,13 @@
 // 把升词条的共性修补落到已提交的 indexTier 词条上（不重跑生成器，已上线的 1,446 批也覆盖到）：
 //   1. promotion-ipa-overrides.json 里有的词：只有一个读音时换成人工核定的那个；
 //   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）；
-//   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）。
+//   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）；
+//   4. 先核 promoted-sense-ids.json（已提交义项 id 只增不改），再把新义项 id 补进去。
 // 改完由 entry-lint.test.mjs（verify-word-breakdown）全量把关。用法：node scripts/paper-dictionary/word-breakdown/apply-entry-fixes.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { extendSenseLedger, senseLedgerProblems } from './entry-lint.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const entriesDir = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
@@ -54,4 +56,14 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     changed.push(entry.headword)
   }
 }
+const ledgerFile = path.join(here, 'promoted-sense-ids.json')
+const redirectsFile = path.resolve(entriesDir, '../entry-redirects.json')
+const redirected = new Set(Object.keys(JSON.parse(readFileSync(redirectsFile, 'utf8')).redirects))
+const all = readdirSync(entriesDir).filter(name => name.startsWith('w-')).map(name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8')))
+let ledger = {}
+try { ledger = JSON.parse(readFileSync(ledgerFile, 'utf8')).entries } catch (error) { if (error.code !== 'ENOENT') throw error }
+const broken = senseLedgerProblems(all, ledger, redirected)
+if (broken.length) throw new Error(`已提交的义项 id 被改了（重跑生成器换了编号？）：\n${broken.join('\n')}`)
+const note = '已升词条每个已提交义项的 senseId → 词性。只增不改：已判行挂在 id 上（规划 12-21）。由 apply-entry-fixes.mjs 维护，entry-lint.test.mjs 核对。'
+writeFileSync(ledgerFile, `${JSON.stringify({ note, entries: extendSenseLedger(all.filter(entry => !redirected.has(entry.entryId)), ledger) }, null, 0).replace(/,"w:/gu, ',\n"w:')}\n`)
 console.log(JSON.stringify({ changed: changed.length, words: changed }))

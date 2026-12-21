@@ -72,3 +72,32 @@ export function spellingVariantPairs(entries, redirected = new Set()) {
   }
   return found
 }
+
+// 已升词条的 senseId 只增不改（规划 12-21）：生成器按位置编 id，重跑时顺序一变就会给已判行换义项。
+// promoted-sense-ids.json 记着每个已提交义项的 id → 词性；词条里这些 id 必须还在、词性不变（并进别的词条的源除外）。
+export function senseLedgerProblems(entries, ledger, redirected = new Set()) {
+  const byId = new Map(entries.map(entry => [entry.entryId, entry]))
+  const problems = []
+  for (const [entryId, senses] of Object.entries(ledger)) {
+    if (redirected.has(entryId)) continue
+    const entry = byId.get(entryId)
+    if (!entry) { problems.push(`${entryId} 词条没了`); continue }
+    const now = new Map((entry.senses ?? []).map(sense => [sense.senseId, sense.pos]))
+    for (const [senseId, pos] of Object.entries(senses)) {
+      if (!now.has(senseId)) problems.push(`${senseId} 不见了`)
+      else if (now.get(senseId) !== pos) problems.push(`${senseId} 词性 ${pos} → ${now.get(senseId)}`)
+    }
+  }
+  return problems
+}
+
+// 把当前已升词条的义项补进账本：只加不删、不改。
+export function extendSenseLedger(entries, ledger) {
+  const next = structuredClone(ledger)
+  for (const entry of entries) {
+    if (!entry.indexTier && !entry.curriculumRoot) continue
+    const row = next[entry.entryId] ??= {}
+    for (const sense of entry.senses ?? []) row[sense.senseId] ??= sense.pos
+  }
+  return Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)))
+}
