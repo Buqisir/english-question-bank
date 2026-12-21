@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { lintPromotedEntry, spellingVariantPairs } from './entry-lint.mjs'
+import { lintPromotedEntry, senseLedgerProblems, spellingVariantPairs } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -41,4 +41,16 @@ test('every committed promoted entry passes, and no British/American twin stands
   const bad = promoted.flatMap(item => lintPromotedEntry(item, { senseOrder }).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
   assert.deepEqual(bad, [])
   assert.deepEqual(spellingVariantPairs(entries, redirected), [])
+  // 已提交义项的 id 只增不改，新义项也要进账本（apply-entry-fixes.mjs 维护）。
+  const ledger = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/promoted-sense-ids.json'), 'utf8')).entries
+  assert.deepEqual(senseLedgerProblems(entries, ledger, redirected), [])
+  const missing = promoted.flatMap(item => item.senses.filter(sense => !ledger[item.entryId]?.[sense.senseId]).map(sense => sense.senseId))
+  assert.deepEqual(missing, [], '新义项没进 promoted-sense-ids.json：跑 apply-entry-fixes.mjs')
+})
+
+test('a renumbered sense id is caught', () => {
+  const live = { entryId: 'w:empower', senses: [{ senseId: 'w:empower#s1', pos: 'v.' }, { senseId: 'w:empower#s2', pos: 'v.' }] }
+  const ledger = { 'w:empower': { 'w:empower#s1': 'v.', 'w:empower#s2': 'v.', 'w:empower#s3': 'n.' } }
+  assert.deepEqual(senseLedgerProblems([live], ledger), ['w:empower#s3 不见了'])
+  assert.deepEqual(senseLedgerProblems([{ ...live, senses: [{ senseId: 'w:empower#s1', pos: 'n.' }] }], { 'w:empower': { 'w:empower#s1': 'v.' } }), ['w:empower#s1 词性 v. → n.'])
 })
