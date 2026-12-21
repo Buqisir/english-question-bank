@@ -2128,5 +2128,330 @@
     "seq": 448,
     "outputFile": "otter-honour--s2--b021r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 351,
+    "outputFile": "otter-recipe--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 367,
+    "outputFile": "otter-journal--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "otter-journal--s2--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 386,
+    "outputFile": "otter-eager--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 390,
+    "outputFile": "otter-weekly--s1--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 393,
+    "outputFile": "otter-brief--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 396,
+    "outputFile": "otter-sample--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 401,
+    "outputFile": "otter-conventional--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 408,
+    "outputFile": "otter-master--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 417,
+    "outputFile": "otter-software--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 418,
+    "outputFile": "otter-software--s1--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 422,
+    "outputFile": "otter-press--s3--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 407,
+    "outputFile": "otter-expense--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 428,
+    "outputFile": "otter-press--s10--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 435,
+    "outputFile": "otter-decrease--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 442,
+    "outputFile": "otter-honour--s3--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 444,
+    "outputFile": "otter-honour--s5--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 445,
+    "outputFile": "otter-honour--s5--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 446,
+    "outputFile": "otter-honour--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 447,
+    "outputFile": "otter-honour--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 449,
+    "outputFile": "otter-honour--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 450,
+    "outputFile": "otter-expose--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 451,
+    "outputFile": "otter-expose--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 452,
+    "outputFile": "otter-leisure--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 453,
+    "outputFile": "otter-leisure--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 455,
+    "outputFile": "otter-leisure--s2--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 456,
+    "outputFile": "otter-leisure--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 457,
+    "outputFile": "otter-deliver--s2--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 458,
+    "outputFile": "otter-deliver--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 459,
+    "outputFile": "otter-deliver--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 460,
+    "outputFile": "otter-deliver--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 462,
+    "outputFile": "otter-dolphin--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 463,
+    "outputFile": "otter-dolphin--s1--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 464,
+    "outputFile": "otter-escape--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 465,
+    "outputFile": "otter-escape--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 466,
+    "outputFile": "otter-escape--s2--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 467,
+    "outputFile": "otter-escape--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 468,
+    "outputFile": "otter-escape--s7--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 469,
+    "outputFile": "otter-escape--s7--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 470,
+    "outputFile": "otter-urgent--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 471,
+    "outputFile": "otter-urgent--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 472,
+    "outputFile": "otter-stretch--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 473,
+    "outputFile": "otter-stretch--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 475,
+    "outputFile": "otter-stretch--s5--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 474,
+    "outputFile": "otter-stretch--s5--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 476,
+    "outputFile": "otter-stretch--s5--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 479,
+    "outputFile": "otter-stretch--s4--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 480,
+    "outputFile": "otter-stretch--s4--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 481,
+    "outputFile": "otter-distinct--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 482,
+    "outputFile": "otter-distinct--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 483,
+    "outputFile": "otter-distinct--s3--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 484,
+    "outputFile": "otter-distinct--s3--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 485,
+    "outputFile": "otter-pose--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 486,
+    "outputFile": "otter-pose--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 487,
+    "outputFile": "otter-pose--s2--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 488,
+    "outputFile": "otter-pose--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 489,
+    "outputFile": "otter-pose--s5--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 490,
+    "outputFile": "otter-pose--s5--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 491,
+    "outputFile": "otter-pose--s5--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 492,
+    "outputFile": "otter-literature--s1--b021r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 493,
+    "outputFile": "otter-literature--s1--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 454,
+    "outputFile": "otter-leisure--s1--b021r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 429,
+    "outputFile": "otter-press--s10--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 315,
+    "outputFile": "otter-identity--s2--b021r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 477,
+    "outputFile": "otter-stretch--s3--b021r1--v3.svg",
+    "note": ""
   }
 ]
