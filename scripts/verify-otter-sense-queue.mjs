@@ -800,6 +800,20 @@ try {
   assert.equal(posFormMismatch(one('give-up', 'int.', { kind: 'phrase' }), null, none), null, 'phrases are left alone')
   assert.equal(posMismatchOf({ entryId: 'w:greetings' }, { 'w:greetings': { headword: 'greetings', kind: 'word', senses: [{ pos: 'int.' }] } }), 'minor-pos',
     'the queue shape (entries keyed by id, no entryId inside) is read the same way')
+  // 集中判（12-20）：写回切块 ≤500 行 ≤4 卷；PT 4:00–4:30 不写；滚动 1 小时按账本 at 算。
+  const { writeChunks, inQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const rowsOf = (paper, n) => Array.from({ length: n }, (_, i) => ({ paperId: paper, start: i }))
+  const chunks = writeChunks([...rowsOf('p1', 700), ...rowsOf('p2', 10), ...rowsOf('p3', 10), ...rowsOf('p4', 10), ...rowsOf('p5', 10), ...rowsOf('p6', 10)])
+  assert(chunks.every(chunk => chunk.length <= 500 && new Set(chunk.map(row => row.paperId)).size <= 4), 'every chunk has at most 500 rows and 4 papers')
+  assert.equal(chunks.flat().length, 750, 'no row is lost or doubled')
+  assert.equal(inQuietWindow(new Date('2026-12-21T12:10:00Z')), true, '04:10 PT is the self-check window')
+  assert.equal(inQuietWindow(new Date('2026-12-21T12:31:00Z')), false, '04:31 PT writes again')
+  assert.equal(inQuietWindow(new Date('2026-12-21T11:59:00Z')), false, '03:59 PT is fine')
+  const hourNow = Date.parse("2026-12-21T10:00:00Z")
+  const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
+  assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
+  assert.equal(readsInLastHour(ledger, hourNow), 2)
+  console.log('ok concentrated run: chunks of 500 rows / 4 papers, 04:00–04:30 PT quiet, rolling one-hour budget')
   console.log('ok single sense: a lone sense whose part of speech does not fit the headword goes to Agent')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')
 }

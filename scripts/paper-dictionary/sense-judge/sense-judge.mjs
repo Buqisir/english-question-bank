@@ -81,6 +81,7 @@ async function writeBack(source, rows, { dryRun }) {
   if (!rows.length) return { accepted: 0, rejected: [] }
   rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
+  if (CONCENTRATED) return writeBackConcentrated(source, rows)
   // 先记账再发：当天（PT）发出的总行数由代码自己扣，不靠人传数（Owner 上限每天 ≤5000）。
   appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
     JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: rows.length }) + '\n')
@@ -263,11 +264,12 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
-  if (!takeQueueRead(paperId)) throw queueReadsExhausted()
+  if (!(await takeQueueRead(paperId))) throw queueReadsExhausted()
   const skipLines = readLines(path.join(LIBRARY, 'phrase-skip.ndjson'))
   const skipped = new Set(skipLines.map(skipKey))
   const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
   const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`)
+  if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS) throw Object.assign(new Error(`${paperId} 读题用了 ${lastHeaderMs} ms（> 1 秒），停`), { readSlow: true })
   const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
@@ -339,13 +341,13 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
 }
 
 async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
-  if (!Number.isInteger(maxRows) || maxRows < 0 || maxRows > 5000) throw new Error('--max-rows 要是 0 到 5000 的整数')
+  if (!Number.isInteger(maxRows) || maxRows < 0 || (!CONCENTRATED && maxRows > 5000)) throw new Error('--max-rows 要是 0 到 5000 的整数')
   if (!dryRun) requireLedgers()
   if (!dryRun && existsSync(path.join(LIBRARY, 'manifest.json')) && readJson(path.join(LIBRARY, 'manifest.json')).agentDisabled) {
     throw new Error(`Agent 单词判义已停用（${readJson(path.join(LIBRARY, 'manifest.json')).agentDisabledReason ?? '盲审不达标'}），先报规划线程`)
   }
   const sentBefore = readSentToday().total
-  if (maxRows > DAILY_CAP - sentBefore) {
+  if (!CONCENTRATED && maxRows > DAILY_CAP - sentBefore) {
     maxRows = Math.max(0, DAILY_CAP - sentBefore)
     say(`今天已发出 ${sentBefore} 处，本次最多再写 ${maxRows} 处`)
   }
@@ -437,6 +439,75 @@ const latestReview = () => {
   return last && Date.now() - Date.parse(last.at) <= 2 * 86400_000 ? last : null
 }
 
+// 集中判（Owner 12-20 19:46 PT「能跑多快跑多快，以服务器扛得住为准」；指导验收线程 + 存储线程定的护栏）：
+// 命令带 --concentrated 时，每天 12 次读题 / 5,000 行写回两条上限换成按滚动 1 小时算：
+// 读题每小时 ≤ OTTER_SENSE_HOURLY_READS（默认 20）卷、串行、两次之间 ≥5 s、单次读 >1 s 就停；
+// 写回每小时 ≤ OTTER_SENSE_HOURLY_ROWS（默认 10,000，存储线程逐档上调）行，每块 ≤500 行且 ≤4 卷，块间 ≥20 s；
+// PT 4:00–4:30 整库自检期间不写不读，等到 4:30。服务端 5xx 或没回应就停（调用方 break）。两本账照记，日报照算。
+export const CONCENTRATED = process.argv.includes('--concentrated')
+export const HOURLY_ROWS = Number(process.env.OTTER_SENSE_HOURLY_ROWS ?? 10_000)
+export const HOURLY_READS = Number(process.env.OTTER_SENSE_HOURLY_READS ?? 20)
+export const CHUNK_ROWS = 500
+export const CHUNK_PAPERS = 4
+const CHUNK_GAP_MS = 20_000
+const READ_GAP_MS = 5_000
+export const READ_SLOW_MS = 1_000
+const HOUR_MS = 3_600_000
+export function inQuietWindow(at = new Date()) {
+  const [hour, minute] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(at).filter(part => part.type === 'hour' || part.type === 'minute').map(part => Number(part.value))
+  return hour === 4 && minute < 30
+}
+// 滚动 1 小时内的写回行数 / 读题次数（按账本里的 at 算）。
+export const rowsInLastHour = (lines, now = Date.now()) => lines.filter(line => now - Date.parse(line.at) < HOUR_MS).reduce((sum, line) => sum + (line.rows ?? 0), 0)
+export const readsInLastHour = (lines, now = Date.now()) => lines.filter(line => now - Date.parse(line.at) < HOUR_MS).length
+// 写回切块：按卷聚在一起，每块 ≤500 行、≤4 卷。
+export function writeChunks(rows, maxRows = CHUNK_ROWS, maxPapers = CHUNK_PAPERS) {
+  const chunks = []
+  let chunk = []
+  let papers = new Set()
+  for (const row of [...rows].sort((a, b) => String(a.paperId).localeCompare(String(b.paperId)))) {
+    if (chunk.length >= maxRows || (!papers.has(row.paperId) && papers.size >= maxPapers)) { chunks.push(chunk); chunk = []; papers = new Set() }
+    chunk.push(row)
+    papers.add(row.paperId)
+  }
+  if (chunk.length) chunks.push(chunk)
+  return chunks
+}
+async function waitQuietWindow() {
+  while (inQuietWindow()) { say('PT 4:00–4:30 整库自检，暂停到 4:30'); await sleep(60_000) }
+}
+async function waitWriteSlot(rows) {
+  const ledger = path.join(LIBRARY, 'sent-ledger.ndjson')
+  for (;;) {
+    await waitQuietWindow()
+    const lines = readLines(ledger)
+    const last = lines.length ? Date.parse(lines.at(-1).at) : 0
+    const gap = CHUNK_GAP_MS - (Date.now() - last)
+    if (gap > 0) { await sleep(gap); continue }
+    const used = rowsInLastHour(lines)
+    if (used + rows > HOURLY_ROWS) { say(`滚动 1 小时已写 ${used} 行（上限 ${HOURLY_ROWS}），等 60 s`); await sleep(60_000); continue }
+    return
+  }
+}
+async function writeBackConcentrated(source, rows) {
+  let accepted = 0
+  const rejected = []
+  for (const chunk of writeChunks(rows)) {
+    await waitWriteSlot(chunk.length)
+    appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
+      JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: chunk.length, concentrated: true }) + '\n')
+    const started = Date.now()
+    const result = await api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
+      rows: chunk.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+    accepted += result.accepted
+    rejected.push(...result.rejected)
+    const took = Date.now() - started
+    if (took > 15_000) throw Object.assign(new Error(`单块写回用了 ${took} ms（> 15 秒），停`), { writeBack: true })
+  }
+  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
+}
+
 export const ptDay = (at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(at)
 const ptHour = (at = new Date()) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(at))
 export const DAILY_CAP = 5000
@@ -458,8 +529,20 @@ export const QUEUE_READS_PER_DAY = 12
 export function queueReadsLeft(lines, day = ptDay()) {
   return Math.max(0, QUEUE_READS_PER_DAY - lines.filter(line => line.day === day).length)
 }
-function takeQueueRead(paperId) {
+async function takeQueueRead(paperId) {
   const file = path.join(LIBRARY, 'queue-read-ledger.ndjson')
+  if (CONCENTRATED) {
+    for (;;) {
+      await waitQuietWindow()
+      const lines = readLines(file)
+      const gap = READ_GAP_MS - (Date.now() - (lines.length ? Date.parse(lines.at(-1).at) : 0))
+      if (gap > 0) { await sleep(gap); continue }
+      if (readsInLastHour(lines) >= HOURLY_READS) { say(`滚动 1 小时已读 ${HOURLY_READS} 卷，等 60 s`); await sleep(60_000); continue }
+      break
+    }
+    appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), day: ptDay(), paperId, concentrated: true }) + '\n')
+    return true
+  }
   if (!queueReadsLeft(readLines(file))) return false
   appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), day: ptDay(), paperId }) + '\n')
   return true
@@ -469,12 +552,12 @@ const queueReadsExhausted = () => Object.assign(new Error(`今天已读 ${QUEUE_
 // Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
 // --max-auto：近邻和单义项合计的上限，其余额度留给当天 Agent（短语积压期间 3000，给 Agent 留 2000）。
 async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false, dryRun = false } = {}) {
-  if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
-  if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
+  if (!Number.isInteger(max) || max < 1 || max > (CONCENTRATED ? 1000 : 20)) throw new Error('--max 要是 1 到 20 的整数（集中判 1 到 1000）')
+  if (!Number.isInteger(maxRows) || maxRows < 1 || (!CONCENTRATED && maxRows > 5000)) throw new Error('--max-rows 要是 1 到 5000 的整数')
   requireLedgers()
-  // 当天已发出的行（短语题包 apply 等）先从上限里扣掉，按账本算，不靠人传数。
+  // 当天已发出的行（短语题包 apply 等）先从上限里扣掉，按账本算，不靠人传数。集中判不设每天上限，按滚动 1 小时限速。
   const before = readSentToday()
-  maxRows = Math.min(maxRows, DAILY_CAP - before.total)
+  if (!CONCENTRATED) maxRows = Math.min(maxRows, DAILY_CAP - before.total)
   // --fill：自动两路补满到剩余额度（规划线程 12-13 定），review-2 不达标时 autoBudget 封顶 3000。
   if (fill) {
     if (process.argv.includes('--max-auto')) throw new Error('--fill 和 --max-auto 不能同时给')
@@ -508,7 +591,7 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
       results.push({ paperId: paper.paperId, error: error.message })
-      if (error.readCap) break
+      if (error.readCap || error.readSlow) break
       // 写回被大批拒收：当天停下，任务以失败结束（见 writeBackProblem）。
       if (error.writeBack) { failed = error.message; break }
       // 服务端出错（5xx）就停下，不接着压生产。
@@ -588,7 +671,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
   for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId)).slice(0, max)) {
     if (packet.length >= maxRows) break
     if (!inWindow()) { say('过了 PT 6:00，今天停止读取'); break }
-    if (!takeQueueRead(paper.paperId)) { say(queueReadsExhausted().message); break }
+    if (!(await takeQueueRead(paper.paperId))) { say(queueReadsExhausted().message); break }
     let queue
     try {
       // kind=phrase（存储线程 12-14 上线）：服务端只回短语处和它们的词条，响应小得多。
