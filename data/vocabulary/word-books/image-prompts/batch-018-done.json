@@ -498,5 +498,210 @@
     "seq": 100,
     "outputFile": "otter-medium--s5--b018r2--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 102,
+    "outputFile": "otter-creature--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "otter-creature--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 104,
+    "outputFile": "otter-creature--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 108,
+    "outputFile": "otter-department--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 109,
+    "outputFile": "otter-department--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 110,
+    "outputFile": "otter-survive--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 111,
+    "outputFile": "otter-survive--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 112,
+    "outputFile": "otter-survive--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 115,
+    "outputFile": "otter-quit--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 117,
+    "outputFile": "otter-quit--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 118,
+    "outputFile": "otter-quit--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 120,
+    "outputFile": "otter-quit--s3--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 121,
+    "outputFile": "otter-independent--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 122,
+    "outputFile": "otter-independent--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 123,
+    "outputFile": "otter-independent--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 124,
+    "outputFile": "otter-independent--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 125,
+    "outputFile": "otter-branch--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 126,
+    "outputFile": "otter-branch--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 127,
+    "outputFile": "otter-branch--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-branch--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 129,
+    "outputFile": "otter-branch--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "otter-formal--s1--b018r1--v3.svg",
+    "note": "按 hands 只画打字的手和邮件，坐姿在画外。"
+  },
+  {
+    "seq": 131,
+    "outputFile": "otter-formal--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "otter-formal--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 133,
+    "outputFile": "otter-formal--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 134,
+    "outputFile": "otter-formal--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 135,
+    "outputFile": "otter-flat--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 136,
+    "outputFile": "otter-flat--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 137,
+    "outputFile": "otter-flat--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 138,
+    "outputFile": "otter-flat--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 139,
+    "outputFile": "otter-flat--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 140,
+    "outputFile": "otter-plate--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 142,
+    "outputFile": "otter-plate--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 143,
+    "outputFile": "otter-attach--s2--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 144,
+    "outputFile": "otter-attach--s2--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 145,
+    "outputFile": "otter-attach--s1--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 146,
+    "outputFile": "otter-attach--s1--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 147,
+    "outputFile": "otter-attach--s1--b018r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 148,
+    "outputFile": "otter-attach--s3--b018r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 149,
+    "outputFile": "otter-attach--s3--b018r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 150,
+    "outputFile": "otter-compete--s1--b018r1--v3.svg",
+    "note": ""
   }
 ]
