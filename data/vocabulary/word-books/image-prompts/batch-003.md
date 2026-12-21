@@ -1444,3 +1444,5 @@
 - 避免：No text or letters on the screen.
 - 中文 alt：手机上有男声、女声两个语音选项。
 - 文件名：`gaokao-frequency-1765-female--female-voice-option.svg`
+
+12-21 PT 指导线程：数值义项（比率、平均）主图和已撤的轮换图口径一致，一起撤：第 72 张 rate（比率）、第 133 张 average（平均的）改判不配图撤图。

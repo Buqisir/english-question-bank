@@ -199,8 +199,6 @@
 | 197 | figure | v. 想明白；找出答案；算出（常用 figure out） | 1 升主图 | We finally figured out how to put up the tent. | 新写已批 | people | nature | Kids cheer beside a tent that finally stands. | koboyo-icon -/-：It took me an hour to figure out the answer to the puzzle. |
 | 198 | figure | v. 想明白；找出答案；算出（常用 figure out） | 2 | He figured out the maths problem on his own. | 新写已批 | person | school | A boy grins at his notebook after solving a problem. | koboyo-icon -/-：It took me an hour to figure out the answer to the puzzle. |
 | 199 | figure | v. 想明白；找出答案；算出（常用 figure out） | 3 | Grandma figured out how to use the video call. | 新写已批 | person | home | A grandmother laughs at a tablet as a face appears. | koboyo-icon -/-：It took me an hour to figure out the answer to the puzzle. |
-| 200 | figure | n. 数字；统计数值 | 1 | The sales figures were written on the board. | 新写已批 | people | work | Office workers look at a whiteboard with a simple chart. | eqb-v3 street/people：The latest figures show a rise in unemployment. |
-| 201 | figure | n. 数字；统计数值 | 2 | The figures show more people cycle to work now. | 新写已批 | none | travel | A crowded bike lane beside a quiet road. | eqb-v3 street/people：The latest figures show a rise in unemployment. |
 | 202 | figure | v. 估计；认为 | 1 | When Coach Pitt blew his whistle, Eva figured she would be left in the dust. | 真题 | person | sport | A girl at the start line hears a whistle and looks worried. | eqb-v3 home/person：I figured it would rain, so I took an umbrella. |
 | 203 | figure | v. 估计；认为 | 2 | I figured the shop would be closed, so I went early. | 新写已批 | person | street | A boy arrives at a shop just as it opens. | eqb-v3 home/person：I figured it would rain, so I took an umbrella. |
 | 204 | figure | n. 人物，尤其指有影响的人 | 1 | I had some success, interviewing important figures and even writing for The New York Times. | 真题 | person | work | A reporter interviews a man in a suit in an office. | eqb-v3 public/people：Due to his amazing skills, he became an outstanding figure in all of these fields. |
@@ -505,3 +503,5 @@
 12-20 PT 指导线程 016 抽检（颜色区分、高亮词在次要位置、声音画人的反应）：第 261 张、第 87 张、第 429 张、第 430 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-20 PT 指导线程 016 抽检 C 类（高亮词在句子次要位置，改新写句）：第 19 张、第 114 张、第 332 张、第 356 张、第 368 张、第 457 张、第 495 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性扫描：figure 数字义 006 已判不配图，同义项的轮换图一并撤：第 200 张 figure（数字；统计数值）、第 201 张 figure（数字；统计数值）改判不配图撤图。

@@ -555,32 +555,6 @@
    }
   },
   {
-   "seq": 22,
-   "chunk": 1,
-   "learningOrder": 117,
-   "gaokaoEntryId": "gaokao-frequency-0675-average",
-   "otterSenseId": "w:average#s4",
-   "headword": "average",
-   "sense": "平均数",
-   "sentence": {
-    "english": "The average of 4, 5, and 9 is 6.",
-    "chinese": "4、5和9的平均数是6。",
-    "highlight": "average",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-0675-average:b"
-   },
-   "drawStatus": "draw",
-   "draw": {
-    "scene": "Close view of a table: three piles of apples of different heights, and a hand moving apples from the tallest pile to even them out.",
-    "avoid": "No faces, no numbers.",
-    "altZh": "配图：4、5和9的平均数是6。",
-    "outputFile": "gaokao-frequency-0675-average--glasses-water-average--v3.svg",
-    "replacedFile": "gaokao-frequency-0675-average--glasses-water-average.svg"
-   },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: Three glasses with water at different heights; a hand pours from the tallest into the shortest so that all three end at the same level, marked by one dotted line. Avoid: No numbers.",
-   "styleVersion": 3
-  },
-  {
    "seq": 23,
    "chunk": 1,
    "learningOrder": 119,
@@ -25211,7 +25185,6 @@
   17,
   18,
   20,
-  22,
   26,
   28,
   29,
@@ -25919,5 +25892,15 @@
   940,
   942,
   944
+ ],
+ "withdrawn": [
+  {
+   "seq": 22,
+   "otterSenseId": "w:average#s4",
+   "headword": "average",
+   "sense": "平均数",
+   "outputFile": "gaokao-frequency-0675-average--glasses-water-average--v3.svg",
+   "reason": "12-21 PT 指导线程：数值义项（比率、平均）主图和已撤的轮换图口径一致，一起撤"
+  }
  ]
 }

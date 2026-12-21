@@ -406,3 +406,5 @@
 - 避免：No price tags or shop sign text.
 - 中文 alt：一排货架上摆满各种商品，顾客很惊讶，表示一系列。
 - 文件名：`gaokao-frequency-0907-range--store-wide-range-of-products.svg`
+
+12-21 PT 指导线程：数值义项（比率、平均）主图和已撤的轮换图口径一致，一起撤：第 38 条 rate（比率）改判不配图撤图。
