@@ -504,6 +504,9 @@ async function writeBackConcentrated(source, rows) {
     rejected.push(...result.rejected)
     const took = Date.now() - started
     if (took > 15_000) throw Object.assign(new Error(`单块写回用了 ${took} ms（> 15 秒），停`), { writeBack: true })
+    // 每块写完就查一次：这一块被大批拒收（接受 0 或拒收 >5%）就不再发后面的块。
+    const problem = writeBackProblem(source, chunk.length, result.accepted, result.rejected)
+    if (problem) return { accepted, rejected, problem }
   }
   return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
 }
