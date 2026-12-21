@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 词图批次（data/vocabulary/word-books/image-prompts/batch-NNN.json）的共性检查。
-//   node scripts/sense-assets/verify-image-batches.mjs [--from 6] [--to 999] [--json out.json] [--quiet]
+//   node scripts/sense-assets/verify-image-batches.mjs [--from 1] [--to 999] [--json out.json] [--quiet]
 // 错误（退出码 1）：
 //   clue-missing      020 起每个要画的条目 draw.clue 必填（一句英文：画面里哪个物件/动作表出这个义项）
 //   clue-not-in-scene 020 起 clue 必须原样出现在 draw.scene 里（Codex 只看 scene/prompt）
@@ -36,7 +36,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(name)
   return i >= 0 ? args[i + 1] : fallback
 }
-const from = Number(opt('--from', 6))
+const from = Number(opt('--from', 1))
 const to = Number(opt('--to', 999))
 const jsonOut = opt('--json', null)
 const quiet = args.includes('--quiet')
