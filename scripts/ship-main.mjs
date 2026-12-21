@@ -5,8 +5,9 @@
 //
 //   node scripts/ship-main.mjs              只跑检查，不推
 //   node scripts/ship-main.mjs --push       检查全过后 git push origin HEAD:refs/heads/main
-//   --fix-red        main 最新 Verify 已红时仍放行（只用于修红灯或撤销的提交）；此时任何失败都拦，
-//                    不按「origin/main 上同样失败」豁免——main 上红的正是要修的那盏灯
+//   --fix-red        main 最新 Verify 已红时仍放行（只用于修红灯或撤销的提交）。main 的 CI 上红的检查
+//                    （要修的那盏灯）在本分支必须通过；其余失败和普通模式一样，origin/main 上同样
+//                    失败就按本机环境不拦（2026-12-21 协调要求：修红灯时本机环境问题拦住了推送）。读不出 CI 上红了哪些就全拦
 //   --ci-unknown-ok  查不到 main 的 Verify 状态时仍放行（例如本机没有 gh）
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
@@ -117,6 +118,29 @@ function readMainVerify(sha) {
   if (conclusion === 'success') return { state: 'green', detail }
   if (conclusion === 'cancelled') return { state: 'unknown', detail: `${detail}（被取消，不代表通过）` }
   return { state: 'red', detail }
+}
+// main 最新 Verify 上失败的检查：各次尝试（含被取消的重跑之前那次）失败 job 日志里 status 非 0 的
+// settled 行；拆分的检查记成父检查和各段。宁可多算：重跑转绿的也照样要求本分支通过。
+function mainRedScripts(sha) {
+  const runs = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)
+  const run = runs?.workflow_runs?.[0]
+  if (!run) return null
+  const jobs = ghJson(`actions/runs/${run.id}/jobs?filter=all&per_page=100`)
+  if (!jobs?.jobs) return null
+  const red = new Set()
+  for (const job of jobs.jobs.filter((item) => item.conclusion === 'failure')) {
+    const repo = repoSlug()
+    const logs = spawnSync('gh', ['api', `repos/${repo}/actions/jobs/${job.id}/logs`], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    if (logs.status !== 0) return null
+    for (const match of logs.stdout.matchAll(/"event":"settled","index":\d+,"script":"([^"]+)","status":(-?\d+)/gu)) {
+      if (match[2] !== '0' && match[2] !== '2') red.add(match[1])
+    }
+  }
+  for (const [parent, parts] of Object.entries(listing.splitChecks ?? {})) {
+    if (parts.some((part) => red.has(part))) red.add(parent)
+    if (red.has(parent)) for (const part of parts) red.add(part)
+  }
+  return red
 }
 function ghJson(endpoint) {
   const repo = repoSlug()
@@ -275,9 +299,14 @@ async function runChecks(scripts, cwd, concurrency) {
 
 // 7. 失败的在 origin/main 上复跑：main 上也挂的算本机环境或原有问题。
 let blocking = failed
-if (failed.length > 0 && flag('--fix-red')) {
-  console.log('\n--fix-red：失败一律拦，不在 origin/main 上复跑豁免')
+// --fix-red（2026-12-21 协调要求）：和普通模式一样，origin/main 上同样失败的本机环境检查不拦；
+// 只有 main 的 CI 上真正红的那些检查（要修的灯）不豁免，必须在本分支通过。读不出 CI 上红了哪些
+// 检查（gh 失败、日志过期）时退回全拦。
+const redOnMain = failed.length > 0 && flag('--fix-red') ? mainRedScripts(base) : new Set()
+if (failed.length > 0 && redOnMain === null) {
+  console.log('\n--fix-red：读不出 main 的 CI 上红了哪些检查，失败一律拦')
 } else if (failed.length > 0) {
+  if (flag('--fix-red')) console.log(`\n--fix-red：main 的 CI 上红的检查不豁免：${[...redOnMain].join(', ') || '（没有检查红，红在别的步骤）'}`)
   step(`在 origin/main 上复跑 ${failed.length} 个失败检查`)
   const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
   try {
@@ -287,7 +316,7 @@ if (failed.length > 0 && flag('--fix-red')) {
     }
     const onBase = failed.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
     const baseFailures = new Set((await runChecks(onBase, baseTree, jobs)).map(({ script }) => script))
-    blocking = failed.filter(({ script }) => !onBase.includes(script) || !baseFailures.has(script))
+    blocking = failed.filter(({ script }) => !onBase.includes(script) || !baseFailures.has(script) || redOnMain.has(script))
     for (const { script } of failed) {
       if (!blocking.some((item) => item.script === script)) console.log(`  ~ ${script}：origin/main 上同样失败，按本机环境或原有问题处理，不拦`)
     }

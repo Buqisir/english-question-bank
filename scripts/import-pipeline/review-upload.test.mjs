@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { hostname, tmpdir } from 'node:os'
+import { hostname, networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
 import { buffer } from 'node:stream/consumers'
 import { test } from 'node:test'
@@ -114,14 +114,23 @@ test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { ti
       json(500, { error: error.message })
     }
   })
-  // IPv6 loopback exercises reconciliation with the remote single-attempt policy.
-  server.listen(0, '::1')
+  // IPv6 loopback exercises reconciliation with the remote single-attempt policy (only
+  // 127.0.0.1/localhost count as a local Review). A host without IPv6 (the cloud sandbox,
+  // listen ::1 -> EAFNOSUPPORT) uses its own non-loopback IPv4 address, also remote.
+  const remoteHost = await new Promise(resolve => {
+    const probe = createServer()
+    probe.once('error', () => resolve(Object.values(networkInterfaces()).flat()
+      .find(address => address?.family === 'IPv4' && !address.internal)?.address ?? null))
+    probe.listen(0, '::1', () => probe.close(() => resolve('::1')))
+  })
+  if (!remoteHost) return t.skip('no IPv6 loopback and no non-loopback IPv4 address')
+  server.listen(0, remoteHost)
   await once(server, 'listening')
   t.after(() => {
     server.closeAllConnections()
     return new Promise(resolve => server.close(resolve))
   })
-  const origin = `http://[::1]:${server.address().port}`
+  const origin = `http://${remoteHost === '::1' ? '[::1]' : remoteHost}:${server.address().port}`
   writeFileSync(path.join(root, '.amp/import-review-origin'), origin)
   const run = () => promisify(execFile)(process.execPath, [
     '--preserve-symlinks-main', path.join(pipeline, 'review.mjs'), 'push-ocr', paperId,
