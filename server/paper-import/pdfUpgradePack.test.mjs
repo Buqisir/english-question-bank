@@ -293,7 +293,7 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
 })
 
 test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation or a failed write keeps the old path', async () => {
-  const { prepareUpgradePackCgroup, runUpgradePackChild, upgradePackCgroupLimits } = await import('./pdfUpgradePackChild.mjs')
+  const { prepareUpgradePackCgroup, runUpgradePackChild, upgradePackCgroupLimits, upgradePackReserveMb } = await import('./pdfUpgradePackChild.mjs')
   const files = { '/proc/self/cgroup': '0::/system.slice/eqb.service/main\n', '/cg/system.slice/eqb.service/cgroup.subtree_control': '\n',
     '/cg/system.slice/eqb.service/pdf-pack/memory.events': 'oom 0\noom_kill 0\n' }
   const read = file => { if (!(file in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[file] }
@@ -310,6 +310,12 @@ test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation o
   assert.equal(prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1536 }, root: '/cg', read, write: () => {}, mkdir: () => {} }), null)
   assert.equal(upgradePackCgroupLimits({ EQB_PDF_PACK_CGROUP: 'off' }), null)
   assert.deepEqual(upgradePackCgroupLimits({}), { highMb: 1280, maxMb: 1536 })
+  // API anon + a full leaf must fit under the unit: the start reserve is never below the leaf's max.
+  assert.equal(upgradePackReserveMb({}), 1536)
+  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_MEMORY_RESERVE_MB: '1400' }), 1536)
+  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_MEMORY_RESERVE_MB: '1700' }), 1700)
+  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_CGROUP_HIGH_MB: '1500', EQB_PDF_PACK_CGROUP_MAX_MB: '1800' }), 1800)
+  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_CGROUP: 'off' }), 1400)
   assert.throws(() => upgradePackCgroupLimits({ EQB_PDF_PACK_CGROUP_HIGH_MB: '1600' }), /below/)
   const root = mkdtempSync(path.join(tmpdir(), 'pack-cgroup-test-'))
   const html = { plain: Buffer.from('<html><body><p>x</p></body></html>'), full: '<html><body></body></html>', heapMb: 256, deadlineMs: 60_000, root }
