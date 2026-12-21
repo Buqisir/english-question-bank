@@ -11,7 +11,7 @@ import { cropNck1SourceImage } from '../paper-import/nck1ImageSourceBundle.mjs'
 import { buildPrintHtml } from '../print-renderer.mjs'
 import { IDENTITY_FIELDS, projectionDetailView } from './reviewDetailView.mjs'
 import { reviewPrintHtml } from './reviewPagination.mjs'
-import { resolveReviewFile } from './revisionProjection.mjs'
+import { buildImportReviewProjection, buildNck1SealedReviewProjection, resolveReviewFile } from './revisionProjection.mjs'
 
 // reviewPrintHtml + renderReviewFixedEdition read only these fields.
 export const PRINT_PARTS = ['paperName', 'consumption', 'paperAsset', 'paginationPlan', 'paginationPlanDigest', 'paginationSlotBindings']
@@ -20,6 +20,15 @@ export const FIXED_EDITION_PARTS = ['paginationPlan', 'paginationPlanDigest', 'p
 // reviewPaginationMetadata reads only these fields.
 export const PAGINATION_PARTS = ['config', 'paginationPlan', 'paginationPlanDigest', 'paginationSlotBindings',
   'sourceReferences', 'sourceReferencesDigest']
+
+// The store's default projector for a stored revision: the projection worker
+// and the PDF upgrade-pack child (BUB-553) build the same projection.
+export function projectStoredRevisionFiles(directory, revision) {
+  const options = { reviewKind: revision.reviewKind, requireAnalyses: false, expectedCandidateDigest: revision.candidateDigest }
+  return revision.reviewKind === 'candidate'
+    ? buildNck1SealedReviewProjection(directory, revision, options)
+    : buildImportReviewProjection(directory, options)
+}
 
 function taskError(code, message, status) {
   return Object.assign(new Error(message), { code, status })

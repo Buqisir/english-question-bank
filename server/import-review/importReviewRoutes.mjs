@@ -16,7 +16,7 @@ import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
-import { childUpgradePlanner, sweepUpgradePackTempDirs } from '../paper-import/pdfUpgradePackChild.mjs'
+import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -1616,6 +1616,17 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
   // its own heap cap; an injected renderer (tests) plans in this process.
   const packInChild = renderUpgradePackPdf === renderPaginatedPaper
   const planProducts = packInChild ? childUpgradePlanner() : null
+  // BUB-553 step 0 (12-21): with the production print HTML builder and store
+  // the child also makes the two student print HTMLs from the stored revision,
+  // so the projection (~0.6 GB) never enters this process; the store's gates
+  // run here first. Otherwise the HTMLs are made here as before.
+  const childFromRevision = packInChild && workerPrintHtml
+    ? childRevisionBuilder({ source: revisionId => store.revisionTaskSource(revisionId),
+      check: (identity, revision) => assertCandidateProjection({ revision, projection: identity }) })
+    : null
+  // Read per build: the store is created lazily (test doubles lack the method).
+  const revisionProducts = revisionId => childFromRevision && typeof store.revisionTaskSource === 'function'
+    ? childFromRevision(revisionId) : null
   if (packInChild) sweepUpgradePackTempDirs().catch(error => logEvent('pdf-upgrade-pack-sweep-failed', { error: error.message }))
   const upgradePackActor = (request, context) => agentIdentity(request, context, agentToken)
     || (isHumanReviewOwner(context) ? 'owner' : null)
@@ -1680,17 +1691,22 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       if (input?.dryRun === true) {
         // Plans only: nothing is stored or recorded. Compares with the
         // recorded pack's plans so a planner change can be checked per paper.
-        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPackPdf, studentHtml, planProducts })
+        const { manifest } = await buildUpgradePack({ source, blobStore: dryRunBlobStore(), render: renderPackPdf, studentHtml, planProducts,
+          buildProducts: revisionProducts(source.revisionId) })
         const current = withBankDatabase(true, db => readUpgradePackRow(db, source.paperId, source.publicationDigest))
         const recorded = current ? await readUpgradePackManifest({ row: current, blobStore }) : null
         const plans = Object.fromEntries(manifest.files.map(file => [file.edition, file.plan]))
         const samePlans = recorded ? Object.fromEntries(manifest.files.map(file => [file.edition,
           stableStringify(file.plan) === stableStringify(recorded.files.find(entry => entry.edition === file.edition)?.plan ?? null)])) : null
-        context.sendJson(response, 200, { dryRun: true, source, pageCounts: manifest.pageCounts, plans, samePlans,
+        // BUB-553 step 0: the print HTMLs (now made in the child) against the recorded pack's inputs.
+        const sameInputs = recorded ? Object.fromEntries(manifest.files.map(file => [file.edition,
+          file.inputSha256 === (recorded.files.find(entry => entry.edition === file.edition)?.inputSha256 ?? null)])) : null
+        context.sendJson(response, 200, { dryRun: true, source, pageCounts: manifest.pageCounts, plans, samePlans, sameInputs,
           recordedPlans: recorded ? Object.fromEntries(recorded.files.map(file => [file.edition, file.plan])) : null })
         return
       }
-      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml, planProducts })
+      const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml, planProducts,
+        buildProducts: revisionProducts(source.revisionId) })
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })

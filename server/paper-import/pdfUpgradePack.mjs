@@ -95,11 +95,18 @@ export async function planUpgradeProducts({ plain, full, render }) {
 // source.revisionId (string or UTF-8 bytes). Papers without listening get
 // 无听力大字 only. planProducts runs the planner: in this process (tests), or
 // in a child process (BUB-553, see pdfUpgradePackChild.mjs).
-export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {}, planProducts = null }) {
-  const plain = asBytes(await studentHtml(false))
-  const full = asBytes(await studentHtml(true))
-  const inputSha256 = { noListening8: sha256(plain), listening8: sha256(full), listeningComfort: sha256(full) }
-  const results = await (planProducts ?? planUpgradeProducts)({ plain, full, render })
+// buildProducts (BUB-553): a builder that makes the two student print HTMLs
+// itself (the upgrade-pack child) and returns the results with their input
+// digests; otherwise this process makes them with studentHtml.
+export async function buildUpgradePack({ source, studentHtml, render, blobStore, log = () => {}, planProducts = null, buildProducts = null }) {
+  let results, inputSha256
+  if (buildProducts) ({ results, inputSha256 } = await buildProducts())
+  else {
+    const plain = asBytes(await studentHtml(false))
+    const full = asBytes(await studentHtml(true))
+    inputSha256 = upgradeInputDigests(plain, full)
+    results = await (planProducts ?? planUpgradeProducts)({ plain, full, render })
+  }
   const files = []
   for (const result of results) {
     const blob = await blobStore.put(Buffer.from(result.pdfBytes), 'application/pdf')
@@ -118,6 +125,10 @@ export async function buildUpgradePack({ source, studentHtml, render, blobStore,
   const manifestBytes = Buffer.from(`${stableStringify(manifest)}\n`)
   const manifestFile = await blobStore.put(manifestBytes, 'application/json')
   return { manifest, manifestFile }
+}
+
+export function upgradeInputDigests(plain, full) {
+  return { noListening8: sha256(plain), listening8: sha256(full), listeningComfort: sha256(full) }
 }
 
 export function validateUpgradePackManifest(manifest) {

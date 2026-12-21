@@ -249,6 +249,43 @@ test('BUB-553: a build runs in a child process; its errors come back and its tem
   utimesSync(path.join(root, `${UPGRADE_PACK_TEMP_PREFIX}old`), old, old)
   assert.equal(await sweepUpgradePackTempDirs({ root, olderThanMs: 600_000 }), 1)
   assert.deepEqual(readdirSync(root).sort(), [`${UPGRADE_PACK_TEMP_PREFIX}new`, 'other'])
-  assert.deepEqual(upgradePackChildConfig({}), { heapMb: 768, deadlineMs: 1_200_000 })
+  assert.deepEqual(upgradePackChildConfig({}), { heapMb: 1536, deadlineMs: 1_200_000 })
   assert.throws(() => upgradePackChildConfig({ EQB_PDF_PACK_HEAP_MB: '64' }), /EQB_PDF_PACK_HEAP_MB/)
+})
+
+test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs from the stored revision', async () => {
+  process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
+  const { makeReviewRoot } = await import('../../scripts/verify-universal-nck1-publish.mjs')
+  delete process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
+  const { freezeReviewFixture, finalizeReviewFixture } = await import('../../scripts/lib/reviewPublicationFixture.mjs')
+  const { createImportReviewStore } = await import('../import-review/importReviewStore.mjs')
+  const { childRevisionBuilder, revisionStudentHtmls } = await import('./pdfUpgradePackChild.mjs')
+  const root = mkdtempSync(path.join(tmpdir(), 'pack-revision-test-'))
+  const store = createImportReviewStore({ dbPath: path.join(root, 'review.sqlite'), filesRoot: path.join(root, 'files'),
+    rendererBuildId: 'fixture-original-renderer' })
+  await store.ready()
+  const fixture = makeReviewRoot(path.join(root, 'source'), 'paper-pack-step0', undefined, { listening: true })
+  finalizeReviewFixture({ directory: fixture.reviewRoot, output: root, projection: freezeReviewFixture(fixture.reviewRoot), store, approve: false })
+  const revisionId = store.paperDetail('paper-pack-step0', { includeProjection: false }).revisions[0].id
+  const worker = async includeListening => sha256(Buffer.from((await store.revisionTask(revisionId,
+    { kind: 'printHtml', version: 'student', includeListening })).projection.printHtml))
+  const child = await revisionStudentHtmls(await store.revisionTaskSource(revisionId))
+  assert.equal(sha256(child.plain), await worker(false))
+  assert.equal(sha256(child.full), await worker(true))
+  // A whole build: input digests are the worker HTMLs'; the identity check runs on what came back.
+  const checked = []
+  const build = childRevisionBuilder({ source: id => store.revisionTaskSource(id), check: identity => checked.push(identity.paperId),
+    config: () => ({ heapMb: 1536, deadlineMs: 600_000 }) })
+  const { results, inputSha256 } = await build(revisionId)()
+  assert.deepEqual(results.map(result => result.edition), ['noListening8', 'listening8', 'listeningComfort'])
+  assert.deepEqual(inputSha256, { noListening8: await worker(false), listening8: await worker(true), listeningComfort: await worker(true) })
+  assert.deepEqual(checked, ['paper-pack-step0', 'paper-pack-step0'])
+  // A projection that does not match the store's revision fails the build.
+  const refusing = childRevisionBuilder({ source: async id => ({ ...await store.revisionTaskSource(id),
+    assertIdentity: () => { throw Object.assign(new Error('mismatch'), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' }) } }),
+  config: () => ({ heapMb: 1536, deadlineMs: 600_000 }) })
+  await assert.rejects(refusing(revisionId)(), { code: 'IMPORT_REVIEW_PROJECTION_MISMATCH' })
+  // Past its heap cap the child dies and the build answers 500, never hangs.
+  const starved = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 128, deadlineMs: 600_000 }) })
+  await assert.rejects(starved(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500 })
 })

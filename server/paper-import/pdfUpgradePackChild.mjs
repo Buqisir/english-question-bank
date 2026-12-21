@@ -1,14 +1,18 @@
 // BUB-553: builds one paper's PDF upgrade products in a child process, so the
 // planner's ~30 trial renders, block HTML and PDF checks never sit in the
 // API process's heap or stall its event loop. The parent (runUpgradePackChild)
-// writes the two student print HTMLs into a private temp directory; this child
-// reads them, plans and renders, writes each PDF back into the directory, sends
-// the plans and page counts over IPC, closes its own Chromium and exits.
+// writes the job into a private temp directory: the stored revision to build
+// the two student print HTMLs from (step 0, 12-21: the projection and those
+// ~33 MB HTMLs, ~0.6 GB, left the API process too), or the two HTMLs
+// themselves. This child plans and renders, writes each PDF back into the
+// directory, sends the plans, page counts and input digests over IPC, closes
+// its own Chromium and exits.
 import { fork } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { readdir, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { deserialize, serialize } from 'node:v8'
 import { logEvent } from '../observability.mjs'
 
 export const UPGRADE_PACK_TEMP_PREFIX = 'eqb-pdf-pack-'
@@ -32,7 +36,7 @@ function budget(env, name, fallback, min, max) {
 // Trusted server configuration only; HTTP never supplies these.
 export function upgradePackChildConfig(env = process.env) {
   return Object.freeze({
-    heapMb: budget(env, 'EQB_PDF_PACK_HEAP_MB', 768, 128, 2048),
+    heapMb: budget(env, 'EQB_PDF_PACK_HEAP_MB', 1536, 128, 4096),
     deadlineMs: budget(env, 'EQB_PDF_PACK_DEADLINE_MS', 1_200_000, 1_000, 3_600_000),
   })
 }
@@ -40,7 +44,19 @@ export function upgradePackChildConfig(env = process.env) {
 // planProducts for buildUpgradePack: same results as planUpgradeProducts.
 // The configuration is read per build, so a bad value fails that build only.
 export function childUpgradePlanner(config = () => upgradePackChildConfig()) {
-  return async ({ plain, full }) => runUpgradePackChild({ plain, full, ...config() })
+  return async ({ plain, full }) => (await runUpgradePackChild({ plain, full, ...config() })).results
+}
+
+// buildProducts for buildUpgradePack (step 0): the child makes the student
+// print HTMLs from the stored revision itself. `source(revisionId)` runs the
+// store's gates here first and gives { revision, directory, assertIdentity };
+// `check(identity, revision)` adds the route's own (Candidate) requirement.
+export function childRevisionBuilder({ source, check = () => {}, config = () => upgradePackChildConfig() }) {
+  return revisionId => async () => {
+    const job = await source(revisionId)
+    return runUpgradePackChild({ job: { directory: job.directory, revision: job.revision },
+      check: identity => { job.assertIdentity(identity); check(identity, job.revision) }, ...config() })
+  }
 }
 
 // Fields a route needs to answer as it did in-process (status, transient and
@@ -54,13 +70,18 @@ function revive(error) {
 
 const STOP_GRACE_MS = 10_000
 
-export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, root = upgradePackTempRoot() }) {
+// Returns { results, inputSha256 }. With `job` the child builds the HTMLs;
+// `check` then sees each HTML's projection identity before anything returns.
+export async function runUpgradePackChild({ plain, full, job = null, check = () => {}, heapMb, deadlineMs, root = upgradePackTempRoot() }) {
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const directory = mkdtempSync(path.join(root, UPGRADE_PACK_TEMP_PREFIX))
   try {
-    writeFileSync(path.join(directory, 'plain.html'), plain, { mode: 0o600 })
-    writeFileSync(path.join(directory, 'full.html'), full, { mode: 0o600 })
-    const results = await new Promise((resolve, reject) => {
+    if (job) writeFileSync(path.join(directory, 'job.bin'), serialize(job), { mode: 0o600 })
+    else {
+      writeFileSync(path.join(directory, 'plain.html'), plain, { mode: 0o600 })
+      writeFileSync(path.join(directory, 'full.html'), full, { mode: 0o600 })
+    }
+    const reply = await new Promise((resolve, reject) => {
       // stdout (logEvent lines) goes to the service log like the parent's own.
       const child = fork(fileURLToPath(import.meta.url), ['--child', directory], {
         execArgv: [`--max-old-space-size=${heapMb}`, '--expose-gc'], detached: true,
@@ -110,13 +131,18 @@ export async function runUpgradePackChild({ plain, full, heapMb, deadlineMs, roo
           // Chromium / Node warnings of a good build still reach the log.
           const warnings = stderr.split('\n').filter(line => line.trim() && !/ExperimentalWarning|--trace-warnings/.test(line)).join('\n')
           if (warnings) logEvent('pdf-upgrade-pack-child-stderr', { tail: warnings.slice(-1_000) })
-          finish(null, reply.results); return
+          finish(null, reply); return
         }
-        if (reply && !reply.ok) { finish(revive(reply.error)); return }
+        if (reply && !reply.ok) { finish(null, reply); return }
         finish(childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
       })
     })
-    return results.map(result => ({ ...result, pdfBytes: readFileSync(path.join(directory, result.file)) }))
+    // The projection's identity (and the Candidate requirement) is checked
+    // before a task error surfaces, as the in-process routes do.
+    for (const identity of reply.identities ?? []) check(identity)
+    if (!reply.ok) throw revive(reply.error)
+    return { inputSha256: reply.inputSha256,
+      results: reply.results.map(result => ({ ...result, pdfBytes: readFileSync(path.join(directory, result.file)) })) }
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
@@ -137,27 +163,59 @@ export async function sweepUpgradePackTempDirs({ root = upgradePackTempRoot(), o
   return removed
 }
 
+function errorPayload(error) {
+  const fields = Object.fromEntries(ERROR_FIELDS.filter(field => error?.[field] !== undefined).map(field => [field, error[field]]))
+  const payload = { message: error?.message ?? String(error), ...fields }
+  try { JSON.stringify(payload); return payload } catch { return { message: payload.message, code: error?.code, name: error?.name } }
+}
+
+// The student print HTMLs: built here from the stored revision with the
+// projection worker's own projector and task (byte-identical output), or read.
+async function childInputs(directory) {
+  const jobFile = path.join(directory, 'job.bin')
+  if (!existsSync(jobFile)) {
+    return { plain: readFileSync(path.join(directory, 'plain.html')), full: readFileSync(path.join(directory, 'full.html')) }
+  }
+  return revisionStudentHtmls(deserialize(readFileSync(jobFile)))
+}
+
+// The two student print HTMLs (without, with listening) of a stored revision,
+// exactly as the projection worker's 'printHtml' task makes them.
+export async function revisionStudentHtmls({ directory, revision }) {
+  const { projectStoredRevisionFiles, runRevisionTask } = await import('../import-review/reviewRevisionTasks.mjs')
+  const projection = projectStoredRevisionFiles(directory, revision)
+  const tasks = [false, true].map(includeListening =>
+    runRevisionTask(projection, { kind: 'printHtml', version: 'student', includeListening }, directory))
+  const identities = tasks.map(({ result: { printHtml, ...identity } }) => identity)
+  const failed = tasks.find(task => task.error)
+  if (failed) return { identities, taskError: failed.error }
+  return { identities, plain: tasks[0].result.printHtml, full: tasks[1].result.printHtml }
+}
+
 async function childMain(directory) {
-  const { planUpgradeProducts, pdfOnlyRender } = await import('./pdfUpgradePack.mjs')
+  const { planUpgradeProducts, pdfOnlyRender, upgradeInputDigests } = await import('./pdfUpgradePack.mjs')
   const { renderPaginatedPaper } = await import('../draft-paper/paginationRenderer.mjs')
   const { closeChromiumPool } = await import('../draft-paper/chromiumPool.mjs')
+  let identities
   try {
-    const results = await planUpgradeProducts({
-      plain: readFileSync(path.join(directory, 'plain.html'), 'utf8'),
-      full: readFileSync(path.join(directory, 'full.html'), 'utf8'),
-      render: pdfOnlyRender(renderPaginatedPaper),
-    })
+    const inputs = await childInputs(directory)
+    identities = inputs.identities
+    if (inputs.taskError) {
+      await new Promise(resolve => process.send({ ok: false, identities, error: errorPayload(inputs.taskError) }, resolve))
+      return
+    }
+    const inputSha256 = upgradeInputDigests(inputs.plain, inputs.full)
+    // The projection is gone once the HTMLs exist; the planner works on strings.
+    globalThis.gc?.()
+    const results = await planUpgradeProducts({ plain: inputs.plain, full: inputs.full, render: pdfOnlyRender(renderPaginatedPaper) })
     const out = results.map(({ edition, pageCount, plan, pdfBytes }) => {
       const file = `${edition}.pdf`
       writeFileSync(path.join(directory, file), pdfBytes, { mode: 0o600 })
       return { edition, pageCount, plan, file }
     })
-    await new Promise(resolve => process.send({ ok: true, results: out }, resolve))
+    await new Promise(resolve => process.send({ ok: true, identities, inputSha256, results: out }, resolve))
   } catch (error) {
-    const fields = Object.fromEntries(ERROR_FIELDS.filter(field => error?.[field] !== undefined).map(field => [field, error[field]]))
-    let payload = { message: error?.message ?? String(error), ...fields }
-    try { JSON.stringify(payload) } catch { payload = { message: payload.message, code: error?.code, name: error?.name } }
-    await new Promise(resolve => process.send({ ok: false, error: payload }, resolve))
+    await new Promise(resolve => process.send({ ok: false, identities, error: errorPayload(error) }, resolve))
   } finally {
     await closeChromiumPool()
   }

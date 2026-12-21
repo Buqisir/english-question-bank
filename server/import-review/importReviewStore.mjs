@@ -2072,6 +2072,19 @@ export function createImportReviewStore({
     return projectionForRevision(revisionId).projection
   }
 
+  // BUB-553: revisionTask's gates (finalized, compatible, stored file hashes)
+  // for a caller that builds the projection in a process of its own (the PDF
+  // upgrade-pack child), with the identity check for what that process returns.
+  async function revisionTaskSource(revisionId) {
+    const revision = getRevision(revisionId)
+    if (!revision?.finalizedAt) {
+      throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision not found', 404)
+    }
+    if (revision.reviewKind === 'candidate') withDb(false, db => assertReviewCompatible(db, revision))
+    await assertStoredRevisionFilesAsync(revision)
+    return { revision, directory: revisionDirectory(revisionId), assertIdentity: identity => assertProjectionIdentity(identity, revision) }
+  }
+
   // Async, worker-backed twin of projectionForRevision for the Review routes.
   // Same gates (finalized, compatible, stored file hashes, identity) but the
   // hashes are streamed and the projection is built and used off the event
@@ -4257,6 +4270,7 @@ export function createImportReviewStore({
     paperDetailAsync,
     detailViewForRevision,
     revisionTask,
+    revisionTaskSource,
     cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size }),
     prepareProductPreview,
     productPreviewForRevision,

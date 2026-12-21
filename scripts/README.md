@@ -28,7 +28,7 @@
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |
 | `blockStudentPdf.test.mjs` (`server/draft-paper/`) | BUB-524：捕获新三款 PDF 分块规划让写作排法压过行距档、续写不单独起块、分页计划格式或行距档位越界仍被接纳 |
-| `pdfUpgradePack.test.mjs` (`server/paper-import/`) | BUB-524：捕获升级包开关关着或 disabled 时仍对外提供、旧发布的包被登记、字节被改的 PDF 仍放出、页数表坏了让开卷失败、建包/回退接口放过非 Agent 或跨站 Owner、核查下载不校验字节 |
+| `pdfUpgradePack.test.mjs` (`server/paper-import/`) | BUB-524：捕获升级包开关关着或 disabled 时仍对外提供、旧发布的包被登记、字节被改的 PDF 仍放出、页数表坏了让开卷失败、建包/回退接口放过非 Agent 或跨站 Owner、核查下载不校验字节；BUB-553 子进程出包丢了错误字段或临时目录、子进程做出的学生打印 HTML 和投影线程版不一致、堆超限时卡住不报 500 |
 | `paperPdfProducts.test.mjs` (`shared/`) | BUB-524：捕获有升级包时旧三款没被替换、超 8 页的有听力小字没排到有听力大字后面或没写「用纸同上」 |
 | `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
 | `reviewUploadMetrics.test.mjs` (`server/import-review/`) | BUB-492：捕获导题上传、定稿分段日志丢了每段自己的主线程 CPU 和读盘，以及卡顿日志认不出正在跑哪一段 |

@@ -1,7 +1,6 @@
 import { parentPort } from 'node:worker_threads'
 import { serialize } from 'node:v8'
-import { buildImportReviewProjection, buildNck1SealedReviewProjection } from './revisionProjection.mjs'
-import { runRevisionTask } from './reviewRevisionTasks.mjs'
+import { projectStoredRevisionFiles, runRevisionTask } from './reviewRevisionTasks.mjs'
 
 // Builds projections with the same constructor as the store's
 // projectStoredRevision (default projector) and runs one route task on them.
@@ -22,10 +21,7 @@ function projectionFor(directory, revision) {
   }
   // Evict first so at most PROJECTIONS_KEPT projections exist at once.
   while (projections.size >= PROJECTIONS_KEPT) projections.delete(projections.keys().next().value)
-  const options = { reviewKind: revision.reviewKind, requireAnalyses: false, expectedCandidateDigest: revision.candidateDigest }
-  const projection = revision.reviewKind === 'candidate'
-    ? buildNck1SealedReviewProjection(directory, revision, options)
-    : buildImportReviewProjection(directory, options)
+  const projection = projectStoredRevisionFiles(directory, revision)
   projections.set(key, projection)
   return projection
 }
