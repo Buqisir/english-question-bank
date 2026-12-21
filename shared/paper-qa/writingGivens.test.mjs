@@ -65,3 +65,15 @@ test('English notes some mock papers print', () => {
   }
   assert.deepEqual(checkApplicationGivens({ texts: ['The format has been given.', 'Notes:', '1. About 80 words.'], givenCount: 0 }), [], 'prompt line ignored')
 })
+
+test('review counterexamples (eqb-reviewer 12-21)', () => {
+  // A lower-case "note" or 「注意事项」 in the prompt is no notice head.
+  assert.deepEqual(checkApplicationGivens({ texts: ['Write a note to Chris. The details are as follows:', '注意：', '1. 词数80左右。'], givenCount: 0 }), [])
+  assert.deepEqual(checkApplicationGivens({ texts: ['1. 介绍活动；2. 注意事项；3. 根据已给出的图表说明。'], givenCount: 0 }), [])
+  // Prompt aids given in the notice are not answer-box text.
+  assert.deepEqual(checkApplicationGivens({ texts: ['注意：', '1. 词数80左右；', '2. 参考词汇已给出。'], givenCount: 0 }), [])
+  // More ways to say it.
+  for (const line of ['2. 开头已为你写出。', '2. 格式如下。']) assert.equal(checkApplicationGivens({ texts: ['注意：', line], givenCount: 0 }).length, 1, line)
+  assert.equal(checkApplicationGivens({ texts: ['Notes: 1. About 80 words. 2. The opening and ending are given. 3. Write neatly.'], givenCount: 0 })[0]?.excerpt,
+    '2. The opening and ending are given.')
+})

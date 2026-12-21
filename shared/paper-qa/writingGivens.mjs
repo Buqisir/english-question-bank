@@ -13,20 +13,31 @@ export const G1_RULE_ID = 'G1.application-givens-promised-missing'
 // 「（结束语|题目和首句|开头和结尾）已（经）（为你）写好 / 给出 / 给定」，「按（照）如下 / 以下 / 下面（的）格式」，
 // and the English notes some mock papers print.
 const PROMISES = [
-  /已(?:经)?(?:为你|为您|给你)?(?:写好|给出|给定|列出|提供)/u,
-  /按(?:照)?(?:如下|以下|下面的?|下列)格式/u,
-  /\b(?:has|have) been (?:written|given|provided|supplied)(?: for you)?\b/iu,
+  // Not 「参考词汇已给出」「图表已给出」: those are prompt aids, not answer-box text.
+  /(?<!(?:词汇|单词|词语|提示词?|要点|信息|图表?|表格|材料)[^，。；;\n]{0,2})已(?:经)?(?:为你|为您|给你)?(?:写好|写出|给出|给定|列出|提供)/u,
+  /按(?:照)?(?:如下|以下|下面的?|下列)格式|格式如下/u,
+  /\b(?:has|have) been (?:written|given|provided|supplied)(?: for you)?\b|\bare given\b/iu,
   /\b(?:in|use) the (?:following|given) (?:format|form)\b/iu,
   /\bas follows\b/iu,
 ]
 // Only the notice is read (指导验收 12-21): a prompt line such as 「已给出的要点」 is not a promise.
 // The head starts a paragraph (「注意：」 alone or with its first item) or follows the prompt inside one.
-const NOTICE_HEAD = /(?:^|[\s。；;])(?:注意|Notes?\b|Attention\b)\s*[：:]?/iu
+// 「注意」 must end the paragraph or take a colon (not 「注意事项」); English heads are capitalized with a colon.
+const NOTICE_HEAD = /(?:^|[\s。；;.])(?:注意\s*(?:[：:]|$)|(?:Notes?|Attention)\s*:)/u
 
+// Sentence breaks: line ends, Chinese stops and semicolons, and an English full stop after a word
+// (not 「2. 」 numbering).
+const BREAK = /\n|[；。;]|(?<=[A-Za-z)])\.(?=\s)/gu
 function sentenceAround(text, index) {
-  const start = Math.max(text.lastIndexOf('\n', index), ...['；', '。', ';', '：', ':'].map((mark) => text.lastIndexOf(mark, index - 1))) + 1
-  const ends = ['\n', '；', '。', ';'].map((mark) => text.indexOf(mark, index)).filter((at) => at >= 0)
-  return text.slice(start, ends.length ? Math.min(...ends) + 1 : text.length).trim()
+  let start = 0
+  let end = text.length
+  for (const match of text.matchAll(BREAK)) {
+    if (match.index < index) start = match.index + 1
+    else { end = match.index + 1; break }
+  }
+  const head = text.slice(0, index).search(/[：:][^：:]*$/u)
+  if (head >= start) start = head + 1
+  return text.slice(start, end).trim()
 }
 
 /**
