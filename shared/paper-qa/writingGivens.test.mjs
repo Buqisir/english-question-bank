@@ -31,7 +31,7 @@ test('a notice that promises printed givens fails when the box is empty', () => 
 })
 
 test('the excerpt is the promising sentence only', () => {
-  assert.equal(promisedGivens(['2. 开头和结尾已给出，不计入总词数。']).sentence, '2. 开头和结尾已给出，不计入总词数。')
+  assert.equal(promisedGivens(['注意：', '2. 开头和结尾已给出，不计入总词数。']).sentence, '2. 开头和结尾已给出，不计入总词数。')
   assert.equal(promisedGivens(['注意：\n1.词数100左右；\n2.题目和首句已为你写好。']).sentence, '2.题目和首句已为你写好。')
 })
 
@@ -42,4 +42,26 @@ test('a box that already holds givens passes whatever the notice says', () => {
 test('a notice that promises nothing passes with an empty box', () => {
   for (const texts of SILENT) assert.deepEqual(checkApplicationGivens({ texts, givenCount: 0 }), [])
   assert.deepEqual(checkApplicationGivens({ texts: [], givenCount: 0 }), [])
+})
+
+test('only the notice is read: a prompt line that mentions given points is no promise', () => {
+  const prompt = ['假定你是李华，请根据已给出的要点写一封邮件，内容包括：', '（1）已列出的信息；']
+  assert.deepEqual(checkApplicationGivens({ texts: [...prompt, ...SILENT[0]], givenCount: 0 }), [])
+  assert.deepEqual(checkApplicationGivens({ texts: prompt, givenCount: 0 }), [], 'no notice at all')
+  const findings = checkApplicationGivens({ texts: [...prompt, '注意：', '1. 词数80左右；', '2. 开头已给出。'], givenCount: 0 })
+  assert.equal(findings[0]?.excerpt, '2. 开头已给出。')
+})
+
+test('a notice that follows the prompt inside one paragraph is still read', () => {
+  const texts = ['你校将举办比赛，请写一篇发言稿。注意：1. 词数100左右；2. 题目和首句已为你写好。']
+  assert.equal(promisedGivens(texts)?.sentence, '2. 题目和首句已为你写好。')
+  assert.equal(promisedGivens(['请注意：']), null)
+})
+
+test('English notes some mock papers print', () => {
+  for (const line of ['2. The beginning and the ending have been given.', '2. The title has been written for you.',
+    '2. Write in the following format.', '2. Your letter should begin as follows.']) {
+    assert.equal(checkApplicationGivens({ texts: ['Write a letter to Chris.', 'Notes:', '1. About 80 words;', line], givenCount: 0 }).length, 1, line)
+  }
+  assert.deepEqual(checkApplicationGivens({ texts: ['The format has been given.', 'Notes:', '1. About 80 words.'], givenCount: 0 }), [], 'prompt line ignored')
 })
