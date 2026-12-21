@@ -105,3 +105,18 @@ test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k
   const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
   assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
 })
+
+test('G1 on the materialization: the notice promises givens, the writing box is empty (BUB-558, 2023 全国乙)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const paragraph = (text) => ({ kind: 'paragraph', content: [{ kind: 'text', text }] })
+  const group = (givenSkeleton) => ({ groupId: 'group:p:writing-application', family: 'application-writing', questions: [],
+    blocks: [paragraph('请以向学校英文报投稿的方式，用英语描述学习一项新技能的经历。'), paragraph('注意：'), paragraph('1. 词数100左右；'),
+      paragraph('2. 开头和结尾已给出，不计入总词数。'), ...givenSkeleton.map((given) => paragraph(given.text))],
+    writingTask: { taskType: 'application', prompt: '请以向学校英文报投稿的方式，用英语描述学习一项新技能的经历。', material: [], starters: [], givenSkeleton } })
+  const empty = dataQaIssues({ groups: [group([])], answers: [] }, { words: new Set() })
+  assert.deepEqual(empty.map((issue) => [issue.ruleId, issue.level, issue.products[0].product]),
+    [['G1.application-givens-promised-missing', 'fail', 'data']])
+  assert.equal(empty[0].excerpt, '2. 开头和结尾已给出，不计入总词数。')
+  const filled = dataQaIssues({ groups: [group([{ text: 'Learning a new skill', role: 'opening' }])], answers: [] }, { words: new Set(['learning', 'a', 'new', 'skill']) })
+  assert.deepEqual(filled.filter((issue) => issue.ruleId.startsWith('G1')), [])
+})

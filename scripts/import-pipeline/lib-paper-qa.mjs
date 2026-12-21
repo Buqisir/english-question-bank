@@ -19,6 +19,7 @@ import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/p
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
+import { WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -160,12 +161,28 @@ export function dataQaIssues(materialization, { words = dictionaryWords() } = {}
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues, ...wordSplitIssues(materialization, words)]
+  return [...issues, ...writingGivensIssues(materialization), ...wordSplitIssues(materialization, words)]
+}
+
+// G1 (BUB-558): the notice promises printed givens but the writing box is empty. Repair by adding
+// the original paper's givens, never by guessing them.
+function writingGivensIssues(materialization) {
+  const issues = []
+  for (const group of materialization?.groups || []) {
+    if (group.family !== 'application-writing' || !group.writingTask) continue
+    const texts = [group.writingTask.prompt, ...(group.blocks || []).filter((block) => Array.isArray(block.content))
+      .map((block) => block.content.map((item) => item.text ?? '').join(''))]
+    for (const finding of checkApplicationGivens({ texts, givenCount: (group.writingTask.givenSkeleton || []).length })) {
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }),
+        ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return issues
 }
 
 export function withDataQa(report, materialization) {
   const issues = dataQaIssues(materialization)
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 // What to do about one listening edge finding, written into the Stop message.
