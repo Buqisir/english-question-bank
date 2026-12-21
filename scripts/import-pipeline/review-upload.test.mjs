@@ -399,7 +399,14 @@ test('local HTTP: parallel and serial produce identical verified bytes and final
     assert.equal(f.timing().putRetries, 0)
     assert.equal(f.timing().completed, true)
     assert.ok(f.timing().putWallSeconds > 0)
-    assert.ok(f.timing().putSeconds >= f.timing().putWallSeconds * 0.9)
+    // putSeconds sums every request, wall time is measured once. Bounds that hold however
+    // busy the runner is: each of the 8 PUTs waits the fixture's 60 ms, and requests run at
+    // most state.maximum at a time inside the wall window. (The old ">= 0.9 x wall" failed on
+    // a busy runner on 2026-12-21, 5cd8ea12 verify-1: reading files between PUTs is outside
+    // the request time and took more than a tenth of the wall time.)
+    assert.ok(f.timing().putSeconds >= 8 * 0.06, `putSeconds ${f.timing().putSeconds} covers the 8 delayed PUTs`)
+    assert.ok(f.timing().putSeconds <= f.timing().putWallSeconds * f.state.maximum + 0.005,
+      `putSeconds ${f.timing().putSeconds} fits ${f.state.maximum} at a time in ${f.timing().putWallSeconds} s`)
     assert.ok(f.timing().finalizeSeconds > 0)
     for (const field of ['registerMetrics', 'putMetrics', 'finalizeMetrics']) {
       assert.equal(Object.hasOwn(f.timing(), field), false, `${field} stays absent on legacy servers`)

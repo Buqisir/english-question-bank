@@ -19,7 +19,8 @@
 # Tuning (unit environment, e.g. a systemd drop-in; /opt/eqb/shared/.env is read
 # by Node only, not by this script): EQB_PRESSURE_WATCHDOG=off disables it;
 # EQB_PRESSURE_WATCHDOG_FILE, _INTERVAL (s, default 60), _THRESHOLD (% full
-# avg60, default 50), _STREAK (default 3); _STAT overrides /proc/<pid>/stat (tests).
+# avg60, default 50), _STREAK (default 3); _STAT overrides /proc/<pid>/stat and
+# _TRACE=1 logs every check (tests).
 set -u
 
 mode=${1:-}
@@ -80,6 +81,8 @@ while kill -0 "$main_pid" 2>/dev/null; do
   done < "$file"
   [[ -n $avg60 ]] || continue
   if (( avg60 >= threshold )) && main_stuck; then streak=$((streak + 1)); else streak=0; fi
+  # Tests follow the checks by this line instead of by wall-clock windows (builtin printf, no fork).
+  [[ ${EQB_PRESSURE_WATCHDOG_TRACE:-} == 1 ]] && printf '{"ev":"memory-pressure-watchdog","action":"check","fullAvg60":%s,"streak":%s}\n' "$avg60" "$streak" >&2
   if (( streak >= streak_needed )); then
     kill -0 "$main_pid" 2>/dev/null || exit 0
     printf '{"ev":"memory-pressure-watchdog","action":"kill-main","pid":%s,"fullAvg60":%s,"threshold":%s,"checks":%s,"intervalS":%s}\n' \

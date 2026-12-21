@@ -23,7 +23,7 @@
  */
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
@@ -177,11 +177,19 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
   }
   const env = extra => ({ ...process.env, EQB_PRESSURE_WATCHDOG_FILE: pressure, EQB_PRESSURE_WATCHDOG_STAT: stat,
     EQB_PRESSURE_WATCHDOG_INTERVAL: '0.1', ...extra })
+  // SIGKILL is only delivered once the victim is scheduled: on a busy runner its /proc
+  // state still read R right after the watcher returned (2026-12-21, verify-8 three
+  // times; reproduced with 16 CPU burners on 4 cores). After a logged kill, wait for it.
+  const KILL_BOUND_MS = 30_000
+  const goneWithin = (pid, ms) => {
+    for (let waited = 0; waited < ms && !zombieOrGone(pid); waited += 50) spawnSync('sleep', ['0.05'])
+    return zombieOrGone(pid)
+  }
   const watch = (fullAvg60, mainState, extra = {}, timeout = 6000) => {
     setPressure(fullAvg60); setMain(mainState)
     const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
     const run = spawnSync('bash', [watchdog, 'run', String(victim.pid)], { encoding: 'utf8', timeout, env: env(extra) })
-    const alive = !zombieOrGone(victim.pid)
+    const alive = !goneWithin(victim.pid, run.stderr?.includes('"action":"kill-main"') ? KILL_BOUND_MS : 0)
     if (alive) victim.kill('SIGKILL')
     return { run, alive }
   }
@@ -200,20 +208,34 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
   assert(unreadable.alive && unreadable.run.status === 0 && /no readable memory.pressure/.test(unreadable.run.stderr),
     'watchdog exits quietly when memory.pressure is unreadable')
   {
-    // A low reading resets the streak. Interval 2 s, streak 2: pressure is read at
-    // ~2.0, 4.8, 7.6, 10.4 s (each check also samples the main thread for 0.8 s).
-    // Low across the 4.8 s read: with a reset the kill comes after the 10.4 s
-    // read, without one after the 7.6 s read. Look at 9.0 s.
+    // A low reading resets the streak (streak 2). The test follows the watcher's own
+    // per-check trace lines instead of fixed sleeps, so a slow runner cannot shift a
+    // reading across a window (it used to assume reads at 2.0, 4.8, 7.6 s). Interval 1 s
+    // leaves ~1.8 s between checks to change the reading after each trace line.
     setMain('D'); setPressure('90.00')
+    const trace = join(dir, 'reset-trace.log')
+    const traceFd = openSync(trace, 'w')
     const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
     const child = spawn('bash', [watchdog, 'run', String(victim.pid)], {
-      env: env({ EQB_PRESSURE_WATCHDOG_INTERVAL: '2', EQB_PRESSURE_WATCHDOG_STREAK: '2' }), stdio: 'ignore' })
-    spawnSync('sleep', ['3']); setPressure('10.00')
-    spawnSync('sleep', ['3']); setPressure('90.00')
-    spawnSync('sleep', ['3'])
+      env: env({ EQB_PRESSURE_WATCHDOG_INTERVAL: '1', EQB_PRESSURE_WATCHDOG_STREAK: '2', EQB_PRESSURE_WATCHDOG_TRACE: '1' }), stdio: ['ignore', 'ignore', traceFd] })
+    const checks = () => [...readFileSync(trace, 'utf8').matchAll(/"action":"check","fullAvg60":(\d+),"streak":(\d+)/g)]
+      .map(match => ({ avg60: Number(match[1]), streak: Number(match[2]) }))
+    const waitFor = (test, label) => {
+      for (let waited = 0; waited < KILL_BOUND_MS; waited += 50) {
+        if (test(checks())) return
+        spawnSync('sleep', ['0.05'])
+      }
+      throw new Error(`watchdog trace never showed ${label}: ${JSON.stringify(checks())}`)
+    }
+    waitFor(list => list.some(check => check.streak === 1), 'a first high check')
+    setPressure('10.00')
+    waitFor(list => list.some(check => check.avg60 === 10 && check.streak === 0), 'the low reading')
+    setPressure('90.00')
+    const lowAt = checks().findIndex(check => check.avg60 === 10)
+    waitFor(list => list.slice(lowAt).some(check => check.streak === 1), 'the first high check after the low one')
     assert(!zombieOrGone(victim.pid), 'a low reading resets the streak')
-    spawnSync('sleep', ['3'])
-    assert(zombieOrGone(victim.pid), 'the streak rebuilds after the reset and the watchdog then kills')
+    assert(goneWithin(victim.pid, KILL_BOUND_MS), 'the streak rebuilds after the reset and the watchdog then kills')
+    closeSync(traceFd)
     child.kill('SIGKILL'); victim.kill('SIGKILL')
   }
   {
@@ -221,8 +243,9 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
     const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
     const started = spawnSync('bash', [watchdog, 'start', String(victim.pid)], { encoding: 'utf8', timeout: 3000, env: env({}) })
     assert(started.status === 0, 'watchdog start returns at once with status 0')
-    spawnSync('sleep', ['3'])
-    assert(zombieOrGone(victim.pid), 'the detached watcher started by "start" does the kill')
+    // Poll instead of a fixed 3 s wait: the detached watcher needs ~2.7 s, more on a busy runner.
+    assert(goneWithin(victim.pid, KILL_BOUND_MS), 'the detached watcher started by "start" does the kill')
+    victim.kill('SIGKILL')
   }
   const badPid = spawnSync('bash', [watchdog, 'start', ''], { encoding: 'utf8' })
   assert(badPid.status === 0, 'watchdog never fails eqb start on a bad MAINPID')
