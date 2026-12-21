@@ -27,8 +27,9 @@
 | `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |
-| `verify-route-canonical-targets.mjs` | BUB-554（静态）：捕获有路由同步开卷（withReadablePaperGroupWorkset / loadCanonicalConsumption / resolveCanonicalConsumption，含跨文件调用）却既没在 defineRoute 声明 canonicalTargets、也不在写了理由的「handler 首行自己预热」白名单里；或某文件的同步开卷处数目变了没重新归类（新开卷点要先归类再改 OPENER_SITES） |
-| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，依次打答题卡、consumption、草稿卷分页、整卷打开；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），或接口没返回 2xx |
+| `routeCanonicalTargets.test.mjs` (`server/paper-canonical/`) | BUB-554：捕获服务端 beforeHandle 在门禁之前就列出或预热路由声明的卷（被拒的人也触发校验）、canonicalTargets 或预热出错时改变了接口行为、没声明的路由也去预热 |
+| `verify-route-canonical-targets.mjs` | BUB-554（静态）：捕获有路由同步开卷（withReadablePaperGroupWorkset / loadCanonicalConsumption / resolveCanonicalConsumption，含跨文件调用）却既没在 defineRoute 声明 canonicalTargets、也不在写了理由的「handler 首行自己预热」白名单里；或某文件的同步开卷处数目变了没重新归类（新开卷点要先归类再改 OPENER_SITES）；多层路由工厂（route → notebookRoute → defineRoute）注册的路由、把开卷函数当参数传下去的开卷也要认出；白名单条目对不上现有路由也报 |
+| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），或接口没返回 2xx |
 | `blockStudentPdf.test.mjs` (`server/draft-paper/`) | BUB-524：捕获新三款 PDF 分块规划让写作排法压过行距档、续写不单独起块、分页计划格式或行距档位越界仍被接纳 |
 | `pdfUpgradePack.test.mjs` (`server/paper-import/`) | BUB-524：捕获升级包开关关着或 disabled 时仍对外提供、旧发布的包被登记、字节被改的 PDF 仍放出、页数表坏了让开卷失败、建包/回退接口放过非 Agent 或跨站 Owner、核查下载不校验字节；BUB-553 子进程出包丢了错误字段或临时目录、子进程做出的学生打印 HTML 和投影线程版不一致、堆超限时卡住不报 500 |
 | `paperPdfProducts.test.mjs` (`shared/`) | BUB-524：捕获有升级包时旧三款没被替换、超 8 页的有听力小字没排到有听力大字后面或没写「用纸同上」 |

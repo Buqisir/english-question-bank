@@ -89,6 +89,18 @@ function notebookPaperTargets({ context, match }) {
   }
 }
 
+// The restored item is not among the notebook's active rows: read it by id.
+function restoredItemTargets({ context, match }) {
+  if (context.session?.accountKind !== 'human' || !['owner', 'member'].includes(context.session?.role)) return []
+  const db = context.openUserDatabase({ readOnly: true })
+  try {
+    const row = listeningNotebookStore(db, context.resolveDataUserId(context)).item(match[1], match[2])
+    return row ? listeningNotebookRowTargets([row]) : []
+  } finally {
+    db.close()
+  }
+}
+
 function selectionTargets(input) {
   return (Array.isArray(input?.items) ? input.items : [])
     .filter(item => typeof item?.paperId === 'string')
@@ -142,7 +154,7 @@ export function createListeningNotebookRoutes() {
     route('POST', `${itemPath}/restore`, ({ store, context, notebookId, itemId }) => {
       const row = store.restore(notebookId, itemId)
       return { item: createListeningNotebookProjection(context).present(row) }
-    }),
+    }, { canonicalTargets: restoredItemTargets }),
     route('POST', `${itemPath}/move`, ({ store, input, notebookId, itemId }) => {
       store.notebook(notebookId)
       if (!['up', 'down'].includes(input?.direction)) throw invalid('请选择上移或下移。')

@@ -13,6 +13,7 @@
 //   GET  /api/listening-recommendations?stemType=…&mode=new  不带种子题，按设问类型练新题
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
@@ -105,7 +106,7 @@ function signedIn(context) {
   return context.session?.accountKind === 'human' && ['owner', 'member'].includes(context.session.role)
 }
 
-function userRoute(method, pattern, handle, { json = false } = {}) {
+function userRoute(method, pattern, handle, { json = false, canonicalTargets = null, inputTargets = null } = {}) {
   return defineRoute(method, pattern, async ({ request, response, context, url }) => {
     response.setHeader('cache-control', 'private, no-store')
     if (!signedIn(context)) {
@@ -123,6 +124,8 @@ function userRoute(method, pattern, handle, { json = false } = {}) {
           throw invalid('请求正文不是有效的 JSON。')
         }
       }
+      // BUB-554: papers named only by the body are validated in the worker first.
+      if (inputTargets) await prepareBodyCanonicalTargets(context, bodyTargets(inputTargets, input))
       context.sendJson(response, 200, await handle({ request, context, input, url }))
     } catch (error) {
       if (response.destroyed) return
@@ -133,7 +136,15 @@ function userRoute(method, pattern, handle, { json = false } = {}) {
       if (!error.status) throw error
       context.sendJson(response, error.status, { error: error.message, code: error.code })
     }
-  })
+  }, { canonicalTargets })
+}
+
+function bodyTargets(inputTargets, input) {
+  try {
+    return inputTargets(input) ?? []
+  } catch {
+    return []
+  }
 }
 
 function withUserDb(context, readOnly, action) {
@@ -496,16 +507,31 @@ async function uploadLabels({ request, response, match, context }) {
   }
 }
 
+// BUB-554: the material and attempt routes present questions from their papers'
+// current publications (createListeningNotebookProjection); a cold one would be
+// validated on the main thread. Declared here so the worker validates it first.
+function queryPaperTarget({ context, url }) {
+  if (!signedIn(context)) return []
+  const paperId = url.searchParams.get('paperId') ?? ''
+  return PAPER_ID_PATTERN.test(paperId) ? [{ paperId, consumerId: 'screen' }] : []
+}
+
+function itemPaperTargets(input) {
+  return (Array.isArray(input?.items) ? input.items.slice(0, MAX_ATTEMPTS) : [])
+    .filter(item => typeof item?.paperId === 'string' && PAPER_ID_PATTERN.test(item.paperId))
+    .map(item => ({ paperId: item.paperId, consumerId: 'screen' }))
+}
+
 export function createListeningRecRoutes() {
   return [
-    userRoute('POST', /^\/api\/listening-attempts$/, saveAttempts, { json: true }),
+    userRoute('POST', /^\/api\/listening-attempts$/, saveAttempts, { json: true, inputTargets: itemPaperTargets }),
     userRoute('GET', /^\/api\/listening-recommendations$/, recommendations),
-    userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial),
+    userRoute('GET', /^\/api\/listening-recommendations\/material$/, recommendedMaterial, { canonicalTargets: queryPaperTarget }),
     userRoute('GET', /^\/api\/listening-mistakes$/, mistakes),
     userRoute('GET', /^\/api\/listening-progress\/units$/, unitProgress),
     userRoute('GET', /^\/api\/listening-skills$/, skills),
     userRoute('POST', /^\/api\/listening-sessions$/, saveSession, { json: true }),
-    userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial),
+    userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial, { canonicalTargets: queryPaperTarget }),
     userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]

@@ -19,6 +19,7 @@
 // A probe that does not answer 2xx also fails.
 //
 // Usage: node scripts/verify-heavy-routes-main-thread.mjs [--only answer-sheet,consumption] [--json OUT]
+//   --save DIR keeps each probe's response body as DIR/<probe>.<pdf|json|bin>.
 //   EQB_HEAVY_ROUTES_NODE_ARGS='--cpu-prof --cpu-prof-dir=DIR' profiles the API server.
 //   EQB_HEAVY_ROUTES_ALLOW_RENDER_STALLS=1 reports render-pipeline stalls (no
 //   canonical phase, inside a PDF render) as warnings only, until BUB-554 B moves
@@ -39,6 +40,7 @@ const option = name => {
 const ONLY = option('only')?.split(',') ?? null
 const PAPER_OVERRIDES = new Map(args.flatMap((value, index) => args[index - 1] === '--paper' ? [value.split('=')] : []))
 const JSON_OUT = option('json')
+const SAVE_DIR = option('save') // keep each probe's response body (byte comparisons across revisions)
 const STALL_WARN_MS = 200
 const STALL_FAIL_CPU_MS = 150
 const SETTLE_MS = Number(process.env.EQB_HEAVY_ROUTES_SETTLE_MS || 26_000)
@@ -57,7 +59,8 @@ const PAPERS = {
   draft: 'paper-2024-i',
   open: 'paper-2023-i',
 }
-const PROBE_KEYS = { 'answer-sheet': 'answerSheet', consumption: 'consumption', 'draft-pagination': 'draft', 'paper-browse-open': 'open' }
+const WARMUP_PAPER = 'paper-2020-bing'
+const PROBE_KEYS = { 'answer-sheet': 'answerSheet', consumption: 'consumption', 'draft-pagination': 'draft', 'draft-print-pdf': 'draft', 'paper-browse-open': 'open' }
 for (const [probe, paperId] of PAPER_OVERRIDES) {
   if (!PROBE_KEYS[probe] || !/^paper-[a-z0-9-]+$/.test(paperId || '')) throw new Error(`--paper expects <probe>=<paperId>, got ${probe}=${paperId}`)
   PAPERS[PROBE_KEYS[probe]] = paperId
@@ -75,12 +78,22 @@ for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exi
 const db = path.join(work, 'qb.sqlite')
 const udb = path.join(work, 'ud.sqlite')
 const assets = path.join(work, 'assets')
-for (const paperId of new Set(Object.values(PAPERS))) {
+if (Object.values(PAPERS).includes(WARMUP_PAPER)) throw new Error(`${WARMUP_PAPER} is the warm-up paper; probe another one`)
+for (const paperId of new Set([...Object.values(PAPERS), WARMUP_PAPER])) {
   seedConfirmedCanonicalDraftFixture({ repositoryRoot: ROOT, bankDbPath: db, paperAssetsDir: assets, paperId })
 }
 const created = spawnSync(process.execPath, ['scripts/create-user.mjs', '--username', OWNER.username, '--password', OWNER.password, '--role', 'owner'],
   { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
 if (created.status !== 0) throw new Error(`create-user failed: ${created.stderr}`)
+
+async function assertPortFree() {
+  try {
+    await fetch(`${BASE}/api/health`)
+  } catch {
+    return
+  }
+  throw new Error(`port ${API_PORT} already answers: set EQB_HEAVY_ROUTES_API_PORT to a free port`)
+}
 
 function startApi(label) {
   const events = []
@@ -147,7 +160,7 @@ async function call(method, pathname, body) {
   const bytes = Buffer.from(await response.arrayBuffer())
   let json = null
   if ((response.headers.get('content-type') || '').includes('json')) try { json = JSON.parse(bytes.toString('utf8')) } catch {}
-  return { status: response.status, bytes: bytes.length, json, type: response.headers.get('content-type') }
+  return { status: response.status, bytes: bytes.length, body: bytes, json, type: response.headers.get('content-type') }
 }
 
 async function login() {
@@ -156,6 +169,7 @@ async function login() {
 }
 
 // ---- 1. setup: the owner's current draft holds one paper's groups ----
+await assertPortFree()
 const setup = startApi('setup')
 await waitHealthy(setup)
 await login()
@@ -175,14 +189,24 @@ const PROBES = [
   { id: 'answer-sheet', method: 'GET', path: `/api/paper-browse/answer-sheet?paperId=${PAPERS.answerSheet}`, render: true },
   { id: 'consumption', method: 'GET', path: `/api/paper-canonical/consumption?paperId=${PAPERS.consumption}` },
   { id: 'draft-pagination', method: 'GET', path: `/api/draft-papers/${draftId}/pagination?product=student`, render: true },
+  { id: 'draft-print-pdf', method: 'POST', path: `/api/draft-papers/${draftId}/print-pdf`, body: { product: 'student' }, render: true },
   { id: 'paper-browse-open', method: 'GET', path: `/api/paper-browse/open?paperId=${PAPERS.open}` },
 ].filter(probe => !ONLY || ONLY.includes(probe.id))
 
+await assertPortFree()
 const cold = startApi('cold')
 await waitHealthy(cold)
 await login()
 console.log(`[heavy-routes] waiting ${Math.round(SETTLE_MS / 1000)} s for startup warmups to settle`)
 await new Promise(resolve => setTimeout(resolve, SETTLE_MS))
+// The process's first PDF loads playwright-core (~400 ms main-thread compile) and
+// launches Chromium: a one-time cost per process that BUB-554 B removes (rendering
+// moves to its own process). One untimed answer sheet on its own paper pays it here.
+{
+  const warm = await call('GET', `/api/paper-browse/answer-sheet?paperId=${WARMUP_PAPER}`)
+  if (warm.status !== 200) throw new Error(`warm-up answer sheet failed: ${warm.status}`)
+  await new Promise(resolve => setTimeout(resolve, 600))
+}
 
 const allowRenderStalls = process.env.EQB_HEAVY_ROUTES_ALLOW_RENDER_STALLS === '1'
 const results = []
@@ -190,7 +214,7 @@ let failures = 0
 for (const probe of PROBES) {
   const from = cold.events.length
   const started = performance.now()
-  const response = await call(probe.method, probe.path)
+  const response = await call(probe.method, probe.path, probe.body)
   const wallMs = Math.round(performance.now() - started)
   // Stall lines are written on the next turn after the stall: give them a moment.
   await new Promise(resolve => setTimeout(resolve, 600))
@@ -209,6 +233,10 @@ for (const probe of PROBES) {
     const label = `loop-stall ${stall.ms} ms (main-thread cpu ${stall.cpuMs ?? '?'} ms, read ${stall.readKb ?? '?'} KB)`
     if (cpuBound && !(allowRenderStalls && probe.render && !canonicalOnMain)) problems.push(label)
     else console.warn(`WARN ${probe.id}: ${label}`)
+  }
+  if (SAVE_DIR) {
+    const extension = (response.type || '').includes('pdf') ? 'pdf' : (response.type || '').includes('json') ? 'json' : 'bin'
+    writeFileSync(path.join(SAVE_DIR, `${probe.id}.${extension}`), response.body)
   }
   const result = { id: probe.id, status: response.status, bytes: response.bytes, wallMs, maxStallMs: maxStall, stalls,
     syncCold: syncCold.length, phases: request?.phases ?? null, problems }

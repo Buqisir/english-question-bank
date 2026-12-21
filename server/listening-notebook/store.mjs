@@ -193,6 +193,11 @@ export function listeningNotebookStore(db, userId) {
         return { changed: true }
       })
     },
+    // One item of this user's notebook, removed or not (BUB-554 restore targets).
+    item(id, itemId) {
+      notebook(id)
+      return db.prepare('SELECT * FROM listening_notebook_items WHERE notebook_id = ? AND id = ?').get(id, itemId) ?? null
+    },
     restore(id, itemId) {
       return mutateItems(id, () => {
         const row = db.prepare('SELECT * FROM listening_notebook_items WHERE notebook_id = ? AND id = ?').get(id, itemId)

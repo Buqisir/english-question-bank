@@ -5,6 +5,7 @@
 //   GET  /api/listening-replay/attempted   做过题的材料键（卷|段），题本连播用它只放做过的
 // 都只读用户库里这个人的作答和离线标签快照；只有点开某一段时才读卷（复用「我的错题」的取段接口）。
 import { defineRoute } from '../router/index.mjs'
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
@@ -27,7 +28,7 @@ function signedIn(context) {
   return context.session?.accountKind === 'human' && ['owner', 'member'].includes(context.session.role)
 }
 
-function userRoute(method, pattern, handle, { json = false } = {}) {
+function userRoute(method, pattern, handle, { json = false, canonicalTargets = null, inputTargets = null } = {}) {
   return defineRoute(method, pattern, async ({ request, response, context, url }) => {
     response.setHeader('cache-control', 'private, no-store')
     if (!signedIn(context)) {
@@ -45,6 +46,8 @@ function userRoute(method, pattern, handle, { json = false } = {}) {
           throw invalid('请求正文不是有效的 JSON。')
         }
       }
+      // BUB-554: papers named only by the body are validated in the worker first.
+      if (inputTargets) await prepareBodyCanonicalTargets(context, bodyTargets(inputTargets, input))
       context.sendJson(response, 200, await handle({ context, input, url }))
     } catch (error) {
       if (response.destroyed) return
@@ -55,7 +58,15 @@ function userRoute(method, pattern, handle, { json = false } = {}) {
       if (!error.status) throw error
       context.sendJson(response, error.status, { error: error.message, code: error.code })
     }
-  })
+  }, { canonicalTargets })
+}
+
+function bodyTargets(inputTargets, input) {
+  try {
+    return inputTargets(input) ?? []
+  } catch {
+    return []
+  }
 }
 
 /** 这个人的全部听力作答（今日听力只看今天之前的；500 人规模每人至多几千行）。 */
@@ -211,7 +222,7 @@ function attempted({ context }) {
 export function createListeningTodayRoutes() {
   return [
     userRoute('GET', /^\/api\/listening-today$/, ({ context, url }) => buildToday(context, { timeZone: url.searchParams.get('tz') || undefined })),
-    userRoute('POST', /^\/api\/listening-today\/dictation-cards$/, addDictationCard, { json: true }),
+    userRoute('POST', /^\/api\/listening-today\/dictation-cards$/, addDictationCard, { json: true, inputTargets: input => typeof input?.paperId === 'string' && PAPER_ID_PATTERN.test(input.paperId) ? [{ paperId: input.paperId, consumerId: 'screen' }] : [] }),
     userRoute('GET', /^\/api\/listening-replay\/recent$/, recent),
     userRoute('GET', /^\/api\/listening-replay\/attempted$/, attempted),
   ]

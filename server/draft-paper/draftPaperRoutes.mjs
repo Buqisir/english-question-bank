@@ -206,7 +206,9 @@ export function createDraftPaperRoutes() {
   return draftPaperRouteList().map(route => defineRoute(route.method, route.pattern,
     args => withServerTiming(args.response, () => route.handle(args)), {
       ownerOnly: route.ownerOnly,
-      canonicalTargets: route.canonicalTargets ?? (route.pattern.source.startsWith(DRAFT_BY_ID_SOURCE) ? draftByIdTargets : null),
+      // DELETE /:id only removes the draft and opens no paper.
+      canonicalTargets: route.canonicalTargets ?? (route.pattern.source.startsWith(DRAFT_BY_ID_SOURCE)
+        && !(route.method === 'DELETE' && route.pattern.source === `${DRAFT_BY_ID_SOURCE}$`) ? draftByIdTargets : null),
     }))
 }
 

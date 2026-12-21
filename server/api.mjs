@@ -18,7 +18,7 @@ import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { alertTargetsFromEnv, createAlertDelivery, startAlertWatcher } from './monitoring/alertWatcher.mjs'
 import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
-import { closeChromiumPool, preloadChromiumModule } from './draft-paper/chromiumPool.mjs'
+import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
 import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
@@ -4809,7 +4809,8 @@ async function handleRequest(request, response) {
           // Versions without stored playback bytes are served from the version directory below.
           // Keep the full validation for them: it checks those bytes against the bound sha256.
           // BUB-554: in the worker first, so it is not done cold on the main thread.
-          await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }])
+          // A failed prepare (e.g. the bank cannot be opened) leaves the load below to validate as before.
+          await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }]).catch(() => {})
           loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
         sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
@@ -4899,14 +4900,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
   // The validator identity (~0.5 s of file hashing) is computed in the worker after startup settles.
   setTimeout(() => { void prewarmCanonicalValidatorIdentity().catch(() => {}) }, 20_000).unref()
-  // BUB-554: load Playwright before the first PDF needs it (its first require is a ~400 ms main-thread compile).
-  setTimeout(() => {
-    try {
-      preloadChromiumModule()
-    } catch (error) {
-      logError('chromium-preload-failed', error)
-    }
-  }, 22_000).unref()
   const validatedCachePass = startValidatedCacheSchedule({
     rootDir,
     onMismatch(audit) {

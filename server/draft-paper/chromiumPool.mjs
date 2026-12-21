@@ -113,13 +113,6 @@ function registerExitHookOnce() {
   })
 }
 
-// BUB-554: the first require of playwright-core compiles its bundle on the
-// main thread (~400 ms measured): done at the first PDF, it stalls every request
-// in flight. The server calls this once after startup settles instead.
-export function preloadChromiumModule() {
-  require('playwright-core')
-}
-
 async function launchBrowser() {
   const { chromium } = require('playwright-core')
   // All browser-backed routes use the same pinned full Chromium. The explicit

@@ -37,6 +37,7 @@ const OPENER_SITES = {
   'server/api.mjs': [2, 'withReadablePaperGroupWorkset itself (callers prepare); legacy playback fallback awaits prepareCanonicalTargets first'],
   'server/community/reportRoutes.mjs': [1, 'submit prepares the body paper (prepareBodyCanonicalTargets)'],
   'server/draft-paper/draftPaperStore.mjs': [3, 'draft routes declare their sources (canonicalTargets by draft id); added groups prepared after the body'],
+  'server/listening-notebook/projection.mjs': [2, 'createListeningNotebookProjection: notebook, share, restore, listening-rec material/attempt and listening-today routes declare or prepare their papers'],
   'server/exports/exportImplementation.mjs': [1, 'exportPrintHtml has no request caller'],
   'server/listening-notebook/sharing.mjs': [1, 'shared notebook routes declare their rows\' papers (publicRoute canonicalTargets)'],
   'server/listening-renditions/routes.mjs': [1, 'upload declares its path paper (canonicalTargets)'],
@@ -65,6 +66,8 @@ const EXPLICIT = {
   'server/paper-canonical/consumerRoutes.mjs::^\\/api\\/paper-canonical\\/consumption$': 'prepare and open share one read snapshot',
   'server/community/reportRoutes.mjs::^\\/api\\/community\\/reports$': 'the paper comes from the body',
   'server/my-space/mySpaceRoutes.mjs::^\\/api\\/my-space\\/artifacts$': 'the draft comes from the body',
+  'server/listening-rec/routes.mjs::^\\/api\\/listening-attempts$': 'the attempted papers come from the body (userRoute inputTargets)',
+  'server/listening-today/routes.mjs::^\\/api\\/listening-today\\/dictation-cards$': 'the paper comes from the body (userRoute inputTargets)',
 }
 
 function walk(node, visit, parent = null) {
@@ -81,11 +84,21 @@ function walk(node, visit, parent = null) {
 const calleeName = node => node.callee.type === 'Identifier' ? node.callee.name
   : node.callee.type === 'MemberExpression' && !node.callee.computed ? node.callee.property.name : null
 
+// Names a node calls, plus opener names handed to a call as a bare argument
+// (readSource(loadCanonicalConsumption, …) opens through its callee).
 function calledNames(node) {
   const names = new Set()
-  walk(node, child => { if (child.type === 'CallExpression') { const name = calleeName(child); if (name) names.add(name) } })
+  walk(node, child => {
+    if (child.type !== 'CallExpression') return
+    const name = calleeName(child)
+    if (name) names.add(name)
+    if (name !== 'Boolean') for (const arg of child.arguments) if (arg.type === 'Identifier' && OPENERS.has(arg.name)) names.add(arg.name)
+  })
   return names
 }
+const isOpenerSite = node => node.type === 'CallExpression'
+  && (OPENERS.has(calleeName(node))
+    || (calleeName(node) !== 'Boolean' && node.arguments.some(arg => arg.type === 'Identifier' && OPENERS.has(arg.name))))
 
 export function analyzeSource(file, source, crossFileOpeners = new Set()) {
   const ast = parse(source, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true })
@@ -113,32 +126,59 @@ export function analyzeSource(file, source, crossFileOpeners = new Set()) {
   const nodeReaches = (node, target) => [...calledNames(node)].some(name => target(name) || (functions.has(name) && reaches(name, target)))
   const identifierReaches = (node, target) => node.type === 'Identifier' && functions.has(node.name) && reaches(node.name, target)
 
-  // Route factories: same-file functions that call defineRoute with a pattern built
-  // from one of their own parameters (route(method, pattern, handle) and the like).
-  // One that passes canonicalTargets declares for everything it registers. A function
-  // that only returns fixed defineRoute calls (createXRoutes) is not a factory.
-  const factories = new Map()
-  for (const [name, fn] of functions) {
-    const params = new Set(fn.params.flatMap(param => param.type === 'Identifier' ? [param.name]
-      : param.type === 'AssignmentPattern' && param.left.type === 'Identifier' ? [param.left.name] : []))
-    let calls = false
-    let declares = false
-    walk(fn.body, node => {
-      if (node.type === 'CallExpression' && calleeName(node) === 'defineRoute') {
-        const usesParam = arg => { let found = false; walk(arg, child => { if (child.type === 'Identifier' && params.has(child.name)) found = true }); return found }
-        if (node.arguments[1] && usesParam(node.arguments[1])) calls = true
-      }
-      if (node.type === 'Property' && node.key?.name === 'canonicalTargets'
-        && !(node.value.type === 'Literal' && node.value.value === null)) declares = true
+  // Route factories: same-file functions that register a route (defineRoute, or
+  // another factory, to any depth) with a pattern built from one of their own
+  // parameters (route(method, path, handle) → notebookRoute(…) → defineRoute).
+  // A function that only returns fixed defineRoute calls (createXRoutes) is not one.
+  // A factory either declares for everything it registers ('declares': a concrete
+  // canonicalTargets value), forwards what its caller passes ('forwards': the value
+  // is one of its own parameters or their destructured names), or neither.
+  const paramNames = fn => {
+    const names = new Set()
+    for (const param of fn.params) walk(param, child => {
+      if (child.type === 'Identifier') names.add(child.name)
     })
-    if (calls) factories.set(name, declares)
+    return names
   }
-  // Only canonicalTargets whose value is not null/undefined declares (e.g. `canonicalTargets = null` defaults don't).
+  const isNullish = value => (value.type === 'Literal' && value.value === null)
+    || (value.type === 'Identifier' && value.name === 'undefined')
+  const factories = new Map()
+  for (let changed = true; changed;) {
+    changed = false
+    for (const [name, fn] of functions) {
+      if (factories.has(name)) continue
+      const params = paramNames(fn)
+      const usesParam = arg => { let found = false; walk(arg, child => { if (child.type === 'Identifier' && params.has(child.name)) found = true }); return found }
+      let calls = false
+      walk(fn.body, node => {
+        if (node.type !== 'CallExpression') return
+        const callee = calleeName(node)
+        if (callee !== 'defineRoute' && !factories.has(callee)) return
+        if (node.arguments[1] && usesParam(node.arguments[1])) calls = true
+      })
+      if (!calls) continue
+      let mode = 'none'
+      walk(fn.body, node => {
+        if (node.type !== 'Property' || node.key?.name !== 'canonicalTargets' || isNullish(node.value)) return
+        if (node.value.type === 'Identifier' && params.has(node.value.name)) { if (mode === 'none') mode = 'forwards' }
+        else mode = 'declares'
+      })
+      // A factory registering through another factory inherits its mode when it has none of its own.
+      if (mode === 'none') walk(fn.body, node => {
+        if (node.type === 'CallExpression' && factories.get(calleeName(node)) === 'declares') mode = 'declares'
+        if (node.type === 'CallExpression' && factories.get(calleeName(node)) === 'forwards' && mode === 'none') mode = 'forwards'
+      })
+      factories.set(name, mode)
+      changed = true
+    }
+  }
+  // Only a canonicalTargets with a value declares: `canonicalTargets = null`
+  // defaults and nullish values do not.
   const declaresTargets = node => {
     let found = false
     walk(node, child => {
       if (child.type === 'Property' && child.key?.name === 'canonicalTargets'
-        && !(child.value.type === 'Literal' && child.value.value === null)) found = true
+        && child.value.type !== 'AssignmentPattern' && !isNullish(child.value)) found = true
     })
     return found
   }
@@ -151,15 +191,19 @@ export function analyzeSource(file, source, crossFileOpeners = new Set()) {
     if (!isDefine && !factories.has(name)) return
     const patternArg = node.arguments.find(arg => arg.regex || arg.type === 'TemplateLiteral' || arg.type === 'Identifier' && /pattern|path|root/i.test(arg.name))
     if (!patternArg) return
-    // defineRoute inside a route factory: the factory's registrations are checked instead.
-    if (isDefine && [...factories.keys()].some(fname => functions.get(fname).start <= node.start && node.end <= functions.get(fname).end)) return
+    // A registration inside a route factory: the factory's own callers are checked instead.
+    if ([...factories.keys()].some(fname => functions.get(fname).start <= node.start && node.end <= functions.get(fname).end)) return
     const pattern = patternArg.regex ? patternArg.regex.pattern : source.slice(patternArg.start, patternArg.end)
     const handlerArgs = node.arguments.filter(arg => arg !== patternArg)
     const opens = handlerArgs.some(arg => nodeReaches(arg, isOpener) || identifierReaches(arg, isOpener))
     const via = opens ? [...new Set(handlerArgs.flatMap(arg => [...calledNames(arg), ...(arg.type === 'Identifier' ? [arg.name] : [])]))]
       .filter(name => isOpener(name) || (functions.has(name) && reaches(name, isOpener))) : []
+    // A factory that prepares the body's papers (inputTargets) prepares for a caller that passes them.
+    const hasInputTargets = node.arguments.some(arg => arg.type === 'ObjectExpression'
+      && arg.properties.some(prop => prop.key?.name === 'inputTargets' && !isNullish(prop.value)))
     const prepares = handlerArgs.some(arg => nodeReaches(arg, isPrepare) || identifierReaches(arg, isPrepare))
-    const declares = declaresTargets(node) || (!isDefine && factories.get(name))
+      || (!isDefine && hasInputTargets && reaches(name, isPrepare))
+    const declares = declaresTargets(node) || (!isDefine && factories.get(name) === 'declares')
     routes.push({ file, pattern, opens, via, declares, prepares, line: source.slice(0, node.start).split('\n').length })
   })
 
@@ -171,7 +215,7 @@ export function analyzeSource(file, source, crossFileOpeners = new Set()) {
 
   let openerSites = 0
   walk(ast, node => {
-    if (node.type === 'CallExpression' && OPENERS.has(calleeName(node))) openerSites += 1
+    if (isOpenerSite(node)) openerSites += 1
   })
   return { routes, openerSites, reachingNames }
 }
@@ -202,6 +246,30 @@ function main() {
     assert.equal(byPattern['^\\/api\\/fixture\\/declared$'].declares, true, 'fixture: canonicalTargets counts as declared')
     assert.equal(byPattern['^\\/api\\/fixture\\/plain$'].opens, false, 'fixture: a route that does not open is not flagged')
   }
+  // Self-check: routes registered through a chain of factories (route → baseRoute →
+  // defineRoute) are analysed; a factory forwarding `{ canonicalTargets }` with a
+  // `= null` default declares only where its caller passes one; an opener handed
+  // to a call as a value opens.
+  {
+    const fixture = `
+      import { defineRoute } from '../router/index.mjs'
+      function readSource(open, id) { return open({ paperId: id }) }
+      function present({ loadCanonicalConsumption }, id) { return readSource(loadCanonicalConsumption, id) }
+      function baseRoute(method, path, handle, { canonicalTargets = null } = {}) {
+        return defineRoute(method, new RegExp(path), input => handle(input), { canonicalTargets })
+      }
+      function route(method, path, handle, options) { return baseRoute(method, path, ({ context }) => handle(context), options) }
+      export const routes = [
+        route('GET', \`/api/chain/missing\`, context => present(context, 'p')),
+        route('GET', \`/api/chain/declared\`, context => present(context, 'p'), { canonicalTargets: () => [] }),
+      ]`
+    const { routes } = analyzeSource('fixture.mjs', fixture)
+    const byPattern = Object.fromEntries(routes.map(route => [route.pattern, route]))
+    assert.equal(routes.length, 2, 'fixture: both routes behind two factories are found')
+    assert.equal(byPattern['`/api/chain/missing`'].opens, true, 'fixture: an opener passed as a value is followed')
+    assert.equal(byPattern['`/api/chain/missing`'].declares, false, 'fixture: a forwarded null default is not a declaration')
+    assert.equal(byPattern['`/api/chain/declared`'].declares, true, 'fixture: the caller of a forwarding factory declares')
+  }
 
   // Names too generic to follow across files: a route calling `.load(` is not taken
   // to call some other module's load.
@@ -222,11 +290,13 @@ function main() {
 
   const failures = []
   const sites = {}
+  const routesByKey = new Map()
   for (const { file, source } of files) {
     const { routes, openerSites } = analyzeSource(file, source, crossFileOpeners)
     if (openerSites) sites[file] = openerSites
     // Draft routes on one draft get canonicalTargets from createDraftPaperRoutes by pattern.
     const draftById = file === 'server/draft-paper/draftPaperRoutes.mjs' && source.includes('DRAFT_BY_ID_SOURCE')
+    for (const route of routes) routesByKey.set(`${file}::${route.pattern}`, route)
     for (const route of routes) {
       if (!route.opens) continue
       const key = `${file}::${route.pattern}`
@@ -247,9 +317,15 @@ function main() {
   for (const file of Object.keys(OPENER_SITES)) {
     if (!sites[file]) failures.push(`${file}: pinned in OPENER_SITES but has no synchronous canonical open now — remove the entry`)
   }
-  for (const key of [...Object.keys(EXPLICIT), ...Object.keys(NOT_OPENING)]) {
-    const [file] = key.split('::')
-    if (!readFileSync(path.join(root, file), 'utf8')) failures.push(`EXPLICIT names a missing file: ${key}`)
+  // A whitelist entry must still name a route: an explicit one that opens and
+  // prepares, a not-opening one that the analysis takes to open.
+  for (const key of Object.keys(EXPLICIT)) {
+    const route = routesByKey.get(key)
+    if (!route || !route.opens || !route.prepares) failures.push(`EXPLICIT names no route that opens and prepares now: ${key} — update or remove it`)
+  }
+  for (const key of Object.keys(NOT_OPENING)) {
+    const route = routesByKey.get(key)
+    if (!route || !route.opens) failures.push(`NOT_OPENING names no route the analysis takes to open: ${key} — remove it`)
   }
 
   if (failures.length) {
