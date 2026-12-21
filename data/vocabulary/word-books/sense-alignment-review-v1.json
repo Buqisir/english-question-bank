@@ -6612,8 +6612,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1444-conflict",
    "teachingSense": "矛盾",
-   "pick": "s3",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+   "pick": null,
+   "note": "s3 是分词形容词 conflicted，按 BUB-518 归派生词条，不留在原词卡上；s1「冲突」已有自己的卡，这张删掉（指导线程 2026-12-20 定）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1807-accompany",

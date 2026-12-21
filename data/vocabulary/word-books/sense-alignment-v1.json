@@ -2234,7 +2234,7 @@
 {"gaokaoEntryId":"gaokao-frequency-1442-france","headword":"France","teachingSense":"法国","entryId":"w:france","senseId":"w:france#s1","method":"single-sense","score":null},
 {"gaokaoEntryId":"gaokao-frequency-1443-blood","headword":"blood","teachingSense":"血","entryId":"w:blood","senseId":"w:blood#s1","method":"rule","score":1.004},
 {"gaokaoEntryId":"gaokao-frequency-1444-conflict","headword":"conflict","teachingSense":"冲突","entryId":"w:conflict","senseId":"w:conflict#s1","method":"review","score":null},
-{"gaokaoEntryId":"gaokao-frequency-1444-conflict","headword":"conflict","teachingSense":"矛盾","entryId":"w:conflict","senseId":"w:conflict#s3","method":"review","score":null,"note":"词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"},
+{"gaokaoEntryId":"gaokao-frequency-1444-conflict","headword":"conflict","teachingSense":"矛盾","entryId":"w:conflict","senseId":null,"method":"review","score":null,"note":"s3 是分词形容词 conflicted，按 BUB-518 归派生词条，不留在原词卡上；s1「冲突」已有自己的卡，这张删掉（指导线程 2026-12-20 定）"},
 {"gaokaoEntryId":"gaokao-frequency-1445-peace","headword":"peace","teachingSense":"和平","entryId":"w:peace","senseId":"w:peace#s1","method":"rule","score":1},
 {"gaokaoEntryId":"gaokao-frequency-1446-planet","headword":"planet","teachingSense":"行星","entryId":"w:planet","senseId":"w:planet#s1","method":"single-sense","score":null},
 {"gaokaoEntryId":"gaokao-frequency-1447-dozen","headword":"dozen","teachingSense":"一打","entryId":"w:dozen","senseId":"w:dozen#s1","method":"single-sense","score":null},
