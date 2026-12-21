@@ -1,3 +1,4 @@
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { compileFixture } from '../../shared/sentence-analysis/compileFixture.mjs'
@@ -309,6 +310,8 @@ export function createPaperSentenceAnalysisRuntime({
     requireAuth(context)
     if (!enabled) throw serviceError('SENTENCE_ANALYSIS_UNAVAILABLE', 'Sentence analysis is disabled', 503)
     if (!apiKey) throw serviceError('SENTENCE_ANALYSIS_UNAVAILABLE', 'Sentence analysis is not configured', 503)
+    // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
+    await prepareBodyCanonicalTargets(context, typeof body?.paperId === 'string' ? [{ paperId: body.paperId, consumerId: 'screen' }] : [])
     const { target, context: previous } = verifyTarget(body)
     const key = createHash('sha256').update(`${model}\n${PROMPT_VERSION}\n${previous}\n${target.sentenceText}`).digest('hex')
     let analysis = cache.get(key)

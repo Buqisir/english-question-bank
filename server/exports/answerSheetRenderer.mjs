@@ -11,7 +11,7 @@
 import { ANSWER_SHEET_LAYOUTS, GENERIC_WRITING_LINES } from '../../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetModel } from '../../shared/answer-sheet/answerSheetModel.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
-import { embeddedPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
+import { rendererPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -338,6 +338,10 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 `
 }
 
+// Renderer form (BUB-554): the sheet only ever becomes a PDF, so its fonts are
+// named by the render origin (a few KB) instead of ~32 MB of embedded base64
+// that setPaperContent would at once swap back out on the main thread (about
+// 200 ms per render, plus building the base64 once per process).
 export function buildAnswerSheetHtml(model) {
   const { layout, pages, fit } = packAnswerSheet(model)
   const total = pages.length
@@ -348,7 +352,7 @@ export function buildAnswerSheetHtml(model) {
     <div class="footer">练习用答题卡 · ${esc(model.title)} · 第 ${index + 1} 面（共 ${total} 面）</div>
   </div>`).join('')
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(model.title)} 英语答题卡</title>
-<style>${embeddedPaperFontCss()}${styles(layout)}</style></head><body class="color-${model.color === 'red' ? 'red' : 'ink'}" data-layout="${layout.id}" data-listening="${model.listening}" data-line-pitch="${fit.linePitch}" data-compact="${fit.compact}">${body}</body></html>`
+<style>${rendererPaperFontCss()}${styles(layout)}</style></head><body class="color-${model.color === 'red' ? 'red' : 'ink'}" data-layout="${layout.id}" data-listening="${model.listening}" data-line-pitch="${fit.linePitch}" data-compact="${fit.compact}">${body}</body></html>`
 }
 
 export function answerSheetFileName(model) {

@@ -1314,6 +1314,11 @@ export function buildPrintHtml({
   footerLabel = null,
   // 共享打印抬头「班级 ____ 姓名 ____」（Owner 2026-12-11）：标题下一行，学生卷才印。
   nameLine = false,
+  // BUB-554: font CSS for the document. Default: the fonts embedded as base64
+  // (~32 MB; standalone HTML). A caller that only hands the HTML to the
+  // renderer passes rendererPaperFontCss(), sparing the main thread building,
+  // hashing and swapping that string on every render.
+  paperFontCss = null,
 }) {
   assertPrintVisibleStructure(canonicalConsumption)
   const renumberCanonical = sequentialQuestionNumbers === true
@@ -2475,7 +2480,7 @@ export function buildPrintHtml({
 <!-- Font data is browser CSS, not paged-media CSS. Keep it out of Paged.js's
      CSS-tree parser (24-bit offsets cannot address a full OTF bundle). -->
 <style data-pagedjs-ignore>
-${embeddedPaperFontCss()}
+${paperFontCss ?? embeddedPaperFontCss()}
 </style>
 <style>
 ${fontRenderingCss}

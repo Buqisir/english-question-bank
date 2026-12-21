@@ -192,6 +192,9 @@ export function createVocabularyNotebookRuntime({
   pickHeadword,
   lookupWord,
   loadPaper: loadPaperOverride,
+  // BUB-554: (paperIds) => Promise; validates cold papers off the main thread before
+  // the synchronous loadPaper below opens them. Optional; failures are ignored.
+  preparePapers = null,
   getOtterIndex = () => null,
   getOtterDictionary = () => null,
   masteryReader = null,
@@ -274,6 +277,17 @@ export function createVocabularyNotebookRuntime({
       groups: groupMeta(consumption),
     }
   }
+  async function warmPapers(paperIds) {
+    if (!preparePapers || loadPaperOverride) return
+    const ids = [...new Set(paperIds.filter(paperId => typeof paperId === 'string' && paperId))]
+    if (!ids.length) return
+    try {
+      await preparePapers(ids)
+    } catch {
+      // Preparing is only a head start: loadPaper validates as before.
+    }
+  }
+
   function tryLoadPaper(paperId) {
     try {
       return loadPaper(paperId)
@@ -596,6 +610,7 @@ export function createVocabularyNotebookRuntime({
   }
 
   async function add(userId, body, { viewer } = {}) {
+    await warmPapers([body?.item?.paperId, body?.paperId])
     if (body?.schemaVersion === NOTEBOOK_ADD_V2_SCHEMA) {
       for (const key of Object.keys(body)) if (!V2_KEYS.has(key)) throw invalid()
       const clientMutationId = readClientMutationId(body.clientMutationId)
@@ -614,6 +629,7 @@ export function createVocabularyNotebookRuntime({
     const clientMutationId = readClientMutationId(body.clientMutationId, 72)
     if (!Array.isArray(body.items) || body.items.length === 0) throw invalid()
     if (body.items.length > NOTEBOOK_BATCH_LIMIT) throw fail('NOTEBOOK_LIMIT', `一次最多加入 ${NOTEBOOK_BATCH_LIMIT} 个`, 413)
+    await warmPapers(body.items.map(item => item?.paperId))
     const papers = new Map()
     const results = []
     for (const [index, item] of body.items.entries()) {
@@ -634,6 +650,7 @@ export function createVocabularyNotebookRuntime({
   }
 
   async function selectionState(userId, body, { viewer } = {}) {
+    await warmPapers([body?.paperId])
     const prepared = prepareV1(body)
     const key = {
       sourceKind: 'paper', paperId: prepared.paperId, blockId: prepared.anchor.blockId,
@@ -651,6 +668,7 @@ export function createVocabularyNotebookRuntime({
   // Bring one paper's occurrences in line with its current version: convert v1 rows, re-align, write moves
   // back, and give lemma:/surface: words their otter entry once the dictionary knows them.
   async function syncPaper(userId, paperId, viewer) {
+    await warmPapers([paperId])
     const paper = tryLoadPaper(paperId)
     const rows = withStore(false, store => store.occurrencesOfPaper(userId, paperId))
     if (!paper) return { paper: null, items: rows.map(row => ({ row, alignment: row.source_kind === 'listening' ? 'stored' : 'missing', anchor: storedAnchor(row) })) }
@@ -953,7 +971,13 @@ export function createVocabularyNotebookRuntime({
     const total = items.length
     const page = items.slice(options.offset, options.offset + options.limit)
     for (const item of page) {
-      if (item.latest && !titles.has(item.latest.paper_id)) titles.set(item.latest.paper_id, tryLoadPaper(item.latest.paper_id)?.paperTitle ?? null)
+      // BUB-554: with the request's paperAccess the stored title is used, as in listPapers (BUB-497):
+      // loading each listed paper validated it cold on the main thread.
+      if (item.latest && !titles.has(item.latest.paper_id)) {
+        titles.set(item.latest.paper_id, paperAccess
+          ? item.latest.paper_title ?? null
+          : tryLoadPaper(item.latest.paper_id)?.paperTitle ?? null)
+      }
     }
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
@@ -1104,6 +1128,7 @@ export function createVocabularyNotebookRuntime({
   }
 
   async function marks(userId, paperId, { viewer } = {}) {
+    await warmPapers([paperId])
     const paper = loadPaper(paperId)
     const synced = await syncPaper(userId, paperId, viewer)
     const words = withStore(false, store => store.wordsByIds(userId, synced.items.map(item => item.row.word_id)))

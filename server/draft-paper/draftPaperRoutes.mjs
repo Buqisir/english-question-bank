@@ -147,20 +147,42 @@ async function prepareDraftSources(context, listPaperIds) {
 // often cold.
 // rawDraftPaperId is the path segment as matched: decoding happens inside the guarded listing,
 // so a malformed one answers exactly as the route did before.
-function prepareDraftById(context, userId, rawDraftPaperId, addedGroupId = null) {
-  return prepareDraftSources(context, () => {
-    const draftPaperId = decodeURIComponent(rawDraftPaperId)
-    const userDb = context.openUserDatabase({ readOnly: true })
-    const bankDb = context.openDatabase({ readOnly: true })
-    let paperIds
-    try {
-      paperIds = context.draftPaperStore.canonicalSourcePaperIds({ userDb, bankDb }, userId, draftPaperId)
-    } finally {
-      userDb.close()
-      bankDb.close()
-    }
-    return [...new Set([...paperIds, ...addedGroupPaperIds(context, addedGroupId)])]
-  })
+// The draft's own sources are prepared by canonicalTargets (BUB-554); a group the
+// body brings in is known only after the body is read, so its paper is prepared here.
+async function prepareAddedGroupPaper(context, addedGroupId) {
+  const paperIds = addedGroupPaperIds(context, addedGroupId)
+  if (paperIds.length) await prepareDraftSources(context, () => paperIds)
+}
+
+function draftSourcePaperIds(context, userId, rawDraftPaperId) {
+  const draftPaperId = decodeURIComponent(rawDraftPaperId)
+  const userDb = context.openUserDatabase({ readOnly: true })
+  const bankDb = context.openDatabase({ readOnly: true })
+  try {
+    return context.draftPaperStore.canonicalSourcePaperIds({ userDb, bankDb }, userId, draftPaperId)
+  } finally {
+    userDb.close()
+    bankDb.close()
+  }
+}
+
+// BUB-554: every route on one draft (its id is the first path segment) opens that
+// draft, which validates each source paper. The routes declare them
+// (canonicalTargets), so the server prepares them in the worker before the handler;
+// pagination, print-html and print-pdf did not, and a cold one validated on the
+// main thread. A route that also brings in a group from its body (insert, restore,
+// replace) still prepares that group's paper itself, after reading the body.
+const DRAFT_BY_ID_SOURCE = String.raw`^\/api\/draft-papers\/([^/]+)`
+function draftByIdTargets({ match, context }) {
+  if (!context.draftPaperStore?.canonicalSourcePaperIds) return []
+  const userId = context.resolveDataUserId(context)
+  return draftSourcePaperIds(context, userId, match[1]).map(paperId => ({ paperId, consumerId: 'print_pdf' }))
+}
+
+function currentDraftTargets({ context }) {
+  if (!context.draftPaperStore?.currentCanonicalSourcePaperIds) return []
+  return context.draftPaperStore.currentCanonicalSourcePaperIds(context.resolveDataUserId(context))
+    .map(paperId => ({ paperId, consumerId: 'print_pdf' }))
 }
 
 function addedGroupPaperIds(context, groupId) {
@@ -172,10 +194,20 @@ function addedGroupPaperIds(context, groupId) {
   }
 }
 
+// BUB-554: a draft's canonical source papers, for a handler that knows the draft id
+// only from its body (my-space artifacts). Never throws.
+export async function prepareDraftPaperSources(context, userId, draftPaperId) {
+  if (!draftPaperId) return
+  await prepareDraftSources(context, () => draftSourcePaperIds(context, userId, encodeURIComponent(draftPaperId)))
+}
+
 export function createDraftPaperRoutes() {
   // 草稿卷提速第 2 步 (BUB-361): every draft route reports Server-Timing.
   return draftPaperRouteList().map(route => defineRoute(route.method, route.pattern,
-    args => withServerTiming(args.response, () => route.handle(args)), { ownerOnly: route.ownerOnly }))
+    args => withServerTiming(args.response, () => route.handle(args)), {
+      ownerOnly: route.ownerOnly,
+      canonicalTargets: route.canonicalTargets ?? (route.pattern.source.startsWith(DRAFT_BY_ID_SOURCE) ? draftByIdTargets : null),
+    }))
 }
 
 function draftPaperRouteList() {
@@ -199,7 +231,6 @@ function draftPaperRouteList() {
 
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ response, match, context }) => {
       const userId = context.resolveDataUserId(context)
-      await prepareDraftById(context, userId, match[1])
       try {
         const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]))
         context.sendJson(response, 201, { draftPaper })
@@ -259,7 +290,7 @@ function draftPaperRouteList() {
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
-    }),
+    }, { canonicalTargets: currentDraftTargets }),
 
     defineRoute('POST', /^\/api\/draft-papers\/migrate-assembly-basket$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -271,7 +302,7 @@ function draftPaperRouteList() {
         if (sendTransientDraftError(response, context, error)) return
         context.sendJson(response, error?.code === 'PUBLICATION_NOT_FOUND' ? 404 : 400, { error: routeError(error) })
       }
-    }),
+    }, { canonicalTargets: currentDraftTargets }),
 
     defineRoute('GET', /^\/api\/draft-papers\/([^/]+)$/, async ({ response, url, match, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -281,7 +312,6 @@ function draftPaperRouteList() {
         context.sendJson(response, 400, { error: routeError(error) })
         return
       }
-      await prepareDraftById(context, userId, match[1])
       const userDb = context.openUserDatabase({ readOnly: true })
       const bankDb = context.openDatabase({ readOnly: true })
       try {
@@ -301,7 +331,6 @@ function draftPaperRouteList() {
     defineRoute('PATCH', /^\/api\/draft-papers\/([^/]+)$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 1_000_000 })
-      await prepareDraftById(context, userId, match[1])
       try {
         const draftPaper = context.draftPaperStore.updateDraftPaper(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
@@ -328,7 +357,7 @@ function draftPaperRouteList() {
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
-      await prepareDraftById(context, userId, match[1], input?.groupId)
+      await prepareAddedGroupPaper(context, input?.groupId)
       try {
         const draftPaper = context.draftPaperStore.insertDraftPaperItem(
           userId, decodeURIComponent(match[1]), String(input.groupId || ''), {
@@ -345,7 +374,7 @@ function draftPaperRouteList() {
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items\/restore$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
-      await prepareDraftById(context, userId, match[1], input?.groupId)
+      await prepareAddedGroupPaper(context, input?.groupId)
       try {
         const draftPaper = context.draftPaperStore.restoreDraftPaperItem(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
@@ -357,7 +386,7 @@ function draftPaperRouteList() {
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items\/([^/]+)\/replace$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
-      await prepareDraftById(context, userId, match[1], input?.targetGroupId)
+      await prepareAddedGroupPaper(context, input?.targetGroupId)
       try {
         const draftPaper = context.draftPaperStore.replaceDraftPaperItem(
           userId, decodeURIComponent(match[1]), decodeURIComponent(match[2]), input,
@@ -376,7 +405,6 @@ function draftPaperRouteList() {
     defineRoute('PATCH', /^\/api\/draft-papers\/([^/]+)\/items\/([^/]+)$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
-      await prepareDraftById(context, userId, match[1])
       try {
         const draftPaper = context.draftPaperStore.patchDraftPaperItem(
           userId,
@@ -392,7 +420,6 @@ function draftPaperRouteList() {
 
     defineRoute('DELETE', /^\/api\/draft-papers\/([^/]+)\/items\/([^/]+)$/, async ({ response, match, context }) => {
       const userId = context.resolveDataUserId(context)
-      await prepareDraftById(context, userId, match[1])
       try {
         const result = context.draftPaperStore.deleteDraftPaperItem(
           userId,

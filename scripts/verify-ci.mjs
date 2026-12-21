@@ -49,6 +49,8 @@ const storageScripts = [
   'server/paper-canonical/canonicalValidationWorker.test.mjs',
   'server/import-review/promotionMemoryGate.test.mjs',
   'server/draft-paper/draftCanonicalPrepare.test.mjs',
+  'scripts/verify-route-canonical-targets.mjs',
+  'scripts/verify-heavy-routes-main-thread.mjs',
   'server/paper-canonical/validatedConsumptionCache.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/import-review/reviewUploadMetrics.test.mjs',

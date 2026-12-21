@@ -2,6 +2,7 @@
 //   PUT /api/listening-renditions/:paperId/:renditionId   请求体是 WebM 原始字节（Owner 或导题 Agent 账号）
 // 绑定到「当前请求能看到的那一版卷子」的 playback：先软发布、再上传。服务器只校验，不转码。
 // 读取不走这里：音轨和 MP3 同目录，由 /paper-assets 静态路由按 playback sha 找侧库文件。
+import { pathPaperTarget } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { LISTENING_RENDITIONS, renditionMaxBytes } from '../../shared/listening-renditions/format.mjs'
 import { logEvent } from '../observability.mjs'
 import { publicErrorMessage } from '../publicError.mjs'
@@ -149,9 +150,18 @@ function fallbackReporter({ now, log }) {
   }
 }
 
+// BUB-554: the upload opens the paper's Screen consumption for its playback; declared
+// so a cold paper is validated in the worker first. Only callers the upload admits.
+function uploadTargets(input) {
+  const session = input.context?.session
+  const allowed = (session?.role === 'owner' && session?.accountKind === 'human') || session?.accountKind === 'import_agent'
+  if (input.context?.authMode === 'enforced' && !allowed) return []
+  return pathPaperTarget(input)
+}
+
 export function createListeningRenditionRoutes({ now = Date.now, log = logEvent } = {}) {
   return [
-    defineRoute('PUT', /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/, upload),
+    defineRoute('PUT', /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/, upload, { canonicalTargets: uploadTargets }),
     defineRoute('POST', /^\/api\/listening-renditions\/fallback$/, fallbackReporter({ now, log })),
   ]
 }

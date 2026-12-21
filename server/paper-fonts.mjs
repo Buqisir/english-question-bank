@@ -65,6 +65,9 @@ const embeddedSubsetBlock = new RegExp(paperFontFaces.map(face => fontFaceRule(f
 // with the given font CSS in one pass. HTML without an embedded block is
 // returned unchanged.
 function replaceEmbeddedPaperFontCss(html, replacement) {
+  // BUB-554: HTML already in renderer form has no embedded data; do not build
+  // the ~32 MB base64 block (main-thread work) just to look for it.
+  if (!html.includes('data:font/otf;base64,')) return html
   const { css } = embeddedFonts()
   let at = html.indexOf(css)
   if (at === -1) return html.replace(embeddedSubsetBlock, () => replacement)

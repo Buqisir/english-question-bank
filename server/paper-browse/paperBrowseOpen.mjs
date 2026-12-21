@@ -252,6 +252,7 @@ function paperAnswerSheetRoute() {
         throw requestError(400, 'PAPER_ANSWER_SHEET_TARGET_INVALID', 'color must be ink or red')
       }
       const target = readTarget(url.searchParams)
+      // BUB-554: prepared off the main thread by canonicalTargets below.
       const { asset, region } = context.withReadablePaperGroupWorkset(target, ({ db, consumption, publication, screenSource }) => {
         const published = publishedAsset(paperAssetsDir, db, publication, consumption, screenSource)
         return { asset: published, region: paperRegion(db, published) }
@@ -275,7 +276,14 @@ function paperAnswerSheetRoute() {
       if (transient) return context.sendJson(response, transient.status, transient.body)
       sendRouteError(context, response, error)
     }
-  }))
+  }), { canonicalTargets: answerSheetTargets })
+}
+
+// BUB-554: the answer sheet opens one published paper with its screen source;
+// a cold one validated here on the main thread for 2.4 s (2026-12-21).
+function answerSheetTargets({ url }) {
+  if (url.searchParams.has('reviewRevision')) return []
+  return [{ ...readTarget(url.searchParams), includeSource: true }]
 }
 
 export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowseGroupCards }) {

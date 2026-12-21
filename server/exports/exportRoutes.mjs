@@ -1,3 +1,4 @@
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { BLOCK_PDF_PRODUCTS, PAPER_PDF_PRODUCTS, requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
@@ -48,6 +49,20 @@ function recordPaperPdfDownload(context, paperId) {
   }
 }
 
+function assemblyTargets(context, input) {
+  const lookup = context.draftPaperStore?.groupCanonicalSourcePaperIds
+  if (!lookup || !Array.isArray(input?.items)) return []
+  const paperIds = new Set()
+  for (const item of input.items.slice(0, 200)) {
+    try {
+      for (const paperId of lookup(String(item?.questionGroupId ?? ''))) paperIds.add(paperId)
+    } catch {
+      // A group that cannot be looked up is reported by the product itself.
+    }
+  }
+  return [...paperIds].map(paperId => ({ paperId, consumerId: 'print_pdf' }))
+}
+
 export function createExportRoutes(exportImplementation) {
   const { sendPdf } = exportImplementation
 
@@ -62,6 +77,8 @@ export function createExportRoutes(exportImplementation) {
       try {
         const input = await context.readJsonBody(request)
         const edition = requirePaperPdfEdition(input.edition)
+        // BUB-554: the body names the groups; their papers are validated in the worker first.
+        await prepareBodyCanonicalTargets(context, assemblyTargets(context, input))
         const result = await context.draftPaperStore.getAssemblyPaperProduct(input)
         const name = `${result.draftPaper.title.replace(/[\\/:*?"<>|]/g, '-')}-${PAPER_PDF_PRODUCTS[edition]}`
         if (match[1] === 'html') sendHtml(response, { body: result.paginatedHtml, fileName: `${name}.html` })

@@ -43,6 +43,15 @@ function segmentAudio(audio, segment, questionNo, renditionStore) {
   return { url: audio.url, ...(renditions ? { renditions } : {}), segmentId, firstQuestionId, questionNumbers, startSeconds, endSeconds }
 }
 
+// BUB-554: the papers presenting these rows opens (current, and the stored version
+// a row was saved from), as canonical prepare targets.
+export function listeningNotebookRowTargets(rows) {
+  return (rows ?? []).flatMap(row => typeof row?.paper_id === 'string'
+    ? [{ paperId: row.paper_id, consumerId: 'screen' },
+      ...(row.version_name ? [{ paperId: row.paper_id, consumerId: 'screen', version: row.version_name }] : [])]
+    : [])
+}
+
 export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase, listeningRenditionStore = null }) {
   const reader = requestPublicationReader()
   const papers = new Map()

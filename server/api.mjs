@@ -18,7 +18,7 @@ import { createExportImplementation } from './exports/exportImplementation.mjs'
 import { alertTargetsFromEnv, createAlertDelivery, startAlertWatcher } from './monitoring/alertWatcher.mjs'
 import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
-import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
+import { closeChromiumPool, preloadChromiumModule } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
 import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
@@ -30,6 +30,7 @@ import {
 import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
+import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTargets.mjs'
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
 import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
@@ -324,6 +325,7 @@ const serverContext = {
   loadCanonicalConsumption,
   withPreparedCanonicalConsumption,
   prepareCanonicalPapers,
+  prepareCanonicalTargets,
   withQuestionGroupWorkset,
   withReadablePaperGroupWorkset,
   getPrintReadyByGroupId,
@@ -660,6 +662,8 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   rootDir,
   openUserDatabase,
   loadCanonicalConsumption,
+  // BUB-554: papers named by a request are validated in the worker before loadPaper opens them.
+  preparePapers: paperIds => prepareCanonicalPapers(paperIds, 'screen'),
   translate: (input) => paperTranslationRuntime.translate(input),
   // Word identity: the otter occurrence index when it is installed and ready, else the bundled otter dictionary.
   getOtterIndex: () => serverContext.otterIndex ?? null,
@@ -851,10 +855,26 @@ async function withPreparedCanonicalConsumption(input, action, { includeScreenSo
 // All plans read in one connection and one short snapshot; the waits share a budget,
 // after which the remaining papers are left to the synchronous open.
 async function prepareCanonicalPapers(paperIds, consumerId, { budgetMs = 20_000 } = {}) {
+  return prepareCanonicalTargets(paperIds.map(paperId => ({ paperId, consumerId })), { budgetMs })
+}
+
+// BUB-554: the same for any list of { paperId, consumerId, version?, includeSource? }
+// (a route's canonicalTargets). Duplicates are prepared once.
+async function prepareCanonicalTargets(targets, { budgetMs = 20_000 } = {}) {
   const deadline = Date.now() + budgetMs
-  const planAll = () => withCanonicalConsumerRuntime((runtime) => paperIds.map((paperId) => {
+  const seen = new Set()
+  const unique = []
+  for (const target of targets) {
+    if (!target || typeof target.paperId !== 'string' || typeof target.consumerId !== 'string') continue
+    const key = [target.paperId, target.consumerId, target.version || '', target.includeSource ? 'source' : ''].join('\n')
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(target)
+  }
+  if (!unique.length) return
+  const planAll = () => withCanonicalConsumerRuntime((runtime) => unique.map(({ paperId, consumerId, version = null, includeSource = false }) => {
     try {
-      return runtime.planPrepare({ paperId, consumerId })
+      return runtime.planPrepare({ paperId, consumerId, version }, { includeSource })
     } catch {
       return null
     }
@@ -4624,6 +4644,14 @@ export function ownerGateBeforeHandle(route, { response, context }) {
   return false
 }
 
+// BUB-554: the gate first (a refused caller never starts a validation), then the
+// route's canonical papers are prepared off the main thread.
+export async function serverRouteBeforeHandle(route, input) {
+  if (ownerGateBeforeHandle(route, input)) return true
+  await prepareRouteCanonicalTargets(route, input)
+  return false
+}
+
 // ADR-0030: a typo in `requires` must fail at boot, not silently 403 every caller.
 export function assertRouteCapabilitiesKnown(routes) {
   for (const route of routes) {
@@ -4780,6 +4808,8 @@ async function handleRequest(request, response) {
           }
           // Versions without stored playback bytes are served from the version directory below.
           // Keep the full validation for them: it checks those bytes against the bound sha256.
+          // BUB-554: in the worker first, so it is not done cold on the main thread.
+          await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }])
           loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
         sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
@@ -4801,7 +4831,7 @@ async function handleRequest(request, response) {
         context: authResult.session
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
-      }, { beforeHandle: ownerGateBeforeHandle, onMatch: noteMatchedRoute })) return true
+      }, { beforeHandle: serverRouteBeforeHandle, onMatch: noteMatchedRoute })) return true
 
       return false
     })
@@ -4869,6 +4899,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
   // The validator identity (~0.5 s of file hashing) is computed in the worker after startup settles.
   setTimeout(() => { void prewarmCanonicalValidatorIdentity().catch(() => {}) }, 20_000).unref()
+  // BUB-554: load Playwright before the first PDF needs it (its first require is a ~400 ms main-thread compile).
+  setTimeout(() => {
+    try {
+      preloadChromiumModule()
+    } catch (error) {
+      logError('chromium-preload-failed', error)
+    }
+  }, 22_000).unref()
   const validatedCachePass = startValidatedCacheSchedule({
     rootDir,
     onMismatch(audit) {

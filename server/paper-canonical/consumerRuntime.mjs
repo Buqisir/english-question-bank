@@ -13,6 +13,7 @@ import {
   loadPublicationPlaybackBindingSync,
 } from './publication.mjs'
 import { recordServerPhase, timeServerPhase } from '../serverTiming.mjs'
+import { noteCanonicalSyncCold } from './canonicalSyncCold.mjs'
 import { canonicalValidatorIdentityHint, runCanonicalValidationWorker } from './runCanonicalValidationWorker.mjs'
 import { readValidatedConsumption, versionStatFingerprint } from './validatedConsumptionCache.mjs'
 import {
@@ -295,6 +296,7 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       diagnostics: [{ code: 'CONSUMER_CONTRACT_UNAVAILABLE' }],
     })
     const hitsBefore = validationCache.stats().hits
+    const loadStarted = performance.now()
     const result = timeServerPhase('canonical', () => loadPaperForConsumptionSync({
       paperId,
       consumerId,
@@ -303,7 +305,11 @@ export function createCanonicalConsumerRuntime({ rootDir, db }) {
       : createFileSystemCanonicalPublicationStore({ rootDir, db, listeningPlaybackMaxBytes }), onValidatedSource,
     validationCache))
     // B8: the request log tells warm (validation cache hit) from cold opens.
-    recordServerPhase(validationCache.stats().hits > hitsBefore ? 'canonical_hit' : 'canonical_miss', 0)
+    const hit = validationCache.stats().hits > hitsBefore
+    recordServerPhase(hit ? 'canonical_hit' : 'canonical_miss', 0)
+    // BUB-554: a miss inside a request is a full validation on the main thread; the route
+    // should have declared its papers (canonicalTargets) so the worker did it first.
+    if (!hit) noteCanonicalSyncCold({ paperId, consumerId, ms: performance.now() - loadStarted })
     if (result.disposition !== 'ready') throw rejected(result)
     if (row && (row.publication_digest !== result.publicationDigest
       || row.source_asset_version !== result.sourceAssetVersion)) throw publicationNotFound()

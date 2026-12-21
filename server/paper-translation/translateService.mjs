@@ -1,3 +1,4 @@
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
 import {
   ACCESS_SCOPE_PUBLIC,
@@ -385,6 +386,8 @@ export function createPaperTranslationRuntime({
 
     scheduler.admitUser(userId || 'anonymous')
 
+    // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
+    await prepareBodyCanonicalTargets(context, [{ paperId: body.paperId, consumerId: 'screen' }])
     let source
     try {
       source = resolveSource(body.paperId)

@@ -9,6 +9,7 @@
 // 说明（note）只有 Owner 和 import_agent 读得到（规划线程 2026-12-10），收件箱不带报告人账号。
 import { bankQuestionId } from '../paper-import/publisher.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import {
   countThankedReporters,
@@ -96,12 +97,14 @@ function route(method, pattern, handle, { access, json = false } = {}) {
   })
 }
 
-function submit({ request, context, input }) {
+async function submit({ request, context, input }) {
   const report = normalizeReportInput(input)
   const sourceAssetVersion = withBank(context, db => livePublicVersion(db, report.paperId))
   if (!sourceAssetVersion) {
     throw memberReportError(404, 'MEMBER_REPORT_PAPER_UNAVAILABLE', '这份卷还没公开，暂时不能报告。')
   }
+  // BUB-554: the paper comes from the body, so it is prepared here (worker), not by canonicalTargets.
+  await prepareBodyCanonicalTargets(context, [{ paperId: report.paperId, consumerId: 'screen' }])
   // 题组必须在这份卷当前版本里。
   const consumption = context.loadCanonicalConsumption({ paperId: report.paperId, consumerId: 'screen' })
   const groups = new Set((consumption?.selections ?? []).flatMap(selection => selection.groupIds ?? []))

@@ -1,3 +1,4 @@
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { paperAccess, paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
@@ -271,6 +272,10 @@ export function createPaperDictionaryRuntime({
     }
   }
 
+  function bodyPaperTargets(body) {
+    return typeof body?.paperId === 'string' ? [{ paperId: body.paperId, consumerId: 'screen' }] : []
+  }
+
   function resolveSource(paperId) {
     if (typeof loadSource === 'function') return loadSource(paperId)
     const consumption = loadCanonicalConsumption({
@@ -397,6 +402,9 @@ export function createPaperDictionaryRuntime({
   }
 
   async function lookup({ body, context, requestId = randomUUID(), userId }) {
+    // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
+    requireAuth(context)
+    await prepareBodyCanonicalTargets(context, bodyPaperTargets(body))
     const { source, slices } = resolveSelection({
       body, context, userId, schemaVersion: DICTIONARY_REQUEST_SCHEMA,
     })
@@ -712,6 +720,9 @@ export function createPaperDictionaryRuntime({
     if (context?.authMode === 'open' && !translationConfig.allowOpenAuth) {
       throw serviceError('SENSE_UNAVAILABLE', '本文义暂不可用', 503)
     }
+    // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
+    requireAuth(context)
+    await prepareBodyCanonicalTargets(context, bodyPaperTargets(body))
     const { source, slices: [slice] } = resolveSelection({
       body, context, userId, schemaVersion: SENSE_PICK_REQUEST_SCHEMA,
     })

@@ -1,20 +1,29 @@
 // BUB-495: opening a draft validates each source paper's canonical publication.
 // The detail, current-draft and edit routes prepare those papers off the serving thread
 // first (print_pdf), and an open never fails because preparing did.
+// BUB-554: routes on one draft declare its sources (canonicalTargets), prepared by
+// the server's beforeHandle hook before the handler; `dispatch` below does the same.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createDraftPaperRoutes } from './draftPaperRoutes.mjs'
+import { prepareRouteCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 
 const routes = createDraftPaperRoutes()
 const route = (method, path) => {
   const found = routes.find(item => item.method === method && item.pattern.test(path))
-  return { found, match: path.match(found.pattern) }
+  return { found: { ...found, handle: input => dispatch(found, input) }, match: path.match(found.pattern) }
+}
+async function dispatch(found, input) {
+  await prepareRouteCanonicalTargets(found, input)
+  return found.handle(input)
 }
 
 function contextFor({ sourceIds = ['paper-a', 'paper-b'], listThrows = false } = {}) {
   const events = []
   const db = () => ({ close() {} })
-  return {
+  const context = {
+    // The server's version prepares { paperId, consumerId } targets; recorded in the same shape.
+    prepareCanonicalTargets: targets => context.prepareCanonicalPapers(targets.map(target => target.paperId), targets[0].consumerId),
     events,
     resolveDataUserId: () => 'user-1',
     openUserDatabase: db,
@@ -36,6 +45,7 @@ function contextFor({ sourceIds = ['paper-a', 'paper-b'], listThrows = false } =
       getOrCreateCurrentDraftPaper() { events.push(['open-current']); return { id: 'current', items: [] } },
     },
   }
+  return context
 }
 
 test('draft detail prepares its source papers before the synchronous open', async () => {
@@ -65,12 +75,25 @@ test('a failure while listing source papers leaves the open to validate as befor
   assert.deepEqual(context.events.map(event => event[0]), ['open', 'send'])
 })
 
-test('an invalid version type answers 400 before any preparing', async () => {
+test('an invalid version type still answers 400', async () => {
   const context = contextFor()
   const { found, match } = route('GET', '/api/draft-papers/draft-1')
   await found.handle({ response: {}, url: new URL('http://x/api/draft-papers/draft-1?versionType=bogus'), match, context })
-  assert.deepEqual(context.events.map(event => event[0]), ['send'])
-  assert.equal(context.events[0][1], 400)
+  assert.deepEqual(context.events.map(event => event[0]), ['list', 'prepare', 'send'])
+  assert.equal(context.events.at(-1)[1], 400)
+})
+
+test('pagination, print-html and print-pdf prepare the draft\'s sources too (BUB-554)', async () => {
+  for (const [method, path] of [
+    ['GET', '/api/draft-papers/draft-1/pagination'],
+    ['GET', '/api/draft-papers/draft-1/print-html'],
+    ['POST', '/api/draft-papers/draft-1/print-pdf'],
+  ]) {
+    const context = contextFor()
+    const { found, match } = route(method, path)
+    const targets = await found.canonicalTargets({ match, context })
+    assert.deepEqual(targets, [{ paperId: 'paper-a', consumerId: 'print_pdf' }, { paperId: 'paper-b', consumerId: 'print_pdf' }], path)
+  }
 })
 
 test('every draft edit prepares the draft\'s source papers before the synchronous edit', async () => {
@@ -89,8 +112,8 @@ test('every draft edit prepares the draft\'s source papers before the synchronou
     context.draftPaperStore[storeMethod] = (_userId, id) => { context.events.push(['edit', id]); return { id, items: [] } }
     const { found, match } = route(method, path)
     await found.handle({ request: {}, response: {}, match, context })
-    const expected = ['list', 'prepare', 'edit', 'send']
-    assert.deepEqual(context.events.map(event => event[0]), body ? ['body', ...expected] : expected, `${method} ${path}`)
+    // The draft's sources are prepared before the body is read (beforeHandle).
+    assert.deepEqual(context.events.map(event => event[0]), ['list', 'prepare', ...(body ? ['body'] : []), 'edit', 'send'], `${method} ${path}`)
     const events = context.events.filter(event => event[0] !== 'body')
     assert.deepEqual(events[0], ['list', 'user-1', 'draft-1'])
     assert.deepEqual(events[1], ['prepare', ['paper-a', 'paper-b'], 'print_pdf'])

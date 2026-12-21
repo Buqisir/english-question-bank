@@ -1,3 +1,4 @@
+import { pathPaperTarget } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { randomUUID } from 'node:crypto'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { MAX_DICTIONARY_BODY_BYTES } from '../../shared/paper-dictionary/constants.mjs'
@@ -118,6 +119,7 @@ export function createPaperDictionaryRoutes() {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
       }
     }),
+    // BUB-554: canonicalTargets (paperVocabularyTargets) opens the paper in the worker first.
     // 本卷词汇表（獭獭第五期）：超纲词、低频课标词、熟词生义、短语、考点词。要登录；卷面权限沿用卷子本身。
     defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocabulary$/, ({ response, match, url, context }) => {
       let paperId = ''
@@ -150,7 +152,7 @@ export function createPaperDictionaryRoutes() {
           code: error?.code || 'PAPER_VOCABULARY_FAILED',
         })
       }
-    }),
+    }, { canonicalTargets: paperVocabularyTargets }),
     defineRoute('GET', /^\/api\/paper-dictionary\/frequency$/, async ({ response, url, context }) => {
       try {
         const read = name => url.searchParams.get(name) ?? undefined
@@ -287,3 +289,10 @@ export function createPaperDictionaryRoutes() {
 }
 
 export { createPaperDictionaryRuntime }
+
+// BUB-554: the paper vocabulary opens its paper (readPaperVocabulary); a signed-out
+// reader in enforced mode is refused before it, so nothing is prepared for one.
+function paperVocabularyTargets(input) {
+  if (input.context?.authMode === 'enforced' && !input.context?.session?.userId) return []
+  return pathPaperTarget(input)
+}

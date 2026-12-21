@@ -1,3 +1,4 @@
+import { prepareDraftPaperSources } from '../draft-paper/draftPaperRoutes.mjs'
 import {
   createMySpaceFolder,
   deleteMySpaceArtifact,
@@ -318,6 +319,8 @@ export function createMySpaceRoutes() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 500_000 })
       const draftPaperId = String(input.draftPaperId || '').trim()
+      // BUB-554: the draft comes from the body; its source papers are validated in the worker first.
+      await prepareDraftPaperSources(context, userId, draftPaperId)
       try {
         // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): exportDraftPaperPdf no
         // longer takes `preferRecent` (the option only ever governed the retired

@@ -48,7 +48,7 @@ import {
 } from './analysisText.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
 import { recordServerPhase } from '../serverTiming.mjs'
-import { withEmbeddedPaperFonts, withRendererPaperFonts, withWebPaperFontsFromRenderer } from '../paper-fonts.mjs'
+import { rendererPaperFontCss, withEmbeddedPaperFonts, withRendererPaperFonts, withWebPaperFontsFromRenderer } from '../paper-fonts.mjs'
 import { createDraftPreviewHistory } from './draftPreviewHistory.mjs'
 // planStudentProductPdf / renderExplicitStudentProductPdf serve only
 // getAssemblyPaperProduct (the standard-paper editions). Teacher drafts render
@@ -1135,6 +1135,7 @@ export function createDraftPaperStore({
       sequentialQuestionNumbers: exportOptions.sequentialQuestionNumbers === true,
       footerLabel: unitPracticeFooterLabel(blocks, exportItems),
       nameLine: unitPracticeNameLine(blocks),
+      paperFontCss: exportOptions.paperFontCss ?? null,
     })
   }
 
@@ -1332,7 +1333,9 @@ export function createDraftPaperStore({
   // exportDraftPaperPdf) always go through this, never buildDraftPrintHtml directly.
   function buildDraftPaginationPrintHtml(draftPaper, exportOptions = {}) {
     const images = []
-    const html = buildDraftPrintHtml(draftPaper, { ...exportOptions, imageMode: 'file', images })
+    // BUB-554: every caller renders this HTML (renderPaginatedPaper), so it is
+    // built in renderer font form; exports embed fonts after the render.
+    const html = buildDraftPrintHtml(draftPaper, { paperFontCss: rendererPaperFontCss(), ...exportOptions, imageMode: 'file', images })
     if (!html || images.length === 0) return html
     return inlineFigureImages(html, images)
   }

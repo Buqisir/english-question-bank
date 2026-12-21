@@ -16,7 +16,15 @@ export function defineRoute(method, pattern, handle, options = {}) {
     throw new TypeError('defineRoute requires must be a non-empty string')
   }
 
-  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly), requires })
+  // `canonicalTargets` (BUB-554): an optional function of the matched input that
+  // names the canonical papers the handler will open, for the caller's
+  // beforeHandle hook to prepare off the main thread. The router only carries it.
+  const canonicalTargets = options.canonicalTargets ?? null
+  if (canonicalTargets !== null && typeof canonicalTargets !== 'function') {
+    throw new TypeError('defineRoute canonicalTargets must be a function')
+  }
+
+  return Object.freeze({ method, pattern, handle, ownerOnly: Boolean(options.ownerOnly), requires, canonicalTargets })
 }
 
 // Generic pre-handle hook (docs/cuts/m0-3-role-gate/plan.md 1a, PM revision

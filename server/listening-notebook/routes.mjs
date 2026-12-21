@@ -3,6 +3,8 @@ import { assertJsonContentType, assertSameOrigin } from '../paper-translation/cs
 import { createListeningNotebookProjection } from './projection.mjs'
 import { createNotebookShare, createPublicListeningNotebookRoutes } from './sharing.mjs'
 import { listeningNotebookStore, notebookError } from './store.mjs'
+import { listeningNotebookRowTargets } from './projection.mjs'
+import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 
 const root = '/api/listening-notebooks'
 const notebookPath = `${root}/([^/]+)`
@@ -32,7 +34,7 @@ function selections(input) {
   })
 }
 
-function notebookRoute(method, path, handle, { json = false, status = 200 } = {}) {
+function notebookRoute(method, path, handle, { json = false, status = 200, canonicalTargets = null, inputTargets = null } = {}) {
   return defineRoute(method, new RegExp(`^${path}$`), async ({ request, response, context, match }) => {
     response.setHeader('cache-control', 'private, no-store')
     if (context.session?.accountKind !== 'human' || !['owner', 'member'].includes(context.session.role)) {
@@ -50,6 +52,8 @@ function notebookRoute(method, path, handle, { json = false, status = 200 } = {}
           throw invalid('请求正文不是有效的 JSON。')
         }
       }
+      // BUB-554: papers named only by the body are validated in the worker first.
+      if (inputTargets) await prepareBodyCanonicalTargets(context, safeTargets(() => inputTargets(input)))
       const result = await handle({ context, response, input, notebookId: match[1], itemId: match[2] })
       context.sendJson(response, status, result)
     } catch (error) {
@@ -61,7 +65,34 @@ function notebookRoute(method, path, handle, { json = false, status = 200 } = {}
       if (!error.status) throw error
       context.sendJson(response, error.status, { error: error.message, code: error.code })
     }
-  })
+  }, { canonicalTargets })
+}
+
+function safeTargets(list) {
+  try {
+    return list() ?? []
+  } catch {
+    return []
+  }
+}
+
+// BUB-554: presenting a notebook opens each item's paper, current and the stored
+// version (projection.mjs); a cold one validated on the main thread. Routes on one
+// notebook declare those papers (canonicalTargets) so the worker validates them first.
+function notebookPaperTargets({ context, match }) {
+  if (context.session?.accountKind !== 'human' || !['owner', 'member'].includes(context.session?.role)) return []
+  const db = context.openUserDatabase({ readOnly: true })
+  try {
+    return listeningNotebookRowTargets(listeningNotebookStore(db, context.resolveDataUserId(context)).detail(match[1]).rows)
+  } finally {
+    db.close()
+  }
+}
+
+function selectionTargets(input) {
+  return (Array.isArray(input?.items) ? input.items : [])
+    .filter(item => typeof item?.paperId === 'string')
+    .map(item => ({ paperId: item.paperId, consumerId: 'screen' }))
 }
 
 function route(method, path, handle, options) {
@@ -82,7 +113,7 @@ export function createListeningNotebookRoutes() {
       const { notebook, rows } = store.detail(notebookId)
       const projection = createListeningNotebookProjection(context)
       return { notebook, items: rows.map(row => projection.present(row)) }
-    }),
+    }, { canonicalTargets: notebookPaperTargets }),
     route('PATCH', notebookPath, ({ store, input, notebookId }) => {
       store.notebook(notebookId)
       return { notebook: store.rename(notebookId, notebookName(input)) }
@@ -91,7 +122,7 @@ export function createListeningNotebookRoutes() {
       store.delete(notebookId)
       return { deleted: true }
     }),
-    notebookRoute('POST', `${notebookPath}/share`, createNotebookShare),
+    notebookRoute('POST', `${notebookPath}/share`, createNotebookShare, { canonicalTargets: notebookPaperTargets }),
     route('DELETE', `${notebookPath}/share`, ({ store, notebookId }) => {
       store.revokeShare(notebookId)
       return { shareId: null }
@@ -103,7 +134,7 @@ export function createListeningNotebookRoutes() {
       const { rows, addedCount } = store.add(notebookId, selected)
       const items = rows.map(({ row, selection }) => projection.present(row, selection))
       return { items, addedCount }
-    }, { json: true }),
+    }, { json: true, canonicalTargets: notebookPaperTargets, inputTargets: selectionTargets }),
     route('DELETE', itemPath, ({ store, notebookId, itemId }) => {
       store.remove(notebookId, itemId)
       return { removed: true }

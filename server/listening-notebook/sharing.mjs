@@ -1,7 +1,7 @@
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { boundPublicationPaths, withPublicationReader } from '../paper-canonical/visibility.mjs'
 import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
-import { createListeningNotebookProjection } from './projection.mjs'
+import { createListeningNotebookProjection, listeningNotebookRowTargets } from './projection.mjs'
 import { audioUnavailable, createSharedClipCache, maxSharedPlaybackBytes, sharedClip } from './shareAudio.mjs'
 import { listeningNotebookStore, notebookError, readSharedNotebook, shareUnavailable } from './store.mjs'
 
@@ -203,6 +203,12 @@ function readAuthorizedClip(context, shareId, itemId, clipIdentity) {
   return { ...clip, root: context.paperAssetsDir, baseDir: sealed.baseDir }
 }
 
+// BUB-554: a shared notebook opens each item's paper; declared so the worker validates them first.
+function sharedNotebookTargets({ context, match }) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(match[1] || '')) return []
+  return listeningNotebookRowTargets(readUserData(context, db => readSharedNotebook(db, match[1]))?.rows)
+}
+
 function publicRoute(method, pattern, action, admit) {
   return defineRoute(method, pattern, async ({ request, response, context, match }) => {
     if (response.destroyed || response.closed) return
@@ -226,7 +232,7 @@ function publicRoute(method, pattern, action, admit) {
       }
       context.sendJson(response, error.status, { error: error.message, code: error.code })
     } finally { settle?.() }
-  })
+  }, { canonicalTargets: sharedNotebookTargets })
 }
 
 export function createPublicListeningNotebookRoutes() {
