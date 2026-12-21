@@ -20,7 +20,7 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
 import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
   killReviewProcessTree } from './reviewProcessTree.mjs'
 
-import { pdfUpgradePackInFlight, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { logEvent } from '../observability.mjs'
 
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
@@ -462,123 +462,126 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     }
     // BUB-532: let finalize's memory settle before forking a promotion process.
     // BUB-553: nor while a PDF upgrade pack is being built.
-    await timedPhase('memory_headroom', () => waitForMemory({
-      blocked: () => pdfUpgradePackInFlight() ? 'pdf-upgrade-pack' : null,
+    // The gate hands back the heavy-work lock (held until this publication ends or fails).
+    const memory = await timedPhase('memory_headroom', () => waitForMemory({ heavy: 'publication',
       log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
-    const owner = await timedPhase('process_identity', async () => {
-      await reconcileDeadReviewCompatibilityLeader()
-      return reviewProcessIdentity()
-    })
-    const recoverySlot = replacesOperationId ? inspectPromotionReservation() : null
-    const leader = acquireReviewCompatibilityLeader({ promotionToken: recoverySlot?.token })
-    if (!leader) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
-    let row, slot
-    const nonce = randomUUID(), id = randomUUID()
-    try {
-      if (!replacesOperationId && reviewCompatibilityBusy()) throw promotionOperationError('BUSY')
-      if (!promotingPublic && mode === 'owner_publish' && targetVisibility === 'staff') {
-        const latest = store.latestPromotion(paperId)
-        if (latest?.revisionId === expected.revisionId && latest.targetVisibility === 'staff'
-          && latest.state === 'published') return staffPublicationResult(latest, duplicate?.id)
-      }
-      if (promotingPublic && !replacesOperationId) {
-        const previous = findPublic()
-        if (previous) return currentResult(operations.publicPromotionSuccessor(previous.id))
-      }
-      // A closed promotion may still own the latest swap after an API crash.
-      // Resolve it under the leader before a new publication can reserve a slot.
-      if (!promotingPublic && !replacesOperationId && mode !== 'retry_ship') timeServerPhase('cleanup_prior', () => cleanupPriorPublicPromotion(paperId))
-      const bank = openPromotionBank(config, { readOnly: true })
+    try { return await reservedPublication() } finally { memory?.release?.() }
+    async function reservedPublication() {
+      const owner = await timedPhase('process_identity', async () => {
+        await reconcileDeadReviewCompatibilityLeader()
+        return reviewProcessIdentity()
+      })
+      const recoverySlot = replacesOperationId ? inspectPromotionReservation() : null
+      const leader = acquireReviewCompatibilityLeader({ promotionToken: recoverySlot?.token })
+      if (!leader) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId || operations.unresolved()[0]?.id)
+      let row, slot
+      const nonce = randomUUID(), id = randomUUID()
       try {
-        if (promotingPublic) {
-          const current = exactPublicPromotionCurrent(bank, paperId, expected)
-          if (!replacesOperationId && current.visibility !== 'staff') throw promotionOperationError('UNKNOWN')
-        } else assertPaperImportVisibility(bank, paperId, targetVisibility)
-        precondition?.(bank)
-      } finally { bank.close() }
-      // Match the exact approval the executor could link, under the same
-      // admission lock as rollback and before creating an operation or slot.
-      const approvalId = expected.approvalId || request?.approvalId || store.getRevision(expected.revisionId)?.approval?.approvalId
-      if (approvalId && !promotingPublic) {
-        const promotion = store.promotionForApproval(paperId, approvalId)
-        if (mode === 'retry_ship' && !replacesOperationId && targetVisibility === 'staff'
-          && promotion?.state === 'published' && promotion.targetVisibility === 'staff'
-          && promotion.revisionId === expected.revisionId && promotion.bundleDigest === expected.bundleDigest) {
-          return staffPublicationResult(promotion, duplicate?.id)
+        if (!replacesOperationId && reviewCompatibilityBusy()) throw promotionOperationError('BUSY')
+        if (!promotingPublic && mode === 'owner_publish' && targetVisibility === 'staff') {
+          const latest = store.latestPromotion(paperId)
+          if (latest?.revisionId === expected.revisionId && latest.targetVisibility === 'staff'
+            && latest.state === 'published') return staffPublicationResult(latest, duplicate?.id)
         }
-        checkPublished(promotion)
-      }
-      if (replacesOperationId) {
-        const current = inspectPromotionReservation()
-        if (current.state !== 'reserved' || current.token !== recoverySlot.token
-          || current.operationId !== replacesOperationId) throw promotionOperationError('BUSY', replacesOperationId)
-        // Recheck dead trees under the same leader before the audited handoff.
-        for (const identity of promotionSlotProcessRecords(recoverySlot.token)) {
-          if (await matchingReviewProcess(identity) !== 'dead'
-            || (await recordedProcessGroupMembers(identity)).length) throw promotionOperationError('BUSY', replacesOperationId)
+        if (promotingPublic && !replacesOperationId) {
+          const previous = findPublic()
+          if (previous) return currentResult(operations.publicPromotionSuccessor(previous.id))
         }
-        slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id)
-      } else slot = reservePromotionSlot(leader.lease, { operationId: id,
-        dbIdentity: config.reviewDbPath, releaseIdentity: config.releaseIdentity })
-      if (!slot) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId)
-      row = operations.reserve({ id, paperId, revisionId: expected.revisionId,
-        mode, actor, expected, requestId: mode === 'scoped' ? expected.requestId : null,
-        nonce, slotToken: slot.token, owner, releaseIdentity: config.releaseIdentity,
-        deadlineAt: new Date(Date.now() + config.deadlineMs).toISOString(),
-        legacyPromotionId: mode === 'retry_ship' && !promotingPublic ? prior?.promotionId : null, replacesOperationId })
-      // Keep the host reservation through comparison and supervisor handoff.
-      // Interrupted publishing, including legacy rows without an operation,
-      // first reconciles its exact target. The publisher guards any new write.
-      const recoveringPublishing = mode === 'retry_ship' && prior?.state === 'publishing'
-        && prior.revisionId === expected.revisionId && prior.approvalId === expected.approvalId
-      if (!replacesOperationId && !recoveringPublishing
-        && !store.sealedPublicationCommitmentForRevision(expected.revisionId)) {
-        let compatibility
-        const compatibilityStarted = performance.now()
+        // A closed promotion may still own the latest swap after an API crash.
+        // Resolve it under the leader before a new publication can reserve a slot.
+        if (!promotingPublic && !replacesOperationId && mode !== 'retry_ship') timeServerPhase('cleanup_prior', () => cleanupPriorPublicPromotion(paperId))
+        const bank = openPromotionBank(config, { readOnly: true })
         try {
-          await compatibilityStore.ready()
-          compatibility = compatibilityStore.get(expected.revisionId)
-          if (compatibility.result !== 'equal' || compatibility.pending) {
-            const checked = await compatibilityStore.checkRevision(expected.revisionId, {
-              leaderLease: leader.lease, promotionToken: slot.token,
-            })
-            compatibility = checked.committed ? compatibilityStore.get(expected.revisionId)
-              : { result: 'unknown', reasonCode: checked.reasonCode || 'NOT_CHECKED' }
+          if (promotingPublic) {
+            const current = exactPublicPromotionCurrent(bank, paperId, expected)
+            if (!replacesOperationId && current.visibility !== 'staff') throw promotionOperationError('UNKNOWN')
+          } else assertPaperImportVisibility(bank, paperId, targetVisibility)
+          precondition?.(bank)
+        } finally { bank.close() }
+        // Match the exact approval the executor could link, under the same
+        // admission lock as rollback and before creating an operation or slot.
+        const approvalId = expected.approvalId || request?.approvalId || store.getRevision(expected.revisionId)?.approval?.approvalId
+        if (approvalId && !promotingPublic) {
+          const promotion = store.promotionForApproval(paperId, approvalId)
+          if (mode === 'retry_ship' && !replacesOperationId && targetVisibility === 'staff'
+            && promotion?.state === 'published' && promotion.targetVisibility === 'staff'
+            && promotion.revisionId === expected.revisionId && promotion.bundleDigest === expected.bundleDigest) {
+            return staffPublicationResult(promotion, duplicate?.id)
           }
-        } catch (failure) {
-          compatibility = { result: 'unknown', reasonCode: failure.code || 'COMPUTATION_FAILED' }
+          checkPublished(promotion)
         }
-        recordServerPhase('compatibility', performance.now() - compatibilityStarted)
-        if (compatibility.result !== 'equal' || compatibility.pending) {
-          const different = compatibility.result === 'different'
-          // Keep bounded IPC/operation receipts; full evidence stays in SQLite.
-          let size = 0
-          const differences = (compatibility.differences || []).filter(pointer => {
-            size += Buffer.byteLength(JSON.stringify(pointer)) + 1
-            return size <= 10_000
-          })
-          const outcome = { reasonCode: 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED',
-            status: different ? 409 : 503, retryable: !different,
-            error: different ? '预览内容有变化，未发布。请核对差异后重新送审。'
-              : '本次核验未完成，未发布。请稍后重试。',
-            compatibility: { ...compatibility, differences,
-              differencesTruncated: differences.length < (compatibility.differences || []).length } }
-          operations.finish(row.id, 'rejected', outcome)
-          releasePromotionSlot(slot.token)
-          return currentResult(operations.get(row.id))
+        if (replacesOperationId) {
+          const current = inspectPromotionReservation()
+          if (current.state !== 'reserved' || current.token !== recoverySlot.token
+            || current.operationId !== replacesOperationId) throw promotionOperationError('BUSY', replacesOperationId)
+          // Recheck dead trees under the same leader before the audited handoff.
+          for (const identity of promotionSlotProcessRecords(recoverySlot.token)) {
+            if (await matchingReviewProcess(identity) !== 'dead'
+              || (await recordedProcessGroupMembers(identity)).length) throw promotionOperationError('BUSY', replacesOperationId)
+          }
+          slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id)
+        } else slot = reservePromotionSlot(leader.lease, { operationId: id,
+          dbIdentity: config.reviewDbPath, releaseIdentity: config.releaseIdentity })
+        if (!slot) throw promotionOperationError('BUSY', inspectPromotionReservation().operationId)
+        row = operations.reserve({ id, paperId, revisionId: expected.revisionId,
+          mode, actor, expected, requestId: mode === 'scoped' ? expected.requestId : null,
+          nonce, slotToken: slot.token, owner, releaseIdentity: config.releaseIdentity,
+          deadlineAt: new Date(Date.now() + config.deadlineMs).toISOString(),
+          legacyPromotionId: mode === 'retry_ship' && !promotingPublic ? prior?.promotionId : null, replacesOperationId })
+        // Keep the host reservation through comparison and supervisor handoff.
+        // Interrupted publishing, including legacy rows without an operation,
+        // first reconciles its exact target. The publisher guards any new write.
+        const recoveringPublishing = mode === 'retry_ship' && prior?.state === 'publishing'
+          && prior.revisionId === expected.revisionId && prior.approvalId === expected.approvalId
+        if (!replacesOperationId && !recoveringPublishing
+          && !store.sealedPublicationCommitmentForRevision(expected.revisionId)) {
+          let compatibility
+          const compatibilityStarted = performance.now()
+          try {
+            await compatibilityStore.ready()
+            compatibility = compatibilityStore.get(expected.revisionId)
+            if (compatibility.result !== 'equal' || compatibility.pending) {
+              const checked = await compatibilityStore.checkRevision(expected.revisionId, {
+                leaderLease: leader.lease, promotionToken: slot.token,
+              })
+              compatibility = checked.committed ? compatibilityStore.get(expected.revisionId)
+                : { result: 'unknown', reasonCode: checked.reasonCode || 'NOT_CHECKED' }
+            }
+          } catch (failure) {
+            compatibility = { result: 'unknown', reasonCode: failure.code || 'COMPUTATION_FAILED' }
+          }
+          recordServerPhase('compatibility', performance.now() - compatibilityStarted)
+          if (compatibility.result !== 'equal' || compatibility.pending) {
+            const different = compatibility.result === 'different'
+            // Keep bounded IPC/operation receipts; full evidence stays in SQLite.
+            let size = 0
+            const differences = (compatibility.differences || []).filter(pointer => {
+              size += Buffer.byteLength(JSON.stringify(pointer)) + 1
+              return size <= 10_000
+            })
+            const outcome = { reasonCode: 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED',
+              status: different ? 409 : 503, retryable: !different,
+              error: different ? '预览内容有变化，未发布。请核对差异后重新送审。'
+                : '本次核验未完成，未发布。请稍后重试。',
+              compatibility: { ...compatibility, differences,
+                differencesTruncated: differences.length < (compatibility.differences || []).length } }
+            operations.finish(row.id, 'rejected', outcome)
+            releasePromotionSlot(slot.token)
+            return currentResult(operations.get(row.id))
+          }
         }
-      }
-    } catch (error) {
-      // This live stack proves no fork was attempted. A crash before this
-      // cleanup instead preserves file-without-DB evidence for recovery.
-      if (slot && !operations.get(id)) {
-        if (replacesOperationId) slot.rollback()
-        else releasePromotionSlot(slot.token)
-      }
-      throw error
-    } finally { leader.release() }
-    // Supervise time = route phase 'promote' minus the phases above (the fault-hook anchor stays exact).
-    return supervise(row, nonce)
+      } catch (error) {
+        // This live stack proves no fork was attempted. A crash before this
+        // cleanup instead preserves file-without-DB evidence for recovery.
+        if (slot && !operations.get(id)) {
+          if (replacesOperationId) slot.rollback()
+          else releasePromotionSlot(slot.token)
+        }
+        throw error
+      } finally { leader.release() }
+      // Supervise time = route phase 'promote' minus the phases above (the fault-hook anchor stays exact).
+      return supervise(row, nonce)
+    }
   }
   // Spec S7 (Owner 2026-12-10): withdraw a public paper to staff-only. One bank
   // transaction under the same admission lock as publication and rollback; no slot.
