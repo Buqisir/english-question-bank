@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˌəʊvəˈtɜːn/",
-    "us": "/ˌoʊvəˈtɜːn/"
+    "us": "/ˌoʊvərˈtɜːrn/"
   },
   "audio": {
     "uk": null,
@@ -33,9 +33,9 @@
       "pronunciationId": "w:overturn#p-main",
       "ipa": {
         "uk": "/ˌəʊvəˈtɜːn/",
-        "us": "/ˌoʊvəˈtɜːn/"
+        "us": "/ˌoʊvərˈtɜːrn/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
@@ -116,6 +116,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

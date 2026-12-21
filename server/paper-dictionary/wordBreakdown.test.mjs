@@ -174,7 +174,9 @@ test('正式词条和拆词表、侧表不重叠（真表；升了词条的词�
 test('升了词条的派生词、合成词：indexTier 只取三档，构词行链到的词条都在，词形不和别的单词词条抢（真词条）', async () => {
   const { readFileSync, readdirSync } = await import('node:fs')
   const dir = path.join(import.meta.dirname, 'otter-data', 'entries')
-  const entries = new Map(readdirSync(dir).map(file => JSON.parse(readFileSync(path.join(dir, file), 'utf8'))).map(entry => [entry.entryId, entry]))
+  // 并进别的词条的源（entry-redirects.json）不参与匹配，不算抢词形。
+  const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data', 'entry-redirects.json'), 'utf8')).redirects))
+  const entries = new Map(readdirSync(dir).map(file => JSON.parse(readFileSync(path.join(dir, file), 'utf8'))).filter(entry => !redirected.has(entry.entryId)).map(entry => [entry.entryId, entry]))
   const problems = []
   // 同形词（deepen 的 deepening 又是 w:deepening）在 shared-forms.json 里登记了就行，由那边的检查管全。
   const shared = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data', 'shared-forms.json'), 'utf8'))
