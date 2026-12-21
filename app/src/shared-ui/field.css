@@ -286,6 +286,11 @@
   padding: 0;
 }
 
+.eqb-segmented[data-wrap] {
+  flex-wrap: wrap;
+  row-gap: var(--eqb-space-1);
+}
+
 .eqb-segmented.fluid-hover-list::before {
   background: var(--eqb-color-state-hover);
 }

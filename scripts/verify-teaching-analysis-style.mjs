@@ -229,7 +229,8 @@ assert.doesNotMatch(continuationStagedV3, /"(reviewCard|highlightExpressions|con
 const clozePanel = read('app/src/features/paper-intelligence/ClozeAnalysisPanel.tsx')
 const clozeSurfaceAdapter = read('app/src/features/paper-intelligence/clozeAnalysisSurfaceAdapter.ts')
 const readingSurfaceAdapter = read('app/src/features/paper-intelligence/paperAssetSurfaceAdapter.ts')
-assert.match(clozePanel, />干扰项辨析</)
+// 2026-12-21 BUB-556：完形错项讲解和阅读同名「干扰解析」（在错项卡里展开）。
+assert.match(clozePanel, />干扰解析</)
 assert.doesNotMatch(clozePanel, />干扰项释义</)
 for (const label of ['前后呼应', '语气照应', '结合语境']) {
   assert.match(clozeSurfaceAdapter, new RegExp(label))

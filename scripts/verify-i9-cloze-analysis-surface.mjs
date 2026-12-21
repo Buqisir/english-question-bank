@@ -180,17 +180,22 @@ const panelSrc = existsSync(path.join(rootDir, PANEL_PATH))
 
 assert('Step 2: panel exports ClozeAnalysisPanel', panelSrc.includes('export function ClozeAnalysisPanel'))
 assert('Step 2: panel renders pos', panelSrc.includes('analysis.pos'))
-assert('Step 2: panel renders blankNo', panelSrc.includes('analysis.blankNo'))
+// 2026-12-21 BUB-556：题号在讲评栏顶的「整篇 | 41 C …」切换条里，面板不再重复「第 N 题」。
+assert('Step 2: panel renders option cards (same as reading)', panelSrc.includes('LectureOptionCards'))
 assert('Step 2: panel renders signatureLabel', panelSrc.includes('analysis.signatureLabel'))
 assert('Step 2: panel renders correctFit.reason', panelSrc.includes('correctFit.reason'))
 assert('Step 2: panel renders distractor list', panelSrc.includes('distractorGlosses') && panelSrc.includes('optionLabel') && panelSrc.includes('meaning'))
 assert('Step 2: panel does not render retired teachingNote', !panelSrc.includes('{analysis.teachingNote}'))
-assert('Step 2: panel renders group overview', panelSrc.includes('groupView') && panelSrc.includes('overview'))
-assert('Step 2: panel renders group affectiveArc', panelSrc.includes('affectiveArc'))
+// 2026-12-21 BUB-556：文章简介、情感线挪到讲评栏「整篇」视图（PaperBrowsePage objectiveWholeMaterial）。
+const pageSrcI9 = readFileSync(path.join(rootDir, 'app/src/features/paper-browse/PaperBrowsePage.tsx'), 'utf8')
+assert('Step 2: 整篇 renders group overview', pageSrcI9.includes('view.overview') && pageSrcI9.includes('wholeMaterial?.overview'))
+assert('Step 2: 整篇 renders group affectiveArc', pageSrcI9.includes('view.affectiveArc') && pageSrcI9.includes('wholeMaterial?.arc'))
 // Evidence buttons must carry data-pi-evidence-id and data-pi-question-id.
-assert('Step 2: evidence buttons carry data-pi-evidence-id', panelSrc.includes('data-pi-evidence-id={row.evidenceId}'))
+const quoteSrcI9 = readFileSync(path.join(rootDir, 'app/src/features/paper-intelligence/LectureOptionCards.tsx'), 'utf8')
+assert('Step 2: evidence quotes go through LectureEvidenceQuote', panelSrc.includes('<LectureEvidenceQuote') && panelSrc.includes('evidenceId={row.evidenceId}'))
+assert('Step 2: evidence buttons carry data-pi-evidence-id', quoteSrcI9.includes('data-pi-evidence-id={evidenceId}'))
 assert('Step 2: evidence buttons carry data-pi-question-id', panelSrc.includes('data-pi-question-id={analysis.questionId}'))
-assert('Step 2: evidence buttons carry data-pi-evidence-kind support', panelSrc.includes('data-pi-evidence-kind="support"'))
+assert('Step 2: evidence buttons carry data-pi-evidence-kind support', quoteSrcI9.includes('data-pi-evidence-kind="support"'))
 // Option-side evidence uses <mark> in-card, NOT a passage anchor button.
 assert('Step 2: option-side renders in-card mark', panelSrc.includes('isOptionSide') && panelSrc.includes('<mark'))
 assert('Step 2: option-side does NOT use passage evidence button', panelSrc.includes('row.isOptionSide') && !panelSrc.includes('isOptionSide\n.*data-pi-evidence-id'))

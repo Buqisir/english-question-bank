@@ -1683,12 +1683,19 @@ assert(
   'empty-state copy still describes scroll-follow',
 )
 assert(
-  '刀 3 追刀 (owner QA): selecting a sevenChoices question auto-expands its accordion chain — selectLectureQuestion seeds openSevenChoiceQuestionIds (append-only, manual toggles untouched)',
-  /groupType\s*===\s*'sevenChoices'/.test(pageSrc) &&
-    /setOpenSevenChoiceQuestionIds\(\(prev\)\s*=>\s*\(prev\.includes\(questionId\)\s*\?\s*prev\s*:\s*\[\.\.\.prev,\s*questionId\]\)\)/.test(
-      pageSrc,
-    ),
-  'selectLectureQuestion does not seed openSevenChoiceQuestionIds for sevenChoices groups',
+  'BUB-556 (Owner 2026-12-21): selecting a sevenChoices question opens only that chain and expands its correct option — 讲评栏一次讲一题，卷面线索高亮也只留这一题',
+  /groupType\s*===\s*'sevenChoices'/.test(pageSrc)
+    && /setOpenSevenChoiceQuestionIds\(\[questionId\]\)/.test(pageSrc)
+    && /optionLabel:\s*chain\?\.correctOptionLabel \?\? null/.test(pageSrc),
+  'selectLectureQuestion does not reset openSevenChoiceQuestionIds to the one question / seed its correct option',
+)
+assert(
+  'BUB-556: reading, sevenChoices, cloze and grammarFill share the 整篇 | 题号 答案 switch and the 整篇 view; long lists wrap',
+  /OBJECTIVE_LECTURE_GROUP_TYPES[^\n]*new Set\(\['reading', 'sevenChoices', 'cloze', 'grammarFill'\]\)/.test(pageSrc)
+    && /const readingWhole = objectiveGroup && /.test(pageSrc)
+    && /wrap=\{readingQuestions\.length > 5\}/.test(pageSrc)
+    && /<ObjectiveTeachingContent content=\{wholeMaterial\.teachingContent\} discourseOpen \/>/.test(pageSrc),
+  'objective group types no longer share the reading switch / 整篇 view',
 )
 
 // ─── canonical Reading passage letters: explicit shared projection ───
