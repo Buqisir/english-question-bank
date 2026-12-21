@@ -1498,5 +1498,505 @@
     "seq": 300,
     "outputFile": "otter-pressure--s3--b017r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "otter-pressure--s3--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 302,
+    "outputFile": "otter-pressure--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 303,
+    "outputFile": "otter-pressure--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 304,
+    "outputFile": "otter-pressure--s4--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 305,
+    "outputFile": "otter-pressure--s4--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 306,
+    "outputFile": "otter-pressure--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 307,
+    "outputFile": "otter-pressure--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 308,
+    "outputFile": "otter-pressure--s5--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 309,
+    "outputFile": "otter-pressure--s5--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 310,
+    "outputFile": "otter-prevent--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-prevent--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 312,
+    "outputFile": "otter-prevent--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 313,
+    "outputFile": "otter-impact--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 314,
+    "outputFile": "otter-impact--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 315,
+    "outputFile": "otter-cycle--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 316,
+    "outputFile": "otter-cycle--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 317,
+    "outputFile": "otter-cycle--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 318,
+    "outputFile": "otter-cycle--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 319,
+    "outputFile": "otter-cycle--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 320,
+    "outputFile": "otter-cycle--s2--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 321,
+    "outputFile": "otter-cycle--s3--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "otter-cycle--s3--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 323,
+    "outputFile": "otter-scientific--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 324,
+    "outputFile": "otter-scientific--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 325,
+    "outputFile": "otter-scientific--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 326,
+    "outputFile": "otter-scientific--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 327,
+    "outputFile": "otter-scientific--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 328,
+    "outputFile": "otter-response--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 329,
+    "outputFile": "otter-response--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 330,
+    "outputFile": "otter-response--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 331,
+    "outputFile": "otter-response--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 332,
+    "outputFile": "otter-desire--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 333,
+    "outputFile": "otter-desire--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "otter-desire--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 335,
+    "outputFile": "otter-desire--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 336,
+    "outputFile": "otter-strength--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 337,
+    "outputFile": "otter-strength--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 338,
+    "outputFile": "otter-strength--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 339,
+    "outputFile": "otter-strength--s3--b017r1--v3.svg",
+    "note": "按单人要求，老师拿着童鞋系鞋带。"
+  },
+  {
+    "seq": 340,
+    "outputFile": "otter-strength--s3--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 341,
+    "outputFile": "otter-strength--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 342,
+    "outputFile": "otter-strength--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 343,
+    "outputFile": "otter-fuel--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 344,
+    "outputFile": "otter-fuel--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 345,
+    "outputFile": "otter-fuel--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 346,
+    "outputFile": "otter-fuel--s3--b017r1--v3.svg",
+    "note": "按单人要求画冲刺，欢呼声需结合例句。"
+  },
+  {
+    "seq": 347,
+    "outputFile": "otter-fuel--s3--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 348,
+    "outputFile": "otter-fuel--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 349,
+    "outputFile": "otter-fuel--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 350,
+    "outputFile": "otter-current--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 351,
+    "outputFile": "otter-current--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 352,
+    "outputFile": "otter-current--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 353,
+    "outputFile": "otter-current--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 354,
+    "outputFile": "otter-vehicle--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 355,
+    "outputFile": "otter-vehicle--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 356,
+    "outputFile": "otter-vehicle--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 357,
+    "outputFile": "otter-policy--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 358,
+    "outputFile": "otter-policy--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 359,
+    "outputFile": "otter-policy--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 360,
+    "outputFile": "otter-policy--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 361,
+    "outputFile": "otter-electricity--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 362,
+    "outputFile": "otter-electricity--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 363,
+    "outputFile": "otter-electricity--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 364,
+    "outputFile": "otter-adopt--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 365,
+    "outputFile": "otter-adopt--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 366,
+    "outputFile": "otter-adopt--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 367,
+    "outputFile": "otter-adopt--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 368,
+    "outputFile": "otter-adopt--s2--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 369,
+    "outputFile": "otter-transform--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 370,
+    "outputFile": "otter-transform--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 371,
+    "outputFile": "otter-transform--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 372,
+    "outputFile": "otter-session--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 373,
+    "outputFile": "otter-session--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 374,
+    "outputFile": "otter-monitor--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 375,
+    "outputFile": "otter-monitor--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 376,
+    "outputFile": "otter-monitor--s1--b017r3--v3.svg",
+    "note": "婴儿被床栏遮挡，突出护士和监护仪。"
+  },
+  {
+    "seq": 377,
+    "outputFile": "otter-monitor--s2--b017r1--v3.svg",
+    "note": "按单人要求，学生在画外。"
+  },
+  {
+    "seq": 378,
+    "outputFile": "otter-monitor--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 379,
+    "outputFile": "otter-monitor--s2--b017r3--v3.svg",
+    "note": "按单人要求，画家长望向攀爬架，孩子在画外。"
+  },
+  {
+    "seq": 380,
+    "outputFile": "otter-expand--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 381,
+    "outputFile": "otter-expand--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 382,
+    "outputFile": "otter-expand--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 383,
+    "outputFile": "otter-exchange--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 384,
+    "outputFile": "otter-exchange--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 385,
+    "outputFile": "otter-exchange--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 386,
+    "outputFile": "otter-exchange--s4--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 387,
+    "outputFile": "otter-exchange--s4--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 388,
+    "outputFile": "otter-exchange--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 389,
+    "outputFile": "otter-exchange--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 390,
+    "outputFile": "otter-exchange--s5--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 391,
+    "outputFile": "otter-exchange--s5--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 392,
+    "outputFile": "otter-eventually--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 393,
+    "outputFile": "otter-eventually--s1--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 394,
+    "outputFile": "otter-eventually--s1--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 395,
+    "outputFile": "otter-frequently--s1--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 396,
+    "outputFile": "otter-frequently--s1--b017r2--v3.svg",
+    "note": "按单人要求，熟悉的读者在画外。"
+  },
+  {
+    "seq": 397,
+    "outputFile": "otter-examine--s2--b017r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 398,
+    "outputFile": "otter-examine--s2--b017r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 399,
+    "outputFile": "otter-examine--s2--b017r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 400,
+    "outputFile": "otter-examine--s4--b017r1--v3.svg",
+    "note": ""
   }
 ]
