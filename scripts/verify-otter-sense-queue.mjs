@@ -837,6 +837,23 @@ try {
   assert.equal(inReadQuietWindow(new Date('2026-12-21T09:00:00Z')), false, 'reads go on during the PDF window')
   assert.equal(inReadQuietWindow(new Date('2026-12-21T12:10:00Z')), true, 'reads pause for the 04:00 self-check')
   // 重启后 5 分钟内的超时线先等 2 分钟重试一次（指导验收 12-21：09:41 PT 部署后 26 秒读头 1,023 ms，冷缓存）。
+  // 中途停下只记真发出去的行（eqb-reviewer 12-21 Must Fix）：第一块拒收超 5%，后两块不发、不算写回。
+  const { writeBackConcentrated } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const many = Array.from({ length: 1200 }, (_, i) => ({ paperId: 'paper-mock-a', blockKey: 'b', sentence: i, start: 0, end: 1, entryId: 'w:x', senseId: 'w:x#s1' }))
+  const posted = []
+  const stopped = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => { posted.push(chunk.length); return { accepted: chunk.length - 30, rejected: chunk.slice(0, 30).map(row => ({ row, reason: 'stale' })) } } })
+  assert.deepEqual(posted, [500], 'a mostly rejected chunk stops the next ones')
+  assert.equal(stopped.sent.length, 500)
+  assert.equal(stopped.unsent.length, 700, 'unsent rows come back to the caller, not counted as written')
+  assert.match(stopped.problem, /拒收 30 处/)
+  const whole = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => ({ accepted: chunk.length, rejected: [] }) })
+  assert.equal(whole.sent.length, 1200); assert.equal(whole.unsent.length, 0); assert.equal(whole.problem, null)
+  const { hourlyLimit } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.equal(hourlyLimit(undefined, 10_000, 500, 'X'), 10_000, 'unset keeps the default')
+  assert.equal(hourlyLimit('30000', 10_000, 500, 'X'), 30_000)
+  for (const bad of ['abc', '0', '499', '1.5', '-1']) assert.throws(() => hourlyLimit(bad, 10_000, 500, 'X'), /不对/, `${bad} must not silently lift or freeze the cap`)
   const { justRestarted, RESTART_GRACE_MS } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const bootAt = '2026-12-21T17:38:30Z'
   assert.equal(RESTART_GRACE_MS, 300_000)

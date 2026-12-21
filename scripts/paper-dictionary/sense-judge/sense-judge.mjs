@@ -69,7 +69,7 @@ export function justRestarted(startedAt, now = Date.now()) {
   return Number.isFinite(at) && now - at >= 0 && now - at < RESTART_GRACE_MS
 }
 
-async function api(method, url, body) {
+async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
   if (!cookie) await login()
   const started = Date.now()
   const response = await fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
@@ -78,6 +78,13 @@ async function api(method, url, body) {
   serverStartedAt = response.headers.get('x-eqb-started-at') ?? serverStartedAt
   const payload = await response.json().catch(() => ({}))
   if (Date.now() - started > 30_000) slowSeen = true
+  // 集中判：刚重启的服务端回 503（词典还在加载）时等 2 分钟重试一次（12-21 10:32 PT 部署时写回撞上一次）。
+  // 503 的回包也带启动时间头，所以这里看到的是新进程的时间；503 不会写进任何行，重发是安全的。
+  if (response.status === 503 && restartRetry && justRestarted(serverStartedAt)) {
+    say(`${method} ${url} HTTP 503，服务端 ${serverStartedAt} 刚重启，等 2 分钟重试一次`)
+    await sleep(RESTART_RETRY_WAIT_MS)
+    return api(method, url, body, { restartRetry: false })
+  }
   if (!response.ok) throw Object.assign(new Error(`${method} ${url} HTTP ${response.status}：${payload.error ?? ''}`), { status: response.status })
   return payload
 }
@@ -283,6 +290,8 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS && justRestarted(serverStartedAt)) {
     say(`${paperId} 读题用了 ${lastHeaderMs} ms，服务端 ${serverStartedAt} 刚重启（冷缓存），等 2 分钟重试一次`)
     await sleep(RESTART_RETRY_WAIT_MS)
+    // 重读也走读题账本（滚动额度、5 秒间隔、4:00–4:30 自检窗口）。
+    if (!(await takeQueueRead(paperId))) throw queueReadsExhausted()
     fetched = await api('GET', queueUrl)
   }
   if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS) throw Object.assign(new Error(`${paperId} 读题用了 ${lastHeaderMs} ms（> 1 秒），停`), { readSlow: true })
@@ -329,12 +338,14 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   for (const source of ['single-sense', 'neighbor']) {
     const rows = picks.filter(pick => pick.source === source)
     written[source] = await writeBack(source, rows, { dryRun })
+    // 集中模式中途停下时只记真发出去的行；没发的留在待判里（这份卷不记已扫过，下次照常读）。
+    const sentRows = written[source].sent ?? rows
     // Ledger for the daily review sample (no sentence text: the review re-reads it from the queue file).
     if (!dryRun && existsSync(LIBRARY)) {
-      appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), rows.map(row => JSON.stringify({
+      appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), sentRows.map(row => JSON.stringify({
         at: new Date().toISOString(), paperId, source, entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row),
         sentenceText: queue.items.find(item => item.blockKey === row.blockKey && item.sentence === row.sentence
-          && item.start === row.start && item.end === row.end)?.sentenceText ?? null })).join('\n') + (rows.length ? '\n' : ''))
+          && item.start === row.start && item.end === row.end)?.sentenceText ?? null })).join('\n') + (sentRows.length ? '\n' : ''))
     }
     failWriteBack(written[source])
   }
@@ -400,7 +411,13 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   }
   const result = await writeBack('agent', rows, { dryRun })
   const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
-  const accepted = rows.filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
+  // 集中模式中途停下（拒收或变慢）时，没发出去的答案放回 deferred.ndjson，不当成已写回记账、进样本库。
+  const accepted = (result.sent ?? rows).filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
+  if (result.unsent?.length) {
+    deferred.push(...result.unsent)
+    writeLines(path.join(dir, 'deferred.ndjson'), deferred)
+    say(`写回中途停下，没发的 ${result.unsent.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，下次 apply 接着写`)
+  }
   // 上次 apply 留下的 agent-rows 不留着冒充这次的结果。
   rmSync(path.join(dir, 'agent-rows.ndjson'), { force: true })
   if (!dryRun && accepted.length && existsSync(LIBRARY)) {
@@ -463,10 +480,24 @@ const latestReview = () => {
 // PT 4:00–4:30 整库自检期间不写不读，等到 4:30。服务端 5xx 或没回应就停（调用方 break）。两本账照记，日报照算。
 export const CONCENTRATED = process.argv.includes('--concentrated')
 // --tier gaokao|mock：daily / phrases 只读这一档的卷（集中判先清真题）。
-const TIER = (() => { const at = process.argv.indexOf('--tier'); return at > 0 ? process.argv[at + 1] : null })()
-export const HOURLY_ROWS = Number(process.env.OTTER_SENSE_HOURLY_ROWS ?? 10_000)
-export const HOURLY_READS = Number(process.env.OTTER_SENSE_HOURLY_READS ?? 20)
+const TIER = (() => {
+  const at = process.argv.indexOf('--tier')
+  if (at < 0) return null
+  const tier = process.argv[at + 1]
+  // agent-pack 另认 all（两档都收）；daily / phrases 读到 all 就是不按档筛。
+  if (!['gaokao', 'mock', 'all'].includes(tier)) throw new Error(`--tier ${tier ?? ''} 不对：只能是 gaokao、mock 或 all`)
+  return tier === 'all' ? null : tier
+})()
 export const CHUNK_ROWS = 500
+// 额度写错（abc、0、小于一块）不能悄悄变成不限或永远等：直接报错。
+export function hourlyLimit(raw, fallback, min, name) {
+  if (raw === undefined || raw === '') return fallback
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < min) throw new Error(`${name}=${raw} 不对：要整数且 ≥ ${min}`)
+  return value
+}
+export const HOURLY_ROWS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_ROWS, 10_000, CHUNK_ROWS, 'OTTER_SENSE_HOURLY_ROWS')
+export const HOURLY_READS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_READS, 20, 1, 'OTTER_SENSE_HOURLY_READS')
 export const CHUNK_PAPERS = 4
 const CHUNK_GAP_MS = 20_000
 const READ_GAP_MS = 5_000
@@ -517,34 +548,44 @@ async function waitWriteSlot(rows) {
   }
 }
 let slowWriteRetried = false
-async function writeBackConcentrated(source, rows) {
+// 返回 sent（真发出去的行）和 unsent（因拒收或变慢停下、没发的行）：调用方只按 sent 记 picks-ledger / 样本库，
+// unsent 留待下次。出问题也先返回、不抛（和每日模式同一原则：调用方记完账再 failWriteBack）。
+// send / waitSlot / record 可替换，检查里不连服务器、不碰账本、不等窗口。
+const sendChunk = (source, chunk) => api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
+  rows: chunk.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+const recordChunk = (source, chunk) => appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
+  JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: chunk.length, concentrated: true }) + '\n')
+export async function writeBackConcentrated(source, rows,
+  { send = sendChunk, waitSlot = waitWriteSlot, record = recordChunk, pause = sleep } = {}) {
   let accepted = 0
   const rejected = []
-  for (const chunk of writeChunks(rows)) {
-    await waitWriteSlot(chunk.length)
-    appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
-      JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: chunk.length, concentrated: true }) + '\n')
+  const chunks = writeChunks(rows)
+  const sent = []
+  const stopAt = (index, problem) => ({ accepted, rejected, problem, sent, unsent: chunks.slice(index + 1).flat() })
+  for (const [index, chunk] of chunks.entries()) {
+    await waitSlot(chunk.length)
+    record(source, chunk)
     const started = Date.now()
-    const result = await api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
-      rows: chunk.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+    const result = await send(source, chunk)
     accepted += result.accepted
     rejected.push(...result.rejected)
+    sent.push(...chunk)
     const took = Date.now() - started
     // 每块写完就查一次：这一块被大批拒收（接受 0 或拒收 >5%）就不再发后面的块。
     const problem = writeBackProblem(source, chunk.length, result.accepted, result.rejected)
-    if (problem) return { accepted, rejected, problem }
+    if (problem) return stopAt(index, problem)
     if (took > 15_000) {
       // 这一块已经写进去了（接受数照记）。刚重启时先等 2 分钟再发下一块，再超线才停。
       if (!slowWriteRetried && justRestarted(serverStartedAt)) {
         slowWriteRetried = true
         say(`单块写回用了 ${took} ms，服务端 ${serverStartedAt} 刚重启（冷缓存），等 2 分钟再写下一块`)
-        await sleep(RESTART_RETRY_WAIT_MS)
+        await pause(RESTART_RETRY_WAIT_MS)
         continue
       }
-      throw Object.assign(new Error(`单块写回用了 ${took} ms（> 15 秒），停`), { writeBack: true })
+      return stopAt(index, `单块写回用了 ${took} ms（> 15 秒），停`)
     }
   }
-  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
+  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected), sent, unsent: [] }
 }
 
 export const ptDay = (at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(at)
@@ -619,6 +660,9 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   // --skip-read-until ISO 可选：只算这之前读的（停的那一刻正在读、没判完的卷照读）。
   const readSince = option(process.argv, '--skip-read-since', null)
   const readUntil = option(process.argv, '--skip-read-until', null)
+  for (const [flag, value] of [['--skip-read-since', readSince], ['--skip-read-until', readUntil]]) {
+    if (value !== null && Number.isNaN(Date.parse(value))) throw new Error(`${flag} ${value} 不是合法时间（要 ISO，如 2026-12-21T15:58:00Z）`)
+  }
   const readAlready = new Set(readSince ? readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson'))
     .filter(line => Date.parse(line.at) >= Date.parse(readSince) && (!readUntil || Date.parse(line.at) < Date.parse(readUntil)))
     .map(line => line.paperId) : [])
