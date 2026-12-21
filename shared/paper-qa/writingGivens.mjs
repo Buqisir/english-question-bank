@@ -51,7 +51,7 @@ export function checkApplicationGivens({ texts, givenCount }) {
   return [{
     ruleId: G1_RULE_ID,
     level: 'fail',
-    message: `应用文「注意」写了「${promise.phrase}」，写作框里却没有给定内容：照原卷补上框里印好的文字（标题、称呼、开头、结尾、落款），不能猜`,
+    message: `应用文「注意」写了「${promise.phrase}」，写作框里却没有给定内容：照原卷（含答题卡）补上框里印好的文字（标题、称呼、开头、结尾、落款），不能猜；原材料里确实找不到就报 Owner，不要记成框本来是空的`,
     excerpt: promise.sentence,
   }]
 }
