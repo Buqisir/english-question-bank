@@ -70,6 +70,7 @@ test('BUB-553: passing the gate and taking the heavy-work lock are one step; the
   assert.equal(second.status, 'rejected')
   assert.equal(second.reason.status, 503)
   assert.equal(second.reason.memory.blockedBy, 'pdf-upgrade-pack')
+  assert.match(second.reason.message, /另一项发布或 PDF 制作正在进行/)
   // A publication waiting while the build runs goes through once it ends.
   let t = 0
   const waiting = waitForPromotionMemoryHeadroom({ config, sample: room, heavy: 'publication', now: () => t,

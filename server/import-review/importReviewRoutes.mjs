@@ -1686,7 +1686,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const gate = promotionMemoryGateConfig()
       const passed = await (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
         config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000), reserveMb: upgradePackReserveMb(), cacheFloorMb: 0 },
-        heavy: 'pdf-upgrade-pack',
+        heavy: 'pdf-upgrade-pack', heavyOnlyWaitMs: 60_000,
         blocked: () => inspectPromotionReservation().state === 'reserved' ? 'publication' : null,
         code: 'PDF_UPGRADE_PACK_MEMORY_BUSY', message: '服务器内存紧张，这次没有制作 PDF 升级包。请过一会再试。',
         log: ({ ev, ...fields }) => logEvent(ev.replace('promotion-', 'pdf-upgrade-pack-'), { paperId, ...fields }),
