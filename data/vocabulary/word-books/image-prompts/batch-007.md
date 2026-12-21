@@ -220,7 +220,7 @@
 | 212 | increase | v. 使增加；提高 | Regular exercise increases your energy. | 新写已批 | person | nature | A woman jogs up a park staircase two steps at a time. |
 | 213 | highway | n. 主要公路 | The highway runs through the mountains. | 新写已批 | none | travel | A wide highway winding through mountains, a few cars and a truck on it. |
 | 214 | common | adj. 常见的；普遍的；普通的 | Sparrows are common birds in the city. | 新写已批 | none | street | A city square with many sparrows pecking crumbs near benches. |
-| 215 | make sure | 短语 确保；务必做到 | Make sure the door is locked. | 新写已批 | hands | home | Close-up of a hand turning a key in a front door lock. |
+| 215 | make sure | 短语 确保；务必做到 | Make sure you drink enough water on the hike. | 新写已批 | hands | home | A sunny mountain trail: the hiker drinking from a big water bottle with two more full bottles strapped to her backpack, the path climbing behind her. |
 | 216 | great | adj. 很棒的 | We had a great time at the beach. | 新写已批 | people | nature | A family laughs together on the beach, children splashing in the waves. |
 | 217 | care | n. 照顾；护理；保养；照管 | The nurse gives the old man good care. | 新写已批 | people | public | In a care home, a nurse helps an old man drink tea. |
 | 218 | speed | v. 加快 | The new machines speeded up the checkout. | 新写已批 | people | public | At a supermarket, customers scan their goods at self-checkout machines. |
@@ -296,7 +296,7 @@
 | 288 | inside | adv. 在里面；在室内 | It was raining, so the children played inside. | 新写已批 | people | home | Children build a blanket fort in the living room while rain streaks down the window. |
 | 289 | dance | n. 舞蹈；舞蹈艺术；一支舞 | The girls performed a traditional dance at the festival. | 新写已批 | people | public | Girls in traditional dress dance in a circle at an outdoor festival, onlookers clapping. |
 | 290 | go out | 短语 出去；外出活动 | Fishermen go out to sea daily and sell their fish in harbor-side markets. | 真题 | none | nature | Small fishing boats leave a harbour at dawn, heading out to open sea. |
-| 291 | serve up | 短语 端上；供应（食物或饮料） | Not only does this cafe serve up drinks, it also serves up smiles. | 真题 | people | public | A café worker smiles as she hands a drink across the counter to a customer. |
+| 291 | serve up | 短语 端上；供应（食物或饮料） | Grandma served up a big pot of noodles. | 真题 | people | public | A home dining room: grandma setting down a big steaming pot of noodles on the table while the family reach for their bowls. |
 | 292 | recent | adj. 最近的 | This is a recent photo of my family. | 新写已批 | hands | home | Hands hold an instant photo just out of the camera, showing a smiling family of four. |
 | 293 | may | n. 五月 | My birthday is in May. | 已批 | people | home | A birthday party in a garden full of spring flowers; children around a cake on an outdoor table. |
 | 294 | point out | 短语 指出（事实、问题等）；提醒注意 | My friend pointed out a mistake in my essay. | 新写已批 | hands | school | Two students' hands at a desk: one hand circles a spot on the other's essay with a pencil. |
@@ -509,3 +509,5 @@
 | 501 | physical | adj. 物质世界的；自然界的 | Mountains and rivers are part of the physical world. | 新写已批 | none | nature | A wide landscape of mountains, a winding river and forests under a big sky. |
 
 12-20 PT 指导线程共性扫描（看真图定）：第 445 张按 clue 重画（出图文件名加 r，画完前不显示）。
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 215 张、第 291 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

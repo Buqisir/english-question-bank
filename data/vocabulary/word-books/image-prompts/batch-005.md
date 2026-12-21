@@ -95,10 +95,12 @@
 | 87 | fine | v. 罚 | The driver was fined for speeding. | people | On a highway shoulder, a police officer writes on a pad beside a car while the driver waits in the seat. |
 | 88 | general | n. 将军 | The general led his troops into battle. | people | A historical scene: a general on horseback rides at the head of marching troops along a dusty road. |
 | 89 | lie | v. 说谎 | Don't lie to your parents. | people | In a living room, a boy hides a broken vase behind his back while talking to his mother in the doorway. |
-| 90 | lie | n. 谎言 | He told a lie about his age. | people | At a cinema ticket window, a tall teenage boy holds out coins for a child ticket while the cashier smiles knowingly and points to the plain height line on the wall beside him, which he is clearly far above. |
+| 90 | lie | n. 谎言 | He told a lie about his age. | people | A cinema ticket window: the tall boy standing far above the child height line while holding out coins for a child ticket, the cashier smiling knowingly. |
 | 91 | smooth | v. 使平滑 | She smoothed the wrinkles on her dress. | hands | Close-up of hands smoothing out the wrinkles of a dress laid on an ironing board. |
 | 92 | circle | v. 围绕 | The children circled the teacher. | people | A school playground: children holding hands walk in a ring around their teacher, who stands in the middle smiling. |
 | 93 | lock | n. 锁 | The lock on the suitcase is broken. | none | Close-up of a suitcase with its metal lock snapped open and hanging loose from the clasp. |
 | 94 | pity | n. 可惜的事 | It's a pity that you can't come to the party. | people | At a lively party, a girl stands by a window holding a phone to her ear, an empty chair with a small gift box beside her. |
-| 95 | oil | n. 油 | Add a little oil to the pan. | hands | Close-up at the stove: a hand tips a bottle and pours a little oil into a frying pan. |
+| 95 | oil | n. 油 | Oil floats on water. | hands | Close-up on a kitchen counter: the layer of oil floating on top of the water in the clear glass, a hand still holding the small bottle it was poured from. |
 | 96 | faith | n. 信任 | The team has great faith in their coach. | people | A sports team in a tight circle around their coach on the field, everyone listening closely with hands on each other's shoulders. |
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 95 张、第 90 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

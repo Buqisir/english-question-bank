@@ -368,7 +368,7 @@
 | 360 | left | n. 左方 | At the corner, she turned to the left. | 新写已批 | person | street | A girl on a bike turns left at a street corner beside a bakery. |
 | 361 | right | n. 右边 | The hotel is on the right. | 新写已批 | none | travel | A car turns right off a country road into a hotel drive. |
 | 362 | by | prep. 在……旁边；靠近 | The cat sleeps by the fire. | 新写已批 | none | home | A cat curled on a rug next to a fireplace. |
-| 363 | over there | 短语 在那边；那边的 | "Our tent is over there, by the big tree." | 新写已批 | people | nature | A boy points across a campsite to a tent under a big tree while his friend looks. |
+| 363 | over there | 短语 在那边；那边的 | "Our tent is over there, by the big tree." | 新写已批 | people | nature | A campsite at dusk: a tent under the big tree across the campsite while the boy leads his friend toward it, carrying firewood. |
 | 364 | to | prep. 给 | She gave the ball to her little brother. | 新写已批 | people | home | A girl hands a ball to her small brother in a garden. |
 | 365 | score | n. 乐谱 | The pianist turned a page of the score. | 新写已批 | hands | close-up | Hands turn a page of sheet music on a piano stand. |
 | 366 | underline | n. 下划线 | Draw an underline under the key words. | 新写已批 | hands | school | A hand draws a line under a row of wavy lines on paper. |
@@ -381,3 +381,5 @@
 | 373 | top | v. 位居榜首 | She topped the competition and stood on the highest step. | 新写已批 | people | sport | A girl stands on the top step of a podium, two others lower beside her. |
 | 374 | advancement | n. 进步；晋升 | The firefighters celebrated her advancement to captain. | 新写已批 | people | work | Firefighters cheer as a woman is handed a captain's helmet at the station. |
 | 375 | vitality | n. 生命力 | The dancers in the square are full of vitality. | 新写已批 | people | public | Older people dance energetically in a town square in the evening. |
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 363 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

@@ -115,7 +115,7 @@
 | 108 | weight | n. 举重器材 | He lifts weights at the gym. | 新写已批 | person | sport | A young man lifts a barbell above his head in a gym. |
 | 109 | wide | adv. 充分张开地 | The windows were open wide on the hot day. | 新写已批 | none | home | A sunny room with tall windows flung wide open, curtains blowing in. |
 | 110 | organise | v. 整理；有条理地安排 | She organised her books by size. | 新写已批 | hands | close-up | Hands slide the last book into a shelf where books stand neatly from tallest to shortest. |
-| 111 | strict | adj. 要求严格的 | Our teacher is strict but fair. | 已批 | person | school | A teacher stands at the front of a classroom with arms folded, watching students work quietly. |
+| 111 | strict | adj. 要求严格的 | The library is strict about noise. | 已批 | person | school | A quiet library reading room: the librarian quietly holding out her hand for the boy's ringing phone while everyone else reads at long tables. |
 | 112 | I wish | 短语 真希望能……；要是……就好了 | I wish I could fly like a bird. | 新写已批 | person | nature | A boy sits on a hilltop watching a flock of birds soar over the valley. |
 | 113 | unpleasant | adj. 令人不愉快的；不舒服的 | The smell from the bin was unpleasant. | 新写已批 | person | street | A woman holds her nose as she walks past an overflowing street bin. |
 | 114 | prepare | v. 备好（所需物品） | His wife prepared a pot of water for us to wash our hands. | 真题 | people | home | In a farmhouse yard, a woman sets down a basin of water and a towel for two guests. |
@@ -318,7 +318,7 @@
 | 311 | go | n. 围棋 | Grandpa and I play Go after dinner. | 新写已批 | people | home | A grandfather and a boy play Go at a low table, black and white stones on the board. |
 | 312 | in black and white | 短语 呈黑白色；以黑白形式 | The old photos are in black and white. | 新写已批 | hands | close-up | Hands hold an old photo of a young couple over a box of more old photos. |
 | 313 | leave home | 短语 离开父母家，独立生活 | She left home at eighteen to study in the city. | 新写已批 | people | travel | At a train station, a girl with a suitcase hugs her parents goodbye. |
-| 315 | read | n. 一次阅读 | This book is a good read. | 新写已批 | person | home | A woman curled in an armchair reads a book, completely absorbed. |
+| 315 | read | n. 一次阅读 | Give the letter a quick read before you send it. | 新写已批 | person | home | Close-up of a desk: hands holding the handwritten letter over the desk for one last read, the empty envelope and stamp beside it; the writing as wavy lines. |
 | 316 | read | v. 读乐谱 | She can read music. | 新写已批 | person | home | A girl plays the violin while reading sheet music on a stand. |
 | 317 | set | n. 电视机 | He fixed a TV set. | 真题 | person | work | A repairman works on an old TV set with its back panel off. |
 | 318 | smoothly | adv. 平稳地；顺利地；流畅地 | The ship sailed smoothly across the calm sea. | 新写已批 | none | travel | A sailing ship gliding over a calm, flat sea. |
@@ -395,3 +395,5 @@
 | 389 | red | n. 红色 | Red means stop. | 新写已批 | person | street | A girl waits at the curb as the traffic light glows red, cars passing. |
 
 12-20 PT 指导线程共性扫描（看真图定）：第 314 张 数值刻度：加薪涨多少画不出 改判不配图撤图。
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 111 张、第 315 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

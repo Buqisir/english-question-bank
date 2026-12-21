@@ -137,7 +137,7 @@
 | 129 | concern | n. 关切的事；关心的问题 | 2 | The players' safety is the coach's first concern. | 新写已批 | people | sport | A coach checks helmets on young players before a game. | eqb-v3 school/people：Student safety is our main concern. |
 | 130 | concern | v. / adj. 使担心；担心的；关切的 | 1 | The vet looked concerned as she checked the dog. | 新写已批 | people | public | A vet examines a dog while its owner watches anxiously. | eqb-v3 home/people：Her parents were concerned because she came home late. |
 | 131 | concern | v. / adj. 使担心；担心的；关切的 | 2 | Fans were concerned when the player fell. | 新写已批 | people | sport | Fans in the stands cover their mouths as a player lies on the pitch. | eqb-v3 home/people：Her parents were concerned because she came home late. |
-| 132 | view | n. 看法 | 1 升主图 | In my view, the red bike is better. | 新写已批 | people | street | Two friends stand by two bikes outside a shop, one pointing her chin at one bike. | koboyo-icon -/-：In my view, the plan is practical. |
+| 132 | view | n. 看法 | 1 升主图 | In my view, the red bike is better. | 新写已批 | people | street | Outside a bike shop: the girl resting her hand on the red bike's seat while her friend looks at both bikes. | koboyo-icon -/-：In my view, the plan is practical. |
 | 133 | view | n. 看法 | 2 | Each student shared their view in the class discussion. | 新写已批 | people | school | Students sit in a circle, one speaking while others listen. | koboyo-icon -/-：In my view, the plan is practical. |
 | 134 | view | n. 看法 | 3 | Grandpa has strong views about TV. | 新写已批 | person | home | A grandfather frowns and folds his arms in front of a TV. | koboyo-icon -/-：In my view, the plan is practical. |
 | 135 | view | n. 景色 | 1 | Our hotel room had a view of the city lights. | 新写已批 | none | travel | A hotel window looking out over a city at night. | eqb-v3 nature/none：From the top of the hill, we enjoyed a wonderful view of the sea. |
@@ -508,3 +508,5 @@
 | 501 | remove | v. 脱下 | 3 | She removed her coat in the warm classroom. | 新写已批 | person | school | A girl takes off her coat at her desk. | koboyo-icon home/-：Please remove your shoes before entering the room. |
 
 12-20 PT 指导线程共性扫描（看真图定）：第 418 张按 clue 重画（出图文件名加 r，画完前不显示）。
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 132 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

@@ -5789,3 +5789,5 @@
 - 避免：No text or maps.
 - 中文 alt：船穿过两岸峭壁之间的海峡，表示海峡。
 - 文件名：`gaokao-frequency-2992-strait--ship-sails-through-strait.svg`
+
+12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 117 张、第 138 张、第 292 张、第 582 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
