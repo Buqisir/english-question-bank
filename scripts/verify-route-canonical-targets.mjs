@@ -160,8 +160,12 @@ export function analyzeSource(file, source, crossFileOpeners = new Set()) {
       let mode = 'none'
       walk(fn.body, node => {
         if (node.type !== 'Property' || node.key?.name !== 'canonicalTargets' || isNullish(node.value)) return
-        if (node.value.type === 'Identifier' && params.has(node.value.name)) { if (mode === 'none') mode = 'forwards' }
-        else mode = 'declares'
+        // Only a function (inline, or a same-file one by name) declares; anything else
+        // (a parameter, options.canonicalTargets) may be null and only forwards.
+        const isFunctionValue = ['ArrowFunctionExpression', 'FunctionExpression'].includes(node.value.type)
+          || (node.value.type === 'Identifier' && !params.has(node.value.name) && functions.has(node.value.name))
+        if (isFunctionValue) mode = 'declares'
+        else if (mode === 'none') mode = 'forwards'
       })
       // A factory registering through another factory inherits its mode when it has none of its own.
       if (mode === 'none') walk(fn.body, node => {
