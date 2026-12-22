@@ -463,5 +463,55 @@
     "seq": 95,
     "outputFile": "otter-shoulder--s2--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 94,
+    "outputFile": "otter-should--s4--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 97,
+    "outputFile": "otter-shut-up--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 96,
+    "outputFile": "otter-shoulder--s6--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-shut--s6--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "otter-short--s12--b044--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 99,
+    "outputFile": "otter-sick--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 100,
+    "outputFile": "otter-side-by-side--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 101,
+    "outputFile": "otter-side--s12--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 102,
+    "outputFile": "otter-sight--s11--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "otter-sign-off--s1--b044--v3.svg",
+    "note": ""
   }
 ]
