@@ -760,6 +760,83 @@
    ],
    "maxArea": 0.45,
    "seedMax": 0.3
+  },
+  {
+   "file": "otter-orange--s3--b035--v3.svg",
+   "senseId": "w:orange#s3",
+   "color": "#EE8A2F",
+   "seeds": [
+    [
+     690,
+     180
+    ],
+    [
+     550,
+     400
+    ],
+    [
+     600,
+     560
+    ],
+    [
+     620,
+     525
+    ],
+    [
+     680,
+     450
+    ],
+    [
+     720,
+     480
+    ],
+    [
+     785,
+     450
+    ],
+    [
+     710,
+     552
+    ],
+    [
+     750,
+     552
+    ]
+   ],
+   "maxArea": 0.4,
+   "seedMax": 0.4
+  },
+  {
+   "file": "otter-paint--s5--b035--v3.svg",
+   "senseId": "w:paint#s5",
+   "color": "#EE8A2F",
+   "seeds": [
+    [
+     500,
+     450
+    ]
+   ],
+   "maxArea": 0.6,
+   "seedMax": 0.6
+  },
+  {
+   "file": "otter-gold--s2--b046--v3.svg",
+   "senseId": "w:gold#s2",
+   "color": "#E0A92E",
+   "seeds": [
+    [
+     540,
+     430
+    ],
+    [
+     620,
+     480
+    ],
+    [
+     460,
+     530
+    ]
+   ]
   }
  ]
 }

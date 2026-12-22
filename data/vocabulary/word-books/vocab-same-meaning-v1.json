@@ -59,6 +59,7 @@
 {"entryId": "gaokao-frequency-0424-surprise", "teachingSense": "吃惊", "senseId": "w:surprise#s4", "gloss": "感到惊讶的"},
 {"entryId": "gaokao-frequency-0454-fish", "teachingSense": "鱼", "senseId": "w:fish#s2", "gloss": "鱼肉"},
 {"entryId": "gaokao-frequency-1123-regular", "teachingSense": "规律的", "senseId": "w:regular#s1", "gloss": "经常的"},
-{"entryId": "gaokao-frequency-2366-alcohol", "teachingSense": "酒", "senseId": "w:alcohol#s2", "gloss": "酒精；乙醇", "note": "不是一回事，但酒的图不进单词纸，留护士用酒精擦伤口这张"}
+{"entryId": "gaokao-frequency-2366-alcohol", "teachingSense": "酒", "senseId": "w:alcohol#s2", "gloss": "酒精；乙醇", "note": "不是一回事，但酒的图不进单词纸，留护士用酒精擦伤口这张"},
+{"entryId": "gaokao-frequency-2641-cruel", "teachingSense": "残酷的", "senseId": "w:cruel#s1", "gloss": "残忍的；无情的", "note": "对照表指到 s2（严酷的冬天），应为 s1；对照表改好后删"}
  ]
 }
