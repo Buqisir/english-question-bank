@@ -16,6 +16,7 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import './deskObjects.css'
+import { HOLE, ringGeometry } from './ringGeometry.ts'
 
 export type DeskText = { groupType?: string; paragraphs: string[]; stems: Array<{ no: string; stem: string }> }
 
@@ -26,9 +27,10 @@ type Common = {
   empty?: boolean
 }
 
-function Frame({ kind, layers = 0, empty, children, over }: Common & { kind: string; children?: ReactNode; over?: ReactNode }) {
+function Frame({ kind, layers = 0, empty, children, behind, over }: Common & { kind: string; children?: ReactNode; behind?: ReactNode; over?: ReactNode }) {
   return (
     <span className="eqb-desk-object" data-object={kind} data-empty={empty ? '' : undefined} aria-hidden="true">
+      {!empty && behind}
       {!empty && Array.from({ length: layers }, (_, index) => (
         <span key={index} className="eqb-desk-under" style={{ '--n': layers - index } as CSSProperties} />
       ))}
@@ -101,19 +103,19 @@ export function DeskCopybook({ title, ...common }: Common & { title: string }) {
   )
 }
 
-/** 穿了环的单词卡：最上面是最近收的那个词。 */
-export function DeskWordCards({ word, ipa, small, ...common }: Common & { word: string; ipa?: string | null; small?: boolean }) {
+/** 穿了环的单词卡：最上面是最近收的那个词。孔是真打穿的（每张卡的底色在那儿是透明的），环分前后两半，中间夹着卡片。 */
+export function DeskWordCards({ word, ipa, small, layers = 0, empty }: Common & { word: string; ipa?: string | null; small?: boolean }) {
+  const ring = ringGeometry(layers)
   return (
-    <Frame kind={small ? 'cards-small' : 'cards'} {...common} over={(
-      // 左上角打一个孔，环从孔里穿下去、从卡片背后绕出来：所以环在孔的下沿和卡片左边各断一次，不是画坏了。
-      // 坐标以卡片左上角为原点。
-      <svg className="eqb-desk-ring" viewBox="-16 -16 38 38">
-        <circle cx="14" cy="14" r="4.8" data-part="hole" /><path d="M9.2 14a4.8 4.8 0 0 1 9.6 0a4.8 3.1 0 0 0 -9.6 0" data-part="depth" />
-        <path d="M15.39 15.09A16.26 16.26 0 0 0 18.12 -3.13" data-part="shade" />
-        <path d="M10.40 16.72A16.26 16.26 0 1 0 0.00 18.57" data-part="wire" />
-        <path d="M-13.90 0.19A16.56 16.56 0 0 1 4.23 -13.97" data-part="light" />
-      </svg>
-    )}>
+    <Frame kind={small ? 'cards-small' : 'cards'} layers={layers} empty={empty}
+      behind={<svg className="eqb-desk-ring" viewBox="-16 -16 48 48"><path d={ring.back} data-part="wire" /></svg>}
+      over={(
+        <svg className="eqb-desk-ring" viewBox="-16 -16 48 48" data-front="">
+          <circle cx={HOLE.x} cy={HOLE.y} r={HOLE.r} data-part="hole" />
+          <path d={ring.front} data-part="wire" />
+          <path d={ring.light} data-part="light" />
+        </svg>
+      )}>
       <span className="eqb-desk-word" data-long={word.length > 11 ? '' : undefined} lang="en">{word}</span>
       {ipa && !small && <span className="eqb-desk-ipa" lang="en-fonipa">{/^[/[]/.test(ipa) ? ipa : `/${ipa}/`}</span>}
     </Frame>
@@ -135,11 +137,12 @@ export function DeskPdfBooklet({ title, band, ...common }: Common & { title: str
 export function DeskHeadphones() {
   return (
     <svg className="eqb-desk-headphones" viewBox="0 0 78 70" aria-hidden="true">
-      <ellipse cx="39" cy="65" rx="31" ry="3.5" data-part="shadow" />
+      <ellipse cx="39" cy="65.5" rx="31" ry="3" data-part="shadow" />
       <path d="M13 42V34a26 26 0 0 1 52 0v8" data-part="band" />
-      <path d="M15.5 33a23.6 23.6 0 0 1 18-21.6" data-part="light" />
-      <rect x="5" y="37" width="17" height="27" rx="8" data-part="cup" /><rect x="56" y="37" width="17" height="27" rx="8" data-part="cup" />
-      <rect x="15" y="39" width="9" height="23" rx="4.5" data-part="pad" /><rect x="54" y="39" width="9" height="23" rx="4.5" data-part="pad" />
+      <path d="M12.1 32a27 27 0 0 1 15.5 -22.5" data-part="light" />
+      <rect x="15" y="40" width="10" height="22" rx="4.5" data-part="pad" /><rect x="53" y="40" width="10" height="22" rx="4.5" data-part="pad" />
+      <rect x="5" y="37.5" width="14" height="27" rx="6.5" data-part="cup" /><rect x="59" y="37.5" width="14" height="27" rx="6.5" data-part="cup" />
+      <path d="M9 44.5v11M63 44.5v11" data-part="light" />
     </svg>
   )
 }
