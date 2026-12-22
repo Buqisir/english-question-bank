@@ -1,11 +1,22 @@
 {
- "note": "同词性义项对的登记（BUB-518，规划线程 12-21 定），由 entry-lint.mjs 的 sensePairProblems 读。baseline：这条检查之前已升的词条，逐对判过该留；pending：已定要并、等套用到词条的，套用后删掉；judged：之后新升的，两个义项各一句例句（examples）加释义互换后为什么读不通（swap），写不出就并；causative：两条动词释义只差「使」字但确实要分的，写理由。baseline 不再往里加。",
+ "note": "同词性义项对的登记（BUB-518，规划线程 12-21 定），由 entry-lint.mjs 的 sensePairProblems 读。baseline：这条检查之前已升的词条，逐对判过该留；pending：已定要并、等套用到词条的，套用后删掉；judged：之后新升的，两个义项各一句例句（examples）加释义互换后为什么读不通（swap），写不出就并；causative：两条动词释义只差「使」字但确实要分的，写理由；sameGloss：去掉括号后文字一样但确实要分的，写理由。baseline 不再往里加。",
  "causative": {
   "w:benefit": {"s2/s3": "主语不同：事物使人受益／人从中受益"},
   "w:break": {"s1/s3": "使损坏与打断、终止是两回事，只是都有「打破」", "s1/s4": "使损坏与打破纪录是两回事"},
   "w:bring": {"s1/s2": "把东西带到某处／带来结果或变化"},
   "w:get": {"s4/s40": "自己到达／使别人到达"},
   "w:worry": {"s1/s2": "主语不同：人担心／事情使人担心"}
+ },
+ "sameGloss": {
+  "w:at": {"s1/s2": "地点／时间，两种用法分开教"},
+  "w:enter": {"s1/s10": "真的走进某处／进入市场、领域这类比喻"},
+  "w:frank": {"s2/s3": "名／姓，指的不是同一类人名"},
+  "w:from": {"s1/s11": "从某地出发／从某个角度看"},
+  "w:get": {"s7/s8": "自己变得／使别的东西变得，句子结构不同（get cold／get it ready）"},
+  "w:of": {"s1/s2": "所属／数量类别，语法功能不同", "s1/s4": "所属／动作涉及的对象，语法功能不同", "s2/s4": "数量类别／动作涉及的对象，语法功能不同"},
+  "w:return": {"s1/s18": "人回来／程序返回数据"},
+  "w:she": {"s1/s3": "指人／拟人指船"},
+  "w:short": {"s1/s2": "时间／长度", "s1/s3": "时间／篇幅", "s2/s3": "长度／篇幅"}
  },
  "judged": {
   "w:colourful": {"s1/s2": {"examples": {"w:colourful#s1": "The market was full of colourful umbrellas.", "w:colourful#s2": "She told us colourful stories about her years at sea."}, "swap": "伞不能是「有趣的」这个意思，故事也没有颜色，不能说「色彩鲜艳的故事」"}},
@@ -39,6 +50,7 @@
   "w:certification": ["s1/s2"],
   "w:checkout": ["s2/s3"],
   "w:childcare": ["s1/s2"],
+  "w:clear-up": ["s3/s4"],
   "w:clinical": ["s1/s2"],
   "w:combination": ["s1/s2"],
   "w:completely": ["s1/s2"],
@@ -166,6 +178,7 @@
   "w:purposeful": ["s1/s2"],
   "w:quicken": ["s2/s3"],
   "w:quickly": ["s1/s2"],
+  "w:read": ["s1/s2", "s3/s4"],
   "w:reasonable": ["s1/s2"],
   "w:recollection": ["s1/s2"],
   "w:recommendation": ["s1/s3"],

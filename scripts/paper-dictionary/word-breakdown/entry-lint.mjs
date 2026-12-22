@@ -9,6 +9,8 @@
 //   senseOrder   同一词性里义项不按来源词典顺序（id 编号）排、又没在 promotion-sense-order.json 登记理由（empower 授权/赋能）；
 //                生成器按来源顺序编 id，显示顺序要改只能走登记，id 不动
 //   causativePair 同一词条两条 v. 释义只差「使」字（使变深／变深）：写成一条「（使）……」。这条对全部单词词条查
+//   sameGloss    同一词条同词性的两条释义，去掉括号后文字一样，或只差「（使）」（read 阅读／阅读（过去时））。单词、短语词条都查；
+//                确实要分的写进 promotion-sense-pairs.json 的 sameGloss，带理由
 //   sensePair    新升词条同词性的两个义项没在 promotion-sense-pairs.json 登记区别（accidentally 偶然地／无意中）
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
@@ -112,6 +114,7 @@ export function extendSenseLedger(entries, ledger) {
 //   pending   已定要并、还没套用到词条的（套用后从这里删）
 //   judged    之后新升的：两个义项各一句例句，加一句「释义互换后为什么读不通」；写不出就该并，不登记
 //   causative 只差「使」字但确实要分两条的，带理由
+//   sameGloss 去掉括号后文字一样但确实要分两条的，带理由
 const splitGloss = gloss => gloss.replace(/[（(].*?[)）]/gu, '').split(/[；，]/u).filter(Boolean)
 const glossCores = gloss => new Set(splitGloss(gloss).map(part => part.replace(/^(?:使|把|令)?(?:……|…)?/u, '').replace(/^(?:变得|变)?(?:更|越来越)?/u, '')).filter(Boolean))
 const isCausative = gloss => splitGloss(gloss).some(part => /^[使把令]/u.test(part))
@@ -121,6 +124,13 @@ export function isCausativePair(a, b) {
   if (!isVerb(a.pos) || a.pos !== b.pos || isCausative(a.glossZh) === isCausative(b.glossZh)) return false
   const cores = glossCores(a.glossZh)
   return [...glossCores(b.glossZh)].some(core => cores.has(core))
+}
+
+// 去掉括号、标点和「使」后完全一样，读者看到的就是同一条释义。去括号后没字的（只有语法说明）不比。
+const bareGloss = gloss => splitGloss(gloss.replace(/、/gu, '；')).map(part => part.trim().replace(/^使(?:……|…)?/u, '')).filter(Boolean).sort().join('；')
+
+export function isSameGlossPair(a, b) {
+  return a.pos === b.pos && bareGloss(a.glossZh) !== '' && bareGloss(a.glossZh) === bareGloss(b.glossZh)
 }
 
 export function sensePairKey(a, b) {
@@ -152,6 +162,7 @@ export function sensePairProblems(entry, registry) {
       if (registry.pending?.[id]?.includes(pair)) continue
       const detail = `${id} ${pair} ${a.glossZh}／${b.glossZh}`
       if (isCausativePair(a, b) && !registry.causative?.[id]?.[pair]?.trim()) problems.push({ rule: 'causativePair', detail })
+      else if (isSameGlossPair(a, b) && !registry.causative?.[id]?.[pair]?.trim() && !registry.sameGloss?.[id]?.[pair]?.trim()) problems.push({ rule: 'sameGloss', detail })
       if (!promoted || registry.baseline?.[id]?.includes(pair)) continue
       const record = registry.judged?.[id]?.[pair]
       if (!record) problems.push({ rule: 'sensePair', detail })

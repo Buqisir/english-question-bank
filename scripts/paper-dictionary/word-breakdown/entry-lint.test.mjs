@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spellingVariantPairs } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spellingVariantPairs } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -80,6 +80,20 @@ test('a same-POS sense pair needs a registered difference, and 使X／X verb pai
   assert.deepEqual(sensePairProblems(listed, { causative: { 'w:worry': { 's1/s2': '主语不同' } } }), [])
 })
 
+test('two glosses that match once brackets and 使 are dropped are caught', () => {
+  const s = (n, pos, glossZh) => ({ senseId: `w:read#s${n}`, pos, glossZh })
+  for (const [pos, a, b] of [['v.', '阅读', '阅读（过去时或过去分词）'], ['短语', '使（症状）消退', '（症状、皮疹等）消退'], ['v.', '（使）增长；提高', '提高；增长'], ['pron.', '她', '她（拟人指船等）']]) assert.ok(isSameGlossPair(s(1, pos, a), s(2, pos, b)), `${a}／${b}`)
+  assert.ok(!isSameGlossPair(s(1, 'n.', '阅读'), s(2, 'v.', '阅读')))
+  assert.ok(!isSameGlossPair(s(1, 'v.', '阅读'), s(2, 'v.', '朗读')))
+  assert.ok(!isSameGlossPair(s(1, '助词', '（引出不定式）'), s(2, '助词', '（表示目的）')))
+  // 老词条（没升过的）也查；登记理由才放行。
+  const read = { entryId: 'w:read', headword: 'read', senses: [s(1, 'v.', '阅读'), s(2, 'v.', '阅读（过去时）')] }
+  assert.deepEqual(sensePairProblems(read, {}).map(problem => problem.rule), ['sameGloss'])
+  assert.deepEqual(sensePairProblems(read, { sameGloss: { 'w:read': { 's1/s2': '' } } }).map(problem => problem.rule), ['sameGloss'])
+  assert.deepEqual(sensePairProblems(read, { sameGloss: { 'w:read': { 's1/s2': '理由' } } }), [])
+  assert.deepEqual(sensePairProblems(read, { pending: { 'w:read': ['s1/s2'] } }), [])
+})
+
 test('every live word entry passes the sense-pair check, and no applied merge lingers in pending', () => {
   const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8')).redirects))
   const live = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8'))).filter(item => !redirected.has(item.entryId))
@@ -87,4 +101,10 @@ test('every live word entry passes the sense-pair check, and no applied merge li
   const ids = new Set(live.flatMap(item => item.senses.map(sense => sense.senseId)))
   const stale = Object.entries(registry.pending).flatMap(([id, pairs]) => pairs.filter(pair => pair.split('/').some(short => !ids.has(`${id}#${short}`))).map(pair => `${id} ${pair}`))
   assert.deepEqual(stale, [], '已套用的合并要从 pending 删掉')
+  const byId = new Map(live.map(item => [item.entryId, item]))
+  const unused = Object.entries(registry.sameGloss).flatMap(([id, pairs]) => Object.keys(pairs).filter(pair => {
+    const [a, b] = pair.split('/').map(short => byId.get(id)?.senses.find(sense => sense.senseId === `${id}#${short}`))
+    return !a || !b || !isSameGlossPair(a, b)
+  }).map(pair => `${id} ${pair}`))
+  assert.deepEqual(unused, [], 'sameGloss 里不用再登记的要删掉')
 })
