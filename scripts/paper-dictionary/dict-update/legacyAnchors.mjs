@@ -151,8 +151,10 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
       const inQuote = atOffset(ranges)
       const exact = quote && !inQuote.length ? atOffset(indexed) : inQuote
       const candidate = exact.length === 1 ? exact[0] : quote && local.length === 1 ? local[0] : undefined
-      // Keep a runtime-valid archived phrase if the current splitter divided its quote.
+      // Keep a runtime-valid archived phrase if the current splitter divided its quote and the matcher has no row there;
+      // when it has one, the judgment moves to that row (keeping both would list the same words twice).
       if (phrase && first.blockHash === block.hash && first.sentenceText &&
+          !(candidate && hits.has(position(candidate.row))) &&
           (!candidate || normalizeSearch(candidate.row.sentenceText) !== quote)) {
         const { senseId, ...legacy } = first
         const archived = { ...legacy, ...source }
