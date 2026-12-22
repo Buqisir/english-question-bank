@@ -2463,5 +2463,55 @@
     "seq": 492,
     "outputFile": "otter-contact--s2--b020r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 167,
+    "outputFile": "otter-trap--s4--b020r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "otter-occur--s2--b020r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 273,
+    "outputFile": "otter-virtual--s1--b020r3r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 500,
+    "outputFile": "otter-belief--s1--b020r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 501,
+    "outputFile": "otter-belief--s1--b020r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 165,
+    "outputFile": "otter-harm--s2--b020r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 166,
+    "outputFile": "otter-harm--s2--b020r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 361,
+    "outputFile": "otter-contribution--s1--b020r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 380,
+    "outputFile": "otter-sink--s1--b020r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 384,
+    "outputFile": "otter-sink--s3--b020r2r--v3.svg",
+    "note": ""
   }
 ]
