@@ -6,7 +6,7 @@ import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
   rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
-import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
+import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -289,4 +289,11 @@ test('a freeze that found no fitting layout names its edition; other failures na
   equal(unplannableEdition('largeNoListening: (node:1) ExperimentalWarning: SQLite\n未在有界搜索内找到合格的大字版；未删改正文或裁切答题框'), 'largeNoListening')
   equal(unplannableEdition('economy8: 未在有界搜索内找到合格的经济版'), 'economy8')
   equal(unplannableEdition('largeComplete: Error: 字体缺字'), null)
+})
+
+test('a file named by its first hash keeps its name when its content is rebound', () => {
+  const [before, after] = ['a'.repeat(64), 'b'.repeat(64)]
+  const file = `listening-review-evidence/rule-${before}.json`
+  equal(rebindDigests(`{"path":"${file}","sha256":"sha256:${before}"}`, reboundHashPairs([{ file, before, after }])),
+    `{"path":"${file}","sha256":"sha256:${after}"}`)
 })

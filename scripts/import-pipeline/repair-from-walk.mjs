@@ -29,6 +29,7 @@ import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs,
 } from './lib-text-repair.mjs'
+import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
@@ -329,7 +330,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       }
     }
     // Files that record another rebound file's hash (listening review → its rule evidence).
-    const hashPairs = rebound.map(entry => [entry.before, entry.after])
+    const hashPairs = reboundHashPairs(rebound)
     for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
       const bytes = readFileSync(path.join(bundle, file), 'utf8')
       const text = rebindDigests(bytes, hashPairs)
@@ -365,6 +366,13 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     lectureFiles.push(name)
   }
   return { fixed, skipped, owner, changes, joins, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+}
+
+// The hash swaps that follow a rebound file. A rule file may be named by the hash it was first
+// written with; the file keeps its name, so a path to it does too.
+export function reboundHashPairs(rebound) {
+  return [...rebound.map(entry => [entry.before, entry.after]),
+    ...rebound.filter(entry => entry.file.includes(entry.before)).map(entry => [entry.file.replaceAll(entry.before, entry.after), entry.file])]
 }
 
 // One single-run body paragraph as the reader sees it (spelling-review corrections applied).
@@ -650,8 +658,13 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   rmSync(path.join(bundle, 'products'), { recursive: true })
   const replanned = freezeWithReplan(bundle)
   const after = listPdfs()
-  if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) fail('重冻后的 PDF 款式与原版不同')
-  const moved = Object.keys(before).filter(name => before[name] !== after[name])
+  // A paper whose only lecture is listening no longer gets a lecture PDF (lib-fast-products). An older
+  // revision may still carry one; the freeze drops it, and the receipt says so.
+  const analysisRetired = before['analysis.pdf'] !== undefined && after['analysis.pdf'] === undefined
+    && !analysisPdfDigest(buildLocalReviewProjection(bundle))
+  const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
+  if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
+  const moved = expected.filter(name => before[name] !== after[name])
   // A joined paragraph may reflow; a run that also edits text must keep every page.
   if (moved.length && (!applied.joins.length || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
@@ -661,7 +674,8 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   }
   const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
   const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
-  const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
+  const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file)
+    && !(analysisRetired && file === 'products/analysis.pdf'))
   const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
@@ -688,7 +702,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const answers = projection.paperAsset.answerKey?.answers ?? {}
   const missed = applied.answerItems.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
   if (missed.length) fail(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
-  return { manifest, changed, pdfPages: { before, after }, replanned }
+  return { manifest, changed, pdfPages: { before, after }, replanned, analysisRetired }
 }
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
@@ -751,7 +765,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
       writeFileSync(path.join(staging, 'repair-receipt.json'), jsonText({ schemaVersion: 'repair-from-walk-receipt-v1',
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
-        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
+        pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
         joins: applied.joins, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
