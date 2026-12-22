@@ -844,5 +844,33 @@
     "senseId": "w:tax#s-new-d01f2d10dd071e68",
     "pos": "adj.",
     "glossZh": "费力的；累人的"
+  },
+  "w:take-sth-out-of-sth#s-new-5acb3ecf8f36eecc": {
+    "entryId": "w:take-sth-out-of-sth",
+    "senseId": "w:take-sth-out-of-sth#s-new-5acb3ecf8f36eecc",
+    "pos": "短语",
+    "glossZh": "把……从……里拿出来；从……中抽出（时间）",
+    "note": "take sth out of one’s bag；take time out of one’s schedule。"
+  },
+  "w:take-a-chance#s-new-448f3f585ea7d748": {
+    "entryId": "w:take-a-chance",
+    "senseId": "w:take-a-chance#s-new-448f3f585ea7d748",
+    "pos": "短语",
+    "glossZh": "（take the / every chance）抓住机会",
+    "note": "take every chance to do sth。"
+  },
+  "w:draw-sth-from-sth#s-new-2c58f125c26bb3f2": {
+    "entryId": "w:draw-sth-from-sth",
+    "senseId": "w:draw-sth-from-sth#s-new-2c58f125c26bb3f2",
+    "pos": "短语",
+    "glossZh": "（从某地、某群体）吸引来（人）；招来",
+    "note": "draw visitors from around the world。"
+  },
+  "w:put-on#s-new-2839b89a19d9dc66": {
+    "entryId": "w:put-on",
+    "senseId": "w:put-on#s-new-2839b89a19d9dc66",
+    "pos": "短语",
+    "glossZh": "装上；安上（部件）",
+    "note": "put the wheels on。"
   }
 }

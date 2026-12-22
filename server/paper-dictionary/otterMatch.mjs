@@ -58,10 +58,10 @@ export const indexedWordEntry = entry => entry.lists?.some(list => list === '300
 // 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
 // 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。
 // 展开两种 pattern.alternatives：带 one's 空位的，和中间夹 sb/sth 宾语的（woke their mother up，BUB-509）。后一种要过
-// 词条另有两个标记，只加给核过的词条（不标就和以前一样）：pattern.inflects 没有空位的动词短语也展开动词变形（shook off、
-// got along with），oneself 同时换成各人称（enjoyed ourselves）；pattern.modifiers 动词和固定名词之间可以夹修饰词（phraseSlots.mjs）。
 // phraseSlots.mjs 的护栏：12-14 不加护栏全展开，抽 50 处有 15 处误配（tears spilling down → tear down、空位吞词）。没有空位的
 // 不展开（all sorts of → sort of、seen you → see you）；forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集。
+// 词条另有两个标记，只加给核过的词条（不标就和以前一样）：pattern.inflects 没有空位的动词短语也展开动词变形（shook off、
+// got along with），oneself 同时换成各人称（enjoyed ourselves）；pattern.modifiers 动词和固定名词之间可以夹修饰词（phraseSlots.mjs）。
 const INFLECTION_TAGS = ['past', 'participle', 'third-person']
 export function verbFormsOf(entries) {
   const forms = new Map()
@@ -177,7 +177,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         const fits = slot ? (items, fixed) => modifiersFit({ words: items.slice(fixed[0] + 1, fixed[1]).map(item => item.word).filter(word => word !== '-'),
           before: items[fixed[0] - 1]?.word, after: items[fixed.at(-1) + 1]?.word, verb: fold(entry.pattern.tokens[0]), slot, verbForms: allVerbForms })
           : guarded ? (items, fixed) => objectFits(items, fixed, slotForms)
-            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms) : null
+            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern) : null
         phraseIndex.get(first).push({ entry, pattern, check, fits, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {

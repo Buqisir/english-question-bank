@@ -120,6 +120,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It took drivers’ eyes off the road.', 'w:take-off=took drivers’ eyes off'],
       ['He put his coat on.', 'w:put-on=put his coat on'],
       ['It was fine until I put it on this morning.', 'w:put-on=put it on'],
+      ['They are putting it down to the weather.', 'w:put-down=putting it down'],
+      ['We set the tent back up.', 'w:set-up=set the tent back up'],
+      ['Turn the volume down to a whisper.', 'w:turn-sth-down=Turn the volume down'],
+      ['Break the task down to its basic steps.', 'w:break-down=Break the task down'],
+      ['Please write it down the way you heard it.', 'w:write-down=write it down'],
+      ['Please wake me up this Friday.', 'w:wake-sb-up=wake me up'],
+      ['You can pick him up that Sunday.', 'w:pick-up=pick him up'],
+      ['He made his decision out of fear.', 'w:make-a-decision=made his decision'],
+      ['She picked him up the next morning.', 'w:pick-up=picked him up'],
       ['He often takes days off.', 'w:take-off=takes days off'],
       ['I wanted to take some of that back.', 'w:take-back=take some of that back'],
       ['You put words and pictures together.', 'w:put-together=put words and pictures together'],
@@ -142,6 +151,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Such facts make the difference.', 'w:make-the-difference=make the difference'],
       ['The sites are taken good care of.', 'w:take-care-of=taken good care of'],
       ['I want to take an active part in it.', 'w:take-part-in=take an active part in'],
+      ['We took a long walk down the river.', 'w:take-a-walk=took a long walk'],
+      ['He was going on to do a course.', 'w:go-on-to-do=going on to'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -164,6 +175,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It made no difference to her.', 'w:make-the-difference'],
       ['She had to deal with it.', 'w:have-to-do-with-sth'],
       ['It was taking a back seat.', 'w:take-back'],
+      ['She took the picture off the wall.', 'w:take-a-picture'],
+      ['We took this picture down from the wall.', 'w:take-a-picture'],
+      ['Taking responsibility breaks down defensiveness.', 'w:take-a-break'],
+      ['We are taking a boat trip down the river.', 'w:take-down'],
+      ['I took notes before going on to the next book.', 'w:go-on-to-do'],
       ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
@@ -1381,6 +1397,13 @@ function verifyMatcherFieldsFingerprinted(real) {
     untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') }))
     const pair = hand => new Map([['w:hand', hand], ['w:hand-in', real.get('w:hand-in')]])
     assert.notEqual(keyOf(pair(real.get('w:hand')), 'w:hand-in'), keyOf(pair(untagged), 'w:hand-in'), 'a plural tag of the first word reaches the phrase fingerprint')
+  }
+  {
+    // have a look 的护栏看全部动词变形（had seen a funny look）：别的动词的 participle 标签变了，它的指纹也要变。
+    const untagged = structuredClone(real.get('w:see'))
+    untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => !['past', 'participle'].includes(tag)) }))
+    const pair = see => new Map([['w:see', see], ['w:have', real.get('w:have')], ['w:have-a-look', real.get('w:have-a-look')]])
+    assert.notEqual(keyOf(pair(real.get('w:see')), 'w:have-a-look'), keyOf(pair(untagged), 'w:have-a-look'), 'verb form tags reach the fingerprint of have + modifiers')
   }
   const NOT_MATCHING = new Set(['entry.entryId', 'entry.version', 'entry.yiwuLists', 'entry.yiwuLists[]'])
   const covered = at => NOT_MATCHING.has(at) || Object.keys(FINGERPRINTED).some(path => path === at || at.startsWith(`${path}.`)

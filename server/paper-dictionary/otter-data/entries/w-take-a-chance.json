@@ -51,8 +51,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-21",
   "headword": "take a chance",
   "senses": [
     {
@@ -100,6 +100,19 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:take-a-chance#s-new-448f3f585ea7d748",
+      "pos": "短语",
+      "glossZh": "（take the / every chance）抓住机会",
+      "note": "take every chance to do sth。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

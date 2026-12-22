@@ -3,6 +3,7 @@
 // 看词条拿没拿到这一处。漏挂数只许降：改匹配器、词条形态后变多就报错，并列出是哪些词条；变少了把 MAX 改小。
 // 漏掉的分两种：nomatch 没匹配上；beaten 匹配上了，但和别的短语重叠时没被选中。被更长的短语整个包住的（fall in love 让给
 // fall in love with，made a lot of sense 里的 a lot of）本来就该让，只报数，不算漏。
+// 金标是老匹配器找到过的位置，所以管不到 pattern.inflects、pattern.modifiers 新找到的那些；那两类由 verify-otter-index 的例句守。
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
