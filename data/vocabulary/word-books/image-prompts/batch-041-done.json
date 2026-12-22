@@ -28,5 +28,25 @@
     "seq": 6,
     "outputFile": "otter-count--s9--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 7,
+    "outputFile": "otter-course--s8--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 8,
+    "outputFile": "otter-court--s3--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 9,
+    "outputFile": "otter-court--s4--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 10,
+    "outputFile": "otter-crash-course--s1--b041--v3.svg",
+    "note": ""
   }
 ]

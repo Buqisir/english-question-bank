@@ -23,5 +23,65 @@
     "seq": 8,
     "outputFile": "otter-mushroom--s2--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 10,
+    "outputFile": "otter-name--s5--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 11,
+    "outputFile": "otter-name--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 2,
+    "outputFile": "otter-move-into--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 7,
+    "outputFile": "otter-move--s14--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 12,
+    "outputFile": "otter-narrow--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-national--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 4,
+    "outputFile": "otter-move-off--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 15,
+    "outputFile": "otter-near-miss--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-neat--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 9,
+    "outputFile": "otter-nail--s3--b043--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 17,
+    "outputFile": "otter-need-not--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 19,
+    "outputFile": "otter-negative--s10--b043--v3.svg",
+    "note": ""
   }
 ]
