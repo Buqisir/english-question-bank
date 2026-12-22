@@ -361,7 +361,17 @@ export function createVocabularyNotebookStore(db) {
       WHERE user_id = ? AND source_kind = ? AND paper_id = ? AND block_id = ? AND sentence_digest = ?
         AND start_cp = ? AND end_cp = ? AND ${live}
     `).get(userId, key.sourceKind, key.paperId, key.blockId, key.sentenceDigest, key.start, key.end)
-    return row ? { contextId: row.id, entryId: row.word_id } : null
+    if (row) return { contextId: row.id, entryId: row.word_id }
+    // players and players’ (the browser's double-click leaves the apostrophe out) are the same place: the range
+    // differs by that one trailing apostrophe and nothing else.
+    const bare = text => String(text ?? '').replace(/['’]$/u, '')
+    const near = key.surface === undefined ? null : db.prepare(`
+      SELECT id, word_id, surface FROM vocabulary_notebook_occurrences
+      WHERE user_id = ? AND source_kind = ? AND paper_id = ? AND block_id = ? AND sentence_digest = ?
+        AND start_cp = ? AND end_cp IN (?, ?) AND ${live}
+    `).all(userId, key.sourceKind, key.paperId, key.blockId, key.sentenceDigest, key.start, key.end - 1, key.end + 1)
+      .find(item => bare(item.surface) === bare(key.surface))
+    return near ? { contextId: near.id, entryId: near.word_id } : null
   }
 
   function countLive(userId) {
@@ -401,7 +411,7 @@ export function createVocabularyNotebookStore(db) {
       const timestamp = nowIso()
       const existing = findOccurrence(userId, {
         sourceKind: input.anchor.source, paperId: input.paperId, blockId: input.anchor.blockId,
-        sentenceDigest: input.sentenceDigest, start: input.anchor.start, end: input.anchor.end,
+        sentenceDigest: input.sentenceDigest, start: input.anchor.start, end: input.anchor.end, surface: input.surface,
       })
       if (existing) {
         recordMutation(userId, input.clientMutationId, existing.contextId, input.digest, timestamp)

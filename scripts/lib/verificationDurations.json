@@ -170,6 +170,7 @@
   "scripts/verify-nck1-writing-notice-numbering.mjs": 10.3,
   "scripts/verify-no-ui-emoji.mjs": 0.2,
   "scripts/verify-ops-mcp.mjs": 2.5,
+  "scripts/verify-otter-blank-lookup.mjs": 31,
   "scripts/verify-otter-entry-sources.mjs": 0.3,
   "scripts/verify-otter-incremental.mjs": 308,
   "scripts/verify-otter-index.mjs": 27.5,

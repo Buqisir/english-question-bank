@@ -8,9 +8,10 @@
  *
  * 不改卷面 DOM：用卷面的选区投影（source.streams）把偏移换成 DOM Range，再交给 CSS Custom Highlight
  * 画底色。分页、打印、PDF 都不受影响。浏览器不支持 Highlight（Safari 17.2 之前）时只滚到段落。
+ * 带空的段落（「60(reveal)」）和印刷折行合成的段落，底座的写法和卷面不同：先按底座的写法找，再换算回卷面（indexText.mjs）。
  * 卷子出了新版本、偏移对不上时，先按 focusWord 在那一句里找一次；还找不到就只停在段落上，不报错。
  */
-import { splitSentences } from '../../../../../shared/paper-selection/segmentation.mjs'
+import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'
 import { streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
@@ -18,13 +19,7 @@ const FADE_STEPS = ['otter-focus-fade-1', 'otter-focus-fade-2', 'otter-focus-fad
 const HOLD_MS = 6000
 const FADE_STEP_MS = 200
 
-export type FocusWordTarget = {
-  paragraphId: string
-  sentence: number
-  start: number
-  end: number
-  word?: string | null
-}
+export type { FocusWordTarget }
 
 export function readFocusWordTarget(params: URLSearchParams): FocusWordTarget | null {
   const paragraphId = params.get('focusParagraphId')
@@ -34,44 +29,6 @@ export function readFocusWordTarget(params: URLSearchParams): FocusWordTarget | 
   if (!paragraphId || !Number.isInteger(sentence) || sentence < 1) return null
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start) return null
   return { paragraphId, sentence, start, end, word: params.get('focusWord') }
-}
-
-/** code point 偏移换成 UTF-16 偏移。 */
-function utf16Offset(text: string, codePoints: number) {
-  return [...text].slice(0, codePoints).join('').length
-}
-
-const fold = (text: string) => text.replace(/[‘’]/g, "'").toLowerCase()
-
-/** 在句子里按词形找一次（整词），给偏移对不上时兜底。返回 UTF-16 句内区间。 */
-function findWord(sentence: string, word: string): [number, number] | null {
-  const escaped = fold(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'u').exec(fold(sentence))
-  return match ? [match.index, match.index + match[0].length] : null
-}
-
-/** 算出要高亮的 stream 区间（UTF-16）。找不到返回 null。 */
-export function locateFocusWord(source: PaperSelectionSourceView, target: FocusWordTarget) {
-  for (const stream of source.streams) {
-    const leaf = stream.leaves.find(item => item.kind === 'paragraph' && item.id === target.paragraphId)
-    if (!leaf) continue
-    const leafText = stream.text.slice(leaf.start, leaf.end)
-    const sentence = splitSentences(leafText)[target.sentence - 1]
-    if (!sentence) return null
-    const trimmed = sentence.text.trim()
-    const origin = leaf.start + sentence.start + (sentence.text.length - sentence.text.trimStart().length)
-    let from = utf16Offset(trimmed, target.start)
-    let to = utf16Offset(trimmed, target.end)
-    const exact = to <= trimmed.length && to > from
-      && (!target.word || fold(trimmed.slice(from, to)) === fold(target.word))
-    if (!exact) {
-      const found = target.word ? findWord(trimmed, target.word) : null
-      if (!found) return null
-      ;[from, to] = found
-    }
-    return { streamId: stream.streamId, start: origin + from, end: origin + to }
-  }
-  return null
 }
 
 type HighlightRegistry = { set(name: string, value: unknown): void; delete(name: string): void }
@@ -120,7 +77,7 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
 }
 
 /**
- * 共享高亮层：把一批锚点（同 FocusWordTarget 口径）用一个具名高亮画在卷面上，不改 DOM，返回清除函数。
+ * 共享高亮层：把一批锚点（形状同 FocusWordTarget，偏移按卷面写法）用一个具名高亮画在卷面上，不改 DOM，返回清除函数。
  * 给生词本「卷面已收词」（'notebook-mark'）等常驻标记用；样式写在 ::highlight(名字) 里（只支持颜色和 text-decoration）。
  * 对不上的锚点跳过；浏览器不支持 Highlight 时什么都不画，返回 null。同名再画一次会替换上一次。
  */
@@ -129,7 +86,7 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
   if (!api) return null
   const ranges: Range[] = []
   for (const anchor of anchors) {
-    const located = locateFocusWord(source, anchor)
+    const located = locateFocusWord(source, anchor, 'page')
     const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
     if (range) ranges.push(range)
   }

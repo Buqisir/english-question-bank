@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { splitSentences } from '../paper-selection/segmentation.mjs'
+import { leafPieces } from '../paper-selection/indexText.mjs'
 import { codePointOffset, hashPhraseBlock, indexPhraseOccurrence } from '../paper-dictionary/phraseOccurrence.mjs'
 
 // Notebook anchors use the otter occurrence index's coordinates (docs/cuts/otter-index/contract.md §3):
@@ -114,6 +115,19 @@ export function anchorFromSelection(stream, start, end) {
     sentenceText: sentence.text,
     surface: span.surface,
   }
+}
+
+// Where a paragraph anchor sits in the index's own block: the piece of the leaf that block covers (print-line
+// joins make one leaf out of several blocks) and the anchor's code point range inside it. null: the anchor
+// is not wholly inside one piece.
+export function pagePlace(stream, anchor) {
+  const leaf = leavesOf(stream).find(item => item.kind === 'paragraph' && String(item.id) === anchor.blockId)
+  if (!leaf) return null
+  const text = stream.text.slice(leaf.start, leaf.end)
+  const from = leaf.start + utf16At(text, anchor.sentenceStart + anchor.start)
+  const to = leaf.start + utf16At(text, anchor.sentenceStart + anchor.end)
+  const piece = leafPieces(stream.text, leaf).find(item => item.start <= from && to <= item.end)
+  return piece ? { piece, from: codePointOffset(piece.text, from - piece.start), to: codePointOffset(piece.text, to - piece.start) } : null
 }
 
 // Sentence-relative code points → UTF-16 offsets inside the sentence text.

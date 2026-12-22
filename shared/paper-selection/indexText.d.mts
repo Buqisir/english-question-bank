@@ -1,0 +1,14 @@
+export type IndexBlank = { start: number; end: number; no: number | string; hint?: string; hintGap?: string }
+export type IndexPiece = { id: string; start: number; end: number; text: string; blanks: IndexBlank[] }
+type LeafSource = { id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }>; blanks?: IndexBlank[] }
+type RangeMap = (from: number, to: number) => [number, number] | null
+export function leafPieces(streamText: string, leaf: LeafSource): IndexPiece[]
+export function alignIndexText(piece: { text: string; blanks?: IndexBlank[] }, indexText: string): { toIndex: RangeMap; toPage: RangeMap } | null
+export function indexWordings(piece: { text: string; blanks?: IndexBlank[] }): string[]
+export function indexRangeOf(piece: { text: string; blanks?: IndexBlank[] }, indexText: string, from: number, to: number): [number, number] | null
+export type FocusWordTarget = { paragraphId: string; sentence: number; start: number; end: number; word?: string | null }
+export function locateFocusWord(
+  source: { streams: readonly { streamId: string; text: string; leaves: Array<LeafSource & { kind: string }> }[] },
+  target: FocusWordTarget,
+  coordinates?: 'index' | 'page',
+): { streamId: string; start: number; end: number } | null

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
@@ -1524,25 +1525,32 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
 
   // 卷面点词、划选（规划线程 12-19）：一份卷里几块各取一段的出现行。块按（题组, 定位）找，块哈希对不上（卷返修后还没重建）
   // 回 stale；卷没索引好回 notIndexed，读者看不到的卷回 hidden，都不给行。答案块只给看得到答案的读者。
-  // spans: [{ groupId, locator, blockHash, from, to }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
+  // spans: [{ groupId, locator, blockHash, from, to, page? }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
+  // page（卷面文字 + 空的区间）：带空的块两边写法不同，对着这一块的原文换算，at 是换好的区间；除了空还有别的字不同就仍是 stale。
   function occurrencesAt(paperId, spans, { viewer } = {}) {
     const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed') return { state: 'notIndexed', spans: [] }
     if (!viewer?.staff && paper.visibility !== 'public') return { state: 'hidden', spans: [] }
     return { state: 'ok', spans: spans.map(span => {
-      const block = q('SELECT block_key, block_hash, block_kind FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?')
+      const block = q('SELECT block_key, block_hash, block_kind, text FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?')
         .get(paperId, String(span.groupId), String(span.locator))
       if (!block || (block.block_kind === 'answer' && !viewer?.answers)) return { state: 'noBlock', rows: [] }
-      if (span.blockHash && span.blockHash !== block.block_hash) return { state: 'stale', rows: [] }
+      let { from, to } = span
+      const stale = span.blockHash && span.blockHash !== block.block_hash
+      if (stale) {
+        const at = span.page ? indexRangeOf(span.page, block.text, from, to) : null
+        if (!at) return { state: 'stale', rows: [] }
+        ;[from, to] = at
+      }
       const rows = q(`SELECT sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, sense_source, ambiguous,
           candidate_group, parts_json FROM occurrence WHERE paper_id = ? AND block_key = ? ORDER BY sentence, start_cp, end_cp`)
         .all(paperId, block.block_key)
-        .filter(row => row.sentence_start + row.start_cp < span.to && row.sentence_start + row.end_cp > span.from)
+        .filter(row => row.sentence_start + row.start_cp < to && row.sentence_start + row.end_cp > from)
         .map(row => ({ sentence: row.sentence, sentenceStart: row.sentence_start, start: row.start_cp, end: row.end_cp,
           surface: row.surface, entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null,
           ambiguous: Boolean(row.ambiguous), candidateGroup: row.candidate_group ?? null,
           parts: row.parts_json ? JSON.parse(row.parts_json) : null }))
-      return { state: 'ok', rows }
+      return { state: 'ok', ...(stale ? { at: [from, to] } : {}), rows }
     }) }
   }
 
