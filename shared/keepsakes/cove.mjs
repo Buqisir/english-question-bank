@@ -8,7 +8,7 @@ import { daysBetween } from './keepsakes.mjs'
 /** 四种加州海岸野花。英文句子是预制文案，上线前要 Owner 或人工过一遍。 */
 export const FLOWER_SPECIES = Object.freeze([
   Object.freeze({ key: 'seaside-daisy', zh: '海滨雏菊', en: 'seaside daisy', sentence: 'Seaside daisies grow on cliffs by the sea.' }),
-  Object.freeze({ key: 'california-poppy', zh: '加州罂粟', en: 'California poppy', sentence: 'California poppies close their petals at night.' }),
+  Object.freeze({ key: 'beach-evening-primrose', zh: '海滩月见草', en: 'beach evening primrose', sentence: 'Beach evening primroses open in the morning.' }),
   Object.freeze({ key: 'lupine', zh: '羽扇豆', en: 'lupine', sentence: 'Lupines make the soil richer for other plants.' }),
   Object.freeze({ key: 'beach-strawberry', zh: '海滩草莓', en: 'beach strawberry', sentence: 'Beach strawberries hold the sand in place.' }),
 ])
