@@ -42,7 +42,9 @@ test('a letter gets its salutation and ending from the names in the prompt', () 
 })
 
 test('a letter to one of the writer\'s own friends is a letter', () => {
-  for (const ask of ['假定你是李华，请给你的英国朋友Tom写一封信。', '你的朋友Tom写信告诉你他要来，请你回信。']) {
+  for (const ask of ['假定你是李华，请给你的英国朋友Tom写一封信。', '你的朋友Tom写信告诉你他要来，请你回信。', '请给你最好的朋友Tom写一封信。',
+    '请给你英国笔友Tom写一封邮件。', '请给你在英国的朋友Tom回信。', '请写信邀请你最好的朋友Tom。', '外教Tom发来邮件，请你写一封回信。', '请根据Tom的来信写一封回信。',
+    '请根据Tom的来信给他回信。', '请给来信的Tom回一封邮件。', '请根据他的来信写回信，收信人Tom。']) {
     const texts = ['假定你是李华。', ask, ...LETTER.slice(1)]
     assert.equal(locatePromptGivens(fixture(texts).paragraphs, { letterTo: 'Tom' })[0].text, 'Dear Tom,', ask)
   }
@@ -77,6 +79,10 @@ test('the command refuses whatever the prompt does not settle', () => {
   stops(['假定你是李华，请为Chris写一篇文章投稿。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
   stops(['你的朋友Chris写信告诉你他要来。请为校报写一篇通知。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
   stops(['假定你是李华，外教Chris给你写了封邮件，请你写一篇发言稿。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
+  for (const background of ['Chris发邮件向你询问情况。', '你的朋友Chris写信向你咨询。']) {
+    stops([`${background}请写一篇发言稿。`, ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
+  }
+  stops(['外教Chris发来邮件，请你写一篇发言稿。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
   stops([LETTER[0].replace('Ms. Jenkins', 'Christine'), ...LETTER.slice(1)], { letterTo: 'Chris' }, /题干里没有「Chris」/u)
   stops([LETTER[0], '注意：', '词数80左右。'], { letterTo: 'Ms. Jenkins' }, /没有说框里印有给定内容/u)
   stops(TITLED, { title: 'Be wise' }, /题干里没有/u)

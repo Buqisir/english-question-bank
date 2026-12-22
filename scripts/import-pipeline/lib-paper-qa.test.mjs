@@ -106,6 +106,26 @@ test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k
   assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
 })
 
+test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
+  const { writingGivensStop } = await import('./lib-paper-qa.mjs')
+  const paper = (notice, skeleton = []) => ({ groups: [{ groupId: 'group:x:writing-application', family: 'application-writing',
+    writingTask: { prompt: '你校将举办英语演讲比赛。请以 Be smart online learners 为题写一篇发言稿。', givenSkeleton: skeleton },
+    blocks: [{ kind: 'paragraph', content: [{ kind: 'text', text: notice }] }] }] })
+  const options = { paperDir: 'papers/x', decisionsFile: 'fast/paper-qa-decisions.json', resume: { blocks: 'BLOCKS', givens: 'GIVENS', decision: 'DECISION' } }
+  const promised = paper('注意：1. 词数100左右；2. 题目和首句已为你写好。')
+  const stop = writingGivensStop(promised, options)
+  assert.match(stop, /BLOCKS；[^]*运行：GIVENS\n[^]*运行：DECISION$/)
+  const key = /key: (\S+)/.exec(stop)[1]
+  assert.equal(writingGivensStop(promised, { ...options, decisions: new Map([[key, { decision: 'source-as-is' }]]) }), null)
+  const titled = [{ groupId: 'group:x:writing-application', givens: [{ role: 'title', text: 'Be smart online learners' }] }]
+  const partial = writingGivensStop(promised, { ...options, writingGivens: titled })
+  assert.match(partial, /却缺：开头/, 'the first sentence is still missing')
+  const firstSentence = new Map([[/key: (\S+)/.exec(partial)[1], { decision: 'source-as-is' }]])
+  assert.equal(writingGivensStop(promised, { ...options, writingGivens: titled, decisions: firstSentence }), null)
+  assert.match(writingGivensStop(promised, { ...options, decisions: firstSentence }), /却缺：题目、开头/, 'the decision does not cover a title that went away')
+  assert.equal(writingGivensStop(paper('注意：1. 词数100左右；2. 可以适当增加细节。'), options), null, 'an empty box nobody promised anything about')
+})
+
 test('G1 on the materialization: the notice promises givens, the writing box is empty (BUB-558, 2023 全国乙)', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const paragraph = (text) => ({ kind: 'paragraph', content: [{ kind: 'text', text }] })

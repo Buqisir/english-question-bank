@@ -107,7 +107,7 @@ The writing-specific information carried by a writing Question Group: the task t
 _Avoid_: writing question, essay question when referring to this stored object; it is not a Question
 
 **Application Given Skeleton**:
-The fixed response text explicitly provided by the source for an application Writing Task, role-labelled as title, salutation, opening, closing, or signature and placed around the student's answer region. It is never inferred merely because the task asks for an email/letter or includes a background letter. One exception (Owner 2026-12-21, ADR-0032): when the notice promises printed text that none of our source files carries (the PDF may have lost it, or only the answer sheet had it), a title the prompt states and a letter's salutation and ending built from the names in the prompt are printed, recorded as prompt-settled rather than source text.
+The fixed response text explicitly provided by the source for an application Writing Task, role-labelled as title, salutation, opening, closing, or signature and placed around the student's answer region. It is never inferred merely because the task asks for an email/letter or includes a background letter. One exception (Owner 2026-12-21, ADR-0032): when the notice promises printed text that none of our source files carries (the PDF may have lost it, or only the answer sheet had it), a title the prompt states and a letter's salutation and ending built from the names in the prompt are printed, recorded as prompt-settled rather than source text; so is text the Owner supplied or agreed to, recorded as owner-provided.
 _Avoid_: application format when the source provides no fixed text; inferred greeting; model-answer scaffold
 
 **Writing Analysis**:

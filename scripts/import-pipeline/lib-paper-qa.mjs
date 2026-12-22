@@ -180,11 +180,34 @@ function writingGivensIssues(materialization, writingGivens) {
         message: '写作框里的这几项是补上的，导入的原稿里没有', excerpt: text, products: [{ product: 'data' }] })
     }
     for (const finding of checkApplicationGivens({ texts, givenRoles })) {
-      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }),
+      // The key names what is missing: a decision on the first sentence alone never covers a lost title.
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:缺${finding.missing}:${finding.excerpt}` }),
         ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
   }
   return issues
+}
+
+// The import asks at the first point where the answer can still go in cheaply: once the text is final
+// and before anything binds the Candidate digest (fast-import after-proofread). `resume`: the command for
+// each way out, { blocks, givens, decision }. Returns the Stop text, or null when every promised part is in the box or decided.
+export function writingGivensStop(materialization, { writingGivens = [], decisions = new Map(), paperDir, decisionsFile, resume }) {
+  const open = writingGivensIssues(materialization, writingGivens).filter((issue) => issue.level === 'fail' && !decided(issue, decisions))
+  if (!open.length) return null
+  const command = `node scripts/import-pipeline/writing-prompt-givens.mjs ${paperDir}`
+  // A block named in the Materialization changes its bytes, so spelling is bound again; the overlay only
+  // changes what verify seals; a decision changes neither.
+  return `${open.map((issue) => `应用文：${issue.message}\n  ${issue.excerpt}\n  key: ${issue.key}`).join('\n')}
+「注意」说框里印了内容，写作框却没有。这不是原卷本来就空，按顺序处理：
+1. 找原文：先看试题页、答案、答题卡，再找同一份卷的其他版本（手上这份 PDF 可能漏了这块）。文字在本卷 block 里的，
+   用 ocr-proofread.mjs writing-givens 指定，然后运行 ${resume.blocks}；在别的版本里找到的，列给 Owner 看过，用
+   ${command} --owner-part "role=<英文>" --owner-ref "<出处>" --reason "<依据>" --write
+2. 找不到原文：书信、邮件按题干拟称呼和落款 ${command} --letter-to "<收信人>" --reason "<依据>" --write；
+   题干写明题目的 ${command} --title "<题干里的题目>" --reason "<依据>" --write
+3. 题干也定不下来的，不自己编，框留空，列给 Owner 定。Owner 给了文字就用第 1 步的 --owner-part（已补的项会保留，只加还缺的）。
+仍缺的项（例如首句）在 ${decisionsFile} 用上面的 key 写 source-as-is，写明缺什么、查过哪些材料。卷面、PDF、答题卡都不印「未收录」之类的说明。
+写过补字文件的，处理完运行：${resume.givens}
+只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
 export function withDataQa(report, materialization, { writingGivens } = {}) {

@@ -23,6 +23,14 @@ there only for papers inside a current Owner batch authorization.
 2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect
    the source page, fix the Materialization, log it in
    `imports/ocr-proofread/<id>/materialization-edits.json`, rerun with `--issues-resolved`.
+   An application-writing notice that says part of the answer is printed (「已写好」「已给出」
+   「按如下格式」) over an empty box stops here too (rule G1, Owner 2026-12-21, BUB-558). It never
+   means the box was printed empty. Look for the original first: question pages, answers, answer
+   sheet, then another copy of the same paper (our PDF may have dropped it). Not found: a letter or
+   email gets 「Dear X,」/「Yours,」/「Li Hua」 from the prompt, a title the prompt states is printed;
+   anything else stays empty and goes to the Owner, never invented. The Stop prints the commands,
+   which record the source (original, from the prompt, Owner). No output prints a 「未收录」 note.
+   A first prompt paragraph holding only the question number is skipped by the page and PDFs; leave it.
    Dispatch the printed round-2 prompts (summaries, metadata, listening) in parallel.
    Summary workers also write 6–8 Chinese keywords per group and a one-sentence Chinese
    gist for application writing (`groupNotes`, Owner 2026-12-07). When `finish` rejects

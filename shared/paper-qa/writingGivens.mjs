@@ -102,13 +102,13 @@ export function promisedParts(texts) {
  * @param {{ texts: string[], givenRoles: string[] }} input
  *   texts: the application group's source paragraphs; givenRoles: roles of the given parts in the
  *   writing box, drawing-area labels not counted.
- * @returns {{ ruleId, level, message, excerpt }[]} at most one finding, naming every missing part
+ * @returns {{ ruleId, level, missing, message, excerpt }[]} at most one finding, naming every missing part
  */
 export function checkApplicationGivens({ texts, givenRoles }) {
   const missing = promisedParts(texts).filter((part) => !part.roles.some((role) => givenRoles.includes(role)))
   if (!missing.length) return []
   const labels = [...new Set(missing.map((part) => part.label))].join('、')
-  return [{ ruleId: G1_RULE_ID, level: 'fail', excerpt: missing[0].sentence,
+  return [{ ruleId: G1_RULE_ID, level: 'fail', missing: labels, excerpt: missing[0].sentence,
     message: `应用文「注意」写了「${missing[0].phrase}」，写作框里却缺：${labels}。照原卷（含答题卡）补上框里印好的文字，不能猜；`
       + '题干写明了题目，或是写信、写邮件且写明了收信人的，用 writing-prompt-givens.mjs 印题目或称呼、落款；'
       + '答题卡没拿到、其余补不了的，框里留空，记 source-as-is，理由写明缺哪几项、查过哪些原材料' }]

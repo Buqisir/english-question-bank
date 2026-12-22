@@ -28,8 +28,11 @@ function fail(message) {
 // The writer asks for a letter or email in these words; an article or a speech prints no 「Dear」. The
 // letter somebody else wrote (「Chris 写信告诉你」「给你写了封邮件」) is background, not the task.
 const LETTER = /(?:封|写|回|发)[^，。；\n]{0,12}(?:信|邮件)|\b(?:letter|email|e-mail)\b/iu
-const LETTER_TO_STUDENT = /(?:[给向]|(?:信|邮件)(?:来)?(?:告诉|邀请|询问|问|想?请))你(?!的|们|校|班)|\b(?:sent|wrote|written) you\b/u
-const asksForLetter = text => text.split(/[，。；：,;:\n]/u).some(clause => LETTER.test(clause) && !LETTER_TO_STUDENT.test(clause))
+const LETTER_TO_STUDENT = new RegExp([
+  '(?:[给向]|(?:信|邮件)(?:告诉|邀请|询问|问|想?请))你(?!的|[^，。；]{0,8}(?:朋友|笔友|外教|老师|同学|伙伴))', '(?:发|寄|写)来',
+  '\\b(?:sent|wrote|written) you\\b'].join('|'), 'u')
+const asksForLetter = text => text.split(/[，。；：,;:\n]/u).map(clause => clause.replace(/来(?:信|邮件)/gu, ''))
+  .some(clause => LETTER.test(clause) && !LETTER_TO_STUDENT.test(clause))
 
 const ROLE_ORDER = ['title', 'salutation', 'opening', 'closing', 'signature']
 

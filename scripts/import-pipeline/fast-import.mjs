@@ -73,8 +73,9 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -849,6 +850,8 @@ async function afterProofread(ctx, args) {
   await step(ctx, 'spelling', async () => {
     const request = path.join(ctx.fast, 'spelling-request.json')
     const current = sha256(readFileSync(materializationPath(ctx)))
+    // Added writing givens point into the text as it reads after spelling; the check below asks again.
+    archive(ctx, path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE))
     if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
     if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
     const review = path.join(ctx.fast, 'spelling-review.json')
@@ -859,6 +862,7 @@ async function afterProofread(ctx, args) {
     await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
     return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
   })
+  checkWritingGivens(ctx, args)
   // A completed submission keeps its original verification evidence.
   const push = ctx.state.steps.push
   const reuseSubmittedAnswers = push?.finishedAt && push.result?.revisionId && ctx.state.steps['answer-check']?.finishedAt
@@ -943,6 +947,22 @@ async function afterProofread(ctx, args) {
     enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+}
+
+// G1 before the Candidate digest exists: an added title or salutation changes it, and every later
+// file binds it (BUB-558).
+function checkWritingGivens(ctx, args) {
+  // A finished paper is no longer edited here; finish keeps the same rule on its data.
+  if (ctx.state.data.status === 'local_ready' || ['push', 'local-preview'].some(name => ctx.state.steps[name])) return
+  const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
+  const rerun = `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}${args.includes('--issues-resolved') ? ' --issues-resolved' : ''}`
+  const resume = { blocks: `${rerun} --redo-from spelling`, givens: `${rerun}${ctx.state.steps.verify ? ' --redo-from verify' : ''}`, decision: rerun }
+  const options = { decisions: readPaperQaDecisions(decisionsFile), paperDir: path.relative(root, ctx.paperDir),
+    decisionsFile: path.relative(root, decisionsFile), resume }
+  if (!writingGivensStop(readJson(materializationPath(ctx)), options)) return
+  const source = loadNck1ReviewSource(ctx.paperDir)
+  const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
+  if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
 }
 
 // ---------- finish ----------
