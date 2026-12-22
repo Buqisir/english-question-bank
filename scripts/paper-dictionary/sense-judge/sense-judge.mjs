@@ -70,6 +70,7 @@ export function justRestarted(startedAt, now = Date.now()) {
 }
 
 async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
+  if (HOLD_WRITES && method !== 'GET' && url.includes('/api/paper-dictionary/')) throw new Error(`--hold-writes 下不许写生产：${method} ${url}`)
   if (!cookie) await login()
   const started = Date.now()
   const response = await fetch(`${BASE}${url}`, { method, headers: { cookie, ...(body && { 'content-type': 'application/json' }) },
@@ -104,6 +105,7 @@ async function writeBack(source, rows, { dryRun }) {
   // 最后一道：任何来源都不写撤下的义项。
   const withdrawn = rows.find(row => senseMoves().has(row.senseId))
   if (withdrawn) throw new Error(`${source} 要写撤下的义项 ${withdrawn.senseId}（sense-moves.json），整批不发`)
+  if (HOLD_WRITES) return { accepted: 0, rejected: [], heldBack: rows.length, sent: rows }
   rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
   if (CONCENTRATED) return writeBackConcentrated(source, rows)
@@ -154,11 +156,25 @@ export function resolveMoves(moves, isPhrase = () => false) {
   }
   return out
 }
+let finalTable = null
+function senseFinal() {
+  return finalTable ??= process.env.OTTER_SENSE_FINAL ? readJson(process.env.OTTER_SENSE_FINAL) : { glosses: {}, merges: {} }
+}
+// 题面用定稿释义盖掉旧释义，cue（分辨标志）一起给作答的看；义项 id 不变。
+export function withFinalGlosses(item, final = senseFinal()) {
+  const merged = new Map(Object.values(final.merges).map(({ to, glossZh }) => [to, { glossZh }]))
+  return { ...item, entries: item.entries.map(entry => ({ ...entry, senses: entry.senses.map(sense => {
+    const next = final.glosses[sense.senseId] ?? merged.get(sense.senseId)
+    return next ? { ...sense, glossZh: next.cue ? `${next.glossZh}〔看：${next.cue}〕` : next.glossZh } : sense
+  }) })) }
+}
 let movesTable = null
 export function senseMoves() {
   if (movesTable) return movesTable
   const data = path.join(here, '..', '..', '..', 'server', 'paper-dictionary', 'otter-data')
-  const { moves } = readJson(path.join(data, 'sense-moves.json'))
+  // 近义项定稿（BUB-561）还没进 sense-moves.json 时，集中判用 OTTER_SENSE_FINAL 指到定稿文件，被并的义项一样当撤下处理。
+  const moves = { ...readJson(path.join(data, 'sense-moves.json')).moves,
+    ...Object.fromEntries(Object.entries(senseFinal().merges).map(([from, { to }]) => [from, to])) }
   const targets = new Set(Object.values(moves).filter(Boolean).map(senseId => senseId.split('#')[0]))
   const phrases = new Set()
   for (const name of readdirSync(path.join(data, 'entries'))) {
@@ -342,6 +358,50 @@ export function phraseHold(queue, isPhrase) {
     .some(([start, end]) => start <= item.start && item.end <= end)
 }
 
+// 近邻和单义项写回 + 记抽查账（无原句的行从队列里补原句）。
+async function writeAuto(paperId, queue, picks, { dryRun = false } = {}) {
+  const written = {}
+  const sentences = new Map(queue.items.map(item => [JSON.stringify([item.blockKey, item.sentence, item.start, item.end]), item.sentenceText]))
+  for (const source of ['single-sense', 'neighbor']) {
+    const rows = picks.filter(pick => pick.source === source)
+    written[source] = await writeBack(source, rows, { dryRun })
+    // 集中模式中途停下时只记真发出去的行；没发的留在待判里（这份卷不记已扫过，下次照常读）。
+    const sentRows = written[source].sent ?? rows
+    // Ledger for the daily review sample (no sentence text: the review re-reads it from the queue file).
+    if (!dryRun && !HOLD_WRITES && existsSync(LIBRARY)) {
+      appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), sentRows.map(row => JSON.stringify({
+        at: new Date().toISOString(), paperId, source, entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row),
+        sentenceText: sentences.get(JSON.stringify([row.blockKey, row.sentence, row.start, row.end])) ?? null })).join('\n') + (sentRows.length ? '\n' : ''))
+    }
+    failWriteBack(written[source])
+  }
+  return HOLD_WRITES ? { 'single-sense': { heldBack: written['single-sense'].heldBack ?? 0 }, neighbor: { heldBack: written.neighbor.heldBack ?? 0 } } : written
+}
+
+// 陆续写回：把 --hold-writes 判好、还没写的卷逐份写进生产，写完记 paper-done。任何一次出错就停，不重试。
+// 连续 idleMinutes 没有新判好的卷就结束。
+async function flush({ idleMinutes = 30 } = {}) {
+  if (!CONCENTRATED || HOLD_WRITES) throw new Error('flush 要带 --concentrated，且不能带 --hold-writes')
+  requireLedgers()
+  let idleSince = Date.now()
+  let papers = 0
+  while (Date.now() - idleSince < idleMinutes * 60_000) {
+    const next = heldToWrite(readLines(path.join(LIBRARY, 'paper-held.ndjson')), readLines(path.join(LIBRARY, 'paper-done.ndjson')))[0]
+    if (!next) { await sleep(20_000); continue }
+    const rows = readLines(path.join(next.work, 'auto-rows.ndjson'))
+    await writeAuto(next.paperId, readJson(path.join(next.work, 'queue.json')), rows)
+    appendFileSync(path.join(LIBRARY, 'paper-done.ndjson'), JSON.stringify({ at: new Date().toISOString(), paperId: next.paperId, work: next.work }) + '\n')
+    papers += 1
+    say(`${next.paperId}：写回 ${rows.length} 处（第 ${papers} 份）`)
+    idleSince = Date.now()
+  }
+  say(`${idleMinutes} 分钟没有新判好的卷，共写 ${papers} 份，结束`)
+}
+export function heldToWrite(held, done) {
+  const written = new Set(done.map(line => line.work))
+  return held.filter(line => !written.has(line.work))
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
@@ -400,21 +460,9 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
     .filter(i => !inPhrase(queue.items[i]))
   if (thin.size - posPicks.length) say(`原句太短（孤词）的 ${thin.size - posPicks.length} 处不走近邻/单义项，交 Agent 题包`)
   if (posPicks.length) say(`唯一义项是小词性的 ${posPicks.length} 处不走近邻/单义项，交 Agent 题包（${JSON.stringify(posMismatch)}）`)
-  const written = {}
-  for (const source of ['single-sense', 'neighbor']) {
-    const rows = picks.filter(pick => pick.source === source)
-    written[source] = await writeBack(source, rows, { dryRun })
-    // 集中模式中途停下时只记真发出去的行；没发的留在待判里（这份卷不记已扫过，下次照常读）。
-    const sentRows = written[source].sent ?? rows
-    // Ledger for the daily review sample (no sentence text: the review re-reads it from the queue file).
-    if (!dryRun && existsSync(LIBRARY)) {
-      appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), sentRows.map(row => JSON.stringify({
-        at: new Date().toISOString(), paperId, source, entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row),
-        sentenceText: queue.items.find(item => item.blockKey === row.blockKey && item.sentence === row.sentence
-          && item.start === row.start && item.end === row.end)?.sentenceText ?? null })).join('\n') + (sentRows.length ? '\n' : ''))
-    }
-    failWriteBack(written[source])
-  }
+  // 判和写分开（--hold-writes，Owner 12-21 19:44 PT「一路判」「写也陆续去写」）：这里只落盘，由 flush 另起一个进程陆续写。
+  if (HOLD_WRITES) writeLines(path.join(dir, 'auto-rows.ndjson'), picks)
+  const written = await writeAuto(paperId, queue, picks, { dryRun })
   // 短语行排在前面：短语只走 Agent，积压期间先判它们，挂起的单词行才能放行。
   const packetItems = rest.map(i => queue.items[i]).filter(item => item.inBudget)
   const packet = [...packetItems.filter(isPhrase), ...packetItems.filter(item => !isPhrase(item))]
@@ -431,7 +479,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   // 近邻和单义项全部写完、题包也落盘了才算「写完」；续跑按这本账跳过，不按读题账本（读了没写完的要重读）。
   // 因写回上限（rowBudget）截掉一部分的不算。
   if (CONCENTRATED && !dryRun && picks.length === autoReady.length) {
-    appendFileSync(path.join(LIBRARY, 'paper-done.ndjson'), JSON.stringify({ at: new Date().toISOString(), paperId, work: dir }) + '\n')
+    appendFileSync(path.join(LIBRARY, HOLD_WRITES ? 'paper-held.ndjson' : 'paper-done.ndjson'), JSON.stringify({ at: new Date().toISOString(), paperId, work: dir }) + '\n')
   }
   say(`${paperId}：待判 ${summary.pending} 处，单义项 ${picks.filter(p => p.source === 'single-sense').length}，`
     + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}，`
@@ -441,6 +489,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
 }
 
 async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
+  if (HOLD_WRITES && !dryRun) throw new Error('--hold-writes 下不能 apply；要核对答案用 --dry-run')
   if (!Number.isInteger(maxRows) || maxRows < 0 || (!CONCENTRATED && maxRows > 5000)) throw new Error('--max-rows 要是 0 到 5000 的整数')
   if (!dryRun) requireLedgers()
   if (!dryRun && existsSync(path.join(LIBRARY, 'manifest.json')) && readJson(path.join(LIBRARY, 'manifest.json')).agentDisabled) {
@@ -559,6 +608,9 @@ const latestReview = () => {
 // 写回每小时 ≤ OTTER_SENSE_HOURLY_ROWS（默认 10,000，存储线程逐档上调）行，每块 ≤500 行且 ≤4 卷，块间 ≥20 s；
 // PT 4:00–4:30 整库自检期间不写不读，等到 4:30。服务端 5xx 或没回应就停（调用方 break）。两本账照记，日报照算。
 export const CONCENTRATED = process.argv.includes('--concentrated')
+// 只判不写（--hold-writes，Owner 12-21 19:44 PT「全部判完，写回另说」）：结果落盘成 auto-rows.ndjson，任何写生产的请求都直接报错。
+export const HOLD_WRITES = process.argv.includes('--hold-writes')
+if (HOLD_WRITES && !CONCENTRATED) throw new Error('--hold-writes 要和 --concentrated 一起用')
 // --tier gaokao|mock：daily / phrases 只读这一档的卷（集中判先清真题）。
 const TIER = (() => {
   const at = process.argv.indexOf('--tier')
@@ -793,7 +845,8 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   }
   const doneSince = option(process.argv, '--skip-done-since', null)
   if (doneSince !== null && Number.isNaN(Date.parse(doneSince))) throw new Error(`--skip-done-since ${doneSince} 不是合法时间（要 ISO，如 2026-12-21T15:58:00Z）`)
-  const resume = doneSince ? resumePoint(readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson')), readLines(path.join(LIBRARY, 'paper-done.ndjson')), doneSince)
+  const resume = doneSince ? resumePoint(readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson')), [
+    ...readLines(path.join(LIBRARY, 'paper-done.ndjson')), ...(HOLD_WRITES ? readLines(path.join(LIBRARY, 'paper-held.ndjson')) : [])], doneSince)
     : { finished: new Set(), unfinished: [] }
   if (doneSince) say(`跳过 ${resume.finished.size} 份 ${doneSince} 之后写完的卷；读了没写完、这次重读的 ${resume.unfinished.length} 份${resume.unfinished.length ? `：${resume.unfinished.join('、')}` : ''}`)
   const todo = ordered.filter(paper => !swept.has(paper.paperId) && !resume.finished.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
@@ -805,7 +858,7 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
     try {
       const result = await run(paper.paperId, { dryRun, rowBudget: autoLeft() })
       results.push(result)
-      if (!dryRun && result.neighborOn && result.autoCandidates === 0) {
+      if (!dryRun && !HOLD_WRITES && result.neighborOn && result.autoCandidates === 0) {
         appendFileSync(autoSweptFile, JSON.stringify({ at: new Date().toISOString(), paperId: paper.paperId, pending: result.pending }) + '\n')
       }
     } catch (error) {
@@ -1088,7 +1141,7 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
   const phraseSpans = loadJudgedPhraseSpans(new Set(packets.flat().map(item => item.paperId)))
   // 旧工作目录的题面可能还列着撤下的义项，出包时再滤一遍。
-  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst, tiers }).map(item => withoutMovedSenses(item))
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst, tiers }).map(item => withFinalGlosses(withoutMovedSenses(item)))
   const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
   const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
@@ -1428,6 +1481,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dryRun = args.includes('--dry-run')
   const main = {
     run: () => run(target, { work: option(args, '--work'), dryRun }),
+    flush: () => flush({ idleMinutes: Number(option([command, ...args], '--idle-minutes', 30)) }),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
@@ -1447,7 +1501,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> | flush --concentrated [--idle-minutes 30] | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] [--tier gaokao|mock|all] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })

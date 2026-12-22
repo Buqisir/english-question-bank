@@ -870,6 +870,13 @@ try {
   assert.equal(justRestarted('2026-12-21T17:45:00Z', Date.parse('2026-12-21T17:41:24Z')), false, 'a start time in the future (clock skew) gives no grace')
   // 读题变慢（指导验收 12-21）：>1 秒等 2 分钟重读一次，再超停；1 小时内重试满 3 次停；>3 秒立刻停。
   const { slowReadAction, retriesInLastHour, slowReadHoldMs, readQueueConcentrated, resumePoint } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  // 判写分开：写过的工作目录不再写；同一卷重判过（新目录）要再写。最终释义只改题面，不改义项 id。
+  const { heldToWrite, withFinalGlosses } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.deepEqual(heldToWrite([{ paperId: 'a', work: '/w1' }, { paperId: 'a', work: '/w2' }, { paperId: 'b', work: '/w3' }],
+    [{ paperId: 'a', work: '/w1' }]).map(line => line.work), ['/w2', '/w3'])
+  assert.deepEqual(withFinalGlosses({ idx: 1, entries: [{ entryId: 'w:role', senses: [{ senseId: 'w:role#s3', glossZh: '旧' }, { senseId: 'w:role#s1', glossZh: '角色' }] }] },
+    { glosses: { 'w:role#s1': { glossZh: '角色；作用', cue: '戏里' } }, merges: { 'w:role#s5': { to: 'w:role#s3', glossZh: '职责' } } }).entries[0].senses,
+  [{ senseId: 'w:role#s3', glossZh: '职责' }, { senseId: 'w:role#s1', glossZh: '角色；作用〔看：戏里〕' }])
   assert.equal(slowReadAction(1000), 'ok')
   assert.equal(slowReadAction(1019), 'retry')
   assert.equal(slowReadAction(1019, { retried: true }), 'stop')
