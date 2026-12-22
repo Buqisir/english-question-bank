@@ -296,6 +296,7 @@
   "scripts/verify-similar-vectors.mjs": 3,
   "scripts/verify-similar-workbench-swap.mjs": 0,
   "scripts/verify-site-transitions.mjs": 191.4,
+  "scripts/verify-soft-publication-reads.mjs": 100,
   "scripts/verify-source-intake-frontend.mjs": 2.4,
   "scripts/verify-source-intake-webhook.mjs": 0,
   "scripts/verify-source-intake.mjs": 96.7,

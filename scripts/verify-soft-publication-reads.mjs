@@ -1,3 +1,4 @@
+// verify-resource: browser-render
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
@@ -38,6 +39,8 @@ const metricMarker = path.join(directory, 'measure-request')
 const metricFile = path.join(directory, 'request-sql.jsonl')
 const db = new DatabaseSync(bankPath)
 const users = new DatabaseSync(usersPath)
+// The API process also writes these files (startup reconcile, sessions); wait for it instead of failing at once.
+for (const connection of [db, users]) connection.exec('PRAGMA busy_timeout = 5000')
 const paperId = 'paper-visibility-probe'
 let child
 const prompts = []
@@ -183,20 +186,32 @@ try {
       const source = String(loaded.source)
       const pdfCall = 'pdfBytes = await page.pdf('
       assert.ok(source.includes(pdfCall), 'missing Chromium PDF step')
-      return { ...loaded, source: source.replace(pdfCall, 'globalThis.mutateFixtureAuthorization()\\n      ' + pdfCall) }
+      return { ...loaded, source: source.replaceAll(pdfCall, 'globalThis.mutateFixtureAuthorization()\\n      ' + pdfCall) }
     } })
   `
+  // Background bank readers the server starts on a timer after listening, by the event each logs when done.
+  const startupWarmUps = ['question-groups-prewarm', 'listening-rec-labels-prewarm']
+  let warmedUp
+  let pendingWarmUps
   async function startApi(overrides = {}) {
     child = spawn(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, 'server/api.mjs'], { cwd: root, env: {
       ...process.env, QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: space,
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',
-      QUESTION_BANK_BUILD_ID: 'fixture',
+      QUESTION_BANK_BUILD_ID: 'fixture', QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
       QUESTION_BANK_LISTENING_OPUS: 'on', QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
       DEEPSEEK_API_URL: `http://127.0.0.1:${provider.address().port}`, DEEPSEEK_API_KEY: 'fixture',
       ...overrides,
     }, stdio: ['ignore', 'pipe', 'inherit'] })
+    const pending = pendingWarmUps = new Set(startupWarmUps)
+    let output = ''
+    warmedUp = new Promise(resolve => child.stdout.on('data', chunk => {
+      output += chunk
+      for (const event of pending) if (output.includes(`"ev":"${event}"`)) pending.delete(event)
+      output = output.slice(-500)
+      if (!pending.size) resolve()
+    }))
     let startup = ''
     await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {
       startup = (startup + chunk).slice(-500)
@@ -224,10 +239,15 @@ try {
     return text
   }
   let lastMeasurement
-  // The server starts background bank readers (the similar-vector warm-up 2 s after
-  // listening). A measured request yields while it waits (BUB-503 canonical worker),
-  // so measure only once the bank has been quiet for three seconds.
+  // The server starts background bank readers on timers after listening (2, 4 and 8 s).
+  // A measured request yields while it waits (BUB-503 canonical worker), so one of them
+  // could open the bank inside the measurement. Measure only after the logged warm-ups
+  // are done and the bank has then been quiet for three seconds.
   async function waitForQuietBank() {
+    let timer
+    await Promise.race([warmedUp, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`startup warm-ups did not finish: ${[...pendingWarmUps].join(', ')}`)), 60_000)
+    })]).finally(() => clearTimeout(timer))
     const deadline = Date.now() + 30_000
     writeFileSync(metricMarker, 'quiet')
     try {
@@ -236,7 +256,6 @@ try {
         writeFileSync(metricFile, '')
         await new Promise(resolve => setTimeout(resolve, 500))
         quiet = readFileSync(metricFile, 'utf8').includes('"bank"') ? 0 : quiet + 1
-        // Three seconds without a bank read also covers the warm-up timer after startup.
         if (quiet >= 6) return
       }
       throw new Error('bank never went quiet before the measured request')
@@ -244,7 +263,8 @@ try {
       rmSync(metricMarker, { force: true })
     }
   }
-  async function measure(label, action) {
+  // One bank connection per request, unless the caller states why it takes more; never two at once.
+  async function measure(label, action, { bankOpens = 1 } = {}) {
     await waitForQuietBank()
     writeFileSync(metricFile, '')
     writeFileSync(metricMarker, label)
@@ -258,8 +278,10 @@ try {
           exec: selected.filter(event => event.action === 'exec').length,
           statements: selected.filter(event => !['open', 'close', 'exec'].includes(event.action)).length }]
       }))
-      assert.equal(totals.bank.opened, 1, label)
-      assert.equal(totals.bank.closed, 1, label)
+      assert.equal(totals.bank.opened, bankOpens, label)
+      assert.equal(totals.bank.closed, bankOpens, label)
+      const bankTurns = events.filter(event => event.database === 'bank' && ['open', 'close'].includes(event.action))
+      assert.ok(bankTurns.every((event, at) => event.action === (at % 2 ? 'close' : 'open')), `${label}: overlapping bank connections`)
       assert.equal(totals.user.opened, totals.user.closed, label)
       assert.equal(totals.review.opened, totals.review.closed, label)
       console.log(JSON.stringify({ ownershipRequest: label, ...totals }))
@@ -402,7 +424,9 @@ try {
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, status, { method: 'HEAD' })
     await check(headers, `/paper-assets/${paperId}/versions/v1/listening/playback.mp3`, visible ? 206 : 404, { range: 'bytes=1-4' })
     const addItem = () => check(headers, '/api/draft-papers/current/items', visible ? 201 : 404, { body: { groupId } })
-    const add = visible && headers === owner ? await measure('first group into draft', addItem) : await addItem()
+    // Four short connections, one after another (BUB-495): the draft's papers, the added group's paper and their
+    // publications are looked up first, the papers are validated off the main thread with no bank open, then the write.
+    const add = visible && headers === owner ? await measure('first group into draft', addItem, { bankOpens: 4 }) : await addItem()
     if (visible) return JSON.parse(add).draftPaper.id
   }
   const legacyId = 'paper-legacy-probe'
@@ -432,16 +456,28 @@ try {
   const word = '/api/paper-dictionary/entry?w=town'
   await waitForDictionary(`http://127.0.0.1:${port}`, member)
   const examples = entry => JSON.parse(entry).senses.flatMap(sense => sense.examples)
-  const sample = examples(await check(member, word, 200))[0]
-  const examplePaper = sample.source.paperId
-  db.prepare(`INSERT INTO canonical_paper_publications
+  // Entry examples (BUB-479): the sentence itself may show, but a paper the reader cannot open gives only its label,
+  // never an id, title or locator; a withdrawn paper gives no example at all.
+  const examplePaper = 'paper-gaokao-2020-national-iii'
+  const setExamplePaper = db.prepare(`INSERT OR REPLACE INTO canonical_paper_publications
     (paper_id,version_name,source_asset_version,publication_digest,is_current,visibility)
-    VALUES (?,'v1',1,'fixture-example',1,'staff')`).run(examplePaper)
-  assert.ok(examples(await check(owner, word, 200)).some(item => item.exampleId === sample.exampleId))
-  const filtered = await check(member, word, 200)
-  for (const privateValue of [sample.text, examplePaper, sample.source.paperTitle, sample.source.groupId]) assert.ok(!filtered.includes(privateValue))
+    VALUES (?,'v1',1,'fixture-example',?,?)`)
+  setExamplePaper.run(examplePaper, 1, 'staff')
+  const sample = examples(await check(owner, word, 200)).find(item => item.source.paperId === examplePaper)
+  assert.ok(sample?.source.linkable && sample.source.paperTitle && sample.source.groupId, 'staff opens the soft-published source')
+  const labelOnly = async () => {
+    const text = await check(member, word, 200)
+    const seen = examples(text).find(item => item.exampleId === sample.exampleId)
+    assert.deepEqual(seen.source, { label: sample.source.label, linkable: false })
+    for (const privateValue of [examplePaper, sample.source.paperTitle, sample.source.groupId]) assert.ok(!text.includes(privateValue))
+  }
+  await labelOnly()
+  setExamplePaper.run(examplePaper, 1, 'public')
+  assert.deepEqual(examples(await check(member, word, 200)).find(item => item.exampleId === sample.exampleId).source, sample.source)
+  setExamplePaper.run(examplePaper, 0, 'public')
+  assert.ok(!examples(await check(member, word, 200)).some(item => item.exampleId === sample.exampleId))
   db.prepare('DELETE FROM canonical_paper_publications WHERE paper_id = ?').run(examplePaper)
-  assert.ok(examples(await check(member, word, 200)).some(item => item.exampleId === sample.exampleId))
+  await labelOnly()
   reconcileOwnership()
 
   const queries = []
@@ -691,59 +727,60 @@ try {
   })
   assert.equal(db.prepare('SELECT visibility FROM canonical_paper_publications WHERE paper_id=?').get(paperId).visibility, 'staff')
 
-  const shipped = new DatabaseSync(process.env.EQB_READ_GATE_SHIPPED_BANK || path.join(root, 'data/question-bank.sqlite'), { readOnly: true })
-  try {
-    for (const id of ['paper-960d0f8d', 'paper-mock-gd-2026-m1', 'paper-mock-sz-2026-m1']) {
-      const latest = path.join(assets, id, 'latest')
-      cpSync(path.join(root, 'app/public/paper-assets', id, 'latest'), latest, { recursive: true })
-      const asset = shipped.prepare("SELECT * FROM paper_asset_versions WHERE paper_id=? AND status='published' ORDER BY asset_version DESC LIMIT 1").get(id)
-      db.prepare('INSERT INTO paper_asset_versions(id,paper_id,asset_version,version_name,version_dir,source_file_sha256) VALUES(?,?,?,?,?,?)')
-        .run(asset.id, id, asset.asset_version, asset.version_name, asset.version_dir, asset.source_file_sha256)
-      const pub = shipped.prepare('SELECT * FROM canonical_paper_publications WHERE paper_id=? AND is_current=1').get(id)
-      if (pub) db.prepare('INSERT INTO canonical_paper_publications(paper_id,version_name,source_asset_version,publication_digest,is_current) VALUES(?,?,?,?,1)')
-        .run(id, pub.version_name, pub.source_asset_version, pub.publication_digest)
-      reconcileOwnership()
-      const route = `/paper-assets/${id}/latest/paper-asset.json`
-      const current = JSON.parse(await check(member, route, 200))
-      assert.equal(current.paper.paperId, id)
-      assert.equal(current.paper.assetVersion, asset.asset_version)
-      const group = Object.keys(current.content.groups)[0]
-      assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.paperId, id)
-      const marker = path.join(latest, pub ? 'canonical-paper-publication-ref-v1.json' : 'import-meta.json')
-      const originalMarker = readFileSync(marker)
-      writeFileSync(marker, '{}')
-      await check(member, route, 404)
-      writeFileSync(marker, originalMarker)
+  for (const id of ['paper-960d0f8d', 'paper-mock-gd-2026-m1', 'paper-mock-sz-2026-m1']) {
+    const latest = path.join(assets, id, 'latest')
+    cpSync(path.join(root, 'app/public/paper-assets', id, 'latest'), latest, { recursive: true })
+    // Registration rows built from the marker files in the repository.
+    const readLatest = name => JSON.parse(readFileSync(path.join(latest, name), 'utf8'))
+    const refName = 'canonical-paper-publication-ref-v1.json'
+    const pub = existsSync(path.join(latest, refName)) ? readLatest(refName) : null
+    const assetVersion = readLatest('paper-asset.json').paper.assetVersion
+    const versionName = `v${assetVersion}`
+    db.prepare('INSERT INTO paper_asset_versions(id,paper_id,asset_version,version_name,version_dir,source_file_sha256) VALUES(?,?,?,?,?,?)')
+      .run(`${id}-${versionName}`, id, assetVersion, versionName, path.join(assets, id, 'versions', versionName), readLatest('import-meta.json').sourceFileSha256)
+    if (pub) db.prepare('INSERT INTO canonical_paper_publications(paper_id,version_name,source_asset_version,publication_digest,is_current) VALUES(?,?,?,?,1)')
+      .run(id, pub.versionName, pub.sourceAssetVersion, pub.publicationDigest)
+    reconcileOwnership()
+    const route = `/paper-assets/${id}/latest/paper-asset.json`
+    const current = JSON.parse(await check(member, route, 200))
+    assert.equal(current.paper.paperId, id)
+    assert.equal(current.paper.assetVersion, assetVersion)
+    const group = Object.keys(current.content.groups)[0]
+    assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.paperId, id)
+    const marker = path.join(latest, pub ? refName : 'import-meta.json')
+    const originalMarker = readFileSync(marker)
+    writeFileSync(marker, '{}')
+    await check(member, route, 404)
+    writeFileSync(marker, originalMarker)
 
-      const version = path.join(assets, id, 'versions', asset.version_name)
-      mkdirSync(version, { recursive: true })
-      const snapshot = JSON.stringify(current)
-      writeFileSync(path.join(version, 'paper-asset.json'), snapshot)
-      mkdirSync(path.join(version, 'raw'))
-      writeFileSync(path.join(version, 'raw/source.docx'), 'version-only source')
-      assert.equal(await check(member, `/paper-assets/${id}/latest/raw/source.docx`, 200,
-        { cacheControl: 'private, no-cache' }), 'version-only source')
-      await check(member, `/paper-assets/${id}/latest/raw/absent.docx`, 404)
-      current.content.groups[group].title = 'Latest editorial correction'
-      const corrected = JSON.stringify(current)
-      invalidateGroupOwnership(db)
-      writeFileSync(path.join(latest, 'paper-asset.json'), corrected)
-      const { filePath } = persistWritingAnalysisGroup({ paperAssetsDir: assets }, { paperId: id, groupId: group },
-        { taskType: 'application', modelAnswer: 'Latest backfill' })
-      const analysis = `analyses/writing-analysis-v1.json`
-      assert.equal(filePath, path.join(latest, analysis))
-      assert.equal(await check(member, `/paper-assets/${id}/latest/${analysis}`, 200), readFileSync(filePath, 'utf8'))
-      reconcileOwnership()
-      assert.equal(await check(member, route, 200, { cacheControl: 'private, no-cache' }), corrected)
-      assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.passage.title, current.content.groups[group].title)
-      assert.equal(await check(member, `/paper-assets/${id}/versions/${asset.version_name}/paper-asset.json`, 200,
-        { cacheControl: 'private, max-age=31536000, immutable' }), snapshot)
+    const version = path.join(assets, id, 'versions', versionName)
+    mkdirSync(version, { recursive: true })
+    const snapshot = JSON.stringify(current)
+    writeFileSync(path.join(version, 'paper-asset.json'), snapshot)
+    mkdirSync(path.join(version, 'raw'))
+    writeFileSync(path.join(version, 'raw/source.docx'), 'version-only source')
+    assert.equal(await check(member, `/paper-assets/${id}/latest/raw/source.docx`, 200,
+      { cacheControl: 'private, no-cache' }), 'version-only source')
+    await check(member, `/paper-assets/${id}/latest/raw/absent.docx`, 404)
+    current.content.groups[group].title = 'Latest editorial correction'
+    const corrected = JSON.stringify(current)
+    invalidateGroupOwnership(db)
+    writeFileSync(path.join(latest, 'paper-asset.json'), corrected)
+    const { filePath } = persistWritingAnalysisGroup({ paperAssetsDir: assets }, { paperId: id, groupId: group },
+      { taskType: 'application', modelAnswer: 'Latest backfill' })
+    const analysis = `analyses/writing-analysis-v1.json`
+    assert.equal(filePath, path.join(latest, analysis))
+    assert.equal(await check(member, `/paper-assets/${id}/latest/${analysis}`, 200), readFileSync(filePath, 'utf8'))
+    reconcileOwnership()
+    assert.equal(await check(member, route, 200, { cacheControl: 'private, no-cache' }), corrected)
+    assert.equal(JSON.parse(await check(member, `/api/question-groups/${group}`, 200)).questionGroup.passage.title, current.content.groups[group].title)
+    assert.equal(await check(member, `/paper-assets/${id}/versions/${versionName}/paper-asset.json`, 200,
+      { cacheControl: 'private, max-age=31536000, immutable' }), snapshot)
 
-      writeFileSync(marker, '{}')
-      assert.equal(await check(member, route, 200), snapshot)
-      await check(member, `/paper-assets/${id}/latest/${analysis}`, 404)
-    }
-  } finally { shipped.close() }
+    writeFileSync(marker, '{}')
+    assert.equal(await check(member, route, 200), snapshot)
+    await check(member, `/paper-assets/${id}/latest/${analysis}`, 404)
+  }
 
   await stopApi()
   const lease = acquireReviewCompatibilityLeader()
@@ -826,8 +863,9 @@ try {
       QUESTION_BANK_R2_ENDPOINT: `http://${host}`, QUESTION_BANK_R2_ACCESS_KEY_ID: 'fixture', QUESTION_BANK_R2_SECRET_ACCESS_KEY: 'fixture' })
     const remoteOpen = JSON.parse(await measure('paper browse open before remote manifest', () => check(owner, staffOpen, 200, openCache)))
     assert.equal(remoteOpen.pdfInventory.status, 'ok', JSON.stringify(remoteOpen.pdfInventory))
+    // The auth gate reads the session and scope in one user connection (d6f0f012f); the bank is closed before the blob read.
     assert.deepEqual(snapshotsAtBlob[0].map(({ database, action }) => `${database}:${action}`), [
-      'user:open', 'user:close', 'user:open', 'user:close', 'user:open', 'user:close',
+      'user:open', 'user:close', 'user:open', 'user:close',
       'bank:open', 'bank:close', 'review:open', 'review:close',
     ])
     console.log('PASS paper browse snapshots closed before remote blob I/O', JSON.stringify(snapshotsAtBlob[0]))
