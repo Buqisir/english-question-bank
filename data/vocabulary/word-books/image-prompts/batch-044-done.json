@@ -208,5 +208,30 @@
     "seq": 43,
     "outputFile": "otter-serve-time--s1--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 44,
+    "outputFile": "otter-service--s7--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 38,
+    "outputFile": "otter-section--s8--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 48,
+    "outputFile": "otter-set-down--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 46,
+    "outputFile": "otter-set-about--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 50,
+    "outputFile": "otter-set-off--s3--b044--v3.svg",
+    "note": ""
   }
 ]
