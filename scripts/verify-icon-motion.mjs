@@ -16,8 +16,8 @@ const harness = `
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SelectionOverlay } from '/src/features/paper-browse/selection/SelectionOverlay.tsx';
+import { DictionaryFallback } from '/src/features/paper-browse/selection/DictionaryCard.tsx';
 import { ListeningSegmentPlayer } from '/src/features/paper-browse/ListeningSegmentPlayer.tsx';
-import { DictionaryCard } from '/src/features/paper-browse/selection/DictionaryCard.tsx';
 import { useClipboardCopy } from '/src/hooks/useClipboardCopy.ts';
 import { CheckRevealIcon, DisclosureIcon, DownloadFeedbackIcon, DraftAddIcon, VolumeFeedbackIcon } from '/src/icons/MotionIcons.tsx';
 import { useAudioIconState } from '/src/hooks/useAudioIconState.ts';
@@ -57,7 +57,7 @@ function DisclosureFixtures() {
   h('details', { className:'dictation-download-menu', id:'menu-fixture' }, h('summary', { ...iconMotionInput }, '下载资料', h(DisclosureIcon, { size:14 })), h('p', null, '菜单内容')),
   h('button', { ...iconMotionInput, type:'button', id:'branch-fixture', 'aria-expanded':branch, onClick:()=>setBranch(!branch) }, h(DisclosureIcon, { kind:'branch', size:14, expanded:branch }), '来源卷'));
 }
-// 讲解面板的真实折叠段（篇章结构 / 全文译文 / 长难句解析）：原生 details，B 类箭头跟随 details[open]。
+// 讲解面板的真实折叠段（篇章结构 / 全文译文 / 长难句解析）：共用的 FoldSection，箭头跟随展开状态翻转。
 const lectureContent = {
  discourseSummary:'先提出问题，再分两层回答。', discourseItems:[{ id:'d1', label:'第一段', summary:'提出问题', functionText:'引出话题' }],
  translationParagraphs:[{ paragraphId:'p1', segments:[{ text:'这是一段译文。', answer:false, clue:false, before:[], after:[], questionNos:[], kinds:[] }] }],
@@ -77,13 +77,12 @@ function Fixture() {
  const clipboard = useClipboardCopy();
  return h(React.Fragment, null,
   h(SelectionOverlay, { phase:'result', range, translation:'A short translation.', liveMessage:'', onTranslate(){}, onRetry(){}, onPointerInsideChange(){} }),
-  h('div', { style:{ marginTop:180 } }, h(ListeningSegmentPlayer, { src:'/fixture.wav', label:'测试', startSeconds:0, endSeconds:12, onActivate(){} })),
+  h('div', { style:{ marginTop:180 } }, h(ListeningSegmentPlayer, { src:'/fixture.wav', label:'测试', startSeconds:0, endSeconds:12, playerId:'icon-motion', onPlayerAudio(){}, onActivate(){} })),
   h('div', { className:'paper-browse-reading-header', style:{ marginTop:160 } },
    h('button', { ...iconMotionInput, type:'button', className:'paper-browse-reading-overview-toggle', 'aria-expanded':open, onClick:()=>setOpen(!open) }, '文章简介', h(DisclosureIcon,{expanded:open})),
    h('p', {className:'paper-browse-reading-overview',hidden:!open}, '简短的文章简介。')),
-  h('div', {id:'dictionary', style:{maxWidth:340, marginTop:32}}, h(DictionaryCard, {
-   surface:'word', lookup:'ready', result:null, lookupError:'', playErrorId:'', sense:{status:'ok',text:'词'}, onRetrySense(){}, onPlayError(){},
-   copied:clipboard.copied, copyState:clipboard.state, copyError:clipboard.error, onCopy:()=>clipboard.copy('word')
+  h('div', {id:'dictionary', style:{maxWidth:340, marginTop:32}}, h(DictionaryFallback, {
+   surface:'word', result:{entries:[]}, playErrorId:'', sense:{status:'ok',text:'词'}, onRetrySense(){}, onPlayError(){}
   })),
   h(AudioFixture),
   h('div', { style:{ marginTop:24 } }, h(DownloadFixture)),
@@ -141,7 +140,7 @@ let browser
 try {
   await vite.listen()
   const origin = `http://127.0.0.1:${vite.httpServer.address().port}`
-  browser = await chromium.launch(process.env.EQB_CHROMIUM ? { executablePath:process.env.EQB_CHROMIUM } : {})
+  browser = await chromium.launch(process.env.EQB_CHROMIUM ? { executablePath:process.env.EQB_CHROMIUM } : { channel:'chromium' })
   const page = await browser.newPage({ viewport:{width:1100,height:1000} })
   const errors = []
   page.on('pageerror', error => { errors.push(error.message); console.error(error.message) })
@@ -186,7 +185,8 @@ try {
   await page.evaluate(() => window.copyRequests[1].resolve())
   await page.waitForFunction(() => document.querySelector('.eqb-motion-copy').dataset.state === 'done')
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.eqb-motion-copy .eqb-reveal')).opacity==='1', null, { timeout:1500 })
-  assert.ok(await page.evaluate(() => window.runs.some(r=>r.property==='transform')))
+  // transitionrun 在样式生效后的下一帧才派发。
+  await page.waitForFunction(() => window.runs.some(r=>r.property==='transform'), null, { timeout:1500 })
   await page.screenshot({path:path.join(evidence,'copy-success.png')})
   await page.waitForFunction(() => document.querySelector('.eqb-motion-copy').dataset.state === 'idle')
   await copy.focus(); await page.keyboard.press('Enter')
@@ -194,13 +194,6 @@ try {
   await page.evaluate(() => window.copyRequests[2].resolve())
   assert.ok(await copy.locator('.eqb-reveal').evaluate(n=>getComputedStyle(n).transitionDuration==='0s'))
   console.log('PASS translation copy: pending, actual success, failure, reset and keyboard')
-
-  const dictionaryCopy=page.locator('#dictionary button[aria-label="复制词条"]')
-  await dictionaryCopy.click()
-  assert.equal(await dictionaryCopy.isDisabled(),true)
-  await page.evaluate(() => window.copyRequests[3].resolve())
-  await page.waitForFunction(() => document.querySelector('#dictionary .eqb-motion-copy').dataset.state==='done')
-  console.log('PASS dictionary uses the same copy feedback')
 
   await page.getByRole('button',{name:'测试录音',exact:true}).click()
   const transport=page.locator('.listening-player-play')
@@ -224,8 +217,10 @@ try {
   assert.equal(await overview.locator('.eqb-motion-disclosure').evaluate(n=>getComputedStyle(n).transform),'matrix3d(1, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1)')
   await page.emulateMedia({reducedMotion:'reduce'})
   await overview.click()
-  await dictionaryCopy.click()
-  assert.equal(await dictionaryCopy.locator('.eqb-copy-paper svg > path:last-of-type').evaluate(n=>getComputedStyle(n).transform),'none')
+  // 译文浮层按视口定位；点前面的控件会滚页面，先滚回来，复制键才在画面里。
+  await page.evaluate(() => scrollTo(0, 0))
+  await copy.click()
+  assert.equal(await copy.locator('.eqb-copy-paper svg > path:last-of-type').evaluate(n=>getComputedStyle(n).transform),'none')
   await page.evaluate(() => window.copyRequests.at(-1).resolve())
   await overview.focus(); await page.keyboard.press('Enter')
   assert.equal(await overview.locator('.eqb-motion-disclosure').evaluate(n=>getComputedStyle(n).transitionDuration),'0s')
@@ -319,26 +314,25 @@ try {
   assert.ok(await page.evaluate(() => window.runs.some(r => r.property === 'transform' && r.class.includes('eqb-motion-branch'))))
   await branchButton.focus(); await page.keyboard.press('Enter')
   assert.equal(await branchIcon.evaluate(n => getComputedStyle(n).transitionDuration), '0s', 'keyboard toggle is instant')
-  console.log('PASS disclosure: details-driven dropdown flip, dictionary toggle, branch 90°, rest none, instant keyboard')
+  console.log('PASS disclosure: details-driven dropdown flip, branch 90°, rest none, instant keyboard')
 
-  const lectureSummaries = page.locator('#lecture-fixture details > summary')
+  const lectureSummaries = page.locator('#lecture-fixture .eqb-fold-summary')
   assert.equal(await lectureSummaries.count(), 3)
   for (const summary of await lectureSummaries.all()) {
-    assert.deepEqual(await summary.evaluate(n => [getComputedStyle(n).display, getComputedStyle(n).listStyleType]), ['flex', 'none'], 'native marker is replaced, not doubled')
-    assert.equal(await summary.locator('.eqb-motion-branch').evaluate(n => getComputedStyle(n).transform), 'none', 'collapsed lecture section points right')
+    assert.equal(await summary.locator('.eqb-motion-disclosure').evaluate(n => getComputedStyle(n).transform), 'none', 'collapsed lecture section points down')
   }
-  const lectureSummary = lectureSummaries.first(), lectureIcon = lectureSummary.locator('.eqb-motion-branch')
+  const lectureSummary = lectureSummaries.first(), lectureIcon = lectureSummary.locator('.eqb-motion-disclosure')
   await page.evaluate(() => { window.runs.length = 0 })
   await lectureSummary.click(); await page.waitForTimeout(250)
-  assert.equal(await lectureSummary.evaluate(n => n.parentElement.open), true)
-  assert.ok(isQuarterTurn(await lectureIcon.evaluate(n => getComputedStyle(n).transform)), 'details[open] turns the lecture chevron 90°')
-  assert.ok(await page.evaluate(() => window.runs.some(r => r.property === 'transform' && r.class.includes('eqb-motion-branch'))), 'turn is a transition')
+  assert.equal(await lectureSummary.getAttribute('aria-expanded'), 'true')
+  assert.equal(await lectureIcon.evaluate(n => getComputedStyle(n).transform), flip, 'an open lecture section flips its chevron')
+  assert.ok(await page.evaluate(() => window.runs.some(r => r.property === 'transform' && r.class.includes('eqb-motion-disclosure'))), 'flip is a transition')
   await page.locator('#lecture-fixture').screenshot({ path:path.join(evidence,'lecture-sections.png') })
   await lectureSummary.focus(); await page.keyboard.press('Enter')
-  assert.equal(await lectureSummary.evaluate(n => n.parentElement.open), false)
+  assert.equal(await lectureSummary.getAttribute('aria-expanded'), 'false')
   assert.equal(await lectureIcon.evaluate(n => getComputedStyle(n).transitionDuration), '0s', 'keyboard toggle is instant')
   assert.equal(await lectureIcon.evaluate(n => getComputedStyle(n).transform), 'none')
-  console.log('PASS lecture sections: native marker replaced by branch chevron, details-driven 90°, instant keyboard')
+  console.log('PASS lecture sections: chevron flips, instant keyboard')
 
   // 全站“按下图标缩到 0.85”已撤掉（不绑定状态、只缩图标不缩按钮、会叠在状态动作上）：按住时图标保持原样。
   // 无头 Chromium 的合成鼠标不进 :active，这里用 DevTools 强制按钮/summary 处于 :active，直接检验样式表里已无“按下缩图标”规则。
@@ -346,7 +340,7 @@ try {
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
   await page.addStyleTag({ content:':where(button, summary):active { --press-probe: held; }' })
   const { root } = await cdp.send('DOM.getDocument', { depth:-1 })
-  for (const sel of ['#lecture-fixture details > summary', '#branch-fixture', '#download-fixture', '#draft-new']) {
+  for (const sel of ['#lecture-fixture .eqb-fold-summary', '#branch-fixture', '#download-fixture', '#draft-new']) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId:root.nodeId, selector:sel })
     const before = await page.locator(sel).first().evaluate((n) => [...n.querySelectorAll('.eqb-icon')].map((i) => getComputedStyle(i).transform))
     await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses:['active'] })
@@ -438,7 +432,7 @@ try {
   await menuSummary.click()
   await lectureSummary.click()
   assert.equal(await lectureIcon.evaluate(n => getComputedStyle(n).transitionProperty), 'opacity', 'reduced motion: lecture chevron lands without turning')
-  assert.ok(isQuarterTurn(await lectureIcon.evaluate(n => getComputedStyle(n).transform)))
+  assert.equal(await lectureIcon.evaluate(n => getComputedStyle(n).transform), flip)
   await lectureSummary.click()
   await draftNew.click()
   assert.equal(await draftNew.locator('.eqb-reveal').evaluate(n => getComputedStyle(n).transform), 'none', 'reduced motion: check fades, no wipe')

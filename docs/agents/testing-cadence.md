@@ -48,7 +48,7 @@
 - 从找题结果行的「更多操作」打开题组详情，点「加入草稿卷」后进入 `?view=draft-paper`，核对目录里的 `groupId`。
 - 在该草稿选一个可用的目标 PDF 版本，点「导出 → 下载 PDF」，捕获浏览器下载并打开文件，核对题组和所选版本的[内容边界](../product/paper-pdf-products-v1.md)。
 - `smoke-golden-path.mjs` 只检查菜单可见，并直接 POST `largeNoListening` 验证 200 和 `%PDF`。下载交互和卷内内容需要实看。
-- `smoke-c8-draft-paper-composer.mjs` 等待下载，却用旧选择器 `.draft-export-menu summary`。当前入口是共享 Menu。`verify-paper-export-flow.mjs` 检查模块结构。
+- `smoke-c8-draft-paper-composer.mjs` 已过时（造数据和界面都是旧的），要整段重写。`verify-paper-export-flow.mjs` 只检查模块结构。
 - 未打开下载文件时将内容核对报为未验证。共享渲染器变更还需核对该行为的三面输出。
 
 ## 自然 CI
@@ -64,6 +64,10 @@ main 和 PR 上新的推送都会取消正在跑的旧 Verify，旧提交由包�
 
 增改检查时，在脚本开头或提交说明说明它独立防住的错误，已有事故则附 SHA 或 issue。
 遇到重复覆盖可以随手合并或删减，在提交说明记明理由。
+
+新检查必须登记进 `scripts/verify-ci.mjs`（或由工作流直接跑），并在 `scripts/README.md` 写一行防住的错误。
+只能手动跑的写进 `scripts/lib/manualChecks.json`，说明原因。`verify-architecture-housekeeping.mjs` 会查。
+（BUB-589：2026-12-22 发现 155 项没登记，能跑的 112 项里 27 项早就不过，没人知道。）
 
 ## 不稳定测试登记表
 

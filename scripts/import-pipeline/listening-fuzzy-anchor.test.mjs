@@ -60,7 +60,7 @@ test('critical words and question or option content words are protected on both 
       // it cannot even form a one-substitution fuzzy candidate.
       assert.equal(result.anchors.mode, 'exact')
       assert.equal(result.occurrences.length, 0)
-      assert.ok(result.issues.includes('READING_COUNT_MISMATCH'))
+      assert.ok(result.issues.includes('OCCURRENCE_TAIL_MISSING_OR_AMBIGUOUS'))
     } else assert.ok(result.issues.includes('FUZZY_ANCHOR_PROTECTED_WORD'))
   }
   for (const word of ['dolphins', 'porpoises']) {
@@ -78,7 +78,9 @@ test('source and audio uniqueness count every one-substitution candidate, even p
   assert.ok(sourceConflict.issues.includes('ANCHOR_IDENTITY_AMBIGUOUS'))
   const a = windowFor(actual), b = windowFor(change(1, 'not'), 20)
   const raw = { ...a, result: { segments: [...a.result.segments, ...b.result.segments] } }
-  assert.ok(evaluate({ actual, windows: [raw] }).issues.includes('OBSERVED_READING_COUNT_EXCEEDED'))
+  const twice = evaluate({ actual, windows: [raw] })
+  assert.equal(twice.decision, 'review_required')
+  assert.ok(twice.notes.includes('OBSERVED_READING_COUNT_EXCEEDED'))
 })
 test('a Whisper crop cannot prove whole-recording uniqueness; failed coverage never counts', () => {
   const actual = change(1, 'porpoises')
@@ -106,24 +108,25 @@ test('under twenty words is ineligible; overlapping short anchors require anothe
     assert.equal(reconcileListeningEngines({ groups: [fuzzy] }, { groups: [alsoFuzzy] })[0].decision, 'review_required')
   }
 })
-test('fuzzy candidates keep physical boundary, reading count and engine conflict gates', () => {
+test('fuzzy candidates keep physical boundary and engine conflict gates; a reading count is only noted', () => {
   const actual = change(1, 'porpoises')
   assert.ok(evaluate({ actual, pauses: [] }).issues.includes('BOUNDARY_EVIDENCE_INSUFFICIENT'))
   assert.ok(evaluate({ actual, instructions: [{ slotId: 'listening.short-dialogue', text: '读两遍' }] })
-    .issues.includes('READING_COUNT_MISMATCH'))
+    .notes.includes('READING_COUNT_MISMATCH'))
   const primary = evaluate({ actual })
   const secondary = evaluate({ engine: 'faster-whisper' })
   secondary.occurrences[0].playback.startSeconds += 2.1
   assert.equal(reconcileListeningEngines({ groups: [primary] }, { groups: [secondary] })[0].decision, 'review_required')
 })
-test('each reading has its own single-substitution allowance and exact opposite endpoint', () => {
+test('the merged cut of two readings allows one substitution in total, not one per reading', () => {
   const a = windowFor(change(1, 'porpoises')), b = windowFor(change(tokens.length - 1, 'vacations'), 20)
   const result = evaluate({ windows: [{ ...a, result: { segments: [...a.result.segments, ...b.result.segments] } }],
     instructions: [{ slotId: 'listening.short-dialogue', text: '读两遍' }],
     pauses: [{ startSeconds: 1, endSeconds: 1.95 }, { startSeconds: 8.05, endSeconds: 9 },
       { startSeconds: 19, endSeconds: 19.95 }, { startSeconds: 26.05, endSeconds: 27 }] })
-  assert.equal(result.decision, 'usable', result.issues.join(', '))
-  assert.deepEqual(result.occurrences.map(o => o.anchorSubstitutions.map(s => s.side)), [['head'], ['tail']])
+  assert.equal(result.occurrences.length, 1)
+  assert.equal(result.decision, 'review_required')
+  assert.ok(result.issues.includes('FUZZY_ANCHOR_BOTH_ENDS_CHANGED'))
 })
 test('global evidence must cover the same candidate times and every group question must be available', () => {
   const actual = change(1, 'porpoises')

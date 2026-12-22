@@ -91,7 +91,6 @@ console.log('\nTest 5: usePaperExports module structure')
   assert('does not import obsolete converted-PDF payload', !content.includes('buildPdfPayload'), '')
   assert('has no generated-DOCX or converted-PDF action', !/exportDocx|exportPdf/.test(content), '')
   assert('has resetExportStatuses', content.includes('resetExportStatuses'), '')
-  assert('has downloadBlob helper', content.includes('downloadBlob'), '')
   assert('has no unused export callback extension point', !content.includes('onPdfExported'), '')
 }
 

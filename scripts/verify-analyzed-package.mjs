@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -10,6 +11,10 @@ import {
   loadAnalyzedPackageFiles,
 } from '../server/paper-import/analyzedPackage.mjs'
 import { compareAnalyzedPackageSemantics } from '../server/paper-import/analyzedPackageExport.mjs'
+
+// The archive CLI's own checks are Python; this registered check runs them.
+const archive = spawnSync('python3', [path.join(import.meta.dirname, 'verify-analyzed-package-archive.py')], { encoding: 'utf8' })
+assert.equal(archive.status, 0, archive.stderr || String(archive.error))
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-analyzed-package-errors-'))
 try {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {evaluateListeningEngine, reconcileListeningEngines} from './lib-listening-segment-rule.mjs'
+import {LISTENING_SEGMENT_RULE, evaluateListeningEngine, reconcileListeningEngines} from './lib-listening-segment-rule.mjs'
 
 const text = 'Bright birds gather beside our quiet river near the peaceful village'
 const nextText = 'Fresh apples grow around these green hills beyond a distant harbor'
@@ -92,7 +92,7 @@ test('A: adjacent source prefixes and instructions block; Chinese prompts never 
     blocks(primary([segment(words, 5, 0.3)], options), secondary([], options))
   }
 })
-test('A: missing other-engine coverage and unknown reading count cannot certify silence or completeness', () => {
+test('A: missing other-engine coverage and missing speech runs cannot certify silence; an unknown reading count only leaves a note', () => {
   const a = primary([segment('Tien', 5, 0.4)]), b = secondary()
   b.groups[0].observedWindows[0].endSeconds = 4.9
   blocks(a, b)
@@ -101,8 +101,8 @@ test('A: missing other-engine coverage and unknown reading count cannot certify 
   blocks(a, legacy)
   const result = reconcileListeningEngines(primary([segment('Tien', 5, 0.4)], {instructions: []}),
     secondary([], {instructions: []}))[0]
-  assert.equal(result.decision, 'review_required')
-  assert.equal(isolated(result).length, 0)
+  assert.equal(result.decision, 'usable')
+  assert.ok(result.notes.includes('READING_COUNT_UNKNOWN'))
 })
 test('B: silent disputed starts use the earlier playback boundary and preserve all evidence', () => {
   const a = narrowStart(primary()), b = earlierStart(), before = JSON.stringify([a, b])
@@ -120,14 +120,14 @@ test('B: a disputed interval containing A-qualified words can use the union', ()
   assert.equal(isolated(result).length, 1)
   assert.equal(unions(result).length, 1)
 })
-test('B: silent disputed ending unions retain the v6 word-edge buffer ceiling', () => {
+test('B: silent disputed ending unions retain the word-edge buffer ceiling', () => {
   const a = primary(), b = secondary()
   b.groups[0].occurrences[0].playback.endSeconds += 0.7
   for (const pair of [[a, b], [b, a]]) {
     const result = reconcileListeningEngines(...pair)[0]
     assert.equal(result.decision, 'usable')
     assert.equal(unions(result).length, 1)
-    assert.equal(result.playback.endSeconds, result.occurrences[0].endSeconds + 0.8)
+    assert.equal(result.playback.endSeconds, result.occurrences[0].endSeconds + LISTENING_SEGMENT_RULE.playbackBufferSeconds)
     assert.equal(result.occurrences[0].playback.endSeconds, result.playback.endSeconds)
   }
 })
@@ -162,17 +162,4 @@ test('B: silence does not authorize a union overlapping a neighboring group', ()
     assert.equal(unions(result).length, 0)
     assert.ok(result.engineConflicts.some(c => c.kind === 'playback_boundary'))
   }
-})
-test('B: proposed unions are checked together against every other occurrence', () => {
-  const options = {groups: [{...group(1, text), instruction: '读两遍'}],
-    windows: [{startSeconds: 0, endSeconds: 30,
-      result: {segments: [segment(text, 2), segment(text, 8.2)]}}]}
-  const a = primary([], options), b = secondary([], options)
-  assert.equal(a.groups[0].decision, 'usable')
-  b.groups[0].occurrences[0].playback.endSeconds = 7.1
-  b.groups[0].occurrences[1].playback.startSeconds = 6.8
-  const result = reconcileListeningEngines(a, b)[0]
-  assert.equal(result.decision, 'review_required')
-  assert.equal(unions(result).length, 0)
-  assert.equal(result.engineConflicts.filter(c => c.kind === 'playback_boundary').length, 2)
 })

@@ -147,9 +147,10 @@ try {
           resolveDataUserId: () => 'synthetic-owner',
           draftPaperStore: { readCurrentDraftPaperRefs: () => ({ itemRefs: [] }), projectCurrentDraftPaper: () => ({ summary: null }) },
         } })) return
+      // 真的应用首页：登录身份从上面的 /api/auth/me 来，和 Owner 点审核链接时走的是同一条路。
       if (url.pathname === '/') {
         const html = await vite.transformIndexHtml(request.url,
-          fs.readFileSync(path.join(root, 'app/canonical-consumption-qa.html'), 'utf8'))
+          fs.readFileSync(path.join(root, 'app/index.html'), 'utf8'))
         response.writeHead(200, { 'content-type': 'text/html' }); return response.end(html)
       }
       vite.middlewares(request, response, () => { response.writeHead(404); response.end('Not found') })
@@ -241,7 +242,7 @@ try {
   // long-sentence mark is checked on the printed passage in verify-analysis-text-ranges.
   assert.equal(await frame.locator('.analysis-group--reading .source-relationships').count(), 0,
     'reading prints no passage of its own')
-  assert.equal(await frame.locator('[data-continuation-section="modelAnswer"] div[lang="en"]').last().locator('p').count(), 2,
+  assert.equal(await frame.locator('[data-continuation-section="modelAnswer"] .model-essay').last().locator('.model-paragraph').count(), 2,
     'both synthetic continuation paragraphs survive sealed projection and companion rendering')
   const teaching = await page.context().request.get(origin + teachingPath)
   assert.equal(teaching.status(), 200)
@@ -249,7 +250,7 @@ try {
   // @vivliostyle/cli (the companion export route answers 410); check the page itself.
   const teachingHtml = await teaching.text()
   assert.match(teachingHtml, /答案速查/)
-  assert.match(teachingHtml, /听力材料/)
+  assert.match(teachingHtml, /听力原文/)
   if (artifactDir) fs.writeFileSync(path.join(artifactDir, 'external-review-companion.html'), teachingHtml)
   assert.equal(store.projectionForRevision(revision.id).revision.state, 'awaiting_review')
   console.log('PASS external package real sealed Review: six sidecars, 10 listening materials, 12s MP3 playback, compact Owner candidate link, teaching route, directory/ZIP no-overwrite regressions; no approval/publication')

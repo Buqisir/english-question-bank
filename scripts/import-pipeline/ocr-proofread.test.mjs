@@ -633,10 +633,13 @@ test('numbered tasks and task scoring standards bind tables without mixing the f
 
 test('task mentions and unscoped tables cannot invent writing ownership', t => {
   for (const heading of ['应用文评分标准说明如下。', '续写评分标准分析', '66. 应用文需要审题。', '评分标准', '书面表达需要审题', '说明：书面表达：']) {
-    assert.throws(() => referencesFixture([heading, '档次', '描述'], ['application'], {
+    const result = referencesFixture([heading, '档次', '描述'], ['application'], {
       visualClassifications: [{ classification: 'semantic_table', regionId: 'answers:page-1:table-1',
         rows: [{ cells: [['i1'], ['i2']] }] }],
-    }), { code: 'SOURCE_REFERENCE_WRITING_SCOPE_INVALID' })
+    })
+    const [{ essays, scoring }] = result.groups
+    assert.deepEqual([essays.state, scoring.state], ['not_supplied', 'not_supplied'], heading)
+    assert.ok(result.review.some(item => item.taskType === 'application' && /has no writing-task scope/u.test(item.issue)), heading)
   }
 })
 

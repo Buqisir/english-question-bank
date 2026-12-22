@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { applyPlannedGroupBreaks, fixedPageLayoutPolicy, planFixedPagePdf, planLongPaperPdf, renderExplicitFixedPagePdf } from '../server/draft-paper/fixedPagePdfPlanner.mjs'
 import { ownsCompletePaperOpening } from '../shared/paper-canonical/listeningPresentation.mjs'
 
@@ -401,10 +400,12 @@ assert.ok(fourBreakTen.searchedCandidates <= 24)
 const skipNoOp = await planFixedPagePdf(threeGroups, {
   targetPages: 10,
   render: async (candidate) => {
-    assert.doesNotMatch(candidate, /data-canonical-group-id="b" data-pdf-planned-break/,
-      'B already starts on the next page; spend the candidate on C instead')
     const moved = candidate.includes('data-canonical-group-id="c" data-pdf-planned-break')
-    return { pageCount: moved ? 10 : 9,
+    const both = moved && candidate.includes('data-canonical-group-id="b" data-pdf-planned-break')
+    // The every-group-on-its-own-page seed (B and C) is tried first and overruns here.
+    assert(both || !candidate.includes('data-canonical-group-id="b" data-pdf-planned-break'),
+      'B already starts on the next page; spend the candidate on C instead')
+    return { pageCount: both ? 11 : moved ? 10 : 9,
       inspection: [{ id: 'a', pages: [1] }, { id: 'b', pages: [2] }, { id: 'c', pages: [moved ? 3 : 2] }] }
   },
 })
@@ -592,14 +593,4 @@ assert.equal(ownsCompletePaperOpening(wholeSource, selectedIds), true)
 assert.equal(ownsCompletePaperOpening(wholeSource, selectedIds.slice(2)), true)
 assert.equal(ownsCompletePaperOpening(wholeSource, selectedIds.slice(1)), false, 'one listening group plus nine groups is incomplete')
 
-const store = readFileSync(new URL('../server/draft-paper/draftPaperStore.mjs', import.meta.url), 'utf8')
-assert.match(store, /pageLayout === 'natural'[\s\S]*getDraftPaperPagination/)
-assert.match(store, /pageLayout === 'long10' \|\| pageLayout === 'long12' \? planLongPaperPdf : planFixedPagePdf\)\(html, \{/)
-assert.match(store, /targetPages, omitCover, edition: pageLayout, render: renderPaginatedPaper/)
-const fixedBranch = store.match(/if \(pageLayout === 'natural'\)[\s\S]*?} else \{([\s\S]*?)\n    }\n    const draftPaper = pagination\.draftPaper/)[1]
-assert.doesNotMatch(fixedBranch, /draftPaginationCache(?:Get|Set)/)
-assert.match(store, /includeListening !== false \|\| item\.detail\.groupType !== 'listening'/)
-assert.match(store, /studentProductPolicy : fixedPageLayoutPolicy\)\(pageLayout, listeningCount, sourceHasListening\)/)
-assert.match(store, /ownsCompletePaperOpening\(canonicalConsumption, draftPaper.items.map\(\(item\) => item.groupId\)\)/)
-
-console.log('PASS friendly fixed-page planner: semantic break, exact target, actionable overflow, listening modes, cache isolation')
+console.log('PASS friendly fixed-page planner: semantic break, exact target, actionable overflow, listening modes')

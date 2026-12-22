@@ -685,9 +685,9 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-add-to-draft-feel.mjs` | add-to-draft-feel: client `addGroupsToBasket` no longer `await refreshQuestionGroups()` (source assertion) and does patch `draftPaperButtonState`/`currentDraftPaperId` optimistically before the add request resolves; server `getDraftPaper`/`getDraftPaperItems` calls the injected `selectQuestionGroupCards`/`getPrintReadyByGroupId` exactly once for a 5-item draft (behavioral, real `ensureUserDatabaseShape` user DB + real store, was once per item before) | yes |
 | `verify-draft-student-field.mjs` | draft-student-field (E4): `draft_papers.student_label` additive column — source backstop proving `buildDraftPaperExportInput`/`buildDraftPaperBlocks`/print-renderer.mjs never read it (paper-face hard boundary); behavioral against a real `ensureUserDatabaseShape` user DB confirming the shared migration does NOT add the column (store-owned, lazy `ensureStudentLabelColumn` ALTER); a hand-built pre-existing column-less `draft_papers` row survives the lazy migration with `studentLabel: null` and an untouched title; create/update/get/list round-trip (with label, without label, whitespace-only normalizes to null); idempotent against a re-run of the shared migration | yes |
 | `verify-draft-workbench-visual-unify.mjs` | draft-workbench-visual-unify (design review 26/40): `DraftPaperWorkbench.css` has zero non-whitelisted palette hex (only `#ffffff` foreground-on-accent/dark, matching App.css's own `.primary-button` convention, is exempt); `.draft-a4-sheet` carries a real ink-tinted Resting-tier `box-shadow` (D1); `.draft-workbench-shell` background resolves through `var(--surface)` (D3); the export menu is a custom floating panel — no `<details>`/`<summary>` JSX, `aria-expanded` wired to state, Escape + outside-click dismiss, right-anchored panel with a Floating-tier shadow and `max-width: calc(100vw - 32px)` so it can't clip past the viewport (D5); the save-space dialog's submit button carries `className="primary-button"` and the shared ghost-button selector explicitly excludes `.primary-button` so specificity doesn't clobber it (D2) | yes |
-| `verify-paper-blocks-numbering.mjs` | Paper block numbering | no |
-| `verify-paper-export-flow.mjs` | Export flow | no |
-| `verify-paper-export-payload.mjs` | Export payload | no |
+| `verify-paper-blocks-numbering.mjs` | Paper block numbering | yes |
+| `verify-paper-export-flow.mjs` | Export flow | yes |
+| `verify-paper-export-payload.mjs` | Export payload | yes |
 | `verify-print-renderer.mjs` | Print renderer；刀⑤ Chunk B 起含 @page 边距/页脚页码/行距/字体栈 token 化断言 + paperBlankPattern 挖空样式与写作答题区断言 + 真实 paper-2026-i 资产行为级挖空计数与真 PDF 字节冒烟（PA F2，非合成样例） | yes |
 | `verify-figure-render.mjs` | figure-render cut (fig-token P0): manifest-driven (zero hardcoded figure id), scans every published `figures/manifest.json` and exercises the live Screen/detail/Print-PDF paths on real paper-2026-i data — paperAssetSurfaceAdapter.ts textMap figure resolution + PaperSurface.tsx source-structure branch, the detail-page `<pre>` path (`passageFigureSegments.ts`), and print-renderer.mjs (`imageMode: 'web'`/`'file'`) covering PDF/A4 预览/草稿卷预览. Plus: MF-4 paragraph-initial invariant re-asserted against published data, a whole-library anti-pattern sweep (all 33 papers, zero raw `[表: fig-`/`[图: fig-` in any rendered output), the "no manifest hit → placeholder card" path on a real no-manifest paper-asset group, and backward-compat controls (omitting the new optional params reproduces pre-cut byte-identical output) | yes |
 | `verify-draft-pagination-renderer.mjs` | draft-desk-b step1 (MF-2): same synthetic multi-page fixture rendered three times through the shared pinned full Chromium; asserts stable page count/group landing, normalized paginated HTML determinism, script removal, and real PDF bytes. Runs as a dedicated `e2e` step outside the `verify-ci` registry. | yes (E2E seam) |
@@ -709,6 +709,107 @@ verifiers test historical libraries and do not require a live Orb controller.
 | --- | --- | --- |
 | `verify-cut-artifacts.mjs` | Multi-session contract check: `node scripts/verify-cut-artifacts.mjs <cut-dir> <tier>` requires a non-empty `spec.md` or legacy plan for medium/large work; Matt-native flow has no standing CR/RM/cut-note artifact gate | no |
 | `verify-c8-forbidden-scope.mjs` | C8 cut-specific forbidden-scope audit (historical) | no |
+
+## 补登记的检查（BUB-589，2026-12-22）
+
+这些检查以前没登记进 CI。没登记的检查改了页面也没人知道它已经过时，所以现在每个检查都要么登记，要么写进 `lib/manualChecks.json` 并说明为什么只能手动跑（`verify-architecture-housekeeping.mjs` 会查）。
+
+| Verifier | Distinct failure caught |
+| --- | --- |
+| `import-pipeline/answer-only-coverage.test.mjs` | 捕获答案页版面核对漏掉折到下一行的答案、把空格子的题号当答案吃掉，或把相邻列当成同一列 |
+| `import-pipeline/batch-agent-isolation.test.mjs` | 捕获批量导题起的 Agent 又能连上 MCP |
+| `import-pipeline/batch-agent-timeout.test.mjs` | 捕获批量 Agent 超时后只杀父进程、不记截止时间或丢了重试回执 |
+| `import-pipeline/batch-no-listening.test.mjs` | 捕获批量备料没把「原卷无听力」的声明传给单卷入口，改靠有没有音频来猜 |
+| `import-pipeline/batch-rework.test.mjs` | 捕获返工复查只答一部分、SHA 不对或交空稿时，原来的疑点被悄悄放行 |
+| `import-pipeline/fast-products.test.mjs` | 捕获无听力卷的产品种类改由音频文件有无决定，或有听力卷少出产品 |
+| `import-pipeline/finish-owner-listening.test.mjs` | 捕获收尾步骤在校验失败或缺切分绑定时覆盖 Owner 已判的听力切分 |
+| `import-pipeline/inline-blank-gloss.test.mjs` | 捕获空格旁的中文注释、引号被误判成缺空格，或英文单词贴着空格被放过 |
+| `import-pipeline/asr-slot.test.mjs` | 捕获语音识别的占位锁提前释放、丢掉退出码，或先建了识别器要求独占的目录 |
+| `import-pipeline/lib-listening-cut-snap.test.mjs` | 捕获听力切点落在提示音里、切掉尾音，或把本来就在静音里的切点挪走 |
+| `import-pipeline/lib-listening-speakers.test.mjs` | 捕获同性别或独白被硬标男女，或句数对不上仍套用说话人标签 |
+| `import-pipeline/listening-cut-padding.test.mjs` | 捕获切点缓冲不是 1 秒、越过相邻停顿的中点，或移动了首末词 |
+| `import-pipeline/listening-draft-cuts.test.mjs` | 捕获十段材料切分漏掉听错的「Text N」报幕、接受乱序报幕，或长材料没切在第一遍 |
+| `import-pipeline/listening-equivalences.test.mjs` | 捕获序数、钟点、年份、金额读法的等价表越界（把不同的数当成同一个） |
+| `import-pipeline/listening-owner-review-pack.test.mjs` | 捕获 Owner 听力审核包的句子、切点或试听片段和封存证据对不上 |
+| `import-pipeline/listening-page-join.test.mjs` | 捕获跨页断开的英文话轮没接上，或把句末、冒号后和中文也接在一起 |
+| `import-pipeline/listening-recut.test.mjs` | 捕获重切时把报幕和中文当成边界词，或切点越过相邻材料仍被给出 |
+| `import-pipeline/listening-replay.test.mjs` | 捕获只看切片的重放把「顺序不可知」当成真失败，或顺带放行播放 |
+| `import-pipeline/listening-evidence.test.mjs` | 捕获听力证据瘦身后丢了失败观察，或缺失、损坏、越界的诊断文件仍被接受 |
+| `import-pipeline/listening-segment-rule.test.mjs` | 捕获切分规则把缺尾巴当成错、三遍读法漏判，或外侧边界有争议仍放行 |
+| `import-pipeline/listening-silence-replay.test.mjs` | 捕获停顿不是来自 FFmpeg 静音检测仍被采信，或改过的停顿重放后仍通过 |
+| `import-pipeline/listening-segment-pipeline.test.mjs` | 捕获切分产物不符服务端契约、重编码动了 Owner 的改判，或证据不足仍硬切（BUB-181） |
+| `import-pipeline/listening-transcribe-routing.test.mjs` | 捕获两个转写入口发的参数不一致，或读到旧参数的缓存 |
+| `import-pipeline/listening-transcript-check.test.mjs` | 捕获转写核对在重复短语处改错位置、丢了说话人，或换人处的疑点没送听审 |
+| `import-pipeline/listening-window.test.mjs` | 捕获识别时间的边界取整误差被判失败，或真正的时长漂移被放过 |
+| `import-pipeline/local-review.test.mjs` | 捕获本地审核台在持锁进程被杀后起不来、重复起监听，或几份运行目录串了 |
+| `import-pipeline/listening-submit-numbering.test.mjs` | 捕获听力原文里的中文编号条目没报出来，或误伤英文引文 |
+| `import-pipeline/listening-boundary-safety.test.mjs` | 捕获听力边界越过别的已计时语音（如「Text Two」），或把同一次发音当成两次 |
+| `import-pipeline/listening-fuzzy-anchor.test.mjs` | 捕获模糊锚点放过增删词、两处替换，或题目选项里的关键词被换 |
+| `import-pipeline/listening-owner-edge-rule.test.mjs` | 捕获边上孤立词的放行超过三词、1.5 秒，或两台识别都听到时仍放行 |
+| `import-pipeline/listening-spoken-projection.test.mjs` | 捕获「原文」标记、停顿秒数没从朗读文本里去掉，或顺手去掉了别的括号内容 |
+| `import-pipeline/mark-redo.test.mjs` | 捕获补画划线词时改了别的标记、和当前回执对不上仍推送，或词的位置映射错 |
+| `import-pipeline/nck1-producer-version-cache.test.mjs` | 捕获换了生产版本后仍命中旧缓存（会带回旧的错误原文） |
+| `import-pipeline/next-queue.test.mjs` | 捕获 next.json 没给下一条命令，或失败时丢了日志路径 |
+| `import-pipeline/ocr-figure-crosscheck.test.mjs` | 捕获插图覆盖率算错、豁免没绑全五个字段，或图片过期仍算过 |
+| `import-pipeline/ocr-join-decisions.test.mjs` | 捕获换行、连字符、缩进的拼接决定丢了来源位置，或该送审的没送审 |
+| `import-pipeline/ocr-line-roles.test.mjs` | 捕获解析分隔行、范文标题、评分标准标题被认错角色 |
+| `import-pipeline/ocr-proofread.test.mjs` | 捕获 OCR 校对稿拼行、粗体、释义、图注或表格处理退化，或把疑点悄悄丢掉 |
+| `import-pipeline/lecture-redo.test.mjs` | 捕获讲评返工缺稿、文件名或身份不符、答案过期仍合并，或听力卷四份 PDF 不齐 |
+| `import-pipeline/ocr-reference-continuation.test.mjs` | 捕获参考答案跨页续行用错页边距，或缩写、人名处接错行 |
+| `import-pipeline/ocr-reference-figures.test.mjs` | 捕获参考范文认错标题、多篇范文混成一篇，或缺图片字节仍截图 |
+| `import-pipeline/materialization-presentation.test.mjs` | 捕获旧卷重做版式时丢了听力说明，或把长对话说明填进短对话 |
+| `import-pipeline/page-limit-tiers.test.mjs` | 捕获页数上限接受没批准过的放宽档 |
+| `import-pipeline/pagination-timing.test.mjs` | 捕获分页诊断改了候选顺序、吞掉错误或把整份 HTML 留在内存里 |
+| `import-pipeline/proofread-ocr.test.mjs` | 捕获送审断网重试时重复提交，或版本对不上仍重放 |
+| `import-pipeline/recording-transcript.test.mjs` | 捕获两份录音转写合并时改错金额，或三方不一致没留给 Agent |
+| `import-pipeline/ocr-region-reobserve.test.mjs` | 捕获局部重识别坐标换算错、和旧识别重叠，或能从请求里塞进文字 |
+| `import-pipeline/roster.test.mjs` | 捕获试卷名册把状态、考试年月排错，或把未知状态冒充审核通过 |
+| `import-pipeline/search-metadata-redo.test.mjs` | 捕获补搜索资料时改了别的文件，或没变的文件被重新审计 |
+| `import-pipeline/source-reference-roles.test.mjs` | 捕获源参考的角色声明没逐字引用原文，或样文标题下没抓到正文仍通过 |
+| `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
+| `paper-dictionary/dict-update/verify.mjs` | 捕获词典增量更新把旧标注挂到错的位置、漏卷，或改动了没变的词条 |
+| `verify-python-units.mjs` | 捕获语音识别占位锁、卷库去重、近邻判义按词形停用这三组 Python 单测退化（verify-ci 只跑 Node 文件，由它代跑） |
+| `import-pipeline/verify-national-format.mjs` | 捕获全国卷新旧题型（完形 20 空 × 阅读篇数）认错格式，或没见过的组合不报错 |
+| `tableCellEvidence.test.mjs` | 捕获审核页表格格子的来源证据对不上 |
+| `nck1ErrorCorrectionAnswers.test.mjs` | 捕获短文改错的无标签答案没按编号拆开，或在别的标题下误收 |
+| `sourceReferenceAlternateAnswerScope.test.mjs` | 捕获备用答案区段缺 OCR 字节仍接纳，或把后面的写作和评分标准重新打开 |
+| `groupLexicalSearch.test.mjs` | BUB-502：捕获找题词面检索的词尾归并、单字查询、条件放宽顺序退化 |
+| `groupSearchIndex.test.mjs` | BUB-502：捕获题目、选项、答案的词进了检索索引或接口返回，或不同读者看到不该看的卷 |
+| `searchSidecars.test.mjs` | 捕获搜索侧库不验 Agent 身份、写到别的版本，或盖掉其他版本的数据 |
+| `groupSummaryPlaceholder.test.mjs` | 捕获题组代号（占位文字）被当成概要发布，或真概要被当占位删掉 |
+| `verify-agent-token-admin-browser.mjs` | 捕获管理台在服务器回的权限不符时仍显示新令牌，或报告列表翻页漏掉、重复 |
+| `verify-analysis-text-ranges.mjs` | 捕获 Print/PDF 讲评的线索划线和题号位置与屏幕规则不一致 |
+| `verify-analyzed-package.mjs` | 捕获整卷包校验放过不严格的 JSON、不安全路径或目标不符 |
+| `verify-analyzed-package-producer-kit.mjs` | 捕获离线生产包缺文件（schema、prompt）导致自带校验器跑不起来，或缺附件、改答案仍通过 |
+| `verify-analyzed-package-review-e2e.mjs` | 从 CLI 上传到审核页批准整条链（真 Chromium、合成包）：捕获登录后审核页打不开、三面内容缺段，或未批准就能发布 |
+| `verify-application-review-card-v2.mjs` | 捕获应用文复盘卡 v2 的生产、校验、旧版兼容或讲评页渲染不一致 |
+| `verify-draft-pagination-renderer-falsepositive.mjs` | 捕获分页结果把正文里的 pagedjs_page 字样算进页数，误报分页失败 |
+| `verify-draft-paper-blocks.mjs` | 捕获草稿卷内容块和题组的混排序号、软删恢复、归属出错，或显示信息带出答案 |
+| `verify-eqb-icons.mjs` | 捕获共享图标的线宽、闭合、尺寸变体画错（真 Chromium 逐个量） |
+| `verify-friendly-bank-rendered.mjs` | 捕获七选五选项框在真实分页里被拆开，或超出页面仍放行 |
+| `verify-friendly-fixed-page-planner.mjs` | 捕获固定页数规划搜不到可行分页、为凑页数加白页，或删掉正式封面 |
+| `verify-historical-listening-playback-source-binding.mjs` | 捕获旧卷「第一节播放次数」没从原文绑定，或改动了 Canonical 本体 |
+| `verify-listening-golden-layout.mjs` | 捕获听力段落提示语、分值小标题和可见题组顺序算错 |
+| `verify-objective-preparation.mjs` | 捕获客观题备稿的位置（重复答案、emoji、段内偏移）标错，或覆盖已有输出 |
+| `verify-inline-figure-enoent-classification.mjs` | 捕获草稿卷缺图片文件时三个接口报成 500 或排版失败，看不出缺哪张图 |
+| `verify-pa-only-add-detail-consistency.mjs` | 捕获找题列表说能加、详情页或加入接口却说不能加（只有 paper-asset 的题组） |
+| `verify-paper-browse-prefetch.mjs` | 捕获整卷页预取在滑过时就发请求、同一份卷重复取，或把别的账号的结果拿来用 |
+| `verify-paper-browse-bootstrap.mjs` | 捕获整卷页打开时重复读、登录身份变了仍显示旧卷，以及换页时在途的加题丢失、旧页提前消失（真 Chromium） |
+| `verify-paper-canonical-mixed-table-media.mjs` | 捕获图文混排表格的合并格、格内图片从来源到三面输出丢失 |
+| `verify-paper-canonical-ticket-33-docx-print-source-binding.mjs` | 捕获 DOCX 来源的语法填空在 Print/PDF 里丢失，或没有听力的卷冒出听力版块 |
+| `verify-paper-cover-v56.mjs` | 捕获 v56 封面的字号、注意事项缩进和裁切线退化 |
+| `verify-paper-directory-metadata.mjs` | 捕获目录资料缺失时编造主题标签，或用了别的卷的资料 |
+| `verify-paper-format-authority-v54.mjs` | 捕获 v54 冻结的版式标准文件被改动 |
+| `verify-paper-format-authority-v55.mjs` | 捕获 v55 冻结的版式标准文件被改动，或整卷包的 schema 不在闭包里 |
+| `verify-question-marks.mjs` | 捕获正文和译文里的题号规则退化（答案题号在前加粗、线索题号在后、同处不重复） |
+| `verify-reading-stem-figures.mjs` | 捕获阅读题干里的图从来源、接纳到三面输出丢失或串到别的题 |
+| `verify-source-reference-answer-booklet.mjs` | 捕获源参考答案册漏页、答案表格串行 |
+| `verify-trailing-heading-guard.mjs` | 捕获题组正文末尾粘上下一部分标题没报出来 |
+| `verify-unit-pack.mjs` | 捕获单元包的已学词口径、分级、改编检查出错，或对照表里有考点表没有的条目 |
+| `verify-error-handling-unified.mjs` | BUB-332：捕获各页在 500、断网、返回 HTML 时把英文原话给老师看，或没有「重试」 |
+| `verify-icon-motion.mjs` | 捕获复制、下载、发音、展开、加入草稿等图标动效脱离真实状态，或键盘和减少动态效果时仍有位移 |
+| `verify-listening-analysis-v1.mjs` | 捕获听力讲评漏讲由录音原词拼成的错误选项，或缺官方答案仍通过 |
+| `verify-ocr-figure-guard.mjs` | 捕获分片校对时跨页插图、附图声明没被核对 |
 
 ## Miscellaneous / older Paper Intelligence cuts
 

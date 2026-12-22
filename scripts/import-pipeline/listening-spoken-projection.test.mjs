@@ -66,7 +66,8 @@ test('two engines pair both readings after the printed prefix without changing c
   const baseline = reconcileListeningEngines(evaluate(plain, options),
     evaluate(plain, { ...options, engine: 'faster-whisper' }))[0]
   assert.equal(result.decision, 'usable', JSON.stringify(result.issues))
-  assert.equal(result.occurrences.length, 2)
+  assert.equal(result.occurrences.length, 1)
+  assert.equal(result.readingCountEvidence.observedReadings, 2)
   assert.deepEqual(result.playback, baseline.playback)
   assert.deepEqual(result.occurrences, baseline.occurrences)
   assert.deepEqual(listeningSourceTurns(marked), listeningSourceTurns(plain))
@@ -181,8 +182,8 @@ test('projection preserves readings and duplicate count while reconciliation not
   const single = evaluate(target, { windows: [fixture, structuredClone(fixture)] })
   assert.equal(single.groups[0].occurrences.length, 1)
   const twice = evaluate(target, { instructions: [{ slotId: 'listening.short-dialogue', text: '每段读两遍' }] })
-  assert.equal(twice.groups[0].decision, 'review_required')
-  assert.ok(twice.groups[0].issues.includes('READING_COUNT_MISMATCH'))
+  assert.equal(twice.groups[0].decision, 'usable')
+  assert.ok(twice.groups[0].notes.includes('READING_COUNT_MISMATCH'))
   const extra = structuredClone(fixture)
   extra.result.segments[0].runs.push({ text: 'not', start: 8, end: 8.2 })
   const result = reconcileListeningEngines(single, evaluate(target, { windows: [extra], engine: 'faster-whisper' }))[0]

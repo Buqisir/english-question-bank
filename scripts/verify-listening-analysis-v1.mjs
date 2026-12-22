@@ -195,10 +195,10 @@ try {
   assert.throws(() => buildNck1AnalysisProjection({
     rootDir: profileRoot,
     materialization,
-    paperAsset: {},
+    paperAsset: { content: { groups: {} } },
     required: true,
     analysisProfile: LEGACY_NCK1_ANALYSIS_PROFILE,
-  }), /45 authoritative objective answers/u, 'historical nine-file mode proceeds without silently requiring a tenth shard')
+  }), /all authoritative objective answers/u, 'historical nine-file mode proceeds without silently requiring a tenth shard')
 } finally {
   rmSync(profileRoot, { recursive: true, force: true })
 }

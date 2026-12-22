@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluateListeningEngine, reconcileListeningEngines } from './lib-listening-segment-rule.mjs'
+import { LISTENING_SEGMENT_RULE, evaluateListeningEngine, reconcileListeningEngines } from './lib-listening-segment-rule.mjs'
 
 const firstText = 'Bright birds gather beside our quiet river near the peaceful village'
 const nextText = 'Fresh apples grow around these green hills beyond a distant harbor'
@@ -42,8 +42,12 @@ test('same final there with overlapping timestamps and a shared later pause is o
   const crossesPause = structuredClone(shifted)
   crossesPause[0].words.at(-1).end = 4.7
   crossesPause[0].end = 4.7
-  assert.equal(reconcileListeningEngines(primary, run(crossesPause, endPauses,
-    {groups: [group(1, text), group(2, nextText)], engine: 'faster-whisper'}))[0].decision, 'review_required')
+  // Two complete engines: the wider cut wins, so a longer final word is kept whole.
+  const wider = reconcileListeningEngines(primary, run(crossesPause, endPauses,
+    {groups: [group(1, text), group(2, nextText)], engine: 'faster-whisper'}))[0]
+  assert.equal(wider.decision, 'usable')
+  assert.equal(wider.selectedEngine, 'faster-whisper')
+  assert.ok(wider.playback.endSeconds > 4.7 && wider.playback.endSeconds < 8.2)
   for (const prompt of ['Text Two', '请准备']) {
     const extra = run([...shifted, segment(prompt, 4.5, 0.1)], endPauses,
       {groups: [group(1, text), group(2, nextText)], engine: 'faster-whisper'})
@@ -100,13 +104,15 @@ test('reconciliation notes isolated other-engine words; missing group evidence c
     assert.ok(primary.groups[0].occurrences[0].playback)
   }
 })
-test('an ending midpoint cannot cross the next reading opening', () => {
+test('both readings are one cut that runs from the first opening to the last ending', () => {
   const result = run([segment(firstText, 2), segment(firstText, 6)], [
     pause(1, 1.9), pause(4.3, 12), pause(5.1, 5.9), pause(8.3, 12),
   ], {groups: [{...group(1, firstText), instruction: '读两遍'}]})
   assert.equal(result.groups[0].decision, 'usable', result.groups[0].issues.join(','))
-  assert.ok(result.groups[0].occurrences[0].playback.endSeconds < 6)
-  assert.ok(result.groups[0].occurrences[0].playback.endSeconds >= 4.22)
+  assert.equal(result.groups[0].occurrences.length, 1)
+  assert.ok(result.groups[0].playback.startSeconds < 2)
+  assert.ok(result.groups[0].playback.endSeconds >= 8.22)
+  assert.equal(result.groups[0].readingCountEvidence.observedReadings, 2)
 })
 test('an ending midpoint cannot cross a successful neighboring skeleton playback start', () => {
   const result = run([segment(firstText, 2), segment(nextText, 6.2)], [
@@ -122,6 +128,6 @@ test('a capped buffer stops before a distant pause instead of stretching to a ne
   ])
   assert.equal(result.groups[0].decision, 'usable')
   const occurrence = result.groups[0].occurrences[0]
-  assert.equal(occurrence.playback.endSeconds, occurrence.endSeconds + 0.8)
+  assert.equal(occurrence.playback.endSeconds, occurrence.endSeconds + LISTENING_SEGMENT_RULE.playbackBufferSeconds)
   assert.ok(occurrence.playback.endSeconds < 5.6)
 })

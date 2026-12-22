@@ -100,9 +100,9 @@ const tokensDmtsSrc = readSrc(TOKENS_DMTS_REL)
 console.log('\nTest 2: module exports primitive values only')
 
 assert(
-  'tokens.mjs has zero `import` statements (no app/server/React deps)',
-  !/^\s*import\s/m.test(tokensSrcNoComments),
-  'tokens.mjs must not import anything',
+  'tokens.mjs imports only its own shared siblings (no app/server/React deps)',
+  [...tokensSrcNoComments.matchAll(/^\s*import\b[^'"]*['"]([^'"]+)['"]/gm)].every(([, from]) => /^\.\/[\w-]+\.mjs$/.test(from)),
+  'tokens.mjs may only import ./*.mjs siblings',
 )
 assert(
   'tokens.mjs does not reference React',
@@ -225,23 +225,23 @@ assert(
   `got: ${t.pageMarginTop}`,
 )
 assert(
-  'paperFontStackEn mentions "Times New Roman" (standard §2, EN body)',
-  /Times New Roman/.test(String(t.paperFontStackEn)),
+  'paperFontStackEn leads with the bundled "EQB Termes" (BUB-365, EN body)',
+  /^"EQB Termes"/.test(String(t.paperFontStackEn)),
   `got: ${t.paperFontStackEn}`,
 )
 assert(
-  'paperFontStackZh mentions "SimSun" (standard §2, 书宋)',
-  /SimSun/.test(String(t.paperFontStackZh)),
+  'paperFontStackZh mentions the bundled "EQB Source Han Serif" (书宋)',
+  /"EQB Source Han Serif"/.test(String(t.paperFontStackZh)),
   `got: ${t.paperFontStackZh}`,
 )
 assert(
-  'paperFontStackHeading mentions "SimHei" (standard §2, 部标题中黑)',
-  /SimHei/.test(String(t.paperFontStackHeading)),
+  'paperFontStackHeading mentions the bundled "EQB Source Han Serif"',
+  /"EQB Source Han Serif"/.test(String(t.paperFontStackHeading)),
   `got: ${t.paperFontStackHeading}`,
 )
 assert(
-  'paperFontStack (mixed) still mentions "Times New Roman" and "SimSun" for inline CN/EN body text',
-  /Times New Roman/.test(String(t.paperFontStack)) && /SimSun/.test(String(t.paperFontStack)),
+  'paperFontStack (mixed) carries both bundled faces for inline CN/EN body text',
+  /"EQB Termes"/.test(String(t.paperFontStack)) && /"EQB Source Han Serif"/.test(String(t.paperFontStack)),
   `got: ${t.paperFontStack}`,
 )
 assert(
@@ -320,7 +320,6 @@ const REQUIRED_PS_INJECTIONS = [
   ['--ps-rule', 'paperRule'],
   ['--ps-font-size', 'paperFontSizePx'],
   ['--ps-line-height', 'paperLineHeight'],
-  ['--ps-passage-indent', 'passageIndent'],
   ['--ps-options-grid-columns', 'optionsGridColumns'],
   ['--ps-options-grid-gap-x', 'optionsGridGapX'],
   ['--ps-paper-blank-width', 'paperBlankWidth'],
@@ -337,6 +336,13 @@ for (const [cssVar, tokenKey] of REQUIRED_PS_INJECTIONS) {
     `injection missing for ${cssVar}`,
   )
 }
+
+// 正文缩进跟标题规则同源，不走 paperSurfaceTokens。
+assert(
+  'PaperSurface.tsx injects --ps-passage-indent from the section-heading runtime',
+  /'--ps-passage-indent':\s*`\$\{sectionHeadingRuntime\.screen\.passageFirstLineIndentEm\}em`/.test(paperSurfaceTsxSrc),
+  'injection missing for --ps-passage-indent',
+)
 
 /* ─── 6. WritingPaperPage consumes tokens on its OWN root ────────── */
 
@@ -371,8 +377,8 @@ for (const [cssVar, tokenKey] of REQUIRED_WP_INJECTIONS) {
 }
 assert(
   'WritingPaperPage.tsx applies the injected style to the root element',
-  /style=\{\s*writingPageTokenStyle\s*\}/.test(writingPageTsxSrc),
-  'style={writingPageTokenStyle} not applied to pi-writing-page root',
+  /data-pi-writing-page=""\s*style=\{\s*isApplicationWriting\s*\? \{ \.\.\.writingPageTokenStyle,[^}]*\}\s*: isContinuationWriting\s*\? \{ \.\.\.writingPageTokenStyle,[^}]*\}\s*: writingPageTokenStyle\s*\}/.test(writingPageTsxSrc),
+  'writingPageTokenStyle not applied to every variant of the pi-writing-page root',
 )
 
 /* ─── 7. CSS consumes the shared CSS variables (no re-hardcoding) ─── */
