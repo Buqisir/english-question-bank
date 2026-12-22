@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
+import { answerSheetTitle, buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
 import { ANSWER_SHEET_LAYOUTS, GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH_9_0, NATIONAL_LINE_PITCH_LAST } from '../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetHtml, packAnswerSheet, renderAnswerSheetPdf } from '../server/exports/answerSheetRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
@@ -48,6 +48,29 @@ assert.deepEqual(numbers(standard), range(1, 55))
 assert.equal(optionsOf(standard, 20), 'ABC')
 assert.equal(isGuangdongPaper({ title: '2025年普通高等学校招生全国统一考试（广东卷）' }), true)
 assert.equal(isGuangdongPaper({ title: '2025 浙江一模' }), false)
+// 「<name> 英语答题卡」: no subject or paper word is left at the end to read twice.
+for (const [title, expected] of [
+  ['26.3 某市高三一模英语试卷', '26.3 某市高三一模'],
+  ['莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷', '莆田市2026届高中毕业班第二次质量调研测试'],
+  ['重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷', '重庆市九龙坡区2026届高三第一学期期中考试'],
+  ['台州市2026届高三第一次教学质量评估试题 英语学科试题卷', '台州市2026届高三第一次教学质量评估'],
+  ['2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷', '2026年普通高等学校招生全国统一考试11月调研测试'],
+  ['诸暨市2026年5月高三适应性考试试题（英语）', '诸暨市2026年5月高三适应性考试'],
+  ['2022年普通高等学校招生全国统一考试英语（全国甲卷）', '2022年普通高等学校招生全国统一考试（全国甲卷）'],
+  ['浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）', '浙江省镇海中学2026年5月高三高考模拟测试（5月卷）'],
+  // A grade said before is not repeated at the end; one said only there stays.
+  ['2026年湖北省新八校协作体高三4月联考 高三英语试题卷', '2026年湖北省新八校协作体高三4月联考'],
+  ['2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷', '2026届T8高三部分重点中学12月联合测评'],
+  ['南宁市2026届高中毕业班第一次摸底测试高三英语试题卷', '南宁市2026届高中毕业班第一次摸底测试高三'],
+  // Kept as they are.
+  ['长郡中学2026届高三月考试卷（二）英语学科试题卷', '长郡中学2026届高三月考试卷（二）'],
+  ['郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题', '郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题'],
+  ['青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题', '青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题'],
+  ['绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题', '绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题'],
+  ['2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习', '2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习'],
+  // Nothing but a year or grade would be left: the whole name is printed.
+  ['2026届高三英语试题', '2026届高三英语试题'], ['英语试卷', '英语试卷'], ['', '英语'],
+]) assert.equal(answerSheetTitle(title), expected)
 // A sources region decides over the title.
 assert.equal(isGuangdongPaper({ title: '26.3广东深圳高三一模' }, '浙江'), false)
 assert.equal(buildAnswerSheetModel(renamed, { region: '广东' }).listening, 'none')
