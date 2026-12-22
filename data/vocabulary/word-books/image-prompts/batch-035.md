@@ -197,7 +197,7 @@
 | 192 | step in | 短语 走进；迈入 | He opened the door and stepped in. | 新写已批 | person | home | A man with a wet hat puts one foot over the doorstep into a warm hallway, the rain and dark street behind his back. |
 | 193 | stream | v. （光）照进 | Sunlight streamed into the old hall. | 新写已批 | none | public | In a dim empty stone hall long bright shapes of three tall windows lie across the floor and the benches. |
 | 194 | sure | intj. 当然可以 | Sure, you can have one! | 新写已批 | people | home | A smiling grandmother lowers a plate of cookies toward a boy who looks up at her with his hand already half out. |
-| 195 | swim | n. 一次游泳 | She went for a swim in the lake. | 新写已批 | person | nature | In the middle of a still lake only a woman's head in a cap and one lifted arm show, a towel and sandals left on the wooden jetty. |
+| 195 | swim | n. 一次游泳 | She went for a swim in the lake. | 新写已批 | person | nature | In the middle of a still lake a woman's head in a bathing cap glides along at the tip of a long V of ripples, her arms under the water, and a towel and sandals lie on the wooden jetty. |
 | 196 | table | n. 表格 | She filled in the table with ticks. | 新写已批 | hands | school | A hand with a pencil puts ticks into the boxes of a ruled grid with a tiny drawing of a bird at the head of each row. |
 | 197 | tape | v. 用胶带粘 | He taped the box shut. | 新写已批 | hands | close-up | Two hands pull a wide strip from a roll along the middle of a closed cardboard box. |
 | 198 | taste | n. 味觉 | A cook needs a good sense of taste. | 新写已批 | person | work | In a restaurant kitchen a cook with closed eyes sips a little sauce from a wooden spoon, small bowls of spices lined up before him. |
