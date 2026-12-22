@@ -2619,6 +2619,18 @@ button:disabled {
   background: var(--eqb-color-border, rgb(27 43 51 / 0.12));
 }
 
+/* 点开一类后别的类收起，再点一次这一类就都回来：手机上下一层不被挤到屏外，电脑上带图标的城市一行放得下，列表不下移。 */
+.concierge-series-open > .concierge-series-chip[aria-pressed='false'] {
+  display: none;
+}
+
+/* 特色分类的城市、学校图标（BUB-570）：16px 行内档，和字隔 4。 */
+.concierge-series-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .concierge-browse-chips.fluid-hover-list {
   --fh-radius: var(--eqb-radius-pill);
 }

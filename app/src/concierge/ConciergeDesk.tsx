@@ -19,8 +19,10 @@ import { BookOpen, QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
+import { SeriesIcon } from './SeriesIcon.tsx'
 import { armFlip } from '../shared-ui/flip.ts'
 import { topicLeaf } from './passageText.ts'
+import { PAPER_SERIES, isPaperSeriesKey, paperInSeries } from '../../../shared/paper-series/paperSeries.mjs'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
@@ -212,7 +214,7 @@ function groupFeedByYear(papers: PaperResult[]): FeedYearGroup[] {
 }
 
 /** 浏览页那排胶囊自己就显示着的筛选（见 summaryFilterEntries）。 */
-const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month'])
+const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month', 'series'])
 
 export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const {
@@ -383,6 +385,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     if (region) next.region = region
     const sourceType = params.get('f.sourceType')
     if (sourceType) next.sourceType = sourceType
+    const series = params.get('f.series')
+    if (series && isPaperSeriesKey(series)) next.series = series
     const topicGroup = params.get('f.topicGroup')
     if (topicGroup) next.topicGroup = topicGroup
     const vocabBand = params.get('f.vocabBand')
@@ -407,6 +411,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         sourceType: 'f.sourceType',
         topicGroup: 'f.topicGroup',
         vocabBand: 'f.vocabBand',
+        series: 'f.series',
       } as const
       for (const [dim, param] of Object.entries(FILTER_PARAM_BY_DIM)) {
         const value = filters[dim as keyof ConciergeFilters]
@@ -445,7 +450,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.region !== undefined ||
     filters.sourceType !== undefined ||
     filters.topicGroup !== undefined ||
-    filters.vocabBand !== undefined
+    filters.vocabBand !== undefined ||
+    filters.series !== undefined
   // home-blank 硬契约 — showListSurface invariant:
   //   showListSurface = browseActive || anyFilterActive || state.kind !== 'empty'
   // !showListSurface ⇔ the pure-blank static stage (no feed, no chips, no
@@ -525,6 +531,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.sourceType,
     filters.topicGroup,
     filters.vocabBand,
+    filters.series,
   ].filter((value) => value !== undefined).length
   // Collapsed-state active chip summary — reuses the same faceted option
   // labels the open filter panel already computes, just picked out for the
@@ -562,6 +569,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = { ...prev }
       if (sourceType === undefined) delete next.sourceType
       else next.sourceType = sourceType
+      if (sourceType !== 'mock_exam') delete next.series
       return next
     })
     if (!browseActive) onEnterBrowse?.()
@@ -584,6 +592,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = { ...prev }
       if (month === undefined || prev.month === month) delete next.month
       else next.month = month
+      return next
+    })
+  }
+
+  // 特色分类（BUB-570）。换系列时月份清掉：第二排右半段从月份换成了下一层，留着看不见的月份会把卷悄悄筛掉。
+  function selectBrowseSeries(series: string | undefined) {
+    setFilters((prev) => {
+      const next = { ...prev }
+      delete next.month
+      if (series === undefined) delete next.series
+      else next.series = series
       return next
     })
   }
@@ -670,6 +689,18 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     () => questionGroups.some(group => Number.isInteger(group.month) && group.month! >= 1 && group.month! <= 12),
     [questionGroups],
   )
+
+  // 特色分类：只列现在看得到卷的系列（没公开的系列对学生不出现）。
+  const browseSeries = useMemo(() => {
+    const has = (key: string) => questionGroups.some(group => paperInSeries(group.canonicalPaperId, key))
+    return PAPER_SERIES.filter(series => has(series.id)).map(series => ({
+      ...series,
+      children: (series.children ?? []).filter(child => has(`${series.id}.${child.id}`)),
+    }))
+  }, [questionGroups])
+  const seriesRowShown = filters.sourceType === 'mock_exam' && browseSeries.length > 0
+  const activeSeries = browseSeries.find(series => series.id === filters.series?.split('.')[0])
+  const seriesChildren = activeSeries && activeSeries.children.length > 1 ? activeSeries.children : []
 
   // Browse-all and search recovery refer to the full, unfiltered catalog.
   const catalogFeed = useMemo(() => buildDefaultFeed(questionGroups), [questionGroups])
@@ -766,6 +797,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   useRowReveal(feedRef, '.concierge-feed-year-head, .concierge-paper-list > li', feedColdStart && showFeed, { once: true })
   // AI 找题等过 10 秒，提示行多说一句（DESIGN §5「放在哪」：要等好几秒的事）。
   const searchSlow = useSlowWait(state.kind === 'loading')
+
+  const seriesChildChip = (child: { id: string, label: string }) => {
+    const key = `${activeSeries!.id}.${child.id}`
+    return (
+      <ChipToggle key={key} className="concierge-browse-chip" pressed={filters.series === key}
+        onClick={() => selectBrowseSeries(filters.series === key ? activeSeries!.id : key)}>
+        <span className="concierge-series-label"><SeriesIcon series={key} />{child.label}</span>
+      </ChipToggle>
+    )
+  }
 
   return (
     <section
@@ -902,12 +943,12 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             )}
             {/* 月份这一排的位置一直留着（全站过渡一期 BUB-499「筛选行预留位置」）：原来点了年份才长出来，列表一帧下移。
                 题库里有带月份的卷时，没选年份、或这一年没有月份，就垫一个看不见的同高胶囊占住这一排。 */}
-            {browseChipsShown && catalogHasMonths && !(filters.year !== undefined && browseMonths.length > 0) && (
+            {browseChipsShown && catalogHasMonths && !seriesRowShown && !(filters.year !== undefined && browseMonths.length > 0) && (
               <div className="concierge-browse-chips concierge-browse-chips-reserved" aria-hidden="true">
                 <ChipToggle className="concierge-browse-chip-sizer" pressed={false} onClick={() => {}}>全部月份</ChipToggle>
               </div>
             )}
-            {isBrowseScreen && !dataLoading && state.kind === 'empty' && filters.year !== undefined && browseMonths.length > 0 && (
+            {isBrowseScreen && !dataLoading && state.kind === 'empty' && !seriesRowShown && filters.year !== undefined && browseMonths.length > 0 && (
               <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
                 <ChipToggle className="concierge-browse-chip" pressed={filters.month === undefined} onClick={() => selectBrowseMonth(undefined)}>全部月份</ChipToggle>
                 {browseMonths.map(option => (
@@ -915,6 +956,30 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     {option.label}
                   </ChipToggle>
                 ))}
+              </FluidHoverList>
+            )}
+            {/* 特色分类（BUB-570）：选了「模拟」才出，占月份那一排的位置，列表不下移。
+                左半段是系列，竖线右边是下一层：大市 → 城市，名校联考 → 联盟；没有下一层又选了年份时放月份。 */}
+            {browseChipsShown && seriesRowShown && (
+              <FluidHoverList as="div" axis="xy" className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-open' : 'concierge-browse-chips'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
+                {browseSeries.map(series => (
+                  <ChipToggle key={series.id} className="concierge-browse-chip concierge-series-chip" pressed={activeSeries?.id === series.id}
+                    onClick={() => selectBrowseSeries(activeSeries?.id === series.id ? undefined : series.id)}>
+                    {series.label}
+                  </ChipToggle>
+                ))}
+                {seriesChildren.length > 0 && <span className="concierge-browse-chip-divider" aria-hidden="true" />}
+                {seriesChildren.map(child => seriesChildChip(child))}
+                {seriesChildren.length === 0 && filters.year !== undefined && browseMonths.length > 1 && (
+                  <>
+                    <span className="concierge-browse-chip-divider" aria-hidden="true" />
+                    {browseMonths.map(option => (
+                      <ChipToggle key={option.value} className="concierge-browse-chip" pressed={filters.month === Number(option.value)} onClick={() => selectBrowseMonth(Number(option.value))}>
+                        {option.label}
+                      </ChipToggle>
+                    ))}
+                  </>
+                )}
               </FluidHoverList>
             )}
           </div>

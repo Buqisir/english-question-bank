@@ -44,7 +44,7 @@ import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { collectionDate } from './defaultFeed.ts'
-import { paperHeadline } from './paperHeadline.ts'
+import { paperHeadline, YEAR_BELONGS_TO_NAME } from './paperHeadline.ts'
 import { shortPaperName } from './paperShortName.ts'
 import { compactPassageTitle, compactSummary, HIGHLIGHT_STOP_WORDS, topicLeaf } from './passageText.ts'
 import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
@@ -82,7 +82,7 @@ function buildHeadline(paper: PaperResult): string {
 function buildShortHeadline(paper: PaperResult, headline: string): string {
   if (paper.isFallback) return headline
   // 整卷行（canonical）的 headline 是原卷名，年份还在前面；年份已在组头或行首，这里先去掉。
-  const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}\\s*年?\\s*`), '') || headline : headline
+  const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}${YEAR_BELONGS_TO_NAME}\\s*年?\\s*`), '') || headline : headline
   const short = shortPaperName(withoutYear, { stripMonth: Boolean(paper.year && paper.month) }) || headline
   // 1 月的全国统一考试只有浙江在考（BUB-324 Owner 2026-12-03 第 2 条按这条认卷），原卷名里没有地名，这里按月份认作浙江卷；
   // 推断，不是数据里存的，所以 title 里写明。

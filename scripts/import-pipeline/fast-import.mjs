@@ -42,7 +42,7 @@ import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } fro
 import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading-guard.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 import { isVoidedUpload } from './lib-review-upload.mjs'
-import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
+import { assertImportSubmissionReady, paperSeriesIssue } from './lib-import-submit-gate.mjs'
 import { LISTENING_SEGMENT_RULE, expectedListeningReadings } from './lib-listening-segment-rule.mjs'
 import { WHISPER_TURBO_SNAPSHOT, listeningRuleCodeSha256, measureListeningEdgeSilence, measureListeningSilence, segmentListening } from './listening-segment.mjs'
 import { stageRecordingTranscript } from './recording-transcript.mjs'
@@ -2247,6 +2247,12 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
   // The phrase worker runs beside the PDF inspection; submit picks its file up before the push.
   for (const worker of phrases.workers ?? []) enqueue(nextFeed, worker)
+  const series = paperSeriesIssue(ctx.paperDir)
+  if (series) {
+    say(`- 特色分类：${series.message}`)
+    enqueue(nextFeed, { kind: 'judgement', label: '特色分类（不挡送审）', message: series.message,
+      writeTo: 'shared/paper-series/paper-series-v1.json' })
+  }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 

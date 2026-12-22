@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "paper-series-v1",
+  "series": [
+    {
+      "id": "city",
+      "label": "大市精选",
+      "children": [
+        {
+          "id": "wenzhou",
+          "label": "温州",
+          "paperIds": [
+            "paper-mock-zj-wenzhou-2026-m1",
+            "paper-mock-zj-wenzhou-2026-m2"
+          ]
+        },
+        {
+          "id": "jiaxing",
+          "label": "嘉兴",
+          "paperIds": [
+            "paper-mock-jiaxing-2026-apr-m179",
+            "paper-mock-zhejiang-jiaxing-2024-09-baseline-test",
+            "paper-mock-zhejiang-jiaxing-2025-09-baseline-test",
+            "paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock"
+          ]
+        },
+        {
+          "id": "hangzhou",
+          "label": "杭州",
+          "paperIds": [
+            "paper-hz-2026-apr-gaosan-quality",
+            "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test"
+          ]
+        },
+        {
+          "id": "shenzhen",
+          "label": "深圳",
+          "paperIds": [
+            "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paper-mock-guangdong-shenzhen-2026-04-second"
+          ]
+        },
+        {
+          "id": "guangzhou",
+          "label": "广州",
+          "paperIds": [
+            "paper-mock-guangdong-guangzhou-2025-08-stage-training",
+            "paper-mock-guangdong-guangzhou-2025-12-survey",
+            "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paper-mock-guangdong-guangzhou-2026-04-second"
+          ]
+        },
+        {
+          "id": "wuhan",
+          "label": "武汉",
+          "paperIds": [
+            "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
+            "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
+            "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paper-mock-wuhan-2026-03-sanyue-diaoyan"
+          ]
+        },
+        {
+          "id": "suxichangzhen",
+          "label": "苏锡常镇",
+          "paperIds": [
+            "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
+            "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2"
+          ]
+        },
+        {
+          "id": "nanjing",
+          "label": "南京",
+          "paperIds": [
+            "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
+            "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
+            "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",
+            "paper-mock-jiangsu-nanjing-yancheng-2026-03-first"
+          ]
+        },
+        {
+          "id": "qingdao",
+          "label": "青岛",
+          "paperIds": [
+            "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
+            "paper-mock-shandong-qingdao-2026-03-first-adaptive-test",
+            "paper-mock-shandong-qingdao-2026-05-second-adaptability",
+            "paper-mock-shandong-qingdao-2026-05-third-adaptive-test",
+            "paper-mock-shandong-qingdao-2026-sep-opening"
+          ]
+        },
+        {
+          "id": "xiamen",
+          "label": "厦门",
+          "paperIds": [
+            "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam"
+          ]
+        },
+        {
+          "id": "shijiazhuang",
+          "label": "石家庄",
+          "paperIds": [
+            "paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test",
+            "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alliance",
+      "label": "名校联考",
+      "children": [
+        {
+          "id": "qiangji",
+          "label": "浙江强基",
+          "paperIds": [
+            "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam",
+            "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
+            "paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam",
+            "paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam",
+            "paper-mock-zj-qiangji-2026-mar"
+          ]
+        },
+        {
+          "id": "z20",
+          "label": "Z20",
+          "paperIds": [
+            "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paper-mock-zhejiang-z20-alliance-2025-12-senior-three-second-joint-exam",
+            "paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic"
+          ]
+        },
+        {
+          "id": "jiuxiao",
+          "label": "湖南九校",
+          "paperIds": [
+            "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+            "paper-mock-hunan-jiuxiao-2025-m1",
+            "paper-mock-hunan-nine-school-alliance-2026-first-joint-exam"
+          ]
+        },
+        {
+          "id": "jiangnan10",
+          "label": "江南十校",
+          "paperIds": [
+            "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paper-mock-anhui-jiangnan10-2025-m1",
+            "paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test"
+          ]
+        },
+        {
+          "id": "t8",
+          "label": "T8",
+          "paperIds": [
+            "paper-mock-t8-2025-12-senior-three-joint-assessment",
+            "paper-mock-t8-joint-2026-04-joint-assessment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "label": "名校卷",
+      "children": [
+        {
+          "id": "bashu",
+          "label": "巴蜀",
+          "paperIds": [
+            "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paper-mock-chongqing-bashu-2026-10-fifth",
+            "paper-mock-chongqing-bashu-2026-10-first",
+            "paper-mock-chongqing-bashu-2026-10-second",
+            "paper-mock-chongqing-bashu-2026-10-sixth",
+            "paper-mock-chongqing-bashu-2026-10-sixth-r2",
+            "paper-mock-chongqing-bashu-2026-10-third",
+            "paper-mock-chongqing-bashu-2026-11-fourth"
+          ]
+        },
+        {
+          "id": "nankai",
+          "label": "南开",
+          "paperIds": [
+            "paper-mock-chongqing-nankai-2026-m2",
+            "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paper-mock-cq-nankai-2025-09-first-quality-test",
+            "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paper-mock-cq-nankai-2025-12-fourth-quality-test",
+            "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paper-mock-cq-nankai-2026-05-ninth-quality-test"
+          ]
+        },
+        {
+          "id": "changjun",
+          "label": "长郡",
+          "paperIds": [
+            "paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1",
+            "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
+            "paper-mock-hunan-changjun-2025-11-monthly-exam-3"
+          ]
+        },
+        {
+          "id": "hangzhou2",
+          "label": "杭州二中",
+          "paperIds": [
+            "paper-mock-zhejiang-hangzhou-2026-05-adaptability-test",
+            "paper-mock-zhejiang-hangzhou-no2-2025-10-adaptability",
+            "paper-mock-zj-hangzhou2-2026-mar"
+          ]
+        },
+        {
+          "id": "yali",
+          "label": "雅礼",
+          "paperIds": [
+            "paper-mock-hunan-yali-2026-first",
+            "paper-mock-hunan-yali-2026-second"
+          ]
+        },
+        {
+          "id": "zhenhai",
+          "label": "镇海",
+          "paperIds": [
+            "paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test",
+            "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kangde",
+      "label": "康德",
+      "paperIds": [
+        "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+        "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
+        "paper-mock-chongqing-kangde-2026-05-may-survey",
+        "paper-mock-chongqing-kangde-2026-05-may-survey-r2",
+        "paper-mock-chongqing-kangde-2026-05-may-survey-r3"
+      ]
+    }
+  ]
+}
