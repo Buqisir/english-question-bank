@@ -32,6 +32,7 @@
 | `reviewProcessTree.test.mjs` (`server/import-review/`) | BUB-651：捕获按命令行找残留发布进程时漏认活着的进程，或进程列表不完整、有读不懂的行时当成「没有残留」（会误放发布位） |
 | `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
+| `validatedCacheWarm.test.mjs` (`server/paper-canonical/`) | BUB-577：换了校验代码后，后台先校验常用卷时不按最近打开的先后、把预先校验算成一次打开、同时起两个进程、主线程有活或发布/词典重建/负载高/内存紧时照样起、已撤下的卷反复试、一份坏卷挡住后面的卷、数据库锁住时让服务退出、关掉开关仍运行 |
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |
 | `routeCanonicalTargets.test.mjs` (`server/paper-canonical/`) | BUB-554：捕获服务端 beforeHandle 在门禁之前就列出或预热路由声明的卷（被拒的人也触发校验）、canonicalTargets 或预热出错时改变了接口行为、没声明的路由也去预热 |
 | `verify-route-canonical-targets.mjs` | BUB-554（静态）：捕获有路由同步开卷（withReadablePaperGroupWorkset / loadCanonicalConsumption / resolveCanonicalConsumption，含跨文件调用）却既没在 defineRoute 声明 canonicalTargets、也不在写了理由的「handler 首行自己预热」白名单里；或某文件的同步开卷处数目变了没重新归类（新开卷点要先归类再改 OPENER_SITES）；多层路由工厂（route → notebookRoute → defineRoute）注册的路由、把开卷函数当参数传下去的开卷也要认出；白名单条目对不上现有路由也报 |

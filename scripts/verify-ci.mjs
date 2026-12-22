@@ -58,6 +58,7 @@ const storageScripts = [
   'server/search/paperFacetIndexes.test.mjs',
   'server/search/backgroundTurns.test.mjs',
   'server/paper-canonical/validatedConsumptionCache.test.mjs',
+  'server/paper-canonical/validatedCacheWarm.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/import-review/reviewUploadMetrics.test.mjs',
   'server/question-bank/questionGroupListCache.test.mjs',

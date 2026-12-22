@@ -35,6 +35,7 @@ import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTa
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
 import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
+import { startValidatedCacheWarm } from './paper-canonical/validatedCacheWarm.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
@@ -144,6 +145,7 @@ import { createReviewCompatibilityStore } from './import-review/reviewCompatibil
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
 import { createImportReviewRoutes } from './import-review/importReviewRoutes.mjs'
+import { heavyWorkHolder } from './import-review/promotionMemoryGate.mjs'
 import { createPromotionWorkerService } from './import-review/runPromotionWorker.mjs'
 import { inspectPromotionReservation, acquireReviewCompatibilityLeader } from './import-review/reviewCompatibilityScheduling.mjs'
 import { createSourceIntakeNotifier } from './source-intake/sourceIntakeNotifier.mjs'
@@ -4979,7 +4981,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       }
     },
   })
-  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
+  // BUB-577: the papers readers open most lately are validated ahead of them, one low-priority child process at a time.
+  const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: () => (draining && 'stopping') || backgroundTurns.active()
+    || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder()
+    || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null })
+  server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below

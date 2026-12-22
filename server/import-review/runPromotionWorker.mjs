@@ -721,6 +721,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       return { ...result, classification: prepared.classification }
     },
     reconcile,
+    /** A publication is under way (or left unresolved): background work waits. */
+    busy: () => operations.unresolved().length > 0 || Boolean(operations.legacyPublishing()),
     ready() {
       recoveryTimer ||= setInterval(() => { void reconcile().then(logBlocked, () => {}) }, 5000)
       recoveryTimer.unref()
