@@ -1,8 +1,8 @@
-# 词图第 045 批（共 140 张，画风 v3）
+# 词图第 045 批（共 141 张，画风 v3）
 
-第 045 批 = 「画满所有义项」圈三第十四批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 044 的下 400 个，逐条判能不能画（已判 140 个：A 134 / B 6；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 1 条。
+第 045 批 = 「画满所有义项」圈三第十四批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 044 的下 400 个，逐条判能不能画（已判 141 个：A 135 / B 6；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 1 条。
 
-统计：一个人 42 / 多人 49 / 只有手 18 / 无人 31（无人或只有手 35.0%）。
+统计：一个人 42 / 多人 49 / 只有手 19 / 无人 31（无人或只有手 35.5%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -146,3 +146,4 @@
 | 138 | zero in on sth | 短语 瞄准；锁定（特定目标） | The owl zeroed in on the mouse. | 新写已批 | none | nature | Under a big moon an owl dives with stretched claws at a mouse that runs over the snow. |
 | 139 | zero | n. 零度 | It is well below zero outside. | 新写已批 | none | home | Outside a frosted window hangs a thermometer whose dark column has shrunk almost into its bulb, icicles above it and a frozen bird bath behind. |
 | 140 | go away | 短语 （疼痛、问题等）消失；消退 | My toothache has gone away. | 新写已批 | person | home | On the front steps of a house a boy happily takes a big bite out of an apple, and the scarf that was tied round his cheeks and head hangs loose on his shoulder. |
+| 141 | more | det. / pron. 更多的（人、事物或数量） | Her bowl has more strawberries than mine. | 新写已批 | hands | home | Two equal bowls stand side by side on a table, one heaped high with strawberries and the other with only three, and a small hand rests beside the bowl with three. |
