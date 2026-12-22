@@ -2513,5 +2513,10 @@
     "seq": 384,
     "outputFile": "otter-sink--s3--b020r2r--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 12,
+    "outputFile": "otter-disappear--s1--b020r3r--v3.svg",
+    "note": ""
   }
 ]
