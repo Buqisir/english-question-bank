@@ -1,6 +1,6 @@
 # 词图第 032 批（共 357 张，画风 v3）
 
-第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 382 个：A 192 / B 146 / C 22 / N 22；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。
+第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 382 个：A 192 / B 146 / C 22 / N 22；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。
 
 统计：一个人 79 / 多人 154 / 只有手 56 / 无人 68（无人或只有手 34.7%）。
 
@@ -120,7 +120,7 @@
 | 113 | spread | v. 延展开 | The whole city spread out below them. | 新写已批 | people | nature | Two hikers stand on a hilltop above a wide carpet of tiny roofs and streets that runs to the horizon. |
 | 114 | trade | v. 交换 | I'll trade my apple for your banana. | 新写已批 | hands | school | Over two lunch boxes one hand holds out an apple and another hand holds out a banana. |
 | 115 | background | n. 背景资料；来龙去脉 | The guide gave us some background on the castle. | 新写已批 | people | travel | In front of an old castle a guide holds up an old picture album for a small tour group before they walk in. |
-| 116 | bright | adj. （颜色）鲜艳的；鲜明的 | He always wears bright shirts. | 新写已批 | people | travel | On a train platform of people in plain dark coats, one cheerful man wears a shirt covered with big bold flowers. |
+| 116 | bright | adj. （颜色）鲜艳的；鲜明的 | She wore a bright yellow raincoat. | 新写已批 | people | street | On a rainy street of people in plain coats a girl strides along in a big smooth raincoat with a hood, rain boots on her feet. |
 | 117 | claim | n. 说法；主张；声明 | His friends laughed at his claim about a giant fish. | 新写已批 | people | nature | On a dock a boy spreads his arms wide as he talks, while his friends laugh at the finger-sized fish on his line. |
 | 118 | lie | v. 躺着 | The dog lay in the sun all afternoon. | 新写已批 | none | home | A dog lies stretched on its side on a doorstep, in a bright patch of sunlight with a clear shadow edge. |
 | 119 | out of | 短语 在……之外；不在……里 | Keep medicine out of children's reach. | 新写已批 | person | home | A toddler on tiptoe stretches one arm up toward a pill bottle that stands far above her on the top shelf. |
@@ -245,7 +245,7 @@
 | 238 | hunt | n. 搜寻 | The hunt for the lost cat went on all night. | 新写已批 | people | street | In a dark street neighbors with flashlights look under cars and up into trees, one holds a bowl of fish. |
 | 239 | in place | 短语 已设立；已落实或生效 | With the new fence in place, the cabbages are safe. | 新写已批 | none | nature | Two rabbits sit outside a new wire fence and look at the neat rows of cabbages behind it. |
 | 240 | intellectual | adj. 智力的；与思考有关的 | Go is a highly intellectual game. | 新写已批 | people | public | Two old men sit very still over a Go board under a tree, chins in hands, their tea untouched. |
-| 241 | major | v. 主修 | She majored in music at college. | 新写已批 | person | school | In a small college practice room a young woman plays the cello before a music stand, scores piled on the piano. |
+| 241 | major | v. 主修 | She majored in biology at college. | 新写已批 | person | school | In a college laboratory a young woman bends over a microscope, a small frog skeleton and jars with plants on the bench around her. |
 | 242 | master | adj. 技艺高超的 | It took a master baker to shape this bread. | 新写已批 | hands | work | Floured hands finish a loaf braided into the shape of a full basket of flowers and wheat. |
 | 243 | miracle | n. 奇迹；似乎不可思议的好结果 | A flower in the dry desert is a small miracle. | 新写已批 | none | nature | One perfect flower blooms from a crack in wide, dry, split desert ground. |
 | 244 | mission | n. 使命；长期致力的事业 | Saving sea turtles became her life's mission. | 新写已批 | person | nature | On a beach at dusk a gray-haired woman frees a sea turtle from a fishing net, a row of guarded nests behind her. |
