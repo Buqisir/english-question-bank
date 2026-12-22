@@ -54,6 +54,7 @@ const storageScripts = [
   'scripts/verify-heavy-routes-main-thread.mjs',
   'scripts/verify-library-scans.mjs',
   'server/search/paperFacetIndexes.test.mjs',
+  'server/search/backgroundTurns.test.mjs',
   'server/paper-canonical/validatedConsumptionCache.test.mjs',
   'server/import-review/rendererBuildIdProvider.test.mjs',
   'server/import-review/reviewUploadMetrics.test.mjs',

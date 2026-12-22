@@ -6,6 +6,7 @@
 // scripts/verify-library-scans.mjs pins every whole-library loop in server/.
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { currentRequestFields, logEvent } from '../observability.mjs'
+import { backgroundTurns } from './backgroundTurns.mjs'
 
 export const LIBRARY_SCAN_SLICE_MS = 8
 /** How long a request waits for an index before it is asked to retry. */
@@ -43,22 +44,52 @@ export function drainSteps(steps) {
 }
 
 /**
- * Drains a step generator, handing the event loop back whenever a slice has held it for
- * `sliceMs`. Returns null as soon as `isStale()` says the result would be outdated.
+ * Drains a step generator as the background task `task`: one task at a time has the main
+ * thread (backgroundTurns.mjs), and it hands the event loop back whenever a slice has held it
+ * for `sliceMs`. Returns null as soon as `isStale()` says the result would be outdated.
+ * Each finished build is logged as `background-build` with { ms, waitedMs, longestSliceMs,
+ * longestStepMs, longestStepLabel }, and `report` receives the same. A step's label is the
+ * string it yields; the last step is named by `lastStep`.
  */
-export async function runSliced(steps, { sliceMs = LIBRARY_SCAN_SLICE_MS, isStale = () => false } = {}) {
-  let sliceStart = performance.now()
-  for (;;) {
-    if (isStale()) {
-      steps.return()
-      return null
+export async function runSliced(steps, {
+  task, sliceMs = LIBRARY_SCAN_SLICE_MS, isStale = () => false, urgent = false, report = null, lastStep = 'finish',
+  now = () => performance.now(), turns = backgroundTurns,
+}) {
+  const ticket = turns.enter(task, { urgent })
+  const longestStep = { ms: 0, label: '' }
+  let longestSlice = 0
+  try {
+    const queued = now()
+    await ticket.turn()
+    const started = now()
+    let sliceStart = started
+    for (;;) {
+      if (isStale()) {
+        steps.return()
+        return null
+      }
+      const stepStart = now()
+      const { done, value } = steps.next()
+      const stepMs = now() - stepStart
+      if (stepMs > longestStep.ms) Object.assign(longestStep, { ms: stepMs, label: done ? lastStep : String(value ?? 'step') })
+      if (done) {
+        const stats = {
+          ms: Math.round(now() - started), waitedMs: Math.round(started - queued),
+          longestSliceMs: Math.round(Math.max(longestSlice, now() - sliceStart)),
+          longestStepMs: Math.round(longestStep.ms), longestStepLabel: longestStep.label,
+        }
+        logEvent('background-build', { task, ...stats, upS: Number(process.uptime().toFixed(1)) })
+        report?.(stats)
+        return value
+      }
+      if (now() - sliceStart >= sliceMs) {
+        longestSlice = Math.max(longestSlice, now() - sliceStart)
+        await ticket.turn()
+        sliceStart = now()
+      }
     }
-    const { done, value } = steps.next()
-    if (done) return value
-    if (performance.now() - sliceStart >= sliceMs) {
-      await yieldToEventLoop()
-      sliceStart = performance.now()
-    }
+  } finally {
+    ticket.leave()
   }
 }
 
@@ -72,7 +103,8 @@ function nextResumeTurn() {
 
 /**
  * Waits until every index is built: 'ready', 'timeout' or 'failed'. An index is
- * { isWarm(), build() } where build() shares one build among its callers. A publish
+ * { isWarm(), build(), task } where build() shares one build among its callers and `task`
+ * names its background task: a request is waiting, so that task goes first. A publish
  * while waiting drops an index again, so the check repeats until the deadline.
  */
 export async function awaitLibraryIndexes(indexes, waitMs = LIBRARY_SCAN_WAIT_MS) {
@@ -83,6 +115,7 @@ export async function awaitLibraryIndexes(indexes, waitMs = LIBRARY_SCAN_WAIT_MS
     for (;;) {
       const cold = indexes.filter(index => !index.isWarm())
       if (!cold.length) return 'ready'
+      for (const index of cold) if (index.task) backgroundTurns.hurry(index.task)
       const outcome = await Promise.race([
         Promise.all(cold.map(index => index.build())).then(() => 'built', () => 'failed'),
         deadline,

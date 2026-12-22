@@ -138,13 +138,19 @@ export function openOtterDictionary(rootDir) {
   return build.finish(index, vocabulary)
 }
 
+// Each file takes four trips through the event loop (open, stat, read, close). While index builds
+// hold the loop in 8 ms slices, 64 files at a time took 21-25 s in production (BUB-559).
+const READ_BATCH = 256
+
 /**
  * BUB-491: the same dictionary, read without holding the event loop. The entry files (~6,200, ~45 MB) are read
- * asynchronously 64 at a time and parsed one by one, yielding every `sliceMs` of parsing. `stats` gets the
+ * asynchronously READ_BATCH at a time and parsed one by one, yielding every `sliceMs` of parsing. `stats` gets the
  * total time, the parsing slices and the longest one (time spent waiting for the disk is not a slice).
+ * The server passes its turn queue as `pause` and `rest` (BUB-559): `rest` before waiting for the disk, then
+ * `pause` before parsing again. The next batch is read while the current one is parsed.
  */
 export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = () => new Promise(resolve => setImmediate(resolve)),
-  stats = {} } = {}) {
+  rest = () => {}, stats = {} } = {}) {
   const started = performance.now()
   const dir = otterDataDir(rootDir)
   const build = createOtterBuilder(rootDir)
@@ -162,9 +168,18 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
     if (error.code === 'ENOENT') return []
     throw error
   })
-  for (let at = 0; at < names.length; at += 64) {
-    const batch = names.slice(at, at + 64)
-    const texts = await Promise.all(batch.map(name => readFile(path.join(build.entriesDir, name), 'utf8')))
+  const read = at => {
+    const texts = Promise.all(names.slice(at, at + READ_BATCH).map(name => readFile(path.join(build.entriesDir, name), 'utf8')))
+    texts.catch(() => {}) // reported where it is awaited
+    return texts
+  }
+  let next = read(0)
+  for (let at = 0; at < names.length; at += READ_BATCH) {
+    const batch = names.slice(at, at + READ_BATCH)
+    rest()
+    const texts = await next
+    next = read(at + READ_BATCH)
+    await pause()
     sliceStart = performance.now()
     for (let i = 0; i < texts.length; i += 1) {
       build.add(batch[i], JSON.parse(texts[i]))
@@ -177,9 +192,11 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
     }
     endSlice()
   }
+  rest()
   const [indexText, vocabularyText] = await Promise.all([
     optionalText(path.join(dir, 'occurrences', 'index.json')), optionalText(path.join(rootDir, OTTER_VOCABULARY_FILE)),
   ])
+  await pause()
   sliceStart = performance.now()
   const index = indexText === null ? {} : JSON.parse(indexText)
   const vocabulary = vocabularyText === null ? { entries: [] } : JSON.parse(vocabularyText)

@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { backgroundTurns } from '../search/backgroundTurns.mjs'
 import { drainSteps, runSliced, syncLibraryScan } from '../search/libraryScan.mjs'
 import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
@@ -328,7 +329,9 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     inflight ??= (async () => {
       for (;;) {
         const started = epoch
-        const snapshot = await runWithReader(() => runSliced(buildSteps(), { isStale: () => started !== epoch }))
+        const snapshot = await runWithReader(() => runSliced(buildSteps(), {
+          task: 'grammar-single-blank', isStale: () => started !== epoch,
+        }))
         if (!snapshot || started !== epoch) continue
         cache = snapshot
         return cache
@@ -358,6 +361,7 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   /** 等发布后的那次重建结束，最多 maxMs；没在重建就立刻返回。 */
   async function settled(maxMs = Infinity) {
     if (!isRefreshing()) return
+    backgroundTurns.hurry('grammar-single-blank') // 有请求在等：下一片就轮到它
     if (maxMs === Infinity) { await inflight; return }
     let timer
     await Promise.race([inflight, new Promise(resolve => { timer = setTimeout(resolve, maxMs) })])

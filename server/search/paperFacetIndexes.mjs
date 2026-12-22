@@ -15,6 +15,7 @@ import { paperTeachingFacets } from './teachingFacets.mjs'
 
 const REWARM_QUIET_MS = 5_000
 const RETRY_MS = 30_000
+const TASK = 'paper-facets'
 
 export function createPaperFacetIndexes({
   paperAssetsDir, runWithReader = null, warn = console.warn, sliceMs = LIBRARY_SCAN_SLICE_MS, rewarmQuietMs = REWARM_QUIET_MS,
@@ -24,6 +25,7 @@ export function createPaperFacetIndexes({
   let epoch = 0
   let inflight = null
   let warmTimer = null
+  let lastBuild = null
 
   function publicationOf(name) {
     const reader = requestPublicationReader()
@@ -95,7 +97,9 @@ export function createPaperFacetIndexes({
       for (;;) {
         const started = epoch
         // A new reader each time: a reader remembers the publications it has looked up.
-        const built = await runWithReader(() => runSliced(buildSteps(), { sliceMs, isStale: () => started !== epoch }))
+        const built = await runWithReader(() => runSliced(buildSteps(), {
+          task: TASK, sliceMs, isStale: () => started !== epoch, report: stats => { lastBuild = stats },
+        }))
         if (cache) return cache
         if (built && started === epoch) {
           cache = built
@@ -132,7 +136,7 @@ export function createPaperFacetIndexes({
   }
 
   return {
-    build, invalidate, rewarm, warm,
+    build, invalidate, rewarm, warm, task: TASK, lastBuild: () => lastBuild,
     isWarm: () => cache !== null,
     getIndex: () => current().facets,
     getRawIndex: () => current().raw,

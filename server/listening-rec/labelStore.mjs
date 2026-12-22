@@ -7,7 +7,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   LISTENING_REC_LABELS_FILE, LISTENING_REC_LABELS_SCHEMA, STEM_TYPES, TRAP_TYPES,
@@ -18,7 +17,7 @@ import {
 import { STEM_TYPE_RULE_VERSION, classifyStemType } from '../../shared/listening-rec/stemType.mjs'
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { LISTENING_EMBEDDING_VERSION, listeningProfileHash, listeningProfileText } from '../../shared/similar/listeningProfile.mjs'
-import { syncLibraryScan } from '../search/libraryScan.mjs'
+import { runSliced, syncLibraryScan } from '../search/libraryScan.mjs'
 import { prepareVectorMatrixSteps } from '../search/similarVectors.mjs'
 import { listeningCalibrationFor, listeningVectorsFile, readListeningVectors, writeListeningVectors } from './listeningVectors.mjs'
 import { recordingClusterSteps, recordingShingles } from './recordings.mjs'
@@ -477,25 +476,9 @@ export function createListeningRecLabelStore({
     return cache
   }
 
-  async function buildSliced() {
-    const steps = buildSteps()
-    const started = performance.now()
-    let sliceStart = started
-    let longestSlice = 0
-    for (;;) {
-      const step = steps.next()
-      if (step.done) {
-        longestSlice = Math.max(longestSlice, performance.now() - sliceStart)
-        lastBuild = { ms: Math.round(performance.now() - started), longestSliceMs: Math.round(longestSlice) }
-        return step.value
-      }
-      if (performance.now() - sliceStart >= sliceMs) {
-        longestSlice = Math.max(longestSlice, performance.now() - sliceStart)
-        await yieldToEventLoop()
-        sliceStart = performance.now()
-      }
-    }
-  }
+  const buildSliced = () => runSliced(buildSteps(), {
+    task: 'listening-rec', sliceMs, report: stats => { lastBuild = stats },
+  })
 
   /** 后台建（启动预热、过期重建）：在 runWithReader 自开的读者里分片，建好再换；途中有写入就不换。 */
   function warm() {

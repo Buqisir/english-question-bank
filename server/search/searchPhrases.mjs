@@ -165,9 +165,10 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
 
   // 后台（体检、定时器）一律走自己的读者：定时器里 hasPublicationRequest() 可能继承了
   // 已经结束的请求上下文（库已关），所以有 runWithReader 就不用请求分支。
-  async function readSnapshot() {
+  // urgent：有请求在等，插到队列前面。
+  async function readSnapshot({ urgent = false } = {}) {
     if (cache !== null) return cache
-    if (runWithReader) return runWithReader(() => runSliced(snapshotSteps()))
+    if (runWithReader) return runWithReader(() => runSliced(snapshotSteps(), { task: 'search-phrases', urgent }))
     if (hasPublicationRequest()) return getSnapshot()
     throw new Error('[search-phrases] 请求之外读快照要传 runWithReader')
   }

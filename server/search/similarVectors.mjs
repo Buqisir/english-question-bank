@@ -11,8 +11,7 @@
 // to the rules engine, never show a wrong neighbour.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
-import { syncLibraryScan } from './libraryScan.mjs'
+import { runSliced, syncLibraryScan } from './libraryScan.mjs'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, SIMILAR_PROFILE_FAMILIES, SIMILAR_VECTORS_FILE_NAME,
@@ -296,25 +295,13 @@ export function createSimilarVectorStore({
     }
   }
 
-  // Runs the same steps, yielding to the event loop whenever a slice passes BUILD_SLICE_MS.
-  // Stops early (null) once `isStale()` says a change landed, so an outdated build does not
-  // keep reading the whole library.
-  async function buildSliced(isStale) {
-    const steps = buildSteps()
-    let sliceStart = performance.now()
-    for (;;) {
-      if (isStale()) {
-        steps.return()
-        return null
-      }
-      const step = steps.next()
-      if (step.done) return step.value
-      if (performance.now() - sliceStart >= buildSliceMs) {
-        await yieldToEventLoop()
-        sliceStart = performance.now()
-      }
-    }
-  }
+  // Runs the same steps in slices, taking turns with the other background builds. Stops early
+  // (null) once `isStale()` says a change landed, so an outdated build does not keep reading
+  // the whole library.
+  let lastBuild = null
+  const buildSliced = isStale => runSliced(buildSteps(), {
+    task: 'similar-vectors', sliceMs: buildSliceMs, isStale, report: stats => { lastBuild = stats },
+  })
 
   let warnedNoReader = false
   function getSnapshot() {
@@ -447,7 +434,7 @@ export function createSimilarVectorStore({
     if (autoWarm) warm({ delayMs: rewarmQuietMs })
   }
 
-  return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
+  return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, lastBuild: () => lastBuild, rewarm, warm, writePaperVectors }
 }
 
 /**

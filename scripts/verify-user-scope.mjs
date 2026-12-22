@@ -243,8 +243,11 @@ async function verifyOpenModeRegression() {
 
     const listResult = await req('/api/question-groups')
     assert('1. open mode: list question groups succeeds (getDraftSearchContext w/ local userId)', listResult.status === 200)
-    // BUB-477: the server built the list at startup; the first visitor reads it from the cache.
-    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_hit/.test(listResult.serverTiming), listResult.serverTiming)
+    // BUB-477: the server builds the list at startup, so the first visitor never builds it. Startup
+    // work takes turns (BUB-559): a visitor this early may join that build instead of finding it done.
+    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_(hit|wait)/.test(listResult.serverTiming), listResult.serverTiming)
+    const secondList = await req('/api/question-groups')
+    assert('1. open mode: the next list request is a cache hit', /qg_cache_hit/.test(secondList.serverTiming), secondList.serverTiming)
     const card = listResult.json?.questionGroups?.find((g) => g.id === groupId)
     assert('1. open mode: rejected raw group is never marked in the current draft', card?.draftPaperButtonState !== 'in_current_draft', JSON.stringify(card))
 

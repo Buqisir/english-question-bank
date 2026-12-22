@@ -27,7 +27,6 @@ import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, mainThreadUsage, observeRequest,
   routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
-import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTargets.mjs'
@@ -55,7 +54,8 @@ import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
-import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
+import { openOtterDictionaryAsync } from './paper-dictionary/otter.mjs'
+import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
@@ -113,6 +113,7 @@ import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAva
 import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { questionGroupOrderSql } from './question-bank/questionGroupOrder.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
+import { backgroundTurns } from './search/backgroundTurns.mjs'
 import { createPaperFacetIndexes, visibleFacetIndex } from './search/paperFacetIndexes.mjs'
 import { createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
@@ -644,9 +645,16 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   sharedState: runtimeState(),
   // BUB-491: load the otter dictionary in the background; dictionary routes wait for it (see OTTER_WAIT_MS).
   otterLoad: 'async',
+  // BUB-559: the load takes turns with the index builds, first in line; a lookup that waits hurries it.
+  loadOtterAsync: async (dictionaryRoot, options) => {
+    const ticket = backgroundTurns.enter('otter-dictionary')
+    try {
+      return await openOtterDictionaryAsync(dictionaryRoot, { ...options, pause: ticket.turn, rest: ticket.rest })
+    } finally { ticket.leave() }
+  },
   onOtterLoad: ({ status, error, ...stats }) => {
     if (status === 'ready') {
-      logEvent('otter-dictionary-load', stats)
+      logEvent('otter-dictionary-load', { ...stats, upS: Number(process.uptime().toFixed(1)) })
       setHealthCondition('otter-dictionary', null)
     } else {
       logError('otter-dictionary-load-failed', error)
@@ -2086,7 +2094,7 @@ const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `$
 
 // Needs a publication-request context: the actor picks the class, the response gets the staff mark.
 // A miss builds in slices (BUB-487); a request that arrives during that build waits for it.
-async function readCachedQuestionGroupList(stats = {}) {
+async function readCachedQuestionGroupList(stats = {}, { urgent = false } = {}) {
   const staff = requestPublicationActorIsStaff()
   const result = await questionGroupListCache.readAsync(staff ? 'staff' : 'reader', async () => {
     let cards
@@ -2094,7 +2102,7 @@ async function readCachedQuestionGroupList(stats = {}) {
     // A busy event loop is the usual cause, so try slicing once more before the one-piece build.
     for (let attempt = 1; !cards; attempt++) {
       try {
-        cards = attempt <= 2 ? await buildFullQuestionGroupListSliced(stats) : buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+        cards = attempt <= 2 ? await buildFullQuestionGroupListSliced(stats, { urgent }) : buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
       } catch (error) {
         if (error?.code !== 'QUESTION_GROUP_BUILD_TIMEOUT') throw error
         logEvent('question-groups-sliced-timeout', { attempt, slices: stats.slices, maxSliceMs: Math.round(stats.maxSliceMs) })
@@ -2111,7 +2119,9 @@ async function listQuestionGroups(userId, { year, month } = {}) {
   // Filtered lists are a different, smaller product: bank rows of that date only, no
   // paper-asset-only cards. No app page asks for them; they stay uncached.
   if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
-  const { value, hit, built } = await readCachedQuestionGroupList()
+  const reading = readCachedQuestionGroupList({}, { urgent: true })
+  backgroundTurns.hurry('question-groups', { onlyRunning: true }) // or it waits for a build already under way
+  const { value, hit, built } = await reading
   recordServerPhase(hit ? 'qg_cache_hit' : built ? 'qg_cache_miss' : 'qg_cache_wait', 0)
   return personalizeQuestionGroupCards(value, draftContext)
 }
@@ -2195,11 +2205,15 @@ function buildQuestionGroupList(draftContext, date) {
 
 // Same steps under one read transaction that stays open across the yields, so every
 // slice sees the same bank state.
-async function buildFullQuestionGroupListSliced(stats = {}) {
-  const db = openDatabase()
+async function buildFullQuestionGroupListSliced(stats = {}, { urgent = false } = {}) {
   stats.slices = 0
   stats.maxSliceMs = 0
+  // Wait for the turn before the read transaction opens (BUB-559).
+  const ticket = backgroundTurns.enter('question-groups', { urgent })
+  let db = null
   try {
+    await ticket.turn()
+    db = openDatabase()
     // The read transaction stays open across yields. Under a rollback journal that
     // shared lock would make this process's own bank writes fail (busy_timeout=0), so
     // only a WAL bank builds in slices.
@@ -2236,13 +2250,14 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
           if (performance.now() - buildStarted > QUESTION_GROUP_BUILD_LIMIT_MS) {
             throw Object.assign(new Error('question-group list build took too long'), { code: 'QUESTION_GROUP_BUILD_TIMEOUT' })
           }
-          await setImmediatePromise()
+          await ticket.turn()
           sliceStarted = performance.now()
         }
       }
     })
   } finally {
-    db.close()
+    db?.close()
+    ticket.leave()
   }
 }
 
@@ -4834,6 +4849,9 @@ async function handleRequest(request, response) {
 
       // BUB-491: right after a start the otter dictionary is still loading; its routes wait up to OTTER_WAIT_MS
       // for it rather than answer without it, then ask the client to retry (a failed load answers at once).
+      if (paperDictionaryRuntime.otterStatus() === 'loading' && otterGated(request.method, url.pathname)) {
+        backgroundTurns.hurry('otter-dictionary', { onlyRunning: true })
+      }
       const otterBusy = await otterGateAnswer(paperDictionaryRuntime, request.method, url.pathname, OTTER_WAIT_MS)
       if (otterBusy) {
         response.setHeader('retry-after', '1')

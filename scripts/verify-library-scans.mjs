@@ -9,6 +9,10 @@
 //  2. A file marked `sliced` must yield inside the loop (a generator drained by runSliced or
 //     the caller's own slicer), and a file marked `logged` must send its one-go fallback
 //     through syncLibraryScan, so production logs `library-scan-sync` if a request ever pays it.
+//  3. Every sliced build takes turns on the main thread through runSliced or backgroundTurns
+//     (server/search/backgroundTurns.mjs): a file with its own setImmediate loop fails until it is
+//     classified in YIELDERS, and a warm-up added to the start of the API fails until it is
+//     in STARTUP with its background task.
 // It also checks itself: a fixture scan that nobody classified is caught.
 // Usage: node scripts/verify-library-scans.mjs
 import assert from 'node:assert/strict'
@@ -16,6 +20,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { BACKGROUND_TASKS } from '../server/search/backgroundTurns.mjs'
 
 // acorn is a server dependency (server/node_modules).
 const { parse } = createRequire(new URL('../server/package.json', import.meta.url))('acorn')
@@ -44,6 +49,36 @@ const SCANS = {
   'server/paper-canonical/groupOwnershipReader.mjs': [1, '', 'offlineGroupOwnership: only without a request reader (scripts)'],
   'server/paper-import/pdfUpgradePackChild.mjs': [1, '', 'root is the pack\'s temporary directory, not the library'],
   'server/import-review/reviewCompatibilityScheduling.mjs': [3, '', 'root is the compatibility work directory, not the library'],
+}
+
+// file -> why it hands back the event loop outside the queue
+const YIELDERS = {
+  'server/search/backgroundTurns.mjs': 'the queue itself',
+  'server/search/libraryScan.mjs': 'waiting requests resume one per turn',
+  'server/observability.mjs': 'loop-stall probe, no work',
+  'server/paper-dictionary/otterInsights.mjs': 'dictionary insights: runs in its own worker',
+  'server/paper-dictionary/otterInsightsEngine.mjs': 'dictionary insights: runs in its own worker',
+  'server/paper-dictionary/otterInsightsWorker.mjs': 'dictionary insights: runs in its own worker',
+  'server/paper-dictionary/steps.mjs': 'dictionary insights: only its worker pauses between steps',
+  'server/paper-dictionary/otterWriter.mjs': 'dictionary writer: its work runs in its own worker, this side waits for the lock',
+  'server/import-review/runReviewCompatibilityWorker.mjs': 'its own process',
+  'server/search/passageLocateService.mjs': 'passage locate (off unless enabled): only papers published since, 300 ms apart',
+  'server/paper-dictionary/otterIndexer.mjs': 'dictionary writer: runs in its own worker',
+  'server/paper-dictionary/extraEntries.mjs': 'dictionary writer: runs in its own worker',
+  'server/paper-dictionary/otter.mjs': 'default for scripts; the server passes its queue (loadOtterAsync in api.mjs)',
+  'server/paper-dictionary/otterEntryProjection.mjs': 'dictionary: 35 ms in slices, once, when the insights worker first starts',
+  'server/paper-dictionary/otterReads.mjs': 'dictionary: one request reads its own rows',
+  'server/paper-dictionary/senseExamples.mjs': 'dictionary: one request reads its own rows',
+  'server/paper-dictionary/frequency.mjs': 'dictionary: built for the request that asks',
+}
+// What server.listen starts -> its background task, or where the work runs instead
+const STARTUP = {
+  'similarVectorStore.warm': 'similar-vectors',
+  'groupSearchIndexStore.warm': 'group-search',
+  warmLibraryIndexes: 'paper-facets, then grammar-single-blank',
+  'listeningRecLabelStore.warm': 'listening-rec',
+  scheduleQuestionGroupListPrewarm: 'question-groups',
+  scheduleInsightsWarm: 'its own worker; the main thread only projects the dictionary entries',
 }
 
 function serverFiles(dir = path.join(root, 'server')) {
@@ -88,7 +123,40 @@ function problemsOf(sources, pinned) {
   return problems
 }
 
+const YIELD = /\bsetImmediate\b|\bscheduler\.yield\b|\bsleep\(0?\)|\bsetTimeout\((?:\w+(?:, 0)?|0)\)/
+// A build is in the queue when it enters it by name: enter('x') or runSliced's `task: 'x'`, also through a TASK constant.
+const entersQueue = (source, task) => new RegExp(`(?:\\.enter\\(|\\btask: |\\bTASK = )'${task}'`, 'u').test(source)
+
+function turnProblemsOf(sources, yielders, startup, api, tasks = []) {
+  const problems = []
+  const found = new Set(sources.filter(([, source]) => YIELD.test(source)).map(([file]) => file))
+  for (const file of found) {
+    if (!yielders[file]) problems.push(`${file} yields the event loop on its own. A background build goes through runSliced (server/search/libraryScan.mjs); anything else is classified in YIELDERS`)
+  }
+  for (const file of Object.keys(yielders)) if (!found.has(file)) problems.push(`${file} is in YIELDERS but never yields: remove the entry`)
+  const body = /server\.listen\(port[^\n]*=> \{\n([\s\S]*?)\n {2}\}\)/u.exec(api)?.[1]
+  if (body === undefined) return [...problems, 'server/api.mjs: the server.listen callback was not found']
+  const started = new Set([...body.matchAll(/\b((?:\w+\.)?(?:\w*[wW]arm\w*|(?:schedule|start|build)\w*))\b(?=\(|,)/gu)].map(match => match[1]))
+  for (const name of started) if (!startup[name]) problems.push(`server/api.mjs starts ${name} after listen: run it through runSliced, then add it to STARTUP`)
+  // A main-thread build outside listen (the dictionary, while the module loads) is easy to miss.
+  for (const task of tasks) {
+    if (!sources.some(([file, source]) => file !== 'server/search/backgroundTurns.mjs' && entersQueue(source, task))) problems.push(`${task} is in BACKGROUND_TASKS but no build enters the queue under that name`)
+  }
+  for (const name of Object.keys(startup)) if (!started.has(name)) problems.push(`${name} is in STARTUP but server.listen does not start it: remove the entry`)
+  return problems
+}
+
 // Self-check.
+{
+  const listen = body => `  server.listen(port, '127.0.0.1', () => {\n${body}\n  })\n`
+  assert.equal(turnProblemsOf([['x.mjs', 'await new Promise(resolve => setImmediate(resolve))']], {}, { 'a.warm': 'a' }, listen('    a.warm()')).length, 1, 'a private slicer is caught')
+  assert.equal(turnProblemsOf([], {}, {}, listen('    newStore.warm({ delayMs: 1 })')).length, 1, 'a new warm-up is caught')
+  assert.equal(turnProblemsOf([], {}, {}, listen('    setTimeout(warmMore, 5)')).length, 1, 'a warm-up behind a timer is caught')
+  assert.equal(turnProblemsOf([], { 'x.mjs': '' }, { 'a.warm': 'a' }, listen('')).length, 2, 'stale entries are caught')
+  assert.equal(turnProblemsOf([], {}, {}, listen(''), ['lost']).length, 1, 'a task whose build left the queue is caught')
+  assert.equal(turnProblemsOf([['x.mjs', "backgroundTurns.hurry('lost')"]], {}, {}, listen(''), ['lost']).length, 1, 'hurrying a task does not count as building it in the queue')
+  assert.equal(turnProblemsOf([['x.mjs', 'await new Promise(resolve => setTimeout(resolve, 0))']], {}, {}, listen('')).length, 1, 'a private slicer on a timer is caught')
+}
 {
   const scan = 'for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) { read(entry) }'
   assert.equal(problemsOf([['x.mjs', scan]], {}).length, 1, 'an unclassified scan is caught')
@@ -102,7 +170,8 @@ function problemsOf(sources, pinned) {
 }
 
 const sources = serverFiles().map(file => [path.relative(root, file).split(path.sep).join('/'), readFileSync(file, 'utf8')])
-const problems = problemsOf(sources, SCANS)
+const problems = [...problemsOf(sources, SCANS),
+  ...turnProblemsOf(sources, YIELDERS, STARTUP, readFileSync(path.join(root, 'server/api.mjs'), 'utf8'), BACKGROUND_TASKS)]
 for (const problem of problems) console.error(`FAIL ${problem}`)
 if (problems.length) process.exit(1)
-console.log(`PASS ${Object.keys(SCANS).length} files list a library root, all classified`)
+console.log(`PASS ${Object.keys(SCANS).length} files list a library root, all classified; every sliced build takes turns`)

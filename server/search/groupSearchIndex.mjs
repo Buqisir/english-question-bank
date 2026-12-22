@@ -14,11 +14,11 @@
 // 页面退回浏览器检索；建索引分片进行，每片不超过 buildSliceMs 就让出事件循环。
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { buildProfileText, groupSummaryText } from '../../shared/similar/profile.mjs'
 import { hasPublicationRequest, groupHidden, paperHidden, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { enterBackgroundStage } from '../observability.mjs'
+import { backgroundTurns } from './backgroundTurns.mjs'
+import { runSliced } from './libraryScan.mjs'
 import { LEXICAL_SEARCH_VERSION, MAX_HITS, buildLexicalIndexSteps, searchLexicalIndex } from './groupLexicalSearch.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
@@ -26,6 +26,7 @@ const CANONICAL_GROUPS_FILE = 'canonical/canonical-question-groups-v1.json'
 export const GROUP_SEARCH_BUILD_SLICE_MS = 8
 export const GROUP_SEARCH_QUERY_MAX_CHARS = 200
 const MAX_STALE_RETRIES = 3
+const TASK = 'group-search'
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -162,41 +163,9 @@ export function createGroupSearchIndexStore({
     }
   }
 
-  async function buildSliced(isStale) {
-    const steps = buildSteps()
-    const started = now()
-    let sliceStart = started
-    let longestSlice = 0
-    let longestStep = { ms: 0, label: '' }
-    const leaveStage = enterBackgroundStage('group-search')
-    try {
-      for (;;) {
-        if (isStale()) {
-          steps.return()
-          return null
-        }
-        const stepStart = now()
-        const step = steps.next()
-        const stepMs = now() - stepStart
-        if (stepMs > longestStep.ms) longestStep = { ms: stepMs, label: step.done ? 'index' : String(step.value ?? 'index') }
-        if (step.done) {
-          longestSlice = Math.max(longestSlice, now() - sliceStart)
-          lastBuild = {
-            ms: Math.round(now() - started), longestSliceMs: Math.round(longestSlice),
-            longestStepMs: Math.round(longestStep.ms), longestStepLabel: longestStep.label,
-          }
-          return step.value
-        }
-        if (now() - sliceStart >= buildSliceMs) {
-          longestSlice = Math.max(longestSlice, now() - sliceStart)
-          await yieldToEventLoop()
-          sliceStart = now()
-        }
-      }
-    } finally {
-      leaveStage()
-    }
-  }
+  const buildSliced = isStale => runSliced(buildSteps(), {
+    task: TASK, sliceMs: buildSliceMs, isStale, now, lastStep: 'index', report: stats => { lastBuild = stats },
+  })
 
   /** 后台建（启动预热、发布后重建）：在 runWithReader 自己的读者里，替换定时器继承的请求上下文。 */
   function buildInBackground() {
@@ -268,6 +237,7 @@ export function createGroupSearchIndexStore({
    */
   function search(query, { limit = MAX_HITS } = {}) {
     if (cache === null) {
+      backgroundTurns.hurry(TASK) // 有人在等：下一片就轮到它
       warm()
       return null
     }

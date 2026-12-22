@@ -1065,6 +1065,7 @@ function backgroundVectors(store) {
   // Vectors are optional: while they cannot be built, searches go on with the rules result.
   const failed = () => failedAt !== null && performance.now() - failedAt < VECTOR_RETRY_MS
   return {
+    task: 'similar-vectors',
     isWarm: () => unbuildable || !store.isWarm || store.isWarm() || failed(),
     build: async () => {
       try {
@@ -1266,7 +1267,7 @@ async function handleSimilarVectorsPending({ response, url, context }) {
     try {
       const cursor = url?.searchParams?.get('cursor') || null
       const limit = url?.searchParams?.get('limit') || undefined
-      context.sendJson(response, 200, listPendingSearchPhrases(await context.searchPhraseStore.readSnapshot(), { paperId, cursor, limit }))
+      context.sendJson(response, 200, listPendingSearchPhrases(await context.searchPhraseStore.readSnapshot({ urgent: true }), { paperId, cursor, limit }))
     } catch (error) {
       context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
     }
