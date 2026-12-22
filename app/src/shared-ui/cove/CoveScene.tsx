@@ -175,7 +175,7 @@ export function CoveScene({
     <path d="M28 17 Q32 12 35.5 16 Q39 12 43 17" fill="none" stroke={COVE.gull} strokeWidth={1.6} strokeLinecap="round" />
   </>, { cls: 'eqb-cove-glide', tap: { type: 'life', key: 'gull' } }))
   // 潮池：海葵（常住）
-  ;([[306, 446, COVE.lavender, COVE.lavenderShade, -2], [350, 470, COVE.poppy, COVE.poppyShade, -5]] as const).forEach(([x, y, c1, c2, dl], j) => mover(lay(`an${j}`, x, y, 24, 24, '0 0 24 24', <>
+  ;([[306, 446, COVE.lavender, COVE.lavenderShade, -2], [350, 470, COVE.primrose, COVE.primroseShade, -5]] as const).forEach(([x, y, c1, c2, dl], j) => mover(lay(`an${j}`, x, y, 24, 24, '0 0 24 24', <>
     {Array.from({ length: 9 }, (_, i) => {
       const rad = ((-80 + i * 20) * Math.PI) / 180
       return <path key={i} d={`M12 17 Q ${12 + Math.sin(rad) * 4} 10 ${12 + Math.sin(rad) * 10} ${16 - Math.cos(rad) * 11}`} fill="none" stroke={i % 2 ? c1 : c2} strokeWidth={2.4} strokeLinecap="round" />
@@ -188,7 +188,7 @@ export function CoveScene({
   if (visitors.includes('crab')) mover(lay('crab', 264, 434, 26, 18, '0 0 26 18', <>
     <ellipse cx={12} cy={16.4} rx={9} ry={1.6} fill={COVE.ink} opacity={0.12} />
     <path d="M15 12 l5 3 M16 10.5 l6 1 M14 13 l3 3.4" stroke={COVE.slateInk} strokeWidth={1.3} strokeLinecap="round" />
-    <path d="M3 14 C1 7 6 2 11 3 C16 4 18 9 15 14 Z" fill={COVE.poppy} stroke={COVE.slateInk} strokeWidth={1.1} />
+    <path d="M3 14 C1 7 6 2 11 3 C16 4 18 9 15 14 Z" fill={COVE.primrose} stroke={COVE.slateInk} strokeWidth={1.1} />
     <path d="M6 12 C5 8 8 6 10.5 7 C12.5 8 12.5 10.5 10.5 11" fill="none" stroke={COVE.slateInk} strokeWidth={1} strokeLinecap="round" />
     <circle cx={18} cy={8.6} r={1.1} fill={COVE.slateInk} />
   </>, { cls: 'eqb-cove-crawl', tap: { type: 'life', key: 'crab' } }))
