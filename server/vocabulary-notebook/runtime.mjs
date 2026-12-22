@@ -15,6 +15,7 @@ import {
 } from '../../shared/vocabulary-notebook/constants.mjs'
 import { buildSenseCandidates } from '../paper-dictionary/sensePick.mjs'
 import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
+import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
@@ -322,7 +323,8 @@ export function createVocabularyNotebookRuntime({
   }
 
   // Index rows at an anchor: the block is matched by group + paragraph/question/option, as the index stores it.
-  function indexRowsAt(paperId, anchor, viewer) {
+  // surface: the selected word; a row of a possessive (author's) covers the noun only, so its end may be before the anchor's.
+  function indexRowsAt(paperId, anchor, viewer, surface = null) {
     const paper = indexedPaper(paperId, viewer)
     if (!paper) return null
     const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
@@ -333,15 +335,16 @@ export function createVocabularyNotebookRuntime({
           || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
           || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
     if (!block) return { block: null, rows: [] }
+    const tail = surface === null ? 0 : nounPossessiveTail(surface)
     const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
-      && row.start === anchor.start && row.end === anchor.end)
+      && row.start === anchor.start && (row.end === anchor.end || row.end === anchor.end - tail))
     return { block, rows }
   }
 
   // Decide the word of one occurrence: otter index row → git otter occurrence → otter form → old dictionary.
   async function resolveWord({ paperId, anchor, surface, sentenceText, stream, streamRange, entryIdHint, senseIdHint, viewer, refineHeadword = false }) {
     const otter = otterDictionary()
-    const indexed = indexRowsAt(paperId, anchor, viewer)
+    const indexed = indexRowsAt(paperId, anchor, viewer, surface)
     if (entryIdHint !== undefined && entryIdHint !== null) {
       const entry = typeof entryIdHint === 'string' ? otter?.entryById(entryIdHint) : null
       if (!entry) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
