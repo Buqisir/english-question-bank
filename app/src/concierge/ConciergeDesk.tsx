@@ -14,6 +14,7 @@
  * Cards carry server draft membership. DraftAddContext provides add/undo.
  */
 
+import { SeriesIcon } from './SeriesIcon'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { BookOpen, QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
@@ -802,7 +803,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     return (
       <ChipToggle key={key} className="concierge-browse-chip" pressed={filters.series === key}
         onClick={() => selectBrowseSeries(filters.series === key ? activeSeries!.id : key)}>
-        {child.label}
+        <span className="concierge-series-label"><SeriesIcon series={key} />{child.label}</span>
       </ChipToggle>
     )
   }
