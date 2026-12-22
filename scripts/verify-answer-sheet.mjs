@@ -138,15 +138,70 @@ assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You No
   ['A Thank-You Note to ________', 'An Apology to ________'])
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
 
-// Unknown blank questions fall back to number + line, with their group title.
-const unknown = structuredClone(withListening)
-const grammar = Object.values(unknown.content.groups).find(group => group.groupType === 'grammarFill')
-grammar.groupType = 'errorCorrection'
-grammar.title = '短文改错'
-const fallback = buildAnswerSheetModel(unknown)
-assert.deepEqual(fallback.blanks, [])
-assert.deepEqual(fallback.fallbacks.map(item => item.number), range(56, 65))
+// 短文改错 (old national papers) is corrected on the passage: the sheet prints
+// it, without the Chinese instructions, not ten numbered lines (BUB-592).
+const correctionPaper = structuredClone(withListening)
+const correctionGroup = Object.values(correctionPaper.content.groups).find(group => group.groupType === 'grammarFill')
+correctionGroup.groupType = 'errorCorrection'
+correctionGroup.title = 'writing.short-error-correction'
+const passage = [
+  'My mom is really concerning with the health of everyone in our families. In order to make surely all of us are in good health, and she makes specific plans for us. For example, every morning, my dad has to have the bowl of egg soup while I had to eat an apple.',
+  'But he insists on us eating healthy food. Understanding her good intentions, I eat all the food what is provided by Mom with appreciation.',
+]
+correctionGroup.passage = { paragraphs: ['71. 假定英语课上老师要求同桌之间交换修改作文。', '删除：把多余的词用斜线（\\）划掉。', ...passage].map(text => ({ text })) }
+for (const id of correctionGroup.questionIds) correctionPaper.content.questions[id].questionNo = null
+for (const listening of ['auto', 'without']) {
+  const model = buildAnswerSheetModel(correctionPaper, { listening })
+  assert.deepEqual(model.corrections, [{ title: '短文改错', paragraphs: passage }])
+  assert.deepEqual([model.blanks, model.fallbacks], [[], []])
+  const { pages } = packAnswerSheet(model)
+  assert.ok(pages.length <= 2)
+  const block = pages.flatMap(page => page.blocks).find(entry => entry.kind === 'correction')
+  assert.equal(block.label, '写作 第一节　短文改错')
+  assert.equal(block.lines.map(line => line.text).join(' '), passage.join(' '))
+  assert.equal(block.lines.filter(line => line.first).length, 2)
+  const sheet = buildAnswerSheetHtml(model)
+  assert.equal(sheet.includes('short-error-correction'), false)
+  assert.equal(sheet.includes('假定英语课上'), false)
+}
+// The nine papers online with 短文改错 (paragraphs as published): only the
+// Chinese instructions go, and every sheet keeps two faces at full pitch.
+const published = read('test-fixtures/answer-sheet/error-correction-paragraphs.json')
+assert.equal(Object.keys(published).length, 9)
+for (const [paperId, paragraphs] of Object.entries(published)) {
+  correctionGroup.passage = { paragraphs: paragraphs.map(text => ({ text })) }
+  const english = paragraphs.filter(text => !/\p{Script=Han}/u.test(text))
+  assert.equal(english.length, paperId === 'paper-gaokao-2020-national-iii' ? 2 : 1, paperId)
+  for (const listening of ['auto', 'without']) {
+    const model = buildAnswerSheetModel(correctionPaper, { listening })
+    assert.deepEqual(model.corrections[0].paragraphs, english, paperId)
+    // The rest of these papers: choices up to 60, 语法填空 61–70, one 书面表达.
+    const choices = [...model.choices, ...range(56, 60).map(number => ({ number, options: ['A', 'B', 'C', 'D'], kind: 'cloze' }))]
+    const { pages, fit } = packAnswerSheet({ ...model, choices, blanks: range(61, 70), writing: model.writing.slice(0, 1) })
+    assert.equal(pages.length, 2, `${paperId} ${listening}`)
+    assert.equal(fit.compact, false, `${paperId} ${listening}`)
+    assert.equal(pages[0].blocks.at(-1).kind, 'correction', `${paperId} ${listening}`)
+    if (paperId.endsWith('iii')) console.log(`PASS ${paperId} ${listening}: face 1 ${pages[0].used.toFixed(1)} mm of 258`)
+  }
+}
+// An English paragraph with a Chinese gloss is passage, not instruction.
+const glossed = 'We went to a famous restaurant and ordered hotpot（火锅）, which tasted greatly, and then we visited the Hongya Cave（洪崖洞） in the evening with a friend of me before we take the train home.'
+correctionGroup.passage = { paragraphs: ['修改：在错的词下划一横线，并在该词下面写出修改后的词。', passage[0], glossed].map(text => ({ text })) }
+assert.deepEqual(buildAnswerSheetModel(correctionPaper).corrections[0].paragraphs, [passage[0], glossed])
+// Without a passage: numbered lines under the Chinese name, never 0 or a code.
+delete correctionGroup.passage
+const fallback = buildAnswerSheetModel(correctionPaper)
+assert.deepEqual(fallback.fallbacks, range(1, 10).map(number => ({ number, title: '短文改错' })))
 assert.ok(packAnswerSheet(fallback).pages.flatMap(page => page.blocks).some(block => block.title === '短文改错'))
+// Any other unknown type: its own Chinese title, or a neutral one for a code.
+correctionGroup.groupType = 'somethingNew'
+assert.deepEqual(buildAnswerSheetModel(correctionPaper).fallbacks, [])
+correctionGroup.questionIds.forEach((id, index) => { correctionPaper.content.questions[id].questionNo = 56 + index })
+assert.deepEqual(new Set(buildAnswerSheetModel(correctionPaper).fallbacks.map(item => item.title)), new Set(['其他题']))
+correctionGroup.title = '单词拼写'
+assert.deepEqual(new Set(buildAnswerSheetModel(correctionPaper).fallbacks.map(item => item.title)), new Set(['单词拼写']))
+correctionGroup.groupType = 'errorCorrection'
+correctionGroup.passage = { paragraphs: [...passage, glossed].map(text => ({ text })) }
 
 // Packing: every sample fits two A4 faces, no page overflows, the sheet
 // order is choices → 语法填空 → 写作一 → 写作二, and 续写 breaks only between paragraphs.
@@ -202,6 +257,23 @@ try {
   assert.equal(fileName, '26.3广东深圳高三一模-英语答题卡.pdf')
   console.log(`PASS answer sheet PDF: ${pdfBytes.length} bytes, two A4 pages`)
 
+  // Each 短文改错 line prints on one line inside its box: the line breaks are
+  // worked out from font advances, so check them against the real page text.
+  {
+    const model = buildAnswerSheetModel(correctionPaper)
+    const { pdfBytes: bytes } = await renderAnswerSheetPdf(correctionPaper)
+    const rows = pdfTextRows(bytes)
+    const { layout, pages } = packAnswerSheet(model)
+    const lines = pages.flatMap(page => page.blocks).find(block => block.kind === 'correction').lines
+    const right = (layout.contentLeft + layout.contentWidth - 4) / 25.4 * 72
+    for (const line of lines) {
+      const row = rows.find(entry => entry.text === line.text.replaceAll(' ', ''))
+      assert.ok(row, `printed whole on one line: ${line.text}`)
+      assert.ok(row.right <= right, `inside the box: ${line.text}`)
+    }
+    console.log(`PASS answer sheet 短文改错: ${lines.length} passage lines inside the box`)
+  }
+
   // Every option letter sits at the centre of its box on the printed page, in
   // both colours (Owner 12-10 and 12-21: some letters were off-centre). Read
   // from pixels: the PDF rasterised at 600 dpi, each box frame found by size,
@@ -220,6 +292,26 @@ try {
   }
 } finally {
   await closeChromiumPool()
+}
+
+// Text rows of page 1 (spaces left out) with their right end in points. The
+// words are put in rows by height here: pdftotext's own order breaks where a
+// line mixes two fonts. Passage rows are 31 pt apart, two fonts on one row a few.
+function pdfTextRows(pdfBytes) {
+  const out = execFileSync('pdftotext', ['-f', '1', '-l', '1', '-bbox', '-', '-'], { input: pdfBytes, encoding: 'utf8' })
+  const unescape = value => value.replaceAll('&apos;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+  const rows = []
+  const words = [...out.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)<\/word>/gu)]
+    .map(match => ({ left: Number(match[1]), right: Number(match[3]), y: (Number(match[2]) + Number(match[4])) / 2, text: unescape(match[5]) }))
+    .sort((one, other) => one.y - other.y)
+  for (const word of words) {
+    if (rows.length && word.y - rows.at(-1)[0].y < 6) rows.at(-1).push(word)
+    else rows.push([word])
+  }
+  return rows.map((row) => {
+    row.sort((one, other) => one.left - other.left)
+    return { text: row.map(word => word.text).join(''), right: Math.max(...row.map(word => word.right)) }
+  })
 }
 
 // Rasterise page 1 at 600 dpi (grey) and, for each component the size of an
