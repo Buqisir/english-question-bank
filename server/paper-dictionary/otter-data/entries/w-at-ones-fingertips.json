@@ -1,0 +1,64 @@
+{
+  "entryId": "w:at-ones-fingertips",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "at",
+      {
+        "slot": "one's"
+      },
+      "fingertips"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "at",
+        {
+          "slot": "one's"
+        },
+        "fingertips"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "at one's fingertips",
+  "senses": [
+    {
+      "senseId": "w:at-ones-fingertips#s1",
+      "pos": "短语",
+      "glossZh": "触手可及；随时可用",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

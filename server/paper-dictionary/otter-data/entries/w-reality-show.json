@@ -1,0 +1,68 @@
+{
+  "entryId": "w:reality-show",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "reality TV",
+    "reality TV show"
+  ],
+  "pattern": {
+    "tokens": [
+      "reality",
+      "show"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "reality",
+        "show"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "reality shows",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "reality show",
+  "senses": [
+    {
+      "senseId": "w:reality-show#s1",
+      "pos": "n.",
+      "glossZh": "真人秀",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
