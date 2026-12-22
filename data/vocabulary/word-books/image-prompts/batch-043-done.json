@@ -618,5 +618,25 @@
     "seq": 127,
     "outputFile": "otter-pay-for--s2--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 123,
+    "outputFile": "otter-passage--s3--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-pepper--s4--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "otter-perspective--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 131,
+    "outputFile": "otter-phase--s5--b043--v3.svg",
+    "note": ""
   }
 ]
