@@ -1,8 +1,8 @@
-# 词图第 044 批（共 352 张，画风 v3）
+# 词图第 044 批（共 353 张，画风 v3）
 
-第 044 批 = 「画满所有义项」圈三第十三批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 043 的下 400 个，逐条判能不能画（已判 353 个：A 332 / B 20 / N 1；N 不配图；另有 47 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 044 批 = 「画满所有义项」圈三第十三批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 043 的下 400 个，逐条判能不能画（已判 354 个：A 333 / B 20 / N 1；N 不配图；另有 46 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 5 条、补 1 条。
 
-统计：一个人 114 / 多人 120 / 只有手 42 / 无人 76（无人或只有手 33.5%）。
+统计：一个人 114 / 多人 120 / 只有手 42 / 无人 77（无人或只有手 33.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@
 | 40 | see the light of day | 短语 （发明、计划等）问世；成为现实 | After ten years in a cellar, his machine finally saw the light of day. | 新写已批 | person | home | Out of two wide open cellar doors a man pushes a strange machine with wheels and wings into bright sun, spider webs still on it. |
 | 41 | send for sb/sth | 短语 叫人把某物送来；索取 | She sent for a new hat from the city. | 新写已批 | people | home | At a farmhouse gate a boy on a bicycle hands a round hatbox with a ribbon to a woman who already has her old hat off. |
 | 42 | sensitive | adj. 机密的 | These papers are sensitive, so she shredded them. | 新写已批 | hands | work | One hand feeds a sheet into a paper shredder, and thin curly strips fall into a full bin below. |
-| 43 | serve time | 短语 服刑；坐牢 | He served time for stealing cars. | 新写已批 | people | public | At a small steel door in a high wall with a watchtower a man with one little bag hugs his sister in the sun. |
+| 43 | serve time | 短语 服刑；坐牢 | He served time for stealing cars. | 新写已批 | none | public | At the end of an empty road stands a high bare wall with a heavy steel door and one tiny barred window high up, and a single bird sits on top of the wall. |
 | 44 | service | n. 服役 | He is leaving for two years of service in the navy. | 新写已批 | person | work | Up the ramp of a big warship walks a young man in a sailor's cap with a long duffel bag on his shoulder. |
 | 45 | service | n. 宗教仪式 | The bell rang for the evening service. | 新写已批 | people | public | Under a rising moon people in coats walk up to the open lit door of a small church, and a bell swings in its tower. |
 | 46 | set about | 短语 着手做；开始处理 | They set about clearing the attic. | 新写已批 | people | home | Under roof beams packed with dusty boxes a sister rolls up her sleeves and a brother lifts the very first box. |
@@ -135,7 +135,7 @@
 | 127 | smooth sailing | 短语 一帆风顺；进展顺利 | After the last rocks, it was smooth sailing. | 新写已批 | person | travel | On flat calm water a man leans back in a small sailboat with his bare feet up on the rim, a line of wild rocks far behind him. |
 | 128 | snack | n. 少量、短时的一次活动 | Try a quick exercise snack between lessons. | 新写已批 | people | school | In a classroom pupils squat with straight arms beside their desks, open books and pencils still lying on them. |
 | 129 | snowy | adj. 有杂讯的 | The picture on the old TV was snowy. | 新写已批 | hands | home | A hand twists the wire antenna of a small old television, and only the faint shape of a face shows through thousands of dots on the screen. |
-| 130 | so be it | 短语 那就这样吧（表示接受） | If I get wet, so be it. | 新写已批 | person | street | In a downpour a woman in a soaked dress walks calmly down the middle of the street with her shoes in her hand and her face up. |
+| 130 | so be it | 短语 那就这样吧（表示接受） | If the dog wants the bed, so be it. | 新写已批 | person | home | A huge dog snores stretched across the middle of a bed, and a man curls up on the last narrow edge with a corner of the blanket and a smile. |
 | 131 | so far | 短语 到某个限度；只到这一步 | A ladder only gets you so far. | 新写已批 | person | nature | On the last rung of a ladder a man on tiptoe stretches up his arm, and the kite in the treetop still hangs far above his fingers. |
 | 132 | so long as | 短语 只要；条件是 | The dog may stay so long as he keeps off the sofa. | 新写已批 | none | home | On a small mat a big dog lies with its chin on its paws and rolls its eyes up at the soft empty sofa right beside it. |
 | 133 | social | n. 社交聚会 | The village social starts with tea and cake. | 新写已批 | people | public | In a hall with paper flags neighbors of all ages chat round a long table of cakes and teapots, and an old man plays the accordion. |
@@ -229,7 +229,7 @@
 | 221 | stress | v. 感到焦虑 | She stresses about every little test. | 新写已批 | person | school | At a school desk a girl with hair on end chews the end of a pencil, and a heap of chewed stubs lies beside one single sheet of paper. |
 | 222 | strike sb/sth down | 短语 使人突然病倒 | A fever struck him down on the first day. | 新写已批 | person | travel | In a tent a man in hiking clothes lies on his back with a wet cloth on his forehead, his full backpack and clean boots still unused beside him. |
 | 223 | strike up | 短语 主动攀谈；开始建立关系 | The two struck up a friendship through the fence. | 新写已批 | people | home | Through a hole in a garden fence a girl hands a paper boat to a boy on the other side, and he holds out a snail to her. |
-| 224 | strike | v. 发出某种音调 | His clown nose struck the wrong note at the dinner. | 新写已批 | people | public | At a long table with candles rows of guests in stiff dark suits stare at one man with a round clown nose and a paper trumpet. |
+| 224 | strike | v. 发出某种音调 | His voice struck a false note. | 新写已批 | people | school | At choir practice a boy sings with a wide open mouth and a strained neck, and the singers on both sides of him squint and pull up their shoulders to their ears. |
 | 225 | string | v. 给某物装上线 | He strung his guitar before the concert. | 新写已批 | hands | home | Two hands pull a new string through the peg at the head of a guitar, and the loose end curls in the air. |
 | 226 | student | n. 研习某领域的人 | She has been a student of birds all her life. | 新写已批 | person | nature | In tall reeds an old woman with field glasses round her neck sketches a heron in a thick worn notebook, and a small bird sits on her hat. |
 | 227 | study | n. 书房 | Grandpa keeps his maps in the study. | 新写已批 | none | home | A small room has books up to the ceiling on three walls, a heavy desk with a lamp, a globe and a basket of rolled maps. |
@@ -306,7 +306,7 @@
 | 298 | tear | v. 费力移开（tear ... away） | He couldn't tear himself away from the book. | 新写已批 | person | home | In an open front door a man with one arm in his coat still reads a thick book, and a taxi with an open door waits in the street. |
 | 299 | telephone | v. 打电话给 | She telephones her son every Sunday. | 新写已批 | person | home | In an armchair an old woman laughs into the receiver of an old telephone with a round dial, a photo of a young man in a frame beside it. |
 | 300 | tell (sb) of sth | 短语 将某件事告知某人 | The shepherd told them of the missing lamb. | 新写已批 | people | home | At the door of a farmhouse a shepherd with his hat in his hands and an empty rope over his arm speaks, and a family at the table stands up from the meal. |
-| 301 | temple | n. 被视为神圣的地方 | For him, the stadium is a temple. | 新写已批 | person | sport | In the middle of a huge empty stadium a man with a football scarf kneels and lays both palms and his forehead on the grass. |
+| 301 | temple | n. 被视为神圣的地方 | For him, the stadium is a temple. | 新写已批 | person | sport | In the middle of a huge empty stadium a man with a football scarf stands all alone, holds his cap to his chest and looks round at the high rows of seats. |
 | 302 | tens of | 短语 几十；数以十计的 | Tens of little boats filled the harbor. | 新写已批 | none | travel | A small harbor is so packed with little boats, rail to rail, that hardly any water shows, and a cat walks across from deck to deck. |
 | 303 | tension | n. 电压 | High tension lines cross the valley. | 新写已批 | none | nature | From one side of a deep valley to the other hang long heavy wires between giant steel towers, tiny trees at their feet. |
 | 304 | tenth | n. 十分之一 | One tenth of the apples were bad. | 新写已批 | none | close-up | Ten apples lie in a row on a shelf, and only one of them is wrinkled with a wormhole. |
@@ -314,7 +314,7 @@
 | 306 | test (sth) out | 短语 实际试用；试验以检验效果 | She tested out every bed in the shop. | 新写已批 | person | public | In a furniture shop a woman without shoes lies like a starfish on a big bed, and the covers of the three beds behind her are already crumpled. |
 | 307 | that being said | 短语 话虽如此；不过 | The soup looks strange. That being said, I'd like some more. | 新写已批 | person | home | A man holds out his empty bowl over a pot from which a fish tail, a whole beet with leaves and a bone stick up. |
 | 308 | that's it | 短语 就这些；到此为止 | That's it: the last box is in! | 新写已批 | people | work | Two movers push one last box into a truck packed to the roof and clap the dust off their hands, and the house behind them is empty. |
-| 309 | that's just me | 短语 这只是我个人的看法或偏好 | I love the rain, but maybe that's just me. | 新写已批 | people | street | In a street everyone runs for the doorways with bags over their heads, and one woman sits at a cafe table in the rain and smiles up at it. |
+| 309 | that's just me | 短语 这只是我个人的看法或偏好 | I think spiders are cute, but maybe that's just me. | 新写已批 | people | nature | In a park a girl smiles at a big spider on her open palm, and two friends have jumped up onto a bench and hold on to each other. |
 | 310 | that's right | 短语 对；没错；就是这样 | That's right! I'm a frog! | 新写已批 | people | home | On a living room carpet a father squats with wide knees and puffed cheeks, and his little girl jumps up and claps on the sofa. |
 | 311 | that's the thing | 短语 关键就在这里；问题就在于此 | It's a lovely boat, but it leaks. That's the thing. | 新写已批 | person | nature | In a neat new rowing boat a man in a straw hat sits with his shoes in water, and a small fountain shoots up through the floor. |
 | 312 | the hard way | 短语 通过艰难的亲身经历；吃过苦头才…… | He learned the hard way that cats hate baths. | 新写已批 | person | home | In a flooded bathroom a man sits on the floor with wet hair, torn sleeves and scratches on his cheeks, and a dripping cat hangs on the curtain rail. |
@@ -358,3 +358,4 @@
 | 350 | toilet | n. 梳洗（作定语） | She packed her toilet bag last. | 新写已批 | hands | travel | Two hands put a toothbrush, a comb and a piece of soap into a small zip bag on top of a full suitcase. |
 | 351 | tone sth down | 短语 减弱；降低……的强度 | She toned down her makeup before school. | 新写已批 | person | home | Before a mirror a girl wipes one cheek clean with a cloth, and the other cheek and eye still have thick circles of paint. |
 | 352 | too good to be true | 短语 好得让人难以相信是真的 | The price was too good to be true. | 新写已批 | person | street | A man lifts the hood of a shiny sports car, and instead of an engine there is only a nest with three mice in it. |
+| 353 | speak for sb/sth | 短语 代表……发言；为……发声 | Who will speak for the old tree? | 新写已批 | people | nature | Before a giant old tree a girl stands with her back to the trunk and talks with raised hands to two workers who lower their long saw. |
