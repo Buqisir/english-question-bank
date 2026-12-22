@@ -1543,5 +1543,40 @@
     "seq": 315,
     "outputFile": "otter-handle--s5--b036--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "otter-go-off--s2--b036--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 310,
+    "outputFile": "otter-ground--s19--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-guarantee--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 313,
+    "outputFile": "otter-hall--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 317,
+    "outputFile": "otter-hang-over--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 318,
+    "outputFile": "otter-happy--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 316,
+    "outputFile": "otter-hang-around--s1--b036--v3.svg",
+    "note": "换构图"
   }
 ]
