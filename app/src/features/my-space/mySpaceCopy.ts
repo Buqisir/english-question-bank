@@ -21,7 +21,7 @@ export const mySpaceCopy = {
   progressMistakes: '看错题',
   progressMistakesLabel: (label: string) => `看错题，${label}这一类做得最弱`,
   loading: '正在读取个人空间',
-  retry: '重新读取',
+  retry: '重试',
   offline: (time: string) => `没连上服务器，显示的是 ${time} 的内容。`,
   blankTitle: '桌上还是一张白纸',
   blankHint: '找一篇喜欢的文章，从它开始。',

@@ -399,59 +399,9 @@
   font-size: 12px;
 }
 
-.vocabulary-listen-message {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 24px;
-  background: var(--surface);
-  color: var(--ink);
-  text-align: center;
-}
-
-.vocabulary-listen-message > div {
-  width: min(420px, 100%);
-  padding: 40px 28px;
-  border: 0;
-  border-radius: var(--eqb-radius-card);
-  background: var(--eqb-color-paper);
-  box-shadow: var(--elev-1);
-}
-
-.vocabulary-listen-message svg {
-  color: var(--ink);
-}
-
-.vocabulary-listen-message h1 {
-  margin: 20px 0 8px;
-  color: var(--ink-strong);
-  font-size: 28px;
-}
-
-.vocabulary-listen-message p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.vocabulary-listen-message button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 22px;
-  padding: 9px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--eqb-radius-control);
-  background: var(--eqb-color-bg);
-  color: var(--ink);
-  font-weight: 650;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .vocabulary-listen-control-row button:hover:not(:disabled),
-  .vocabulary-listen-settings button:where(:not(.eqb-segmented-option)):hover,
-  .vocabulary-listen-message button:hover {
+  .vocabulary-listen-settings button:where(:not(.eqb-segmented-option)):hover {
     border-color: transparent;
     background: var(--eqb-color-state-hover);
   }

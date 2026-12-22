@@ -208,8 +208,14 @@
 .word-review-done-hint { margin: 0 0 20px; }
 .word-review-done-actions { display: flex; justify-content: center; }
 
-.word-review-loading {
-  margin: 48px 0;
-  text-align: center;
-  color: var(--eqb-color-text-muted);
+/* 灰块：一行 16 高，行距照原句 22px × 1.55。 */
+.word-review-skeleton {
+  display: grid;
+  gap: 18px;
+}
+
+/* 抱着石头休息的獭獭在卡片上面，水面离卡片近一点。 */
+.word-review-done-scene {
+  display: grid;
+  justify-items: center;
 }

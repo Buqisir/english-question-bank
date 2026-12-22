@@ -49,6 +49,20 @@
   gap: var(--eqb-space-2);
   align-items: center;
 }
+.deck-start-skeleton-head {
+  display: grid;
+  gap: var(--eqb-space-2);
+}
+.deck-start-skeleton {
+  display: grid;
+  gap: var(--eqb-space-1);
+}
+.deck-start-skeleton > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
 
 /* ---------- 课件台 ---------- */
 .deck-workbench-shell {

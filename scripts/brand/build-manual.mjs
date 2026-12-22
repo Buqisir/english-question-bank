@@ -318,6 +318,8 @@ if (!ONLY) {
     writeFileSync(p, all)
     await page.goto(pathToFileURL(p).href)
     await settle(page)
+    // 这条路没有 pdf-lib，PDF 标题取自网页标题
+    await page.evaluate((title) => { document.title = title }, TITLE)
     bytes = await page.pdf({ width: `${W}px`, height: `${H}px`, printBackground: true, preferCSSPageSize: true })
     report.pdfPages = pages.length
   }

@@ -80,8 +80,8 @@ token 的扩展用法。
 
 ## 2026-11-14 空状态构件的尺寸（`app/src/shared-ui/emptyState.css` 文件头 `:root` 三个局部变量）
 
-- **想要的值**：空状态里图的尺寸档和说明的行宽，tokens.css 里没有这一类。一是坐石獭獭的图框 150 × 150（BRAND.md §4.7 空态 150px 高）；二是「没找到」摊手獭獭的宽 128（另外三张半身 110 宽 × 第 119 条的 1.17）；三是说明一行最多 26em（原来草稿卷空态的值）。另外平涂插图 88 × 88 还写在 `components/emptyIllustration.css` 里，没动。若收编，候选名 `--eqb-empty-art-otter-sit`、`--eqb-empty-art-otter-half`、`--eqb-measure-empty-text`。
-- **临时方案**：先写成 emptyState.css 里的局部变量 `--eqb-empty-otter-sit-size`、`--eqb-empty-otter-not-found-width`、`--eqb-empty-text-measure`，每个注明出处。说明文字用的是 `--eqb-font-size-control`（13px，DESIGN.md §3 的 UI Compact 档），名字说的是控件，空态借用；若要分开，候选名 `--eqb-font-size-compact`。记录在 `design/components-2026-11-13/migrate-empty/README.md`「缺的变量」。
+- **想要的值**：空状态里图的尺寸档和说明的行宽，tokens.css 里没有这一类。2026-12-22 起（BUB-583）场景图都是 640 × 400 的画布，一是电脑上的宽 272、手机上的宽 240；二是说明的字号 15（tokens.css 有 14 和 16，没有 15）；三是说明一行最多的字数；四是 `OtterWait` 里獭獭比那句话晚出多久（700ms）。若收编，候选名 `--eqb-scene-width`、`--eqb-measure-empty-text`、`--wait-otter-delay`。
+- **临时方案**：写成 emptyState.css 里的局部变量 `--eqb-scene-width`、`--eqb-scene-width-phone`、`--eqb-scene-font-size`、`--eqb-empty-text-measure`、`--eqb-otter-wait-delay`，每个注明出处。平涂插图 88 × 88 还写在 `components/emptyIllustration.css` 里，没动。坐石獭獭和摊手半身那两个尺寸（150、128）随旧图一起删了。
 
 ## 2026-11-14 对话框构件的宽度和模态遮罩（`app/src/shared-ui/dialog.css` 文件头 `:root` 五个局部变量）
 
