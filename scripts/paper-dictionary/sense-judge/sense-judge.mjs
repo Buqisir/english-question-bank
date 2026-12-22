@@ -654,51 +654,24 @@ const CHUNK_GAP_MS = 20_000
 const READ_GAP_MS = 5_000
 export const READ_SLOW_MS = 1_000
 const HOUR_MS = 3_600_000
-// 读题变慢怎么办（指导验收 12-21 20:17 PT，代替「等 2 分钟重读、再慢就停」）：单份偏慢多半是卷子大或新建连接，
-// 数据也已经完整拿到，重读只会让服务器多干一遍；要防的是持续变慢。只管读题，写回不跟着停。
-// 一次 1–3 秒（slow）：结果照用，歇 2 分钟再读下一份。
-// 最近 10 次读里有 3 份不同的卷超过 1 秒（rest）：歇 15 分钟接着读，不退出；2 小时内第二次（stop-next）：这份用完就停读。
-// 一次 >3 秒（stop）：立刻停。都记在 read-slow.ndjson，重启脚本不清零。
+// 读题变慢怎么办（指导验收 12-21 20:46 PT）：客户端量到的耗时比服务端多约 600 ms（大回包的传输和代理），拿 1 秒当线会误停。
+// 所以 1–3 秒只记进 read-slow.ndjson，结果照用、不歇；超过 3 秒或 5xx 才停。服务端是不是真的变慢，由存储线程按服务端日志盯。
 export const READ_STOP_MS = 3_000
-export const READ_SLOW_WAIT_MS = 2 * 60_000
-export const READ_REST_MS = 15 * 60_000
-export const READ_REST_AGAIN_MS = 2 * HOUR_MS
-const READ_WINDOW = 10
-const READ_WINDOW_SLOW = 3
+export const slowReadAction = headerMs => headerMs <= READ_SLOW_MS ? 'ok' : headerMs > READ_STOP_MS ? 'stop' : 'slow'
 const READ_IDLE_MS = 5 * 60_000
-// reads：读题账本，最后一行就是这一次；slow：read-slow 账本，不含这一次。
-export function slowReadAction(paperId, headerMs, { reads = [], slow = [], now = Date.now() } = {}) {
-  if (headerMs <= READ_SLOW_MS) return 'ok'
-  if (headerMs > READ_STOP_MS) return 'stop'
-  // 歇过或停过一次后重新数，不拿同几份卷反复触发。
-  const counted = Math.max(0, ...slow.filter(line => line.action === 'rest' || line.action === 'stop-next').map(line => Date.parse(line.at)))
-  const from = reads.length > READ_WINDOW ? Date.parse(reads.at(-READ_WINDOW).at) : 0
-  const papers = new Set(slow.filter(line => Date.parse(line.at) >= from && Date.parse(line.at) > counted).map(line => line.paperId)).add(paperId)
-  if (papers.size < READ_WINDOW_SLOW) return 'slow'
-  return slow.some(line => line.action === 'rest' && now - Date.parse(line.at) < READ_REST_AGAIN_MS) ? 'stop-next' : 'rest'
-}
-// 读下一份之前还要歇的毫秒数。
-export const slowReadHoldMs = (lines, now = Date.now()) => Math.max(0, ...lines
-  .map(line => ({ slow: READ_SLOW_WAIT_MS, rest: READ_REST_MS })[line.action] + Date.parse(line.at) - now).filter(Number.isFinite))
-const slowReadFile = () => path.join(LIBRARY, 'read-slow.ndjson')
 const readLedgerFile = () => path.join(LIBRARY, 'queue-read-ledger.ndjson')
-// 2 小时内第二次持续变慢：手上这份照用，daily 看到后不再读下一份。
-let readStopNext = false
 // fetchQueue 返回 { queue, headerMs, bytes }。其余参数可替换，检查里不连服务器、不碰账本。
-export async function readQueueConcentrated(paperId, fetchQueue, { reads = () => readLines(readLedgerFile()), slow = () => readLines(slowReadFile()),
-  record = line => appendFileSync(slowReadFile(), JSON.stringify(line) + '\n'), stopNext = () => { readStopNext = true } } = {}) {
+export async function readQueueConcentrated(paperId, fetchQueue, { reads = () => readLines(readLedgerFile()),
+  record = line => appendFileSync(path.join(LIBRARY, 'read-slow.ndjson'), JSON.stringify(line) + '\n') } = {}) {
   const { queue, headerMs, bytes } = await fetchQueue()
-  if (headerMs <= READ_SLOW_MS) return queue
+  const action = slowReadAction(headerMs)
+  if (action === 'ok') return queue
   const ledger = reads()
-  const action = slowReadAction(paperId, headerMs, { reads: ledger, slow: slow() })
   const afterIdle = ledger.length < 2 || Date.parse(ledger.at(-1).at) - Date.parse(ledger.at(-2).at) > READ_IDLE_MS
   record({ at: new Date().toISOString(), paperId, headerMs, bytes, afterIdle, action })
   const size = `${paperId} 读题用了 ${headerMs} ms（${bytes} 字节${afterIdle ? '，停了 5 分钟以上后的第一次' : ''}）`
   if (action === 'stop') throw Object.assign(new Error(`${size}，超过 3 秒，停`), { readSlow: true })
-  if (action === 'stop-next') stopNext()
-  say(`${size}，结果照用；${{ slow: '歇 2 分钟再读下一份',
-    rest: '最近 10 次读里 3 份卷超过 1 秒，读题歇 15 分钟，要告诉存储线程',
-    'stop-next': '2 小时内第二次持续变慢，这份判完就停读，要报存储和指导线程' }[action]}`)
+  say(`${size}，结果照用`)
   return queue
 }
 // 续跑点：since 之后写完的卷跳过；读过但没写完的列出来重读（12-21 按「读过」跳过，漏了 8 份断在半路的卷）。
@@ -829,8 +802,6 @@ async function takeQueueRead(paperId) {
       const lines = readLines(file)
       const gap = READ_GAP_MS - (Date.now() - (lines.length ? Date.parse(lines.at(-1).at) : 0))
       if (gap > 0) { await sleep(gap); continue }
-      const hold = slowReadHoldMs(readLines(slowReadFile()))
-      if (hold > 0) { say(`读题变慢，歇 ${Math.ceil(hold / 1000)} 秒再读`); await sleep(hold); continue }
       if (readsInLastHour(lines) >= HOURLY_READS) { say(`滚动 1 小时已读 ${HOURLY_READS} 卷，等 60 s`); await sleep(60_000); continue }
       break
     }
@@ -903,7 +874,6 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
       // 没有状态码（超时中断、断网）也停：不知道站点怎样了。
       if (!error.status) { say('接口没有回应（超时或断网），今天到此为止'); break }
     }
-    if (readStopNext) { say('读题持续变慢，停读'); break }
     if (slowSeen) { say('接口单次超过 30 秒，站点变慢，今天到此为止'); break }
     await sleep(3000)
   }
