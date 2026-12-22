@@ -153,7 +153,17 @@ export function createMySpaceRoutes() {
           listeningToday = timeServerPhase('overview_today', () => todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined }))
         } catch { listeningToday = undefined }
       }
+      // 该复习的词：复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
+      let reviewToday = 0
+      if (context.wordReview && context.session?.accountKind !== 'import_agent') {
+        try {
+          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined }).today)
+        } catch (error) {
+          console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
+        }
+      }
       const db = timeServerPhase('overview_open_db', () => context.openUserDatabase({ readOnly: true }))
+      const bank = openBankSafely(context)
       try {
         // 我的进展读听力派生状态：标签或规则变了、这个人还没按新的重算过时，先重算（只在要算时才开可写库）。
         if (listening && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'practice_state_meta'").get()) timeServerPhase('overview_fresh_state', () => ensureFreshState(db, learnerId, labelSnapshot, () => context.openUserDatabase({ readOnly: false })))
@@ -164,6 +174,8 @@ export function createMySpaceRoutes() {
           listening,
           listeningToday,
           labelSnapshot,
+          reviewToday,
+          bankDb: bank,
         }))
         let cove = null
         try { cove = timeServerPhase('overview_cove', () => coveOverview(db, learnerId, { timeZone })) } catch (error) {
@@ -171,6 +183,7 @@ export function createMySpaceRoutes() {
         }
         context.sendJson(response, 200, cove ? { ...overview, cove } : overview)
       } finally {
+        bank?.close()
         db.close()
       }
     })),
