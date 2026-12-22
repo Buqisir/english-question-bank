@@ -54,8 +54,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-21",
   "headword": "take sth out of sth",
   "senses": [
     {
@@ -192,6 +192,19 @@
         "gaokao": 7,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:take-sth-out-of-sth#s-new-5acb3ecf8f36eecc",
+      "pos": "短语",
+      "glossZh": "把……从……里拿出来；从……中抽出（时间）",
+      "note": "take sth out of one’s bag；take time out of one’s schedule。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

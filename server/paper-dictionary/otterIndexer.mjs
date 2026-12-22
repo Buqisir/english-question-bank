@@ -170,6 +170,7 @@ export function* matchKeysSteps(entries) {
   const verbForms = verbFormsOf(entries)
   const nounPlurals = nounPluralsOf(entries)
   const { plurals } = phraseSlotForms(entries, fold, indexedWordEntry)
+  const allVerbForms = digest([...new Set([...verbForms.values()].flat())].sort())
   yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
@@ -183,7 +184,9 @@ export function* matchKeysSteps(entries) {
       const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
       // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
       const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern))).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
-      const nouns = pluralFirst.length ? [{ pluralFirst }] : []
+      // have a look、have fun 的护栏还看全部动词变形（had taken a good look，modifiersFit），变形取决于标签，单词的指纹里没有。
+      const haveForms = entry.pattern?.modifiers && fold(entry.pattern.tokens[0]) === 'have' ? [{ allVerbForms }] : []
+      const nouns = [...(pluralFirst.length ? [{ pluralFirst }] : []), ...haveForms]
       keys.set(entry.entryId, {
         fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy, ...nouns]
           : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy, ...nouns]),

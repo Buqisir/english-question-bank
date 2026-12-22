@@ -59,8 +59,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-21",
   "headword": "draw sth from sth",
   "senses": [
     {
@@ -419,6 +419,19 @@
         "gaokao": 1,
         "mock": 4
       }
+    },
+    {
+      "senseId": "w:draw-sth-from-sth#s-new-2c58f125c26bb3f2",
+      "pos": "短语",
+      "glossZh": "（从某地、某群体）吸引来（人）；招来",
+      "note": "draw visitors from around the world。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

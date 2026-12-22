@@ -49,8 +49,8 @@
 - 短语词条的 form 带标签 `parts-only` 时，匹配器不把它当连续写法去找，只用来让 `locatePhraseOccurrence` 认出带空位模式的固定词（so … that 的「so that」）。用在和另一个词条的词头同形、会同段平局的写法上（so that 归 w:so-that-phrase，so tired that 仍归 w:so-that）。加减这个标签会改该词条的匹配指纹，走增量重建。
 - 带空位（`{slot}`）的短语词条，新加的 form 一律标 `parts-only`。不标的话，匹配器会把它当连续写法再找一遍，同一个跨度会出两行。例如 take sth out on sb 补了 took out on 这个写法，它和 took it out on 会各命中一次。另外，form 文本里的 one's 会被当成「任意物主代词」空位，所以 no one's 这种字面写法也只能标 `parts-only`。
 - 带 `one's` 空位的短语模式（`pattern.alternatives`），首词也按同拼写动词词条的标准形态匹配（标签含 past / participle / third-person）：shake {one's} head 也匹配 shook his head、shaking her head。中间夹宾语的模式（wake {sb} up、keep {…} in check）从 `otter-match-4` 起也展开，要过 `phraseSlots.mjs` 的护栏。没有空位的模式不展开（全展开时 all sorts of → sort-of、seen you → see-you 这类误配约三成）。展开的模式进该短语的匹配指纹和词集。没有展开的短语指纹不变。
-- 夹宾语的护栏（`phraseSlots.mjs`，BUB-509）：用在展开出来的变形，和以小品词结尾的原形模式上。空位里不许有介词、小品词、连词、助动词，不许停在限定词上，不许以动词 -ing 开头；首词前面是限定词就当名词（a key role in）；首词同时是名词复数时（hands、tears），空位要以限定词或代词开头；in、on 结尾而后面又接名词短语时不算（put stress on their bones）。so … that、not only … but also 这类不过护栏。
-- 短语词条的两个可选标记（BUB-509），只加给逐个核过的词条，没有标记的短语不受影响，两个都进匹配指纹：
+- 夹宾语的护栏（`phraseSlots.mjs`，BUB-509）：用在展开出来的变形，和以小品词结尾的原形模式上。空位里不许有介词、小品词、连词、助动词，不许停在限定词上，不许以动词 -ing 开头；首词前面是限定词就当名词（a key role in）；首词同时是名词复数时（hands、tears），空位要以限定词或代词开头；in、on 结尾而后面又接名词短语时不算（put stress on their bones），up、down 后面接 the、my 加名词时也不算（took a boat trip down the river；宾语是代词的、后面是时间的除外）。so … that、not only … but also 这类不过护栏。
+- 短语词条的两个可选标记（BUB-509），只加给逐个核过的词条，没有标记的短语匹配规则不变（和有标记的重叠时，仍按整段长短比），两个都进匹配指纹：
   - `pattern.inflects: true`：没有空位的动词短语也展开首词变形（shake off → shook off），`oneself` 同时换成各人称。首词其实是名词的（point of view、round table）和变形后意思不同的不标。首词变形也是名词复数、后面全是介词时（steps away from our house），前面要有 it、who 这类主语才算。
   - `pattern.modifiers: "role"`：动词和这个固定名词（或副词）之间可以夹 1–4 个修饰词，外加 a lot of、plenty of 这类；动词认全部变形，名词前有 a/an/the 的也认复数（made better decisions）。规则在 `phraseSlots.mjs` 的 `modifiersFit`。行的 parts 只有固定词；和别的短语重叠时按整段长度比，一样长时让给一字不差的那个。有更长词条的（take care of、take part in）要一起标，不然会挂到短的那个上。
 - 句子边界和名词所有格（`phraseOccurrence.mjs`）：核对一处短语时，句子边界认 `splitSentences` 的结果，原来的句末标点正则只作补充（它不认省略号，也不认引号后没有空格的断句，会丢掉整句的短语）。`one's` 空位认名词所有格，前面可以再有一两个词（a child’s heart）；`one's own` 只认 my、your、his 这类。

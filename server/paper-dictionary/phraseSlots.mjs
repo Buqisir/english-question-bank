@@ -9,6 +9,8 @@ const NOT_IN_OBJECT = words('and or but if when while as because so than who whi
 const DETERMINERS = words("the a an this that these those my your his her its our their one's some any no every each another")
 // her、one 等单独也能作宾语，所以只有这些收尾时说明名词还没出现（take a | back seat、getting the | wrong messages）。
 const UNFINISHED = words('the a an my your its our their every')
+const BACK_BEFORE = words('together up down in on')
+const DEFINITE = words('the this that these those my your his her its our their')
 const PRONOUNS = words('it him them me us you himself herself itself themselves myself yourself ourselves everyone everybody everything '
   + 'someone somebody something anyone anybody anything nothing people things')
 // 前面是这些词，首词就是名词（a key role in、her hand was in）。that、this、her 后面也常接动词，不算。
@@ -20,6 +22,7 @@ const PREPOSITION_TOO = words('in on')
 const AFTER_PARTICLE = words('again now then yesterday today tonight tomorrow right immediately first instead too later soon quickly '
   + 'carefully properly correctly early late already himself herself themselves myself yourself together every last')
 const TIME_WORD = words('morning afternoon evening night week weekend month year time')
+const WHEN = words('day moment minute second next last first way monday tuesday wednesday thursday friday saturday sunday')
 // some of that、any of them、one of these：of 前面是量词时，还是一个宾语。
 const QUANTIFIER = words('some any all none one both half each most much many few several two three')
 export const PARTICLES = words('in on up down out off away back over around round apart together aside through along by forward about')
@@ -34,7 +37,9 @@ export const endsInParticle = pattern => typeof pattern.at(-1) === 'string' && P
 // forms：{ plurals 首词能当名词复数的, sForms 以 s 结尾的词形, participles 动词 -ing }，由 phraseSlotForms 从词条表取。
 // 没有空位的动词短语，变形展开出来的：前面是冠词、物主代词时首词是名词。首词也是名词复数、后面全是介词小品词时
 // （just steps away from our house、with smiles on），前面要有 it、who 这类主语才算；falls in love with 有实词，不受限。
-export function verbFits(items, fixed, forms) {
+// go on to do：以动词空位结尾的，后面是限定词时 to 是介词（going on to the next book）。
+export function verbFits(items, fixed, forms, pattern) {
+  if (pattern.at(-1)?.slot === 'do' && DETERMINERS.has(items[fixed.at(-1) + 1]?.word)) return false
   const before = items[fixed[0] - 1]?.word
   if (BEFORE_NOUN.has(before)) return false
   return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
@@ -47,7 +52,7 @@ export function objectFits(items, fixed, forms) {
   const object = items.slice(fixed[at - 1] + 1, fixed[at]).map(item => item.word)
   const last = items[fixed.at(-1)].word
   const next = items[fixed.at(-1) + 1]?.word
-  if (last === 'together' && object.at(-1) === 'back') object.pop() // put them back together
+  if (BACK_BEFORE.has(last) && object.length > 1 && object.at(-1) === 'back') object.pop() // put them back together、set the tent back up
   if (object[1] === 'of' && object.length > 2 && QUANTIFIER.has(object[0])) object.splice(0, 2)
   // words and pictures、myself and Nick：并列的宾语只认复数名词和反身代词开头的，saw him and rushed off 不算。
   if (object.length === 3 && object[1] === 'and' && !PREPOSITION_TOO.has(last)
@@ -62,6 +67,10 @@ export function objectFits(items, fixed, forms) {
     && !/['’]s$/u.test(object[0]) && !forms.sForms.has(object.at(-1))) return false
   const timeNext = DETERMINERS.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
   if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
+  // take a boat trip down the river、take cable cars up the mountain：up、down 后面接 the、my 这类，是介词。
+  // 宾语是代词（wake me up this Friday）、the 后面是时间或 way（the next morning、the way you heard it）的不算。
+  const following = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
+  if ((last === 'up' || last === 'down') && !PRONOUNS.has(object[0]) && !['her', 'this', 'that'].includes(object.join(' ')) && DEFINITE.has(next) && !following.some(word => TIME_WORD.has(word) || WHEN.has(word))) return false
   return true
 }
 
@@ -78,8 +87,10 @@ export const isModifierSlot = token => token?.slot === 'modifiers'
 
 // words：中间夹的词（fold 过）；verb：首词原形；before、after：短语前后各一个词；verbForms：全部动词变形（不含原形）。
 export function modifiersFit({ words: between, before, after, verb, slot, verbForms }) {
-  // after：took my breath away、draw students' attention away from 是另外的短语。
-  if (BEFORE_NOUN.has(before) || after === 'away') return false
+  // after：took my breath away、draw students' attention away from 是另外的短语。took the picture off / down 同理，只看限定的
+  // （the、this、her）：took a walk down the street 的 down 是介词。复数时名词可能是动词（Taking responsibility breaks down …）。
+  if (BEFORE_NOUN.has(before) || after === 'away' || after === 'off') return false
+  if (after === 'down' && (slot.plural || DEFINITE.has(between[0]))) return false
   const prefix = QUANTITY_OF.find(words => words.every((word, i) => between[i] === word))
   const middle = prefix ? between.slice(prefix.length) : between
   if (middle.length > 4 || middle.some(word => NOT_IN_OBJECT.has(word) || OBJECT_PRONOUN.has(word) || REFLEXIVES.has(word))) return false
