@@ -15,8 +15,12 @@ function isEdgeJunk(char) {
   return /[\s\p{P}\p{S}]/u.test(char)
 }
 
-function continuesWord(char) {
-  return isLetter(char) || isApostrophe(char) || char === '-'
+// 选区这一侧还连着同一个词：紧挨字母、连字号，或者撇号另一侧还是字母（author|’s、it|’s）。
+// 撇号外面不是字母的是所有格结尾或引号（players’、‘hidden’、rock ’n’ roll），双击时浏览器不把它选进来，算选全了。
+function continuesWord(text, at, step) {
+  const char = text[at] ?? ''
+  if (isApostrophe(char)) return isLetter(text[at + step] ?? '')
+  return isLetter(char) || char === '-'
 }
 
 /**
@@ -36,6 +40,8 @@ export function classifyCompleteEnglishWord(text, start, end) {
   while (relEnd > relStart && isEdgeJunk(raw[relEnd - 1])) relEnd -= 1
   while (relStart < relEnd && (isApostrophe(raw[relStart]) || raw[relStart] === '-')) relStart += 1
   while (relEnd > relStart && raw[relEnd - 1] === '-') relEnd -= 1
+  // 词尾的撇号只有跟在 s 后面才可能是所有格（players’），别的是引号，连着选进来也去掉（‘hidden’）。
+  while (relEnd > relStart && isApostrophe(raw[relEnd - 1]) && !/s/iu.test(raw[relEnd - 2] ?? '')) relEnd -= 1
   if (relEnd <= relStart) return null
 
   const surface = raw.slice(relStart, relEnd)
@@ -43,8 +49,6 @@ export function classifyCompleteEnglishWord(text, start, end) {
 
   const absStart = start + relStart
   const absEnd = start + relEnd
-  const before = absStart > 0 ? text[absStart - 1] : ''
-  const after = absEnd < text.length ? text[absEnd] : ''
-  if (continuesWord(before) || continuesWord(after)) return null
+  if (continuesWord(text, absStart - 1, -1) || continuesWord(text, absEnd, 1)) return null
   return { surface, start: absStart, end: absEnd }
 }

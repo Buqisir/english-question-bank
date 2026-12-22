@@ -69,6 +69,21 @@ check('outer punctuation shrinks onto the word', (() => {
 })())
 check('two words stay out of the dictionary', classifyCompleteEnglishWord(SENTENCE, SENTENCE.indexOf('new policy'), SENTENCE.indexOf('new policy') + 'new policy'.length) == null)
 check("teachers' keeps the possessive", classifyCompleteEnglishWord("the teachers' room", 4, 13)?.surface === "teachers'")
+// An apostrophe is part of the word only when a letter stands on its other side: browsers select `players` without the
+// mark of players’, and a closing or opening quote is no part of the word inside.
+for (const [text, word, whole] of [
+  ['the players’ room', 'players', true], ["the players' room", 'players', true], ['the players’ room', 'players’', true],
+  ['a ‘hidden’ door', 'hidden', true], ["a 'hidden' door", 'hidden', true],
+  ['rock ’n’ roll', 'n', true], ['rock ’n’ roll', 'rock', true], ['rock ’n’ roll', 'roll', true],
+  ['the author’s view', 'author', false], ["the author's view", 'author', false], ['the author’s view', 's', false], ['it doesn’t', 'doesn', false],
+]) {
+  const at = text.indexOf(word, word === 's' ? text.indexOf('’') : 0)
+  const found = classifyCompleteEnglishWord(text, at, at + word.length)
+  check(`“${word}” in “${text}” is ${whole ? 'a whole word' : 'half a word'}`, whole ? found?.surface === word && found.start === at : found == null, JSON.stringify(found))
+}
+check('quotes selected along with the word are dropped, half a word is still refused', ['‘hidden’', 'hidden’'].every(word =>
+  classifyCompleteEnglishWord('a ‘hidden’ door', 'a ‘hidden’ door'.indexOf(word), 'a ‘hidden’ door'.indexOf(word) + word.length)?.surface === 'hidden')
+  && classifyCompleteEnglishWord('it’s', 0, 3) == null)
 check('a 129-letter token is rejected', classifyCompleteEnglishWord(` ${'a'.repeat(129)} `, 0, 131) == null)
 {
   const rows = [
@@ -1122,12 +1137,15 @@ evilRuntime.close()
       }
       {
         // 点 give's（名词所有格）：前端给的选区带 's，底座的行只盖 give，要对得上；没有行时按去尾后的词查词条。
-        const ownText = "The give's price. It's give. The run’s end."
+        const ownText = "The give's price. It's give. The run’s end. Both gives’ cost is ‘given’ here."
+        const plural = ownText.indexOf('Both')
         sideIndex.replacePaper(paperMeta('paper-side-possessive'), [{ blockKey: 'k-o', ordinal: 0, groupId: 'g', groupType: 'reading',
           blockKind: 'paragraph', locator: 'p1', text: ownText, blockHash: hashPhraseBlock(ownText) }],
-        [{ blockKey: 'k-o', sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'give', entryId: 'w:give' }])
-        sideIndex.writeSenseAnnotations([{ paperId: 'paper-side-possessive', blockKey: 'k-o', sentence: 1, start: 4, end: 8, entryId: 'w:give',
-          senseId: 'w:give#s1', blockHash: hashPhraseBlock(ownText) }], { source: 'editor' })
+        [{ blockKey: 'k-o', sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'give', entryId: 'w:give' },
+        { blockKey: 'k-o', sentence: 4, sentenceStart: plural, start: 5, end: 10, surface: 'gives', entryId: 'w:give' },
+        { blockKey: 'k-o', sentence: 4, sentenceStart: plural, start: 21, end: 26, surface: 'given', entryId: 'w:give' }])
+        sideIndex.writeSenseAnnotations([[1, 4, 8], [4, 5, 10], [4, 21, 26]].map(([sentence, start, end]) => ({ paperId: 'paper-side-possessive',
+          blockKey: 'k-o', sentence, start, end, entryId: 'w:give', senseId: 'w:give#s1', blockHash: hashPhraseBlock(ownText) })), { source: 'editor' })
         activeSource = { ...phraseSource, paperId: 'paper-side-possessive', streams: [{ streamId: 'own', text: ownText, role: 'passage-body',
           groupId: 'g', flow: true, length: ownText.length, leaves: [{ kind: 'paragraph', id: 'p1', start: 0, end: ownText.length }] }] }
         const onOwn = async selectedText => {
@@ -1138,9 +1156,14 @@ evilRuntime.close()
         const own = await onOwn("give's")
         const noRow = await onOwn('run’s')
         const contraction = await onOwn("It's")
+        const beside = []
+        for (const text of ['gives', 'gives’', 'given']) beside.push([text, await onOwn(text)])
         activeSource = phraseSource
         check('side rows: a possessive selection finds the row of its noun, with the in-text sense',
           own.otter?.entryId === 'w:give' && own.otterSenseId === 'w:give#s1' && own.lookupSource === 'side-rows', JSON.stringify(own))
+        check('side rows: a word beside an apostrophe (gives’, ‘given’) takes the row and its in-text sense, with or without the mark',
+          beside.every(([, item]) => item.otter?.entryId === 'w:give' && item.otterSenseId === 'w:give#s1' && item.lookupSource === 'side-rows'),
+          JSON.stringify(beside.map(([text, item]) => [text, item.otter?.entryId, item.otterSenseId, item.lookupSource, item.reason])))
         check('a possessive without a row falls back to the noun by its word form; a contraction does not',
           noRow.otter?.entryId === 'w:run' && noRow.lookupSource === 'surface' && !contraction.otter, JSON.stringify({ noRow, contraction }))
       }

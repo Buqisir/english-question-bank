@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { readSelection, buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
 import {
-  anchorFromLegacy, anchorFromSelection, blockKeyOf, indexSourceBlocks, realign, sentenceDigest, sentenceRange, verifyAnchor,
+  anchorFromLegacy, anchorFromSelection, blockKeyOf, indexSourceBlocks, pagePlace, realign, sentenceDigest, sentenceRange, verifyAnchor,
 } from '../../shared/vocabulary-notebook/anchor.mjs'
 import { alignGloss } from '../../shared/vocabulary-notebook/highlight.mjs'
 import {
@@ -324,9 +325,20 @@ export function createVocabularyNotebookRuntime({
 
   // Index rows at an anchor: the block is matched by group + paragraph/question/option, as the index stores it.
   // surface: the selected word; a row of a possessive (author's) covers the noun only, so its end may be before the anchor's.
-  function indexRowsAt(paperId, anchor, viewer, surface = null) {
+  // stream: the page stream the anchor sits on. A paragraph with blanks or joined from print lines is written
+  // differently in the index (indexText.mjs), so the anchor's page range is converted before looking for rows.
+  function indexRowsAt(paperId, anchor, viewer, surface = null, stream = null) {
     const paper = indexedPaper(paperId, viewer)
     if (!paper) return null
+    const tail = surface === null ? 0 : nounPossessiveTail(surface)
+    const place = anchor.blockKind === 'paragraph' && stream ? pagePlace(stream, anchor) : null
+    if (place) {
+      const block = paper.blocks.find(item => item.groupId === anchor.groupId && item.blockKind === 'paragraph' && item.paragraphId === place.piece.id)
+      const at = block && indexRangeOf(place.piece, block.text, place.from, place.to)
+      if (!at) return { block: null, rows: [] }
+      return { block, rows: paper.rows.filter(row => row.blockKey === block.blockKey && row.sentenceStart + row.start === at[0]
+        && (row.sentenceStart + row.end === at[1] || row.sentenceStart + row.end === at[1] - tail)) }
+    }
     const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
       anchor.source === 'listening'
         ? item.blockKind === 'transcript' && item.paragraphId === anchor.segmentId && String(item.locator ?? '').endsWith(`:${anchor.sentenceId}`)
@@ -335,7 +347,6 @@ export function createVocabularyNotebookRuntime({
           || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
           || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
     if (!block) return { block: null, rows: [] }
-    const tail = surface === null ? 0 : nounPossessiveTail(surface)
     const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
       && row.start === anchor.start && (row.end === anchor.end || row.end === anchor.end - tail))
     return { block, rows }
@@ -344,7 +355,7 @@ export function createVocabularyNotebookRuntime({
   // Decide the word of one occurrence: otter index row → git otter occurrence → otter form → old dictionary.
   async function resolveWord({ paperId, anchor, surface, sentenceText, stream, streamRange, entryIdHint, senseIdHint, viewer, refineHeadword = false }) {
     const otter = otterDictionary()
-    const indexed = indexRowsAt(paperId, anchor, viewer, surface)
+    const indexed = indexRowsAt(paperId, anchor, viewer, surface, stream)
     if (entryIdHint !== undefined && entryIdHint !== null) {
       const entry = typeof entryIdHint === 'string' ? otter?.entryById(entryIdHint) : null
       if (!entry) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
@@ -681,6 +692,7 @@ export function createVocabularyNotebookRuntime({
     const key = {
       sourceKind: 'paper', paperId: prepared.paperId, blockId: prepared.anchor.blockId,
       sentenceDigest: sentenceDigest(prepared.sentenceText), start: prepared.anchor.start, end: prepared.anchor.end,
+      surface: prepared.surface,
     }
     const found = withStore(false, store => store.findOccurrence(userId, key))
     if (found) return { schemaVersion: NOTEBOOK_SCHEMA, state: 'occurrence-exists', contextId: found.contextId, entryId: found.entryId }

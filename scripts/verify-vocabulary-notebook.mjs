@@ -523,6 +523,24 @@ for (const [label, withIndex] of [['index row', ownIndex], ['word form', null]])
     && items[0].wordKey === 'w:author' && items[0].occurrenceCount === 2, JSON.stringify(items.map(item => [item.wordKey, item.occurrenceCount])))
   if (withIndex) check('the possessive takes the judged sense of its row', contexts.length === 2 && contexts.every(item => item.sense.senseId === 'w:author#s1' && !item.sense.pending), JSON.stringify(contexts.map(item => item.sense)))
 }
+// The same plural possessive collected without and with its mark (a double click leaves the mark out) is one place.
+const pluralText = 'The authors’ views differ. The authors agree.'
+papers.set('paper-plural', paperFixture({ paperId: 'paper-plural', body: pluralText }))
+for (const [label, forms] of [['bare first', ['authors', 'authors’']], ['mark first', ['authors’', 'authors']]]) {
+  index = null
+  const plural = makeRuntime(`plural-${label.replace(' ', '-')}.sqlite`)
+  const add = (word, from, mutation) => {
+    const at = pluralText.indexOf(word, from)
+    return plural.add('local', v1Body('reading-a/body', at, at + word.length, word, mutation, 'paper-plural'))
+  }
+  for (const word of forms) await add(word, 0, `mutation-plural-${label.replace(' ', '-')}-${word.length}`)
+  const contexts = (await plural.listPaper('local', 'paper-plural', { viewer })).revisions[0].groups.flatMap(group => group.entries.flatMap(entry => entry.contexts))
+  const items = plural.listWords('local', {}, { viewer }).items
+  check(`authors and authors’ at one place are one record (${label})`, items.length === 1 && items[0].occurrenceCount === 1 && contexts.length === 1,
+    JSON.stringify({ items: items.map(item => [item.wordKey, item.occurrenceCount]), contexts: contexts.length }))
+  await add('authors', 12, `mutation-plural-${label.replace(' ', '-')}-second`)
+  check(`another authors in the paper is its own record (${label})`, plural.listWords('local', {}, { viewer }).items[0].occurrenceCount === 2)
+}
 index = null
 const ownEarlier = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
 let ownOtter = ownEarlier

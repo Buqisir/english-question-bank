@@ -450,6 +450,7 @@ const registry = {
   'scripts/verify-sentence-analysis-interaction.mjs',
   'scripts/verify-sentence-analysis-browser.mjs',
   'scripts/verify-paper-dictionary.mjs',
+  'scripts/verify-otter-blank-lookup.mjs',
   'scripts/verify-otter-entry-sources.mjs',
   'scripts/verify-otter-index.mjs',
   'scripts/verify-otter-phrase-recall.mjs',

@@ -1,10 +1,12 @@
+import type { IndexBlank } from './indexText.mjs'
+
 export type PaperSelectionStream = {
   streamId: string
   text: string
   role: string
   groupId: string | null
   flow?: boolean
-  leaves: Array<{ kind: string; id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }> }>
+  leaves: Array<{ kind: string; id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }>; blanks?: IndexBlank[] }>
   length?: number
 }
 
@@ -26,5 +28,5 @@ export function validateTranslateSegments(
   source: PaperSelectionSource,
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>,
 ): unknown[]
-export function streamsFromProjectedGroup(group: unknown): PaperSelectionStream[]
+export function streamsFromProjectedGroup(group: unknown, inlinesById?: Map<string, unknown> | null): PaperSelectionStream[]
 export function sourcePartsOfInlines(inlines: unknown): Array<{ id: string; start: number; end: number }> | null

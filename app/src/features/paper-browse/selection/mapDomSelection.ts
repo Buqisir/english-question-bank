@@ -2,12 +2,15 @@ import {
   OPTION_BANK_ITEM_SELECTOR, OPTION_BANK_TEXT_SELECTOR, OPTION_TEXT_SELECTOR, PARAGRAPH_SELECTOR, QUESTION_SELECTOR,
   SELECTION_FORBIDDEN_SELECTOR, TABLE_CELL_SELECTOR,
 } from '../../../../../shared/paper-selection/domSelectors.mjs'
+import type { IndexBlank } from '../../../../../shared/paper-selection/indexText.mjs'
 
 type SourceLeaf = {
   kind: string
   id: string
   start: number
   end: number
+  sourceParts?: Array<{ id: string; start: number; end: number }>
+  blanks?: IndexBlank[]
 }
 
 type SourceStream = {
