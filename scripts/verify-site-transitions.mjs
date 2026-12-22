@@ -12,7 +12,7 @@
 //  4. 首页 → 浏览全部：100ms 内有回应。
 //  5. 浏览页点筛选胶囊：第一张卷行、列表的上沿不动。
 //  5b. 特色分类第二排（BUB-570）：选「模拟」出现，点开一类、点到城市、逐层退回、换到「真题」，卷行和列表上沿都不动，筛选结果对；
-//      1024、820 宽也不折行；只带 f.series 的链接看得见条件，搜索后列在结果上方、能去掉。
+//      1024、900、820 宽也不折行，右缘淡出；竖线每一步都看得见；只带 f.series 的链接看得见条件，搜索后列在结果上方、能去掉。
 //  6. 首页展开卷行：被点的那一行不动，页面不自己滚。
 //  7. 连点：点「个人空间」后马上点「獭獭词典」，只算最后一下，停在词典。
 //  8. 后退：首页滚下去，开整卷，再后退，回到原来的滚动位置。
@@ -726,6 +726,8 @@ async function main() {
         await act()
         const frames = await collect(page, 500)
         check(label(`特色分类 · ${name}：卷行和列表上沿不动`), ['row', 'list'].every(k => frames.after.every(f => f.o[k] && f.o[k].y === frames.base.o[k].y)), describe(frames, 'row'))
+        const dividers = await page.locator('.concierge-browse-chip-divider').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.width, r.height] }))
+        check(label(`特色分类 · ${name}：竖线看得见`), dividers.length > 0 && dividers.every(([w, h]) => w >= 1 && h >= 16), JSON.stringify(dividers))
         check(label(`特色分类 · ${name}：结果对`), await verify(), `${await rowCount()} rows, ${page.url()}`)
       }
       const series = () => new URL(page.url()).searchParams.get('f.series')
@@ -743,11 +745,19 @@ async function main() {
         async () => series() === null && await seriesRow.count() === 0)
       if (mode === 'desk') {
         // 平板和半屏窗口放不下 11 个城市：那一排横滑，不折行。
-        for (const width of [1024, 820]) {
+        for (const width of [1024, 900, 820]) {
           await page.setViewportSize({ width, height: 900 })
           await page.goto(`${origin}/?view=browse&f.sourceType=mock_exam`, { waitUntil: 'networkidle' })
           await page.waitForTimeout(600)
           await step(`${width} 宽点开「大市精选」`, () => chip('大市精选').click(), async () => series() === 'city' && await rowCount() === leafCount('city'))
+          // 右缘淡出 32px 提示还有；滚到头时最后一枚停在淡出之外。
+          const edge = await seriesRow.evaluate((el) => {
+            const gap = () => el.getBoundingClientRect().right - el.lastElementChild.getBoundingClientRect().right
+            const start = gap()
+            el.scrollLeft = el.scrollWidth
+            return { start, end: gap(), mask: getComputedStyle(el).maskImage }
+          })
+          check(label(`特色分类 · ${width} 宽：右缘淡出，滚到头最后一枚不被盖住`), edge.start < 0 && edge.end >= 32 && edge.mask.includes('linear-gradient'), JSON.stringify(edge))
         }
         await page.setViewportSize({ width: 1440, height: 900 })
       }
