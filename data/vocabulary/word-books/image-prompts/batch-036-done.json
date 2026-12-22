@@ -963,5 +963,55 @@
     "seq": 193,
     "outputFile": "otter-busy--s3--b036--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 190,
+    "outputFile": "otter-burn--s5--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-carry--s14--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-chance--s7--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-channel--s4--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-chapter--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "otter-card--s10--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-church--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-climate--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 206,
+    "outputFile": "otter-come-along--s1--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 207,
+    "outputFile": "otter-come-before--s1--b036--v3.svg",
+    "note": ""
   }
 ]

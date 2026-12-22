@@ -88,5 +88,50 @@
     "seq": 17,
     "outputFile": "otter-trade--s3--b045--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 23,
+    "outputFile": "otter-trip-up--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-trade--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 21,
+    "outputFile": "otter-transfer--s8--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 24,
+    "outputFile": "otter-trouble--s7--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 27,
+    "outputFile": "otter-tune-in--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 28,
+    "outputFile": "otter-tune--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 18,
+    "outputFile": "otter-train-of-thought--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 25,
+    "outputFile": "otter-true--s6--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 29,
+    "outputFile": "otter-turn-a-deaf-ear-to-sth--s1--b045--v3.svg",
+    "note": ""
   }
 ]

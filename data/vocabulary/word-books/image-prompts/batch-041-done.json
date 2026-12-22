@@ -173,5 +173,30 @@
     "seq": 28,
     "outputFile": "otter-cut--s19--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 37,
+    "outputFile": "otter-dead-end--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 38,
+    "outputFile": "otter-dead-end--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 39,
+    "outputFile": "otter-dead--s5--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 41,
+    "outputFile": "otter-deal--s8--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 44,
+    "outputFile": "otter-delicate--s4--b041--v3.svg",
+    "note": ""
   }
 ]
