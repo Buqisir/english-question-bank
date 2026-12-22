@@ -95,18 +95,27 @@
           "the week before",
           "the day before",
           "the day after",
+          "a few seconds",
+          "a couple of seconds",
+          "a couple seconds",
           "a few minutes",
           "a couple of minutes",
+          "a couple minutes",
           "a few hours",
           "a couple of hours",
+          "a couple hours",
           "a few days",
           "a couple of days",
+          "a couple days",
           "a few weeks",
           "a couple of weeks",
+          "a couple weeks",
           "a few months",
           "a couple of months",
+          "a couple months",
           "a few years",
-          "a couple of years"
+          "a couple of years",
+          "a couple years"
         ]
       }
     ]

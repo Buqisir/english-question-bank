@@ -179,6 +179,9 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['A tax on soft drinks came in.', 'w:soft-drink=soft drinks'],
       // 几个可换的词（pattern.swaps），中间照样夹冠词、修饰词
       ['It places an enormous strain upon our earth.', 'w:put-pressure-on=places an enormous strain upon'],
+      ['It places an enormous demand upon our earth.', 'w:make-demands-on=places an enormous demand upon'],
+      ['The job makes great demands on her time.', 'w:make-demands-on=makes great demands on'],
+      ['The teacher stepped in a few seconds later.', 'w:step-in=stepped in'],
       ['It puts the burden on creators.', 'w:put-pressure-on=puts the burden on'],
       ['Heat exerts pressure on the wall.', 'w:put-pressure-on=exerts pressure on'],
       ['We lay great emphasis on reading.', 'w:put-emphasis-on=lay great emphasis on'],
@@ -316,6 +319,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Exams put students under great pressure on test days.', 'w:put-pressure-on'],
       ['Put the stress on the second syllable.', 'w:put-pressure-on'],
       ['It places an enormous demand upon our earth.', 'w:put-pressure-on'],
+      ['There is a high demand on weekends.', 'w:make-demands-on'],
       ['I tell you what you need to know.', 'w:tell-you-what'],
       ['I see her every day.', 'w:i-see'],
       ['She was carried away in an ambulance.', 'w:be-carried-away'],
