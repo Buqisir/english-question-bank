@@ -2498,5 +2498,10 @@
     "seq": 488,
     "outputFile": "otter-pose--s2--b021r2r--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 10,
+    "outputFile": "otter-recall--s1--b021r1r--v3.svg",
+    "note": ""
   }
 ]
