@@ -975,7 +975,7 @@ function seedSmokeDatabase() {
   }
 }
 
-// 个人空间第一期：首页四块板、草稿卷列表的改名和删除（软删除），用真草稿卷（savePdf 时组的那份）走一遍。
+// 个人空间第一期：首页桌面、草稿卷列表的改名和删除（软删除），用真草稿卷（savePdf 时组的那份）走一遍。
 async function homeAndDraftShelf(page, origin, username, artifact) {
   const db = new DatabaseSync(userDataDbPath)
   try {
@@ -992,10 +992,10 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   assert.equal((await page.request.get(`${origin}/api/my-space/overview?learner=someone-else`)).status(), 403)
   await page.goto(`${origin}/?view=my-space`)
   await page.getByRole('heading', { name: '个人空间', level: 1 }).waitFor()
-  const today = page.getByRole('region', { name: '今天' })
-  await today.getByRole('link', { name: /^接着组卷/ }).waitFor()
-  await page.getByRole('link', { name: '已保存的 PDF', exact: true }).waitFor()
-  await page.getByRole('link', { name: '草稿卷', exact: true }).click()
+  // 首页改成桌面（BUB-571）：最上面「正在做的」摊着草稿卷；「我的东西」五样固定位置，名字后面跟着数量。
+  await page.getByRole('region', { name: '正在做的' }).getByRole('link', { name: /^接着组卷/ }).waitFor()
+  await page.getByRole('link', { name: /^已保存的 PDF，\d+ 份$/ }).waitFor()
+  await page.getByRole('link', { name: /^草稿卷，\d+ 份$/ }).click()
   await page.waitForURL(/spaceSection=drafts/)
   await page.getByRole('heading', { name: '草稿卷', level: 1 }).waitFor()
   const row = (title) => page.locator('.my-space-draft-row').filter({ hasText: title })
@@ -1023,7 +1023,7 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   // Later steps reload into the PDF cabinet, so leave the page there.
   await page.goto(`${origin}/?view=my-space&spaceSection=files`)
   await page.getByRole('heading', { name: '已保存的 PDF', level: 1 }).waitFor()
-  console.log('PASS desktop: home boards, draft shelf rename and soft delete')
+  console.log('PASS desktop: home desk, draft shelf rename and soft delete')
 }
 
 async function main() {
@@ -1083,7 +1083,7 @@ async function main() {
       // 全站过渡一期（BUB-499）：地址先变，旧页留到个人空间能画才换，所以等顶栏换成个人空间这一页的样子再看。
       await topbar.locator('button[aria-current="page"]').filter({ hasText: '个人空间' }).waitFor()
       assert.equal(await space.getAttribute('aria-current'), 'page')
-      const listening = page.getByRole('link', { name: '听力题本', exact: true }).first()
+      const listening = page.getByRole('link', { name: /^听力题本，/ }).first()
       await clickAtNaturalPosition(page, listening, index === 1)
       await page.waitForURL(/view=my-space.*spaceSection=listening-notebooks/)
       await page.getByRole('main', { name: '听力题本' }).getByRole('button', { name: '新建题本', exact: true }).waitFor()

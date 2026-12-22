@@ -1764,6 +1764,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             }) : undefined,
             onOpenVocabularyNotebook: paperId => openVocabularyNotebook(paperId ?? null),
             onOpenVocabularyReview: openVocabularyReview,
+            onOpenWordReview: openWordReview,
+            onFindQuestions: mySpaceOnBackToWorkbench,
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenPdfs: openMySpaceFiles,

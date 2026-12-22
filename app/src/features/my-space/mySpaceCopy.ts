@@ -1,8 +1,13 @@
 // 个人空间首页的界面文字集中写在这一处（方案「多语言」：给以后的越南语、印尼语、西班牙语界面留路），
 // 组件里不散写中文。数字由调用处传进来。
+const GROUP_TYPE_NAMES: Record<string, string> = {
+  listening: '听力理解', reading: '阅读理解', seven_choices: '七选五', cloze: '完形填空', grammar_cloze: '语法填空',
+  writing: '写作', continuation: '读后续写',
+}
+
 export const mySpaceCopy = {
   pageTitle: '个人空间',
-  today: '今天',
+  now: '正在做的',
   shelf: '我的东西',
   progress: '我的进展',
   progressExpand: '展开',
@@ -18,19 +23,24 @@ export const mySpaceCopy = {
   loading: '正在读取个人空间',
   retry: '重新读取',
   offline: (time: string) => `没连上服务器，显示的是 ${time} 的内容。`,
-  emptyAll: '做题、收生词、组卷以后，会出现在这里。',
+  blankTitle: '桌上还是一张白纸',
+  blankHint: '找一篇喜欢的文章，从它开始。',
   emptyAction: '去找题',
 
-  continueNotebook: (title: string) => `接着做「${title}」`,
+  stoppedAt: (time: string) => `${time}${/\d$/.test(time) ? ' ' : ''}停在这里`,
+  continueDraftAction: '接着组卷',
   continueNotebookMeta: (remaining: number) => `还有 ${remaining} 题没做`,
-  continueDraft: (title: string) => `接着组卷「${title}」`,
-  continueDraftMeta: (count: number) => `${count} 个题组`,
-  continueAction: '继续',
-  dueDictation: (count: number) => `${count} 道错题还没听写证据句`,
+  continueNotebookAction: '接着做',
+  dueDictation: '听写证据句',
+  dueDictationMeta: (count: number) => `${count} 道错题还没听写`,
   dueAction: '去听写',
   listeningToday: '今日听力',
   listeningTodayMeta: (remaining: number) => `还剩 ${remaining} 项`,
   listeningTodayAction: '去听',
+  wordReview: '该复习的词',
+  wordReviewMeta: (count: number) => `${count} 个`,
+  wordReviewAction: '复习',
+  groupType: (type: string) => GROUP_TYPE_NAMES[type] ?? '',
 
   notebooks: '听力题本',
   notebooksMeta: (count: number) => (count ? `${count} 本` : ''),
@@ -50,11 +60,13 @@ export const mySpaceCopy = {
   pdfPages: (count: number) => `${count} 页`,
   copybooks: '字帖',
   copybooksMeta: (count: number) => `${count} 份`,
+  stillEmpty: '还是空的',
   boardEmpty: {
-    notebooks: '听力题本还是空的',
-    vocabulary: '读卷时点词就能收进来',
-    drafts: '还没有草稿卷',
-    pdfs: '导出 PDF 后可以存在这里',
+    drafts: '选好的题会一张张叠在这里',
+    notebooks: '做听力时收一段，就有第一本',
+    vocabulary: '读卷时点一个词，就多一张卡',
+    pdfs: '导出的 PDF 可以存在这里',
+    copybooks: '好句可以做成字帖来练',
   },
 
   draftShelfTitle: '草稿卷',

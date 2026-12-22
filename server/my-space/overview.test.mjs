@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import { ensureMySpaceDatabaseShape } from './mySpace.mjs'
+import { readDraftPreview } from './draftPreview.mjs'
+import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
@@ -156,6 +158,17 @@ test('continue row prefers whichever of notebook or draft moved last', () => {
   assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1', listeningToday: null }).today.rows.map(row => row.source), ['draft-paper'])
 })
 
+function addWord(db, id, headword, at, pronunciations = [], deletedAt = null) {
+  db.prepare(`INSERT INTO vocabulary_notebook_words (id, user_id, word_key, headword, pronunciation_json, created_at, updated_at, last_added_at, deleted_at)
+    VALUES (?, 'u1', ?, ?, ?, ?, ?, ?, ?)`).run(id, id, headword, JSON.stringify(pronunciations), at, at, at, deletedAt)
+}
+
+function addOccurrence(db, wordId, paperId, paperTitle, at, deletedAt = null) {
+  db.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, paper_id, paper_title, group_id, group_label, sentence_text,
+      sentence_digest, surface, policy_version, created_at, updated_at, deleted_at) VALUES (?, 'u1', ?, ?, ?, 'g', '阅读 A', 's', 'd', 'x', 'v', ?, ?, ?)`)
+    .run(`${wordId}-${paperId}`, wordId, paperId, paperTitle, at, at, deletedAt)
+}
+
 test('pdf and vocabulary boards summarise counts and the latest two', () => {
   const db = new DatabaseSync(':memory:')
   ensureMySpaceDatabaseShape(db)
@@ -165,16 +178,22 @@ test('pdf and vocabulary boards summarise counts and the latest two', () => {
   pdf.run('a2', 'u1', '', 'a2.pdf', '2026-12-03 00:00:00')
   pdf.run('a3', 'u1', '三模', 'a3.pdf', '2026-12-02 00:00:00')
   pdf.run('a4', 'u2', '别人', 'a4.pdf', '2026-12-09 00:00:00')
-  db.exec(`
-    CREATE TABLE vocabulary_notebook_entries (id TEXT, user_id TEXT, paper_id TEXT, paper_title TEXT);
-    CREATE TABLE vocabulary_notebook_contexts (id TEXT, user_id TEXT, entry_id TEXT, created_at TEXT);
-    INSERT INTO vocabulary_notebook_entries VALUES ('e1','u1','p1','卷一'),('e2','u1','p1','卷一'),('e3','u1','p2','卷二'),('e4','u1','p3','卷三');
-    INSERT INTO vocabulary_notebook_contexts VALUES ('c1','u1','e1','2026-12-01T00:00:00Z'),('c2','u1','e2','2026-12-05T00:00:00Z'),('c3','u1','e3','2026-12-02T00:00:00Z');
-  `)
+  ensureVocabularyNotebookShape(db)
+  addWord(db, 'w1', 'reluctant', '2026-12-01T00:00:00Z')
+  addWord(db, 'w2', 'grasp', '2026-12-05T00:00:00Z', [{ pos: '动词', items: [{ dialect: '英', ipa: 'ɡrɑːsp' }] }])
+  addWord(db, 'w3', 'deleted', '2026-12-06T00:00:00Z', [], '2026-12-07T00:00:00Z')
+  addWord(db, 'w4', 'orphan', '2026-12-04T00:00:00Z')
+  addOccurrence(db, 'w1', 'p1', '卷一', '2026-12-01T00:00:00Z')
+  addOccurrence(db, 'w2', 'p1', '卷一', '2026-12-05T00:00:00Z')
+  addOccurrence(db, 'w1', 'p2', '卷二', '2026-12-02T00:00:00Z')
+  addOccurrence(db, 'w4', 'p3', '卷三', '2026-12-04T00:00:00Z', '2026-12-05T00:00:00Z')
+  addOccurrence(db, 'w3', 'p4', '卷四', '2026-12-06T00:00:00Z')
   const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
   assert.equal(overview.shelf.pdfs.count, 3)
   assert.deepEqual(overview.shelf.pdfs.recent.map(row => row.title), ['a2.pdf', '三模'])
-  assert.equal(overview.shelf.vocabulary.count, 3)
+  // 同一个词在两份卷里收过只算一个词；删掉的词和出处不算。
+  assert.equal(overview.shelf.vocabulary.count, 2)
+  assert.deepEqual(overview.shelf.vocabulary.latest, { headword: 'grasp', ipa: 'ɡrɑːsp' })
   assert.equal(overview.shelf.vocabulary.paperCount, 2)
   assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'p1', paperTitle: '卷一', entryCount: 2 }, { paperId: 'p2', paperTitle: '卷二', entryCount: 1 }])
   assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
@@ -313,4 +332,63 @@ test('copybooks: a read-only database whose table predates the index drops only 
     reader.close()
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+function bankWith(groups) {
+  const bank = new DatabaseSync(':memory:')
+  bank.exec(`CREATE TABLE passages (id TEXT PRIMARY KEY, material_text TEXT NOT NULL);
+    CREATE TABLE question_groups (id TEXT PRIMARY KEY, passage_id TEXT NOT NULL, group_type TEXT NOT NULL);
+    CREATE TABLE questions (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, question_no TEXT NOT NULL, stem TEXT NOT NULL, display_order INTEGER NOT NULL)`)
+  for (const [id, type, text, stems = []] of groups) {
+    bank.prepare('INSERT INTO passages VALUES (?, ?)').run(`p-${id}`, text)
+    bank.prepare('INSERT INTO question_groups VALUES (?, ?, ?)').run(id, `p-${id}`, type)
+    stems.forEach((stem, index) => bank.prepare('INSERT INTO questions VALUES (?, ?, ?, ?, ?)').run(`${id}-q${index}`, id, String(index + 1), stem, index))
+  }
+  return bank
+}
+
+function previewDrafts(db) {
+  db.exec(`CREATE TABLE draft_papers (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active',
+      current_marker INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL);
+    CREATE TABLE draft_paper_items (id TEXT PRIMARY KEY, draft_paper_id TEXT NOT NULL, group_id TEXT NOT NULL, source_paper_id TEXT,
+      order_index INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT '')`)
+  const add = (id, updatedAt, groups) => {
+    db.prepare('INSERT INTO draft_papers (id, user_id, title, updated_at) VALUES (?, ?, ?, ?)').run(id, 'u1', id, updatedAt)
+    groups.forEach((group, index) => db.prepare('INSERT INTO draft_paper_items (id, draft_paper_id, group_id, source_paper_id, order_index) VALUES (?, ?, ?, ?, ?)')
+      .run(`${id}-${index}`, id, group, 'paper-x', index))
+  }
+  return add
+}
+
+test('draft preview: opening text of the first readable group, blanks as numbers, listening shows stems only', () => {
+  const db = new DatabaseSync(':memory:')
+  const add = previewDrafts(db)
+  add('d1', '2026-12-01 10:00:00', ['gone', 'hidden', 'cloze'])
+  add('d2', '2026-12-01 11:00:00', ['listen'])
+  const bank = bankWith([['hidden', 'reading', 'secret'], ['cloze', 'cloze', `[表: fig-paper-x-table-1]\nThe __41__ of it.\n\n${'x'.repeat(3000)}`],
+    ['listen', 'listening', 'W: The answer is on Friday.', ['When will they meet?', '']]])
+  const visibility = { paperHidden: () => false, groupHidden: id => id === 'hidden' }
+  const preview = readDraftPreview({ userDb: db, bankDb: bank, draftPaperId: 'd1', visibility })
+  assert.equal(preview.groupType, 'cloze')
+  assert.equal(preview.paragraphs[0], 'The \u00a041\u00a0 of it.')
+  assert.ok(JSON.stringify(preview).length < 1300)
+  assert.deepEqual(readDraftPreview({ userDb: db, bankDb: bank, draftPaperId: 'd2', visibility }),
+    { groupType: 'listening', paragraphs: [], stems: [{ no: '1', stem: 'When will they meet?' }] })
+  assert.equal(readDraftPreview({ userDb: db, bankDb: bank, draftPaperId: 'd1', visibility: { ...visibility, paperHidden: () => true } }), null)
+})
+
+test('overview carries the preview of the draft on the desk and of the one on the shelf, and the review row', () => {
+  const db = new DatabaseSync(':memory:')
+  const add = previewDrafts(db)
+  add('d1', '2026-12-01 10:00:00', ['a'])
+  add('d2', '2026-12-02 10:00:00', ['b'])
+  const bankDb = bankWith([['a', 'reading', 'Text A'], ['b', 'reading', 'Text B']])
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1', bankDb, reviewToday: 12 })
+  assert.deepEqual(overview.today.rows.map(row => [row.source, row.preview?.paragraphs[0] ?? row.count]), [['draft-paper', 'Text B'], ['word-review', 12]])
+  assert.deepEqual(overview.shelf.drafts.recent.map(row => [row.id, row.preview?.paragraphs[0]]), [['d2', undefined], ['d1', 'Text A']])
+  // 题库读不出来：没有小样，首页照常。
+  bankDb.close()
+  const plain = buildMySpaceOverview({ db, learnerId: 'u1', bankDb })
+  assert.equal(plain.today.rows[0].id, 'd2')
+  assert.equal('preview' in plain.today.rows[0], false)
 })
