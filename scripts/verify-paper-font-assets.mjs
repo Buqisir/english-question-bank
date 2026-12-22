@@ -256,6 +256,25 @@ for (const face of webFaces) {
   }
   assert.equal(seen.size, 30930, 'complete original Chinese font character coverage')
 }
+// BUB-577: the sheet waits for every shard its characters need, and one character outside
+// core+supplement costs a whole fallback shard (~90 KB). Characters the published papers share
+// stay out of the fallback shards, and the files every paper downloads stay bounded.
+{
+  const { library } = JSON.parse(readFileSync(new URL('paper-font-corpus.json', import.meta.url)))
+  const everyPaperBudget = { 400: 520_000, 700: 170_000 }
+  for (const face of webFaces) {
+    const eager = face.shards.filter(shard => !/fallback/u.test(shard.path))
+    const covers = (shards, code) => shards.some(shard => shard.ranges.some(([from, to]) => from <= code && code <= to))
+    const late = Object.entries(library[face.weight])
+      .filter(([count]) => Number(count.slice(1)) >= library.minPapers[face.weight])
+      .flatMap(([, characters]) => [...characters])
+      .filter(character => !covers(eager, character.codePointAt(0)) && covers(face.shards, character.codePointAt(0)))
+    assert.deepEqual(late, [], `weight ${face.weight}: shared characters still in fallback shards; run generate-paper-web-fonts.py`)
+    const bytes = eager.reduce((sum, shard) => sum + shard.byteLength, 0)
+    assert.ok(bytes <= everyPaperBudget[face.weight], `weight ${face.weight}: core+supplement is ${bytes} bytes`)
+  }
+  console.log(`PASS: characters shared by the ${library.papers} published papers need no fallback font file`)
+}
 
 const cacheAsset = screenCore.find(asset => asset.weight === '400' && asset.family === 'EQB Source Han Serif')
 let cacheProbe

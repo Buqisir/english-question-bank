@@ -100,6 +100,22 @@ Han core shards cover fixed paper chrome. Weighted supplement shards derive
 from `scripts/paper-font-corpus.json`, and the remaining characters stay in
 on-demand shards. Update the census from the local benchmark's rendered
 paper lanes before regenerating it.
+
+The census has two parts. `400` and `700` come from the benchmark's rendered
+paper lanes. `library` (BUB-577) counts, for each character, how many published
+papers use it: regular characters used by at least 2 papers and every bold
+character join the supplement, because the paper page waits for each fallback
+file it needs (about 90 KB per file, often for one character). Papers added
+later bring new characters. Take a new census after a large batch of imports,
+or when `fallbackFilesPerPaper` p50 rises above 3:
+
+```sh
+node scripts/census-paper-font-corpus.mjs <paper-assets root> --manifest app/src/shared-ui/papersurface/paperWebFonts.json
+```
+
+It is read-only, prints characters and counts but no paper text, and runs on
+the production host through stdin. Copy its `library` line into the corpus file,
+keep `minPapers`, and regenerate.
 The generated fallback partition pins source identities and binary shard hashes.
 When a census character moves into the supplement, the fallback file keeps its
 bytes and URL. Its effective Unicode range no longer advertises that character.
