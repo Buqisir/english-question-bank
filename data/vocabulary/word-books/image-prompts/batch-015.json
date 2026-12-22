@@ -9,8 +9,8 @@
     "items": 493,
     "none": 94,
     "hands": 52,
-    "person": 131,
-    "people": 216,
+    "person": 130,
+    "people": 217,
     "noPeopleShare": 0.296,
     "sentenceTypes": {
       "new-owner-approved": 447,
@@ -12357,8 +12357,8 @@
       "sense": "交流；互动",
       "drawability": "B",
       "sentence": {
-        "english": "Online classes lack face-to-face interaction.",
-        "chinese": "网课缺少面对面的交流。",
+        "english": "Daily interaction with the nurses keeps the patients cheerful.",
+        "chinese": "每天和护士交流，让病人们保持好心情。",
         "highlight": "interaction",
         "type": "new-owner-approved"
       },
@@ -12370,15 +12370,16 @@
         "caption": "The teacher encourages interaction among students in class."
       },
       "draw": {
-        "scene": "A boy alone at a laptop at home, chin in hand.",
-        "avoid": "Screen with tiny faces, no text.",
-        "people": "person",
-        "sceneCategory": "home",
-        "altZh": "配图：网课缺少面对面的交流。",
-        "outputFile": "otter-interaction--s1--b015r2--v3.svg"
+        "scene": "A care home lounge: a nurse kneeling beside an old man's chair, both laughing over his photo album.",
+        "avoid": "No text.",
+        "people": "people",
+        "sceneCategory": "work",
+        "altZh": "配图：每天和护士交流，让病人们保持好心情。",
+        "outputFile": "otter-interaction--s1--b015r2r--v3.svg",
+        "clue": "a nurse kneeling beside an old man's chair, both laughing over his photo album"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Online classes lack face-to-face interaction. Scene: A boy alone at a laptop at home, chin in hand. Avoid: Screen with tiny faces, no text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Daily interaction with the nurses keeps the patients cheerful. Scene: A care home lounge: a nurse kneeling beside an old man's chair, both laughing over his photo album. Avoid: No text."
     },
     {
       "seq": 346,
