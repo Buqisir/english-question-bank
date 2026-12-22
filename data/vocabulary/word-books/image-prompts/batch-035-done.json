@@ -1783,5 +1783,15 @@
     "seq": 195,
     "outputFile": "otter-swim--s2--b035--v3.svg",
     "note": "换构图"
+  },
+  {
+    "seq": 328,
+    "outputFile": "otter-in-place--s1-r--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 178,
+    "outputFile": "otter-shadow--s2-r--b035--v3.svg",
+    "note": ""
   }
 ]

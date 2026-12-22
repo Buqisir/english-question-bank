@@ -203,5 +203,20 @@
     "seq": 34,
     "outputFile": "otter-calendar--s3--b046--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-population--s1--b046--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 42,
+    "outputFile": "otter-throughout--s1-r--b046--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-wide--s1-r--b046--v3.svg",
+    "note": ""
   }
 ]
