@@ -52,6 +52,7 @@ const base = {
   },
   frequentlyRed: { 'scripts/verify-often-red.mjs': 4, 'scripts/verify-often-red-slow.mjs': 9, 'scripts/verify-retired.mjs': 3 },
   readSource: (script) => sources[script] ?? null,
+  importClosure: (script) => new Set([script]),
 }
 
 // Owner 2026-12-15: only checks the change reaches, plus quick frequently-red ones; a fast
@@ -120,6 +121,7 @@ check('real registry: the 6d92b8c4 change selects verify-similar-workbench-swap'
       const file = path.join(rootDir, script)
       return existsSync(file) ? readFileSync(file, 'utf8') : null
     },
+    importClosure: (script) => new Set([script]),
   })
   assert.ok(result.selected.includes('scripts/verify-similar-workbench-swap.mjs'))
   assert.ok(result.selected.includes('scripts/verify-architecture-housekeeping.mjs'))
@@ -274,7 +276,7 @@ check('real repo: 12-10/11 misses are now required locally (a3-imposition, reord
   assert.ok(Object.keys(pick(['docs/agents/testing-cadence.md'])).length === 0)
 })
 
-// BUB-372: 9f3bf224 changed the font block embedded in every print HTML. main went red on fixed
+// BUB-372: 07246f7d changed the font block embedded in every print HTML. main went red on fixed
 // hashes and on a directory-wide declaration parity check, none of which named the changed files.
 check('a fixed-output check runs when its import graph reaches the change; slower ones than its limit are listed', () => {
   const digest = 'ab'.repeat(32)
@@ -290,13 +292,46 @@ check('a fixed-output check runs when its import graph reaches the change; slowe
   assert.deepEqual(pick(185).reasons['scripts/verify-pinned.mjs'], ['pinned'])
   assert.equal(pick(185).selected.includes('scripts/verify-pinned-far.mjs'), false)
   assert.deepEqual(pick(300).deferred, [{ script: 'scripts/verify-pinned.mjs', seconds: 300, reasons: ['pinned'] }])
-  assert.equal(pinsOutput("createHash('sha256'); compare(snapshots)"), true)
+  assert.equal(pinsOutput("createHash('sha256'); open('page-snapshots.json')"), true)
+  assert.equal(pinsOutput("createHash('sha256'); row.snapshot_json"), false)
   assert.equal(pinsOutput("createHash('sha256')"), false)
+})
+
+check('fixed output: found in a started test or a split parent, and when the check itself changed too', () => {
+  const digest = 'sha256:' + 'cd'.repeat(32)
+  const extra = {
+    'scripts/verify-starter.mjs': 'starts a test',
+    'scripts/x/render.test.mjs': `'${digest}'`,
+    'scripts/lib/data.mjs': `'${digest}'`,
+    'scripts/verify-plain.mjs': 'no fixed value in a check file',
+    'scripts/verify-own.mjs': `'${digest}'`,
+  }
+  const closures = {
+    'scripts/verify-starter.mjs': ['scripts/x/render.test.mjs', 'shared/print/fonts.mjs'],
+    'scripts/verify-plain.mjs': ['scripts/lib/data.mjs', 'shared/print/fonts.mjs'],
+    'scripts/verify-own.mjs': ['shared/print/fonts.mjs'],
+    'scripts/verify-big-a.mjs': ['scripts/verify-big.mjs', 'shared/print/fonts.mjs'],
+  }
+  const result = selectShipChecks({
+    ...base,
+    registered: [...base.registered, 'scripts/verify-starter.mjs', 'scripts/verify-plain.mjs', 'scripts/verify-own.mjs'],
+    durations: { ...base.durations, 'scripts/verify-big-b.mjs': 130, 'scripts/verify-starter.mjs': 10, 'scripts/verify-plain.mjs': 1, 'scripts/verify-own.mjs': 185 },
+    readSource: (file) => file === 'scripts/verify-big.mjs' ? `'${digest}'` : extra[file] ?? base.readSource(file),
+    importClosure: (script) => new Set([script, ...(closures[script] ?? [])]),
+    changedFiles: ['shared/print/fonts.mjs', 'scripts/verify-own.mjs'],
+  })
+  for (const script of ['scripts/verify-starter.mjs', 'scripts/verify-own.mjs', 'scripts/verify-big-a.mjs', 'scripts/verify-big-b.mjs']) {
+    assert.deepEqual(result.reasons[script], ['pinned'], script)
+  }
+  assert.equal(result.selected.includes('scripts/verify-plain.mjs'), false)
+  assert.deepEqual(result.deferred, [])
+  assert.throws(() => selectShipChecks({ ...base, importClosure: undefined, changedFiles: [] }), TypeError)
 })
 
 check('a check that lists the directory of a changed file runs; top-level names and plain mentions do not count', () => {
   const list = ['read', 'dirSync'].join('')
   assert.deepEqual(scannedChanges(`${list}('shared/print')`, ['shared/print/fonts.d.mts', 'shared/other/a.mjs']), ['shared/print/fonts.d.mts'])
+  assert.deepEqual(scannedChanges(`${list}(new URL('../shared/print/', import.meta.url))`, ['shared/print/a.mjs']), ['shared/print/a.mjs'])
   assert.deepEqual(scannedChanges(`${list}('shared')`, ['shared/print/fonts.d.mts']), [])
   assert.deepEqual(scannedChanges("open('shared/print')", ['shared/print/fonts.d.mts']), [])
 })
@@ -318,7 +353,7 @@ check('real repo: the BUB-372 font block change selects the checks that turned m
     importClosure: (script) => graph.closure([script]),
   })
   for (const script of ['scripts/verify-companion-analysis-snapshots.mjs', 'scripts/verify-source-reference-scoring-v4.mjs',
-    'scripts/verify-paper-surface-mjs-declaration-parity.mjs']) {
+    'scripts/verify-paper-surface-mjs-declaration-parity.mjs', 'scripts/verify-nck1-writing-notice-numbering.mjs']) {
     assert.ok(result.selected.includes(script), `paperFonts.mjs must select ${script}`)
   }
 })
