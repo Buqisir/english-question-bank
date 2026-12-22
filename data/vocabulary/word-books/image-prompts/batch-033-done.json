@@ -1613,5 +1613,30 @@
     "seq": 338,
     "outputFile": "otter-pick-up--s8--b033--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 151,
+    "outputFile": "otter-flash--s3--b033--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 12,
+    "outputFile": "otter-bin--s1--b033--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 58,
+    "outputFile": "otter-weather--s2--b033--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 298,
+    "outputFile": "otter-defend--s2--b033--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 104,
+    "outputFile": "otter-minor--s2-r--b033--v3.svg",
+    "note": ""
   }
 ]

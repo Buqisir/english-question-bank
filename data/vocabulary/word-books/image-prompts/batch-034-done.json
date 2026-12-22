@@ -1658,5 +1658,55 @@
     "seq": 359,
     "outputFile": "otter-vivid--s3--b034--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 145,
+    "outputFile": "otter-quit--s4--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 156,
+    "outputFile": "otter-slip--s3--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 213,
+    "outputFile": "otter-conduct--s2--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 246,
+    "outputFile": "otter-fluent--s2--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 302,
+    "outputFile": "otter-open-up--s2--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 303,
+    "outputFile": "otter-operation--s4--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 304,
+    "outputFile": "otter-orange--s2--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-pepper--s2--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 329,
+    "outputFile": "otter-sea--s4--b034--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 332,
+    "outputFile": "otter-shake-off--s1--b034--v3.svg",
+    "note": "换构图"
   }
 ]

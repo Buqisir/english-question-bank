@@ -1738,5 +1738,30 @@
     "seq": 359,
     "outputFile": "otter-hit--s6--b032--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 264,
+    "outputFile": "otter-faint--s1--b032--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 256,
+    "outputFile": "otter-sacrifice--s2-r--b032--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 295,
+    "outputFile": "otter-go-up--s3--b032--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 1,
+    "outputFile": "otter-signal--s4-r--b032--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 154,
+    "outputFile": "otter-exhaust--s3-r--b032--v3.svg",
+    "note": ""
   }
 ]
