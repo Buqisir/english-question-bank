@@ -130,7 +130,8 @@ export function analyzeSentence(text, data, known, { target = null } = {}) {
     while (at < chars.length && !/[\p{L}\p{N}]/u.test(chars[at])) at++
     firstWordAt.add(at)
   }
-  const glossedAt = end => GLOSS_AFTER.test(chars.slice(end).join(''))
+  // 所有格的行只盖名词（monarch’s 盖 monarch），词尾后面的注释也算这个词的。
+  const glossedAt = end => GLOSS_AFTER.test(chars.slice(end).join('').replace(/^['‘’]s?(?![\p{L}\p{N}])/iu, ''))
   // 连着两个以上大写开头的词（Heatherwick Studio、Henning Noske）按专名算。
   const wordSpans = [...text.matchAll(/\p{Script=Latin}[\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{M}\p{N}]+)*/gu)].map(m => {
     const start = cp(text.slice(0, m.index)).length

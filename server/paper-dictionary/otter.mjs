@@ -6,6 +6,7 @@ import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhra
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
@@ -433,8 +434,11 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (phraseAliases.has(phrase)) return phraseAliases.get(phrase)
     return phraseAliases.get(phrase.replace(/\b(?:my|your|his|her|its|our|their)\b/g, "one's"))
   }
+  // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。点词、查词框、生词本都走这里。
   function findId(surface) {
-    const id = rawFindId(surface)
+    const base = nounPossessiveBase(surface)
+    const own = rawFindId(surface)
+    const id = own || base === null ? own : rawFindId(base)
     return id ? keptId(id) : id
   }
   return {

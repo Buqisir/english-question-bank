@@ -2,7 +2,7 @@
 // 主线程这边只做两件事：把选区换成（题组, 块定位, 块哈希, 块内 code point 区间），送给 insights worker 的 otterAt；
 // 再把 worker 回来的行对回选区，转成保留词条和义项（entry-redirects 在主线程的词典里）。查库只在 worker 里。
 import { codePointOffset, hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
-import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { leafLocator } from './otter.mjs'
 
 // 一次选区最多查这么多块（跨段划选也就两三块）。
@@ -67,8 +67,7 @@ export function matchSideRows({ spans, answers, word, otter, senseOf }) {
   let match = null
   let wordRows = 0
   // 点 author's 选中的是整个词，出现行只盖 author：结尾按去尾后的词对。
-  const possessiveBase = word ? nounPossessiveBase(word.surface) : null
-  const tail = possessiveBase === null ? 0 : [...word.surface].length - [...possessiveBase].length
+  const tail = word ? nounPossessiveTail(word.surface) : 0
   spans.forEach((span, at) => {
     const answer = answers?.[at]
     if (answer?.state !== 'ok') return

@@ -20,5 +20,15 @@ const POSSESSIVE = /^(.*[\p{L}\p{M}\p{N}])(?:['‘’]s|(?<=s)['‘’])$/iu
  */
 export function nounPossessiveBase(word) {
   const base = POSSESSIVE.exec(String(word ?? ''))?.[1] ?? null
-  return base === null || NOT_POSSESSIVE.has(base.toLowerCase()) ? null : base
+  // 只认一个词：so that's、over there's 这种划选的几个词，词尾是缩写，封闭表按整个词身比对拦不住。
+  return base === null || /\s/u.test(base) || NOT_POSSESSIVE.has(base.toLowerCase()) ? null : base
+}
+
+/**
+ * 词尾有几个 code point（author's → 2，students' → 1，不是名词所有格 → 0）。
+ * 出现行只盖名词，卷面选区盖整个词：按选区找行时，行的结尾等于选区结尾，或等于选区结尾减去它，都算同一处。
+ */
+export function nounPossessiveTail(word) {
+  const base = nounPossessiveBase(word)
+  return base === null ? 0 : [...String(word)].length - [...base].length
 }

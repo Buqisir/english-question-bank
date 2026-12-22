@@ -494,6 +494,45 @@ check('index sense and stats are used when the index is ready', indexed.frequenc
     .some(context => context.sense.senseId === 'w:approach#s1' && context.sense.pending === false))
 index = null
 
+// BUB-562: a noun possessive is saved whole (author's) but is the same word as its noun, with the index row (which
+// covers the noun only), by its form alone, and when an earlier save without an entry is upgraded.
+const ownText = "The author’s view is clear. The author agrees. It’s an approach."
+papers.set('paper-own', paperFixture({ paperId: 'paper-own', body: ownText }))
+const ownAdd = (target, word, from, mutation) => {
+  const at = ownText.indexOf(word, from)
+  return target.add('local', v1Body('reading-a/body', at, at + word.length, word, mutation, 'paper-own'))
+}
+const ownHash = hashPhraseBlock(ownText)
+const ownRows = match('paper-own', { raw: ownText, groupId: 'reading-a', kind: 'paragraph', id: 'para-a1', hash: ownHash })
+check('the possessive row covers the noun only', ownRows.some(row => row.entryId === 'w:author' && row.start === 4 && row.end === 10))
+const ownIndex = {
+  ready: true, generation: 1, entryStats: () => ({}),
+  listPaperOccurrences: () => ({
+    blocks: [{ blockKey: 'b1', groupId: 'reading-a', blockKind: 'paragraph', paragraphId: 'para-a1', text: ownText, blockHash: ownHash }],
+    rows: ownRows.map(row => ({ ...row, blockKey: 'b1', senseId: row.entryId === 'w:author' ? 'w:author#s1' : null, senseSource: 'agent', ambiguous: false })),
+  }),
+}
+for (const [label, withIndex] of [['index row', ownIndex], ['word form', null]]) {
+  index = withIndex
+  const own = makeRuntime(`own-${withIndex ? 'index' : 'form'}.sqlite`)
+  const possessive = await ownAdd(own, 'author’s', 0, `mutation-own-${label.replace(' ', '-')}`)
+  const plain = await ownAdd(own, 'author', 12, `mutation-noun-${label.replace(' ', '-')}`)
+  const items = own.listWords('local', {}, { viewer }).items
+  const contexts = (await own.listPaper('local', 'paper-own', { viewer })).revisions[0].groups[0].entries[0].contexts
+  check(`author’s and author are one word (${label})`, possessive.entryId === plain.entryId && items.length === 1
+    && items[0].wordKey === 'w:author' && items[0].occurrenceCount === 2, JSON.stringify(items.map(item => [item.wordKey, item.occurrenceCount])))
+  if (withIndex) check('the possessive takes the judged sense of its row', contexts.length === 2 && contexts.every(item => item.sense.senseId === 'w:author#s1' && !item.sense.pending), JSON.stringify(contexts.map(item => item.sense)))
+}
+index = null
+const ownEarlier = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
+let ownOtter = ownEarlier
+const ownUpgrade = makeRuntime('own-upgrade.sqlite', { getOtterDictionary: () => ownOtter })
+await ownAdd(ownUpgrade, 'author’s', 0, 'mutation-own-before')
+ownOtter = otter
+check('an author’s saved before this rule becomes the word author', ownUpgrade.listWords('local', {}, { viewer }).items[0].wordKey === 'w:author')
+check('a contraction is not cut to its pronoun, nor at the end of several words', otter.findId('it’s') !== 'w:it'
+  && ["so that's", "over there's", "no matter what's", "provided that's"].every(text => !otter.findId(text) && !otter.search(text, null)) && otter.findId("author's") === 'w:author' && otter.search("author's", null)?.entryId === 'w:author')
+
 // A word the otter dictionary lacks stays surface:/lemma: and is upgraded when the dictionary knows its form.
 const missingOtter = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
 let currentOtter = missingOtter
