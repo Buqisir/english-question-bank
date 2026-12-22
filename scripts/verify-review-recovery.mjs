@@ -496,9 +496,12 @@ try {
     for (let attempt = 0; attempt < 150; attempt++) {
       assert.equal(api.exitCode, null, apiLog)
       if (apiLog.includes('API listening')) {
+        // The dictionary loads right after start-up and holds the event loop (1.5 s locally, 2.6 s with
+        // busy CPUs, over 3 s on CI 2026-12-22): a request that times out here means "not ready yet".
         const response = await fetch(`http://127.0.0.1:${port}/api/import-agent-reviews/papers/${revision.paperId}`, {
           headers: { authorization: `Bearer ${agentToken}` }, signal: AbortSignal.timeout(3000),
-        })
+        }).catch(error => { if (error.name !== 'TimeoutError') throw error; return null })
+        if (!response) continue
         assert.equal(response.status, 200, apiLog)
         status = await response.json()
         if (status.subjectBackfill?.schema?.legacyPresent) break

@@ -15,6 +15,7 @@ import { validateSourceReferences, sourceReferenceFigures } from '../server/pape
 import { sourceReferenceScoringScopes } from '../server/paper-import/sourceReferenceScoringScope.mjs'
 import { computeLineFacts } from './import-pipeline/ocr-line-facts.mjs'
 import { matchesLineRole } from './import-pipeline/ocr-line-roles.mjs'
+import { embeddedPaperFontCss } from '../server/paper-fonts.mjs'
 import { buildAnswerOnlyHtml } from '../server/answer-renderer.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
@@ -267,7 +268,13 @@ const legacySha = sha256(legacyBytes)
 assert.equal(legacySha, 'sha256:a28d4e32293270549baf3d01bada57b71f94ce9f5abdc9f4a0ad1bfa7b7200ba',
   'v3 exact historical fixture bytes must not be relabeled or rewritten')
 const legacyHtml = buildAnswerOnlyHtml(legacy)
-assert.equal(sha256(legacyHtml), 'sha256:14611297eba4f84bd960c817351416965f30eb580ae64012a328634f1c0860f6',
+// BUB-372 appended four superscript/subscript faces to the embedded paper font
+// block. With the six-face block of b06ed92c in its place the HTML still hashes
+// to that commit's value, so the digest pins everything but those four rules.
+const fontCss = embeddedPaperFontCss()
+const sixFaceCss = fontCss.split('\n@font-face').slice(0, 6).join('\n@font-face')
+assert(legacyHtml.includes(fontCss))
+assert.equal(sha256(legacyHtml.replaceAll(fontCss, () => sixFaceCss)), 'sha256:14611297eba4f84bd960c817351416965f30eb580ae64012a328634f1c0860f6',
   'v3 exact HTML from b06ed92c must stay unchanged')
 assertSealedSourceReferenceReplay({ ...legacy, sourceReferencesBytes: legacyBytes,
   receipt: { revisionId: 'frozen-v3-fixture', bundleDigest: sha256('frozen-v3-bundle'),
