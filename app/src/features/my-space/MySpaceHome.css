@@ -1,5 +1,5 @@
-/* 个人空间首页（第一期）。颜色、间距只用 tokens.css 和桌面色阶变量；页底、页题沿用 MySpacePage.css 的 .my-space-page / .my-space-heading。
- * 一层一种画法：今天是行（一张板里一列行），我的东西是板（2×2，窄屏单列），进展是条（二期）。 */
+/* 个人空间首页和它的两个列表子页（草稿卷、字帖）共用的样子：页底、页题、分层、列表行。颜色、间距只用 tokens.css 和桌面色阶变量；
+ * 页底、页题沿用 MySpacePage.css 的 .my-space-page / .my-space-heading。首页自己的桌面摆法在 mySpaceDesk.css。 */
 
 /* 页底、页题照 PDF 文件柜那一页（MySpacePage.css）：首页不加载那份样式，这里写同样的值。 */
 .my-space-home {
@@ -56,24 +56,6 @@
   padding: 0 2px;
 }
 
-.my-space-home-empty {
-  color: var(--desk-muted);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 4px;
-  padding: 0 2px;
-}
-
-.my-space-shelf {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.my-space-shelf-cell { min-width: 0; }
-
-.my-space-board { margin: 0; min-width: 0; }
-
 /* ── 行（照首页 .home-row 的排法：图标 16、正文、右边时间 / 动作 / 箭头） ── */
 .my-space-line {
   align-items: center;
@@ -83,13 +65,6 @@
   grid-template-columns: 16px minmax(0, 1fr) auto;
   text-align: left;
 }
-
-.my-space-line--no-icon {
-  /* 没图标的行（最近两条）字和上面标题的字对齐：留出图标那一格。 */
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-}
-
-.my-space-line--no-icon::before { content: ''; }
 
 .my-space-line-icon {
   color: var(--desk-muted);
@@ -123,16 +98,6 @@
   white-space: nowrap;
 }
 
-.my-space-line--head .my-space-line-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.my-space-line--recent .my-space-line-title {
-  color: var(--eqb-color-text-secondary);
-  font-weight: 400;
-}
-
 .my-space-line-meta {
   color: var(--desk-muted);
   font-size: 13px;
@@ -153,12 +118,6 @@
   white-space: nowrap;
 }
 
-.my-space-line-chevron {
-  color: var(--desk-muted);
-  display: grid;
-  place-items: center;
-}
-
 /* 只在窄屏出现：标题下一行的更新时间（字帖列表）。宽屏时间在行尾。 */
 .my-space-line-time-below { display: none; }
 
@@ -169,17 +128,7 @@
   gap: 32px;
 }
 
-.my-space-skeleton-line {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 var(--eqb-space-4);
-}
-
-.my-space-skeleton-line + .my-space-skeleton-line { border-top: 1px solid var(--eqb-color-border-subtle); }
-
-/* ── 窄屏：单列；首屏只露出今天和四块板的标题行，最近两条收起（点标题进完整列表）。触控区 ≥ 44（行最小高 48）。 ── */
+/* ── 窄屏 ── */
 @media (max-width: 520px) {
   .my-space-home .my-space-heading h1 { font-size: 23px; }
 }
@@ -190,13 +139,6 @@
     padding-top: 20px;
   }
 
-  .my-space-shelf {
-    gap: 12px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .my-space-line--recent { display: none; }
-
   .my-space-line-time { display: none; }
 
   .my-space-line-time-below {
@@ -204,9 +146,6 @@
     flex-basis: 100%;
   }
 }
-
-/* 小海湾入口（K1 临时一行）：没有图标，文字和上面几行的左边对齐；K2 矮条上线后整行替换。 */
-.my-space-cove-line { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* 子页页题右边放一个动作（字帖列表的「新建字帖」）：宽屏同一行靠右，窄屏换到标题下面。 */
 .my-space-heading-row {
