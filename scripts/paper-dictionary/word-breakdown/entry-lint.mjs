@@ -8,7 +8,9 @@
 //   spellingPair 英美拼写两个都立了词条、互相不挂变体（colourful/colorful；规矩同 e-mail→email、labour→labor）
 //   senseOrder   同一词性里义项不按来源词典顺序（id 编号）排、又没在 promotion-sense-order.json 登记理由（empower 授权/赋能）；
 //                生成器按来源顺序编 id，显示顺序要改只能走登记，id 不动
-// 确实例外的写进 EXCEPTIONS，带理由。
+//   causativePair 同一词条两条 v. 释义只差「使」字（使变深／变深）：写成一条「（使）……」。这条对全部单词词条查
+//   sensePair    新升词条同词性的两个义项没在 promotion-sense-pairs.json 登记区别（accidentally 偶然地／无意中）
+// 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
 const EXCEPTIONS = {
@@ -102,4 +104,59 @@ export function extendSenseLedger(entries, ledger) {
     for (const sense of entry.senses ?? []) row[sense.senseId] ??= sense.pos
   }
   return Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)))
+}
+
+// —— 同词性分不开的义项对（规划 12-21）——
+// promotion-sense-pairs.json：
+//   baseline  上这条检查之前已升词条里逐对判过「该留」的
+//   pending   已定要并、还没套用到词条的（套用后从这里删）
+//   judged    之后新升的：两个义项各一句例句，加一句「释义互换后为什么读不通」；写不出就该并，不登记
+//   causative 只差「使」字但确实要分两条的，带理由
+const splitGloss = gloss => gloss.replace(/[（(].*?[)）]/gu, '').split(/[；，]/u).filter(Boolean)
+const glossCores = gloss => new Set(splitGloss(gloss).map(part => part.replace(/^(?:使|把|令)?(?:……|…)?/u, '').replace(/^(?:变得|变)?(?:更|越来越)?/u, '')).filter(Boolean))
+const isCausative = gloss => splitGloss(gloss).some(part => /^[使把令]/u.test(part))
+const isVerb = pos => /^v/u.test(pos ?? '')
+
+export function isCausativePair(a, b) {
+  if (!isVerb(a.pos) || a.pos !== b.pos || isCausative(a.glossZh) === isCausative(b.glossZh)) return false
+  const cores = glossCores(a.glossZh)
+  return [...glossCores(b.glossZh)].some(core => cores.has(core))
+}
+
+export function sensePairKey(a, b) {
+  return [a, b].map(id => id.split('#')[1]).sort((x, y) => x.localeCompare(y, 'en', { numeric: true })).join('/')
+}
+
+// 例句要真的用到这个词：至少含词形，或去掉词尾 e/y 后的词干。
+const usesWord = (sentence, word) => sentence.toLowerCase().includes(word.toLowerCase().replace(/[ey]$/u, ''))
+
+export function judgedPairProblems(entry, pair, record) {
+  const ids = pair.split('/').map(id => `${entry.entryId}#${id}`)
+  const [a, b] = ids.map(id => record?.examples?.[id]?.trim() ?? '')
+  if (!a || !b) return ['两个义项要各写一句例句']
+  if (a === b) return ['两句例句不能相同']
+  if (![a, b].every(sentence => usesWord(sentence, entry.headword))) return ['例句里没有这个词']
+  if (!record.swap?.trim()) return ['没写释义互换后为什么读不通（swap）']
+  return []
+}
+
+export function sensePairProblems(entry, registry) {
+  const problems = []
+  const id = entry.entryId
+  const promoted = Boolean(entry.indexTier || entry.curriculumRoot)
+  const senses = entry.senses ?? []
+  senses.forEach((a, at) => {
+    for (const b of senses.slice(at + 1)) {
+      if (a.pos !== b.pos) continue
+      const pair = sensePairKey(a.senseId, b.senseId)
+      if (registry.pending?.[id]?.includes(pair)) continue
+      const detail = `${id} ${pair} ${a.glossZh}／${b.glossZh}`
+      if (isCausativePair(a, b) && !registry.causative?.[id]?.[pair]?.trim()) problems.push({ rule: 'causativePair', detail })
+      if (!promoted || registry.baseline?.[id]?.includes(pair)) continue
+      const record = registry.judged?.[id]?.[pair]
+      if (!record) problems.push({ rule: 'sensePair', detail })
+      else for (const why of judgedPairProblems(entry, pair, record)) problems.push({ rule: 'sensePair', detail: `${detail}：${why}` })
+    }
+  })
+  return problems
 }

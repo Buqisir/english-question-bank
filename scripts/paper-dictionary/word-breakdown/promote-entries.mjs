@@ -22,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
-import { lintPromotedEntry, senseLedgerProblems } from './entry-lint.mjs'
+import { lintPromotedEntry, senseLedgerProblems, sensePairProblems } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const args = process.argv.slice(2)
@@ -30,6 +30,11 @@ const option = name => { const at = args.indexOf(name); return at >= 0 ? args[at
 const dryRun = args.includes('--dry-run')
 const dataDir = path.join(rootDir, 'server/paper-dictionary/otter-data')
 const entriesDir = path.join(dataDir, 'entries')
+// 这一批先在内存里攒齐，全部查过才落盘；同批的词互相引用（词根读音、构词行）也从这里读。
+const built = new Map()
+const entryFile = id => path.join(entriesDir, `${id.replace(/^w:/u, 'w-')}.json`)
+const hasEntry = id => built.has(id) || existsSync(entryFile(id))
+const readEntry = id => built.get(id) ?? JSON.parse(readFileSync(entryFile(id), 'utf8'))
 // --scope：默认 1,446 那批（promotion-scope.json）；补漏批用 promotion-scope-gap.json，拆词表外的词自带 row。
 const scope = JSON.parse(readFileSync(path.resolve(import.meta.dirname, option('--scope') ?? 'promotion-scope.json'), 'utf8'))
 const scopeRows = new Map(scope.words.filter(row => row.row).map(row => [row.word, row.row]))
@@ -91,8 +96,7 @@ function fromEcdict(phonetic) {
 // 合成词底层词典没读音：按部件词条拼。连字符的（far-reaching）前次重音、后主重音，连写的（parkland）重音在前、后部件不标。
 function compoundIpa(word, row) {
   if (row.kind !== 'compound' || !row.parts) return null
-  const fileOf = id => path.join(entriesDir, `${id.replace(/^w:/u, 'w-')}.json`)
-  const parts = row.parts.map(([, , id]) => id && existsSync(fileOf(id)) ? JSON.parse(readFileSync(fileOf(id), 'utf8')) : null)
+  const parts = row.parts.map(([, , id]) => id && hasEntry(id) ? readEntry(id) : null)
   // 部件就是词条原形才拼（far-reaching 的 reaching 不是 reach 的读音）。
   if (parts.some((part, at) => !part?.ipa?.uk || !part?.ipa?.us || part.headword !== row.parts[at][0])) return null
   const bare = ipa => ipa.replace(/^\/|\/$/gu, '').replace(/\(r\)$/u, '').replace(/[ˈˌ]/gu, '')
@@ -114,9 +118,8 @@ function composedIpa(row) {
   if (suffixes.some(([text]) => !SUFFIX_IPA[text])) return null
   // necessary → necessarily 重音后移（/ˌnesəˈserəli/），不拼。
   if (/ary$/u.test(parts[at][0]) && suffixes.some(([text]) => text === 'ly')) return null
-  const file = path.join(entriesDir, `${row.base.replace(/^w:/u, 'w-')}.json`)
-  if (!existsSync(file)) return null
-  const base = JSON.parse(readFileSync(file, 'utf8'))
+  if (!hasEntry(row.base)) return null
+  const base = readEntry(row.base)
   const spelled = parts[at][0]
   const build = (ipa, uk) => {
     if (!ipa) return null
@@ -184,7 +187,7 @@ function buildEntry(word) {
   const row = breakdowns.words[word] ?? scopeRows.get(word)
   if (!row) return { skip: '拆词表里没有' }
   const entryId = `w:${word}`
-  if (existsSync(path.join(entriesDir, `w-${word}.json`))) return { skip: '已有词条' }
+  if (hasEntry(entryId)) return { skip: '已有词条' }
   const groups = groupsOf.all(word).filter(group => POS[group.pos])
   const picked = []
   for (const group of groups) {
@@ -293,7 +296,7 @@ function buildEntry(word) {
       const tags = JSON.parse(tagsJson)
       if (form === word || tags.some(tag => BAD_FORM_TAGS.has(tag)) || !/^[a-z][a-z-]*$/u.test(form) || (word.endsWith('ly') && /li(?:er|est)$/u.test(form)) || /(?:eth|est)$/u.test(form) && group.pos === 'verb') continue
       // badly 的 worse/worst、greatly 的 greater：别的词条的词头、而且是比较级的，不收（worse 由 w:worse 独占）。
-      if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && existsSync(path.join(entriesDir, `w-${form}.json`))) continue
+      if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && hasEntry(`w:${form}`)) continue
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && !form.startsWith(word.replace(/y$/u, ''))) continue
       // beloveder、worthlesser：-ed/-less/-ful/-ing 形容词不出 -er/-est（ECDICT 机械给的）。
       if (tags.some(tag => tag === 'comparative' || tag === 'superlative') && /(?:ed|less|ful|ing)$/u.test(word)) continue
@@ -321,8 +324,7 @@ function buildEntry(word) {
   }
 
   // 构词行（词条页标题下）：链到的词条要在，链接带词头；部件缺词条的合成词不出这一行（同拆词卡）。
-  const link = id => { const file = id && path.join(entriesDir, `${id.replace(/^w:/u, 'w-')}.json`)
-    return file && existsSync(file) ? { entryId: id, headword: JSON.parse(readFileSync(file, 'utf8')).headword } : null }
+  const link = id => id && hasEntry(id) ? { entryId: id, headword: readEntry(id).headword } : null
   const compoundParts = row.kind === 'compound' && row.parts?.every(([, , id]) => link(id)) ? row.parts : null
   const morphology = row.kind === 'rootOf' ? (link(row.related) ? { kind: 'rootOf', related: link(row.related) } : null)
     : compoundParts ? { kind: 'compound', parts: compoundParts.map(([text, , id]) => ({ text, kind: 'part', entryId: id })),
@@ -361,14 +363,25 @@ for (const word of words) {
   const { entry, skip } = buildEntry(word)
   if (skip) { (report.skipped[skip] ??= []).push(word); continue }
   report.written.push(word)
-  // 共性检查（entry-lint.mjs）：读音乱码/截断、美音缺卷舌、怪比较级。有问题先列出来，整批不写。
-  for (const problem of lintPromotedEntry(entry, { senseOrder: sideFile('promotion-sense-order.json').words })) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
-  if (!dryRun && !report.lint?.length) writeFileSync(path.join(entriesDir, `w-${word}.json`), `${JSON.stringify(entry, null, 2)}\n`)
+  // 共性检查（entry-lint.mjs）：读音乱码/截断、美音缺卷舌、怪比较级、同词性义项对没登记区别。先把整批查完，全过再写。
+  const lint = [...lintPromotedEntry(entry, { senseOrder: sideFile('promotion-sense-order.json').words }), ...sensePairProblems(entry, sideFile('promotion-sense-pairs.json'))]
+  for (const problem of lint) (report.lint ??= []).push(`${word} ${problem.rule} ${problem.detail}`)
+  built.set(entry.entryId, entry)
 }
+// 重跑时已提交的义项 id 不许换编号（promoted-sense-ids.json，规划 12-21）。
+{
+  const ledger = existsSync(path.join(import.meta.dirname, 'promoted-sense-ids.json')) ? sideFile('promoted-sense-ids.json').entries : {}
+  const mine = Object.fromEntries([...built.keys()].filter(id => ledger[id]).map(id => [id, ledger[id]]))
+  // 义项增补（promotion-sense-order 的 add）在 apply-entry-fixes 里补，这里只拦换了编号的（同一 id 词性变了）；缺的由 apply-entry-fixes 全量核。
+  for (const problem of senseLedgerProblems([...built.values()], mine).filter(text => !text.endsWith('不见了'))) (report.lint ??= []).push(problem)
+}
+// 有一个词没过，整批都不写：词条、拆词表、侧表、同形词表都不动。
+if (report.lint?.length) throw new Error(`共性检查没过，整批没写（补 promotion-ipa-overrides.json、promotion-sense-pairs.json 或修规则后重跑）：\n${report.lint.join('\n')}`)
 if (!dryRun) {
+  for (const [id, entry] of built) writeFileSync(entryFile(id), `${JSON.stringify(entry, null, 2)}\n`)
   const written = new Set(report.written)
   // 拆词表里是新词条词形的行（disposed、upgrading）一起撤：查词先命中词条的词形，这些行用不上了。
-  const formsOfWritten = new Set(report.written.flatMap(word => JSON.parse(readFileSync(path.join(entriesDir, `w-${word}.json`), 'utf8')).forms.map(({ form }) => form)))
+  const formsOfWritten = new Set(report.written.flatMap(word => readEntry(`w:${word}`).forms.map(({ form }) => form)))
   report.formRows = Object.keys(breakdowns.words).filter(word => !written.has(word) && formsOfWritten.has(word))
   for (const word of [...written, ...report.formRows]) delete breakdowns.words[word]
   for (const word of formsOfWritten) written.add(word)
@@ -405,13 +418,4 @@ if (!dryRun) {
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
 }
-// 重跑时已提交的义项 id 不许换编号（promoted-sense-ids.json，规划 12-21）。
-{
-  const ledger = existsSync(path.join(import.meta.dirname, 'promoted-sense-ids.json')) ? sideFile('promoted-sense-ids.json').entries : {}
-  const written = report.written.filter(word => existsSync(path.join(entriesDir, `w-${word}.json`))).map(word => JSON.parse(readFileSync(path.join(entriesDir, `w-${word}.json`), 'utf8')))
-  const mine = Object.fromEntries(written.filter(entry => ledger[entry.entryId]).map(entry => [entry.entryId, ledger[entry.entryId]]))
-  // 义项增补（promotion-sense-order 的 add）在 apply-entry-fixes 里补，这里只拦换了编号的（同一 id 词性变了）；缺的由 apply-entry-fixes 全量核。
-  for (const problem of senseLedgerProblems(written, mine).filter(text => !text.endsWith('不见了'))) (report.lint ??= []).push(problem)
-}
-if (report.lint?.length) throw new Error(`共性检查没过（补 promotion-ipa-overrides.json 或修规则后重跑）：\n${report.lint.join('\n')}`)
 console.log(JSON.stringify({ written: report.written.length, skipped: Object.fromEntries(Object.entries(report.skipped).map(([k, v]) => [k, v])), strayRemoved: report.strayRemoved ?? 0, formRows: report.formRows ?? [], rootOfListedRemoved: report.rootOfListedRemoved ?? 0, sharedForms: report.sharedForms ?? [] }, null, 1))

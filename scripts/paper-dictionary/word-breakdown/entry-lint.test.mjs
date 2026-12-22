@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { lintPromotedEntry, senseLedgerProblems, spellingVariantPairs } from './entry-lint.mjs'
+import { isCausativePair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spellingVariantPairs } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -56,4 +56,35 @@ test('a renumbered sense id is caught', () => {
   assert.deepEqual(senseLedgerProblems([live], ledger, new Set(), { 'w:empower#s3': 'w:empower#s2' }), [])
   assert.deepEqual(senseLedgerProblems([live], ledger, new Set(), { 'w:empower#s2': 'w:empower#s1', 'w:empower#s3': null }), ['w:empower#s2 已在 sense-moves 撤下，又被用了'])
   assert.deepEqual(senseLedgerProblems([{ ...live, senses: [{ senseId: 'w:empower#s1', pos: 'n.' }] }], { 'w:empower': { 'w:empower#s1': 'v.' } }), ['w:empower#s1 词性 v. → n.'])
+})
+
+const registry = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/promotion-sense-pairs.json'), 'utf8'))
+
+test('a same-POS sense pair needs a registered difference, and 使X／X verb pairs are caught', () => {
+  const s = (n, pos, glossZh) => ({ senseId: `w:sample#s${n}`, pos, glossZh })
+  const sample = { entryId: 'w:sample', headword: 'sample', indexTier: 'derived', senses: [s(1, 'n.', '甲'), s(2, 'n.', '乙'), s(3, 'v.', '丙')] }
+  const found = extra => sensePairProblems(sample, extra).map(problem => problem.rule)
+  const examples = { 'w:sample#s1': 'One sample is here.', 'w:sample#s2': 'Samples were free.' }
+  assert.deepEqual(found({}), ['sensePair'])
+  assert.deepEqual(found({ baseline: { 'w:sample': ['s1/s2'] } }), [])
+  assert.deepEqual(found({ pending: { 'w:sample': ['s1/s2'] } }), [])
+  assert.deepEqual(found({ judged: { 'w:sample': { 's1/s2': { examples, swap: '互换后不通' } } } }), [])
+  // 光写一句说明、缺例句、例句没用到这个词，都不放行。
+  for (const record of [{ swap: '有区别' }, { examples }, { examples: { ...examples, 'w:sample#s2': '' }, swap: 'x' }, { examples: { ...examples, 'w:sample#s2': 'No such word.' }, swap: 'x' }]) {
+    assert.deepEqual(found({ judged: { 'w:sample': { 's1/s2': record } } }), ['sensePair'])
+  }
+  for (const [a, b] of [['使变深', '变深'], ['使变锋利；使更尖锐', '变得锋利；变得更尖锐'], ['爆炸', '使爆炸']]) assert.ok(isCausativePair(s(1, 'v.', a), s(2, 'v.', b)), `${a}／${b}`)
+  assert.ok(!isCausativePair(s(1, 'v.', '（使）变深'), s(2, 'v.', '变宽')))
+  const listed = { entryId: 'w:worry', headword: 'worry', senses: [s(1, 'v.', '担心'), s(2, 'v.', '使担心')] }
+  assert.deepEqual(sensePairProblems(listed, {}).map(problem => problem.rule), ['causativePair'])
+  assert.deepEqual(sensePairProblems(listed, { causative: { 'w:worry': { 's1/s2': '主语不同' } } }), [])
+})
+
+test('every live word entry passes the sense-pair check, and no applied merge lingers in pending', () => {
+  const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8')).redirects))
+  const live = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8'))).filter(item => !redirected.has(item.entryId))
+  assert.deepEqual(live.flatMap(item => sensePairProblems(item, registry).map(problem => `${problem.rule} ${problem.detail}`)), [])
+  const ids = new Set(live.flatMap(item => item.senses.map(sense => sense.senseId)))
+  const stale = Object.entries(registry.pending).flatMap(([id, pairs]) => pairs.filter(pair => pair.split('/').some(short => !ids.has(`${id}#${short}`))).map(pair => `${id} ${pair}`))
+  assert.deepEqual(stale, [], '已套用的合并要从 pending 删掉')
 })
