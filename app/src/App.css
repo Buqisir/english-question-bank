@@ -2624,6 +2624,21 @@ button:disabled {
   display: none;
 }
 
+/* 中等宽度（平板、半屏窗口）放不下 11 个城市：和手机一样横滑，不折行，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) {
+  .concierge-series-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .concierge-series-row::-webkit-scrollbar {
+    display: none;
+  }
+  .concierge-series-row > * {
+    flex: 0 0 auto;
+  }
+}
+
 /* 特色分类的城市、学校图标（BUB-570）：16px 行内档，和字隔 4。 */
 .concierge-series-label {
   display: flex;

@@ -22,7 +22,7 @@ import { ConciergePaperRow } from './ConciergePaperRow.tsx'
 import { SeriesIcon } from './SeriesIcon.tsx'
 import { armFlip } from '../shared-ui/flip.ts'
 import { topicLeaf } from './passageText.ts'
-import { PAPER_SERIES, isPaperSeriesKey, paperInSeries } from '../../../shared/paper-series/paperSeries.mjs'
+import { PAPER_SERIES, isPaperSeriesKey, paperInSeries, paperSeriesLabel } from '../../../shared/paper-series/paperSeries.mjs'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
@@ -46,6 +46,7 @@ import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 import {
   applyConciergeFilters,
   buildFacetedFilterOptions,
+  settleSeriesFilter,
   type ConciergeFilters,
   type VocabBands,
 } from './filters.ts'
@@ -131,7 +132,7 @@ const ROTATING_PLACEHOLDERS = [
 const DEFAULT_FEED_PAGE_SIZE = 4
 
 /** UI 门面刀 F2 — muted dimension labels in front of each chip row. */
-const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand', string> = {
+const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand' | 'series', string> = {
   groupType: '题型',
   year: '年份',
   month: '月份',
@@ -139,6 +140,7 @@ const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sour
   sourceType: '来源',
   topicGroup: '主题',
   vocabBand: '词汇难度',
+  series: '特色分类',
 }
 
 /**
@@ -386,12 +388,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     const sourceType = params.get('f.sourceType')
     if (sourceType) next.sourceType = sourceType
     const series = params.get('f.series')
-    if (series && isPaperSeriesKey(series)) next.series = series
+    if (series && isPaperSeriesKey(series)) {
+      next.series = series
+      // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
+      next.sourceType ??= 'mock_exam'
+    }
     const topicGroup = params.get('f.topicGroup')
     if (topicGroup) next.topicGroup = topicGroup
     const vocabBand = params.get('f.vocabBand')
     if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
-    return next
+    return settleSeriesFilter(next)
   })
 
   // C4 — write filters back to the URL on every change via replaceState (a
@@ -501,14 +507,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       } else {
         next[key] = value
       }
-      return next
+      return settleSeriesFilter(next)
     })
   }
   function removeFilter(key: keyof ConciergeFilters) {
     setFilters((prev) => {
       const next = { ...prev }
       delete next[key]
-      return next
+      return settleSeriesFilter(next)
     })
   }
 
@@ -538,7 +544,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // currently-active dimensions.
   const activeFilterEntries = useMemo(() => {
     const dims = ['groupType', 'vocabBand', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
-    return dims
+    const entries: { key: keyof typeof FILTER_DIM_LABEL, text: string }[] = dims
       .filter((dim) => filters[dim] !== undefined)
       .map((dim) => {
         const option = filterOptions[dim].find((candidate) => candidate.value === String(filters[dim]))
@@ -547,6 +553,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         const fallback = dim === 'sourceType' ? SOURCE_TYPE_LABEL[String(filters[dim])] : undefined
         return { key: dim, text: option?.label ?? fallback ?? String(filters[dim]) }
       })
+    if (filters.series !== undefined) entries.push({ key: 'series', text: paperSeriesLabel(filters.series) })
+    return entries
   }, [filters, filterOptions])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -569,8 +577,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = { ...prev }
       if (sourceType === undefined) delete next.sourceType
       else next.sourceType = sourceType
-      if (sourceType !== 'mock_exam') delete next.series
-      return next
+      return settleSeriesFilter(next)
     })
     if (!browseActive) onEnterBrowse?.()
   }
@@ -961,7 +968,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             {/* 特色分类（BUB-570）：选了「模拟」才出，占月份那一排的位置，列表不下移。
                 左半段是系列，竖线右边是下一层：大市 → 城市，名校联考 → 联盟；没有下一层又选了年份时放月份。 */}
             {browseChipsShown && seriesRowShown && (
-              <FluidHoverList as="div" axis="xy" className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-open' : 'concierge-browse-chips'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
+              <FluidHoverList as="div" axis="xy" className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-row concierge-series-open' : 'concierge-browse-chips concierge-series-row'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
                 {browseSeries.map(series => (
                   <ChipToggle key={series.id} className="concierge-browse-chip concierge-series-chip" pressed={activeSeries?.id === series.id}
                     onClick={() => selectBrowseSeries(activeSeries?.id === series.id ? undefined : series.id)}>
