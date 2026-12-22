@@ -27,6 +27,13 @@
           "year",
           "years"
         ]
+      },
+      {
+        "next": [
+          "year by year",
+          "year after year",
+          "year on year"
+        ]
       }
     ]
   },

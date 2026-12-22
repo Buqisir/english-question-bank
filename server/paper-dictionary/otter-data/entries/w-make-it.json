@@ -35,16 +35,11 @@
     "contexts": [
       {
         "before": [
-          "not",
           "can't",
           "cannot",
           "couldn't",
           "won't",
-          "wouldn't",
-          "didn't",
-          "don't",
-          "doesn't",
-          "never"
+          "wouldn't"
         ],
         "after": [
           "myself",
@@ -68,23 +63,8 @@
           "doesn't",
           "never"
         ],
-        "after": [
-          "more"
-        ],
-        "near": [
-          ":num",
-          "a",
-          "an",
-          "one",
-          "two",
-          "three",
-          "four",
-          "five",
-          "six",
-          "seven",
-          "eight",
-          "nine",
-          "ten"
+        "next": [
+          "more than"
         ]
       },
       {

@@ -54,6 +54,16 @@
         ],
         "before": [
           ":edge",
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never",
           "i",
           "you",
           "he",
@@ -61,14 +71,31 @@
           "we",
           "they",
           "to",
-          "not",
+          "and",
+          "or",
+          "who",
+          "please",
+          "let's",
+          "people",
+          "children",
+          "everyone",
+          "students",
           "will",
           "would",
-          "must",
-          "should",
           "can",
           "could",
-          "and"
+          "should",
+          "must",
+          "may",
+          "might"
+        ]
+      },
+      {
+        "is": [
+          "factor"
+        ],
+        "before": [
+          ":plural"
         ]
       }
     ]

@@ -70,6 +70,81 @@
         "notAfter": [
           "year",
           "years"
+        ],
+        "inside": [
+          ":det",
+          "such"
+        ]
+      },
+      {
+        "is": [
+          "narrow",
+          "close"
+        ],
+        "before": [
+          "to",
+          "not",
+          "help",
+          "helps",
+          "helped",
+          "can",
+          "could",
+          "will",
+          "would",
+          "should",
+          "must",
+          "may",
+          "might",
+          "we",
+          "they"
+        ],
+        "notAfter": [
+          "year",
+          "years"
+        ]
+      },
+      {
+        "is": [
+          "close"
+        ],
+        "notBefore": [
+          "through",
+          "in",
+          "into",
+          "of",
+          "with",
+          "between",
+          "by",
+          "from",
+          "across",
+          "at",
+          "the",
+          "a",
+          "an",
+          "have",
+          "has",
+          "had",
+          "is",
+          "are",
+          "was",
+          "were",
+          "be",
+          "see",
+          "leave",
+          "leaves",
+          "left",
+          "and"
+        ],
+        "notAfter": [
+          "year",
+          "years"
+        ]
+      },
+      {
+        "next": [
+          "year by year",
+          "year after year",
+          "year on year"
         ]
       }
     ]

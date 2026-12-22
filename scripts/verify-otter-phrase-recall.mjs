@@ -18,7 +18,7 @@ const MAX = { nomatch: 13, beaten: 50 }
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
 // 要加先看清是哪一类误配换来的，写在这里。前四条 be to（计划、命令）和 the goal is to do 分不开；后三条在句子里本来就是字面意思。
 const TRADED = [
-  ['w:be-to', 'The arugula (芝麻菜)was to make'], ['w:be-to', 'LKAB said the move was necessary'], ['w:be-to', 'It is to be moved as a whole'],
+  ['w:be-to', 'The arugula (芝麻菜)was to make'], ['w:be-to', 'It is to be moved as a whole'],
   ['w:be-to', 'The clinicians are to shape'],
   ['w:its-nothing', 'Therefore, it’s nothing to worry about'],
   ['w:step-in', 'You’ll step in the celebrated stadium'], ['w:kind-of', '“I am not interested in being some weak sauce'],

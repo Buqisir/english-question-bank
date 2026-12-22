@@ -147,7 +147,8 @@ const IRREGULAR_PLURALS = words('men women children people feet teeth mice geese
 // 有些短语只看这几个词分不出来：kind of（有点）和 what kind of、for all（尽管）和 for all ages、I see（明白了）和 I see plastic。
 // 词条写 pattern.contexts = [条件, …]，满足其中一条才算。一条里写了的都要满足：
 //   is / notIs 首词是（不是）其中之一；before / after 前、后一个词是其中之一，notBefore / notAfter 不是其中任何一个；
-//   notInside 夹在空位里的词都不是；sentence 这一句里有其中之一，notSentence 没有；near / notNear 后面四个词里有（没有）。
+//   inside / notInside 首尾两词之间有（没有）其中之一（inside 连固定词也看：narrow the gap 的 the）；sentence 这一句里有其中之一，notSentence 没有；near / notNear 后面四个词里有（没有）；
+//   next 紧跟着的几个词是其中一串（'the next day'、'more than'，逐词对）。
 // 词表里除了照写的词，还可以写这些类：
 const CONTEXT_CLASSES = {
   ':edge': word => word === undefined || (/^[^\p{L}\p{N}\0$£€-]/u.test(word)), // 句首句尾、标点（完形的 __37__ 也按标点算，语法填空的空不算）
@@ -160,30 +161,35 @@ const CONTEXT_CLASSES = {
   ':object': word => /^[\p{L}\p{N}_]/u.test(word ?? '') && !NOT_A_NOUN_AFTER.has(word) && !NOT_IN_OBJECT.has(word) && !AFTER_PARTICLE.has(word),
 }
 const HYPHEN_NUMBER = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?:one|two|three|four|five|six|seven|eight|nine|half|halves|thirds?|quarters?|fifths?|sixths?|tenths?)$/u
+const NOT_PLURAL = words('his its is was has does this us always as less yes perhaps sometimes gives makes takes needs gets means')
+const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
 const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
-export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name']
+export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name', ':plural']
 const BE = words('be is are was were been being am')
 const CONTRACTED_BE = words("it's that's he's she's there's what's who's here's everything's everyone's something's one's let's")
 const ADVERBS = words('also now still not always already often just only even quite very so really never once all both too more right much long then '
   + 'today currently perhaps later')
 export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
 const listed = (list, item, forms) => list.some(name => name === ':verb' ? forms.verbs.has(item?.word)
-  : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
+  : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
 export function contextFits(contexts, items, fixed, forms) {
-  // a place that calls to you：前面的 that 是关系代词，不是限定词。
-  const lead = items[fixed[0] - 1]
-  const before = lead?.word === 'that' ? { ...lead, relative: true } : lead
+  // a place that calls to you：前面的 that 是关系代词，不是限定词。句首和介词后面的（of that work on）才是指示词。
+  const lead = index => items[index]?.word === 'that' && !DEMONSTRATIVE_AFTER.has(items[index - 1]?.word) && !/^$|^[.!?“"]/u.test(items[index - 1]?.word ?? '')
+    ? { ...items[index], relative: true } : items[index]
+  const before = lead(fixed[0] - 1)
   const at = fixed.at(-1) + 1
   // 中间隔一个副词时（came to fully understand、are now used to），隔着看的那个词也算。
-  const beforeToo = isAdverb(before?.word) ? items[fixed[0] - 2] : undefined
+  const beforeToo = isAdverb(before?.word) ? lead(fixed[0] - 2) : undefined
   const afterToo = isAdverb(items[at]?.word) ? items[at + 1] : undefined
   const near = (list, item, far) => listed(list, item, forms) || (far !== undefined && listed(list, far, forms))
   const inside = items.slice(fixed[0], fixed.at(-1)).filter((_, i) => !fixed.includes(fixed[0] + i))
   return contexts.some(rule => (!rule.is || rule.is.includes(items[fixed[0]].word)) && !rule.notIs?.includes(items[fixed[0]].word)
     && (!rule.before || near(rule.before, before, beforeToo)) && !(rule.notBefore && near(rule.notBefore, before, beforeToo))
     && (!rule.after || near(rule.after, items[at], afterToo)) && !(rule.notAfter && near(rule.notAfter, items[at], afterToo))
+    && (!rule.inside || items.slice(fixed[0] + 1, fixed.at(-1)).some(item => listed(rule.inside, item, forms)))
     && !(rule.notInside && inside.some(item => listed(rule.notInside, item, forms)))
+    && (!rule.next || rule.next.some(run => run.split(' ').every((word, i) => listed([word], items[at + i], forms))))
     && (!rule.sentence || items.some(item => rule.sentence.includes(item.word)))
     && !(rule.notSentence && items.some(item => rule.notSentence.includes(item.word)))
     && (!rule.near || items.slice(at, at + 4).some(item => listed(rule.near, item, forms)))

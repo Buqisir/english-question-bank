@@ -82,8 +82,13 @@
           "to",
           "and",
           "or",
-          "not",
+          "who",
           "please",
+          "let's",
+          "people",
+          "children",
+          "everyone",
+          "students",
           "will",
           "would",
           "can",
@@ -91,13 +96,32 @@
           "should",
           "must",
           "may",
-          "might"
+          "might",
+          ":plural",
+          ":name"
+        ],
+        "notBefore": [
+          ":det"
+        ],
+        "notInside": [
+          ":num",
+          "old"
+        ],
+        "notAfter": [
+          "circles",
+          "spring",
+          "summer",
+          "autumn",
+          "fall",
+          "winter"
         ],
         "notNear": [
           "seat",
           "bed",
           "direction",
-          "chair"
+          "chair",
+          "air",
+          "wind"
         ]
       }
     ]

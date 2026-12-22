@@ -178,7 +178,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He had bitten off more than he could chew.', 'w:bite-off-more-than-one-can-chew=bitten off more than he could chew'],
       ['A tax on soft drinks came in.', 'w:soft-drink=soft drinks'],
       // 几个可换的词（pattern.swaps），中间照样夹冠词、修饰词
-      ['It places an enormous demand upon our earth.', 'w:put-pressure-on=places an enormous demand upon'],
+      ['It places an enormous strain upon our earth.', 'w:put-pressure-on=places an enormous strain upon'],
       ['It puts the burden on creators.', 'w:put-pressure-on=puts the burden on'],
       ['Heat exerts pressure on the wall.', 'w:put-pressure-on=exerts pressure on'],
       ['We lay great emphasis on reading.', 'w:put-emphasis-on=lay great emphasis on'],
@@ -196,7 +196,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['I will make it to the top.', 'w:make-it=make it'],
       ['It is mostly to do with safety.', 'w:have-to-do-with-sth=to do with'],
       ['We have a reservation in the name of Mr. Smith.', 'w:in-the-name-of=in the name of'],
-      ['I can’t make it myself.', 'w:make-it=make it'],
+      ['She can’t make it herself, so I am going.', 'w:make-it=make it'],
       ['He wouldn’t make it more than two weeks.', 'w:make-it=make it'],
       ['She views it as sort of a win-win.', 'w:sort-of=sort of'],
       ['He told me to forget it.', 'w:forget-it=forget it'],
@@ -204,6 +204,22 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['In 1993, just about three-quarters of homes had it.', 'w:just-about=just about'],
       ['I tell you what we can do.', 'w:tell-you-what=tell you what'],
       ['I see your point.', 'w:i-see=I see'],
+      ['Now I see why he left.', 'w:i-see=I see'],
+      ['I think I see what you mean.', 'w:i-see=I see'],
+      ['Aid programs close gaps in health care.', 'w:bridge-the-gap=close gaps'],
+      ['How can cities narrow such gaps?', 'w:bridge-the-gap=narrow such gaps'],
+      ['She put pressure on him with her words.', 'w:put-pressure-on=put pressure on'],
+      ['Students turn in their homework every Friday.', 'w:turn-sth-in=turn in'],
+      ['Did Tom turn it in?', 'w:turn-sth-in=turn it in'],
+      ['Managers answer to the board.', 'w:answer-to-sb=answer to'],
+      ['If the town is to survive, the centre must move.', 'w:be-to=is to'],
+      ['Let’s turn it in now.', 'w:turn-sth-in=turn it in'],
+      ['A new family moved in the next day.', 'w:move-in=moved in'],
+      ['They moved in a week later.', 'w:move-in=moved in'],
+      ['Our neighbours moved in a few months ago.', 'w:move-in=moved in'],
+      ['We must narrow the gap between rich and poor.', 'w:bridge-the-gap=narrow the gap'],
+      ['They hope to narrow gaps in learning.', 'w:bridge-the-gap=narrow gaps'],
+      ['We narrow the gap year by year.', 'w:bridge-the-gap=narrow the gap'],
       ['I see what you mean.', 'w:i-see=I see'],
       ['Go to a place that calls to you.', 'w:call-to=calls to'],
       // 省略号、引号旁边断句
@@ -269,6 +285,38 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['They may want to forget it.', 'w:forget-it'],
       ['I didn’t make it more difficult than it is.', 'w:make-it'],
       ['I tell you what we can do.', 'w:i-tell-you'],
+      ['Can I see what you bought?', 'w:i-see'],
+      ['From the window I see what looks like a red bird.', 'w:i-see'],
+      ['Every day I see where the birds sleep.', 'w:i-see'],
+      ['I see the kids point at the sky.', 'w:i-see'],
+      ['He did not make it himself.', 'w:make-it'],
+      ['It didn’t make it more popular that year.', 'w:make-it'],
+      ['This is his answer to the problem.', 'w:answer-to-sb'],
+      ['Did you see the sharp turn in the road?', 'w:turn-sth-in'],
+      ['How did events take a sudden turn in spring?', 'w:turn-sth-in'],
+      ['The leaves turn in autumn.', 'w:turn-sth-in'],
+      ['The trees moved in the wind all day.', 'w:move-in'],
+      ['The clouds moved in the evening sky.', 'w:move-in'],
+      ['He stepped in the mud after the rain.', 'w:step-in'],
+      ['He stepped in a few puddles.', 'w:step-in'],
+      ['She stepped in a puddle before class.', 'w:step-in'],
+      ['She filled her gap year by working on a farm.', 'w:fill-the-gap'],
+      ['He wants to fill a gap year after school with travel.', 'w:fill-the-gap'],
+      ['There were cracks and narrow gaps in the wall.', 'w:bridge-the-gap'],
+      ['The change didn’t make it more difficult for a student.', 'w:make-it'],
+      ['It doesn’t make it more of a problem.', 'w:make-it'],
+      ['He found narrow gaps in the fence.', 'w:bridge-the-gap'],
+      ['These narrow gaps let air in.', 'w:bridge-the-gap'],
+      ['Birds nest inside narrow gaps.', 'w:bridge-the-gap'],
+      ['I turn 18 in May.', 'w:turn-sth-in'],
+      ['Possible answers to the problem are below.', 'w:answer-to-sb'],
+      ['His life took an unexpected turn in March.', 'w:turn-sth-in'],
+      ['Some of that work on the farm is hard.', 'w:work-on-sth'],
+      ['That turn to nature helped her.', 'w:turn-to-sb-sth'],
+      ['Exams put students under great pressure on test days.', 'w:put-pressure-on'],
+      ['Put the stress on the second syllable.', 'w:put-pressure-on'],
+      ['It places an enormous demand upon our earth.', 'w:put-pressure-on'],
+      ['I tell you what you need to know.', 'w:tell-you-what'],
       ['I see her every day.', 'w:i-see'],
       ['She was carried away in an ambulance.', 'w:be-carried-away'],
       ['She joined the club two years ago.', 'w:join-the-club'],
@@ -282,9 +330,14 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
-      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'notInside', 'sentence', 'notSentence', 'near', 'notNear'])
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'near', 'notNear', 'next'])
       let withContexts = 0
       for (const entry of real.values()) {
+        // swaps 的键拼错了（不在 tokens 里）也是静默不生效。
+        for (const [token, others] of Object.entries(entry.pattern?.swaps ?? {})) {
+          assert(entry.pattern.tokens.includes(token) && entry.pattern.modifiers, `${entry.entryId} swaps ${token} is one of its tokens, with modifiers`)
+          assert(Array.isArray(others) && others.every(word => word === fold(word) && !/\s/u.test(word)), `${entry.entryId} swaps ${token} lists folded words`)
+        }
         if (entry.pattern?.contexts === undefined) continue
         withContexts++
         assert(entry.kind === 'phrase' && Array.isArray(entry.pattern.contexts) && entry.pattern.contexts.length > 0, `${entry.entryId} contexts is a non-empty list`)
@@ -293,7 +346,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           for (const [key, list] of Object.entries(rule)) {
             assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
             assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
-            for (const word of list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'notNear'].includes(key) : word === fold(word) && !/\s/u.test(word),
+            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'notNear'].includes(key) : word === fold(word) && !/\s/u.test(word),
               `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
           }
         }

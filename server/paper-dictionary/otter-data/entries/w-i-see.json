@@ -33,6 +33,23 @@
         ]
       },
       {
+        "before": [
+          ":edge",
+          "oh",
+          "ah",
+          "now",
+          "yes",
+          "okay",
+          "ok",
+          "and",
+          "but",
+          "because",
+          "so",
+          "then",
+          "think",
+          "well",
+          "finally"
+        ],
         "after": [
           "what",
           "why",
@@ -55,6 +72,14 @@
           "difference",
           "reason",
           "logic"
+        ],
+        "notNear": [
+          "at",
+          "to",
+          "toward",
+          "towards",
+          "out",
+          "up"
         ]
       }
     ]

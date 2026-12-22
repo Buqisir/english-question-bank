@@ -128,6 +128,65 @@
         ]
       },
       {
+        "sentence": [
+          "if"
+        ],
+        "after": [
+          "remain",
+          "survive",
+          "succeed",
+          "continue",
+          "thrive",
+          "last",
+          "exist",
+          "happen"
+        ],
+        "notBefore": [
+          "goal",
+          "goals",
+          "aim",
+          "aims",
+          "job",
+          "way",
+          "ways",
+          "key",
+          "task",
+          "challenge",
+          "solution",
+          "advice",
+          "idea",
+          "purpose",
+          "objective",
+          "mission",
+          "trick",
+          "method",
+          "approach",
+          "role",
+          "point",
+          "dream",
+          "plan",
+          "plans",
+          "thing",
+          "do",
+          "step",
+          "secret",
+          "focus",
+          "priority",
+          "first",
+          "next",
+          "best",
+          "suggestion",
+          "wish",
+          "hope",
+          "answer",
+          "it",
+          "this",
+          "that",
+          "done",
+          "mistake"
+        ]
+      },
+      {
         "before": [
           "what"
         ],

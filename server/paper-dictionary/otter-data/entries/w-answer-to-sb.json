@@ -49,6 +49,16 @@
           "answered"
         ],
         "before": [
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never",
           "i",
           "you",
           "he",
@@ -56,13 +66,31 @@
           "we",
           "they",
           "to",
-          "must",
-          "will",
-          "not",
-          "should",
-          "only",
           "who",
+          "please",
+          "let's",
+          "people",
+          "children",
+          "everyone",
+          "students",
+          "will",
+          "would",
+          "can",
+          "could",
+          "should",
+          "must",
+          "may",
+          "might",
+          "only",
           "have"
+        ]
+      },
+      {
+        "is": [
+          "answer"
+        ],
+        "before": [
+          ":plural"
         ]
       }
     ]

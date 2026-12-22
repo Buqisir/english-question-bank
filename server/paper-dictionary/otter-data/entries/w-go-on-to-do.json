@@ -30,7 +30,8 @@
       {
         "after": [
           ":verb",
-          ":edge"
+          ":edge",
+          "not"
         ]
       }
     ]

@@ -31,13 +31,24 @@
         "strain",
         "strains",
         "burden",
-        "burdens",
-        "demand"
+        "burdens"
       ],
       "on": [
         "upon"
       ]
-    }
+    },
+    "contexts": [
+      {
+        "notInside": [
+          "under"
+        ],
+        "notNear": [
+          "syllable",
+          "syllables",
+          "importance"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,
@@ -56,7 +67,7 @@
     {
       "senseId": "w:put-pressure-on#s1",
       "pos": "短语",
-      "glossZh": "给……（施加）压力；使……负担加重；对……要求高",
+      "glossZh": "给……（施加）压力；使……负担加重",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
