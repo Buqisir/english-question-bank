@@ -214,6 +214,8 @@ for (const n of batches) {
     if (item.withdrawn) continue
     const mismatch = item.draw?.reviewed?.includes('pos-mismatch') ? null : posMismatch(item)
     if (mismatch) add('warn', 'pos-mismatch', n, item, mismatch)
+    // 文件名带空格、斜杠、括号会落进子目录、登记时拷不到（030#7 hold (sb/sth) back）：短语用义项编号里的连字符写法。
+    if (item.draw?.outputFile && !/^[\w.-]+\.svg$/.test(item.draw.outputFile)) add('error', 'bad-file-name', n, item, item.draw.outputFile)
     if (n >= CLUE_REQUIRED_FROM) {
       const clue = String(item.draw?.clue ?? '').trim()
       if (!clue) add('error', 'clue-missing', n, item, '')

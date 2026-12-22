@@ -1,12 +1,11 @@
-# 词图第 029 批（要出 23 张，画风 v3）
+# 词图第 029 批（22 张，另撤 1 张，画风 v3）
 
 第 029 批 = 主图例句核对后的补画（BUB-544）：原来这 23 个义项的主图，图和例句其实是同词另一个义项的（如 bad「坏的」配了 junk food is bad for your health），图已挪到对的义项，这里给原义项重写例句、重画。含从它们借图的派生词 5 个（badly、completion、positively、preparation、reflection）。emerge「开始出现」在 021 批已有画好的图，不用重画。例句新写（Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画风 v3，是主图，有真题数，优先画，可以插在任何一批之间。
 
-统计：一个人 2 / 多人 9 / 只有手 6 / 无人 6。例句：新写已批 23。
+统计：一个人 2 / 多人 9 / 只有手 5 / 无人 6。例句：新写已批 22。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
-| 1 | security | n. 安全 | The guard locks the school gate every night for security. | 新写已批 | hands | school | Night at a school gate with a street lamp behind: two hands in uniform sleeves close a heavy padlock on a thick chain wound around the bars of the iron gate; the empty playground beyond. |
 | 2 | forecast | v. 预测 | The old fisherman forecast a storm from the dark clouds. | 新写已批 | people | nature | A small harbour: an old fisherman in a straw hat looks up at heavy dark clouds piling up over the sea, while two younger men tie the boats tight to the posts. |
 | 3 | license | n. 许可证 | The new bakery has hung its business license on the wall. | 新写已批 | none | public | A small bakery with nobody in it: behind the counter a framed certificate with a round seal and a few wavy lines hangs on the wall; loaves and buns fill the glass case below. |
 | 4 | spend | v. 花（时间） | We spent the whole afternoon building a sandcastle. | 新写已批 | people | travel | A beach late in the day with long shadows on the sand: three children kneel around a very large sandcastle with many towers, still adding to it, the low sun near the sea behind them. |
