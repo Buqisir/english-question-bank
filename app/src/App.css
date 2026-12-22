@@ -3279,6 +3279,10 @@ p.concierge-empty {
   .concierge-browse-chips > * {
     flex: 0 0 auto;
   }
+  /* 特色分类（BUB-570）：手机一行放不下两层。点开「大市精选」后别的系列先收起，城市紧跟着露出来；再点一次「大市精选」回到全部系列。 */
+  .concierge-series-open > .concierge-series-chip[aria-pressed='false'] {
+    display: none;
+  }
   /* 浏览页跟首页同一高度（全站过渡一期 BUB-499 D 项：原来手机上进浏览全部搜索框一帧下移 16px）。 */
   .app-shell.home-mode-ai .concierge-desk[data-screen='home'],
   .app-shell.home-mode-ai .concierge-desk[data-screen='browse'] {

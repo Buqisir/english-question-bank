@@ -30,6 +30,7 @@ import {
   type SourceType,
 } from '../domain/questionBank.ts'
 import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
+import { paperInSeries } from '../../../shared/paper-series/paperSeries.mjs'
 
 export type FilterOption<TValue extends string = string> = {
   value: TValue
@@ -74,6 +75,8 @@ export type ConciergeFilters = {
   topicGroup?: string
   /** 词汇难度档（easy / medium / hard）；没有难度数据时不起作用。 */
   vocabBand?: string
+  /** 模拟卷的特色分类（BUB-570）：shared/paper-series 的键，如 bashu、city、city.wenzhou。 */
+  series?: string
 }
 
 /** Business-fixed display order for 题型 (plan.md C1). Anything else sorts after. */
@@ -265,7 +268,8 @@ export function applyConciergeFilters(
     region === undefined &&
     sourceType === undefined &&
     topicGroup === undefined &&
-    vocabBand === undefined
+    vocabBand === undefined &&
+    filters.series === undefined
   ) {
     return groups.slice()
   }
@@ -279,6 +283,7 @@ export function applyConciergeFilters(
     if (topicGroup !== undefined && !group.topicLabels?.some((l) => l.themeGroup === topicGroup)) {
       return false
     }
+    if (filters.series !== undefined && !paperInSeries(group.canonicalPaperId, filters.series)) return false
     if (vocabBand !== undefined && bands?.get(group.id) !== vocabBand) return false
     return true
   })
