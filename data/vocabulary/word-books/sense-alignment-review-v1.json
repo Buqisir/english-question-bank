@@ -1,6 +1,6 @@
 {
  "schemaVersion": "word-book-sense-alignment-review-v1",
- "note": "3000 词教学义项对獭獭义项：规则拿不准的逐条判定（预制期由模型逐条看教学例句和各义项后判，不是 Owner 审核）。pick 是同词条的义项号（s3）或带词条的完整义项编号（短语词条）；null 表示词典里没有对应义项，这条教学义项不出卡。2026-12-10 线程「做獭獭背词的词书目录与内容」。",
+ "note": "3000 词教学义项对獭獭义项：规则拿不准的逐条判定（预制期由模型逐条看教学例句和各义项后判，不是 Owner 审核）。pick 是同词条的义项号（s3）或带词条的完整义项编号（短语词条）；null 表示词典里没有对应义项，这条教学义项不出卡。2026-12-10 线程「做獭獭背词的词书目录与内容」。BUB-566 起按逐句判定（teaching-example-senses-v1.json）复核：多数例句指向的义项为准。",
  "reviewer": "model-prefab-2026-12-10",
  "rows": [
   {
@@ -16,10 +16,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0002-be",
+   "teachingSense": "是",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0002-be",
+   "teachingSense": "在",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0003-to",
    "teachingSense": "向",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0003-to",
+   "teachingSense": "到",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0004-a-an",
@@ -64,6 +82,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0012-that",
+   "teachingSense": "那个",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0013-do",
    "teachingSense": "进行",
    "pick": "s3",
@@ -82,10 +106,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0021-can",
+   "teachingSense": "能",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0021-can",
+   "teachingSense": "可能",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0024-at",
    "teachingSense": "在",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0024-at",
+   "teachingSense": "对",
+   "pick": "s21",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0028-my",
+   "teachingSense": "我的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0030-make",
@@ -94,16 +142,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0032-their",
+   "teachingSense": "他们的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0033-but",
    "teachingSense": "而是",
    "pick": "s1",
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0034-more",
+   "teachingSense": "更(多)",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0035-by",
    "teachingSense": "以",
    "pick": "s6",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0036-her",
+   "teachingSense": "她的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0037-she",
@@ -122,6 +188,12 @@
    "teachingSense": "当… 时",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0040-one",
+   "teachingSense": "一个",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0040-one",
@@ -156,8 +228,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0048-time",
    "teachingSense": "时间",
-   "pick": "s4",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0049-how",
@@ -182,6 +254,12 @@
    "teachingSense": "抱",
    "pick": null,
    "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0052-take",
+   "teachingSense": "取",
+   "pick": "s1",
+   "note": "词典 12-17 给 take 补了折叠义「采取」后规则拿不准；例句 He took his wallet from his pocket. 是拿取（2026-12-18 复核）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0053-well",
@@ -209,6 +287,12 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0062-so",
+   "teachingSense": "如此",
+   "pick": "s5",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0062-so",
    "teachingSense": "因此",
    "pick": "s1",
    "note": ""
@@ -226,6 +310,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0070-find",
+   "teachingSense": "发现",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0073-use",
    "teachingSense": "使用",
    "pick": "s1",
@@ -234,14 +324,32 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0079-think",
    "teachingSense": "想",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0080-like",
    "teachingSense": "像… 一样",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0081-could",
+   "teachingSense": "能",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0081-could",
+   "teachingSense": "可以",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0081-could",
+   "teachingSense": "可能",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0087-read",
@@ -268,6 +376,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0097-little",
+   "teachingSense": "很少",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0098-man",
    "teachingSense": "男人",
    "pick": "s1",
@@ -284,6 +398,24 @@
    "teachingSense": "需要（动词）",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0107-feel",
+   "teachingSense": "感觉（动词）",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0107-feel",
+   "teachingSense": "感觉（名词）",
+   "pick": "s7",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0114-long",
+   "teachingSense": "长的",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0114-long",
@@ -316,6 +448,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0123-live",
+   "teachingSense": "生活",
+   "pick": "s3",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0125-talk",
    "teachingSense": "谈话",
    "pick": "s4",
@@ -324,8 +462,14 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0126-thing",
    "teachingSense": "事物",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0127-keep",
+   "teachingSense": "保持",
    "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0131-back",
@@ -406,10 +550,34 @@
    "note": "词典里没有对应义项"
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0151-mean",
+   "teachingSense": "意味着",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0152-each",
    "teachingSense": "每个",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0154-turn",
+   "teachingSense": "转动",
+   "pick": "s1",
+   "note": "补了名词「转动；旋转」后两条释义相近；教学例句 Turn the handle 是动词（BUB-566）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0159-great",
+   "teachingSense": "伟大的",
+   "pick": "s3",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0160-problem",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0162-late",
@@ -422,6 +590,12 @@
    "teachingSense": "迟",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0163-human",
+   "teachingSense": "人性的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0164-follow",
@@ -440,6 +614,12 @@
    "teachingSense": "运动会",
    "pick": "s9",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0167-week",
+   "teachingSense": "周",
+   "pick": "s1",
+   "note": "补了「工作日」义后规则会挂到新义；教学例句 I have a busy week ahead 仍是星期（BUB-569）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0168-still",
@@ -464,6 +644,12 @@
    "teachingSense": "那些",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0173-around",
+   "teachingSense": "在周围",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0174-experience",
@@ -538,6 +724,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0190-parent",
+   "teachingSense": "父(母)亲",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0193-group",
    "teachingSense": "组",
    "pick": "s1",
@@ -572,6 +764,24 @@
    "teachingSense": "每个",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0204-according-to",
+   "teachingSense": "根据",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0204-according-to",
+   "teachingSense": "按照",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0205-share",
+   "teachingSense": "分享",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0210-set",
@@ -616,6 +826,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0219-such",
+   "teachingSense": "这样的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0221-kid",
    "teachingSense": "小孩",
    "pick": "s1",
@@ -628,10 +844,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0222-offer",
+   "teachingSense": "提出",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0223-program-me",
    "teachingSense": "程序",
    "pick": "s5",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0223-program-me",
+   "teachingSense": "计划",
+   "pick": "s2",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0226-end",
@@ -658,6 +886,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0228-open",
+   "teachingSense": "开着的",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0229-hand",
    "teachingSense": "传递",
    "pick": "s2",
@@ -680,6 +914,12 @@
    "teachingSense": "注意",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0238-visit",
+   "teachingSense": "参观",
+   "pick": "s2",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0238-visit",
@@ -722,6 +962,12 @@
    "teachingSense": "教",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0264-large",
+   "teachingSense": "巨大的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0265-improve",
@@ -784,10 +1030,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0284-project",
+   "teachingSense": "项目",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0285-result",
+   "teachingSense": "结果",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0285-result",
    "teachingSense": "造成",
    "pick": "s7",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0285-result",
+   "teachingSense": "产生",
+   "pick": "s8",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0286-far",
@@ -851,6 +1115,12 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0298-question",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0298-question",
    "teachingSense": "疑问",
    "pick": "s3",
    "note": ""
@@ -860,6 +1130,12 @@
    "teachingSense": "盘问",
    "pick": "s5",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0299-point",
+   "teachingSense": "点",
+   "pick": "s4",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0300-break",
@@ -886,6 +1162,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0311-spend",
+   "teachingSense": "花(钱)",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0312-passage",
    "teachingSense": "段落",
    "pick": "s1",
@@ -902,6 +1184,24 @@
    "teachingSense": "今天",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0323-remember",
+   "teachingSense": "记住",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0325-really",
+   "teachingSense": "确实",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0329-public",
+   "teachingSense": "公众的",
+   "pick": "s3",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0330-kind",
@@ -922,6 +1222,12 @@
    "note": "词典里没有对应义项"
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0335-tour",
+   "teachingSense": "旅行",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0336-park",
    "teachingSense": "停车",
    "pick": "s2",
@@ -934,6 +1240,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0339-test",
+   "teachingSense": "测试",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0340-though",
+   "teachingSense": "不过",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0341-phone",
    "teachingSense": "打电话(给)",
    "pick": "s2",
@@ -942,8 +1260,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0342-here",
    "teachingSense": "这里",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0343-full",
@@ -982,6 +1300,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0357-line",
+   "teachingSense": "线",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0359-street",
    "teachingSense": "大街",
    "pick": "s1",
@@ -1012,10 +1336,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0368-effort",
+   "teachingSense": "努力",
+   "pick": "s1",
+   "note": "沿用原来的 s1，改释义后两义都含「努力」（BUB-561）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0368-effort",
+   "teachingSense": "精力",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0369-science",
    "teachingSense": "理科",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0371-future",
+   "teachingSense": "将来",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0374-return",
@@ -1042,6 +1384,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0381-both",
+   "teachingSense": "两者",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0381-both",
+   "teachingSense": "双方",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0382-increase",
    "teachingSense": "增加",
    "pick": "s1",
@@ -1058,6 +1412,12 @@
    "teachingSense": "水平",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0384-second",
+   "teachingSense": "秒",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0385-education",
@@ -1080,8 +1440,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0388-bear",
    "teachingSense": "怀有",
-   "pick": "s3",
-   "note": ""
+   "pick": "s-new-b9311f4189d67a7c",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0389-view",
@@ -1114,10 +1474,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0399-save",
+   "teachingSense": "挽救",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0401-pass",
    "teachingSense": "通过",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0402-encourage",
+   "teachingSense": "鼓励",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0402-encourage",
@@ -1258,6 +1630,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0459-real",
+   "teachingSense": "真的",
+   "pick": "s1",
+   "note": "教学例句 a real diamond（BUB-561 改释义后重判）"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0464-service",
    "teachingSense": "服务",
    "pick": "s1",
@@ -1280,6 +1658,12 @@
    "teachingSense": "一道",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0475-myself",
+   "teachingSense": "我自己",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0476-value",
@@ -1330,6 +1714,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0487-smile",
+   "teachingSense": "微笑",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0492-risk",
    "teachingSense": "冒险",
    "pick": "s2",
@@ -1342,10 +1732,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0496-reach",
+   "teachingSense": "到达",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0497-side",
+   "teachingSense": "边",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0500-training",
    "teachingSense": "训练",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0502-please",
+   "teachingSense": "请",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0502-please",
@@ -1368,8 +1776,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0506-past",
    "teachingSense": "过去(的)",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0507-power",
@@ -1388,6 +1796,12 @@
    "teachingSense": "回答",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0509-answer",
+   "teachingSense": "答复",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0510-clean",
@@ -1418,6 +1832,18 @@
    "teachingSense": "社团",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0516-yet",
+   "teachingSense": "还",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0516-yet",
+   "teachingSense": "然而",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0517-rule",
@@ -1462,6 +1888,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0529-plastic",
+   "teachingSense": "塑料的",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0532-fast",
    "teachingSense": "快",
    "pick": "s1",
@@ -1478,6 +1910,12 @@
    "teachingSense": "准备",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0536-theatre-theater",
+   "teachingSense": "剧院",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0537-outside",
@@ -1510,6 +1948,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0542-several",
+   "teachingSense": "几个",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0543-american",
    "teachingSense": "美国人",
    "pick": "s2",
@@ -1522,10 +1966,16 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0555-role",
+   "teachingSense": "角色",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0556-attend",
    "teachingSense": "看护",
-   "pick": "s4",
-   "note": ""
+   "pick": "s-new-8c8776a31908e8b3",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0559-environment",
@@ -1534,10 +1984,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0565-voice",
+   "teachingSense": "声音",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s4"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0570-rest",
    "teachingSense": "休息",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0572-ride",
+   "teachingSense": "乘",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0573-major",
@@ -1570,10 +2032,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0585-notice",
+   "teachingSense": "通知",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0586-under",
    "teachingSense": "在…下",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0588-top",
+   "teachingSense": "顶部的",
+   "pick": "s5",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0590-base",
@@ -1600,6 +2074,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0600-cost",
+   "teachingSense": "花费",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0609-desire",
    "teachingSense": "渴望",
    "pick": "s1",
@@ -1612,16 +2092,52 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0614-fire",
+   "teachingSense": "开火",
+   "pick": "s3",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0615-meaning",
    "teachingSense": "意思",
    "pick": "s1",
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0617-remain",
+   "teachingSense": "仍然是",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0618-fill",
+   "teachingSense": "充满",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s3"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0619-explore",
+   "teachingSense": "探索",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0620-least",
    "teachingSense": "最少(的)",
    "pick": "s1",
    "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0621-message",
+   "teachingSense": "信息",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0626-positive",
+   "teachingSense": "肯定的",
+   "pick": "s5",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0628-tend",
@@ -1640,6 +2156,18 @@
    "teachingSense": "涉及",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0631-simple",
+   "teachingSense": "简单的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0632-true",
+   "teachingSense": "真的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0633-model",
@@ -1738,10 +2266,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0663-expert",
+   "teachingSense": "专家的",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0664-serve",
+   "teachingSense": "服务",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0664-serve",
    "teachingSense": "接待",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0665-journey",
+   "teachingSense": "旅行",
+   "pick": "s1",
+   "note": "规则挂到 v.旅行，例句 The journey to the mountains took five hours. 是名词旅程（2026-12-18 复核）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0666-interview",
@@ -1754,6 +2300,12 @@
    "teachingSense": "面试",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0668-market",
+   "teachingSense": "市场",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0669-white",
@@ -1774,10 +2326,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0673-rise",
+   "teachingSense": "上升",
+   "pick": "s4",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0677-influence",
    "teachingSense": "影响",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0681-force",
+   "teachingSense": "力量",
+   "pick": "s6",
+   "note": "子串命中复核，规则原给 s5"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0681-force",
@@ -1816,10 +2380,40 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0706-amount",
+   "teachingSense": "总计",
+   "pick": "w:amount-to-sth#s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0708-enter",
    "teachingSense": "进入",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0716-recognize-recognise",
+   "teachingSense": "承认",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0717-born",
+   "teachingSense": "出生",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0719-smart",
+   "teachingSense": "聪明的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0721-front",
+   "teachingSense": "前面",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0722-climb",
@@ -1828,10 +2422,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0723-beautiful",
+   "teachingSense": "美的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0725-evening",
    "teachingSense": "晚上",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0726-finally",
+   "teachingSense": "最后",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0728-mark",
@@ -1852,10 +2458,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0731-daily",
+   "teachingSense": "每日的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0732-relate",
+   "teachingSense": "联系",
+   "pick": "s4",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0737-against",
    "teachingSense": "防备",
    "pick": "s5",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0742-limit",
+   "teachingSense": "限制",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0743-whatever",
+   "teachingSense": "无论什么",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0743-whatever",
@@ -1868,6 +2498,12 @@
    "teachingSense": "比喻",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0745-mention",
+   "teachingSense": "提及",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0747-beyond",
@@ -1898,6 +2534,12 @@
    "teachingSense": "奇",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0750-busy",
+   "teachingSense": "忙的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0750-busy",
@@ -1942,10 +2584,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0770-size",
+   "teachingSense": "大小",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0778-certain",
+   "teachingSense": "某些",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0779-forget",
    "teachingSense": "忘记",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0780-manage",
@@ -1970,6 +2624,18 @@
    "teachingSense": "忽视",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0788-roll",
+   "teachingSense": "翻滚",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s17"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0789-wish",
+   "teachingSense": "希望",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0789-wish",
@@ -2020,6 +2686,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0802-quiet",
+   "teachingSense": "安静的",
+   "pick": "s1",
+   "note": "教学例句 Please be quiet in the library 指人不出声（BUB-561 改释义后规则会挂到 s2）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0803-industry",
+   "teachingSense": "工业",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0806-thinking",
    "teachingSense": "思考",
    "pick": "s1",
@@ -2042,6 +2720,12 @@
    "teachingSense": "深的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0812-deep",
+   "teachingSense": "深刻地",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0814-slow",
@@ -2070,8 +2754,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0819-responsibility",
    "teachingSense": "责任",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0821-damage",
@@ -2110,6 +2794,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0824-laugh",
+   "teachingSense": "大笑",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0825-push",
    "teachingSense": "挤",
    "pick": "s6",
@@ -2120,6 +2810,12 @@
    "teachingSense": "招待",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0829-lack",
+   "teachingSense": "缺乏",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0830-stress",
@@ -2148,8 +2844,14 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0838-hide",
    "teachingSense": "隐藏",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0839-lie",
+   "teachingSense": "平躺",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0842-action",
@@ -2168,6 +2870,12 @@
    "teachingSense": "学科",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0846-seek",
+   "teachingSense": "寻找",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0847-seat",
@@ -2200,6 +2908,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0859-search",
+   "teachingSense": "搜查",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0872-feed",
    "teachingSense": "喂(养)",
    "pick": "s1",
@@ -2216,6 +2930,12 @@
    "teachingSense": "怀疑",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0876-rock",
+   "teachingSense": "摇晃",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0877-conduct",
@@ -2254,10 +2974,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0890-trouble",
+   "teachingSense": "麻烦",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0895-attract",
    "teachingSense": "吸引",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0896-perfect",
+   "teachingSense": "完美的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0897-bit",
@@ -2274,8 +3006,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0899-remove",
    "teachingSense": "移走",
-   "pick": "s3",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0900-tool",
@@ -2296,10 +3028,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0903-generation",
+   "teachingSense": "产生",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0904-speed",
    "teachingSense": "加速",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
+   "teachingSense": "使恼怒",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
+   "teachingSense": "打扰",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0907-range",
+   "teachingSense": "变化",
+   "pick": "s9",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0909-pack",
@@ -2318,6 +3074,24 @@
    "teachingSense": "呼吁",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0918-lower",
+   "teachingSense": "较低的",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0919-weight",
+   "teachingSense": "重量",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0921-medicine",
+   "teachingSense": "医疗",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0925-proud",
@@ -2404,6 +3178,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0953-worth",
+   "teachingSense": "值得…的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0955-spread",
    "teachingSense": "摊开",
    "pick": "s5",
@@ -2434,10 +3214,40 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0963-hit",
+   "teachingSense": "击打",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0965-yes",
+   "teachingSense": "是的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0966-dear",
    "teachingSense": "亲爱的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0976-variety",
+   "teachingSense": "多样性",
+   "pick": "s4",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0978-us-u-s",
+   "teachingSense": "美国",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0980-dark",
+   "teachingSense": "黑暗的",
+   "pick": "s1",
+   "note": "规则挂到 n.黑暗，教学义和例句是形容词（2026-12-18 复核）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0982-collection",
@@ -2458,6 +3268,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0989-content",
+   "teachingSense": "内容",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0990-funny",
    "teachingSense": "滑稽的",
    "pick": "s1",
@@ -2476,10 +3292,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0994-reflect",
+   "teachingSense": "反射",
+   "pick": "s2",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0995-delay",
    "teachingSense": "耽误",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0996-wall",
+   "teachingSense": "墙",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1000-joy",
@@ -2494,6 +3322,12 @@
    "note": "词典里没有对应义项"
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1005-dish",
+   "teachingSense": "待洗的餐具",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1006-praise",
    "teachingSense": "赞扬",
    "pick": "s1",
@@ -2504,6 +3338,12 @@
    "teachingSense": "专业的",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1014-professional",
+   "teachingSense": "职业的",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1016-favo-u-rite",
@@ -2522,6 +3362,12 @@
    "teachingSense": "声音",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1020-position",
+   "teachingSense": "位置",
+   "pick": "s2",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1022-fine",
@@ -2560,10 +3406,16 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1037-access",
+   "teachingSense": "使用",
+   "pick": "s3",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1038-signal",
    "teachingSense": "信号",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1039-couple",
@@ -2584,16 +3436,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1043-failure",
+   "teachingSense": "衰竭",
+   "pick": "s5",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1045-device",
    "teachingSense": "仪器",
    "pick": "s1",
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1050-stone",
+   "teachingSense": "石头",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1052-television",
    "teachingSense": "电视",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1054-video",
+   "teachingSense": "录像",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1055-comfort",
@@ -2606,6 +3476,24 @@
    "teachingSense": "舒服",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1058-partner",
+   "teachingSense": "搭档",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1061-academic",
+   "teachingSense": "学术的",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1065-basic",
+   "teachingSense": "基础的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1066-balance",
@@ -2674,16 +3562,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1092-wave",
+   "teachingSense": "波浪",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s12"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1094-complex",
    "teachingSense": "难理解的",
    "pick": "s1",
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1103-whom",
+   "teachingSense": "谁（宾格）",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1107-economic",
    "teachingSense": "省钱的",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1108-solar",
+   "teachingSense": "太阳的",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1112-transport",
@@ -2696,6 +3602,12 @@
    "teachingSense": "授予(某人) 学位",
    "pick": null,
    "note": "词典里没有对应义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1115-satisfy",
+   "teachingSense": "使满意",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1117-burn",
@@ -2712,8 +3624,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1119-round",
    "teachingSense": "在… 周围",
-   "pick": "s8",
-   "note": ""
+   "pick": "s-new-7a5909f974c37536",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1121-comment",
@@ -2771,9 +3683,21 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1132-issue",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1132-issue",
    "teachingSense": "发行",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1132-issue",
+   "teachingSense": "一期",
+   "pick": "s2",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1134-match",
@@ -2804,6 +3728,12 @@
    "teachingSense": "收费",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1149-secret",
+   "teachingSense": "秘密的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1151-settle",
@@ -2844,8 +3774,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1174-examine",
    "teachingSense": "检查",
-   "pick": "s3",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1174-examine",
@@ -2860,6 +3790,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1178-review",
+   "teachingSense": "给…写评论",
+   "pick": "s7",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1181-heat",
    "teachingSense": "热",
    "pick": "s2",
@@ -2870,6 +3806,12 @@
    "teachingSense": "活动",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1184-regret",
+   "teachingSense": "后悔",
+   "pick": "s3",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1185-rush",
@@ -2888,6 +3830,12 @@
    "teachingSense": "力气",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1191-standard",
+   "teachingSense": "标准的",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1192-source",
@@ -2950,6 +3898,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1214-oil",
+   "teachingSense": "油",
+   "pick": "s7",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1215-whenever",
    "teachingSense": "每当…时",
    "pick": "s1",
@@ -2986,6 +3940,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1222-quick",
+   "teachingSense": "快的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1229-response",
    "teachingSense": "回答",
    "pick": "s1",
@@ -2999,6 +3959,12 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1231-consume",
+   "teachingSense": "消费",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1231-consume",
    "teachingSense": "吃，喝",
    "pick": "s2",
    "note": ""
@@ -3008,6 +3974,12 @@
    "teachingSense": "进步，进展",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1234-due-to",
+   "teachingSense": "由于",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1236-nurse",
@@ -3026,6 +3998,18 @@
    "teachingSense": "时尚",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1244-worse",
+   "teachingSense": "更坏的(地)",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1244-worse",
+   "teachingSense": "更糟",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1246-upset",
@@ -3125,6 +4109,12 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1288-dry",
+   "teachingSense": "干的",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1288-dry",
    "teachingSense": "弄干",
    "pick": "s2",
    "note": ""
@@ -3160,6 +4150,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1294-press",
+   "teachingSense": "按",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1296-display",
    "teachingSense": "展示",
    "pick": "s1",
@@ -3172,10 +4168,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1297-independent",
+   "teachingSense": "独立的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1300-instruction",
    "teachingSense": "教导",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1301-wind",
+   "teachingSense": "蜿蜒",
+   "pick": "s5",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1308-policy",
+   "teachingSense": "政策",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1312-dress",
@@ -3194,6 +4208,12 @@
    "teachingSense": "食品杂货",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1323-fellow",
+   "teachingSense": "同伴",
+   "pick": "s5",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1325-tough",
@@ -3280,6 +4300,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1362-shout",
+   "teachingSense": "喊叫",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1364-evaluate",
    "teachingSense": "评价",
    "pick": "s1",
@@ -3316,6 +4342,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1378-manner",
+   "teachingSense": "方式",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1379-mix",
    "teachingSense": "融合",
    "pick": "s2",
@@ -3346,10 +4378,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1396-pair",
+   "teachingSense": "一对",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1400-witness",
+   "teachingSense": "目击",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1403-chat",
    "teachingSense": "聊天",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1405-motivate",
+   "teachingSense": "激发",
+   "pick": "s1",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1406-fuel",
@@ -3390,8 +4440,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1411-expectation",
    "teachingSense": "期望",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1412-root",
@@ -3442,10 +4492,22 @@
    "note": "词典里没有对应义项"
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1431-genius",
+   "teachingSense": "天才",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1444-conflict",
    "teachingSense": "冲突",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1444-conflict",
+   "teachingSense": "矛盾",
+   "pick": null,
+   "note": "s3 是分词形容词 conflicted，按 BUB-518 归派生词条，不留在原词卡上；s1「冲突」已有自己的卡，这张删掉（指导线程 2026-12-20 定）"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1449-survey",
@@ -3460,6 +4522,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1454-organization",
+   "teachingSense": "组织",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1459-procedure",
+   "teachingSense": "步骤",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1462-crazy",
    "teachingSense": "狂热的",
    "pick": "w:be-crazy-about#s1",
@@ -3472,16 +4546,40 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1468-passion",
+   "teachingSense": "激情",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1474-former",
    "teachingSense": "前者",
    "pick": "s3",
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1476-shine",
+   "teachingSense": "发光",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1478-terrible",
+   "teachingSense": "可怕的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1480-network",
    "teachingSense": "网络",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1481-wander",
+   "teachingSense": "闲逛",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1482-attach",
@@ -3550,6 +4648,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1500-urge",
+   "teachingSense": "催促",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1501-weak",
    "teachingSense": "弱的",
    "pick": "s1",
@@ -3580,6 +4684,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1512-bond",
+   "teachingSense": "联系",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1513-presentation",
    "teachingSense": "讲述",
    "pick": "s1",
@@ -3588,8 +4698,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1514-rank",
    "teachingSense": "等级",
-   "pick": "s4",
-   "note": ""
+   "pick": "s-new-d2c992a535e69e54",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1514-rank",
@@ -3610,6 +4720,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1526-scare",
+   "teachingSense": "使害怕",
+   "pick": "s3",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1529-escape",
    "teachingSense": "逃跑",
    "pick": "s1",
@@ -3626,6 +4742,12 @@
    "teachingSense": "泄漏",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1531-strike",
+   "teachingSense": "击打",
+   "pick": "s16",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1531-strike",
@@ -3650,6 +4772,18 @@
    "teachingSense": "引言",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1535-comedy",
+   "teachingSense": "喜剧",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1539-household",
+   "teachingSense": "家庭",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1540-profit",
@@ -3704,6 +4838,18 @@
    "teachingSense": "信誉",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1573-tall",
+   "teachingSense": "高的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1574-structure",
+   "teachingSense": "结构",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s4"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1575-aid",
@@ -3778,6 +4924,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1602-rescue",
+   "teachingSense": "营救",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1606-collapse",
    "teachingSense": "倒塌",
    "pick": "s1",
@@ -3820,6 +4972,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1624-certainly",
+   "teachingSense": "当然",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1634-worst",
    "teachingSense": "最坏的",
    "pick": "s1",
@@ -3850,6 +5008,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1643-fee",
+   "teachingSense": "费用",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1645-conclusion",
    "teachingSense": "达成",
    "pick": "s1",
@@ -3876,8 +5040,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1653-blind",
    "teachingSense": "视而不见的",
-   "pick": "s2",
-   "note": ""
+   "pick": "s-new-702f6f413afc69bb",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1656-favo-u-r",
@@ -3896,6 +5060,12 @@
    "teachingSense": "卑鄙的",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1661-description",
+   "teachingSense": "描述",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1661-description",
@@ -3994,10 +5164,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1699-crash",
+   "teachingSense": "撞车",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1700-expense",
    "teachingSense": "花费",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1703-shake",
+   "teachingSense": "摇动",
+   "pick": "s1",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1703-shake",
@@ -4036,6 +5218,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1710-hurry",
+   "teachingSense": "匆忙",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1713-constant",
+   "teachingSense": "不变的",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s3"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1720-rude",
    "teachingSense": "粗鲁的",
    "pick": "s1",
@@ -4054,6 +5248,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
+   "teachingSense": "打断",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
+   "teachingSense": "中断",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1726-battle",
    "teachingSense": "与…作战",
    "pick": "s3",
@@ -4066,10 +5272,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1732-shade",
+   "teachingSense": "阴影",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1733-electronic",
    "teachingSense": "电子的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1733-electronic",
+   "teachingSense": "电子设备的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1735-estimate",
@@ -4088,6 +5306,12 @@
    "teachingSense": "周报",
    "pick": "s3",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1743-mess",
+   "teachingSense": "混乱",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1746-decorate",
@@ -4192,10 +5416,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1791-pole",
+   "teachingSense": "极点",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1794-moral",
+   "teachingSense": "道德的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1796-hike",
    "teachingSense": "徒步",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1797-goodbye",
+   "teachingSense": "再见",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1798-lovely",
@@ -4214,6 +5456,12 @@
    "teachingSense": "支持",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1801-advocate",
+   "teachingSense": "提倡者",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1803-sculpture",
@@ -4240,6 +5488,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1807-accompany",
+   "teachingSense": "伴随",
+   "pick": "s2",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1808-relative",
    "teachingSense": "相关的",
    "pick": null,
@@ -4252,6 +5506,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1811-sensitive",
+   "teachingSense": "敏感的",
+   "pick": "s4",
+   "note": "子串命中复核，规则原给 s1"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1812-proper",
    "teachingSense": "恰当的",
    "pick": "s1",
@@ -4262,6 +5522,12 @@
    "teachingSense": "正确的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1814-consumption",
+   "teachingSense": "消费",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1817-fund",
@@ -4300,6 +5566,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1826-honest",
+   "teachingSense": "诚实的",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1836-stuff",
    "teachingSense": "填满",
    "pick": "s4",
@@ -4322,6 +5594,18 @@
    "teachingSense": "空白",
    "pick": "s5",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1847-missing",
+   "teachingSense": "丢失的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1849-orange",
+   "teachingSense": "橙色",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1851-silent",
@@ -4348,10 +5632,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1877-jam",
+   "teachingSense": "堵塞",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1880-bend",
+   "teachingSense": "弯曲",
+   "pick": "s2",
+   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1882-behave",
+   "teachingSense": "表现得体",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1885-release",
    "teachingSense": "释放",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1885-release",
+   "teachingSense": "排放",
+   "pick": "s6",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1886-satisfaction",
@@ -4414,6 +5722,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1917-headache",
+   "teachingSense": "头疼",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1925-boost",
    "teachingSense": "推进",
    "pick": "s1",
@@ -4424,6 +5738,24 @@
    "teachingSense": "使兴旺",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1927-restore",
+   "teachingSense": "归",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1931-emerge",
+   "teachingSense": "出现",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1932-alternative",
+   "teachingSense": "可选择的",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1934-contemporary",
@@ -4454,6 +5786,12 @@
    "teachingSense": "索赔",
    "pick": "s4",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1948-mission",
+   "teachingSense": "任务",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1952-acquire",
@@ -4552,6 +5890,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1977-yellow",
+   "teachingSense": "黄色(的)",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1978-absent",
    "teachingSense": "没有的",
    "pick": "s2",
@@ -4570,6 +5914,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-1986-institute",
+   "teachingSense": "学院",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-1988-i-llness",
    "teachingSense": "病",
    "pick": "s2",
@@ -4584,8 +5934,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-1995-downtown",
    "teachingSense": "市中心(的)",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-1996-fiction",
@@ -4620,8 +5970,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-2014-vast",
    "teachingSense": "巨大的",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2018-flexible",
@@ -4660,10 +6010,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2035-suspect",
+   "teachingSense": "怀疑",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2036-thick",
    "teachingSense": "浓密的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2046-brief",
+   "teachingSense": "概要",
+   "pick": "s4",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2048-faith",
@@ -4714,6 +6076,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2074-rice",
+   "teachingSense": "大米",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2077-threat",
    "teachingSense": "威胁",
    "pick": "s1",
@@ -4736,6 +6104,12 @@
    "teachingSense": "广播",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2091-load",
+   "teachingSense": "负载",
+   "pick": "s1",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2098-demonstrate",
@@ -4798,6 +6172,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2134-investment",
+   "teachingSense": "投资",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2135-label",
    "teachingSense": "贴标签于",
    "pick": "s3",
@@ -4822,6 +6202,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2146-elder",
+   "teachingSense": "长者",
+   "pick": "s4",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2147-grey-gray",
    "teachingSense": "灰色(的)",
    "pick": "s1",
@@ -4832,6 +6218,12 @@
    "teachingSense": "最大的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2159-flash",
+   "teachingSense": "闪现",
+   "pick": "s5",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2159-flash",
@@ -4871,6 +6263,12 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2173-tank",
+   "teachingSense": "箱",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2173-tank",
    "teachingSense": "罐",
    "pick": "s1",
    "note": ""
@@ -4886,6 +6284,24 @@
    "teachingSense": "角度",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2175-angle",
+   "teachingSense": "视角",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2183-breath",
+   "teachingSense": "气息",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2186-male",
+   "teachingSense": "雄性动物",
+   "pick": "s3",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2196-marry",
@@ -4910,6 +6326,12 @@
    "teachingSense": "高级别的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2203-fond",
+   "teachingSense": "喜爱的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2206-flat",
@@ -4960,6 +6382,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2222-fundamental",
+   "teachingSense": "基础的",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2223-shower",
    "teachingSense": "淋浴",
    "pick": "s3",
@@ -4990,6 +6418,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2235-hatch",
+   "teachingSense": "孵化",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2240-toilet",
    "teachingSense": "卫生间",
    "pick": "s1",
@@ -5002,6 +6436,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2244-disabled",
+   "teachingSense": "残疾的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2248-upper",
+   "teachingSense": "较高的",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2249-occupy",
    "teachingSense": "占用",
    "pick": "s2",
@@ -5012,6 +6458,18 @@
    "teachingSense": "固体",
    "pick": "s9",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2252-solid",
+   "teachingSense": "固体的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2253-crew",
+   "teachingSense": "全体工作人员",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2258-mad",
@@ -5050,6 +6508,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2276-minimum",
+   "teachingSense": "最小值",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2280-click",
    "teachingSense": "点击",
    "pick": "s1",
@@ -5084,6 +6548,12 @@
    "teachingSense": "烘，烤",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2295-loan",
+   "teachingSense": "借出",
+   "pick": "s3",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2296-underground",
@@ -5128,6 +6598,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2310-bury",
+   "teachingSense": "埋葬",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2312-threaten",
    "teachingSense": "威胁",
    "pick": "s1",
@@ -5146,6 +6622,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2316-secure",
+   "teachingSense": "使安全",
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2320-extension",
    "teachingSense": "扩大",
    "pick": "s2",
@@ -5160,8 +6642,14 @@
   {
    "gaokaoEntryId": "gaokao-frequency-2327-panel",
    "teachingSense": "仪表盘",
-   "pick": null,
-   "note": "词典里没有对应义项"
+   "pick": "s6",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2332-mature",
+   "teachingSense": "成熟的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2335-finance",
@@ -5170,10 +6658,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2339-twin",
+   "teachingSense": "双胞胎之一",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2340-instant",
    "teachingSense": "立刻的",
-   "pick": "s5",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2344-romantic",
+   "teachingSense": "浪漫的",
+   "pick": "s1",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2345-dramatic",
@@ -5200,10 +6700,16 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2357-acknowledge",
+   "teachingSense": "感谢",
+   "pick": "s3",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2361-vision",
    "teachingSense": "视野",
-   "pick": "s6",
-   "note": ""
+   "pick": "s-new-60ac3237d31e544a",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2366-alcohol",
@@ -5222,6 +6728,12 @@
    "teachingSense": "地球仪",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2372-mineral",
+   "teachingSense": "矿物(质)",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2381-minister",
@@ -5272,6 +6784,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2405-forecast",
+   "teachingSense": "预测",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2406-facilitate",
    "teachingSense": "促进",
    "pick": "s1",
@@ -5314,6 +6832,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2437-junior",
+   "teachingSense": "初级的",
+   "pick": "s4",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2437-junior",
+   "teachingSense": "低职位者",
+   "pick": "s-new-dae00d23854c8d7e",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2441-seize",
    "teachingSense": "抓住",
    "pick": "s2",
@@ -5322,14 +6852,20 @@
   {
    "gaokaoEntryId": "gaokao-frequency-2441-seize",
    "teachingSense": "攻占",
-   "pick": null,
-   "note": "词典里没有对应义项"
+   "pick": "s5",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2442-sustain",
    "teachingSense": "保持",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2443-ultimately",
+   "teachingSense": "最终",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2446-bless",
@@ -5342,6 +6878,18 @@
    "teachingSense": "祝福",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2448-wrinkle",
+   "teachingSense": "皱纹",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2451-ripe",
+   "teachingSense": "成熟的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2457-cast",
@@ -5357,15 +6905,27 @@
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2477-depress",
+   "teachingSense": "使抑郁",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2477-depress",
    "teachingSense": "使萧条",
-   "pick": "s4",
-   "note": ""
+   "pick": "s-new-38571c7d44d0715d",
+   "note": "BUB-566：例句分歧或原先无对应，原指向明显不对"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2479-loose",
    "teachingSense": "松的",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2485-flavo-u-r",
+   "teachingSense": "口味",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2488-cap",
@@ -5464,6 +7024,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2526-grasp",
+   "teachingSense": "理解",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2528-straightforward",
+   "teachingSense": "简单",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2531-ugly",
    "teachingSense": "丑陋的",
    "pick": "s1",
@@ -5486,6 +7058,12 @@
    "teachingSense": "摈弃",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2537-dynamic",
+   "teachingSense": "动态的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2539-liv-ely",
@@ -5512,6 +7090,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2548-realistic",
+   "teachingSense": "现实的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2549-superior",
    "teachingSense": "更有效的",
    "pick": "s1",
@@ -5530,6 +7114,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2565-wrap",
+   "teachingSense": "裹",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2566-asian",
    "teachingSense": "亚洲人",
    "pick": "s2",
@@ -5540,6 +7130,12 @@
    "teachingSense": "极坏的",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2572-cloth",
+   "teachingSense": "布",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2573-concrete",
@@ -5590,6 +7186,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2600-exposure",
+   "teachingSense": "暴露",
+   "pick": "s2",
+   "note": "子串命中复核"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2601-satellite",
    "teachingSense": "卫星",
    "pick": "s1",
@@ -5610,8 +7212,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-2607-sew",
    "teachingSense": "缝",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2611-protest",
@@ -5630,6 +7232,12 @@
    "teachingSense": "狗叫",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2615-input",
+   "teachingSense": "投入，贡献",
+   "pick": "s1",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2621-guard",
@@ -5656,6 +7264,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2629-stimulate",
+   "teachingSense": "刺激",
+   "pick": "s1",
+   "note": "子串命中复核，规则原给 s2"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2632-indian",
    "teachingSense": "印度人",
    "pick": "s2",
@@ -5674,6 +7288,18 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2639-border",
+   "teachingSense": "边界",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2641-cruel",
+   "teachingSense": "残酷的",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2642-envy",
    "teachingSense": "嫉妒",
    "pick": "s1",
@@ -5690,6 +7316,12 @@
    "teachingSense": "明显",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2655-ache",
+   "teachingSense": "疼",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2656-erupt",
@@ -5764,10 +7396,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2693-emphasis",
+   "teachingSense": "强调",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2694-literally",
    "teachingSense": "字面上",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2702-file",
+   "teachingSense": "文件",
+   "pick": "s1",
+   "note": "子串命中复核"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2704-incredible",
+   "teachingSense": "难以置信的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2709-cartoon",
+   "teachingSense": "漫画",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2717-arise",
@@ -5818,6 +7474,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2739-ad-a-d",
+   "teachingSense": "公元",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2741-canteen",
    "teachingSense": "餐厅",
    "pick": "s1",
@@ -5836,6 +7498,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2750-shadow",
+   "teachingSense": "阴影",
+   "pick": "s2",
+   "note": "子串命中复核，规则原给 s10"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2756-litter",
    "teachingSense": "垃圾",
    "pick": "s1",
@@ -5848,10 +7516,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2762-twentieth",
+   "teachingSense": "第二十",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2766-download",
    "teachingSense": "下载",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2767-passive",
+   "teachingSense": "被动的",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2778-frontier",
@@ -5872,10 +7552,22 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2790-symphony",
+   "teachingSense": "交响乐",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2792-fork",
    "teachingSense": "餐叉",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2794-x-ray",
+   "teachingSense": "X射线",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2799-circuit",
@@ -5914,10 +7606,28 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2831-comprise",
+   "teachingSense": "构成",
+   "pick": "s1",
+   "note": "BUB-566：两边都说得通，不挪过去原有的卡会没"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2836-harmonious",
    "teachingSense": "和谐的",
    "pick": "s2",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2837-lunar",
+   "teachingSense": "月球的",
+   "pick": "s1",
+   "note": "补了「农历的」义后不再是单义词条；教的是月球的（BUB-566）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2840-mode",
+   "teachingSense": "模式",
+   "pick": "s2",
+   "note": "子串命中复核"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2841-orbit",
@@ -5962,6 +7672,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2870-aboard",
+   "teachingSense": "在船(飞机、车)上",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2873-buffet",
    "teachingSense": "快餐部",
    "pick": "s1",
@@ -5980,6 +7696,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2876-chorus",
+   "teachingSense": "合唱曲",
+   "pick": "s3",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2880-episode",
    "teachingSense": "一期",
    "pick": "s2",
@@ -5990,6 +7712,12 @@
    "teachingSense": "高尔夫",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2884-league",
+   "teachingSense": "联盟",
+   "pick": "s2",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2885-logical",
@@ -6028,10 +7756,34 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2904-kiss",
+   "teachingSense": "吻",
+   "pick": "s1",
+   "note": "BUB-566：两边都说得通，不挪过去原有的卡会没"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2913-twelfth",
+   "teachingSense": "第十二",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2917-diagram",
+   "teachingSense": "图表",
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2920-justice",
    "teachingSense": "公正",
    "pick": "s1",
    "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2925-turkey",
+   "teachingSense": "火鸡",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2928-abuse",
@@ -6088,6 +7840,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2951-directory",
+   "teachingSense": "目录",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2955-entitle",
    "teachingSense": "给……命名",
    "pick": "s2",
@@ -6124,6 +7882,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-2965-hydrogen",
+   "teachingSense": "氢",
+   "pick": "s1",
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-2978-phase",
    "teachingSense": "时期",
    "pick": "s1",
@@ -6138,8 +7902,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-2981-proceed",
    "teachingSense": "继续",
-   "pick": "s3",
-   "note": ""
+   "pick": "s1",
+   "note": "BUB-566：例句多数"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-2985-rhyme",
@@ -6160,634 +7924,10 @@
    "note": ""
   },
   {
-   "gaokaoEntryId": "gaokao-frequency-0107-feel",
-   "teachingSense": "感觉（动词）",
+   "gaokaoEntryId": "gaokao-frequency-2995-suspend",
+   "teachingSense": "暂停",
    "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0114-long",
-   "teachingSense": "长的",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0123-live",
-   "teachingSense": "生活",
-   "pick": "s3",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0127-keep",
-   "teachingSense": "保持",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0151-mean",
-   "teachingSense": "意味着",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0190-parent",
-   "teachingSense": "父(母)亲",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0205-share",
-   "teachingSense": "分享",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0222-offer",
-   "teachingSense": "提出",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0223-program-me",
-   "teachingSense": "计划",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0238-visit",
-   "teachingSense": "参观",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0298-question",
-   "teachingSense": "问题",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0368-effort",
-   "teachingSense": "精力",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0402-encourage",
-   "teachingSense": "鼓励",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0536-theatre-theater",
-   "teachingSense": "剧院",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0555-role",
-   "teachingSense": "角色",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0565-voice",
-   "teachingSense": "声音",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s4"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0618-fill",
-   "teachingSense": "充满",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s3"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0619-explore",
-   "teachingSense": "探索",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0621-message",
-   "teachingSense": "信息",
-   "pick": "s2",
-   "note": "子串命中复核，规则原给 s1"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0668-market",
-   "teachingSense": "市场",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0681-force",
-   "teachingSense": "力量",
-   "pick": "s6",
-   "note": "子串命中复核，规则原给 s5"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0726-finally",
-   "teachingSense": "最后",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0732-relate",
-   "teachingSense": "联系",
-   "pick": "s4",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0788-roll",
-   "teachingSense": "翻滚",
-   "pick": "s2",
-   "note": "子串命中复核，规则原给 s17"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0890-trouble",
-   "teachingSense": "麻烦",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0907-range",
-   "teachingSense": "变化",
-   "pick": "s9",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0919-weight",
-   "teachingSense": "重量",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0989-content",
-   "teachingSense": "内容",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1005-dish",
-   "teachingSense": "待洗的餐具",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1014-professional",
-   "teachingSense": "职业的",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1020-position",
-   "teachingSense": "位置",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1037-access",
-   "teachingSense": "使用",
-   "pick": "s3",
-   "note": "子串命中复核，规则原给 s1"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1043-failure",
-   "teachingSense": "衰竭",
-   "pick": "s5",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1058-partner",
-   "teachingSense": "搭档",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1092-wave",
-   "teachingSense": "波浪",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s12"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1132-issue",
-   "teachingSense": "问题",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1132-issue",
-   "teachingSense": "一期",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1184-regret",
-   "teachingSense": "后悔",
-   "pick": "s3",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1378-manner",
-   "teachingSense": "方式",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1459-procedure",
-   "teachingSense": "步骤",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1512-bond",
-   "teachingSense": "联系",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1539-household",
-   "teachingSense": "家庭",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1574-structure",
-   "teachingSense": "结构",
-   "pick": "s2",
-   "note": "子串命中复核，规则原给 s4"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1643-fee",
-   "teachingSense": "费用",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1699-crash",
-   "teachingSense": "撞车",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1713-constant",
-   "teachingSense": "不变的",
-   "pick": "s2",
-   "note": "子串命中复核，规则原给 s3"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
-   "teachingSense": "打断",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1723-interrupt",
-   "teachingSense": "中断",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1743-mess",
-   "teachingSense": "混乱",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1791-pole",
-   "teachingSense": "极点",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1811-sensitive",
-   "teachingSense": "敏感的",
-   "pick": "s4",
-   "note": "子串命中复核，规则原给 s1"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1917-headache",
-   "teachingSense": "头疼",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1948-mission",
-   "teachingSense": "任务",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2035-suspect",
-   "teachingSense": "怀疑",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2146-elder",
-   "teachingSense": "长者",
-   "pick": "s4",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2183-breath",
-   "teachingSense": "气息",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2248-upper",
-   "teachingSense": "较高的",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2357-acknowledge",
-   "teachingSense": "感谢",
-   "pick": "s3",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2448-wrinkle",
-   "teachingSense": "皱纹",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2528-straightforward",
-   "teachingSense": "简单",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2600-exposure",
-   "teachingSense": "暴露",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2615-input",
-   "teachingSense": "投入，贡献",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2629-stimulate",
-   "teachingSense": "刺激",
-   "pick": "s1",
-   "note": "子串命中复核，规则原给 s2"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2702-file",
-   "teachingSense": "文件",
-   "pick": "s1",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2750-shadow",
-   "teachingSense": "阴影",
-   "pick": "s2",
-   "note": "子串命中复核，规则原给 s10"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2840-mode",
-   "teachingSense": "模式",
-   "pick": "s2",
-   "note": "子串命中复核"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0052-take",
-   "teachingSense": "取",
-   "pick": "s1",
-   "note": "词典 12-17 给 take 补了折叠义「采取」后规则拿不准；例句 He took his wallet from his pocket. 是拿取（2026-12-18 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0665-journey",
-   "teachingSense": "旅行",
-   "pick": "s1",
-   "note": "规则挂到 v.旅行，例句 The journey to the mountains took five hours. 是名词旅程（2026-12-18 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0980-dark",
-   "teachingSense": "黑暗的",
-   "pick": "s1",
-   "note": "规则挂到 n.黑暗，教学义和例句是形容词（2026-12-18 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0285-result",
-   "teachingSense": "产生",
-   "pick": "s8",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
-   "teachingSense": "使恼怒",
-   "pick": "s1",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0906-annoy",
-   "teachingSense": "打扰",
-   "pick": "s1",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1288-dry",
-   "teachingSense": "干的",
-   "pick": "s1",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1301-wind",
-   "teachingSense": "蜿蜒",
-   "pick": "s5",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1405-motivate",
-   "teachingSense": "激发",
-   "pick": "s1",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1444-conflict",
-   "teachingSense": "矛盾",
-   "pick": null,
-   "note": "s3 是分词形容词 conflicted，按 BUB-518 归派生词条，不留在原词卡上；s1「冲突」已有自己的卡，这张删掉（指导线程 2026-12-20 定）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1807-accompany",
-   "teachingSense": "伴随",
-   "pick": "s2",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1880-bend",
-   "teachingSense": "弯曲",
-   "pick": "s2",
-   "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0368-effort",
-   "teachingSense": "努力",
-   "pick": "s1",
-   "note": "沿用原来的 s1，改释义后两义都含「努力」（BUB-561）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0459-real",
-   "teachingSense": "真的",
-   "pick": "s1",
-   "note": "教学例句 a real diamond（BUB-561 改释义后重判）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0802-quiet",
-   "teachingSense": "安静的",
-   "pick": "s1",
-   "note": "教学例句 Please be quiet in the library 指人不出声（BUB-561 改释义后规则会挂到 s2）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0750-busy",
-   "teachingSense": "忙的",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2951-directory",
-   "teachingSense": "目录",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2244-disabled",
-   "teachingSense": "残疾的",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1931-emerge",
-   "teachingSense": "出现",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2405-forecast",
-   "teachingSense": "预测",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0371-future",
-   "teachingSense": "将来",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0357-line",
-   "teachingSense": "线",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0034-more",
-   "teachingSense": "更(多)",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0585-notice",
-   "teachingSense": "通知",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0160-problem",
-   "teachingSense": "问题",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0994-reflect",
-   "teachingSense": "反射",
-   "pick": "s3",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0323-remember",
-   "teachingSense": "记住",
-   "pick": "s5",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0673-rise",
-   "teachingSense": "上升",
-   "pick": "s4",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0399-save",
-   "teachingSense": "挽救",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0497-side",
-   "teachingSense": "边",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0631-simple",
-   "teachingSense": "简单的",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0311-spend",
-   "teachingSense": "花(钱)",
-   "pick": "s1",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1050-stone",
-   "teachingSense": "石头",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2173-tank",
-   "teachingSense": "箱",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-1054-video",
-   "teachingSense": "录像",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0516-yet",
-   "teachingSense": "还",
-   "pick": "s2",
-   "note": "12-21 主图例句核对：教学例句说的是这个义项"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0167-week",
-   "teachingSense": "周",
-   "pick": "s1",
-   "note": "补了「工作日」义后规则会挂到新义；教学例句 I have a busy week ahead 仍是星期（BUB-569）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-2837-lunar",
-   "teachingSense": "月球的",
-   "pick": "s1",
-   "note": "补了「农历的」义后不再是单义词条；教的是月球的（BUB-566）"
-  },
-  {
-   "gaokaoEntryId": "gaokao-frequency-0154-turn",
-   "teachingSense": "转动",
-   "pick": "s1",
-   "note": "补了名词「转动；旋转」后两条释义相近；教学例句 Turn the handle 是动词（BUB-566）"
+   "note": "BUB-566：词性写法不同，或例句是特例，教学义没指错，维持"
   }
  ]
 }

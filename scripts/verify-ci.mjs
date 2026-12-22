@@ -481,6 +481,7 @@ const registry = {
   'scripts/verify-otter-sense-moves.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
   'scripts/verify-sense-assets.mjs',
+  'scripts/verify-teaching-example-senses.mjs',
   'scripts/sense-assets/verify-image-batches.mjs',
   'scripts/verify-stray-word.mjs',
   'scripts/verify-off-syllabus-stable.mjs',

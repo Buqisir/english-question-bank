@@ -47988,8 +47988,8 @@
         {
           "candidateId": "c",
           "teachingSense": "妻子",
-          "english": "The couple celebrated their 25th wedding anniversary with their wife and children.",
-          "chinese": "这对夫妇与妻子和孩子们一起庆祝了他们的25周年结婚纪念日。",
+          "english": "He and his wife have two children.",
+          "chinese": "他和妻子有两个孩子。",
           "highlight": "wife"
         }
       ],
@@ -49236,9 +49236,9 @@
         {
           "candidateId": "c",
           "teachingSense": "慢的",
-          "english": "Please speak slowly so I can understand.",
-          "chinese": "请说慢一点，这样我能理解。",
-          "highlight": "slowly"
+          "english": "My old computer is very slow.",
+          "chinese": "我的旧电脑很慢。",
+          "highlight": "slow"
         }
       ],
       "independentReview": {
@@ -83510,9 +83510,9 @@
         {
           "candidateId": "b",
           "teachingSense": "操作",
-          "english": "Please read the manual before operating the machine.",
-          "chinese": "操作机器前请阅读手册。",
-          "highlight": "operating"
+          "english": "The operation of this machine is simple.",
+          "chinese": "这台机器的操作很简单。",
+          "highlight": "operation"
         },
         {
           "candidateId": "c",
@@ -96115,8 +96115,8 @@
         {
           "candidateId": "a",
           "teachingSense": "九",
-          "english": "There are nine planets in our solar system.",
-          "chinese": "我们的太阳系有九颗行星。",
+          "english": "There are nine squares in the picture.",
+          "chinese": "图上有九个方块。",
           "highlight": "nine"
         },
         {
@@ -113930,8 +113930,8 @@
         {
           "candidateId": "b",
           "teachingSense": "期间",
-          "english": "During the duration of the war, many people suffered.",
-          "chinese": "在战争期间，许多人受苦。",
+          "english": "Please stay in your seat for the duration of the show.",
+          "chinese": "演出期间请坐在座位上。",
           "highlight": "duration"
         },
         {
@@ -116446,9 +116446,9 @@
         {
           "candidateId": "c",
           "teachingSense": "庭院",
-          "english": "She grows vegetables in her backyard.",
-          "chinese": "她在后院种蔬菜。",
-          "highlight": "backyard"
+          "english": "She grows vegetables in her yard.",
+          "chinese": "她在自家院子里种菜。",
+          "highlight": "yard"
         }
       ],
       "independentReview": {
@@ -139557,9 +139557,9 @@
         {
           "candidateId": "b",
           "teachingSense": "姿势",
-          "english": "Yoga helps improve your posture and balance.",
-          "chinese": "瑜伽有助于改善你的姿势和平衡。",
-          "highlight": "posture"
+          "english": "Hold this pose for ten seconds.",
+          "chinese": "保持这个姿势十秒钟。",
+          "highlight": "pose"
         },
         {
           "candidateId": "c",
@@ -151975,8 +151975,8 @@
         {
           "candidateId": "b",
           "teachingSense": "她的",
-          "english": "Her idea was better than hers.",
-          "chinese": "她的想法比她的更好。",
+          "english": "My idea was good, but hers was better.",
+          "chinese": "我的想法不错，但她的更好。",
           "highlight": "hers"
         },
         {
@@ -156135,8 +156135,8 @@
         {
           "candidateId": "b",
           "teachingSense": "千米",
-          "english": "They ran ten kilometres in the marathon.",
-          "chinese": "他们在马拉松中跑了十千米。",
+          "english": "They ran ten kilometres along the river.",
+          "chinese": "他们沿着河跑了十千米。",
           "highlight": "kilometres"
         },
         {
@@ -170822,8 +170822,8 @@
         {
           "candidateId": "c",
           "teachingSense": "十九",
-          "english": "The store opens at nineteen o'clock.",
-          "chinese": "商店十九点开门。",
+          "english": "The book costs nineteen yuan.",
+          "chinese": "这本书卖十九元。",
           "highlight": "nineteen"
         }
       ],
@@ -175392,8 +175392,8 @@
         {
           "candidateId": "a",
           "teachingSense": "豆腐",
-          "english": "Bean curd is a healthy food.",
-          "chinese": "豆腐是一种健康的食物。",
+          "english": "Bean curd, also called tofu, is a healthy food.",
+          "chinese": "豆腐（也叫 tofu）是一种健康的食物。",
           "highlight": "Bean curd"
         },
         {

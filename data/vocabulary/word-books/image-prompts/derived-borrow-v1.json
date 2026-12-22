@@ -90,7 +90,7 @@
 {"senseId":"w:cleanliness#s1","headword":"cleanliness","root":"w:clean","affix":"ly+ness","decision":"no","code":"S","reason":"clean 有图的义项「打扫」和这个词的「清洁卫生」不是同一个意思，单画","recheck":"2026-12-19 规划验收收紧口径后改判"},
 {"senseId":"w:clearly#s1","headword":"clearly","root":"w:clear","affix":"ly","decision":"borrow","from":"w:clear#s1","code":"Y","reason":"-ly 只改词性或加方式、程度，意思就是 clear 的「清楚的」"},
 {"senseId":"w:coastal#s1","headword":"coastal","root":"w:coast","affix":"al","decision":"borrow","from":"w:coast#s1","code":"Y","reason":"-al 只改词性或加方式、程度，意思就是 coast 的「海岸」"},
-{"senseId":"w:collector#s1","headword":"collector","root":"w:collect","affix":"or","decision":"borrow","from":"w:collect#s1","code":"P","reason":"-or 指做这件事的人或东西，collect「收集」的图里就有它"},
+{"senseId":"w:collector#s1","headword":"collector","root":"w:collect","affix":"or","decision":"borrow","from":"w:collect#s2","code":"P","reason":"-or 指做这件事的人或东西，collect「收藏」的集邮图里就有它"},
 {"senseId":"w:colourful#s1","headword":"colourful","root":"w:colour","affix":"ful","decision":"borrow","from":"w:colour#s1","code":"Y","reason":"-ful 只改词性或加方式、程度，意思就是 colour 的「颜色」"},
 {"senseId":"w:combination#s1","headword":"combination","root":"w:combine","affix":"ation","decision":"borrow","from":"w:combine#s1","code":"Y","reason":"-ation 只改词性或加方式、程度，意思就是 combine 的「结合」"},
 {"senseId":"w:comfortably#s1","headword":"comfortably","root":"w:comfortable","affix":"ly","decision":"borrow","from":"w:comfortable#s1","code":"Y","reason":"-ly 只改词性或加方式、程度，意思就是 comfortable 的「舒适的」"},
