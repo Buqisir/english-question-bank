@@ -11,7 +11,6 @@ import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
-import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { describeError } from '../shared/errorCopy'
@@ -142,7 +141,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
 
         {waiting && <SkeletonGate pending={pending} phase={phase} label={copy.loading} skeleton={<CoveSkeleton />} />}
         {!waiting && load.state === 'error' && (
-          <Notice kind="error" className="my-space-home-notice" action={{ label: copy.retry, onClick: reload }}>{load.message}</Notice>
+          <EmptyState scene="offline" role="alert" action={{ label: copy.retry, onClick: reload }}>{load.message}</EmptyState>
         )}
         {!waiting && list && list.items.length === 0 && <EmptyState primitive="paper">{copy.empty}</EmptyState>}
         {!waiting && list && list.items.length > 0 && (

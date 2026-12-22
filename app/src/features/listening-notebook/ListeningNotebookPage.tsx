@@ -5,7 +5,10 @@ import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { Menu } from '../../shared-ui/Menu'
 import { Notice, type NoticeAction } from '../../shared-ui/Notice'
+import { PaperGroupSkeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { surfaceProps } from '../../shared-ui/surfaceProps.ts'
 import { Toast } from '../../shared-ui/Toast'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { moveNotebookItem, NotebookError, notebookErrorCopy, readNotebook, removeNotebookItem, restoreNotebookItem, type NotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
@@ -23,7 +26,7 @@ const notebookAnswerKey = (userId: string | undefined, notebookId: string, itemI
 
 type Data = Awaited<ReturnType<typeof readNotebook>>
 type Operation = 'up' | 'down' | 'remove' | 'restore'
-type Problem = { text: string; action?: NoticeAction; blocksWrites?: boolean }
+type Problem = { text: string; gone?: boolean; action?: NoticeAction; blocksWrites?: boolean }
 
 type PageProps = {
   notebookId: string
@@ -89,7 +92,7 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
       if (error instanceof NotebookError && error.status === 401) refreshSession()
       // 题本不存在（BUB-332）：说明并给「回到题本列表」，不给「重试」，再读也是没有。
       else if (error instanceof NotebookError && error.status === 404) {
-        setProblem({ text: '这个题本不存在或已被删除', blocksWrites: true, action: { label: '回到题本列表', onClick: () => onBackRef.current() } })
+        setProblem({ text: '这个题本不存在或已被删除。', gone: true, blocksWrites: true, action: { label: '回到题本列表', onClick: () => onBackRef.current() } })
       } else setProblem({ text: notebookErrorCopy(error, '读取题本'), action: { label: '重试', onClick: retryRead } })
     })
     return () => { current = false; resume.abort() }
@@ -112,9 +115,12 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
     return () => controller.abort()
   }, [userId, notebookId, itemIds])
 
+  const pending = Boolean(userId && notebookId) && !data && !problem
+  const waitPhase = useDelayedBusy(pending)
+  const waiting = pending || waitPhase === 'waiting'
   useEffect(() => {
-    onReturnContentReady?.(data ? 'ready' : problem || !userId || !notebookId ? 'unavailable' : 'pending')
-  }, [data, notebookId, onReturnContentReady, problem, userId])
+    onReturnContentReady?.(waiting ? 'pending' : data ? 'ready' : 'unavailable')
+  }, [data, onReturnContentReady, waiting])
 
   const items = data?.items ?? []
   const units = practiceUnits(items)
@@ -228,14 +234,16 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
           }} />
         </span>}
       </div>
-      {problem && <Notice kind="error" action={problem.action}>{problem.text}</Notice>}
+      {data && problem && <Notice kind="error" action={problem.action}>{problem.text}</Notice>}
       {!userId ? <Notice kind="info">登录后可以打开听力题本</Notice>
-        : !notebookId ? <Notice kind="error">缺少题本编号，请从个人空间重新打开。</Notice>
-        : !data && !problem && <Notice kind="waiting">正在读取题本</Notice>}
-      {data && !items.length && <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
+        : !notebookId ? <EmptyState scene="gone" role="alert" action={{ label: '回到题本列表', onClick: onBack }}>没找到这个题本。</EmptyState>
+        : waiting ? <SkeletonGate pending={pending} phase={waitPhase} label="正在读取题本" skeleton={
+          <div {...surfaceProps({ variant: 'sheet', padding: 'md' })} aria-hidden="true"><PaperGroupSkeleton /></div>} />
+        : !data && problem && <EmptyState scene={problem.gone ? 'gone' : 'offline'} role="alert" action={problem.action}>{problem.text}</EmptyState>}
+      {!waiting && data && !items.length && <EmptyState scene="listening" action={{ label: '去选听力题', onClick: onBrowse }}>
         题本里还没有题。
       </EmptyState>}
-      {current && <NotebookWorkspace units={units} current={current} memory={answers.current}
+      {!waiting && current && <NotebookWorkspace units={units} current={current} memory={answers.current}
         answerKeyFor={item => notebookAnswerKey(userId, notebookId, item.id, item.publication.publicationDigest)}
         onAnswer={(item, answer) => queueNotebookAnswer(notebookId, item, answer)}
         onChoose={choose} onAudio={registerAudio}

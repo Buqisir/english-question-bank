@@ -10,6 +10,8 @@ import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowList } from '../../shared-ui/Row'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
+import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { NotebookError, readMistakeMaterial, saveDictation } from '../listening-notebook/api'
 import { DictationPanel } from '../listening-notebook/DictationPanel'
@@ -86,10 +88,10 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           </InfoButton>
         </p>}
       </div>
-      {problem && <Notice kind="error" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>{problem}</Notice>}
-      {!userId ? <Notice kind="info">登录后可以做今日听力</Notice>
-        : !today && !problem && <Notice kind="waiting">正在挑今天的材料</Notice>}
-      {today && !items.length && <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
+      {!userId && <Notice kind="info">登录后可以做今日听力</Notice>}
+      <SkeletonGate pending={Boolean(userId) && !today && !problem} label="正在挑今天的材料" skeleton={<RowListSkeleton detail />}>
+      {problem && <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>{problem}</EmptyState>}
+      {today && !items.length && <EmptyState scene="listening" action={{ label: '去选听力题', onClick: onBrowse }}>
         先做几段听力，这里会按你常错的地方挑题。
       </EmptyState>}
       {items.length > 0 && <RowList aria-label="今天的三项" className="listening-today-steps">
@@ -114,6 +116,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           : <TodayMaterial key={`${today.dayKey}:${current.kind}`} userId={userId} item={current} dayKey={today.dayKey}
             onChecked={() => markDone(current.kind)} />)}
       </div>
+      </SkeletonGate>
     </main>
   </div>
 }

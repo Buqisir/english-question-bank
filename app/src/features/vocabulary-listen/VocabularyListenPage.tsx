@@ -3,8 +3,6 @@ import { iconMotionInput } from '../../icons/motionInput'
 import {
   ChevronLeft,
   ChevronRight,
-  ListMusic,
-  RefreshCw,
   RotateCcw,
   Volume,
 } from '../../icons'
@@ -17,6 +15,8 @@ import {
   getVocabularyAudioPath,
   type VocabularyAudioAccent,
 } from './vocabularyAudioVariants'
+import { AppBootShell } from '../../auth/AppBootShell.tsx'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import './vocabularyListenPage.css'
@@ -54,24 +54,16 @@ function SyllableGuide({ entry, accent }: { entry: PublicVocabularyEntry; accent
 }
 
 function LoadState({ kind, onRetry }: { kind: 'loading' | 'missing' | 'revoked' | 'error'; onRetry: () => void }) {
-  const content = kind === 'loading'
-    ? { title: '正在打开听音词卡', detail: '图片、词卡和音频信息正在载入。' }
-    : kind === 'revoked'
-      ? { title: '这份听音词卡已停止分享', detail: '可以找老师要一个新的听音链接。' }
-      : kind === 'missing'
-        ? { title: '没有找到这份听音词卡', detail: '链接可能不完整，再扫一次纸上的二维码。' }
-        : { title: '听音词卡暂时无法打开', detail: '过一会儿再试一次。' }
-
+  // 在读的时候接着用启动壳（同一张画，不换卡片）；读不到用共用空状态。
+  if (kind === 'loading') return <AppBootShell label="正在打开听音词卡" />
   return (
-    <main className="vocabulary-listen-message" aria-live="polite">
-      <div>
-        <ListMusic size={32} aria-hidden="true" />
-        <h1>{content.title}</h1>
-        <p>{content.detail}</p>
-        {(kind === 'error' || kind === 'loading') && kind !== 'loading' && (
-          <button type="button" onClick={onRetry}><RefreshCw size={16} />重新加载</button>
-        )}
-      </div>
+    <main className="app-boot-shell">
+      <h1 className="visually-hidden">扫码听音频</h1>
+      {kind === 'error'
+        ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: onRetry }}>听音词卡暂时打不开，过一会儿再试一次。</EmptyState>
+        : <EmptyState scene="gone" role="alert">
+          {kind === 'revoked' ? '这份听音词卡已停止分享，可以找老师要一个新的链接。' : '没有找到这份听音词卡。再扫一次纸上的二维码，或者问问老师。'}
+        </EmptyState>}
     </main>
   )
 }

@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.12
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -20,11 +20,11 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', lineHeight: '16px' }}>
-                登录页、空态、没找到
+                登录页、空白、没找到、没连上
               </div>
               <div style={{ borderColor: '#D5DACF', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  登录页已上线 · 另两张是试用截图
+                  登录页已上线 · 另三张等上线
                 </div>
               </div>
             </div>
@@ -33,73 +33,29 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            登录页是 2026-11-17 换成平涂獭獭以后的样子（本地站点实拍，代码和线上同一版）。空态和没找到两张是 2026-11-14 在本地测试站截图时注入獭獭拍的，不是网站实拍。工作页面里獭獭只出这两处（第 118 条）；真要上线，每一处另开 UI 任务。
+            登录页是 2026-11-17 换成平涂獭獭以后的样子，代码和线上同一版。另外三张是 2026-12-22 在本地站点实拍的真页面，用的是演示账号和准备上线的那版代码（第 133 条）。
           </div>
         </div>
-        <div style={{ boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
-          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '12px', width: '384px' }}>
-            <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '240px', overflow: 'clip', width: '384px' }}>
-              <div style={{ backgroundImage: 'url(../../evidence/login-2026-11-17-green.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '240px', width: '384px' }} />
-            </div>
-            <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '8px' }}>
-              <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
-                登录页 · 08 雾海
+        <div style={{ boxSizing: 'border-box', display: 'flex', gap: '24px' }}>
+          {[
+            ['../../evidence/login-2026-11-17-green.png', '登录页 · 08 雾海', '第 67、68、121、130 条 · 1440 × 900',
+              '右半屏的雾海里潜着獭獭，品牌四色平涂、无描边，第一次打开时淡入。这只还是旧画法，等照新的身体重画。标语和表单区不放标志。'],
+            ['../../evidence/states-2026-12-22/1-mistakes-empty.png', '整页空白 · 错题', '第 133 条 · 截取中间 740 × 462',
+              '獭獭掀开一块石头往下看：这里找的是错题。图下面一句话说清楚现在有什么，再给一个能走的按钮。'],
+            ['../../evidence/states-2026-12-22/2-search-not-found.png', '没找到 · 找题', '第 31、133 条 · 窄窗口 920 × 575',
+              '从卡片后面探出头来，卡片上沿就是水面。下面写「没找到匹配。可以换个说法。」，再给「返回浏览」这条路。'],
+            ['../../evidence/states-2026-12-22/3-offline.png', '没连上 · 整卷页', '第 133 条 · 截取中间 740 × 462',
+              '合着的贝壳，不拿獭獭开玩笑。先说哪儿没打开，再说东西都没动，按钮就是「重试」。'],
+          ].map(([src, name, meta, text]) => (
+            <div key={name} style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '10px' }}>
+              <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '209px', overflow: 'clip' }}>
+                <div style={{ backgroundImage: `url(${src})`, backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'cover', boxSizing: 'border-box', height: '209px' }} />
               </div>
-              <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '6px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定
-                </div>
-              </div>
+              <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>{name}</div>
+              <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>{text}</div>
+              <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>{meta}</div>
             </div>
-            <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              左上角是标志加「獭石」字标（第 121 条）；右半屏的雾海里潜着獭獭：v11 的形状，品牌四色平涂、无描边，比原来大 1.25 倍；第一次打开时淡入（第 130 条）。标语和表单区不放标志。
-            </div>
-            <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-              第 67、68、121、130 条 · 1440 × 900
-            </div>
-          </div>
-          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '12px', width: '378px' }}>
-            <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '240px', overflow: 'clip', width: '378px' }}>
-              <div style={{ backgroundImage: 'url(../../evidence/states-2026-11-14/5-my-space-empty-with.png)', backgroundPosition: '-297px -128px', backgroundRepeat: 'no-repeat', backgroundSize: '972px 608px', boxSizing: 'border-box', height: '240px', width: '378px' }} />
-            </div>
-            <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '8px' }}>
-              <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
-                个人空间空态 · 坐石全身像
-              </div>
-              <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '6px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · 第 118 条
-                </div>
-              </div>
-            </div>
-            <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              页面本来就空，獭獭坐在石头上等着，眼睛往下就是文案和「去找题」。换掉原来的平涂插图，居中放在文案上面。原来的裹藻仰躺第 114 条起停用。
-            </div>
-            <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-              第 114、118 条 · 图 150 × 150 · 试用截图
-            </div>
-          </div>
-          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '12px', width: '550px' }}>
-            <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '240px', overflow: 'clip', width: '550px' }}>
-              <div style={{ backgroundImage: 'url(../../evidence/states-2026-11-14/3-not-found-with.png)', backgroundPosition: '-184px -150px', backgroundRepeat: 'no-repeat', backgroundSize: '937px 586px', boxSizing: 'border-box', height: '240px', width: '550px' }} />
-            </div>
-            <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '8px' }}>
-              <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
-                AI 没找到 · 半身摊手
-              </div>
-              <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '6px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · 第 118、119 条
-                </div>
-              </div>
-            </div>
-            <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              没找到就如实说没找到。獭獭摊手，视线往下落到「换个说法」和「返回浏览」两条出路上。卡片上沿就是水面（第 31 条）；网站现在只有一行灰字，卡片是截图时注入的。
-            </div>
-            <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-              150 高 · 宽放大约 1.17 倍（提案，第 119 条）· 试用截图
-            </div>
-          </div>
+          ))}
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1' }}>
@@ -154,7 +110,7 @@
                 筛选空态
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                换成 150px 的 U1 以后卡片撑高约一倍，海獭比要做的事还抢眼。
+                放过 150px 的獭獭，卡片撑高约一倍，比要做的事还抢眼，所以只写一句话。
               </div>
             </div>
           </div>
@@ -166,10 +122,10 @@
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '10px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 600, lineHeight: '18px' }}>
-                不放的四处 · 第 118 条
+                不放獭獭的地方 · 第 133 条
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                找题加载、结果卡探头、导出完成、登录页探头都不放：加载看进度，完成用提示条。放和不放的对照图在 evidence/states-2026-11-14/。
+                做题、读卷、编辑；页面里一小块空着；导出完成、结果卡、一行字的等待。旧的对照图在 evidence/states-2026-11-14/。
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: '10px' }}>
@@ -177,7 +133,7 @@
                 动效
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                「正在想」的可点样例 mascot/motion/thinking-dive.html 留着；找题加载不放獭獭（第 118 条），这段动效眼下没有界面位置。
+                空白页和没找到的獭獭只演一次就停；看书等待、打开网站一直动，见 14 页。
               </div>
             </div>
           </div>
@@ -185,7 +141,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.4–§4.8、§1.6 · 第 31、50、52、67、89、114、118、119、121、130、131 条 · 截图 evidence/login-2026-11-17-green.png、states-2026-11-14/5-my-space-empty-with、3-not-found-with.png
+          出处：BRAND.md §4.4–§4.8、§1.6 · 第 31、50、67、118、121、130、131、133 条 · 截图 evidence/login-2026-11-17-green.png、states-2026-12-22/
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           19

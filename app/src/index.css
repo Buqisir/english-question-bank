@@ -114,34 +114,7 @@ a {
   min-height: 100vh;
 }
 
-.public-vocabulary-boot {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  text-align: center;
-  background: #f4f5f1;
-}
-
-.public-vocabulary-boot > div {
-  width: min(360px, 100%);
-  padding: 32px 24px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: var(--elev-1);
-}
-
-/* 獭石的图形标志（app/public/brand/mark.svg）：占原来方块「EQ」字标那一格的高度（42），宽照标志比例（926 : 594.5，约 65）。
- * 等待第五轮（2026-11-15）换上，大小目测。 */
-.public-vocabulary-boot-mark {
-  display: block;
-  height: 42px;
-  width: auto;
-  margin: 0 auto;
-}
-
-/* 扫码听写启动壳的灰块（main.tsx PublicVocabularyDictationBootShell，等待第五轮 2026-11-15）。
+/* 扫码听写启动壳的灰块（publicVocabularyBootShell.tsx PublicVocabularyDictationBootShell，等待第五轮 2026-11-15）。
  * 门槛：启动壳不跑 JS 计时，等 --wait-show-delay（300ms，tokens.css；useDelayedBusy 读同一个变量，DESIGN §5「门槛」）再出——
  * 动画什么都不演，只是延迟期间（backwards）停在 0% 那一帧：看不见。延迟一过就是本来的样子。
  * 这一层不占位置（display: contents），题板、控制区仍是 .vocabulary-dictation-shell 这一格网格的两项，和真页面同位。 */
@@ -161,9 +134,10 @@ a {
   }
 }
 
-/* 冷启动启动壳（BUB-332，auth/AppBootShell.tsx 和 index.html 里各一份同样的标记）：獭石标志加两条灰块，居中。
+/* 冷启动启动壳（BUB-332；BUB-583 起是獭石标志从水里浮上来，scripts/brand/scenes.mjs 的 boot）：auth/AppBootShell.tsx 和
+ * index.html 里各一份同样的标记，居中。启动失败、扫码页读不到时也用这块底（里面放 EmptyState）。
  * 底色和登录页同一个雾白（LoginPage.css --login-bg），退出或登录过期换成登录页时不跳色。
- * 门槛沿用 .public-vocabulary-boot-skeleton 那条：整块等 --wait-show-delay 再出（动画挂在外层，不盖掉灰块自己的呼吸）。 */
+ * 门槛沿用 .public-vocabulary-boot-skeleton 那条：整块等 --wait-show-delay 再出。 */
 .app-boot-shell {
   min-height: 100vh;
   min-height: 100svh;
@@ -174,42 +148,15 @@ a {
 
 .app-boot-shell .app-boot-shell-body {
   animation: public-vocabulary-boot-reveal 1ms linear var(--wait-show-delay) backwards; /* 1ms 只是让延迟生效的技术步长，token-exempt */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
 }
 
+/* 画布 240 × 150，按 160 宽画出来标志约 80 宽，和原来的 65 × 42 相近，周围多出水面（样稿 Owner 2026-12-22 看过）。 */
 .app-boot-shell-mark {
   display: block;
-  height: 42px; /* 和 .public-vocabulary-boot-mark 同高 */
-  width: auto;
-  margin-bottom: 8px;
-}
-
-.app-boot-shell-line {
-  width: 200px;
-  height: 12px;
-}
-
-.app-boot-shell-line[data-short] {
-  width: 128px;
+  width: 160px;
+  height: 100px;
 }
 
 @keyframes public-vocabulary-boot-reveal {
   from, to { visibility: hidden; }
-}
-
-.public-vocabulary-boot h1 {
-  margin: 18px 0 8px;
-  color: #26332d;
-  font-size: 22px;
-  line-height: 1.35;
-}
-
-.public-vocabulary-boot p {
-  margin: 0;
-  color: #66726c;
-  font-size: 14px;
-  line-height: 1.7;
 }

@@ -753,6 +753,8 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   const listUrl = `${origin}/?view=vocabulary-notebook`
   const readList = (response) => response.url().endsWith('/api/vocabulary-notebook/papers')
   const listing = (tab) => tab.getByRole('button', { name: 'Canonical User Scope Verify', exact: true })
+  // 整行目标是行里的一个透明按钮（shared-ui/Row），行上的字是它的兄弟，数字要到行里找。
+  const listingRow = (tab) => tab.locator('.home-row').filter({ has: listing(tab) })
   const entryCount = async (response) => {
     assert.ok(response.ok())
     return (await response.json()).papers.find((paper) => paper.paperId === paperId)?.entryCount ?? 0
@@ -764,7 +766,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     const listPeer = await desktop.context().newPage()
     const [initialPeerList] = await Promise.all([listPeer.waitForResponse(readList), listPeer.goto(listUrl)])
     assert.equal(await entryCount(initialPeerList), 1)
-    await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+    await listingRow(listPeer).getByText('1 个生词', { exact: true }).waitFor()
     await listing(desktop).click()
     // The per-paper page deletes only this paper's occurrences of the word (storage v2: ?paperId=).
     const entryPath = `/api/vocabulary-notebook/entries/${savedWord.entryId}?paperId=${encodeURIComponent(paperId)}`
@@ -812,7 +814,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     if (acknowledged) {
       await listing(listPeer).waitFor({ state: 'hidden' })
     } else {
-      await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+      await listingRow(listPeer).getByText('1 个生词', { exact: true }).waitFor()
       assert.deepEqual(await peerMessages(), [])
     }
 
@@ -823,7 +825,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
       await removal.waitFor({ state: 'hidden' })
       await listing(desktop).waitFor({ state: 'hidden' })
       if (!acknowledged) {
-        assert.equal(await listing(listPeer).getByText('1 个生词', { exact: true }).isVisible(), true)
+        assert.equal(await listingRow(listPeer).getByText('1 个生词', { exact: true }).isVisible(), true)
         assert.deepEqual(await peerMessages(), [])
         refreshingPeer = listPeer.waitForResponse(readList)
       }
@@ -873,7 +875,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
     // Browser back is a same-document navigation even while the sheet modal is open.
     const [beforeDelete] = await Promise.all([desktop.waitForResponse(readList), desktop.goBack()])
     assert.equal(await entryCount(beforeDelete), 1)
-    await listing(desktop).getByText('1 个生词', { exact: true }).waitFor()
+    await listingRow(desktop).getByText('1 个生词', { exact: true }).waitFor()
     const refreshedLists = Promise.all([desktop.waitForResponse(readList), listPeer.waitForResponse(readList)])
     delayedDelete.release(commitOnServer)
     const [upstreamStatus, listResponses] = await Promise.all([
@@ -888,7 +890,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
       await Promise.all([desktop.waitForResponse(readList), desktop.reload()])
       await listing(desktop).waitFor({ state: 'hidden' })
     } else {
-      await Promise.all([desktop, listPeer].map((tab) => listing(tab).getByText('1 个生词', { exact: true }).waitFor()))
+      await Promise.all([desktop, listPeer].map((tab) => listingRow(tab).getByText('1 个生词', { exact: true }).waitFor()))
       await listing(desktop).click()
       await target.click()
       await removal.getByRole('button', { name: '核实结果', exact: true }).click()
@@ -910,7 +912,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
       await (await readDelivered).finished()
       await desktop.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
       await removal.waitFor({ state: 'hidden' })
-      await listing(listPeer).getByText('1 个生词', { exact: true }).waitFor()
+      await listingRow(listPeer).getByText('1 个生词', { exact: true }).waitFor()
       assert.deepEqual(await peerMessages(), [])
       await manualRead.dispose()
       console.log('PASS notebook: leaving during a manual verification sends no additional notification')
