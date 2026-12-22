@@ -58,5 +58,30 @@
     "seq": 8,
     "outputFile": "otter-phase--s3--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 14,
+    "outputFile": "otter-plan-b--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-ping-pong--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 15,
+    "outputFile": "otter-plate--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 16,
+    "outputFile": "otter-plot--s4--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 18,
+    "outputFile": "otter-poison--s2--b039--v3.svg",
+    "note": ""
   }
 ]
