@@ -46,6 +46,8 @@ export type CoveSceneProps = {
   weather?: CoveWeather
   /** 强制宽窄（预览用）；不给就按容器宽度。 */
   layout?: 'narrow' | 'wide'
+  /** 只当一张画（个人空间页顶的窗景，BUB-571）：不动、点不了里面的东西、没有「静止」键；整块的点击由外面的链接管。 */
+  pictureOnly?: boolean
   className?: string
 }
 
@@ -77,7 +79,7 @@ function readStill() {
 
 export function CoveScene({
   coveSeed, today, keepsakes, freshIds, selectedId = null, onSelectKeepsake, onSelectLife,
-  timeOfDay: forcedTod, weather: forcedWeather, layout, className,
+  timeOfDay: forcedTod, weather: forcedWeather, layout, pictureOnly = false, className,
 }: CoveSceneProps) {
   useCoveSymbols()
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -133,8 +135,8 @@ export function CoveScene({
   const lay = (key: string, x: number, y: number, w: number, h: number, viewBox: string, children: ReactNode,
     opts: { cls?: string; style?: Record<string, string | number>; tap?: Picked } = {}) => (
     <svg key={key} className={`eqb-cove-lay${opts.cls ? ` ${opts.cls}` : ''}`} viewBox={viewBox}
-      data-tap={opts.tap ? '' : undefined}
-      onClick={opts.tap ? () => pick(opts.tap!) : undefined}
+      data-tap={opts.tap && !pictureOnly ? '' : undefined}
+      onClick={opts.tap && !pictureOnly ? () => pick(opts.tap!) : undefined}
       style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%`, ...opts.style } as CSSProperties}>
       {children}
     </svg>
@@ -267,7 +269,7 @@ export function CoveScene({
 
   return (
     <div ref={rootRef} className={className ? `eqb-cove ${className}` : 'eqb-cove'}
-      data-still={still ? '' : undefined} data-paused={paused ? '' : undefined}
+      data-still={still || pictureOnly ? '' : undefined} data-paused={paused ? '' : undefined}
       data-wind={weather.windLevel || undefined} data-layout={wide ? 'wide' : 'narrow'}>
       <div className="eqb-cove-picture" aria-hidden="true" style={{ aspectRatio: `${W} / ${H}` }}>
         <svg className="eqb-cove-back" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
@@ -374,8 +376,8 @@ export function CoveScene({
         {objectsLayer}
         {rings}
       </div>
-      <Button className="eqb-cove-still" tone="strong" icon={still ? <Play size={16} /> : <Pause size={16} />}
-        aria-pressed={still} onClick={toggleStill}>{still ? '继续' : '静止'}</Button>
+      {!pictureOnly && (<Button className="eqb-cove-still" tone="strong" icon={still ? <Play size={16} /> : <Pause size={16} />}
+        aria-pressed={still} onClick={toggleStill}>{still ? '继续' : '静止'}</Button>)}
     </div>
   )
 }
