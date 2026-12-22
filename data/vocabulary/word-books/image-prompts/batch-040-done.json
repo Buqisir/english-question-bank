@@ -608,5 +608,50 @@
     "seq": 117,
     "outputFile": "otter-bit-player--s1--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 121,
+    "outputFile": "otter-bite--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 123,
+    "outputFile": "otter-black-and-white--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 127,
+    "outputFile": "otter-block-off--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-block-out--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 129,
+    "outputFile": "otter-block--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "otter-blow-sb-away--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 125,
+    "outputFile": "otter-blank--s5--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 133,
+    "outputFile": "otter-blow--s11--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 135,
+    "outputFile": "otter-blow--s14--b040--v3.svg",
+    "note": ""
   }
 ]

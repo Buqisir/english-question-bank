@@ -623,5 +623,40 @@
     "seq": 126,
     "outputFile": "otter-fit-in--s2--b038--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 120,
+    "outputFile": "otter-finish-with--s2--b038--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-fit--s8--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 127,
+    "outputFile": "otter-fit-into--s2--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 129,
+    "outputFile": "otter-fix-on--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 130,
+    "outputFile": "otter-fix--s5--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 131,
+    "outputFile": "otter-flag--s2--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "otter-flash--s6--b038--v3.svg",
+    "note": ""
   }
 ]
