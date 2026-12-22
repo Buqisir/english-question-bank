@@ -348,5 +348,55 @@
     "seq": 74,
     "outputFile": "otter-phase-out--s1--b037--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-pass--s12--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 78,
+    "outputFile": "otter-player--s3--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-pair-up--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-pile-up--s2--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-plate--s3--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-pick--s12--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-plus--s4--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-pocket--s3--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 81,
+    "outputFile": "otter-positive--s9--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 83,
+    "outputFile": "otter-preserve--s3--b037--v3.svg",
+    "note": ""
   }
 ]

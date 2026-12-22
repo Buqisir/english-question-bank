@@ -293,5 +293,40 @@
     "seq": 53,
     "outputFile": "otter-arrive--s5--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-at-length--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-at-ones-expense--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 60,
+    "outputFile": "otter-at-a-loss--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-at-ones-expense--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-at-your-leisure--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-at-the-mercy-of--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 66,
+    "outputFile": "otter-atmosphere--s3--b040--v3.svg",
+    "note": ""
   }
 ]
