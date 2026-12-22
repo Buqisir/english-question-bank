@@ -171,10 +171,10 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
 
         {waiting && <SkeletonGate pending={pending} phase={phase} label="正在读取字帖" skeleton={<CopybookShelfSkeleton />} />}
         {!waiting && load.state === 'error' && (
-          <Notice kind="error" className="my-space-home-notice" action={{ label: copy.retry, onClick: reload }}>{load.message}</Notice>
+          <EmptyState scene="offline" role="alert" action={{ label: copy.retry, onClick: reload }}>{load.message}</EmptyState>
         )}
         {!waiting && load.state === 'loaded' && items.length === 0 && (
-          <EmptyState illustration="board-list" action={{ label: copy.copybookNew, onClick: onNewCopybook }}>{copy.copybookShelfEmpty}</EmptyState>
+          <EmptyState scene="copybook" action={{ label: copy.copybookNew, onClick: onNewCopybook }}>{copy.copybookShelfEmpty}</EmptyState>
         )}
         {!waiting && items.length > 0 && (
           <RowList className="my-space-draft-list" aria-label={copy.copybookShelfTitle} aria-busy={copying ? true : undefined}>

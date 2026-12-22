@@ -206,8 +206,8 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
         {pending && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
           <Skeleton height={28} width="60%" /><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} />
         </>} />}
-        {error && <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{error}</Notice>}
-        {data === null && <EmptyState otter="otter-sit">这份卷还没整理词汇，稍后再来看</EmptyState>}
+        {error && <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{`${error}。`}</EmptyState>}
+        {data === null && <EmptyState>这份卷还没整理词汇，稍后再来看</EmptyState>}
         {data && <>
           <div className="paper-vocabulary-tools">
             <div className="paper-vocabulary-filters" role="group" aria-label="按类别看">
@@ -270,7 +270,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
               </section>
             })}
           </div>}
-          {visible.length === 0 && <EmptyState otter="otter-sit">这一类没有词</EmptyState>}
+          {visible.length === 0 && <EmptyState>这一类没有词</EmptyState>}
           {sections.map((section) => (
             <section key={section.category} className="paper-vocabulary-section"
               data-empty-print={section.items.some(checkedOf) ? undefined : ''}>

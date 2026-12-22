@@ -14,7 +14,7 @@
  *   2. Source-level negative grep: the old
  *      `error instanceof Error ? error.message : String(error)` pattern has
  *      zero remaining occurrences in the two target files.
- *   3. MySpacePage failure state: renders a "重新加载" retry button wired to
+ *   3. MySpacePage failure state: renders the shared EmptyState (offline scene) with a "重试" button wired to
  *      the existing load() function, and the error message renders in one
  *      place only (not duplicated header + content area).
  *   4. DraftPaperWorkbench regression guard: save/export error catch blocks
@@ -276,9 +276,9 @@ console.log('== MySpacePage failure-state recovery + de-duplication ==')
   const errorBlockStart = src.indexOf("loadState === 'error' && (")
   assert('error-state block exists', errorBlockStart >= 0)
   const errorBlock = errorBlockStart >= 0 ? src.slice(errorBlockStart, errorBlockStart + 400) : ''
-  assert('error-state block renders a retry button', /重新加载/.test(errorBlock))
-  assert('retry button wires to the existing load() function', /onClick=\{\(\) => void load\(\)\}/.test(errorBlock))
-  assert('retry button reuses the existing empty-cta style class', /my-space-empty-cta/.test(errorBlock))
+  // 整页报错归共用的 EmptyState（没连上 = 合着的贝壳，BRAND.md §7 第 133 条），键上写「重试」。
+  assert('error-state block is the shared EmptyState offline scene', /<EmptyState[^>]*scene="offline"[^>]*role="alert"/.test(errorBlock))
+  assert('its retry action wires to the existing load() function', /action=\{\{ label: '重试', onClick: \(\) => void load\(\) \}\}/.test(errorBlock))
 
   // De-dup: the header message paragraph must not render while in error
   // state (content-area error block is now the single render site).

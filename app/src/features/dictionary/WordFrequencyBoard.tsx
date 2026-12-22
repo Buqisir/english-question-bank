@@ -144,8 +144,8 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
       <div className="word-frequency">
         <header className="word-frequency-head"><h1>真题词频</h1></header>
         {updating
-          ? <EmptyState illustration="board-list" action={{ label: '刷新', onClick: () => setAttempt(n => n + 1) }}>更新中，稍后刷新</EmptyState>
-          : <EmptyState illustration="board-list">真题出处整理中</EmptyState>}
+          ? <EmptyState action={{ label: '刷新', onClick: () => setAttempt(n => n + 1) }}>更新中，稍后刷新</EmptyState>
+          : <EmptyState>真题出处整理中</EmptyState>}
       </div>
     )
   }

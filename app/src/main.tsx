@@ -11,7 +11,6 @@ import { readMotionMs } from './shared-ui/waitDotsMotion.ts'
 import {
   BootstrapError,
   PublicVocabularyDictationBootShell,
-  PublicVocabularyListenBootShell,
 } from './publicVocabularyBootShell.tsx'
 import { MISTAKES_NOTEBOOK_ID, MISTAKES_VIEW } from './features/listening-notebook/mistakesRoute'
 import type { VocabularyAudioAccent } from './features/vocabulary-listen/vocabularyAudioVariants.ts'
@@ -107,7 +106,7 @@ async function bootstrap() {
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params}${window.location.hash}`)
   }
   if (params.get('view') === 'listening-notebook-share') {
-    root.render(<main className="public-vocabulary-boot" role="status"><div>正在打开分享题本</div></main>)
+    // 页面代码没到时留着 index.html 里的启动壳（獭石标志从水里浮上来），不另画一张卡片（BUB-583）。下面两处一样。
     const { SharedListeningNotebookPage } = await import('./features/listening-notebook/SharedListeningNotebookPage.tsx')
     root.render(
       <StrictMode>
@@ -119,7 +118,6 @@ async function bootstrap() {
 
   // 听句填词（BUB-483）：学生扫码页不登录；课堂播放页要登录，不挂整站外壳，投屏只放这一块。
   if (params.get('view') === 'listening-dictation') {
-    root.render(<main className="public-vocabulary-boot" role="status"><div>正在打开听写单</div></main>)
     const { PublicListeningDictationPage } = await import('./features/listening-dictation/PublicListeningDictationPage.tsx')
     root.render(<StrictMode><PublicListeningDictationPage code={params.get('code') ?? ''} /></StrictMode>)
     return
@@ -152,7 +150,6 @@ async function bootstrap() {
   }
 
   if (publicVocabularyShareId !== null) {
-    root.render(<PublicVocabularyListenBootShell />)
     const { VocabularyListenPage } = await import('./features/vocabulary-listen/VocabularyListenPage.tsx')
     root.render(
       <StrictMode>
