@@ -1,7 +1,8 @@
 // 卷面点词、划选查词读词典底座（otter.sqlite）的出现行（规划线程 12-19 定）。
 // 主线程这边只做两件事：把选区换成（题组, 块定位, 块哈希, 块内 code point 区间），送给 insights worker 的 otterAt；
 // 再把 worker 回来的行对回选区，转成保留词条和义项（entry-redirects 在主线程的词典里）。查库只在 worker 里。
-// 带空的块（完形、语法填空、七选五）卷面写法和底座不同，把卷面文字和空的区间一起送去，由 worker 对着底座原文换算（indexText.mjs）。
+// 带空的块、带中文注释的块卷面写法和底座不同，哪种题都有：每块的卷面文字和空的区间一起送去，哈希对不上时由 worker
+// 对着底座原文换算（indexText.mjs）。
 import { codePointOffset, hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { leafPieces } from '../../shared/paper-selection/indexText.mjs'
@@ -31,7 +32,7 @@ export function selectionSpans(slices) {
           stream, leaf, text,
           groupId: stream.groupId,
           locator: leaf.sourceParts?.length ? piece.id : leafLocator(leaf),
-          ...(piece.blanks.length ? { page: { text, blanks: piece.blanks } } : {}),
+          page: { text, blanks: piece.blanks },
           blockHash: hashPhraseBlock(text),
           from: codePointOffset(text, Math.max(0, segment.start - piece.start)),
           to: codePointOffset(text, Math.min(piece.end, segment.end) - piece.start),
@@ -43,8 +44,7 @@ export function selectionSpans(slices) {
   return spans.slice(0, AT_MAX_SPANS)
 }
 
-export const spanArgs = spans => spans.map(({ groupId, locator, blockHash, from, to, page }) =>
-  ({ groupId, locator, blockHash, from, to, ...(page ? { page } : {}) }))
+export const spanArgs = spans => spans.map(({ groupId, locator, blockHash, from, to, page }) => ({ groupId, locator, blockHash, from, to, page }))
 
 // 行的偏移是句内的（句首去掉空白后起算），加上 sentenceStart 换成块内。
 const leafRange = row => [row.sentenceStart + row.start, row.sentenceStart + row.end]

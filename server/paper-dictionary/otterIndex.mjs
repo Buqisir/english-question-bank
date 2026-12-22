@@ -1526,7 +1526,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // 卷面点词、划选（规划线程 12-19）：一份卷里几块各取一段的出现行。块按（题组, 定位）找，块哈希对不上（卷返修后还没重建）
   // 回 stale；卷没索引好回 notIndexed，读者看不到的卷回 hidden，都不给行。答案块只给看得到答案的读者。
   // spans: [{ groupId, locator, blockHash, from, to, page? }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
-  // page（卷面文字 + 空的区间）：带空的块两边写法不同，对着这一块的原文换算，at 是换好的区间；除了空还有别的字不同就仍是 stale。
+  // page（卷面文字 + 空的区间）：带空、带中文注释的块两边写法不同，对着这一块的原文换算，at 是换好的区间；还有别的字不同就仍是 stale。
   function occurrencesAt(paperId, spans, { viewer } = {}) {
     const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed') return { state: 'notIndexed', spans: [] }

@@ -117,11 +117,11 @@ export function anchorFromSelection(stream, start, end) {
   }
 }
 
-// Where a paragraph anchor sits in the index's own block: the piece of the leaf that block covers (print-line
+// Where a paper anchor sits in the index's own block: the piece of the leaf that block covers (print-line
 // joins make one leaf out of several blocks) and the anchor's code point range inside it. null: the anchor
 // is not wholly inside one piece.
 export function pagePlace(stream, anchor) {
-  const leaf = leavesOf(stream).find(item => item.kind === 'paragraph' && String(item.id) === anchor.blockId)
+  const leaf = leavesOf(stream).find(item => String(blockFields(stream, item).blockId) === String(anchor.blockId))
   if (!leaf) return null
   const text = stream.text.slice(leaf.start, leaf.end)
   const from = leaf.start + utf16At(text, anchor.sentenceStart + anchor.start)
