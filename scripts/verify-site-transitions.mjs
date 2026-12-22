@@ -751,6 +751,14 @@ async function main() {
         }
         await page.setViewportSize({ width: 1440, height: 900 })
       }
+      // 系列的下一层占着月份那一排：链接里带的月份列在列表上方，能去掉。
+      await page.goto(`${origin}/?view=browse&f.sourceType=mock_exam&f.series=city&f.month=3`, { waitUntil: 'networkidle' })
+      await page.waitForTimeout(600)
+      const monthEntry = page.getByRole('button', { name: /^月份：.*移除这个筛选$/ })
+      const monthListed = await monthEntry.count() === 1
+      if (monthListed) await monthEntry.click()
+      await page.waitForTimeout(300)
+      check(label('特色分类：没有月份胶囊时，选着的月份看得见、去得掉'), monthListed && !page.url().includes('f.month') && series() === 'city', page.url())
       // 只带 f.series 的链接：第二排看得见；搜索以后这个条件列在结果上方，点一下就去掉。
       await page.goto(`${origin}/?view=browse&f.series=city.wenzhou`, { waitUntil: 'networkidle' })
       await page.waitForTimeout(600)
@@ -761,6 +769,13 @@ async function main() {
       await seriesEntry.waitFor({ timeout: 8000 }).catch(() => {})
       const listed = await seriesEntry.count() === 1
       check(label('特色分类：搜索后条件列在结果上方'), listed, page.url())
+      // 搜索的筛选面板里，月份能和系列一起选。
+      await page.getByRole('button', { name: /^筛选/ }).first().click()
+      await page.getByRole('button', { name: /^3月/ }).first().click()
+      await page.waitForTimeout(300)
+      check(label('特色分类：搜索后还能再选月份'), new URL(page.url()).searchParams.get('f.month') === '3' && series() === 'city.wenzhou', page.url())
+      await page.getByRole('button', { name: /^筛选/ }).first().click()
+      await seriesEntry.waitFor({ timeout: 8000 }).catch(() => {})
       if (listed) await seriesEntry.click()
       await page.waitForTimeout(300)
       check(label('特色分类：点一下去掉这个条件'), listed && series() === null && await seriesEntry.count() === 0, page.url())

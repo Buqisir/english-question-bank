@@ -654,9 +654,6 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 原来点一下胶囊，列表上方多出这一行，整张列表一帧下移 48px（全站过渡一期 BUB-499，「列表顶边不动」）。
   // 别的筛选（题型、地区……，从搜索的「筛选」面板设的）照旧列出来。
   const browseChipsShown = isBrowseScreen && !dataLoading && state.kind === 'empty'
-  const summaryFilterEntries = browseChipsShown
-    ? activeFilterEntries.filter((entry) => !BROWSE_CHIP_FILTERS.has(entry.key))
-    : activeFilterEntries
   // C2: filters narrow the corpus BEFORE it goes into buildDefaultFeed, so
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
   // defines them — this cut only narrows the input set.
@@ -708,6 +705,12 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const seriesRowShown = filters.sourceType === 'mock_exam' && browseSeries.length > 0
   const activeSeries = browseSeries.find(series => series.id === filters.series?.split('.')[0])
   const seriesChildren = activeSeries && activeSeries.children.length > 1 ? activeSeries.children : []
+  const seriesMonthsShown = seriesChildren.length === 0 && filters.year !== undefined && browseMonths.length > 1
+  // 选着月份又停在有下一层的系列时（搜索里选的月份、直接打开的链接），上面没有月份胶囊，就在列表上方列出来，点得掉。
+  const monthHidden = seriesRowShown && !seriesMonthsShown
+  const summaryFilterEntries = browseChipsShown
+    ? activeFilterEntries.filter((entry) => !BROWSE_CHIP_FILTERS.has(entry.key) || (entry.key === 'month' && monthHidden))
+    : activeFilterEntries
 
   // Browse-all and search recovery refer to the full, unfiltered catalog.
   const catalogFeed = useMemo(() => buildDefaultFeed(questionGroups), [questionGroups])
@@ -977,7 +980,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 ))}
                 {seriesChildren.length > 0 && <span className="concierge-browse-chip-divider" aria-hidden="true" />}
                 {seriesChildren.map(child => seriesChildChip(child))}
-                {seriesChildren.length === 0 && filters.year !== undefined && browseMonths.length > 1 && (
+                {seriesMonthsShown && (
                   <>
                     <span className="concierge-browse-chip-divider" aria-hidden="true" />
                     {browseMonths.map(option => (

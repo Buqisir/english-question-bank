@@ -47,11 +47,10 @@ for (const series of PAPER_SERIES) {
 assert.equal(isPaperSeriesKey('city.nowhere'), false)
 assert.equal(paperInSeries(null, 'city'), false)
 assert.deepEqual(applyConciergeFilters(groups.slice(-2), { series: 'city' }), [])
-// 看不见的条件不能留着起作用：换掉来源就去掉系列；有下一层的系列占着月份那一排，月份一起去掉。
+// 看不见的条件不能留着起作用：换掉来源就去掉系列；月份留着（搜索的筛选面板里能和系列一起选）。
 assert.deepEqual(settleSeriesFilter({ sourceType: 'real_exam', series: 'city', year: 2026 }), { sourceType: 'real_exam', year: 2026 })
 assert.deepEqual(settleSeriesFilter({ series: 'kangde' }), {})
-assert.deepEqual(settleSeriesFilter({ sourceType: 'mock_exam', series: 'city.wenzhou', month: 3 }), { sourceType: 'mock_exam', series: 'city.wenzhou' })
-assert.deepEqual(settleSeriesFilter({ sourceType: 'mock_exam', series: 'kangde', month: 3 }), { sourceType: 'mock_exam', series: 'kangde', month: 3 })
+assert.deepEqual(settleSeriesFilter({ sourceType: 'mock_exam', series: 'city.wenzhou', month: 3 }), { sourceType: 'mock_exam', series: 'city.wenzhou', month: 3 })
 assert.deepEqual(settleSeriesFilter({ sourceType: 'real_exam', month: 3 }), { sourceType: 'real_exam', month: 3 })
 console.log('PASS 筛选：一类等于它下面所有项，没有就空')
 
@@ -89,7 +88,8 @@ for (const name of ['深圳中学2026届高三第一次模拟考试', '深圳市
   '2026年浙江省名校协作体高三联考', '河北省强基联盟2026届高三联考', '山西强基联盟2026届高三3月联考', '安徽A10联盟2026届高三联考', '镇海中学台州分校2026届高三模拟', '长郡中学等十八校2026届高三联考',
   '巴蜀中学2027届期末考试', '温州市2027届期末统考', '温州市2025学年第二学期高二期末统考', '杭州市2025学年高一期末教学质量检测', '镇海中学2026学年高一期中考试',
   '嘉兴市桐乡市2026届高三模拟考试', '温州市乐清市2026届高三模拟考试', '杭州市萧山区2026届高三模拟考试', '杭州市萧山2026届高三模拟考试', '武汉市华师一附中2026届高三模拟考试',
-  '雅礼中学、长沙市第一中学2026届高三联考', '雅礼中学等校2026届高三联考', '雅礼中学2027届高考备考第一次月考']) {
+  '雅礼中学、长沙市第一中学2026届高三联考', '雅礼中学等校2026届高三联考', '雅礼中学2027届高考备考第一次月考',
+  '巴蜀中学&南开中学2026届高三模拟', '雅礼中学/长沙一中2026届高三模拟', '镇海中学嵊州2026届高三模拟', '雅礼中学教育集团2026届高三模拟', '四川省巴蜀中学2026届高三模拟']) {
   assert.notEqual(matchPaperSeries({ paperId: 'paper-mock-new', paperName: name }).status, 'sure', name)
 }
 
