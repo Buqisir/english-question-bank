@@ -117,6 +117,54 @@ function placeImage(row, image, caption) {
   }
 }
 
+const captionFrom = (sentence) => sentence ? {
+  english: sentence.english,
+  chinese: sentence.chinese,
+  highlight: sentence.highlight,
+  source: sentence.type === 'approved' ? 'teaching-example' : sentence.type === 'new-owner-approved' ? 'owner-approved-new' : sentence.type,
+  ...(sentence.exampleId ? { exampleId: sentence.exampleId } : {}),
+} : null
+
+// 图注例句对照兄弟义项的复核（指导线程 12-21 PT，primary-caption-review-v1.json）：按 senseId + 文件名改。没用上的行在后面报错（caption-review-unused）。
+// sentence = 图对句子不对，只换图注；move = 图和句都属于同词另一个义项，整张挪过去；drop = 词条里没有这个义项（或那个义项折叠、不出图），收起来。三种动作主图、轮换图都行。
+// promote = 原主图挪走后，指定哪张画好的轮换图顶上。
+// 挪的图等所有批次放完、升完主图再落位（placeMoved），对调的两张不分先后，目标义项自己画的主图也不会被挪来的挤掉。
+const captionReviewFile = readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json')
+const captionReview = new Map(captionReviewFile.rows.map((row) => [`${row.senseId}|${row.file}`, row]))
+const reviewPromote = new Map((captionReviewFile.promote ?? []).map((row) => [row.senseId, row.file]))
+const captionReviewUsed = new Set()
+const captionReviewWaiting = []
+const movedImages = []
+const drawnFiles = new Set(REGISTERED_BATCHES.flatMap((n) => (loadBatch(n)?.done ?? []).map((d) => d.outputFile)))
+function reviewFix(row, image, caption) {
+  const key = `${row.senseId}|${image.file}`
+  const fix = captionReview.get(key)
+  if (!fix) return null
+  captionReviewUsed.add(key)
+  // waitFor = 原义项的替补图；没画好、没登记前原图照旧，画好登记后自动生效（不断图）。
+  if (fix.waitFor && !drawnFiles.has(fix.waitFor)) { captionReviewWaiting.push(row.senseId); return null }
+  // 图注已经不是复核时的那句（批次后来换过句），就不用再改。
+  return caption?.english === fix.was.english ? fix : null
+}
+function reviewedPlace(row, image, caption) {
+  const fix = reviewFix(row, image, caption)
+  if (!fix) return placeImage(row, image, caption)
+  if (fix.action === 'sentence') return placeImage(row, image, captionFrom(fix.sentence))
+  if (fix.action === 'drop') return row.otherImages.push({ ...image, caption, display: false, displayReason: 'caption-review-drop' })
+  const target = rowFor(fix.to)
+  if (image.fromWord) addWord(target, image.fromWord)
+  movedImages.push({ target, image: { ...image, captionMovedFrom: row.senseId }, caption })
+}
+/** 挪来的图：目标没有主图、或主图还是 Koboyo 图标而挪来的是 v3，就当主图；目标已有自己的主图时，v3 且场景不重样的进轮换，其余收进 otherImages。 */
+function placeMoved({ target, image, caption }) {
+  if (target.noImage) return target.otherImages.push({ ...image, caption, display: false, ownerNoImage: true })
+  const isV3 = image.style === 'eqb-v3' && image.display && image.tagSource === 'batch'
+  if (!target.image?.display || (target.image.style === 'koboyo-icon' && isV3)) return placeImage(target, image, caption)
+  const scenes = [target.image, ...(target.rotation ?? [])].map((img) => img.scene)
+  if (isV3 && caption && !scenes.includes(image.scene)) return (target.rotation ??= []).push({ ...image, caption })
+  target.otherImages.push({ ...image, caption, display: false, displayReason: 'caption-moved-spare' })
+}
+
 for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries) {
   if (!visual.asset?.path) continue
   const rawSense = alignedSense.get(`${visual.entryId}|${visual.teachingSense}`)
@@ -162,7 +210,7 @@ for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection
   }
   const row = rowFor(senseId)
   addWord(row, visual.entryId)
-  placeImage(row, image, caption)
+  reviewedPlace(row, image, caption)
 }
 
 // ---------- 2. 重画批次 ----------
@@ -175,13 +223,6 @@ function loadBatch(n) {
   return { batch, done, redo }
 }
 
-const captionFrom = (sentence) => sentence ? {
-  english: sentence.english,
-  chinese: sentence.chinese,
-  highlight: sentence.highlight,
-  source: sentence.type === 'approved' ? 'teaching-example' : sentence.type === 'new-owner-approved' ? 'owner-approved-new' : sentence.type,
-  ...(sentence.exampleId ? { exampleId: sentence.exampleId } : {}),
-} : null
 
 // v3 重画（002/003 批）的画面说明和 people 写在 redraw-v3.json，按出图文件名找。
 const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) => [item.outputFile, item]))
@@ -265,12 +306,15 @@ for (const n of REGISTERED_BATCHES) {
     if (item.slot === 'rotation') {
       // 轮换图（第二版）：不和主图比高下，单独排进 rotation；能不能用在第 4 步校验。
       if (!image.display || !usableCaption) continue
-      row.rotation ??= []
-      // 标了升主图、但标的是还没画好的重画（暂时显示旧图）：先不升，Koboyo 照旧当主图，记 promotePending。
-      row.rotation.push({ ...image, caption: usableCaption, ...(item.promotesToPrimary && image.displayReason !== 'redraw-pending-old' ? { promotesToPrimary: true } : {}) })
+      // 标了升主图的重画：记了 draw.replaces 的（旧图可以照常显示，12-21 PT E 类重画）重画期间旧图继续当主图，
+      // 免得已上线的 v3 主图退回 Koboyo；没记 replaces 的（旧图画错，不显示）不会走到这里，Koboyo 照旧当主图，记 promotePending。
+      const fix = reviewFix(row, image, usableCaption)
+      if (fix?.action === 'drop') { row.otherImages.push({ ...image, caption: usableCaption, display: false, displayReason: 'caption-review-drop' }); continue }
+      if (fix?.action === 'move') { movedImages.push({ target: rowFor(fix.to), image: { ...image, captionMovedFrom: row.senseId }, caption: usableCaption }); continue }
+      ;(row.rotation ??= []).push({ ...image, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption, ...(item.promotesToPrimary ? { promotesToPrimary: true } : {}) })
       continue
     }
-    placeImage(row, image, usableCaption)
+    reviewedPlace(row, image, usableCaption)
   }
 }
 
@@ -288,6 +332,7 @@ for (const row of rows.values()) {
 // （画风差太多，规划线程 12-19 验收）。没标的不升，Koboyo 照旧当主图（指导线程 12-20 PT：不一律升第一张）。
 // 主图是原装 eqb-v1/v2 的保留为主图，照常补轮换图。
 // 硬查：每个义项最多一张标记；标记只能在 v3 轮换条目上；标了但还没画好（含没画完的重画）的不升，记 promotePending。
+for (const [key, fix] of captionReview) if (!captionReviewUsed.has(key)) problems.push({ kind: 'caption-review-unused', senseId: fix.senseId, file: fix.file })
 let koboyoReplaced = 0
 const promotePending = []
 for (const [senseId, marks] of promoteMarks) {
@@ -295,7 +340,9 @@ for (const [senseId, marks] of promoteMarks) {
   for (const mark of marks) if (mark.slot !== 'rotation' || mark.styleVersion !== 3) problems.push({ kind: 'promote-not-v3-rotation', senseId, mark })
 }
 for (const row of rows.values()) {
-  const pick = row.rotation?.find((image) => image.promotesToPrimary)
+  const reviewed = row.image?.display ? undefined : reviewPromote.get(row.senseId)
+  const pick = row.rotation?.find((image) => reviewed ? image.file === reviewed : image.promotesToPrimary)
+  if (reviewed && !pick) problems.push({ kind: 'review-promote-missing', senseId: row.senseId, file: reviewed })
   if (!pick) {
     if (promoteMarks.has(row.senseId) && row.image?.style === 'koboyo-icon') promotePending.push(row.senseId)
     for (const image of row.rotation ?? []) delete image.promotesToPrimary
@@ -304,19 +351,21 @@ for (const row of rows.values()) {
   const others = row.rotation.filter((image) => image !== pick)
   for (const image of others) delete image.promotesToPrimary
   const { caption: pickCaption, promotesToPrimary: _mark, ...pickImage } = pick
-  if (row.image?.style !== 'koboyo-icon') {
+  if (row.image?.style !== 'koboyo-icon' && !(reviewed || !row.image)) {
     problems.push({ kind: 'promote-on-non-koboyo', senseId: row.senseId, file: pick.file, primaryStyle: row.image?.style ?? null })
     row.rotation = [{ ...pickImage, caption: pickCaption }, ...others]
     continue
   }
   if (pickImage.style !== 'eqb-v3') problems.push({ kind: 'promote-not-v3', senseId: row.senseId, file: pick.file })
-  row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: 'koboyo-replaced-by-v3' })
+  if (row.image) row.otherImages.push({ ...row.image, caption: row.caption, display: false, displayReason: row.image.display || !reviewed ? 'koboyo-replaced-by-v3' : row.image.displayReason })
   row.image = { ...pickImage, displayReason: 'rotation-promoted' }
   row.caption = pickCaption
   if (others.length) row.rotation = others
   else delete row.rotation
-  koboyoReplaced++
+  if (!reviewed) koboyoReplaced++
 }
+
+for (const moved of movedImages) placeMoved(moved)
 
 // ---------- 概念组借图（规划线程 12-16 PT）----------
 // sense-concepts-v1.json 同组义项可以共用一张图：组员自己没有能显示的图时，借组里另一个义项能显示的图，记 conceptFrom。
@@ -372,12 +421,13 @@ const derivedTable = readJson(`${PROMPTS}/derived-borrow-v1.json`)
 for (const item of derivedTable.rows) {
   if (item.decision !== 'borrow') continue
   if (!senseById.has(item.senseId)) { problems.push({ kind: 'derived-sense-missing', senseId: item.senseId }); continue }
+  // 自己有图（或定了不配图）的不用借，词根有没有图都不管。
+  const existing = rows.get(item.senseId)
+  if (existing?.noImage || existing?.image?.display) continue
   const source = rows.get(item.from)
   if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
   if (senseById.get(item.senseId).entry.derivedFrom !== item.from.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
   if (!item.reason) problems.push({ kind: 'derived-borrow-without-reason', senseId: item.senseId })
-  const existing = rows.get(item.senseId)
-  if (existing?.noImage || existing?.image?.display) continue
   const row = rowFor(item.senseId)
   if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
   const { review, movedFrom, replacedSense, fromWord, teachingSense, ...rest } = source.image
@@ -510,6 +560,7 @@ const stats = {
   derivedBorrowed: derivedBorrows.length,
   koboyoReplacedByV3: koboyoReplaced,
   promotePending: promotePending.length,
+  captionReviewWaiting: captionReviewWaiting.length,
   conceptBorrowCandidates: conceptBorrowCandidates.length,
   problems: problems.length,
 }

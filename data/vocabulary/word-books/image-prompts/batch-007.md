@@ -7,7 +7,7 @@
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
 | 1 | aid | v. 帮助；促进 | Exercise aids sleep. | 新写已批 | person | home | A bedroom at night: a young man in a T-shirt sleeps deeply, running shoes and a gym bag dropped by the bed. |
-| 2 | protest | n. 抗议 | To my surprise, the man handed me the money without any protest. | 真题 | people | public | At a small market stall, a stallholder hands a few banknotes across the counter to a surprised teenage girl, who stands with her purse open. |
+| 2 | protest | n. 抗议 | There was a protest from the kids when Mum turned off the TV. | 真题 | people | public | A living room: two children throwing up their arms with open mouths in front of a dark TV while their mother holds the remote. |
 | 3 | detective | adj. 侦探的；侦查的 | She loves detective stories. | 新写已批 | person | home | In an armchair by a lamp, a girl reads a thick paperback, a magnifying glass and a toy deerstalker hat on the side table. |
 | 4 | walk | v. 步行 | About half of them walk or bike to work. | 真题 | people | street | A city pavement in the morning: office workers walk briskly with bags while cyclists pass in the bike lane beside them. |
 | 5 | find | v. 找到 | I found my keys under the sofa. | 新写已批 | hands | home | Close-up of a hand reaching under a sofa and pulling out a ring of keys, a dropped coin and a sock nearby. |
@@ -38,7 +38,7 @@
 | 30 | run | v. 跑步锻炼 | Running is a great way to get in shape and just about everyone can do it. | 真题 | person | nature | A woman jogs along a riverside path in the early morning, earphones in, trees and joggers far behind her. |
 | 31 | home | adv. 回家；到家 | We had just arrived home from a trip. | 真题 | people | home | A family with suitcases comes through their front door into the hallway, the father switching on the light. |
 | 32 | each other | 短语 彼此；互相 | The two puppies chase each other around the garden. | 新写已批 | none | home | Two puppies chase each other around a small garden lawn, a ball and a flowerpot knocked over. |
-| 33 | long | adv. 长时间地 | We didn't have to wait long for the bus. | 新写已批 | people | street | At a bus stop, two students look up as a bus pulls in just after they arrived. |
+| 33 | long | adv. 长时间地 | Have you been waiting long? | 新写已批 | people | street | A snowy bus stop: a girl sitting on the bench with snow piled on her hat and shoulders as her friend runs up waving. |
 | 34 | mom | n. 妈妈 | “I have an idea, but it might be a little crazy,” smiled Mom. | 真题 | people | home | At a kitchen table, a mother leans forward smiling with a pencil in hand while her two children look at her curiously. |
 | 35 | look for | 短语 寻找；寻求 | I'm looking for my glasses. | 新写已批 | person | home | In a living room, an old man lifts sofa cushions looking for something, his glasses pushed up on his own forehead. |
 | 36 | share | v. 告诉别人 | She shared the good news with her parents. | 新写已批 | people | home | At the front door, a girl holding a letter hugs her mother while her father smiles behind. |
@@ -121,7 +121,7 @@
 | 113 | outside | prep. 在……外面 | The cat is waiting outside the door. | 新写已批 | none | home | A cat sits on the doormat outside a closed front door. |
 | 114 | change | n. 变化；改变 | The town has seen great changes. | 新写已批 | none | street | A small town main street with new shops and a new road beside a few old houses. |
 | 115 | text | n. 书面材料 | The old text was written on silk. | 新写已批 | none | public | In a museum case, an ancient silk scroll is laid out under soft light. |
-| 116 | throw (sth) away | 短语 扔掉；丢弃 | Don't throw away the old newspapers. | 新写已批 | hands | close-up | Close-up of hands taking a bundle of old newspapers out of a bin. |
+| 116 | throw (sth) away | 短语 扔掉；丢弃 | She threw away the old newspapers. | 新写已批 | hands | close-up | Close-up: two hands dropping a tied bundle of old newspapers into a recycling bin. |
 | 117 | end | n. 结束时刻 | The end of the school year was in sight and spirits were high. | 真题 | people | school | On the last day of school, students run out of the school gate laughing, throwing their caps up. |
 | 118 | little | adv. 稍微 | The soup is a little hot. | 新写已批 | person | home | At a table, a girl blows on a spoonful of steaming soup. |
 | 119 | healthy | adj. 有益于健康的（饮食或生活方式） | Fruit and vegetables are part of a healthy diet. | 新写已批 | none | home | A kitchen counter with a bowl of fruit, fresh vegetables and a glass of water. |
@@ -142,7 +142,7 @@
 | 134 | talk | n. 演讲 | The scientist gave a talk about the stars. | 新写已批 | people | public | In a small hall, a scientist stands beside a large photo of the night sky while an audience listens. |
 | 135 | in front of | 短语 在……前面 | There is a tree in front of our house. | 新写已批 | none | home | A small house with a big tree in front of it. |
 | 136 | down | adv. / adj. 下降；到较低程度或数量 | The temperature went down at night. | 新写已批 | none | nature | A garden at night covered with frost, the moon shining. |
-| 137 | new | adj. 陌生的；未曾体验过的 | On her first day, everything in the new school felt strange. | 新写已批 | person | school | In a busy school corridor, a new girl holding her timetable stands still against the wall while other students rush past. |
+| 137 | new | adj. 陌生的；未曾体验过的 | On her first day, everything in the new school felt strange. | 新写已批 | person | school | A busy school corridor on the first day: a new girl holding her timetable stands still against the wall while other students rush past her in groups, chatting. |
 | 138 | car | n. （火车的）车厢 | We slept in the sleeping car of the train. | 新写已批 | people | travel | Inside a train sleeping car at night: bunk beds with curtains, a child asleep on the top bunk and a mother reading below. |
 | 139 | news | n. 新闻；时事报道 | Grandpa watches the news every evening. | 新写已批 | person | home | An old man sits in his armchair watching television in the evening, a cup of tea in hand. |
 | 140 | be born | 短语 出生；降生 | Spot and Stripe are the first tiger cubs that have ever been born here. | 真题 | none | nature | In a zoo enclosure, two tiny tiger cubs curl up together beside their resting mother on straw. |
@@ -292,7 +292,7 @@
 | 284 | set | n. 一组 | He did three sets of push-ups. | 新写已批 | person | sport | In a gym, a young man rests on his knees between sets of push-ups, a towel and water bottle beside him. |
 | 285 | family | adj. 适合全家的 | We watched a family film together on Friday night. | 新写已批 | people | home | Parents and two children share a bowl of popcorn on the sofa, watching television in a dark living room. |
 | 286 | print sth out | 短语 把文档、数据等打印到纸上 | I printed out the train tickets before we left. | 新写已批 | hands | home | A home printer pushes out a page, and a hand reaches to take it. |
-| 287 | education | n. 所受的教育；受教育程度 | Grandma never had much education, but she taught herself to read. | 新写已批 | person | home | An old woman at a kitchen table reads a book slowly, her finger following the line, glasses on her nose. |
+| 287 | education | n. 所受的教育；受教育程度 | My grandfather got his education in this one-room school. | 新写已批 | person | home | A one-room village school: ten children of different ages on wooden benches in front of a teacher at the board. |
 | 288 | inside | adv. 在里面；在室内 | It was raining, so the children played inside. | 新写已批 | people | home | Children build a blanket fort in the living room while rain streaks down the window. |
 | 289 | dance | n. 舞蹈；舞蹈艺术；一支舞 | The girls performed a traditional dance at the festival. | 新写已批 | people | public | Girls in traditional dress dance in a circle at an outdoor festival, onlookers clapping. |
 | 290 | go out | 短语 出去；外出活动 | Fishermen go out to sea daily and sell their fish in harbor-side markets. | 真题 | none | nature | Small fishing boats leave a harbour at dawn, heading out to open sea. |
@@ -513,3 +513,7 @@
 12-20 PT 指导线程共性扫描（同词条同句、指点动作）：第 215 张、第 291 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 47 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 137 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 2、33、116、287 张。

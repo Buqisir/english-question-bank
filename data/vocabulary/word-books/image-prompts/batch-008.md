@@ -189,7 +189,7 @@
 | 182 | workout | n. 一次锻炼 | After a hard workout, she drank lots of water. | 新写已批 | person | sport | A sweaty woman on a gym bench drinks from a big water bottle. |
 | 183 | subject | n. 受试者 | The subjects in the sleep study slept in the lab. | 新写已批 | people | work | In a dim sleep lab, people sleep in beds with wires on their heads while a researcher watches screens. |
 | 184 | guide | n. 指南 | We bought a guide to the city's best walks. | 新写已批 | hands | travel | Hands hold an open guidebook with simple walking maps beside a coffee cup. |
-| 185 | comfortable | adj. 自在的；放松的；觉得可以接受的 | She feels comfortable speaking in front of the class. | 新写已批 | person | school | A girl stands relaxed at the front of a classroom, talking and smiling to her classmates. |
+| 185 | comfortable | adj. 自在的；放松的；觉得可以接受的 | She feels comfortable speaking in front of the class. | 新写已批 | person | school | A classroom: a girl stands relaxed at the front of the classroom, talking and smiling to her classmates sitting at their desks, some of them smiling back. |
 | 186 | need | n. 需求 | The new bus meets the needs of wheelchair users. | 新写已批 | person | street | A woman in a wheelchair rolls up a ramp into a low-floor bus. |
 | 187 | start | v. 创办 | Two students started a recycling club. | 新写已批 | people | school | Two students set up sorting bins and hand out bags to classmates in a school hall. |
 | 188 | club | n. 俱乐部会所；娱乐或健身场所 | The tennis club has four courts. | 新写已批 | none | sport | Four tennis courts behind a fence, a small clubhouse beside them. |
@@ -293,7 +293,7 @@
 | 286 | cover | v. 占（面积）；行走（距离） | The forest covers most of the island. | 新写已批 | none | nature | An island seen from the air, almost all of it covered in thick forest. |
 | 287 | thought | n. 念头 | A sudden thought made her smile. | 新写已批 | person | travel | A woman on a bus looks out of the window and smiles to herself. |
 | 288 | pick | v. 去接；领取 | Dad picks me up from school every day. | 新写已批 | people | street | A father waits by his car at the school gate as his daughter runs to him. |
-| 289 | check on sb/sth | 短语 查看某人是否安好；检查某事物的状况 | Mom checked on the sleeping baby. | 新写已批 | person | home | A mother peeks into a dim nursery at a baby asleep in a cot. |
+| 289 | check on sb/sth | 短语 查看某人是否安好；检查某事物的状况 | Mom checked on the sleeping baby. | 新写已批 | person | home | A dim nursery at night: a mother peeks round the door at a baby asleep in a cot, the baby's face and small hand visible above the blanket. |
 | 290 | come out | 短语 出来；从里面到外面 | The stars came out after sunset. | 新写已批 | none | nature | Stars appear one by one over a quiet lake as the last light fades. |
 | 291 | gardener | n. 园艺工；园丁 | The gardener is cutting the hedges. | 新写已批 | person | public | A gardener trims a tall hedge with big shears in a park. |
 | 292 | clear | adj. 透明的；清澈的；看得清的 | The water in the lake is so clear that you can see the fish. | 新写已批 | none | nature | Looking down into a clear mountain lake, fish and stones visible on the bottom. |
@@ -432,3 +432,5 @@
 | 425 | like | v. 想要 | I would like a cup of hot chocolate, please. | 新写已批 | people | public | At a café counter, a girl orders from a waiter who is about to pour a hot drink. |
 
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 61 张 south（南部的）改判不配图撤图。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 185 张、第 289 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。

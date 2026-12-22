@@ -110,7 +110,7 @@
 | 104 | host | v. 主办；举办 | 2 | Our school hosted the city chess match. | 新写已批 | people | school | Students play chess at long tables in a school hall. | eqb-v3 work/people：China will host the next international conference. |
 | 105 | host | n. 主人；接待客人的人 | 1 升主图 | Our host showed us to our room. | 新写已批 | people | travel | A woman leads a family with suitcases along a guesthouse corridor. | koboyo-icon home/-：The host welcomed us warmly at the door. |
 | 106 | host | n. 主人；接待客人的人 | 2 | The host poured tea for every guest. | 新写已批 | hands | close-up | A hand pours tea into a row of cups on a low table. | koboyo-icon home/-：The host welcomed us warmly at the door. |
-| 107 | host | n. 主人；接待客人的人 | 3 | The host waved goodbye to the guests at the gate. | 新写已批 | person | street | A man at a garden gate waves as guests walk off. | koboyo-icon home/-：The host welcomed us warmly at the door. |
+| 107 | host | n. 主人；接待客人的人 | 3 | The host waved goodbye to the guests at the gate. | 新写已批 | person | street | A garden gate in the evening: a man at a garden gate waves goodbye to a group of guests walking off down the lane, the guests waving back. | koboyo-icon home/-：The host welcomed us warmly at the door. |
 | 108 | host | v. 主持（节目） | 1 | He’s hosting a program. | 真题 | person | work | A man talks to the camera in a small TV studio. | eqb-v3 -/people：She hosts a weekly radio show about science. |
 | 109 | host | v. 主持（节目） | 2 | Two students host the school's morning show. | 新写已批 | people | school | Two students speak into microphones in a school studio. | eqb-v3 -/people：She hosts a weekly radio show about science. |
 | 110 | host | n. 主持人 | 1 | She’s a radio host. | 真题 | person | public | A woman speaks into a radio microphone wearing headphones. | eqb-v3 home/people：The host of the TV show asked the guest a funny question. |
@@ -131,7 +131,7 @@
 | 125 | quality | adj. 优质的 | 2 | The shop sells quality furniture made by hand. | 新写已批 | none | public | Handmade wooden chairs and tables in a small showroom. | eqb-v3 close-up/hands：The shop only sells quality tea. |
 | 126 | concern | n. 担忧；忧虑；引起担忧的问题 | 1 | The flood was a big concern for the farmers. | 新写已批 | people | nature | Farmers look at a flooded field from a muddy road. | eqb-v3 street/none：Air pollution is a growing concern in many big cities. |
 | 127 | concern | n. 担忧；忧虑；引起担忧的问题 | 2 | Rising prices are a concern for many families. | 新写已批 | people | home | Parents at a kitchen table look worried over a pile of bills. | eqb-v3 street/none：Air pollution is a growing concern in many big cities. |
-| 128 | concern | n. 关切的事；关心的问题 | 1 | The baby's sleep is Mum's main concern. | 新写已批 | person | home | A mother gently tucks a sleeping baby into a cot. | eqb-v3 school/people：Student safety is our main concern. |
+| 128 | concern | n. 关切的事；关心的问题 | 1 | The baby's sleep is Mum's main concern. | 新写已批 | person | home | A nursery at night: a mother gently tucks a blanket around a baby sleeping in a cot, the baby's face showing, her face full of care. | eqb-v3 school/people：Student safety is our main concern. |
 | 129 | concern | n. 关切的事；关心的问题 | 2 | The players' safety is the coach's first concern. | 新写已批 | people | sport | A coach checks helmets on young players before a game. | eqb-v3 school/people：Student safety is our main concern. |
 | 130 | concern | v. / adj. 使担心；担心的；关切的 | 1 | The vet looked concerned as she checked the dog. | 新写已批 | people | public | A vet examines a dog while its owner watches anxiously. | eqb-v3 home/people：Her parents were concerned because she came home late. |
 | 131 | concern | v. / adj. 使担心；担心的；关切的 | 2 | Fans were concerned when the player fell. | 新写已批 | people | sport | Fans in the stands cover their mouths as a player lies on the pitch. | eqb-v3 home/people：Her parents were concerned because she came home late. |
@@ -211,7 +211,7 @@
 | 207 | positive | adj. 表示赞许的 | 2 | The coach gave a positive nod after my jump. | 新写已批 | people | sport | A coach nods at a girl climbing off a trampoline. | eqb-v3 -/people：The film received positive reviews from most critics. |
 | 208 | positive | adj. 好的；令人满意的 | 1 升主图 | The doctor had positive news about Dad's leg. | 新写已批 | people | public | A doctor smiles at a family beside a man with a leg cast. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
 | 209 | positive | adj. 好的；令人满意的 | 2 | Our trip was a positive experience for everyone. | 新写已批 | people | travel | Classmates laugh together on a ferry deck. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
-| 210 | positive | adj. 好的；令人满意的 | 3 | The first test of the new kite was positive. | 新写已批 | person | nature | A boy watches his homemade kite rise high above a hill. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
+| 210 | positive | adj. 好的；令人满意的 | 3 | The first flight of the new kite had a positive result. | 新写已批 | person | nature | A boy watches his homemade kite rise high above a hill. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
 | 211 | positive | adj. 积极乐观的 | 1 | Stay positive. | 真题 | person | sport | A girl with a bandaged knee smiles on the team bench. | eqb-v1 nature/-：Exercise has a positive effect on health. |
 | 212 | positive | adj. 积极乐观的 | 2 | Grandma is always positive, even in hospital. | 新写已批 | person | public | An old woman in a hospital bed laughs as she knits. | eqb-v1 nature/-：Exercise has a positive effect on health. |
 | 213 | major | adj. 重要的；重大的 | 1 | The flood caused major damage to the farm. | 新写已批 | none | nature | A farm with a flattened fence and mud across the fields. | eqb-v1 street/-：Traffic is a major problem in big cities. |
@@ -391,7 +391,7 @@
 | 390 | stage | n. 阶段 | 1 | The frog is still at the tadpole stage. | 新写已批 | none | nature | Tadpoles with tiny legs in a clear pond. | eqb-v3 school/people：We are at an important stage of our project. |
 | 391 | stage | n. 阶段 | 2 | The house is in its final stage of building. | 新写已批 | none | street | A nearly finished house with scaffolding only on one side. | eqb-v3 school/people：We are at an important stage of our project. |
 | 392 | stage | n. 戏剧界 | 1 | After years on the stage, she now teaches acting. | 新写已批 | people | school | A woman coaches teenagers acting a scene in a classroom. | eqb-v3 public/person：She has worked on the stage for thirty years. |
-| 393 | stage | n. 戏剧界 | 2 | The old actor left the stage and opened a café. | 新写已批 | person | street | An old man with a theatrical bow welcomes customers at a café door. | eqb-v3 public/person：She has worked on the stage for thirty years. |
+| 393 | stage | n. 戏剧界 | 2 | The old actor left the stage and opened a café. | 新写已批 | person | street | A café door: an old man with a theatrical bow welcomes two customers at his café door, old theatre masks hanging on the wall inside. | eqb-v3 public/person：She has worked on the stage for thirty years. |
 | 394 | respect | v. 尊重 | 1 | She respects others' privacy. | 真题 | people | home | A girl hands back her sister's closed diary without opening it. | eqb-v3 school/people：The students respect their teacher for her patience. |
 | 395 | respect | v. 尊重 | 2 | Hikers respect the rules of the park. | 新写已批 | people | nature | Hikers stay on a marked path, stepping around flowers. | eqb-v3 school/people：The students respect their teacher for her patience. |
 | 396 | respect | n. 尊敬 | 1 | The players shook hands to show respect. | 新写已批 | people | sport | Two teams shake hands in a line after a game. | eqb-v3 travel/people：The young man stood up to show respect for the old man. |
@@ -414,8 +414,8 @@
 | 414 | function | v. 运转 | 2 | The old lift still functions. | 新写已批 | people | public | People step into an old iron cage lift in a hall. | eqb-v3 -/none：The old washing machine still functions well. |
 | 415 | function | v. 起……的作用 | 1 | The sofa functions as a bed for guests. | 新写已批 | none | home | A sofa made up with a pillow and blanket. | eqb-v3 nature/people：The big tent now functions as a hospital. |
 | 416 | function | v. 起……的作用 | 2 | This old bus now functions as a library. | 新写已批 | people | street | Children climb into a bus lined with bookshelves. | eqb-v3 nature/people：The big tent now functions as a hospital. |
-| 417 | memory | n. 记忆；记忆系统 | 1 | The smell of bread brought back a memory of Grandma's kitchen. | 新写已批 | person | home | A woman pauses, eyes closed, holding a warm loaf. | eqb-v3 close-up/people：The trip left a lasting memory. |
-| 418 | memory | n. 记忆；记忆系统 | 2 | The old song stirred a memory of summer camp. | 新写已批 | person | travel | Inside a car: a young woman smiles while driving as music plays, a photo of a summer camp bonfire clipped to the driver's sun visor above her. | eqb-v3 close-up/people：The trip left a lasting memory. |
+| 417 | memory | n. 记忆；记忆系统 | 1 | Grandpa's memory is still sharp at ninety. | 新写已批 | person | home | A card table at home: a ninety-year-old man turning over the last matching pair in a memory card game, the other pairs in neat piles beside him. | eqb-v3 close-up/people：The trip left a lasting memory. |
+| 418 | memory | n. 记忆；记忆系统 | 2 | The taxi driver has an amazing memory for streets. | 新写已批 | person | travel | Inside a taxi in a maze of narrow lanes: a driver turning the wheel confidently, a folded map lying unused on the dashboard. | eqb-v3 close-up/people：The trip left a lasting memory. |
 | 419 | memory | n. 记忆力 | 1 | Chess players need a good memory. | 新写已批 | person | public | A boy at a chess table recalls a move with eyes closed. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 420 | memory | n. 记忆力 | 2 | Elephants have excellent memories. | 新写已批 | none | nature | An elephant herd walking to a water hole. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 421 | memory | n. 回忆；记得的经历 | 1 | Those trips are among my fondest memories. | 真题 | person | home | A girl smiles over a photo album on her bed. | eqb-v3 travel/people：The trip to the mountains is one of my best memories. |
@@ -509,3 +509,7 @@
 12-20 PT 指导线程 016 抽检：spot 334 两次都没画对（Codex 画不出这个画面），撤掉，升 336 为主图，缺的轮换图下一批换场景补：第 334 张 spot（发现）改判不配图撤图。
 
 12-20 PT 指导线程 016 抽检 C 类（高亮词在句子次要位置，改新写句）：第 79 张、第 240 张、第 242 张、第 255 张、第 277 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 107 张、第 128 张、第 393 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（旧图先不显示）：第 417、418 张；只换例句：第 210 张。

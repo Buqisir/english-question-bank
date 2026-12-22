@@ -156,8 +156,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0048-time",
    "teachingSense": "时间",
-   "pick": "s1",
-   "note": ""
+   "pick": "s4",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0049-how",
@@ -324,8 +324,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0126-thing",
    "teachingSense": "事物",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0131-back",
@@ -1104,8 +1104,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0395-feeling",
    "teachingSense": "感觉",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0395-feeling",
@@ -1554,8 +1554,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0580-within",
    "teachingSense": "在……里",
-   "pick": "s1",
-   "note": ""
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0582-communication",
@@ -1620,8 +1620,8 @@
   {
    "gaokaoEntryId": "gaokao-frequency-0620-least",
    "teachingSense": "最少(的)",
-   "pick": "s2",
-   "note": ""
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   },
   {
    "gaokaoEntryId": "gaokao-frequency-0628-tend",
@@ -6644,6 +6644,132 @@
    "teachingSense": "安静的",
    "pick": "s1",
    "note": "教学例句 Please be quiet in the library 指人不出声（BUB-561 改释义后规则会挂到 s2）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0750-busy",
+   "teachingSense": "忙的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2951-directory",
+   "teachingSense": "目录",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2244-disabled",
+   "teachingSense": "残疾的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1931-emerge",
+   "teachingSense": "出现",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2405-forecast",
+   "teachingSense": "预测",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0371-future",
+   "teachingSense": "将来",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0357-line",
+   "teachingSense": "线",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0034-more",
+   "teachingSense": "更(多)",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0585-notice",
+   "teachingSense": "通知",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0160-problem",
+   "teachingSense": "问题",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0994-reflect",
+   "teachingSense": "反射",
+   "pick": "s3",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0323-remember",
+   "teachingSense": "记住",
+   "pick": "s5",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0673-rise",
+   "teachingSense": "上升",
+   "pick": "s4",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0399-save",
+   "teachingSense": "挽救",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0497-side",
+   "teachingSense": "边",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0631-simple",
+   "teachingSense": "简单的",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0311-spend",
+   "teachingSense": "花(钱)",
+   "pick": "s1",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1050-stone",
+   "teachingSense": "石头",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2173-tank",
+   "teachingSense": "箱",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1054-video",
+   "teachingSense": "录像",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0516-yet",
+   "teachingSense": "还",
+   "pick": "s2",
+   "note": "12-21 主图例句核对：教学例句说的是这个义项"
   }
  ]
 }

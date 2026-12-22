@@ -117,6 +117,16 @@ for (const row of real.rows) {
 for (const item of derived.values()) {
   if (item.code === 'NEG') assert.equal(item.decision, 'no', `${item.senseId} 否定或反向词缀不借图`)
 }
+// 同一词条里两个显示中的义项，主图例句不能是同一句（指导线程 12-21 PT）：同一句配两个义项，至少有一个配错了。派生词借图不带图注，不算。
+{
+  const owners = new Map()
+  for (const row of real.rows) {
+    if (!row.image?.display || !row.caption?.english) continue
+    const key = `${row.entryId}|${row.caption.english.trim().toLowerCase()}`
+    assert.ok(!owners.has(key), `${row.senseId} 和 ${owners.get(key)} 的主图用了同一句「${row.caption.english}」`)
+    owners.set(key, row.senseId)
+  }
+}
 // 升主图（指导线程 12-20 PT）：Koboyo 主图只升批次里标了 promotesToPrimary 的那张。硬查：每个义项最多一张标记、只标在 v3 轮换条目上；
 // 升上来的主图必须是 v3、就是那张标记、而且已经画好（在该批 done.json 里，不是还没画完的重画）。
 {
@@ -131,14 +141,22 @@ for (const item of derived.values()) {
       const file = item.draw?.outputFile ?? item.outputFile
       assert.ok(item.slot === 'rotation' && item.styleVersion === 3, `${name} seq ${item.seq} 升主图标记只能标在 v3 轮换条目上`)
       assert.ok(!marks.has(item.otterSenseId), `${item.otterSenseId} 有不止一张升主图标记（${marks.get(item.otterSenseId)?.file}、${file}）`)
-      marks.set(item.otterSenseId, { file, drawn: done.has(file) })
+      marks.set(item.otterSenseId, { file, drawn: done.has(file), replaces: item.draw?.replaces ?? null })
     }
   }
+  // 原主图挪给兄弟义项后，用 primary-caption-review-v1.json 的 promote 指定的那张轮换图顶上，同样要是画好的 v3。
+  const reviewPromote = new Map((JSON.parse(readFileSync(`${promptsDir}/primary-caption-review-v1.json`, 'utf8')).promote ?? []).map((item) => [item.senseId, item.file]))
   for (const row of real.rows) {
     if (row.image?.displayReason !== 'rotation-promoted') continue
+    if (reviewPromote.get(row.senseId) === row.image.file) {
+      assert.equal(row.image.style, 'eqb-v3', `${row.senseId} 顶上来的主图要是 v3`)
+      continue
+    }
     const mark = marks.get(row.senseId)
-    assert.ok(mark && mark.file === row.image.file, `${row.senseId} 升上来的主图 ${row.image.file} 不是批次里标了 promotesToPrimary 的那张`)
-    assert.ok(mark.drawn, `${row.senseId} 升上来的主图 ${row.image.file} 还没画好`)
+    // 标记的那张是还没画好的重画、记了 draw.replaces 的：重画期间旧图照常当主图（旧图本身是已画好的 v3）。
+    const pendingOld = mark && !mark.drawn && mark.replaces === row.image.file && row.image.displayReason === 'rotation-promoted'
+    assert.ok(mark && (mark.file === row.image.file || pendingOld), `${row.senseId} 升上来的主图 ${row.image.file} 不是批次里标了 promotesToPrimary 的那张`)
+    assert.ok(mark.drawn || pendingOld, `${row.senseId} 升上来的主图 ${row.image.file} 还没画好`)
     assert.equal(row.image.style, 'eqb-v3', `${row.senseId} 升上来的主图要是 v3`)
   }
 }

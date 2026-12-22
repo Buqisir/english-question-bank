@@ -2533,5 +2533,65 @@
     "seq": 483,
     "outputFile": "otter-platform--s4--b015r2r--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "otter-view--s3--b015r1r--v3.svg",
+    "note": "按更新的例句用车筐区分两辆车。"
+  },
+  {
+    "seq": 418,
+    "outputFile": "otter-memory--s2--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-audience--s2--b015r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 240,
+    "outputFile": "otter-collection--s1--b015r3r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-collection--s2--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 255,
+    "outputFile": "otter-approach--s2--b015r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 277,
+    "outputFile": "otter-performance--s1--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 107,
+    "outputFile": "otter-host--s1--b015r3r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-concern--s2--b015r1r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 393,
+    "outputFile": "otter-stage--s3--b015r2r--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 418,
+    "outputFile": "otter-memory--s2--b015r2rr--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 417,
+    "outputFile": "otter-memory--s2--b015r1r--v3.svg",
+    "note": ""
   }
 ]

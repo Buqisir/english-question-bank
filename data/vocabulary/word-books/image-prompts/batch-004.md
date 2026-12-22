@@ -319,7 +319,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 313 | general | 普遍的 | There is a general feeling of excitement before the festival. | people | A town square before a festival, people hanging lanterns and chatting excitedly. |
 | 315 | lady | 女士 | The lady in the red dress is my teacher. | people | A lady in a red dress standing at the front of a classroom smiling at students. |
 | 316 | January | 一月 | January is the first month of the year. | none | A snowy January morning: a frozen lake, bare trees and a sky with soft clouds. |
-| 317 | afford | 买得起 | We can't afford a new car right now. | people | A couple at a car showroom looking at a shiny new car, the man scratching his head. |
+| 317 | afford | 买得起 | After five years of saving, they could afford a new car. | people | A car showroom: a smiling couple holding up a car key beside a new car with a ribbon on it. |
 | 318 | twenty | 二十 | There are twenty students in our class. | people | A classroom seen from the back, rows of twenty students at desks listening. |
 | 319 | guess | 猜测 | Can you guess the answer to this riddle? | people | Children sitting in a circle, one covering her eyes and guessing while the others smile. |
 | 320 | asleep | 睡着的 | The baby is asleep in the crib. | people | A baby sleeping in a crib, a mother quietly closing the curtain. |
@@ -494,7 +494,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 498 队尾 | only | 仅仅 | I only have five dollars. | hands | Close-up at a shop counter: hands opening a nearly empty wallet that holds a single banknote and two coins. |
 | 499 队尾 | country | 国家 | They traveled to many countries. | hands | Close-up of a table: hands sorting a pile of travel photos showing the Great Wall, the pyramids, Mount Fuji and a European old town, a worn suitcase beside them. |
 | 500 队尾 | English | 英语 | She is reading an English novel in the library. | people | A quiet library reading room: a girl seen from the side reading an English novel at a long table, a pencil tucked behind her ear. |
-| 501 队尾 | let | 让，允许 | My parents won't let me stay up late. | people | Late evening in a living room, the TV switched off: the father holding the bedroom door open while the boy in pyjamas pleads by the sofa. |
+| 501 队尾 | let | 让，允许 | My parents let me stay up late on Fridays. | people | A living room at night: a boy in pyjamas eating popcorn between his parents on the sofa in front of the TV, the moon in the window. |
 | 502 队尾 | Mr | 先生 | Mr. Smith is our new English teacher. | people | A new male teacher walking into a classroom with a stack of books under his arm, students at their desks looking up. |
 | 503 队尾 | matter | 事情 | What matters most is your health. | people | An elderly couple jogging slowly side by side along a riverside path in the morning. |
 | 504 队尾 | value | 价值 | The value of the painting is very high. | people | An auction room: a framed landscape painting on an easel at the front while people in rows raise paddles. |
@@ -505,3 +505,5 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 309 张 south（南方）、第 314 张 western（西方的）、第 346 张 southern（南方的）改判不配图撤图。
 
 12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图：第 238 张 thousand（一千）、第 322 张 hundred（百）、第 349 张 thirty（三十）、第 444 张 forty（四十）、第 454 张 seventy（七十）、第 456 张 sixty（六十）、第 472 张 fifty（五十）、第 486 张 eighty（八十）、第 495 张 million（百万）在词典和背词里撤图，过生词单词纸照旧用原图（vocab-only）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组：重画（画完前显示旧图）：第 317、501 张。

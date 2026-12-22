@@ -209,7 +209,10 @@
     "avoid": "No numbers on the frame.",
     "altZh": "配图：考试不是衡量学生进步的唯一方式。",
     "outputFile": "gaokao-frequency-0799-measure--teacher-measuring-progress--v3.svg",
-    "replacedFile": "gaokao-frequency-0799-measure--teacher-measuring-progress.svg"
+    "replacedFile": "gaokao-frequency-0799-measure--teacher-measuring-progress.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A teacher holds a student's growth chart drawn as three steps of a staircase with a small figure climbing higher on each step; the student smiles beside her. Avoid: No numbers, no grades.",
    "styleVersion": 3
@@ -2396,7 +2399,10 @@
     "avoid": "Picture sign only, no words.",
     "altZh": "配图：不要忽视路上的警告标志。",
     "outputFile": "gaokao-frequency-0783-ignore--ignoring-warning-sign--v3.svg",
-    "replacedFile": "gaokao-frequency-0783-ignore--ignoring-warning-sign.svg"
+    "replacedFile": "gaokao-frequency-0783-ignore--ignoring-warning-sign.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy cycles past a sign showing a falling-rocks picture without looking at it; a friend behind him points at the sign and calls out. Avoid: No readable text on signs.",
    "styleVersion": 3
@@ -3157,7 +3163,10 @@
     "avoid": "No text.",
     "altZh": "配图：你不必费心做饭了，今晚我们出去吃。",
     "outputFile": "gaokao-frequency-1625-bother--no-need-to-bother-cooking--v3.svg",
-    "replacedFile": "gaokao-frequency-1625-bother--no-need-to-bother-cooking.svg"
+    "replacedFile": "gaokao-frequency-1625-bother--no-need-to-bother-cooking.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A mother at the stove turns around as her son holds up a restaurant menu and waves her toward the door. Avoid: No text on the menu.",
    "styleVersion": 3
@@ -3260,7 +3269,10 @@
     "avoid": "No text.",
     "altZh": "配图：不要因为朋友的压力去做你不喜欢的事。",
     "outputFile": "gaokao-frequency-0843-pressure--refusing-peer-pressure--v3.svg",
-    "replacedFile": "gaokao-frequency-0843-pressure--refusing-peer-pressure.svg"
+    "replacedFile": "gaokao-frequency-0843-pressure--refusing-peer-pressure.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy shakes his head and steps back while two friends try to hand him a can and pull his arm. Avoid: No alcohol or cigarettes; keep it a soft drink.",
    "styleVersion": 3
@@ -3420,7 +3432,10 @@
     "avoid": "No people; picture sign only, no words.",
     "altZh": "配图：图书馆有不准吃东西的规定。",
     "outputFile": "gaokao-frequency-1308-policy--library-no-food-policy--v3.svg",
-    "replacedFile": "gaokao-frequency-1308-policy--library-no-food-policy.svg"
+    "replacedFile": "gaokao-frequency-1308-policy--library-no-food-policy.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: At a library entrance, a librarian kindly points to a small picture sign of a sandwich with a line through it; a student puts his sandwich back in his bag. Avoid: No readable text.",
    "styleVersion": 3
@@ -4573,20 +4588,32 @@
    "headword": "quit",
    "sense": "放弃（正在尝试的事）",
    "sentence": {
-    "english": "Don't quit just because the first try is hard.",
-    "chinese": "别因为第一次很难就放弃。",
+    "english": "After falling ten times, he quit and walked home.",
+    "chinese": "摔了十次之后，他放弃了，走回家去。",
     "highlight": "quit",
     "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A skateboard park: a boy who has just fallen gets back up and puts his foot on the board again, seen from the side; his scraped knee.",
-    "avoid": "No text; nobody looks at the viewer.",
-    "altZh": "配图：别因为第一次很难就放弃。",
-    "outputFile": "gaokao-frequency-1368-quit--dont-quit-bike--v3.svg",
-    "replacedFile": "gaokao-frequency-1368-quit--dont-quit-bike.svg"
+    "scene": "A skate park: a boy walking away with his head down and his skateboard under his arm, the ramp empty behind him.",
+    "avoid": "No text.",
+    "altZh": "配图：摔了十次之后，他放弃了，走回家去。",
+    "outputFile": "gaokao-frequency-1368-quit--dont-quit-bike-r--v3.svg",
+    "replacedFile": "gaokao-frequency-1368-quit--dont-quit-bike.svg",
+    "people": "person",
+    "sceneCategory": "sport",
+    "clue": "a boy walking away with his head down and his skateboard under his arm",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-1368-quit--dont-quit-bike--v3.svg",
+    "replacesSentence": {
+     "english": "Don't quit just because the first try is hard.",
+     "chinese": "别因为第一次很难就放弃。",
+     "highlight": "quit",
+     "type": "new-owner-approved"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: Two small panels of the same boy learning to ride a bike: left, he falls and looks like giving up; right, he gets up and tries again with his friend's help. Avoid: No text.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: After falling ten times, he quit and walked home. Scene: A skate park: a boy walking away with his head down and his skateboard under his arm, the ramp empty behind him. Avoid: No text.",
    "styleVersion": 3
   },
   {
@@ -8166,20 +8193,32 @@
    "headword": "cheat",
    "sense": "欺骗；骗取",
    "sentence": {
-    "english": "An honest shopkeeper never cheats his customers.",
-    "chinese": "诚实的店主从不欺骗顾客。",
-    "highlight": "cheats",
+    "english": "The seller cheated customers by pressing on the scale.",
+    "chinese": "小贩偷偷压秤，欺骗顾客。",
+    "highlight": "cheated",
     "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A market stall: a shopkeeper weighs fruit on a scale and the customer watches the scale closely.",
-    "avoid": "No text; nobody looks at the viewer.",
-    "altZh": "配图：诚实的店主从不欺骗顾客。",
-    "outputFile": "gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale--v3.svg",
-    "replacedFile": "gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale.svg"
+    "scene": "A market stall: a seller secretly pressing one finger on the scale pan under the fruit while a customer looks into her purse.",
+    "avoid": "No numbers on the scale.",
+    "altZh": "配图：小贩偷偷压秤，欺骗顾客。",
+    "outputFile": "gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale-r--v3.svg",
+    "replacedFile": "gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale.svg",
+    "people": "people",
+    "sceneCategory": "public",
+    "clue": "a seller secretly pressing one finger on the scale pan under the fruit while a customer looks into her purse",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale--v3.svg",
+    "replacesSentence": {
+     "english": "An honest shopkeeper never cheats his customers.",
+     "chinese": "诚实的店主从不欺骗顾客。",
+     "highlight": "cheats",
+     "type": "new-owner-approved"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A fruit seller weighs apples on a simple scale and turns the scale so the customer can see it clearly; the customer smiles. Two people, one scale, a basket of apples. Avoid: No money, no thief; the point is fair, open weighing.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The seller cheated customers by pressing on the scale. Scene: A market stall: a seller secretly pressing one finger on the scale pan under the fruit while a customer looks into her purse. Avoid: No numbers on the scale.",
    "note": "义项「（节食等）破例」较偏，例句按破例吃蛋糕写。",
    "replacedSense": {
     "otterSenseId": "w:cheat#s3",
@@ -8460,21 +8499,33 @@
    "headword": "recall",
    "sense": "回忆",
    "sentence": {
-    "english": "I can't recall where I put my keys.",
-    "chinese": "我记不起把钥匙放在哪里了。",
-    "highlight": "recall",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-1758-recall:a"
+    "english": "Grandma recalled her wedding day as she opened the old box.",
+    "chinese": "奶奶打开旧盒子，回忆起结婚那天。",
+    "highlight": "recalled",
+    "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A front hall: coat pockets turned out, drawers half open, and the keys hanging on a hook by the door.",
-    "avoid": "No people, no text.",
-    "altZh": "配图：我记不起把钥匙放在哪里了。",
-    "outputFile": "gaokao-frequency-1758-recall--cannot-recall-keys--v3.svg",
-    "replacedFile": "gaokao-frequency-1758-recall--cannot-recall-keys.svg"
+    "scene": "A bedroom: an old woman smiling as she lifts a wedding veil out of an old open box, a framed wedding photo on the shelf.",
+    "avoid": "No thought bubble.",
+    "altZh": "配图：奶奶打开旧盒子，回忆起结婚那天。",
+    "outputFile": "gaokao-frequency-1758-recall--cannot-recall-keys-r--v3.svg",
+    "replacedFile": "gaokao-frequency-1758-recall--cannot-recall-keys.svg",
+    "people": "person",
+    "sceneCategory": "home",
+    "clue": "an old woman smiling as she lifts a wedding veil out of an old open box",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-1758-recall--cannot-recall-keys--v3.svg",
+    "replacesSentence": {
+     "english": "I can't recall where I put my keys.",
+     "chinese": "我记不起把钥匙放在哪里了。",
+     "highlight": "recall",
+     "type": "approved",
+     "exampleId": "gaokao-frequency-1758-recall:a"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A woman stands in a hallway, hand on her forehead, searching her memory; thought bubble shows a coat pocket, a drawer and a table with question-like empty spaces. Avoid: No question marks or text.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Grandma recalled her wedding day as she opened the old box. Scene: A bedroom: an old woman smiling as she lifts a wedding veil out of an old open box, a framed wedding photo on the shelf. Avoid: No thought bubble.",
    "styleVersion": 3
   },
   {
@@ -10875,7 +10926,10 @@
     "avoid": "No people, no text.",
     "altZh": "配图：幸运的是，这次撞车没有人受伤。",
     "outputFile": "gaokao-frequency-1699-crash--car-crash-no-one-hurt--v3.svg",
-    "replacedFile": "gaokao-frequency-1699-crash--car-crash-no-one-hurt.svg"
+    "replacedFile": "gaokao-frequency-1699-crash--car-crash-no-one-hurt.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: Two cars bumped at a corner with small dents; the drivers stand beside them, safe and calm. Avoid: No injuries.",
    "styleVersion": 3
@@ -10900,7 +10954,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：他没有坐公交，而是步行去上学。",
     "outputFile": "gaokao-frequency-0688-rather--walks-rather-than-bus--v3.svg",
-    "replacedFile": "gaokao-frequency-0688-rather--walks-rather-than-bus.svg"
+    "replacedFile": "gaokao-frequency-0688-rather--walks-rather-than-bus.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy walks to school past a waiting bus, waving at it. Avoid: No text.",
    "styleVersion": 3
@@ -15344,7 +15401,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：在任何情况下你都不应该放弃。",
     "outputFile": "gaokao-frequency-1900-circumstance--runner-never-gives-up-rain--v3.svg",
-    "replacedFile": "gaokao-frequency-1900-circumstance--runner-never-gives-up-rain.svg"
+    "replacedFile": "gaokao-frequency-1900-circumstance--runner-never-gives-up-rain.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A runner in a race, soaked by rain, keeps running toward the finish while others shelter under umbrellas on the side. Avoid: Keep it positive; no injuries.",
    "styleVersion": 3
@@ -15612,7 +15672,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：我对结果并不完全满意。",
     "outputFile": "gaokao-frequency-2474-altogether--boy-not-altogether-satisfied--v3.svg",
-    "replacedFile": "gaokao-frequency-2474-altogether--boy-not-altogether-satisfied.svg"
+    "replacedFile": "gaokao-frequency-2474-altogether--boy-not-altogether-satisfied.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy looks at his returned drawing with a gold star but tilts his head and points at one small corner he wants to fix. Avoid: No grades or letters.",
    "styleVersion": 3
@@ -17968,21 +18031,33 @@
    "headword": "dare",
    "sense": "敢",
    "sentence": {
-    "english": "She doesn't dare to ask the teacher a question.",
-    "chinese": "她不敢问老师问题。",
-    "highlight": "dare",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-1903-dare:a"
+    "english": "Only one girl dared to touch the big snake.",
+    "chinese": "只有一个女孩敢摸那条大蛇。",
+    "highlight": "dared",
+    "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A shy girl hovers by the teacher's desk, holding her notebook close.",
-    "avoid": "No text; nobody looks at the viewer.",
-    "altZh": "配图：她不敢问老师问题。",
-    "outputFile": "gaokao-frequency-1903-dare--shy-girl-not-dare-ask--v3.svg",
-    "replacedFile": "gaokao-frequency-1903-dare--shy-girl-not-dare-ask.svg"
+    "scene": "A zoo talk: a girl stretching out her hand to touch a big snake held by a keeper while other children step back.",
+    "avoid": "No text.",
+    "altZh": "配图：只有一个女孩敢摸那条大蛇。",
+    "outputFile": "gaokao-frequency-1903-dare--shy-girl-not-dare-ask-r--v3.svg",
+    "replacedFile": "gaokao-frequency-1903-dare--shy-girl-not-dare-ask.svg",
+    "people": "people",
+    "sceneCategory": "public",
+    "clue": "a girl stretching out her hand to touch a big snake held by a keeper while other children step back",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-1903-dare--shy-girl-not-dare-ask--v3.svg",
+    "replacesSentence": {
+     "english": "She doesn't dare to ask the teacher a question.",
+     "chinese": "她不敢问老师问题。",
+     "highlight": "dare",
+     "type": "approved",
+     "exampleId": "gaokao-frequency-1903-dare:a"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: In class, a shy girl half-raises her hand, then pulls it back, peeking at the teacher. Avoid: No text.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: Only one girl dared to touch the big snake. Scene: A zoo talk: a girl stretching out her hand to touch a big snake held by a keeper while other children step back. Avoid: No text.",
    "styleVersion": 3
   },
   {
@@ -18767,7 +18842,10 @@
     "avoid": "No faces, no text.",
     "altZh": "配图：坐公交车而不打车能省下一大笔钱。",
     "outputFile": "gaokao-frequency-2145-saving--bus-instead-of-taxi-saving--v3.svg",
-    "replacedFile": "gaokao-frequency-2145-saving--bus-instead-of-taxi-saving.svg"
+    "replacedFile": "gaokao-frequency-2145-saving--bus-instead-of-taxi-saving.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A student counts coins she saved by taking the bus, putting them into a piggy bank, the bus driving away behind her. Avoid: No numbers.",
    "styleVersion": 3
@@ -19969,7 +20047,10 @@
     "avoid": "No people.",
     "altZh": "配图：由于有雾的天气，我们看不到那座山。",
     "outputFile": "gaokao-frequency-2643-foggy--car-driving-in-fog--v3.svg",
-    "replacedFile": "gaokao-frequency-2643-foggy--car-driving-in-fog.svg"
+    "replacedFile": "gaokao-frequency-2643-foggy--car-driving-in-fog.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A road in thick fog: a car with its lights on drives slowly; trees and a mountain behind are only faint, broken outlines. Avoid: Draw fog as soft horizontal gaps in the lines, not shading.",
    "styleVersion": 3
@@ -20629,7 +20710,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：别这么消极，你应该表达自己的观点。",
     "outputFile": "gaokao-frequency-2767-passive--passive-boy-in-discussion--v3.svg",
-    "replacedFile": "gaokao-frequency-2767-passive--passive-boy-in-discussion.svg"
+    "replacedFile": "gaokao-frequency-2767-passive--passive-boy-in-discussion.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A class discussion: two students raise hands and talk eagerly; one boy sits back with arms folded, silent, looking away. Avoid: The silent boy is the focus.",
    "styleVersion": 3
@@ -20732,20 +20816,32 @@
    "headword": "dismiss",
    "sense": "摈弃",
    "sentence": {
-    "english": "Don't dismiss a new idea just because it sounds strange at first.",
-    "chinese": "不要只因为一个新想法一开始听起来奇怪就不予考虑。",
-    "highlight": "dismiss",
+    "english": "The boss dismissed her idea after one quick look.",
+    "chinese": "老板扫了一眼就否决了她的想法。",
+    "highlight": "dismissed",
     "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A meeting: a young woman presents a strange model while colleagues lean in with interest.",
-    "avoid": "No text; nobody looks at the viewer.",
-    "altZh": "配图：不要只因为一个新想法一开始听起来奇怪就不予考虑。",
-    "outputFile": "gaokao-frequency-2536-dismiss--friends-dismiss-new-idea--v3.svg",
-    "replacedFile": "gaokao-frequency-2536-dismiss--friends-dismiss-new-idea.svg"
+    "scene": "An office table: a man waving away a small model and turning back to his papers while a young woman holds it out to him.",
+    "avoid": "No text.",
+    "altZh": "配图：老板扫了一眼就否决了她的想法。",
+    "outputFile": "gaokao-frequency-2536-dismiss--friends-dismiss-new-idea-r--v3.svg",
+    "replacedFile": "gaokao-frequency-2536-dismiss--friends-dismiss-new-idea.svg",
+    "people": "people",
+    "sceneCategory": "work",
+    "clue": "a man waving away a small model and turning back to his papers while a young woman holds it out",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-2536-dismiss--friends-dismiss-new-idea--v3.svg",
+    "replacesSentence": {
+     "english": "Don't dismiss a new idea just because it sounds strange at first.",
+     "chinese": "不要只因为一个新想法一开始听起来奇怪就不予考虑。",
+     "highlight": "dismiss",
+     "type": "new-owner-approved"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy holds up a strange invention (an umbrella with a small fan); two friends laugh and wave it away, but a girl looks at it with interest. Avoid: Focus on the friends brushing it off.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The boss dismissed her idea after one quick look. Scene: An office table: a man waving away a small model and turning back to his papers while a young woman holds it out to him. Avoid: No text.",
    "styleVersion": 3
   },
   {
@@ -21580,21 +21676,33 @@
    "headword": "fantasy",
    "sense": "幻想",
    "sentence": {
-    "english": "Her dream of becoming a singer is not just a fantasy.",
-    "chinese": "她成为歌手的梦想不仅仅是幻想。",
+    "english": "In his fantasy, he is a brave knight.",
+    "chinese": "在他的幻想里，他是一名勇敢的骑士。",
     "highlight": "fantasy",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-2380-fantasy:c"
+    "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A girl sings on a small stage at a school concert, the audience clapping.",
-    "avoid": "No text; nobody looks at the viewer.",
-    "altZh": "配图：她成为歌手的梦想不仅仅是幻想。",
-    "outputFile": "gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage--v3.svg",
-    "replacedFile": "gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage.svg"
+    "scene": "A living room: a boy with a cooking pot on his head riding a broom like a horse and holding up a cardboard sword.",
+    "avoid": "No thought bubble.",
+    "altZh": "配图：在他的幻想里，他是一名勇敢的骑士。",
+    "outputFile": "gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage-r--v3.svg",
+    "replacedFile": "gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage.svg",
+    "people": "person",
+    "sceneCategory": "home",
+    "clue": "a boy with a cooking pot on his head riding a broom like a horse",
+    "redraw": true,
+    "redrawReason": "12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组",
+    "replaces": "gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage--v3.svg",
+    "replacesSentence": {
+     "english": "Her dream of becoming a singer is not just a fantasy.",
+     "chinese": "她成为歌手的梦想不仅仅是幻想。",
+     "highlight": "fantasy",
+     "type": "approved",
+     "exampleId": "gaokao-frequency-2380-fantasy:c"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A girl practises singing in her bedroom with a hairbrush as a microphone; a thought cloud shows her on a big stage singing to a crowd. Avoid: No text.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: In his fantasy, he is a brave knight. Scene: A living room: a boy with a cooking pot on his head riding a broom like a horse and holding up a cardboard sword. Avoid: No thought bubble.",
    "styleVersion": 3
   },
   {
@@ -22407,7 +22515,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：没有确凿的证据，不要指责别人撒谎。",
     "outputFile": "gaokao-frequency-2929-accuse--girl-accuses-classmate--v3.svg",
-    "replacedFile": "gaokao-frequency-2929-accuse--girl-accuses-classmate.svg"
+    "replacedFile": "gaokao-frequency-2929-accuse--girl-accuses-classmate.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A girl points at a classmate and says he lied; the classmate looks surprised; a teacher gently raises a hand to stop the pointing. Avoid: No angry faces; no text.",
    "styleVersion": 3
@@ -22619,7 +22730,10 @@
     "avoid": "No text; nobody looks at the viewer.",
     "altZh": "配图：别这么悲观，事情会好起来的。",
     "outputFile": "gaokao-frequency-2977-pessimistic--friend-cheers-pessimistic-boy--v3.svg",
-    "replacedFile": "gaokao-frequency-2977-pessimistic--friend-cheers-pessimistic-boy.svg"
+    "replacedFile": "gaokao-frequency-2977-pessimistic--friend-cheers-pessimistic-boy.svg",
+    "reviewed": [
+     "negated-highlight"
+    ]
    },
    "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A boy sits on steps with his head down, sure he will fail; a friend smiles and points to a sun coming out from behind clouds. Avoid: Gentle mood.",
    "styleVersion": 3

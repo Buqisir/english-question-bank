@@ -42,7 +42,7 @@ const items = [
 
 const problems = []
 const entries = {}
-const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0, vocabOnlyKept: 0 }
+const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0, vocabOnlyKept: 0, captionReviewKept: 0 }
 const missing = []
 const publicFile = (path) => existsSync(new URL(`app/public${path}`, ROOT))
 const learning = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
@@ -85,11 +85,25 @@ for (const n of REGISTERED_BATCHES) {
   }
 }
 
+// 主图例句对照兄弟义项的复核（primary-caption-review-v1.json）只改词典和背词：图从 A 义项挪到 B 义项、换了图注，
+// 过生词单词纸照旧显示复核前的那张和那句（图和它自己的句子本来就配，指导线程 12-21 PT）。visual 为 null = 复核前就没换图。
+const captionKeep = new Map((readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json').vocabKeep ?? []).map((row) => [row.entryId, row.visual]))
+
 for (const item of items) {
   const id = item.gaokaoEntryId
   const current = manifest.get(id)
   if (!current) { problems.push({ kind: 'not-in-manifest', id }); continue }
   stats.words += 1
+  if (captionKeep.has(id)) {
+    stats.captionReviewKept += 1
+    const visual = captionKeep.get(id)
+    if (visual && !publicFile(visual.path)) problems.push({ kind: 'file-missing', id, path: visual.path })
+    else if (visual) entries[id] = visual
+    if (visual?.example) stats.withBoundExample += 1
+    else stats.withOwnExample += 1
+    if (!visual) stats.unchanged += 1
+    continue
+  }
   let chosen = vocabKeep.get(id) ?? null
   if (chosen) stats.vocabOnlyKept += 1
   for (const key of chosen ? [] : item.cards) {
@@ -137,7 +151,7 @@ for (const item of items) {
 
 const out = {
   schemaVersion: 'vocabulary-visual-overrides-v1',
-  note: '过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。',
+  note: '过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。',
   stats,
   missing,
   entries,

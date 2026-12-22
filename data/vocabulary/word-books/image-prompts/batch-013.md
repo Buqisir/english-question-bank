@@ -109,7 +109,7 @@
 | 101 | relieve | adj. 如释重负的 | She was relieved to find her dog. | 新写已批 | person | nature | A girl kneels hugging her lost dog in a park. |
 | 102 | reusable | adj. 可重复使用的 | Bring a reusable bottle. | 新写已批 | hands | close-up | A hand fills a metal bottle at a drinking fountain. |
 | 103 | set (sb/sth) up | 短语 安排；准备好 | Aaron helped Mrs Evelyn set up a video call. | 新写已批 | people | public | A teenager helps an old woman with a tablet at a care home. |
-| 104 | setback | n. 挫折；倒退 | The broken leg was a setback for the runner. | 新写已批 | person | sport | A runner on crutches watches her team train. |
+| 104 | setback | n. 挫折；倒退 | The broken leg was a setback for the runner. | 新写已批 | person | sport | A running track: a runner on crutches with a leg cast watching her team train on the track, the others racing past. |
 | 105 | slow (sb/sth) down | 短语 使……减速；拖慢……的进度 | The rain slowed down the traffic. | 新写已批 | none | street | A wet road with cars moving slowly, lights glowing. |
 | 106 | underwood | n. 林下灌木 | Deer hide in the underwood. | 新写已批 | none | nature | A deer half hidden in low bushes under tall trees. |
 | 107 | unnoticed | adj. 未被注意到的 | The mouse ran past unnoticed. | 新写已批 | none | home | A mouse runs past a sleeping cat. |
@@ -156,7 +156,7 @@
 | 148 | brave | v. 勇敢面对；冒着 | We braved the storm to get home. | 新写已批 | people | street | A family pushes through wind and rain on a street. |
 | 149 | economical | adj. 节俭的；花钱谨慎的 | Gran is economical: she reuses every jar. | 新写已批 | person | home | An old woman fills washed jars with jam at her kitchen table. |
 | 150 | get in the way | 短语 妨碍；干扰（行动或进展） | Phones get in the way of family dinner. | 新写已批 | people | home | A family at dinner, each looking down at a phone. |
-| 151 | hold (sb/sth) back | 短语 阻碍；拖累；妨碍进展 | A sore ankle held her back in the race. | 新写已批 | person | sport | A runner limps, falling behind the others. |
+| 151 | hold (sb/sth) back | 短语 阻碍；拖累；妨碍进展 | A sore ankle held her back in the race. | 新写已批 | person | sport | A race on a track: a runner limping with a sore ankle, falling behind the other runners who pull away ahead. |
 | 152 | multicultural | adj. 多种文化的 | Our school is multicultural. | 新写已批 | people | school | Students from many backgrounds chat in a school courtyard. |
 | 153 | photographic | adj. 摄影的；照片的 | Grandpa keeps his photographic equipment in a box. | 新写已批 | hands | close-up | Hands lift an old camera and lenses from a wooden box. |
 | 154 | prehistoric | adj. 史前的 | We saw prehistoric bones at the museum. | 新写已批 | people | public | Kids look up at a dinosaur skeleton in a museum hall. |
@@ -255,7 +255,7 @@
 | 247 | OK | adj. 没事的；安然无恙的 | The boy is in the hospital and doctors say he’ll be OK. | 真题 | people | public | A doctor smiles at a worried mother beside a boy in a hospital bed. |
 | 248 | open sb's eyes to sth | 短语 使某人认识到或看清某事 | Volunteering at the food bank opened her eyes to hunger. | 新写已批 | people | public | A girl hands bags of food to families at a food bank. |
 | 249 | operatic | adj. 歌剧般的；戏剧化的 | He sang in an operatic voice in the shower. | 新写已批 | person | home | A man sings dramatically with arms wide behind a shower curtain. |
-| 250 | out of place | 短语 格格不入；因不适应环境而不自在 | I felt out of place at the fancy party. | 新写已批 | person | public | A boy in a hoodie stands awkwardly among guests in suits. |
+| 250 | out of place | 短语 格格不入；因不适应环境而不自在 | I felt out of place at the fancy party. | 新写已批 | person | public | A fancy party: a boy in a hoodie stands awkwardly among guests in suits and long dresses holding glasses. |
 | 251 | part with sth | 短语 割舍；放弃持有；舍得交出 | It was hard to part with my old teddy. | 新写已批 | person | home | A girl holds her old teddy over a donation box, hesitating. |
 | 252 | pass | n. 山口 | The road crosses a high mountain pass. | 新写已批 | none | travel | A winding road through a pass between snowy peaks. |
 | 253 | put (sb/sth) off | 短语 推迟；拖延 | The match was put off because of rain. | 新写已批 | none | sport | A soaked football pitch with goals standing in puddles. |
@@ -279,8 +279,8 @@
 | 271 | direct | v. 导演；执导 | She directed the school play. | 新写已批 | people | school | A girl with a script guides actors on a school stage. |
 | 272 | draw sth from sth | 短语 从……取材；从……汲取（灵感等） | The painter draws ideas from nature. | 新写已批 | person | nature | A painter sketches wildflowers in a meadow. |
 | 273 | draw sth from sth | 短语 引起（某方的反应）；赢得（某方的支持） | In the silence, each sound drew looks from other readers. | 真题 | people | school | Readers in a quiet library turn to look at a boy who dropped a book. |
-| 274 | for fear of | 短语 唯恐；因为担心…… | She tiptoed for fear of waking the baby. | 新写已批 | person | home | A girl tiptoes past a sleeping baby's cot. |
-| 275 | go to waste | 短语 白白浪费掉；没能得到利用 | Don't let the food go to waste. | 新写已批 | hands | home | Hands pack leftover food into boxes after a party. |
+| 274 | for fear of | 短语 唯恐；因为担心…… | She tiptoed for fear of waking the baby. | 新写已批 | person | home | A bedroom: a girl tiptoes past a cot where a baby is fast asleep, the baby's face visible, her finger on her lips. |
+| 275 | go to waste | 短语 白白浪费掉；没能得到利用 | A lot of food went to waste after the party. | 新写已批 | hands | home | A kitchen after a party: hands scraping plates of half-eaten food into a full bin. |
 | 276 | helpful | adj. 乐于助人的 | The helpful boy carried the old man's bags. | 新写已批 | people | street | A boy carries shopping bags for an old man up a street. |
 | 277 | in need of | 短语 需要…… | The old house is in need of paint. | 新写已批 | none | home | An old wooden house with peeling paint. |
 | 278 | leave | v. 把……交给他人照管 | We left the dog with our neighbour. | 新写已批 | people | home | A family hands a dog's leash to a smiling neighbour. |
@@ -325,3 +325,7 @@
 | 317 | modification | n. 改动；改进 | The tailor made a small modification to the trousers. | 新写已批 | people | public | A tailor pins the hem of a boy's trousers in a small shop. |
 | 318 | neighbour | adj. 邻近的 | The two neighbouring villages share a bridge. | 新写已批 | none | nature | Two small villages on either side of a river joined by a stone bridge. |
 | 319 | poverty | n. 贫困 | Poverty showed in the patched roof and old shoes. | 新写已批 | none | home | A small house with a patched tin roof and a pair of worn, mended shoes on the step. |
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 104 张、第 151 张、第 250 张、第 274 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 275 张。

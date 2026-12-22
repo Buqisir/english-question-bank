@@ -58,7 +58,7 @@
 | 50 | love | n. 爱情 | They fell in love at university. | 新写已批 | people | school | A young couple shares an umbrella on a campus path, laughing. |
 | 51 | personal | adj. 专为某人服务的 | The singer has a personal driver. | 新写已批 | people | street | A driver opens a car door for a singer outside a hotel. |
 | 52 | fair | adj. 公平的 | The judge made a fair decision. | 已批 | people | public | A judge at a baking contest tastes each cake carefully before handing out the ribbon. |
-| 53 | natural | adj. 天生的；与生俱来的 | She is a natural singer. | 新写已批 | person | home | A small girl sings confidently at a family party. |
+| 53 | natural | adj. 天生的；与生俱来的 | She is a natural singer. | 新写已批 | person | home | A family party at home: a small girl sings confidently while her family clap along around the table, a birthday cake on it. |
 | 54 | old | adj. 旧时的；从前的 | We visited my old school. | 新写已批 | people | school | A woman shows her daughter an old school building. |
 | 55 | engineer | v. 设计制造 | The team engineered a bridge from bamboo. | 新写已批 | people | nature | Students tie bamboo poles into a small footbridge over a stream. |
 | 56 | force | v. 勉强做出 | I nodded, forcing a bitter smile. | 真题 | person | home | A boy forces a smile while holding a present he clearly did not want. |
@@ -85,7 +85,7 @@
 | 77 | make a mistake | 短语 犯错；做错 | Everyone makes mistakes when learning to skate. | 新写已批 | people | sport | On an ice rink, a girl stumbles and an instructor helps her up. |
 | 78 | over | adj. / adv. 结束 | The game is over. | 新写已批 | people | sport | Tennis players shake hands at the net. |
 | 79 | put | v. 写上 | Put your name at the top of the page. | 新写已批 | hands | close-up | A hand writes a scribble at the top of a blank page. |
-| 80 | support | v. 供养 | He works two jobs to support his family. | 新写已批 | person | home | A man in a delivery uniform comes home late, children asleep. |
+| 80 | support | v. 供养 | He works two jobs to support his family. | 新写已批 | person | home | A small flat at night: a man in a delivery uniform comes home late and looks in at his two children asleep in their beds, his backpack still on. |
 | 81 | ready | adj. 愿意的 | She is always ready to help. | 新写已批 | people | street | A girl helps an old man carry his shopping up the stairs. |
 | 82 | sacrifice | v. 牺牲 | She sacrificed her weekend to look after her grandma. | 新写已批 | people | home | A teenage girl reads to her grandmother in bed, while friends' bikes go past outside the window. |
 | 83 | simple | adj. 朴素的 | Her simple blue dress looked old but was neatly ironed. | 真题 | person | home | A girl in a simple neatly ironed dress stands in a doorway. |
@@ -135,7 +135,7 @@
 | 127 | bookshop | n. 书店 | We spent an hour in the little bookshop. | 新写已批 | people | public | Two friends browse in a cosy little bookshop with books piled to the ceiling. |
 | 128 | campsite | n. 露营地 | We put up our tent at the campsite by the lake. | 新写已批 | people | nature | Two people stake a tent at a lakeside campsite. |
 | 129 | check (sb/sth) out | 短语 结账离开；办理退房 | We checked out of the hotel early. | 新写已批 | people | travel | A family with suitcases hands key cards to a hotel receptionist. |
-| 130 | come down | 短语 下来；从高处落下 | The cat won't come down from the tree. | 新写已批 | none | nature | A cat clinging to a high branch of a tree. |
+| 130 | come down | 短语 下来；从高处落下 | The cat came down from the tree for its dinner. | 新写已批 | none | nature | A tree: a cat climbing down the trunk tail first, a bowl of food on the grass below. |
 | 131 | downstream | adj. 下游的；顺流而下的 | The downstream villages were flooded. | 新写已批 | none | nature | A river spilling over its banks into villages further down the valley. |
 | 132 | hold (sb/sth) back | 短语 阻挡；遏制（前进或蔓延） | Sandbags held back the flood. | 新写已批 | none | street | A wall of sandbags keeping floodwater away from a row of houses. |
 | 133 | lighthouse | n. 灯塔 | The lighthouse shines over the dark sea. | 新写已批 | none | nature | A lighthouse on a rocky point sending a beam over the night sea. |
@@ -169,7 +169,7 @@
 | 161 | lengthy | adj. 冗长的；持续很久的 | The meeting was lengthy, and everyone was tired. | 新写已批 | people | work | People slumped around a meeting table, one yawning, cups empty. |
 | 162 | password | n. 密码；口令 | She covered the keyboard as she typed her password. | 新写已批 | hands | close-up | One hand shields the other as it types on a laptop keyboard. |
 | 163 | red | adj. 脸红的 | The woman’s face immediately turned red with embarrassment. | 真题 | person | public | A woman covers her flushed cheeks with her hands, embarrassed, after dropping a tray. |
-| 164 | room | n. 空间 | There's no room for another chair. | 新写已批 | people | home | A boy holds a chair beside a small crowded dinner table where everyone is squeezed together. |
+| 164 | room | n. 空间 | There is room for one more on the bench. | 新写已批 | people | home | A school lunch table: three students sliding along a bench to leave an open space for a girl holding a tray. |
 | 165 | rough | adj. 粗略的 | She drew a rough sketch of the park. | 新写已批 | hands | close-up | A hand makes quick loose pencil lines of trees and paths on paper. |
 | 166 | taste | n. 品味 | He has good artistic taste. | 真题 | person | home | A man hangs a painting on a wall carefully arranged with frames, pottery and plants. |
 | 167 | voyage | n. 长途航行 | The ship set off on a long voyage. | 新写已批 | none | travel | A tall sailing ship leaving harbour for the open ocean. |
@@ -200,7 +200,7 @@
 | 192 | go with sb/sth | 短语 和某人一起去；陪同 | I'll go with you to the doctor. | 新写已批 | people | public | A girl walks arm in arm with her nervous friend into a clinic. |
 | 193 | grandchild | n. 孙辈；孙子或孙女 | Grandpa plays with his grandchild. | 新写已批 | people | home | A grandfather on the floor builds a block tower with a toddler. |
 | 194 | immediate | adj. 立即的；马上发生的 | The cut needed immediate care. | 新写已批 | people | sport | On a football field, a coach kneels at once to clean a boy's grazed knee. |
-| 195 | in front of | 短语 当着……的面 | He sang in front of the whole school. | 新写已批 | person | school | A boy sings on a school stage facing a big hall of students. |
+| 195 | in front of | 短语 当着……的面 | He sang in front of the whole school. | 新写已批 | person | school | A school hall: a boy sings on a school stage facing a big hall of students sitting in rows, teachers standing at the side. |
 | 196 | invisible | adj. 看不见的；隐形的 | The fishing line is almost invisible in the water. | 新写已批 | none | nature | A fishing float on still water with a barely visible line running down. |
 | 197 | laborer | n. 体力劳动者 | Laborers carry bricks at the building site. | 新写已批 | people | work | Laborers carry loads of bricks across a building site. |
 | 198 | landlady | n. 女房东 | The landlady handed me the keys. | 新写已批 | people | home | A landlady hands keys to a young tenant at an apartment door. |
@@ -267,7 +267,7 @@
 | 259 | get back to sb/sth | 短语 回到（某处） | We got back to the hotel late. | 新写已批 | people | travel | Tired travellers walk into a hotel lobby at night. |
 | 260 | get outside | 动词短语 出去；到户外去 | Let's get outside and play in the snow! | 新写已批 | people | home | Kids burst out of a door into fresh snow. |
 | 261 | get (sth) away | 短语 把……赶走；使……远离 | Get the bees away from the picnic! | 新写已批 | person | nature | A man waves a hat at bees buzzing over a picnic blanket. |
-| 262 | gift | n. 天赋 | Some individuals are born with a gift for public speaking. | 真题 | person | school | A girl speaks confidently to a hall of listeners. |
+| 262 | gift | n. 天赋 | Some individuals are born with a gift for public speaking. | 真题 | person | school | An assembly hall: a girl speaks confidently to a hall of listeners who lean forward in their seats. |
 | 263 | go around | 短语 绕着走；绕行经过 | We went around the puddle. | 新写已批 | people | street | Two kids step around a big puddle on a path. |
 | 264 | go around | 短语 四处走动；到多处去 | Then he went around to local ponds and streams and brought back some plants and animals. | 真题 | person | nature | A man in boots with a bucket and net at a stream. |
 | 265 | grey | adj. 阴沉的 | It was a grey, rainy morning. | 新写已批 | none | street | A town street under a low grey sky with drizzle. |
@@ -390,7 +390,7 @@
 | 383 | capital | n. （某活动或事物的）中心城市 | Jingdezhen is China's capital of porcelain. | 新写已批 | none | travel | A street of workshops with shelves of blue-and-white porcelain vases and bowls. |
 | 384 | catch | v. 感染；得（病） | I caught a cold after the rainy trip. | 新写已批 | person | home | A boy in bed sneezing into a tissue, a wet raincoat on a chair. |
 | 385 | chocolate | n. 巧克力饮料；热巧克力 | We drank hot chocolate by the fire. | 新写已批 | hands | home | Two hands hold a steaming mug in front of a fireplace. |
-| 386 | complete | adj. 完全的；十足的 | I was a complete beginner on the ice. | 新写已批 | person | sport | A wobbly skater clings to the rink wall while others glide past. |
+| 386 | complete | adj. 完全的；十足的 | I was a complete beginner on the ice. | 新写已批 | person | sport | An ice rink: a wobbly skater clings to the rink wall while other skaters glide past smoothly in the middle of the ice. |
 | 387 | conscious | adj. 有意的；经过考虑的 | He made a conscious choice to take the stairs. | 新写已批 | person | work | A man walks past an open lift toward the stairs. |
 | 388 | enter | v. 入学 | My sister entered primary school this year. | 新写已批 | person | school | A little girl with a big backpack walks through a school gate on her first day. |
 | 389 | example | n. 榜样 | The older boy set a good example by picking up litter. | 新写已批 | people | nature | An older boy picks up a bottle in a park while younger kids watch and copy. |
@@ -423,3 +423,7 @@
 | 416 | think | v. 心想 | "I can do this," she thought. | 新写已批 | person | sport | A girl stands at the end of a high diving board, eyes closed, fists clenched. |
 
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 352 张 south（向南）改判不配图撤图。
+
+缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 53 张、第 80 张、第 195 张、第 262 张、第 386 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 130、164 张。
