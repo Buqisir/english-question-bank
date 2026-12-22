@@ -21,3 +21,21 @@ export function isBase64String(value) {
   }
   return true
 }
+
+const nodeBuffer = typeof process !== 'undefined' && typeof process.getBuiltinModule === 'function'
+  ? process.getBuiltinModule('node:buffer').Buffer : null
+
+/**
+ * Bytes of a string that passes isBase64String, else null. Papers carry
+ * megabytes of image evidence, and a per-character callback over atob() blocked
+ * the server for hundreds of milliseconds, so decode natively where possible.
+ */
+export function base64Bytes(value) {
+  if (!isBase64String(value)) return null
+  if (nodeBuffer) return new Uint8Array(nodeBuffer.from(value, 'base64'))
+  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(value)
+  const decoded = atob(value)
+  const bytes = new Uint8Array(decoded.length)
+  for (let index = 0; index < decoded.length; index++) bytes[index] = decoded.charCodeAt(index)
+  return bytes
+}

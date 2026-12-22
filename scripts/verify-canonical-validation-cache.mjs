@@ -181,6 +181,19 @@ try {
     })
   }
 
+  // BUB-587: images make a paper many megabytes. Hashing all of it for every family blocked the serving thread, and
+  // only pre-authority plans need that digest. BigInt has no canonical form, so touching this field would throw.
+  check('projecting a paper with an authority never serializes the whole paper', () => {
+    for (const paperId of PAPERS) {
+      const marked = { ...structuredClone(uncached(paperId, 'print_pdf')), notCanonical: 1n }
+      assert.ok(marked.authorityRef, `${paperId} fixture has no authority`)
+      for (const groupId of groupsByPaper.get(paperId)) {
+        const familyContractId = selectedFamilyContractIdForGroup({ consumption: marked, groupId })
+        if (familyContractId) projectCanonicalConsumerGroup({ consumption: marked, familyContractId, groupId })
+      }
+    }
+  })
+
   console.log('5. on-disk changes force revalidation')
   const paperId = PAPERS[0]
   const versionsDir = path.join(paperAssetsDir, paperId, 'versions')
