@@ -83,7 +83,7 @@
 | 77 | plate | n. 车牌 | He wiped the mud off the number plate. | 新写已批 | hands | street | A hand with a wet cloth rubs mud off a flat metal plate at the back of a car, and a few wavy marks begin to show on it. |
 | 78 | player | n. 播放器 | She put a record on the old player. | 新写已批 | hands | home | Two fingers lower the arm of an old record player onto a turning record. |
 | 79 | plus | n. 加号 | The boy drew a big plus on the board. | 新写已批 | hands | school | A small hand with chalk finishes a big plus sign on a blackboard between a drawing of two apples and a drawing of one apple. |
-| 80 | pocket | n. 一小片；一小段 | Small pockets of snow still lay on the hill. | 新写已批 | none | nature | On a spring hillside with the first flowers a few small patches of snow lie in the hollows and behind rocks. |
+| 80 | pocket | n. 一小片；一小段 | Small pockets of snow still lay on the hill. | 新写已批 | none | nature | The bare slope of a hill is filled in solid dark, and on it a few small bright patches of snow lie in the hollows, with one or two spring flowers beside them under a clear sky. |
 | 81 | positive | adj. 带正电的 | Put the positive end of the battery at the top. | 新写已批 | hands | close-up | Two fingers push a round battery upright into a flashlight, and a clear plus sign is printed beside the small bump at its top end. |
 | 82 | power (sth) up | 短语 给设备通电；开启设备 | The boy powered up his homemade robot. | 新写已批 | person | home | In a garage a boy presses a big button on the chest of a robot made of cans, and two round lamp eyes light up in the robot's head. |
 | 83 | preserve | n. 保护区 | Elephants roam freely in the preserve. | 新写已批 | none | nature | Inside a long low fence with a wooden lookout tower a family of elephants walks under wide flat trees. |
