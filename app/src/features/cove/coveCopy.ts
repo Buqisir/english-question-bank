@@ -9,7 +9,7 @@ export const coveCopy = {
   intro: '在这里做过的好事和啃下来的难处，都收在这儿。',
   listTitle: '收着的东西',
   loading: '正在读取小海湾',
-  retry: '重新读取',
+  retry: '重试',
   empty: '这里还空着。',
   openPaper: '回到这份卷',
 } as const

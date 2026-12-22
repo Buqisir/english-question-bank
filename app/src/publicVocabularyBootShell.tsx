@@ -1,4 +1,4 @@
-// 扫码进来的两张公开页（听写、听音词卡）的启动壳和启动失败页（等待第五轮，2026-11-15，从 main.tsx 挪出来：
+// 扫码听写页的启动壳和启动失败页（等待第五轮，2026-11-15，从 main.tsx 挪出来：
 // 入口文件只放启动逻辑，组件放这里，react-refresh/only-export-components 不报）。
 // 这里只能拿样式、不能拿页面代码：本文件被 main.tsx 静态引入，进入口 JS（verify-launch-deploy Slice 1 入口 ≤450KB）。
 // 听写启动壳用听写页同一套容器规则和灰块样子画灰块，两份都只有 CSS。
@@ -6,6 +6,7 @@
 import './shared-ui/pageColumn.css'
 import './features/vocabulary-dictation/vocabularyDictationPage.css'
 import './shared-ui/waiting.css'
+import { EmptyState } from './shared-ui/EmptyState.tsx'
 
 /**
  * 启动壳里的一块灰块：和 shared-ui/Skeleton 同一个 class（waiting.css），但不拿 Skeleton 组件（启动壳不加载 shared-ui 的 JS）。
@@ -82,33 +83,12 @@ export function PublicVocabularyDictationBootShell({ phaseDelay }: { phaseDelay?
   )
 }
 
-/* 獭石的图形标志（BRAND.md §3.1，app/public/brand/mark.svg，只引用现成文件）。等待第五轮（2026-11-15）换掉原来的方块「EQ」字标。
-   装饰：读屏读下面的标题。 */
-function BootBrandMark() {
-  return <img className="public-vocabulary-boot-mark" src="/brand/mark.svg" alt="" aria-hidden="true" />
-}
-
-// 听音词卡的启动壳：页面自己的等待是一张居中卡片（VocabularyListenPage LoadState「正在打开听音词卡」），不是灰块，启动壳照旧用卡片。
-export function PublicVocabularyListenBootShell() {
-  return (
-    <main className="public-vocabulary-boot" aria-live="polite">
-      <div>
-        <BootBrandMark />
-        <h1>正在准备词汇练习</h1>
-        <p>正在载入这次练习…</p>
-      </div>
-    </main>
-  )
-}
-
 export function BootstrapError() {
   return (
-    <main className="public-vocabulary-boot" role="alert">
-      <div>
-        <BootBrandMark />
-        <h1>页面暂时无法打开</h1>
-        <p>过一会儿重新打开这个链接。</p>
-      </div>
+    <main className="app-boot-shell">
+      <EmptyState scene="offline" role="alert" action={{ label: '重新加载', onClick: () => window.location.reload() }}>
+        页面暂时打不开，过一会儿再试一次。
+      </EmptyState>
     </main>
   )
 }

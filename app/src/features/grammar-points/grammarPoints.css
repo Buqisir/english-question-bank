@@ -12,6 +12,7 @@
 .gp-nav { grid-area: nav; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-bottom: var(--eqb-space-5); }
 .gp-items { grid-area: items; min-width: 0; padding-bottom: var(--eqb-space-5); }
 .gp-actions { grid-area: actions; }
+.gp-blocked { grid-column: 1 / -1; }
 
 .gp-nav-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
 .gp-nav-title span { display: block; margin-top: 2px; font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }

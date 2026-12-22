@@ -160,7 +160,7 @@ export function DraftAddPanel({ questionGroups, existingGroupIds, draftPaperId, 
           </Notice>
         )}
         {corpusState.kind !== 'failed' && hits && hits.length === 0 && (
-          <EmptyState illustration="board-list">{`没有找到「${searchedFor}」相关的题组，换个词试试。`}</EmptyState>
+          <EmptyState>{`没有找到「${searchedFor}」相关的题组，换个词试试。`}</EmptyState>
         )}
         {papers.length > 0 && (
           <RowList className="draft-add-results" aria-label={`「${searchedFor}」的结果`}>

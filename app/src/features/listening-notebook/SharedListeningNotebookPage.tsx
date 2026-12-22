@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Notice } from '../../shared-ui/Notice'
+import { EmptyState } from '../../shared-ui/EmptyState'
+import { PaperGroupSkeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { surfaceProps } from '../../shared-ui/surfaceProps.ts'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { NotebookError, readSharedNotebook, reviewSharedNotebook, type SharedNotebookEntry, type SharedReview } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
@@ -89,13 +91,16 @@ export function SharedListeningNotebookPage({ shareId }: { shareId: string }) {
   return <div className="notebook-page notebook-page--shared">
     <main {...pageColumnProps('wide', 'notebook-shell')} aria-labelledby="shared-notebook-title">
       <h1 id="shared-notebook-title" ref={heading} tabIndex={-1}>{data?.notebook.name ?? '分享题本'}</h1>
-      {!shareId ? <Notice kind="error">{unavailable}</Notice>
-        : problem ? <Notice kind="error" action={problem === unavailable ? undefined : { label: '重试', onClick: refresh }}>{problem}</Notice>
-        : !data ? <Notice kind="waiting">正在打开分享题本</Notice>
-        : !current ? <Notice kind="info">这本题本还没有题。</Notice>
+      <SkeletonGate pending={Boolean(shareId) && !data && !problem} label="正在打开分享题本" skeleton={
+        <div {...surfaceProps({ variant: 'sheet', padding: 'md' })} aria-hidden="true"><PaperGroupSkeleton /></div>}>
+      {!shareId || problem === unavailable ? <EmptyState scene="gone" role="alert">{unavailable}</EmptyState>
+        : problem ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: refresh }}>{problem}</EmptyState>
+        : !data ? null
+        : !current ? <EmptyState scene="listening">这本题本还没有题。</EmptyState>
         : <NotebookWorkspace units={units} current={current} memory={answers.current}
           answerKeyFor={item => `eqb:listening-notebook-share:${JSON.stringify([shareId, item.id, item.publication.publicationDigest])}`}
           onChoose={choose} onAudio={registerAudio} refreshAudio={refresh} headingRef={questionHeading} unlock={unlock} />}
+      </SkeletonGate>
     </main>
   </div>
 }
