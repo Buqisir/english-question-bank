@@ -1,8 +1,8 @@
-# 词图第 030 批（要出 23 张，画风 v3）
+# 词图第 030 批（要出 24 张，画风 v3）
 
-第 030 批 = 主图例句核对第二组（001–014 批）的补画（BUB-544）：这 23 个义项原来的主图，图和例句其实是同词另一个义项的（如 single「单个的」配了 a single room），图已挪到对的义项，这里给原义项重写例句、重画。其中 dear 是例句不在信里，画好前照旧显示旧图。例句新写（Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画风 v3，是主图，有真题数，优先画，可以插在任何一批之间。
+第 030 批 = 主图例句核对第二组（001–014 批）的补画（BUB-544）：这 24 个义项原来的主图，图和例句其实是同词另一个义项的（如 single「单个的」配了 a single room），图已挪到对的义项，这里给原义项重写例句、重画。其中 dear 是例句不在信里，画好前照旧显示旧图。例句新写（Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画风 v3，是主图，有真题数，优先画，可以插在任何一批之间。
 
-统计：一个人 2 / 多人 11 / 只有手 3 / 无人 7。例句：新写已批 23。
+统计：一个人 2 / 多人 12 / 只有手 3 / 无人 7。例句：新写已批 24。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -29,3 +29,4 @@
 | 21 | wish | v. 想要；希望 | The guest wishes to speak to the manager. | 新写已批 | people | travel | A hotel front desk: a guest with a suitcase stands upright with one hand resting on the bell and talks to the clerk, who has turned and lifts the phone; a man in a dark suit comes out of the office door behind. |
 | 22 | dear | adj. （用于信件开头的称呼）亲爱的；尊敬的 | The girl began her letter with "Dear Grandma". | 新写已批 | hands | close-up | A desk seen from above: a hand has just written one short wavy line at the very top left of an empty sheet of letter paper; a framed photo of a smiling old woman and an open envelope with a stamp lie beside it. |
 | 23 | level | n. 程度；数量水平 | The noise level in the canteen was too high for her. | 新写已批 | people | school | A crowded school canteen at lunch: a girl at a table presses both hands over her ears and squeezes her eyes shut, while the boys around her laugh with open mouths, one bangs a spoon on a tray and another drops a pile of plates. |
+| 24 | try | v. 试试（新事物或方法） | Grandpa tried a skateboard for the first time. | 新写已批 | people | sport | A park path on a sunny day: an old man in a helmet and knee pads wobbles on a skateboard with both arms stretched out for balance, while his grandson walks beside him holding one of his hands and laughs. |
