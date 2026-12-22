@@ -18,6 +18,7 @@ import { answerOnlyCoveredNumbers } from './answer-only-coverage.mjs'
 import { appendTiming } from './lib-timing.mjs'
 import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
+import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
 import { visualBatches, validateVisualPart, resolveVisualParts } from './pdf-visual-shards.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -209,6 +210,13 @@ function makeContext(opts) {
     save() { this.state.updatedAt = now(); writeJson(file, this.state); writeEscalations(this); writeEconomyReport(this) },
   }
 }
+/** BUB-384: soft-published papers missing from similar search until these commands run. */
+export function unfinishedVectorLines(papers) {
+  const waiting = Object.values(papers).filter((paper) => paper.vectorsUnfinished?.length)
+  if (!waiting.length) return []
+  return [`相似篇章向量没补完：${waiting.length} 份卷（已软发布，不用重发），逐条运行。补完后这里不会自动消失，还缺哪些以服务器的待补列表为准：`,
+    ...waiting.flatMap((paper) => [`- ${paper.paperName}（${paper.paperId}）`, ...paper.vectorsUnfinished.map((command) => `  ${command}`)])]
+}
 function writeEscalations(ctx) {
   const items = Object.values(ctx.state.papers).filter((paper) => paper.blocked)
   const lines = ['# 批量导题升级清单', '']
@@ -219,6 +227,7 @@ function writeEscalations(ctx) {
       `  证据：${paper.blocked.log || ctx.file}`,
       `  修复员结论：${paper.repairConclusion || '未派发修复员'}`, '')
   }
+  lines.push(...unfinishedVectorLines(ctx.state.papers))
   writeFileSync(path.join(ctx.dir, 'escalations.md'), `${lines.join('\n')}\n`)
 }
 function checkPaused(ctx) {
@@ -841,10 +850,15 @@ async function submitPaper(ctx, paper) {
   // Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): staff only, never public.
   // Papers a resumed batch finds already reported are left as they were.
   await production(ctx, paper, 'soft-publish', async () => {
+    // Nothing has started yet: pause with the install command, without an unknown production result.
+    try { requireSimilarDependency() } catch (error) { throw new Paused('missing_dependency', `${error.message}\n现在是批量导题，批次已暂停：重跑时要加 --clear-pause --retry ${paper.paperId}。`) }
     paper.pendingProduction = 'soft-publish'; ctx.save()
     const result = await fast(ctx, paper, 'soft-publish')
     if (result.exit) throw new Paused('production_unknown', '软发布结果未知，不重试；人工只读核对发布状态', result.log)
-    paper.pendingProduction = null; paper.done.softPublish = true; paper.state = 'soft-published'; ctx.save()
+    paper.pendingProduction = null; paper.done.softPublish = true; paper.state = 'soft-published'
+    // BUB-384: commands that still have to run for this paper's vectors; [] when all are filled.
+    paper.vectorsUnfinished = unfinishedVectorFill(fastState(paper.paperId).data?.similarVectorsFill)
+    ctx.save()
   })
   // Owner 2026-12-10: walk every soft publication online (read-only). A failed walk is reported,
   // never retried and never pauses the batch: the paper is already published to staff.
@@ -1224,6 +1238,7 @@ function printStatus(ctx) {
       paper.blocked?.reason.replace(/\s+/gu, ' ') || '—', `${seconds}s（累计任务）`].join('\t'))
   }
   if (ctx.state.paused) console.log(`批次暂停：${ctx.state.paused.reason}`)
+  for (const line of unfinishedVectorLines(ctx.state.papers)) console.log(line)
 }
 export function questionPdfNames(pdfs) {
   return pdfs.filter((name) => !/答案|解析|答题卡|词汇/u.test(name) && /试题|试卷|题卷|10页|8页/u.test(name))

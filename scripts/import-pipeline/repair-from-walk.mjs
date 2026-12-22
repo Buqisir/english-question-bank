@@ -31,6 +31,7 @@ import {
 } from './lib-text-repair.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
+import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
@@ -730,6 +731,14 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
 
 const joinedBreaksOf = joins => (joins ?? []).reduce((sum, join) => sum + (join.breaks ?? join.blockIds.length - 1), 0)
 
+/** What the soft-publish receipt says, on this command's result; `unfinished` are commands still to run (BUB-384). */
+export function recordPublication(result, published) {
+  result.softPublished = published.outcome === 'done'
+  if (published.result?.operationId) result.operationId = published.result.operationId
+  if (published.unfinished?.length) result.unfinished = published.unfinished
+  return result
+}
+
 export async function repairFromWalk({ paperId, findingsFile, round, work, dryRun = false }) {
   const bytes = readFileSync(findingsFile)
   const report = JSON.parse(bytes.toString('utf8'))
@@ -797,7 +806,10 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     }
     if (dryRun) return { ...result, dryRun: true, ready }
   }
-  if (!readUploadReceipt(receipt)) await pushPreparedCandidate(directory)
+  if (!readUploadReceipt(receipt)) {
+    requireSimilarDependency() // before the upload, not after the soft publish
+    await pushPreparedCandidate(directory)
+  }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
   Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins) })
   const uploaded = readUploadReceipt(receipt)
@@ -814,8 +826,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     const operationId = published?.result?.operationId ?? /"operationId":\s*"([^"]+)"/u.exec(published?.stdout ?? '')?.[1]
     throw Object.assign(new Error('软发布结果不明，先只读对账'), { result: { ...result, softPublished: false, ...(operationId ? { operationId } : {}) } })
   }
-  result.softPublished = published.outcome === 'done'
-  if (published.result?.operationId) result.operationId = published.result.operationId
+  recordPublication(result, published)
   writeUploadReceipt(resultFile, result)
   return result
 }

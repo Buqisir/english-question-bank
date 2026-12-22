@@ -9,7 +9,7 @@ const sandbox = mkdtempSync(path.join(tmpdir(), 'eqb-review-target-'))
 try {
   mkdirSync(path.join(sandbox, 'scripts/import-pipeline'), { recursive: true })
   mkdirSync(path.join(sandbox, '.amp'))
-  for (const dir of ['server', 'shared', 'import-ops']) symlinkSync(path.join(root, dir), path.join(sandbox, dir))
+  for (const dir of ['server', 'shared', 'import-ops', 'scripts/similar']) symlinkSync(path.join(root, dir), path.join(sandbox, dir))
   for (const entry of readdirSync(path.join(root, 'scripts/import-pipeline'))) {
     const from = path.join(root, 'scripts/import-pipeline', entry)
     const to = path.join(sandbox, 'scripts/import-pipeline', entry)

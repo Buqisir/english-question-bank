@@ -61,7 +61,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
-import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
+import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { SEARCH_PHRASES_FILE_NAME, SEARCH_PHRASES_PROMPT_FILE, SEARCH_PHRASES_RUNS, authoredSearchPhraseNotes, buildPhraseProfiles,
   buildSearchPhrasesDocumentFromProfiles, buildSearchPhrasesRequest } from '../../shared/search-phrases/searchPhrases.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
@@ -2581,6 +2581,11 @@ export function restoreSoftPublishAfterMemoryBusy(state, started, previousRevisi
   else state.data.softPublishRevisionId = previousRevisionId
 }
 
+function reportUnfinishedVectors(ctx) {
+  const unfinished = unfinishedVectorFill(ctx.state.data.similarVectorsFill)
+  if (unfinished.length) say(`⚠ 未完成：相似篇章向量待补（${ctx.state.data.similarVectorsFill.status}），运行：${unfinished.join(' 和 ')}`)
+}
+
 // Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): after the production report,
 // the import account publishes the submitted Candidate to staff only. Public stays
 // with the Owner. A result other than published is reported once and never replayed.
@@ -2596,6 +2601,7 @@ async function softPublish(ctx) {
     fail(`上次软发布 ${pushed.revisionId} 没有完成，不重发。日志 ${path.relative(root, path.join(ctx.logs, 'soft-publish.log'))}；`
       + '把 operationId 报给 Owner，等发布服务对账')
   }
+  try { requireSimilarDependency() } catch (error) { fail(error.message) } // before the step is recorded
   const previousSoftPublishRevisionId = ctx.state.data.softPublishRevisionId
   ctx.state.data.softPublishRevisionId = pushed.revisionId
   save(ctx)
@@ -2604,7 +2610,7 @@ async function softPublish(ctx) {
   let result
   try {
     result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
-      cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
+      cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId, '--fill-by-caller'), { review: true }),
     Boolean(previous) && previous.revisionId !== pushed.revisionId)
   } catch (error) {
     // BUB-532: a MEMORY_BUSY refusal admitted nothing, so the unfinished step must not block a rerun.
@@ -2617,13 +2623,19 @@ async function softPublish(ctx) {
   say(result.status === 'owner_promotes' ? `${result.reason}。`
     : `已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
   if (result.status === 'owner_promotes') {
+    ctx.state.data.similarVectorsFill = { ...vectorFillAfterOwnerPublish(ctx.paperId), at: new Date().toISOString() }
+    save(ctx)
+    reportUnfinishedVectors(ctx)
     paperDone = true
     return
   }
+  ctx.state.data.similarVectorsFill = { ...vectorFillStarted(ctx.paperId), at: new Date().toISOString() }
+  save(ctx)
   await uploadListeningOpus(ctx)
   // BUB-384: the step above is recorded; now fill this paper's pending vectors (warn only).
   ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() }
   save(ctx)
+  reportUnfinishedVectors(ctx)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }

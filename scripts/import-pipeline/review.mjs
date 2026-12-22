@@ -102,6 +102,7 @@ import {
   renderReviewDiagnosticEdition,
   renderReviewFixedEdition,
 } from '../../server/import-review/reviewPagination.mjs'
+import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish } from '../similar/after-publish.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
 import { finishPaginationTiming } from '../../server/draft-paper/paginationTiming.mjs'
 import { fixedPageLayoutPolicy } from '../../server/draft-paper/fixedPagePdfPlanner.mjs'
@@ -2180,17 +2181,27 @@ export async function withMemoryBusyRetry(post, {
 }
 export const softPublishMemoryBusy = MEMORY_BUSY
 
-async function softPublish(paperId) {
+export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
+  fill = fillSimilarVectorsAfterPublish } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
-  const status = await api(`/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}`)
+  // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
+  // directly (batches do), this command fills them itself, or the paper is left out of similar search.
+  const fillHere = !process.argv.includes('--fill-by-caller')
+  const reportVectors = fill => {
+    const unfinished = unfinishedVectorFill(fill)
+    if (unfinished.length) console.error(`⚠ 未完成：相似篇章向量待补（${fill.status}），运行：\n  ${unfinished.join('\n  ')}`)
+  }
+  const status = await request(`/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}`)
   const { body, error, skip } = softPublishBody(status, revisionId)
   if (error) fail(error)
   if (skip) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
+    if (fillHere) reportVectors(vectorFillAfterOwnerPublish(paperId))
     return
   }
-  const result = await withMemoryBusyRetry(() => api(
+  if (fillHere) requireDependency()
+  const result = await withMemoryBusyRetry(() => request(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
     { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
   ))
@@ -2205,7 +2216,9 @@ async function softPublish(paperId) {
   if (!['published', 'idempotent'].includes(result.status)) {
     console.error('软发布未完成。不要重发；把 operationId 报给 Owner，等发布服务对账。')
     process.exitCode = 1
+    return
   }
+  if (fillHere) reportVectors(fill(paperId))
 }
 
 async function requestPublication(paperId) {
@@ -2423,7 +2436,7 @@ async function main() {
       + 'accept <paperId> | publish <paperId> | '
       + 'promote <paperId> --owner-said-ship|--owner-said-retry-ship | '
       + 'request-publication <paperId> --revision <exact-preview-id> | publication-status <paperId> | redeem-publication <paperId> | '
-      + 'soft-publish <paperId> --revision <exact latest Candidate> (import account, staff only) | '
+      + 'soft-publish <paperId> --revision <exact latest Candidate> [--fill-by-caller] (import account, staff only) | '
       + 'release-ship-guard <paperId> <guardId> --owner-said-abort-ship',
   )
 }

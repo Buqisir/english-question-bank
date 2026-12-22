@@ -14,7 +14,7 @@ import { evaluateVectorHealth, PENDING_ALERT_AFTER_MS, startVectorHealthMonitor 
 import { createSimilarQuestionsRoutes } from './similarQuestions.mjs'
 import { createSimilarVectorStore, listPendingVectors, vectorHealthCounts } from './similarVectors.mjs'
 import { buildPendingDocument, fillPending } from '../../scripts/similar/fill-pending.mjs'
-import { fillSimilarVectorsAfterPublish } from '../../scripts/similar/after-publish.mjs'
+import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish } from '../../scripts/similar/after-publish.mjs'
 
 const D = EMBEDDING_DIMENSIONS
 const HOUR = 60 * 60 * 1000
@@ -331,10 +331,23 @@ test('after a soft publish the pending vectors are filled, and any failure only 
   assert.deepEqual(ok, { status: 'filled', groups: 3, remaining: 0, listening: { status: 'filled', groups: 5, remaining: 0 } })
   const missing = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => false, exec: () => assert.fail('no run') })
   assert.equal(missing.status, 'skipped')
-  assert.match(missing.later, /fill-pending\.mjs paper-x/u)
+  assert.deepEqual(unfinishedVectorFill(missing), ['node scripts/similar/fill-pending.mjs paper-x', 'node scripts/similar/fill-pending.mjs paper-x --kind listening'])
+  assert.deepEqual(unfinishedVectorFill(ok), [], 'nothing left to run')
   const failed = fillSimilarVectorsAfterPublish('paper-x', { warn, hasDependency: () => true, exec: () => { throw new Error('HTTP 503') } })
   assert.equal(failed.status, 'failed')
   assert.equal(failed.listening.status, 'failed')
   assert.match(failed.listening.later, /--kind listening/u)
+  assert.equal(unfinishedVectorFill(failed).length, 2)
   assert.equal(warnings.length, 3, 'one for the missing dependency, one per failed kind')
+})
+
+test('a publish whose vectors could not be filled stops before it starts, and an Owner publication is listed as unfinished', () => {
+  assert.throws(() => requireSimilarDependency({ env: {}, hasDependency: () => false }), /还没有发布.*npm ci --prefix scripts\/similar/u)
+  requireSimilarDependency({ env: {}, hasDependency: () => true })
+  requireSimilarDependency({ env: { EQB_SKIP_SIMILAR_FILL: '1' }, hasDependency: () => false })
+  assert.equal(unfinishedVectorFill(vectorFillAfterOwnerPublish('paper-x')).length, 2)
+  // A run that leaves groups behind without a failure is unfinished too.
+  const left = fillSimilarVectorsAfterPublish('paper-x', { warn: () => {}, hasDependency: () => true, env: {},
+    exec: (_node, args) => JSON.stringify({ groups: 1, failed: [], remaining: args[2] ? 0 : 4 }) })
+  assert.deepEqual(unfinishedVectorFill(left), ['node scripts/similar/fill-pending.mjs paper-x'])
 })
