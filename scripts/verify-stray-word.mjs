@@ -65,6 +65,18 @@ assert.equal(classify('clothing').kind, 'offList')
     .filter(result => result.kind === 'rootOfListed').map(result => `${result.lemma} ${result.base}`))].sort()
   assert.deepEqual(hits, reviewed, 'rootOfListed hits changed; review them and update root-of-listed.txt or FALSE_ROOTS')
 }
+// 原形一立词条，超纲词表就不再收它的派生词、合成词。卷里出现过、又哪边都没有释义的不许新增：
+// 给它立词条，或跑 build-word-breakdowns.mjs --add 补进拆词表。存量记在 glossless-seen.txt，补上一个删一行。
+{
+  const lines = name => readFileSync(new URL(`./paper-dictionary/extra-entries/${name}`, import.meta.url), 'utf8').split('\n').filter(line => /^[a-z]/u.test(line))
+  const [breakdowns, strays] = ['word-breakdowns.json', 'stray-glosses.json'].map(name => readJson(`server/paper-dictionary/otter-data/${name}`).words)
+  const own = knownWordForms(readMatchEntries(rootDir), isStandardSearchForm)
+  const glossless = lines('seen-lemmas.txt').filter(word => ['derivation', 'compound'].includes(classify(word).kind)
+    && !own.has(word) && !Object.hasOwn(breakdowns, word) && !Object.hasOwn(strays, word))
+  const baseline = new Set(lines('glossless-seen.txt'))
+  assert.deepEqual(glossless.filter(word => !baseline.has(word)), [], '这些派生词、合成词卷里出现过，现在查不到释义')
+  assert.deepEqual([...baseline].filter(word => !glossless.includes(word)), [], 'glossless-seen.txt 里这些词已有释义，删掉')
+}
 assert.deepEqual(classify('Revenues'), { kind: 'offList', lemma: 'revenue', base: null, entryId: 'x:revenue', coverage: 'offList', coverageBase: null })
 // 义教词表标记算已知；只有教材标记的词条不算。
 {

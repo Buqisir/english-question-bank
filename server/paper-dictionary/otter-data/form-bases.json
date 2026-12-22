@@ -2,6 +2,42 @@
  "version": 1,
  "note": "由 scripts/paper-dictionary/otter-index/build-form-bases.mjs 生成，不手改。judged：form-judgments.json 里这个词形判给同形词头（own）和原形（base）的次数。",
  "forms": {
+  "amazed": {
+   "ownId": "w:amazed",
+   "entryId": "w:amaze",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:amaze#s1"
+   ]
+  },
+  "astonished": {
+   "ownId": "w:astonished",
+   "entryId": "w:astonish",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:astonish#s1"
+   ]
+  },
+  "astonishing": {
+   "ownId": "w:astonishing",
+   "entryId": "w:astonish",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:astonish#s1"
+   ]
+  },
   "being": {
    "ownId": "w:being",
    "entryId": "w:be",
@@ -29,6 +65,33 @@
     "w:bite#s1"
    ]
   },
+  "bore": {
+   "ownId": "w:bore",
+   "entryId": "w:bear",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:bear#s4",
+    "w:bear#s5",
+    "w:bear#s2"
+   ]
+  },
+  "bored": {
+   "ownId": "w:bored",
+   "entryId": "w:bore",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:bore#s1",
+    "w:bore#s2"
+   ]
+  },
   "building": {
    "ownId": "w:building",
    "entryId": "w:build",
@@ -52,6 +115,19 @@
    },
    "senses": [
     "w:classify#s1"
+   ]
+  },
+  "confused": {
+   "ownId": "w:confused",
+   "entryId": "w:confuse",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:confuse#s1",
+    "w:confuse#s2"
    ]
   },
   "crowded": {
@@ -128,6 +204,18 @@
     "w:discourage#s2"
    ]
   },
+  "displeased": {
+   "ownId": "w:displeased",
+   "entryId": "w:displease",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:displease#s1"
+   ]
+  },
   "endangered": {
    "ownId": "w:endangered",
    "entryId": "w:endanger",
@@ -138,6 +226,19 @@
    },
    "senses": [
     "w:endanger#s1"
+   ]
+  },
+  "entitled": {
+   "ownId": "w:entitled",
+   "entryId": "w:entitle",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:entitle#s1",
+    "w:entitle#s2"
    ]
   },
   "feeling": {
@@ -180,6 +281,18 @@
     "w:find#s2",
     "w:find#s1",
     "w:find#s3"
+   ]
+  },
+  "frightened": {
+   "ownId": "w:frightened",
+   "entryId": "w:frighten",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:frighten#s1"
    ]
   },
   "gifted": {
@@ -509,6 +622,18 @@
    },
    "senses": [
     "w:specialize#s2"
+   ]
+  },
+  "standardized": {
+   "ownId": "w:standardized",
+   "entryId": "w:standardize",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:standardize#s1"
    ]
   },
   "surrounding": {
