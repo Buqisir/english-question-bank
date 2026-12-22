@@ -69,6 +69,35 @@ const groupKind = (group) => {
   return type
 }
 
+// Title of a section without its own layout: the paper's own Chinese title, else
+// the name of its type. A paper asset may carry a slot code there (「writing.short-error-correction」): never print a code.
+const SECTION_NAMES = {
+  errorCorrection: '短文改错', reading: '阅读理解', sevenChoices: '七选五', cloze: '完形填空',
+  grammarFill: '语法填空', listening: '听力',
+}
+const HAN = /\p{Script=Han}/u
+function sectionName(kind, title) {
+  return HAN.test(text(title)) ? text(title) : SECTION_NAMES[kind] || '其他题'
+}
+
+// A printed question number, or null: a missing one is not 0.
+function printedNumber(value) {
+  const number = value === null || text(String(value ?? '')) === '' ? NaN : Number(value)
+  return Number.isInteger(number) && number > 0 ? number : null
+}
+
+// 短文改错 is corrected on the passage itself (∧, \ and underlines, the word
+// written below), so the sheet prints that passage. The group's paragraphs
+// hold the Chinese instructions first, then the English passage, with no role
+// to tell them apart. An instruction has more Chinese characters than English
+// words; an English paragraph with a Chinese gloss (「hotpot（火锅）」) stays.
+const isChineseInstruction = value =>
+  (value.match(/\p{Script=Han}/gu)?.length ?? 0) > (value.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/gu)?.length ?? 0)
+export function correctionPassage(group) {
+  return array(group?.passage?.paragraphs).map(paragraph => text(paragraph?.text))
+    .filter(paragraph => paragraph && !isChineseInstruction(paragraph))
+}
+
 function labelsOf(options) {
   return array(options).map(option => text(option?.label)).filter(Boolean)
 }
@@ -119,6 +148,7 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
   const choices = []
   const blanks = []
   const fallbacks = []
+  const corrections = []
   const writing = []
 
   for (const group of orderedGroups(asset)) {
@@ -130,15 +160,27 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
       if (task) writing.push(writingSection(task, group, applicationGiven[group.groupId]))
       continue
     }
+    if (kind === 'errorCorrection') {
+      const paragraphs = correctionPassage(group)
+      if (paragraphs.length) {
+        corrections.push({ title: sectionName(kind), paragraphs })
+        continue
+      }
+    }
     const bank = labelsOf(group.optionBank)
-    for (const question of items) {
-      const number = Number(question.questionNo)
-      if (!Number.isInteger(number)) continue
+    for (const [index, question] of items.entries()) {
+      const number = printedNumber(question.questionNo)
       const options = labelsOf(question.options)
+      if (kind === 'errorCorrection') {
+        // No passage in the data: lines numbered as printed, else in order.
+        fallbacks.push({ number: number ?? index + 1, title: sectionName(kind) })
+        continue
+      }
+      if (number === null) continue
       if (options.length >= 2) choices.push({ number, options, kind })
       else if (kind === 'sevenChoices' && bank.length >= 2) choices.push({ number, options: bank, kind })
       else if (kind === 'grammarFill') blanks.push(number)
-      else fallbacks.push({ number, title: text(group.title) })
+      else fallbacks.push({ number, title: sectionName(kind, group.title) })
     }
   }
   choices.sort((left, right) => left.number - right.number)
@@ -177,6 +219,7 @@ export function buildAnswerSheetModel(asset, { region = '', listening: listening
     choices,
     blanks: blanks.sort((left, right) => left - right),
     fallbacks,
+    corrections,
     writing,
   }
 }

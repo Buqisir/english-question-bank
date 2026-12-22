@@ -24,6 +24,9 @@ export const APPLICATION_LINES_NATIONAL = 14
 export const APPLICATION_LINES_GUANGDONG = 10
 export const CONTINUATION_LINES_PER_PARAGRAPH = 9
 
+// 短文改错 lines when the full pitch (common.correction) would need a third face.
+const CORRECTION_COMPACT = Object.freeze({ fontPt: 12, wordSpacing: 0.8, linePitch: 9.5 })
+
 const common = Object.freeze({
   // Content column: 12 mm side margins give the ~186 mm Guangdong writing line.
   contentLeft: 12,
@@ -35,6 +38,9 @@ const common = Object.freeze({
   grammarFillPerRow: 3,
   continuationLinesPerParagraph: CONTINUATION_LINES_PER_PARAGRAPH,
   choiceBubble: Object.freeze({ width: 4, height: 2.6, gap: 0.9 }),
+  // 短文改错 prints the passage to be corrected on it: 12 pt text, one row per
+  // line, the room under each line for the added or changed word.
+  correction: Object.freeze({ fontPt: 12, wordSpacing: 0.8, linePitch: 11 }),
   // Sign-off lines (Yours, / Li Hua) are text rows, not answer lines.
   closingRowHeight: 7,
   maxPages: 2,
@@ -49,7 +55,7 @@ export const ANSWER_SHEET_LAYOUTS = Object.freeze({
     choiceRowPitch: 3.7,
     choiceBandGap: 3,
     // Compact form, tried before any writing line gets narrower.
-    compact: Object.freeze({ grammarFillRowPitch: 8.5, choiceBandGap: 1.8, boxPad: 2, headerHeight: 34 }),
+    compact: Object.freeze({ correction: CORRECTION_COMPACT, grammarFillRowPitch: 8.5, choiceBandGap: 1.8, boxPad: 2, headerHeight: 34 }),
     choiceGroupWidth: 41.5,
     choiceGroupSize: 5,
     choiceGroupsPerBand: 4,
@@ -64,6 +70,8 @@ export const ANSWER_SHEET_LAYOUTS = Object.freeze({
     id: 'guangdong',
     cornerMark: Object.freeze({ width: 4, height: 4 }),
     choiceRowPitch: 3.5,
+    // Only a long 短文改错 passage needs it (「不含听力」 on an old national paper).
+    compact: Object.freeze({ correction: CORRECTION_COMPACT }),
     choiceColumnSize: 9,
     choiceColumnGap: 5,
     grammarFillRowPitch: 11,
