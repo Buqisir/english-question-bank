@@ -1,0 +1,268 @@
+/* 个人空间首页的桌面（BUB-571）：窗外、桌上、架子三段的摆法。物件自己的样子在 shared-ui/deskObjects/deskObjects.css。
+ * 摆的规矩：对齐、不歪、不遮挡；位置固定；桌面就是页底，不画木头也不画桌沿，架子只是名字上面一条线。 */
+
+.my-space-desk { gap: 36px; }
+.my-space-desk .my-space-heading { margin-bottom: -18px; }
+
+.my-space-desk a:not(.eqb-button) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.my-space-desk :is(.my-space-thing-caption, .my-space-window) a:focus-visible,
+.my-space-window:focus-visible {
+  border-radius: var(--eqb-radius-badge);
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.my-space-muted {
+  color: var(--desk-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── 窗外：小海湾 ── */
+.my-space-window {
+  display: block;
+  position: relative;
+  height: 178px;
+  overflow: hidden;
+  border-radius: var(--eqb-radius-card);
+  background: #f4f8fa; /* 海湾画布色（cove/palette.ts canvas）：画还没到时先是这一片雾 */
+}
+
+.my-space-window:focus-visible { border-radius: var(--eqb-radius-card); }
+
+.eqb-cove.my-space-window-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  /* 露出海面、远岬和岸石顶上的花：百分比按画自己的高算。 */
+  transform: translateY(-26%);
+}
+
+.my-space-window-scene .eqb-cove-picture { border-radius: 0; box-shadow: none; }
+
+.my-space-window-name {
+  position: absolute;
+  z-index: 6;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 12px;
+  border-radius: var(--eqb-radius-pill);
+  background: rgb(255 255 255 / 0.82);
+  color: var(--eqb-color-text-secondary);
+  font-size: var(--eqb-font-size-control);
+  line-height: 1.5;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.my-space-window:hover .my-space-window-name {
+  background: var(--eqb-color-paper);
+  color: var(--eqb-color-text);
+}
+
+/* ── 桌上：正在做的 ── */
+.my-space-now {
+  display: grid;
+  align-items: end;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.my-space-now[data-open][data-slips] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+
+/* 窗在上面时，卷子靠着窗台：往上叠一点。 */
+.my-space-top[data-window] .my-space-now {
+  position: relative;
+  padding: 0 28px;
+  pointer-events: none;
+}
+
+.my-space-top[data-window] .my-space-now[data-open] { margin-top: -58px; }
+.my-space-top[data-window] .my-space-now:not([data-open]) { margin-top: 24px; }
+.my-space-now > * { pointer-events: auto; }
+
+.my-space-open {
+  display: grid;
+  align-items: end;
+  gap: 28px;
+  grid-template-columns: 270px minmax(0, 1fr);
+}
+
+.my-space-open-sheet { display: block; }
+.my-space-open-text { padding-bottom: 20px; }
+
+.my-space-open-text h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 2px 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.my-space-open-action { margin-top: 16px; }
+
+.my-space-slips {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+
+.my-space-now:not([data-open]) .my-space-slips { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 48px; }
+
+.my-space-slip {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  min-height: 72px;
+}
+
+.my-space-slip-object { display: grid; place-items: center; }
+
+.my-space-slip-text b {
+  display: block;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 架子：我的东西 ── */
+.my-space-things {
+  display: grid;
+  gap: 24px 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-space-thing {
+  display: grid;
+  grid-template-rows: 168px auto;
+}
+
+.my-space-thing-object {
+  display: flex;
+  align-items: flex-end;
+  padding-left: 4px;
+}
+
+/* 架子：一条线，从第一件通到最后一件。 */
+.my-space-thing-caption {
+  border-top: 1px solid var(--eqb-color-border-strong);
+  padding: 12px 24px 0 4px;
+}
+
+.my-space-thing-caption p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.my-space-desk .my-space-thing-caption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-space-thing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.my-space-thing-head a { font-size: 16px; font-weight: 600; }
+
+.my-space-thing-latest {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--desk-muted);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.my-space-thing-caption :is(.my-space-thing-latest, .my-space-thing-extra) { margin-top: 2px; }
+.my-space-thing-extra { color: var(--eqb-color-text-secondary); }
+.my-space-thing-hint { color: var(--desk-muted); text-wrap: pretty; }
+.my-space-thing[data-empty] .my-space-thing-head a { color: var(--eqb-color-text-secondary); font-weight: 500; }
+
+/* ── 平板和窄窗口：两件小的排到卷子下面 ── */
+@media (max-width: 1000px) {
+  .my-space-now[data-open][data-slips] { grid-template-columns: minmax(0, 1fr); }
+  .my-space-now[data-open] .my-space-slips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+}
+
+/* ── 手机 ── */
+@media (max-width: 700px) {
+  .my-space-desk { gap: 28px; }
+  .my-space-desk .my-space-heading { margin-bottom: -14px; }
+
+  .my-space-window { height: 132px; }
+
+  .my-space-top[data-window] .my-space-now { padding: 0 12px; }
+  .my-space-top[data-window] .my-space-now[data-open] { margin-top: -26px; }
+  .my-space-now { gap: 18px; }
+
+  .my-space-open {
+    --desk-sheet-height: 172px;
+    gap: 16px;
+    grid-template-columns: 126px minmax(0, 1fr);
+  }
+
+  .my-space-open .eqb-desk-object[data-object='sheet'] .eqb-desk-face { padding: 12px 11px 0; font-size: 5.2px; }
+  .my-space-open .eqb-desk-object[data-object='sheet'] .eqb-desk-title { margin-bottom: 4px; font-size: 8.6px; }
+
+  .my-space-open-text { padding-bottom: 0; }
+  .my-space-open-text h3 { -webkit-line-clamp: 2; font-size: 17px; }
+
+  .my-space-open-action {
+    width: 100%;
+    height: var(--eqb-target-touch);
+    margin-top: 10px;
+  }
+
+  .my-space-now[data-open] .my-space-slips,
+  .my-space-now:not([data-open]) .my-space-slips { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+  .my-space-now[data-open] .my-space-slips { padding-top: 14px; border-top: 1px solid var(--eqb-color-border); }
+
+  .my-space-slip { gap: 12px; grid-template-columns: 78px minmax(0, 1fr) auto; min-height: 60px; }
+  .my-space-slip .eqb-desk-headphones { width: 62px; height: 56px; }
+
+  .my-space-things { gap: 22px 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .my-space-thing { --desk-scale: 0.86; grid-template-rows: 142px auto; }
+  .my-space-thing .eqb-desk-object[data-object='cards'] { width: 104px; }
+  .my-space-thing-caption { padding: 9px 8px 0 4px; }
+  .my-space-thing-head a { font-size: 15px; }
+  .my-space-thing-head { display: block; }
+  .my-space-thing-head .my-space-muted { display: block; font-size: 13px; }
+  .my-space-thing-caption :is(.my-space-thing-latest, .my-space-thing-hint, .my-space-thing-extra) { font-size: 13px; }
+  .my-space-thing-note { display: none; }
+}
+
+/* 手指点的地方给够高：名字、最近一份、错题这些字链接上下各多 5px。 */
+@media (pointer: coarse) {
+  .my-space-thing-head a,
+  .my-space-thing-extra a { display: inline-block; padding-block: 5px; }
+  .my-space-thing-head a { margin-block: -5px; }
+}

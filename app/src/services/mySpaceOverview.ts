@@ -3,18 +3,22 @@
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 import { timeZoneHeaders, type CoveOverview } from '../features/cove/coveApi.ts'
 
-// 今天：每个模块最多一行（听力、草稿卷；以后生词复习、老师布置的），服务器按最近动过排好、最多三行。
-type TodayBase = { module: 'listening' | 'drafts'; at: string | null }
+// 今天：每个模块最多一行（听力、草稿卷、该复习的词；以后老师布置的），服务器按最近动过排好、最多三行。
+/** 草稿卷小样：第一个读得到的题组的开头（server/my-space/draftPreview.mjs）；听力组只有题干。 */
+export type DraftPreview = { groupType: string; paragraphs: string[]; stems: Array<{ no: string; stem: string }> }
+
+type TodayBase = { module: 'listening' | 'drafts' | 'vocabulary'; at: string | null }
 export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
-  | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number }
+  | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number; preview?: DraftPreview }
+  | { kind: 'due'; source: 'word-review'; count: number }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
   | { kind: 'due'; source: 'listening-today'; remaining: number; total: number }
 )
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
-export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }> }
-export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null }> }
+export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }>; latest?: { headword: string; ipa: string | null } }
+export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null; preview?: DraftPreview }> }
 export type ShelfCopybooks = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
 
