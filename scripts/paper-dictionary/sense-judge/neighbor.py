@@ -15,7 +15,7 @@ import argparse, collections, datetime, hashlib, json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from senseform import form_matches  # noqa: E402  按词形停用的词形比较（不依赖 numpy，verify 对拍）
+from senseform import form_matches, live_row, read_moves  # noqa: E402  按词形停用的词形比较（不依赖 numpy，verify 对拍）
 
 MODEL = 'bert-base-uncased'
 REVISION = '86b5e0934494bd15c9632b12f734a8a67f723594'
@@ -170,8 +170,12 @@ def cmd_judge(args):
         held = {h['e'] for h in manifest.get('heldEntries', [])}
         # 按词形停用（规划 12-20）：放回的（词条，词形）由规划看过日报后写进 manifest.releasedForms。
         released = {(r['e'], r['form']) for r in manifest.get('releasedForms', [])}
+        # 撤下的义项（sense-moves.json 的 moves）不投票：行换到去处，换不到的不用。库文件不改。
+        moves = read_moves()
+        lib_meta = [live_row(m, moves) for m in lib_meta]
         for r, m in enumerate(lib_meta):
-            by_entry[m['e']].append(r)
+            if m:
+                by_entry[m['e']].append(r)
     for i, item in enumerate(items):
         anchor = {k: item[k] for k in ('paperId', 'blockKey', 'sentence', 'start', 'end', 'blockHash', 'surface')}
         if item.get('singleSense'):

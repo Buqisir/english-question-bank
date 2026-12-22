@@ -62,8 +62,8 @@
     "mock": 260
   },
   "unassignedCounts": {
-    "gaokao": 4,
-    "mock": 84
+    "gaokao": 9,
+    "mock": 220
   },
   "senses": [
     {
@@ -245,79 +245,6 @@
       ]
     },
     {
-      "senseId": "w:lost#s4",
-      "pos": "v.",
-      "glossZh": "失去",
-      "pronunciationId": "w:lost#p-main",
-      "note": "lose 的过去式和过去分词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 123
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:lost#e-678a345594a7e5bc",
-          "text": "As the economy was in decline, some people in the town had lost their jobs.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 59,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:lost#e-9a2f2d57ff55ce42",
-          "text": "They lost their natural habitat.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 18,
-              "questionId": "question:listening:18",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 5,
-            "end": 9
-          }
-        },
-        {
-          "exampleId": "w:lost#e-386f97ec5c4591b8",
-          "text": "They consist of an electric motor which collects energy used in the braking action that would be lost as heat by conventional brakes.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 97,
-            "end": 101
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:lost#s7",
       "pos": "adj.",
       "glossZh": "损失掉的（时间、睡眠等）",
@@ -365,79 +292,6 @@
           "target": {
             "start": 70,
             "end": 74
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:lost#s8",
-      "pos": "v.",
-      "glossZh": "输掉；落败",
-      "pronunciationId": "w:lost#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 13
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:lost#e-92049a22947df957",
-          "text": "The opposing team lost.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
-            "paperTitle": "重庆市高2026届高三第五次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:listening.long-form",
-            "locator": {
-              "question": 9,
-              "questionId": "question:listening:9",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 18,
-            "end": 22
-          }
-        },
-        {
-          "exampleId": "w:lost#e-f3f293d610f9c18d",
-          "text": "This may feel like a battle already lost.",
-          "source": {
-            "paperId": "paper-mock-guangdong-six-school-alliance-2025-10-second",
-            "paperTitle": "广东省“六校联盟”2026届高三年级第二次联考英语",
-            "groupId": "group:paper-mock-guangdong-six-school-alliance-2025-10-second:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-guangdong-six-school-alliance-2025-10-second:36",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 36,
-            "end": 40
-          }
-        },
-        {
-          "exampleId": "w:lost#e-901321abe8197366",
-          "text": "By his count, Academy had lost the game by a point.",
-          "source": {
-            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
-            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
-            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-b:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 26,
-            "end": 30
           }
         }
       ]
@@ -548,8 +402,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

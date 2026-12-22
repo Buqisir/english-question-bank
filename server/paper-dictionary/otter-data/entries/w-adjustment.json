@@ -62,20 +62,7 @@
     {
       "senseId": "w:adjustment#s1",
       "pos": "n.",
-      "glossZh": "调整；调节",
-      "pronunciationId": "w:adjustment#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:adjustment#s2",
-      "pos": "n.",
-      "glossZh": "改动；调整之处",
+      "glossZh": "调整；调节；改动",
       "pronunciationId": "w:adjustment#p-main",
       "origin": "dictionary",
       "counts": {
@@ -87,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

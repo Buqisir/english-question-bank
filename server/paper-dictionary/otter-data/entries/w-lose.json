@@ -60,12 +60,12 @@
     }
   ],
   "counts": {
-    "gaokao": 16,
-    "mock": 151
+    "gaokao": 19,
+    "mock": 269
   },
   "unassignedCounts": {
-    "gaokao": 2,
-    "mock": 18
+    "gaokao": 0,
+    "mock": 0
   },
   "senses": [
     {
@@ -75,8 +75,8 @@
       "pronunciationId": "w:lose#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 12,
-        "mock": 104
+        "gaokao": 17,
+        "mock": 227
       },
       "folded": false,
       "examples": [
@@ -147,7 +147,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 15
+        "mock": 28
       },
       "folded": false,
       "examples": [
@@ -289,8 +289,8 @@
       "reason": "真题无证"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

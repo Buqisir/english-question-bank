@@ -64,7 +64,7 @@
   },
   "unassignedCounts": {
     "gaokao": 9,
-    "mock": 166
+    "mock": 135
   },
   "senses": [
     {
@@ -75,7 +75,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 24,
-        "mock": 56
+        "mock": 66
       },
       "folded": false,
       "examples": [
@@ -146,7 +146,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 20,
-        "mock": 51
+        "mock": 56
       },
       "folded": false,
       "examples": [
@@ -217,7 +217,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 52
+        "mock": 61
       },
       "folded": false,
       "examples": [
@@ -288,7 +288,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 3,
-        "mock": 5
+        "mock": 7
       },
       "folded": false,
       "examples": [
@@ -341,10 +341,30 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 6
+        "mock": 7
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:meet#e-88c2279e137b8f26",
+          "text": "No resorts or chain stores spoiled its wild beauty – just dramatic cliffs meeting rough seas.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 81
+          }
+        }
+      ]
     },
     {
       "senseId": "w:meet#s8",
@@ -421,10 +441,49 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 2
+        "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:meet#e-3a388f7a490477ef",
+          "text": "“I promise, Lily,” I insisted, leaning forward, meeting her worried gaze (凝视).",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:meet#e-a518f7bd711e1759",
+          "text": "Vivian gave a sigh of relief, meeting the woman’s beautiful eyes.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis",
+            "paperTitle": "烟台市2025-2026学年度第一学期期中学业水平诊断 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:writing-continuation:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 37
+          }
+        }
+      ]
     },
     {
       "senseId": "w:meet#s11",
@@ -467,7 +526,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 1
+        "mock": 3
       },
       "folded": false,
       "examples": [
@@ -499,8 +558,8 @@
       "reason": "旧义或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

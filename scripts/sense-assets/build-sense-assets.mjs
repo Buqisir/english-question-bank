@@ -230,6 +230,7 @@ const redrawOf = new Map(readJson(`${PROMPTS}/redraw-v3.json`).items.map((item) 
 const noImageCaption = new Map()
 // 升主图的标记（指导线程 12-20 PT）：Koboyo 主图的卡，由写批次的人挑一张最能脱离例句表意的 v3 轮换图标 promotesToPrimary，只升这张。
 const promoteMarks = new Map()
+const withdrawnImages = []
 for (const n of REGISTERED_BATCHES) {
   const loaded = loadBatch(n)
   if (!loaded) continue
@@ -314,8 +315,18 @@ for (const n of REGISTERED_BATCHES) {
       ;(row.rotation ??= []).push({ ...image, caption: fix?.sentence ? captionFrom(fix.sentence) : usableCaption, ...(item.promotesToPrimary ? { promotesToPrimary: true } : {}) })
       continue
     }
+    if (movedFrom) {
+      const fix = reviewFix(row, image, usableCaption)
+      if (!fix || fix.action === 'sentence') { withdrawnImages.push({ row, image, caption: fix ? captionFrom(fix.sentence) : usableCaption }); continue }
+    }
     reviewedPlace(row, image, usableCaption)
   }
+}
+// 撤下的义项带过来的图（BUB-561）：新家自己有能显示的主图就不顶掉它，v3 且有图注的进轮换，其余收进 otherImages；没有才当主图。
+for (const { row, image, caption } of withdrawnImages) {
+  if (!row.image?.display || row.image.movedFrom) placeImage(row, image, caption)
+  else if (image.display && image.styleVersion === 3 && caption) (row.rotation ??= []).push({ ...image, caption })
+  else row.otherImages.push({ ...image, caption })
 }
 
 // 定不配图的义项（Owner 定的 no-image，或指导线程撤图 scope=sense）：旧图和轮换图收进 otherImages，词典和词书都不显示。

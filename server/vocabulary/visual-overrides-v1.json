@@ -1130,22 +1130,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-1399-interaction": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interaction--s1--b015r1--v3.svg",
-   "alt": "配图：街坊聚会上大家交流得很热络。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "There was a lot of friendly interaction at the street party.",
-    "chinese": "街坊聚会上大家交流得很热络。",
-    "highlight": "interaction"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0932-rate": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0932-rate--heart-rate-exercise--v3.svg",
    "alt": "配图：运动时心跳的速率更快。",
@@ -1155,6 +1139,22 @@
     "english": "The heart beats at a faster rate during exercise.",
     "chinese": "运动时心跳的速率更快。",
     "highlight": "rate"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-1399-interaction": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interaction--s1--b015r1--v3.svg",
+   "alt": "配图：街坊聚会上大家交流得很热络。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "There was a lot of friendly interaction at the street party.",
+    "chinese": "街坊聚会上大家交流得很热络。",
+    "highlight": "interaction"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -21377,6 +21377,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0002-be": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0002-be--music-recital.svg",
+   "alt": "一位女性音乐家在舞台上演奏小提琴，聚光灯照在她身上。",
+   "version": "word-books-koboyo-full-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "She is a talented musician.",
+    "chinese": "她是一位有才华的音乐家。",
+    "highlight": "is"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0080-like": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-like--s3--b007--v3.svg",
    "alt": "配图：那朵云看起来像一只兔子。",
@@ -21486,22 +21502,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-c",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0002-be": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0002-be--music-recital.svg",
-   "alt": "一位女性音乐家在舞台上演奏小提琴，聚光灯照在她身上。",
-   "version": "word-books-koboyo-full-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "She is a talented musician.",
-    "chinese": "她是一位有才华的音乐家。",
-    "highlight": "is"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -21921,6 +21921,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0107-feel": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0107-feel--happy-smiling.svg",
+   "alt": "一个微笑的人物",
+   "version": "word-books-koboyo-full-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "I feel happy today.",
+    "chinese": "我今天感到开心。",
+    "highlight": "feel"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0141-these": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0141-these.svg",
    "alt": "一人伸手指近处的书，另一人正翻阅图画书，两人面带笑意",
@@ -21950,22 +21966,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-c",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0107-feel": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0107-feel--happy-smiling.svg",
-   "alt": "一个微笑的人物",
-   "version": "word-books-koboyo-full-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "I feel happy today.",
-    "chinese": "我今天感到开心。",
-    "highlight": "feel"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -22657,6 +22657,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0153-leave": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0153-leave--b004--v3.svg",
+   "alt": "配图：我每天早上七点离开家。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "I leave home at seven every morning.",
+    "chinese": "我每天早上七点离开家。",
+    "highlight": "leave"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0140-tell": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0140-tell--b004--v3.svg",
    "alt": "配图：请告诉我真相。",
@@ -23331,6 +23347,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0123-live": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-live--s1--b007--v3.svg",
+   "alt": "配图：我的祖父母住在一个小村子里。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "My grandparents live in a small village.",
+    "chinese": "我的祖父母住在一个小村子里。",
+    "highlight": "live"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0228-open": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-open--s4--b007--v3.svg",
    "alt": "配图：博物馆星期天开放。",
@@ -23440,22 +23472,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0123-live": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-live--s1--b007--v3.svg",
-   "alt": "配图：我的祖父母住在一个小村子里。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "My grandparents live in a small village.",
-    "chinese": "我的祖父母住在一个小村子里。",
-    "highlight": "live"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -24533,22 +24549,6 @@
     "english": "February is the second month of the year.",
     "chinese": "二月是一年中的第二个月。",
     "highlight": "second"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0153-leave": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0153-leave--b004--v3.svg",
-   "alt": "配图：我每天早上七点离开家。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "I leave home at seven every morning.",
-    "chinese": "我每天早上七点离开家。",
-    "highlight": "leave"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -25758,6 +25758,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0455-record": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0455-record.svg",
+   "alt": "活页出勤册按学生分行、按日期分列，格内有出勤勾和缺席叉号。",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "The school keeps a record of each student's attendance.",
+    "chinese": "学校保存每名学生的出勤记录。",
+    "highlight": "record"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0332-require": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-require--s1--b007--v3.svg",
    "alt": "配图：这份工作需要很大的耐心。",
@@ -26057,22 +26073,6 @@
     "english": "She walked toward the door.",
     "chinese": "她朝门口走去。",
     "highlight": "toward"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0455-record": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0455-record.svg",
-   "alt": "活页出勤册按学生分行、按日期分列，格内有出勤勾和缺席叉号。",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "The school keeps a record of each student's attendance.",
-    "chinese": "学校保存每名学生的出勤记录。",
-    "highlight": "record"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -26768,22 +26768,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0464-service": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-service--s2--b008--v3.svg",
-   "alt": "配图：这座城市的公交整夜运营。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The city's bus service runs all night.",
-    "chinese": "这座城市的公交整夜运营。",
-    "highlight": "service"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0555-role": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-role--s3--b007--v3.svg",
    "alt": "配图：小组项目里每个学生都有自己的职责。",
@@ -26793,6 +26777,22 @@
     "english": "Each student has a role in the group project.",
     "chinese": "小组项目里每个学生都有自己的职责。",
     "highlight": "role"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0464-service": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-service--s2--b008--v3.svg",
+   "alt": "配图：这座城市的公交整夜运营。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "The city's bus service runs all night.",
+    "chinese": "这座城市的公交整夜运营。",
+    "highlight": "service"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -28322,31 +28322,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0912-competition": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-2010-contest--tug-war.svg",
-   "alt": "双方同时用力争胜的拔河场面不依赖文字即可稳定表达“比赛”。",
-   "version": "word-books-koboyo-full-v1",
-   "binding": {
-    "mode": "direct-sense",
-    "displayContract": "image_may_appear_with_headword_only"
-   }
-  },
-  "gaokao-frequency-0938-fix": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0938-fix--person-repairing-bicycle.svg",
-   "alt": "一个人正在修理自行车",
-   "version": "word-books-koboyo-full-v1",
-   "example": {
-    "candidateId": "c",
-    "english": "Can you fix my bike? It has a flat tire.",
-    "chinese": "你能修理我的自行车吗？轮胎没气了。",
-    "highlight": "fix"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-c",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0498-miss": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0498-miss.svg",
    "alt": "孩子仍在站牌下低头看表，远处只有驶离的车尾，晨阳交代时间",
@@ -28376,6 +28351,31 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0912-competition": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-2010-contest--tug-war.svg",
+   "alt": "双方同时用力争胜的拔河场面不依赖文字即可稳定表达“比赛”。",
+   "version": "word-books-koboyo-full-v1",
+   "binding": {
+    "mode": "direct-sense",
+    "displayContract": "image_may_appear_with_headword_only"
+   }
+  },
+  "gaokao-frequency-0938-fix": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0938-fix--person-repairing-bicycle.svg",
+   "alt": "一个人正在修理自行车",
+   "version": "word-books-koboyo-full-v1",
+   "example": {
+    "candidateId": "c",
+    "english": "Can you fix my bike? It has a flat tire.",
+    "chinese": "你能修理我的自行车吗？轮胎没气了。",
+    "highlight": "fix"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-c",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -29659,6 +29659,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0399-save": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-save--s3--b008--v3.svg",
+   "alt": "配图：我们用桶接雨水来节约用水。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "We save water by collecting rain in a barrel.",
+    "chinese": "我们用桶接雨水来节约用水。",
+    "highlight": "save"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0710-price": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0710-price--b004--v3.svg",
    "alt": "配图：这本书的价格合理。",
@@ -29704,22 +29720,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-b",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0399-save": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-save--s3--b008--v3.svg",
-   "alt": "配图：我们用桶接雨水来节约用水。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "We save water by collecting rain in a barrel.",
-    "chinese": "我们用桶接雨水来节约用水。",
-    "highlight": "save"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -32397,6 +32397,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0839-lie": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0839-lie--b004--v3.svg",
+   "alt": "配图：他躺在草地上看天空。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "He lay on the grass and looked at the sky.",
+    "chinese": "他躺在草地上看天空。",
+    "highlight": "lay"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0993-period": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0993-period--b004--v3.svg",
    "alt": "配图：这个项目将在两个月内完成。",
@@ -33341,22 +33357,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0839-lie": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0839-lie--b004--v3.svg",
-   "alt": "配图：他躺在草地上看天空。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "He lay on the grass and looked at the sky.",
-    "chinese": "他躺在草地上看天空。",
-    "highlight": "lay"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0980-dark": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-dark--s2--b009--v3.svg",
    "alt": "配图：她选了深色的外套，没选浅色的。",
@@ -33418,6 +33418,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-b",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-1372-separate": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-separate--s3--b008--v3.svg",
+   "alt": "配图：她把蛋清和蛋黄分开了。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "She separated the egg whites from the yolks.",
+    "chinese": "她把蛋清和蛋黄分开了。",
+    "highlight": "separated"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -33622,22 +33638,6 @@
     "english": "“Sorry, sir,” Mohi murmured, hurrying to his seat.",
     "chinese": "“对不起，先生，”莫希小声说着，赶紧回到座位上。",
     "highlight": "Sorry"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1372-separate": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-separate--s3--b008--v3.svg",
-   "alt": "配图：她把蛋清和蛋黄分开了。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "She separated the egg whites from the yolks.",
-    "chinese": "她把蛋清和蛋黄分开了。",
-    "highlight": "separated"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -35133,22 +35133,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-1977-yellow": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1977-yellow--b004--v3.svg",
-   "alt": "配图：她穿了一条黄色的裙子去参加聚会。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "a",
-    "english": "She wore a yellow dress to the party.",
-    "chinese": "她穿了一条黄色的裙子去参加聚会。",
-    "highlight": "yellow"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-1847-missing": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1847-missing--b004--v3.svg",
    "alt": "配图：警方正在搜寻失踪的孩子。",
@@ -35158,6 +35142,22 @@
     "english": "The police are searching for the missing child.",
     "chinese": "警方正在搜寻失踪的孩子。",
     "highlight": "missing"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-1977-yellow": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1977-yellow--b004--v3.svg",
+   "alt": "配图：她穿了一条黄色的裙子去参加聚会。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "a",
+    "english": "She wore a yellow dress to the party.",
+    "chinese": "她穿了一条黄色的裙子去参加聚会。",
+    "highlight": "yellow"
    },
    "binding": {
     "mode": "sentence-scene",

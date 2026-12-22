@@ -66,7 +66,7 @@
   },
   "unassignedCounts": {
     "gaokao": 4,
-    "mock": 29
+    "mock": 2
   },
   "senses": [
     {
@@ -219,7 +219,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 8,
-        "mock": 66
+        "mock": 77
       },
       "folded": false,
       "examples": [
@@ -362,7 +362,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 15
+        "mock": 24
       },
       "folded": false,
       "examples": [
@@ -414,7 +414,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 5
+        "mock": 6
       },
       "folded": false,
       "examples": [
@@ -447,10 +447,69 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 17
+        "mock": 23
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:save#e-f562b3f84cf14b2f",
+          "text": "He is saving for a car.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:listening.long-form",
+            "locator": {
+              "question": 9,
+              "questionId": "question:listening:9",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:save#e-d62c738f4e2b77fa",
+          "text": "I had been saving money for a new camera lens（镜头）.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:save#e-4ffddc0e94a56c2e",
+          "text": "My parents asked what I was saving for.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 34
+          }
+        }
+      ]
     },
     {
       "senseId": "w:save#s8",
@@ -506,8 +565,8 @@
       "reason": "游戏专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:save-for",
     "w:save-it",

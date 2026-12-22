@@ -68,12 +68,12 @@
     }
   ],
   "counts": {
-    "gaokao": 5,
-    "mock": 45
+    "gaokao": 8,
+    "mock": 57
   },
   "unassignedCounts": {
     "gaokao": 0,
-    "mock": 1
+    "mock": 0
   },
   "senses": [
     {
@@ -83,8 +83,8 @@
       "pronunciationId": "w:swim#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 38
+        "gaokao": 8,
+        "mock": 51
       },
       "folded": false,
       "examples": [
@@ -254,6 +254,6 @@
       "reason": "少见或专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

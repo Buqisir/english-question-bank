@@ -42,8 +42,8 @@
     "mock": 60
   },
   "unassignedCounts": {
-    "gaokao": 0,
-    "mock": 1
+    "gaokao": 1,
+    "mock": 3
   },
   "senses": [
     {
@@ -188,89 +188,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:surrounding#s3",
-      "pos": "v.",
-      "glossZh": "使自己置身于……",
-      "pronunciationId": "w:surrounding#p-main",
-      "note": "surround oneself with 的动名词形式。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:surrounding#e-ad218a366146524e",
-          "text": "If you’re among the groups of people who are enjoying the mental and physical health benefits of surrounding yourself with plants, don’t beat yourself up if one (or a few!) doesn’t make it.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-c:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 97,
-            "end": 108
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:surrounding#s4",
-      "pos": "v.",
-      "glossZh": "围绕；与……有关",
-      "pronunciationId": "w:surrounding#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:surrounding#e-c74920bf081802af",
-          "text": "Pre-crastination refers to the desire to do things immediately, but only to ease the anxiety surrounding leaving a particular task undone.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
-            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
-            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 93,
-            "end": 104
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:surrounding#s5",
-      "pos": "v.",
-      "glossZh": "环绕在……周围",
-      "pronunciationId": "w:surrounding#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

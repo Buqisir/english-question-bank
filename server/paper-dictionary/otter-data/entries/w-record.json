@@ -84,8 +84,8 @@
     "mock": 225
   },
   "unassignedCounts": {
-    "gaokao": 4,
-    "mock": 25
+    "gaokao": 2,
+    "mock": 1
   },
   "senses": [
     {
@@ -155,8 +155,8 @@
       "pronunciationId": "w:record#p-verb",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 61
+        "gaokao": 7,
+        "mock": 85
       },
       "folded": false,
       "examples": [
@@ -453,6 +453,6 @@
       "reason": "专业和古旧用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

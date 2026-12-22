@@ -77,7 +77,7 @@
   },
   "unassignedCounts": {
     "gaokao": 21,
-    "mock": 528
+    "mock": 276
   },
   "senses": [
     {
@@ -88,7 +88,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 74,
-        "mock": 133
+        "mock": 233
       },
       "folded": false,
       "examples": [
@@ -159,7 +159,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 12,
-        "mock": 22
+        "mock": 113
       },
       "folded": false,
       "examples": [
@@ -230,7 +230,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 22
+        "mock": 27
       },
       "folded": false,
       "examples": [
@@ -346,11 +346,69 @@
       "glossZh": "获得；感受到（乐趣、安慰等）",
       "counts": {
         "gaokao": 0,
-        "mock": 0
+        "mock": 22
       },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
+      "origin": "mock",
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:find#e-59f497041ff58b54",
+          "text": "I began daily meditation, finding peace and reflection.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b:3",
+              "sentence": 7
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:find#e-ea30e077227258d3",
+          "text": "True success isn’t about working harder; it’s about working smarter and finding balance.",
+          "source": {
+            "paperId": "paper-mock-guangdong-six-school-alliance-2025-10-second",
+            "paperTitle": "广东省“六校联盟”2026届高三年级第二次联考英语",
+            "groupId": "group:paper-mock-guangdong-six-school-alliance-2025-10-second:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-guangdong-six-school-alliance-2025-10-second:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 72,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:find#e-f24db73386be383d",
+          "text": "That starts with finding the courage to be honest about our own flaws(瑕疵).",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-b:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 24
+          }
+        }
+      ]
     },
     {
       "senseId": "w:find#s-new-7217f24a1277e507",
@@ -358,11 +416,69 @@
       "glossZh": "发觉自己（处于某种境地）",
       "counts": {
         "gaokao": 0,
-        "mock": 0
+        "mock": 16
       },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
+      "origin": "mock",
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:find#e-188f23551a60aeaf",
+          "text": "Surrounded by crowds of joyful families and devoted lifelong fans, I unexpectedly found myself genuinely cheering loudly for every goal and groaning disappointedly at all the missed chances.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 87
+          }
+        },
+        {
+          "exampleId": "w:find#e-7db2f513091c5d45",
+          "text": "Instead, I found myself staring at a blinking（闪烁的）typing line that seemed to flash with quiet accusation.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-03-first",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-2026-03-first:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-guangdong-2026-03-first:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:find#e-e40a09aa4a9ffb62",
+          "text": "On one hike, I found myself hanging onto a wire on a bridge made of two partly rotten(腐烂的) logs, suspended high above rushing rapids.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 20
+          }
+        }
+      ]
     },
     {
       "senseId": "w:find#s-new-7bbf19cd90273898",
@@ -370,11 +486,70 @@
       "glossZh": "见于；存在于（多用被动）",
       "counts": {
         "gaokao": 0,
-        "mock": 0
+        "mock": 18
       },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
+      "origin": "mock",
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:find#e-f104e0a318fa946d",
+          "text": "The entire collection of 400,000 books is now being treated, as drugstore beetles – also known as bread beetles – have been found throughout the library.",
+          "source": {
+            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
+            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 129
+          }
+        },
+        {
+          "exampleId": "w:find#e-e091f831dcfc5f22",
+          "text": "Hope can be found in troubled neighborhoods.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
+            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
+            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-b",
+            "locator": {
+              "question": 27,
+              "questionId": "question:paper-mock-chongqing-kangde-2026-05-may-survey-r3:27",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:find#e-d8b58d2e0803e875",
+          "text": "Research shows that divergent thinking is mostly found among people who know how to ask questions.",
+          "source": {
+            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
+            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 54
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -383,7 +558,7 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,

@@ -108,8 +108,8 @@
     "mock": 24018
   },
   "unassignedCounts": {
-    "gaokao": 3476,
-    "mock": 24018
+    "gaokao": 3452,
+    "mock": 23946
   },
   "senses": [
     {
@@ -457,8 +457,8 @@
       "note": "be being done 同时表达进行和被动。",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 16,
-        "mock": 0
+        "gaokao": 40,
+        "mock": 72
       },
       "folded": false,
       "examples": [
@@ -816,8 +816,8 @@
       "reason": "同形缩写或方言语法用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:be-a-thing",
     "w:be-able-to",

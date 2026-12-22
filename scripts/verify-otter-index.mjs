@@ -293,7 +293,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
   const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')
   const { redirects } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
-  const { rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
+  const { moves = {}, rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
   const sensesOf = id => JSON.parse(readFileSync(path.join(dataDir, 'entries', `${id.replace(':', '-')}.json`), 'utf8')).senses
   for (const [from, { to, notMoved = [] }] of Object.entries(redirects)) {
     assert(real.has(from) && real.has(to), `redirect ${from} -> ${to}: both entries exist`)
@@ -310,6 +310,20 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   for (const name of readdirSync(path.join(dataDir, 'entries'))) {
     const { senses } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
     for (const sense of senses) assert(sense.origin !== 'dictionary' || sense.folded, `${sense.senseId}: origin dictionary must be folded`)
+  }
+  // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
+  // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.
+  const liveSenses = new Set(readdirSync(path.join(dataDir, 'entries'))
+    .flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses.map(sense => sense.senseId)))
+  const movesProblems = (table, live) => Object.entries(table).flatMap(([senseId, target]) => [
+    live.has(senseId) ? `${senseId} is listed in moves but still in the entry file` : null,
+    target !== null && !live.has(target) ? `${senseId} -> ${target}: the target is not a live sense` : null,
+  ].filter(Boolean))
+  assert.deepEqual(movesProblems(moves, liveSenses), [], 'sense-moves.json moves agrees with the entry files')
+  assert.equal(movesProblems({ 'w:find#s1': 'w:find#s2', 'w:x#s1': 'w:x#s2' }, liveSenses).length, 2, 'both kinds are reported')
+  for (const [file, field] of [['editorial-senses.json', null], ['sense-familiarity.json', 'senses']]) {
+    const data = JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'))
+    assert.deepEqual(Object.keys(field ? data[field] : data).filter(id => Object.hasOwn(moves, id)), [], `${file} keeps no withdrawn sense`)
   }
   for (const [senseId, target] of Object.entries(rehome)) {
     const from = senseId.split('#')[0]

@@ -74,7 +74,7 @@
   },
   "unassignedCounts": {
     "gaokao": 274,
-    "mock": 1775
+    "mock": 1655
   },
   "senses": [
     {
@@ -85,7 +85,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 32,
-        "mock": 0
+        "mock": 120
       },
       "folded": false,
       "examples": [
@@ -389,8 +389,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

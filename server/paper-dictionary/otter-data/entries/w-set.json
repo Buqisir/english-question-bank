@@ -82,7 +82,7 @@
   },
   "unassignedCounts": {
     "gaokao": 21,
-    "mock": 329
+    "mock": 273
   },
   "senses": [
     {
@@ -387,7 +387,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 8
+        "mock": 9
       },
       "folded": false,
       "examples": [
@@ -458,7 +458,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 11,
-        "mock": 49
+        "mock": 100
       },
       "folded": false,
       "examples": [
@@ -649,7 +649,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 0
+        "mock": 1
       },
       "folded": false,
       "examples": [
@@ -754,7 +754,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 4
+        "mock": 5
       },
       "folded": false,
       "examples": [
@@ -878,7 +878,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 1
+        "mock": 2
       },
       "folded": false,
       "examples": [
@@ -912,7 +912,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 3
+        "mock": 4
       },
       "folded": false,
       "examples": [
@@ -991,8 +991,8 @@
       "reason": "工艺专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

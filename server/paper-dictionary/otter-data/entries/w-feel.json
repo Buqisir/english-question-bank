@@ -67,7 +67,7 @@
   },
   "unassignedCounts": {
     "gaokao": 6,
-    "mock": 1174
+    "mock": 1088
   },
   "senses": [
     {
@@ -78,7 +78,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 87,
-        "mock": 137
+        "mock": 214
       },
       "folded": false,
       "examples": [
@@ -149,7 +149,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 12,
-        "mock": 32
+        "mock": 33
       },
       "folded": false,
       "examples": [
@@ -221,7 +221,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 17,
-        "mock": 13
+        "mock": 15
       },
       "folded": false,
       "examples": [
@@ -292,10 +292,49 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 2
+        "mock": 6
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:feel#e-89b4e87f3e3298d9",
+          "text": "The researchers say it could add a new input layer to mobile devices that could be used for a wide variety of tasks, from looking through digital maps to playing games and “feeling” the hardness of products virtually.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 173,
+            "end": 180
+          }
+        },
+        {
+          "exampleId": "w:feel#e-c5810664fcaa26b8",
+          "text": "That afternoon, I stuck it into my pocket, feeling it heavier than usual.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
+            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:writing-continuation:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 50
+          }
+        }
+      ]
     },
     {
       "senseId": "w:feel#s5",
@@ -338,7 +377,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 14
+        "mock": 16
       },
       "folded": false,
       "examples": [
@@ -435,8 +474,8 @@
       "reason": "同形命中属于另一词头"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -9,7 +9,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -447,6 +447,30 @@ try {
   assert(sharedFormProblems(extra, shared).some(problem => problem.includes('zz-test')),
     'a new homograph in entry data is reported')
   assert(findHomographs(real).has('found'))
+  // BUB-561: withdrawing the base-verb senses leaves some homographs (swimming, disappointed) with one sense. A shared
+  // form still has a rival entry, so it is never judged as single-sense, and the packet offers no withdrawn sense.
+  {
+    const fileEntries = new Map([...new Set([...shared.forms.values()].flat())].map(id =>
+      [id, JSON.parse(readFileSync(path.join(root, 'server/paper-dictionary/otter-data/entries', `${id.replace(':', '-')}.json`), 'utf8'))]))
+    const { moves } = JSON.parse(readFileSync(path.join(root, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
+    const sharedForms = [...shared.forms].filter(([, ids]) => ids.some(id => fileEntries.get(id).senses.length === 1))
+    assert(sharedForms.some(([form]) => form === 'swimming') && sharedForms.some(([form]) => form === 'disappointed'))
+    const probe = openOtterIndex({ filePath: path.join(directory, 'otter-shared.sqlite'), now: () => Date.UTC(2026, 11, 21) })
+    const sharedEntries = new Map([...real].filter(([id]) => fileEntries.has(id)))
+    sharedEntries.sharedForms = real.sharedForms
+    probe.syncEntries(sharedEntries)
+    indexPaper(probe, paperFor('paper-mock-shared', 'mock', sharedForms.map(([form]) => `They saw ${form} there.`).join(' ')),
+      { match: createIndexMatcher(sharedEntries), matcherVersion: 'test-1' })
+    const { items } = pendingForPaper(probe, fileEntries, 'paper-mock-shared')
+    for (const [form, ids] of sharedForms) {
+      const item = items.find(row => row.surface === form)
+      assert.deepEqual([...(item?.candidates ?? [])].sort(), [...ids].sort(), `${form}: every shared entry is a candidate`)
+      assert.equal(item.singleSense, null, `${form} has rival entries, so it is not judged as single-sense`)
+      for (const id of item.candidates) assert(!fileEntries.get(id).senses.some(sense => Object.hasOwn(moves, sense.senseId)), `${form}: no withdrawn sense offered`)
+    }
+    probe.close()
+    console.log(`ok shared forms with a one-sense entry stay out of single-sense: ${sharedForms.length} forms`)
+  }
   console.log('ok shared homograph forms cover the entry data')
   index.close()
 } finally {
@@ -755,6 +779,18 @@ try {
       `import json, sys; sys.path.insert(0, ${JSON.stringify(pyDir)}); from senseform import fold_form; print(json.dumps([fold_form(w) for w in json.loads(sys.argv[1])]))`,
       JSON.stringify(words)], { encoding: 'utf8' }))
     assert.deepEqual(pyFold, words.map(foldForm), 'neighbor.py fold_form and the shared foldForm agree')
+    // BUB-561: a library row of a withdrawn sense never votes under its old id.
+    const moved = JSON.parse(runPy(process.env.SENSE_PYTHON ?? 'python3', ['-I', '-c',
+      `import json, sys; sys.path.insert(0, ${JSON.stringify(pyDir)}); from senseform import live_row, read_moves
+M = read_moves()
+rows = [live_row({'e': k.split('#')[0], 's': k, 'src': src}, M) for k in M for src in ('agent', 'legacy')]
+T = {'w:a#s1': 'w:b#s2', 'w:a#s2': None, 'w:a#s3': 'w:a#s4'}
+print(json.dumps({'left': [r['s'] for r in rows if r and r['s'] in M], 'size': len(M),
+  'cases': [live_row({'e': 'w:a', 's': s, 'src': src}, T) for s, src in [('w:a#s1', 'agent'), ('w:a#s1', 'legacy'), ('w:a#s2', 'agent'), ('w:a#s3', 'legacy'), ('w:a#s9', 'legacy')]]}))`],
+    { encoding: 'utf8' }))
+    assert(moved.size > 0)
+    assert.deepEqual(moved.left, [], 'the neighbour library offers no withdrawn sense')
+    assert.deepEqual(moved.cases.map(row => row && `${row.e} ${row.s}`), ['w:b w:b#s2', null, null, 'w:a w:a#s4', 'w:a w:a#s9'])
     for (const [uk, us] of [['organised', 'organized'], ['neighbouring', 'neighboring'], ['laboured', 'labored'], ['coloured', 'colored'], ['travelled', 'traveled']]) {
       assert.equal(foldForm(uk), foldForm(us), `${uk} = ${us}`)
     }

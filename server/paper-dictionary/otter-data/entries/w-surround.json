@@ -55,12 +55,12 @@
     }
   ],
   "counts": {
-    "gaokao": 9,
+    "gaokao": 10,
     "mock": 36
   },
   "unassignedCounts": {
     "gaokao": 0,
-    "mock": 6
+    "mock": 4
   },
   "senses": [
     {
@@ -70,8 +70,8 @@
       "pronunciationId": "w:surround#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 9,
-        "mock": 30
+        "gaokao": 10,
+        "mock": 32
       },
       "folded": false,
       "examples": [
@@ -150,8 +150,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false
 }

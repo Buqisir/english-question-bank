@@ -77,12 +77,12 @@
     }
   ],
   "counts": {
-    "gaokao": 6,
-    "mock": 187
+    "gaokao": 7,
+    "mock": 225
   },
   "unassignedCounts": {
-    "gaokao": 1,
-    "mock": 4
+    "gaokao": 0,
+    "mock": 0
   },
   "senses": [
     {
@@ -128,7 +128,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 23
+        "mock": 39
       },
       "folded": false,
       "examples": [
@@ -178,10 +178,10 @@
       "glossZh": "位于",
       "pronunciationId": "w:lie#p-main",
       "note": "过去式 lay。",
-      "origin": "mock",
+      "origin": "gaokao",
       "counts": {
-        "gaokao": 0,
-        "mock": 22
+        "gaokao": 2,
+        "mock": 40
       },
       "folded": false,
       "examples": [
@@ -216,7 +216,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 100
+        "mock": 108
       },
       "folded": false,
       "examples": [
@@ -424,8 +424,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:lie-ahead",
     "w:lie-around",
