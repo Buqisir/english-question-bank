@@ -363,5 +363,30 @@
     "seq": 74,
     "outputFile": "otter-resolution--s3--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 69,
+    "outputFile": "otter-rejuvenate--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-rest--s10--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-rest--s8--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-retire--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-revise--s2--b039--v3.svg",
+    "note": ""
   }
 ]

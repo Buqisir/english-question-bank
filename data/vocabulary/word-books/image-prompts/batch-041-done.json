@@ -468,5 +468,60 @@
     "seq": 97,
     "outputFile": "otter-drug--s3--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 91,
+    "outputFile": "otter-drop--s11--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 94,
+    "outputFile": "otter-drop--s14--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-drop--s10--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-dry--s4--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 99,
+    "outputFile": "otter-dry--s6--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 101,
+    "outputFile": "otter-ear--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 93,
+    "outputFile": "otter-drop--s13--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 102,
+    "outputFile": "otter-easy--s4--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "otter-eat--s5--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 105,
+    "outputFile": "otter-edge--s8--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 107,
+    "outputFile": "otter-either-way--s1--b041--v3.svg",
+    "note": ""
   }
 ]

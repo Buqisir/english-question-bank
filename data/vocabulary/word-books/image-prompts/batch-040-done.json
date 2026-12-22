@@ -408,5 +408,45 @@
     "seq": 84,
     "outputFile": "otter-bank--s5--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-bad-actor--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 85,
+    "outputFile": "otter-bank--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 86,
+    "outputFile": "otter-bank--s9--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-balance-out--s1--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-bar--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 88,
+    "outputFile": "otter-bar--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-bark--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "otter-basket--s4--b040--v3.svg",
+    "note": ""
   }
 ]
