@@ -2634,8 +2634,32 @@ button:disabled {
   .concierge-series-row::-webkit-scrollbar {
     display: none;
   }
-  .concierge-series-row > * {
+  .concierge-series-row > :not(.concierge-browse-chip-divider) {
     flex: 0 0 auto;
+  }
+  /* 右缘淡出，提示右边还有；末尾留同样宽的空白，滚到头时最后一枚不被盖住，放得下时也看不出来。 */
+  .concierge-series-row {
+    --concierge-row-fade: 32px;
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--concierge-row-fade)), transparent);
+  }
+  .concierge-series-row::after {
+    content: '';
+    flex: 0 0 calc(var(--concierge-row-fade) - 8px);
+    align-self: stretch;
+  }
+}
+/* 鼠标没法横滑：同样的宽度露出细滚动条，多出来的高用负外边距抵掉，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: fine) {
+  .concierge-series-row {
+    scrollbar-width: thin;
+    scrollbar-color: var(--eqb-color-border-strong) transparent;
+    height: 44px;
+    align-items: flex-start;
+    margin-bottom: -16px;
+  }
+  .concierge-series-row > .concierge-browse-chip-divider {
+    align-self: flex-start;
+    height: 16px;
   }
 }
 
@@ -3303,7 +3327,7 @@ p.concierge-empty {
   .concierge-browse-chips::-webkit-scrollbar {
     display: none;
   }
-  .concierge-browse-chips > * {
+  .concierge-browse-chips > :not(.concierge-browse-chip-divider) {
     flex: 0 0 auto;
   }
   /* 浏览页跟首页同一高度（全站过渡一期 BUB-499 D 项：原来手机上进浏览全部搜索框一帧下移 16px）。 */
