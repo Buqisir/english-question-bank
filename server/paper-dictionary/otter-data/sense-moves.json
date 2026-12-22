@@ -32,7 +32,8 @@
     "w:training#s3": "w:train#s2",
     "w:used#s4": "w:use#s1",
     "w:disappointed#s2": "w:disappoint#s1",
-    "w:gifted#s3": "w:gift#s4"
+    "w:gifted#s3": "w:gift#s4",
+    "w:frightened#s2": "w:frighten#s1"
   },
   "rehome": {
     "w:used-to-do#s1": "w:used-to#s1",

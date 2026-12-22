@@ -4,18 +4,14 @@
   "kind": "word",
   "lists": [],
   "indexTier": "derived",
-  "derivedFrom": "w:standard",
+  "derivedFrom": "w:standardize",
   "morphology": {
     "kind": "derivation",
     "parts": [
       {
-        "text": "standard",
+        "text": "standardize",
         "kind": "base",
-        "entryId": "w:standard"
-      },
-      {
-        "text": "ize",
-        "kind": "suffix"
+        "entryId": "w:standardize"
       },
       {
         "text": "ed",
@@ -71,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

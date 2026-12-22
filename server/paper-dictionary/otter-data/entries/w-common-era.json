@@ -1,0 +1,62 @@
+{
+  "entryId": "w:common-era",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Common",
+      "Era"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Common",
+        "Era"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "headword": "Common Era",
+  "senses": [
+    {
+      "senseId": "w:common-era#s1",
+      "pos": "n.",
+      "glossZh": "公元",
+      "note": "缩写：CE。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:ce"
+  ]
+}

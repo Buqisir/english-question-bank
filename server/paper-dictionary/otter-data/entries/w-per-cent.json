@@ -32,8 +32,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-22",
   "headword": "per cent",
   "senses": [
     {
@@ -158,5 +158,8 @@
     "mock": 0
   },
   "origin": "gaokao",
-  "folded": false
+  "folded": false,
+  "relatedPhrases": [
+    "w:percent"
+  ]
 }

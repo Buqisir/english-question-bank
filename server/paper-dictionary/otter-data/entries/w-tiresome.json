@@ -1,0 +1,72 @@
+{
+  "entryId": "w:tiresome",
+  "headword": "tiresome",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tire",
+        "kind": "base",
+        "entryId": "w:tire"
+      },
+      {
+        "text": "some",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪəsəm/",
+    "us": "/ˈtaɪərsəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tiresome#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪəsəm/",
+        "us": "/ˈtaɪərsəm/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tiresome#s1",
+      "pos": "adj.",
+      "glossZh": "烦人的；令人厌倦的",
+      "pronunciationId": "w:tiresome#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

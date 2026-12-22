@@ -1,0 +1,85 @@
+{
+  "entryId": "w:confusion",
+  "headword": "confusion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:confuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "confuse",
+        "kind": "base",
+        "entryId": "w:confuse"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈfjuːʒn/",
+    "us": "/kənˈfjuːʒn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:confusion#p-main",
+      "ipa": {
+        "uk": "/kənˈfjuːʒn/",
+        "us": "/kənˈfjuːʒn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:confusion#s1",
+      "pos": "n.",
+      "glossZh": "困惑；迷惑",
+      "pronunciationId": "w:confusion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:confusion#s2",
+      "pos": "n.",
+      "glossZh": "混乱；混淆",
+      "pronunciationId": "w:confusion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

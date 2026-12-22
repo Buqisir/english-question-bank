@@ -1317,6 +1317,7 @@ evilRuntime.close()
     && (await getEntry({ w: 'can’t' })).statusCode === 404)
   check('an absent phrase returns 404', get('search', { w: 'unknown phrase' }).statusCode === 404)
   check('entry by ID resolves related phrase links', (await getEntry({ id: 'w:give' })).parsed?.relatedPhraseLinks?.[0]?.headword === 'give up')
+  check('a phrase entry links back to its word entry', (await getEntry({ id: 'w:give-up' })).parsed?.relatedPhraseLinks?.[0]?.entryId === 'w:give')
   const highlighted = async id => (await getEntry({ id })).parsed?.senses[0].examples[0].highlightRanges
     ?.map(([start, end]) => phraseText.slice(start, end)).join('|')
   check('phrase examples use the indexed fixed parts or contiguous range',

@@ -590,7 +590,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     },
     relatedPhrases(entry) {
       return [...new Set(entry.relatedPhrases)]
-        .map(id => phraseEntries.get(id))
+        // 短语词条指回同义的单词词条（artificial intelligence → AI）时，单词也能点过去。
+        .map(id => phraseEntries.get(id) ?? (entry.kind === 'phrase' ? searchById.get(id) : null))
         .filter(Boolean)
         .sort((a, b) => b.counts.gaokao - a.counts.gaokao || b.counts.mock - a.counts.mock
           || a.headword.localeCompare(b.headword, 'en'))

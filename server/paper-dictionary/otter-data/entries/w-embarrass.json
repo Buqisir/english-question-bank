@@ -1,0 +1,94 @@
+{
+  "entryId": "w:embarrass",
+  "headword": "embarrass",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbærəs/",
+    "us": "/ɪmˈbærəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:embarrass#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbærəs/",
+        "us": "/ɪmˈbærəs/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "embarrassed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "embarrasses",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "embarrassing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:embarrass#s1",
+      "pos": "v.",
+      "glossZh": "使尴尬；使难堪",
+      "pronunciationId": "w:embarrass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:embarrass#s2",
+      "pos": "adj.",
+      "form": "embarrassing",
+      "glossZh": "令人尴尬的",
+      "pronunciationId": "w:embarrass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

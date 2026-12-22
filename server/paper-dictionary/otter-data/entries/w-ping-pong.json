@@ -98,6 +98,9 @@
       "reason": "模仿击球声，非运动名称用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-22",
+  "relatedPhrases": [
+    "w:ping-pong-phrase"
+  ]
 }

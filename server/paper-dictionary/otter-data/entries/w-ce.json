@@ -134,6 +134,9 @@
       "reason": "无对应真题或模拟证据的领域缩写"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "relatedPhrases": [
+    "w:common-era"
+  ]
 }

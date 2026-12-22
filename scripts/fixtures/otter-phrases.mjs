@@ -39,7 +39,7 @@ export function installOtterPhraseFixture(root) {
     { entryId: 'w:make', headword: 'make',
       forms: [...['made', 'makes', 'making'].map(form => ({ form })), { form: 'maked', tags: ['nonstandard'] }], glossZh: '做' },
     { entryId: 'w:make-sure', headword: 'make sure', kind: 'phrase', glossZh: '确保' },
-    { entryId: 'w:give-up', headword: 'give up', kind: 'phrase', variants: ['gave up'], glossZh: '放弃' },
+    { entryId: 'w:give-up', headword: 'give up', kind: 'phrase', variants: ['gave up'], relatedPhrases: ['w:give'], glossZh: '放弃' },
     { entryId: 'w:make-up-ones-mind', headword: "make up one's mind", kind: 'phrase',
       variants: ["made up one's mind"], glossZh: '下定决心' },
     { entryId: 'w:due-to', headword: 'due to', kind: 'phrase', glossZh: '由于',

@@ -299,8 +299,8 @@ export function DictionaryEntry(props: EntryProps) {
       {!formBase?.first && baseSection}
       {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
-        <section aria-label="相关短语" className="otter-senses">
-          <h3>相关短语</h3>
+        <section aria-label={isPhrase ? '相关词条' : '相关短语'} className="otter-senses">
+          <h3>{isPhrase ? '相关词条' : '相关短语'}</h3>
           <div className="otter-actions">
             {relatedPhrases.slice(0, relatedOpen ? undefined : RELATED_PHRASE_LIMIT).map(({ entryId, headword }) => (
               <ButtonLink key={entryId} size="sm" lang="en"
