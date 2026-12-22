@@ -3,6 +3,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
@@ -2080,9 +2081,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const row of rows) {
         for (const [token] of tokens(row.text)) {
           const word = fold(token)
-          if (!wanted.has(word)) continue
-          if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
-          seen.get(row.paper_id).add(word)
+          // author's 也归到 author（otterMatch）：author 的写法变了，只有 author's 的卷也要重配。
+          for (const form of [word, nounPossessiveBase(word)]) {
+            if (form === null || !wanted.has(form)) continue
+            if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
+            seen.get(row.paper_id).add(form)
+          }
         }
       }
       yield

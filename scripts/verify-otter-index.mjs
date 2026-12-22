@@ -14,6 +14,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
 import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
@@ -67,6 +68,30 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.deepEqual(matcher(root)(rootPaper.paperId, Object.values(blocksOf(rootPaper))[0]).map(row => [row.entryId, row.surface]),
     [['w:contribute', 'contributed']])
   assert.equal(real.get('w:contribute')?.curriculumRoot, true, 'readMatchEntries carries curriculumRoot')
+  {
+    // 名词所有格归到去尾后的词，位置只盖名词；缩写和代词不去尾；词典里有的整词（o'clock）先认。
+    const match = createIndexMatcher(real)
+    const run = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+    const wordsIn = raw => run(raw).filter(row => !match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    for (const [raw, expected] of [
+      ["the author's view", 'w:author=author'], ['the author’s view', 'w:author=author'], ["both students' books", 'w:student=students'],
+      ['the STUDENTS’ books', 'w:student=STUDENTS'], ["the children's room", 'w:child=children'], ["others' needs", 'w:other=others'],
+      ["It is the man's.", 'w:man=man'], ["He said 'teachers'.", 'w:teacher=teachers'], ["at six o'clock", "w:o'clock=o'clock"],
+    ]) assert(wordsIn(raw).includes(expected), `${raw} -> ${expected}, got ${wordsIn(raw)}`)
+    for (const [raw, id] of [["It's late.", 'w:it'], ["Let's go.", 'w:let'], ['That’s all.', 'w:that'], ["Who's there?", 'w:who'], ["There's one.", 'w:there'],
+      ["one's way", 'w:one'], ["Here's Tom.", 'w:here'], ["She's here.", 'w:she'], ["Everyone's here.", 'w:everyone']]) {
+      assert(!wordsIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} is a contraction or a pronoun, got ${wordsIn(raw)}`)
+    }
+    const author = run("I like the author's view.").find(row => row.entryId === 'w:author')
+    assert.deepEqual([author.sentence, author.sentenceStart, author.start, author.end], [1, 0, 11, 17], 'the span covers the noun only')
+    assert(run("the author's view").strays.every(row => row.fold !== "author's"), 'a possessive that has an entry is no stray')
+    assert(run("Skimmyzz's view").strays.some(row => row.fold === "skimmyzz's"), 'one without an entry stays a stray as written')
+    const skipList = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'paper-dictionary/sense-judge/agent-skip-entries.json'), 'utf8'))
+    assert.deepEqual(skipList.groups.flatMap(group => group.entryIds).map(id => id.slice(2)).filter(word => !NOT_POSSESSIVE.has(word)), [],
+      'every function word of the skip list is kept out of possessives')
+    assert.deepEqual(["author's", 'authors’', "it's", "James'", "o'clock", "don't", "mother-in-law's", '', null].map(nounPossessiveBase),
+      ['author', 'authors', null, 'James', null, null, 'mother-in-law', null, null])
+  }
   {
     // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
     // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).

@@ -2,6 +2,7 @@
 // 主线程这边只做两件事：把选区换成（题组, 块定位, 块哈希, 块内 code point 区间），送给 insights worker 的 otterAt；
 // 再把 worker 回来的行对回选区，转成保留词条和义项（entry-redirects 在主线程的词典里）。查库只在 worker 里。
 import { codePointOffset, hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { leafLocator } from './otter.mjs'
 
 // 一次选区最多查这么多块（跨段划选也就两三块）。
@@ -65,6 +66,9 @@ export function matchSideRows({ spans, answers, word, otter, senseOf }) {
   const hits = []
   let match = null
   let wordRows = 0
+  // 点 author's 选中的是整个词，出现行只盖 author：结尾按去尾后的词对。
+  const possessiveBase = word ? nounPossessiveBase(word.surface) : null
+  const tail = possessiveBase === null ? 0 : [...word.surface].length - [...possessiveBase].length
   spans.forEach((span, at) => {
     const answer = answers?.[at]
     if (answer?.state !== 'ok') return
@@ -88,7 +92,7 @@ export function matchSideRows({ spans, answers, word, otter, senseOf }) {
             glossZh: entry.senses.slice(0, 2).map(item => item.glossZh).join('；') })
         continue
       }
-      if (!word || rowFrom !== span.from || rowTo !== span.to) continue
+      if (!word || rowFrom !== span.from || (rowTo !== span.to && rowTo !== span.to - tail)) continue
       wordRows += 1
       // 同一处挂了两个不同词条（歧义还没定）：和 git 读法一样不猜，退到按词形查词条。
       if (match && match.entry.entryId !== entry.entryId) { match = false; continue }

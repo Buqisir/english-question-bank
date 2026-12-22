@@ -1,6 +1,7 @@
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
   normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
@@ -150,11 +151,12 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       const cut = tokens(text).filter(t => t.index >= skip).map(t =>
         ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length }))
       const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
-      const add = (entry, fixed, extra, check = entry) => {
+      // cut：词尾不算进这一处的长度（author's 只盖 author）。
+      const add = (entry, fixed, extra, check = entry, cut = 0) => {
         const parts = []
         for (const j of fixed) {
-          if (fixed.includes(j - 1)) parts.at(-1)[1] = items[j].end
-          else parts.push([items[j].start, items[j].end])
+          if (fixed.includes(j - 1)) parts.at(-1)[1] = items[j].end - cut
+          else parts.push([items[j].start, items[j].end - cut])
         }
         const [start, end] = [parts[0][0], parts.at(-1)[1]]
         const span = indexPhraseOccurrence(raw, { start: origin, text }, [start, end],
@@ -164,14 +166,18 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         rows.set(JSON.stringify([row.entryId, row.sentence, row.start, row.end, row.parts]), row)
       }
       for (const [j, item] of items.entries()) {
-        const candidates = wordIndex.get(item.word)
+        // 先查整个词；查不到、又是名词所有格（author's、students'）时按去尾后的词查。
+        const base = wordIndex.has(item.word) ? null : nounPossessiveBase(item.word)
+        const word = base !== null && wordIndex.has(base) ? base : item.word
+        const cut = item.word.length - word.length
+        const candidates = wordIndex.get(word)
         if (candidates?.size) {
-          const exact = [...candidates].filter(e => fold(e.headword) === item.word)
-          const shared = ambiguous && Object.hasOwn(sharedForms, item.word)
-            ? sharedForms[item.word].map(id => entries.get(id)).filter(entry => entry && !entry.redirectTo) : []
+          const exact = [...candidates].filter(e => fold(e.headword) === word)
+          const shared = ambiguous && Object.hasOwn(sharedForms, word)
+            ? sharedForms[word].map(id => entries.get(id)).filter(entry => entry && !entry.redirectTo) : []
           const choices = shared.length > 1 ? shared : exact.length ? exact : [...candidates]
-          if (choices.length === 1) add(choices[0], [j])
-          else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true })
+          if (choices.length === 1) add(choices[0], [j], undefined, undefined, cut)
+          else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true }, undefined, cut)
         } else if (strays && /^\p{L}/u.test(item.word)) {
           const span = indexPhraseOccurrence(raw, { start: origin, text }, [item.start, item.end])
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,

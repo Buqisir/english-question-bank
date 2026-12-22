@@ -11,7 +11,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
-export const OTTER_MATCHER_VERSION = 'otter-match-3'
+// otter-match-4：名词所有格（author's、students'）归到去尾后的词（nounPossessive.mjs）。
+export const OTTER_MATCHER_VERSION = 'otter-match-4'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
