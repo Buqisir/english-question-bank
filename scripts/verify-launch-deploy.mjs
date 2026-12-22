@@ -381,6 +381,10 @@ try {
     QUESTION_BANK_IMPORT_OPS_DB: fixtureDb,
     QUESTION_BANK_IMPORT_OPS_ROOT: importOpsRoot,
     QUESTION_BANK_BLOB_ROOT: blobRoot,
+    // Optional roots default to this checkout's data/, where other checks may have written (data/logs/similar-feedback).
+    QUESTION_BANK_SIMILAR_VECTORS_ROOT: join(fixtureDir, 'no-similar-vectors'),
+    QUESTION_BANK_SIMILAR_FEEDBACK_ROOT: join(fixtureDir, 'no-similar-feedback'),
+    QUESTION_BANK_LISTENING_REC_ROOT: join(fixtureDir, 'no-listening-rec'),
     QUESTION_BANK_FILE_STORE: 'local',
     QUESTION_BANK_PAPER_STORAGE_UUID: '',
     QUESTION_BANK_PAPER_STORAGE_MOUNT: '',
