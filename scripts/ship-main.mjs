@@ -35,7 +35,7 @@ import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
-import { selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
+import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
 import { runVerificationSchedule, verificationSchedulingPolicy } from './lib/verificationScheduler.mjs'
@@ -208,6 +208,7 @@ const pages = selectPageChecks({
   readSource: readRepoFile,
   listFiles: (dir) => git('ls-files', dir).split('\n').filter(Boolean),
 })
+const importGraph = createImportGraph({ exists: (file) => readRepoFile(file) !== null, readSource: readRepoFile })
 const selection = selectShipChecks({
   changedFiles,
   registered: listing.scripts,
@@ -215,6 +216,7 @@ const selection = selectShipChecks({
   durations,
   frequentlyRed,
   required: pages.required,
+  importClosure: (script) => importGraph.closure([script]),
   readSource: (script) => {
     const file = path.join(rootDir, script)
     return existsSync(file) ? readFileSync(file, 'utf8') : null

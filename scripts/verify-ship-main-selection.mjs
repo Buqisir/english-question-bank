@@ -8,7 +8,9 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { needsAppBuild, referencedChanges, selectShipChecks, splitGroupOf } from './lib/shipMainSelection.mjs'
+import {
+  needsAppBuild, pinsOutput, referencedChanges, scannedChanges, selectShipChecks, splitGroupOf,
+} from './lib/shipMainSelection.mjs'
 import {
   importSpecifiers, pageViews, createImportGraph, selectPageChecks, visitedViews, workflowSeamScripts,
 } from './lib/shipMainPageChecks.mjs'
@@ -270,6 +272,55 @@ check('real repo: 12-10/11 misses are now required locally (a3-imposition, reord
   assert.ok(Object.hasOwn(pick(['server/vocabulary-data/gaokao-frequency-source-content-v1.json']), 'scripts/verify-paper-dictionary.mjs'))
   // Boundary: test fixtures and docs pick page checks only through direct references.
   assert.ok(Object.keys(pick(['docs/agents/testing-cadence.md'])).length === 0)
+})
+
+// BUB-372: 9f3bf224 changed the font block embedded in every print HTML. main went red on fixed
+// hashes and on a directory-wide declaration parity check, none of which named the changed files.
+check('a fixed-output check runs when its import graph reaches the change; slower ones than its limit are listed', () => {
+  const digest = 'ab'.repeat(32)
+  const pinned = { 'scripts/verify-pinned.mjs': `render() === '${digest}'`, 'scripts/verify-pinned-far.mjs': `render() === '${digest}'` }
+  const pick = (seconds) => selectShipChecks({
+    ...base,
+    registered: [...base.registered, ...Object.keys(pinned)],
+    durations: { ...base.durations, 'scripts/verify-pinned.mjs': seconds, 'scripts/verify-pinned-far.mjs': 1 },
+    readSource: (script) => pinned[script] ?? base.readSource(script),
+    importClosure: (script) => new Set(script === 'scripts/verify-pinned.mjs' ? [script, 'shared/print/fonts.mjs'] : [script]),
+    changedFiles: ['shared/print/fonts.mjs'],
+  })
+  assert.deepEqual(pick(185).reasons['scripts/verify-pinned.mjs'], ['pinned'])
+  assert.equal(pick(185).selected.includes('scripts/verify-pinned-far.mjs'), false)
+  assert.deepEqual(pick(300).deferred, [{ script: 'scripts/verify-pinned.mjs', seconds: 300, reasons: ['pinned'] }])
+  assert.equal(pinsOutput("createHash('sha256'); compare(snapshots)"), true)
+  assert.equal(pinsOutput("createHash('sha256')"), false)
+})
+
+check('a check that lists the directory of a changed file runs; top-level names and plain mentions do not count', () => {
+  const list = ['read', 'dirSync'].join('')
+  assert.deepEqual(scannedChanges(`${list}('shared/print')`, ['shared/print/fonts.d.mts', 'shared/other/a.mjs']), ['shared/print/fonts.d.mts'])
+  assert.deepEqual(scannedChanges(`${list}('shared')`, ['shared/print/fonts.d.mts']), [])
+  assert.deepEqual(scannedChanges("open('shared/print')", ['shared/print/fonts.d.mts']), [])
+})
+
+check('real repo: the BUB-372 font block change selects the checks that turned main red', () => {
+  const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
+    { cwd: rootDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
+  const read = (file) => {
+    const full = path.join(rootDir, file)
+    try { return statSync(full).isFile() ? readFileSync(full, 'utf8') : null } catch { return null }
+  }
+  const graph = createImportGraph({ exists: (file) => read(file) !== null, readSource: read })
+  const result = selectShipChecks({
+    changedFiles: ['shared/papersurface/paperFonts.mjs', 'shared/papersurface/paperFonts.d.ts'],
+    registered: listing.scripts,
+    splitChecks: listing.splitChecks,
+    durations: JSON.parse(read('scripts/lib/verificationDurations.json')),
+    readSource: read,
+    importClosure: (script) => graph.closure([script]),
+  })
+  for (const script of ['scripts/verify-companion-analysis-snapshots.mjs', 'scripts/verify-source-reference-scoring-v4.mjs',
+    'scripts/verify-paper-surface-mjs-declaration-parity.mjs']) {
+    assert.ok(result.selected.includes(script), `paperFonts.mjs must select ${script}`)
+  }
 })
 
 console.log(`\n${passed} passed, 0 failed`)
