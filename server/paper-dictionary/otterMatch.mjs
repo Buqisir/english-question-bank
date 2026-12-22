@@ -1,16 +1,17 @@
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
-  normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
+  isNounPossessive, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
+import { endsInParticle, hasMiddleObject, hasMiddleSlot, objectFits, phraseSlotForms } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
 export const tokens = text => [...text.matchAll(/[ap]\.\s*m\.?(?!\.?[\p{L}\p{M}\p{N}])|\p{L}[\p{L}\p{M}\p{N}]*(?:['‘’-][\p{L}\p{M}\p{N}]+)*(?:['’](?<=s['’]))?|\p{N}+|[^\s]/giu)]
 const slotWord = /^[\p{Script=Latin}\d][\p{Script=Latin}\p{M}\d'-]*$/u
-const possessive = /^(?:my|your|his|her|its|our|their|one's|.+(?:'s|s'))$/u
+const pronounPossessive = /^(?:my|your|his|her|its|our|their|one's)$/u
 const empty = /\b(?:grammar-fill)\b/u
 const gap = /__+[\s\d]*__+|_{3,}|_{2,}\s*\d+\s*_{2,}/u
 // 语法填空含空的句子（规则 gap-tokens-1，规划 12-19）：以前整句不建行（真题七成的句子因此没进索引，Owner 12-19
@@ -56,9 +57,9 @@ export const indexedWordEntry = entry => entry.lists?.some(list => list === '300
 
 // 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
 // 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。
-// 只展开带 one's 空位的 pattern.alternatives：生产快照上全展开抽 50 处有 15 处误配（all sorts of → sort of、seen you
-// → see you、tears spilling down → tear down、sb/sth 空位吞词），带 one's 的抽查没有误配。forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集，
-// 生产按增量重建只重建含这些变形的卷，不升 OTTER_MATCHER_VERSION。
+// 展开两种 pattern.alternatives：带 one's 空位的，和中间夹 sb/sth 宾语的（woke their mother up，BUB-509）。后一种要过
+// phraseSlots.mjs 的护栏：12-14 不加护栏全展开，抽 50 处有 15 处误配（tears spilling down → tear down、空位吞词）。没有空位的
+// 不展开（all sorts of → sort of、seen you → see you）；forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集。
 const INFLECTION_TAGS = ['past', 'participle', 'third-person']
 export function verbFormsOf(entries) {
   const forms = new Map()
@@ -76,15 +77,18 @@ export function verbFormsOf(entries) {
   return new Map([...forms].map(([head, set]) => [head, [...set].sort()]))
 }
 
+const isOnes = token => token?.slot === "one's"
+
 // 一个短语的全部匹配 pattern（原有的 + 首词变形展开的），和 locatePhraseOccurrence 核对用的补充形态（展开后的固定词，
 // 空位 one's 照写）。expanded 只列展开出来的那些，指纹用。
+// 原 pattern 带 one's 的也列进 checkForms：词条 forms 常漏掉 one's（put one's stamp on sth 的 form 是 put stamp on），核对时会全被丢。
 export function phrasePatternsOf(entry, verbForms, formsOf) {
   const base = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
     tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
   const seen = new Set(base.map(pattern => JSON.stringify(pattern)))
   const expanded = []
   for (const pattern of entry.pattern?.alternatives ?? []) {
-    if (typeof pattern[0] !== 'string' || !pattern.some(token => token?.slot === "one's")) continue
+    if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern))) continue
     for (const form of verbForms.get(fold(pattern[0])) ?? []) {
       const next = [form, ...pattern.slice(1)]
       const key = JSON.stringify(next)
@@ -93,7 +97,8 @@ export function phrasePatternsOf(entry, verbForms, formsOf) {
       expanded.push(next)
     }
   }
-  const checkForms = expanded.map(pattern => pattern.filter(token => typeof token === 'string' || token.slot === "one's")
+  const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => pattern.some(isOnes)), ...expanded]
+  const checkForms = checked.map(pattern => pattern.filter(token => typeof token === 'string' || isOnes(token))
     .map(token => typeof token === 'string' ? token : "one's").join(' '))
   return { patterns: [...base, ...expanded], expanded, checkForms }
 }
@@ -115,17 +120,21 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
   let built = 0
   const verbForms = verbFormsOf(entries)
+  const slotForms = phraseSlotForms(entries, fold, indexedWordEntry)
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
     if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
     if (entry.kind === 'phrase') {
-      const { patterns, checkForms } = phrasePatternsOf(entry, verbForms, formsOf)
+      const { patterns, expanded, checkForms } = phrasePatternsOf(entry, verbForms, formsOf)
       const check = checkForms.length ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])
-        phraseIndex.get(first).push({ entry, pattern, check })
+        // 夹宾语的：展开出来的都过护栏；原形的只管「动词开头、小品词结尾」（so … that、not only … but also 不管）。空位是 sb/sth、
+        // 以小品词结尾的短语首词都是动词（词条里核过），不用再查词性：key 在单词词条里没有动词形态，查了反而漏掉 key {sth} in。
+        const guarded = (hasMiddleSlot(pattern) && expanded.includes(pattern)) || (hasMiddleObject(pattern) && endsInParticle(pattern))
+        phraseIndex.get(first).push({ entry, pattern, check, guarded })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -183,9 +192,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
         }
-        for (const { entry, pattern, check } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
+        for (const { entry, pattern, check, guarded } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
           for (const fixed of matchPattern(pattern, items, j)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed)) add(entry, fixed, undefined, check)
+            if (fixed.length && followedAsRequired(entry, items, fixed) && (!guarded || objectFits(items, fixed, slotForms))) add(entry, fixed, undefined, check)
           }
         }
       }
@@ -222,7 +231,20 @@ function matchPattern(pattern, items, at, step = 0, fixed = []) {
     return item.word === fold(token) ? matchPattern(pattern, items, at + 1, step + 1, [...fixed, at]) : []
   }
   if (token.slot === "one's") {
-    return possessive.test(item.word) ? matchPattern(pattern, items, at + 1, step + 1, [...fixed, at]) : []
+    // on one's own 只认物主代词：on the company's own evaluation 不是「独自」。
+    const pronounOnly = pattern[step + 1] === 'own'
+    // 名词所有格前面可以还有一两个词：strike fear into a child's heart、in his brother's shadow。固定词只算带 's 的那个。
+    const owner = step === 0 || pronounOnly ? [0] : [0, 1, 2]
+    for (const skip of owner) {
+      const word = items[at + skip]?.word
+      if (!word || !slotWord.test(word)) return []
+      if (skip === 0 ? pronounPossessive.test(word) || (!pronounOnly && isNounPossessive(word)) : isNounPossessive(word)) {
+        // his brother's：先看有没有名词所有格，没有才认 his 自己。
+        const own = matchPattern(pattern, items, at + skip + 1, step + 1, [...fixed, at + skip])
+        if (own.length) return own
+      }
+    }
+    return []
   }
   const matches = []
   for (let length = 1; length <= 3 && slotWord.test(items[at + length - 1]?.word ?? ''); length++) {

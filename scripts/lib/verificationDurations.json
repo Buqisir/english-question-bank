@@ -173,6 +173,7 @@
   "scripts/verify-otter-entry-sources.mjs": 0.3,
   "scripts/verify-otter-incremental.mjs": 308,
   "scripts/verify-otter-index.mjs": 27.5,
+  "scripts/verify-otter-phrase-recall.mjs": 20,
   "scripts/verify-otter-insights-worker.mjs": 96.6,
   "scripts/verify-otter-insights.mjs": 1.5,
   "scripts/verify-otter-sense-misfits.mjs": 1.2,

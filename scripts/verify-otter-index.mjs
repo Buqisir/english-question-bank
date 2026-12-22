@@ -93,8 +93,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['author', 'authors', null, 'James', null, null, 'mother-in-law', null, null])
   }
   {
-    // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
-    // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
+    // A phrase with a one's slot or an object in the middle also matches its first word's inflected forms (from the
+    // verb entry's own forms); phrases without a slot are not expanded (all sorts of is not sort of, seen you is not see you).
     const match = createIndexMatcher(real)
     const phrasesIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
       .filter(row => match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
@@ -103,6 +103,49 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
     assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // BUB-509：夹宾语的动词变形、护栏、名词所有格、省略号旁断句。每条是一类，不是一个词。
+    for (const [raw, row] of [
+      // 夹宾语时首词变形
+      ['Their sons woke their mother up.', 'w:wake-sb-up=woke their mother up'],
+      ['They boiled the data down to a shape.', 'w:boil-sth-down-to-sth=boiled the data down to'],
+      ['He got things wrong.', 'w:get-sth-wrong=got things wrong'],
+      ['They kept the animals in check.', 'w:keep-sth-in-check=kept the animals in check'],
+      ['It instantly takes me back to my childhood.', 'w:take-back=takes me back'],
+      ['I am putting them back together.', 'w:put-together=putting them back together'],
+      // 护栏要留住的原形
+      ['Please hand it in.', 'w:hand-in=hand it in'],
+      ['He handed it in yesterday.', 'w:hand-in=handed it in'],
+      ['Key the number in and wait.', 'w:key-sth-in=Key the number in'],
+      ['When I picked Adam up, she sank down.', 'w:pick-up=picked Adam up'],
+      ['It took drivers’ eyes off the road.', 'w:take-off=took drivers’ eyes off'],
+      ['He put his coat on.', 'w:put-on=put his coat on'],
+      ['It was fine until I put it on this morning.', 'w:put-on=put it on'],
+      ['He often takes days off.', 'w:take-off=takes days off'],
+      ['I wanted to take some of that back.', 'w:take-back=take some of that back'],
+      ['You put words and pictures together.', 'w:put-together=put words and pictures together'],
+      ['I had let myself and Nick down.', 'w:let-sb-down=let myself and Nick down'],
+      // 名词所有格，前面可以还有限定词
+      ['He shook Adam’s hand last.', 'w:shake-ones-hand=shook Adam’s hand'],
+      ['Few things strike fear into a child’s heart like failing.', 'w:strike-fear-into-ones-heart=strike fear into a child’s heart'],
+      ['Now they put their stamp on it.', 'w:put-ones-stamp-on-sth=put their stamp on'],
+      // 省略号、引号旁边断句
+      ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
+      ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
+    ]) assert(phrasesIn(raw).includes(row), `${raw} → ${row}, got ${phrasesIn(raw).join('; ')}`)
+    for (const [raw, id] of [
+      ['They play a key role in science.', 'w:key-sth-in'],
+      ['Her hand was in mine.', 'w:hand-in'],
+      ['Her hands got covered in brown rust.', 'w:hand-in'],
+      ['This water is pumped down there.', 'w:water-sth-down'],
+      ['It happened a while ago and she then flew away.', 'w:while-sth-away'],
+      ['It puts stress on their bones.', 'w:put-on'],
+      ['Tears streamed down his face.', 'w:tear-down'],
+      ['She saw him and rushed off.', 'w:see-sb-off'],
+      ['He found a way out.', 'w:find-out'],
+      ['She had to deal with it.', 'w:have-to-do-with-sth'],
+      ['It was taking a back seat.', 'w:take-back'],
+      ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
+    ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       const run = (groupId, raw) => match('p', { raw, groupId, kind: 'paragraph', id: 'x', hash: hashPhraseBlock(raw) })
         .map(row => `${row.entryId}:${row.surface}`)
@@ -1306,6 +1349,13 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.curriculumRoot': () => changes('w:look', entry => ({ ...entry, lists: [], curriculumRoot: true })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.indexTier': () => changes('w:look', entry => ({ ...entry, lists: [], indexTier: 'derived' })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.redirectTo': () => changes('w:look', entry => ({ ...entry, redirectTo: 'w:see' })),
+  }
+  {
+    // hands 的复数标签决定 hand {sth} in 的护栏（her hands got covered in …），标签变了这个短语的指纹也要变。
+    const untagged = structuredClone(real.get('w:hand'))
+    untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') }))
+    const pair = hand => new Map([['w:hand', hand], ['w:hand-in', real.get('w:hand-in')]])
+    assert.notEqual(keyOf(pair(real.get('w:hand')), 'w:hand-in'), keyOf(pair(untagged), 'w:hand-in'), 'a plural tag of the first word reaches the phrase fingerprint')
   }
   const NOT_MATCHING = new Set(['entry.entryId', 'entry.version', 'entry.yiwuLists', 'entry.yiwuLists[]'])
   const covered = at => NOT_MATCHING.has(at) || Object.keys(FINGERPRINTED).some(path => path === at || at.startsWith(`${path}.`)
