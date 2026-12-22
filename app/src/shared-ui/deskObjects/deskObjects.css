@@ -279,24 +279,25 @@
 .eqb-desk-object[data-object='cards-small'] .eqb-desk-word { font-size: 13px; }
 .eqb-desk-object[data-object='cards-small'] .eqb-desk-word[data-long] { font-size: 12px; }
 
+/* 卡环：打在左上角的孔加一圈铁丝，跟着卡片一起缩。 */
 .eqb-desk-ring {
+  --ring-scale: var(--desk-scale, 1);
   position: absolute;
   z-index: 2;
-  top: -13px;
-  left: -7px;
-  width: 34px;
-  height: 34px;
+  top: calc(-16px * var(--ring-scale));
+  left: calc(-16px * var(--ring-scale));
+  width: calc(38px * var(--ring-scale));
+  height: calc(38px * var(--ring-scale));
 }
 
-.eqb-desk-object[data-object='cards-small'] .eqb-desk-ring {
-  top: -8px;
-  left: -5px;
-  width: 21px;
-  height: 21px;
-}
+.eqb-desk-object[data-object='cards-small'] .eqb-desk-ring { --ring-scale: 0.66; }
 
-.eqb-desk-ring circle { fill: none; stroke: var(--desk-metal); stroke-width: 2.6; }
-.eqb-desk-ring path { fill: none; stroke: var(--eqb-color-desk); stroke-width: 1.2; }
+.eqb-desk-ring path { fill: none; stroke-width: 2.5; }
+.eqb-desk-ring [data-part='hole'] { fill: #d0dbe0; stroke: rgb(27 43 51 / 0.2); stroke-width: 0.8; }
+.eqb-desk-ring [data-part='depth'] { fill: rgb(27 43 51 / 0.16); }
+.eqb-desk-ring [data-part='shade'] { stroke: rgb(27 43 51 / 0.09); stroke-linecap: round; }
+.eqb-desk-ring [data-part='wire'] { stroke: var(--desk-metal); }
+.eqb-desk-ring [data-part='light'] { stroke: #dfe8ec; stroke-width: 0.9; stroke-linecap: round; }
 
 /* ── PDF 册 ── */
 .eqb-desk-object[data-object='booklet'] {
