@@ -223,6 +223,8 @@ export function createPublicationReader(db, actor, onStaffRead = () => {}) {
       }
       return access.get(id)
     },
+    // The paper a group's source row names: where to look first for the group's asset (BUB-559).
+    groupPaperId: id => publicationSourceRef(query(`${groupSources} WHERE g.id = ?`).get(id)?.file_ref)?.[1] ?? null,
     groupHidden: id => sourceHidden(query(`${groupSources} WHERE g.id = ?`).get(id)?.file_ref),
     get hiddenGroups() {
       return query(`${groupSources} WHERE s.file_ref LIKE '%paper-assets/%'`).all()

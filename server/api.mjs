@@ -96,7 +96,7 @@ import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mj
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
-import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
 import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
@@ -111,7 +111,8 @@ import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAva
 import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { questionGroupOrderSql } from './question-bank/questionGroupOrder.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
-import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
+import { createPaperFacetIndexes, visibleFacetIndex } from './search/paperFacetIndexes.mjs'
+import { createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
 import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCounts } from './search/searchPhrases.mjs'
 import { createGroupSearchIndexStore, createGroupSearchRateLimiter, createGroupSearchRoutes } from './search/groupSearchIndex.mjs'
@@ -262,9 +263,9 @@ const singlePaperPromotionService = createPromotionWorkerService({
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
       step('groupSearch', () => groupSearchIndexStore.rewarm())
-      step('facets', () => teachingFacetIndex.invalidate())
+      step('facets', () => teachingFacetIndex.rewarm())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
-      step('grammarSingleBlank', () => grammarSingleBlankStore.invalidate())
+      step('grammarSingleBlank', () => void grammarSingleBlankStore.refresh())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
         questionGroupListCache.clear()
         scheduleQuestionGroupListPrewarm()
@@ -273,12 +274,13 @@ const singlePaperPromotionService = createPromotionWorkerService({
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
-const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 // Same staff actor the dictionary index uses for its background reads (otterService.mjs).
 const SIMILAR_VECTOR_BUILD_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 // Reads outside a request (background builds, health check, find-questions index) open their own
 // staff reader on a read-only DB: production paper dirs hold only versions/<v>/.
 const runWithStaffReader = action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action)
+// Teaching facets and the raw index of similar search, one read per paper, built in the background (BUB-559).
+const teachingFacetIndex = createPaperFacetIndexes({ paperAssetsDir, runWithReader: runWithStaffReader })
 const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
   runWithReader: runWithStaffReader,
@@ -299,10 +301,10 @@ const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
-const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir })
+const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
-  getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
+  getTeachingFacetIndex, paperAssetsDir, facetIndexes: teachingFacetIndex, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
 })
 const exportImplementation = createExportImplementation({
   rootDir,
@@ -341,6 +343,7 @@ const serverContext = {
   getQuestionGroupDetail,
   getPaperSurfaceAnalysisAvailabilityByGroupId,
   getTeachingFacetIndex,
+  paperFacetIndexes: teachingFacetIndex,
   invalidatePaperSurfaceAnalysisAvailability,
   invalidateTeachingFacetIndex,
   similarQuestionsStore,
@@ -394,7 +397,15 @@ function invalidatePaperSurfaceAnalysisAvailability() {
 
 function getTeachingFacetIndex() {
   const index = teachingFacetIndex.getIndex()
-  return new Map([...index].filter(([id, facets]) => !groupHidden(id) && !paperHidden(facets.paperId)))
+  return visibleFacetIndex(index, (id, facets) => !groupHidden(id) && !paperHidden(facets.paperId))
+}
+
+let libraryIndexesWarmed = false
+function warmLibraryIndexes() {
+  if (libraryIndexesWarmed) return
+  libraryIndexesWarmed = true
+  teachingFacetIndex.warm()
+  if (grammarSingleBlankEnabled()) setTimeout(() => void grammarSingleBlankStore.warm(), 2_000).unref()
 }
 
 function invalidateTeachingFacetIndex() {
@@ -687,6 +698,7 @@ const serverRoutes = [
   ...createHealthRoutes({
     openDatabase, openUserDatabase, authReadiness: () => authReadiness(),
     importOpsDbPath: importReviewDbPath, blobStore: configuredBlobStore, paperAssetsDir,
+    onReady: warmLibraryIndexes, // BUB-559: after the deploy's readiness probe, not during the start
   }),
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
@@ -4825,6 +4837,7 @@ async function handleRequest(request, response) {
         sendJson(response, 503, otterBusy)
         return true
       }
+      await waitForGrammarRefresh(grammarSingleBlankStore, url.pathname)
       if (await runRoutes(serverRoutes, {
         request,
         response,
@@ -5035,6 +5048,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
     // 找题检索的词面索引，排在向量之后（BUB-502）。
     groupSearchIndexStore.warm({ delayMs: 4000 })
+    // BUB-559: normally started by the first green /api/health/ready; this covers a server nobody probes.
+    setTimeout(warmLibraryIndexes, 60_000).unref()
     // BUB-506: build the listening-rec label snapshot in the background (sliced) so the first
     // my-space/overview after a restart does not build it on the main thread (3.6 s stall).
     setTimeout(() => {

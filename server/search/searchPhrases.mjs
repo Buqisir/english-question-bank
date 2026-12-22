@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { runSliced, syncLibraryScan } from './libraryScan.mjs'
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import {
@@ -146,7 +147,7 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
 
   function getSnapshot() {
     if (cache !== null) return cache
-    return adopt(build())
+    return adopt(syncLibraryScan('search-phrases', build))
   }
 
   /**
@@ -165,7 +166,8 @@ export function createSearchPhraseStore({ paperAssetsDir, phrasesDir, warn = con
   // 后台（体检、定时器）一律走自己的读者：定时器里 hasPublicationRequest() 可能继承了
   // 已经结束的请求上下文（库已关），所以有 runWithReader 就不用请求分支。
   async function readSnapshot() {
-    if (runWithReader) return runWithReader(() => getSnapshot())
+    if (cache !== null) return cache
+    if (runWithReader) return runWithReader(() => runSliced(snapshotSteps()))
     if (hasPublicationRequest()) return getSnapshot()
     throw new Error('[search-phrases] 请求之外读快照要传 runWithReader')
   }

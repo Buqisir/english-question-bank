@@ -1,0 +1,111 @@
+// BUB-559: indexes that read every published paper (300+ papers, 0.3–0.9 s of main-thread
+// CPU each in production). They are dropped on every publish, so building one inside the
+// request that needs it stalls everyone. Build them with runSliced() outside the request
+// and let requests await that build; a build that still runs in one go inside a request
+// goes through syncLibraryScan(), which logs it as `library-scan-sync` with the route.
+// scripts/verify-library-scans.mjs pins every whole-library loop in server/.
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
+import { currentRequestFields, logEvent } from '../observability.mjs'
+
+export const LIBRARY_SCAN_SLICE_MS = 8
+/** How long a request waits for an index before it is asked to retry. */
+export const LIBRARY_SCAN_WAIT_MS = 10_000
+
+const listeners = new Set()
+
+/** Calls `listener({ index, ms, route })` for each one-go build inside a request. */
+export function onLibraryScanSync(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Runs `build` in one go, logging it when a request is waiting on it. */
+export function syncLibraryScan(index, build) {
+  const request = currentRequestFields()
+  if (!request.reqId) return build()
+  const started = performance.now()
+  try {
+    return build()
+  } finally {
+    const entry = { ...request, index, ms: Math.round(performance.now() - started) }
+    logEvent('library-scan-sync', entry)
+    for (const listener of listeners) {
+      try { listener(entry) } catch { /* a listener never breaks the build */ }
+    }
+  }
+}
+
+export function drainSteps(steps) {
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) return value
+  }
+}
+
+/**
+ * Drains a step generator, handing the event loop back whenever a slice has held it for
+ * `sliceMs`. Returns null as soon as `isStale()` says the result would be outdated.
+ */
+export async function runSliced(steps, { sliceMs = LIBRARY_SCAN_SLICE_MS, isStale = () => false } = {}) {
+  let sliceStart = performance.now()
+  for (;;) {
+    if (isStale()) {
+      steps.return()
+      return null
+    }
+    const { done, value } = steps.next()
+    if (done) return value
+    if (performance.now() - sliceStart >= sliceMs) {
+      await yieldToEventLoop()
+      sliceStart = performance.now()
+    }
+  }
+}
+
+// Requests that waited for the same build would all resume in the same event-loop turn and
+// run their searches back to back: three added up to a 0.3-0.4 s stall. One resumes per turn.
+let resumeTurn = Promise.resolve()
+function nextResumeTurn() {
+  resumeTurn = resumeTurn.then(() => yieldToEventLoop())
+  return resumeTurn
+}
+
+/**
+ * Waits until every index is built: 'ready', 'timeout' or 'failed'. An index is
+ * { isWarm(), build() } where build() shares one build among its callers. A publish
+ * while waiting drops an index again, so the check repeats until the deadline.
+ */
+export async function awaitLibraryIndexes(indexes, waitMs = LIBRARY_SCAN_WAIT_MS) {
+  if (indexes.every(index => index.isWarm())) return 'ready'
+  let timer
+  const deadline = new Promise(resolve => { timer = setTimeout(resolve, waitMs, 'timeout') })
+  try {
+    for (;;) {
+      const cold = indexes.filter(index => !index.isWarm())
+      if (!cold.length) return 'ready'
+      const outcome = await Promise.race([
+        Promise.all(cold.map(index => index.build())).then(() => 'built', () => 'failed'),
+        deadline,
+      ])
+      if (outcome !== 'built') return outcome
+    }
+  } finally { clearTimeout(timer) }
+}
+
+export const LIBRARY_INDEX_BUSY = Object.freeze({
+  error: '检索索引正在准备，请稍后再试', code: 'SEARCH_INDEX_LOADING', retryable: true,
+})
+
+/** Sends the retryable 503 and returns false unless the indexes are ready. */
+export async function libraryIndexesReady(indexes, { response, context }, waitMs = LIBRARY_SCAN_WAIT_MS) {
+  const deadline = performance.now() + waitMs
+  for (;;) {
+    if (indexes.every(index => index.isWarm())) return true
+    const left = deadline - performance.now()
+    if (left <= 0 || await awaitLibraryIndexes(indexes, left) !== 'ready') break
+    await nextResumeTurn() // a publish may land here: look again
+  }
+  response.setHeader?.('retry-after', '2')
+  context.sendJson(response, 503, LIBRARY_INDEX_BUSY)
+  return false
+}

@@ -28,6 +28,8 @@ const TENSES = ['present', 'past', 'progressive', 'present-perfect', 'past-perfe
 const MAX_LIMIT = 50
 const DEFAULT_LIMIT = 20
 const SIMILAR_DEFAULT = 5
+/** 按题号取题时等发布后重建的上限。 */
+const REFRESH_WAIT_MS = 3_000
 const MAX_ANSWER_BATCH = 50
 const QC_UPLOAD_MAX_BYTES = 1_000_000
 // 对答案限速：每个账号每分钟 60 次（练习纸一次取答案走批量接口，不走这里）。
@@ -212,6 +214,38 @@ function practicableItem(context, url, itemId) {
   return { snapshot, ...resolved }
 }
 
+/**
+ * 按题号取题。发布后旧快照先顶着（BUB-559），刚返修的卷在里面对不上版本：没取全而且正在重建，
+ * 就等它换好（最多 REFRESH_WAIT_MS）再取一次，不把还在的题当成下线。撤下的卷再取还是没有。
+ */
+async function lookupItems(context, lookup, complete) {
+  const store = context.grammarSingleBlankStore
+  const attempt = () => {
+    try {
+      const value = lookup()
+      return { value, done: complete(value) }
+    } catch (error) {
+      if (error.status !== 404) throw error
+      return { error, done: false }
+    }
+  }
+  let result = attempt()
+  if (!result.done && store?.isRefreshing?.()) {
+    await store.settled(REFRESH_WAIT_MS)
+    if (!context.grammarSingleBlankPublicationReader) requestPublicationReader({ refresh: true }) // 等的时候可能又撤了卷
+    result = attempt()
+  }
+  if (result.error) throw result.error
+  return result.value
+}
+const always = () => true
+
+const PRINTS_DRAFT_BLOCKS = /^\/api\/(?:draft-papers|exports|my-space\/artifacts)(?:\/|$)/
+/** 草稿卷取题是同步的（resolveGrammarItemsForRequest）：会显示或打印题块的接口在进门时先等重建，不印缺题的卷。 */
+export async function waitForGrammarRefresh(store, pathname) {
+  if (store?.isRefreshing?.() && PRINTS_DRAFT_BLOCKS.test(pathname)) await store.settled(REFRESH_WAIT_MS)
+}
+
 function byQuestion({ context, url }) {
   const paperId = url.searchParams.get('paperId') ?? ''
   const questionId = url.searchParams.get('questionId') ?? ''
@@ -245,11 +279,11 @@ function userKey(context) {
 }
 
 function checkHandler(allow) {
-  return ({ context, input, url }) => {
+  return async ({ context, input, url }) => {
     const { itemId, response } = input ?? {}
     if (typeof response !== 'string' || response.length > 80) throw invalid('作答应为 80 字以内的文字')
     if (!allow(userKey(context))) throw new GrammarSingleBlankError('对答案太频繁，请稍后再试。', 429, 'GRAMMAR_SINGLE_BLANK_RATE_LIMITED')
-    const { item } = practicableItem(context, url, itemId)
+    const { item } = await lookupItems(context, () => practicableItem(context, url, itemId), always)
     return {
       apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION,
       itemId: item.itemId,
@@ -297,10 +331,11 @@ function similar({ context, url }) {
   }
 }
 
-function qcQueue({ context, url }) {
+async function qcQueue({ context, url }) {
   if (!ownerOrImportAgent(context)) throw new GrammarSingleBlankError('forbidden', 403, 'forbidden')
   const store = context.grammarSingleBlankStore
   if (!store) throw new GrammarSingleBlankError('语法单空题库未启用', 503, 'GRAMMAR_SINGLE_BLANK_UNAVAILABLE')
+  await store.settled?.()
   const limitRaw = url.searchParams.get('limit')
   const limit = limitRaw === null ? 500 : Number(limitRaw)
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) throw invalid('limit 应为 1–2000')
@@ -394,10 +429,10 @@ export function createGrammarSingleBlankRoutes({ now = Date.now } = {}) {
   return [
     route('GET', /^\/api\/grammar-single-blank\/facets$/, facets),
     route('GET', /^\/api\/grammar-single-blank\/items$/, list),
-    route('GET', /^\/api\/grammar-single-blank\/by-question$/, byQuestion),
+    route('GET', /^\/api\/grammar-single-blank\/by-question$/, input => lookupItems(input.context, () => byQuestion(input), always)),
     route('POST', /^\/api\/grammar-single-blank\/check$/, checkHandler(allowCheck), { json: true }),
-    route('POST', /^\/api\/grammar-single-blank\/answers$/, answers, { json: true }),
-    route('GET', /^\/api\/grammar-single-blank\/similar$/, similar),
+    route('POST', /^\/api\/grammar-single-blank\/answers$/, input => lookupItems(input.context, () => answers(input), result => !result.missing.length), { json: true }),
+    route('GET', /^\/api\/grammar-single-blank\/similar$/, input => lookupItems(input.context, () => similar(input), always)),
     route('GET', /^\/api\/grammar-single-blank\/qc-queue$/, qcQueue, { student: false }),
     defineRoute('PUT', /^\/api\/grammar-single-blank\/qc$/, uploadQc),
   ]

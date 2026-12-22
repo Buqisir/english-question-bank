@@ -9,7 +9,8 @@ import {
   blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
-import { createGrammarSingleBlankRoutes } from './routes.mjs'
+import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
 
 const display = stem => `${stem.before}____${stem.hint ? ` (${stem.hint})` : ''}${stem.after}`
 
@@ -538,6 +539,85 @@ test('routes: items filter by predicate voice and tense', async () => {
     assert.deepEqual(await blankNos('voice=active'), [58])
     const listed = await call(store, 'GET', '/api/grammar-single-blank/items?voice=passive')
     assert.ok(!JSON.stringify(listed.payload).includes('"voice"'), '题面不带语态字段')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('right after a repair is published, items asked for by id and draft blocks are complete; a withdrawn paper stays gone', async () => {
+  const { root, store: seed } = fixture()
+  try {
+    const assets = path.join(root, 'assets')
+    let gate = Promise.resolve() // holds the background rebuild where a real library would still be read
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {},
+      runWithReader: async action => { await gate; return action() } })
+    seed.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
+      entries: Object.fromEntries(seed.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })
+    const versions = { 'paper-2024-i': 1, 'paper-mock-x': 1, 'paper-2023-ii': 1 }
+    const reader = { assetPublication: paperId => versions[paperId] ? { source_asset_version: versions[paperId] } : null }
+    const before = (await call(store, 'GET', '/api/grammar-single-blank/items', { reader })).payload.items
+    const { itemId } = before.find(item => item.sources[0].paperId === 'paper-2023-ii')
+    const other = before.find(item => item.sources[0].paperId === 'paper-2024-i').itemId
+    const draftBlock = () => createDraftBlockKinds({
+      resolveGrammarItems: ids => resolveGrammarItemsForRequest({ grammarSingleBlankStore: store, grammarSingleBlankPublicationReader: () => reader }, ids, { enabled: true }),
+    }).kinds.get('grammar-single-blank').resolve({ itemIds: [itemId, other] })
+
+    // Publishes a repair of another part of the paper (same sentence, new version) and holds the rebuild.
+    const repair = version => {
+      for (const file of ['paper-asset.json', 'analyses/grammar-fill-analysis-v1.json']) {
+        const full = path.join(assets, 'paper-2023-ii/latest', file)
+        const document = JSON.parse(readFileSync(full, 'utf8'))
+        if (document.paper) document.paper.assetVersion = version
+        else document.sourceAssetVersion = version
+        writeFileSync(full, JSON.stringify(document, null, version))
+      }
+      versions['paper-2023-ii'] = version
+      let release
+      gate = new Promise(resolve => { release = resolve })
+      const rebuilt = store.refresh()
+      setTimeout(release, 40)
+      return rebuilt
+    }
+    const byId = [
+      ['GET', '/api/grammar-single-blank/by-question?paperId=paper-2023-ii&questionId=q-paper-2023-ii-61', null],
+      ['POST', '/api/grammar-single-blank/check', { itemId, response: 'on' }],
+      ['GET', `/api/grammar-single-blank/similar?itemId=${itemId}`, null],
+      ['POST', '/api/grammar-single-blank/answers', { itemIds: [itemId, other] }],
+    ]
+    let version = 1
+    for (const [method, pathname, body] of byId) {
+      const rebuilt = repair(++version)
+      assert.equal(store.isRefreshing(), true)
+      const { status, payload } = await call(store, method, pathname, { body, reader })
+      assert.equal(status, 200, pathname)
+      if (payload.missing) assert.deepEqual([payload.missing, payload.items.length], [[], 2])
+      await rebuilt
+    }
+
+    let rebuilt = repair(++version)
+    assert.equal(draftBlock().offlineCount, 1, 'without the wait the printed block would miss an item')
+    const started = performance.now()
+    await waitForGrammarRefresh(store, '/api/my-space/overview') // prints no block: does not wait
+    assert.ok(performance.now() - started < 20 && store.isRefreshing())
+    await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf')
+    assert.deepEqual([draftBlock().offlineCount, draftBlock().onlineCount], [0, 2])
+    await rebuilt
+
+    // Withdrawn: waiting does not bring it back.
+    rebuilt = repair(++version)
+    delete versions['paper-2023-ii']
+    for (const [method, pathname, body] of byId.slice(0, 3)) assert.equal((await call(store, method, pathname, { body, reader })).status, 404, pathname)
+    const batch = await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: [itemId, other] }, reader })
+    assert.deepEqual(batch.payload.missing, [itemId])
+    assert.equal(draftBlock().offlineCount, 1)
+    await rebuilt
+
+    // A rebuild that hangs: the wait is capped.
+    gate = new Promise(() => {})
+    void store.refresh()
+    const capped = performance.now()
+    await store.settled(30)
+    assert.ok(performance.now() - capped < 1000 && store.isRefreshing())
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

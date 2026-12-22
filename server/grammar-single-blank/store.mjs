@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { drainSteps, runSliced, syncLibraryScan } from '../search/libraryScan.mjs'
 import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { paperSourceLabel } from '../../shared/paperRegion.mjs'
@@ -166,11 +167,14 @@ function sourceTitle(paperId, asset, paper) {
  * 内存索引：请求只读这份快照。发布 / 撤卷 / 返修后由 afterPublish 调 invalidate()，另外每 10 分钟按文件签名对账一次
  * （没变的卷不重切），质检结果写回时立即失效。
  */
-export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = console.warn, now = Date.now }) {
+export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = console.warn, now = Date.now, runWithReader = null }) {
   const qcFile = path.join(rootDir, 'qc-v1.json')
   const papers = new Map()
   let cache = null
   let qcCache = null
+  let epoch = 0
+  let inflight = null
+  let outdated = false // 发布之后、重建完成之前：手里的快照缺刚换版本的卷
 
   function readQc() {
     const key = signature(qcFile)
@@ -239,6 +243,11 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   }
 
   function build() {
+    return drainSteps(buildSteps())
+  }
+
+  // 每卷让出一次，后台分片建（BUB-559）。
+  function* buildSteps() {
     const started = now()
     const qc = readQc()
     const qcKey = qcCache?.key ?? '-'
@@ -250,6 +259,7 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     if (existsSync(paperAssetsDir)) {
       for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
         if (!entry.isDirectory() || !PAPER_ID_PATTERN.test(entry.name)) continue
+        yield
         const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
         if (!paths) continue
         const files = {
@@ -297,12 +307,61 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
   }
 
   function getSnapshot() {
-    if (!cache || now() - cache.builtAt > CACHE_MS) cache = build()
+    if (cache && now() - cache.builtAt <= CACHE_MS) return cache
+    // 到了对账时间：旧快照先照用，后台分片重建再换。
+    if (cache && runWithReader) {
+      void warm()
+      return cache
+    }
+    cache = syncLibraryScan('grammar-single-blank', build)
     return cache
   }
 
   function invalidate() {
+    epoch += 1
     cache = null
+  }
+
+  /** 后台分片建，建好再整体换；途中又失效就接着重建（没变的卷不重切）。失败返回 null，下次再试。 */
+  function warm() {
+    if (!runWithReader) return Promise.resolve(null)
+    inflight ??= (async () => {
+      for (;;) {
+        const started = epoch
+        const snapshot = await runWithReader(() => runSliced(buildSteps(), { isStale: () => started !== epoch }))
+        if (!snapshot || started !== epoch) continue
+        cache = snapshot
+        return cache
+      }
+    })().catch(error => {
+      warn(`[grammar-single-blank] 后台建快照失败：${error?.message || error}`)
+      return null
+    }).finally(() => { inflight = null })
+    return inflight
+  }
+
+  /** 发布之后：旧快照先照用（读取时按本次请求的可见性滤），后台重建再换。没人用过就不建，免得白占内存。 */
+  function refresh() {
+    if (!runWithReader || !cache) { invalidate(); return Promise.resolve(null) }
+    epoch += 1
+    outdated = true
+    return warm().then(snapshot => {
+      outdated = false
+      if (!snapshot) cache = null // 重建失败就不再用旧快照，下个请求重建
+      return snapshot
+    })
+  }
+
+  /** 旧快照正在被换掉：按题号没取到的题，可能只是所属的卷刚换了版本。 */
+  const isRefreshing = () => outdated && inflight !== null
+
+  /** 等发布后的那次重建结束，最多 maxMs；没在重建就立刻返回。 */
+  async function settled(maxMs = Infinity) {
+    if (!isRefreshing()) return
+    if (maxMs === Infinity) { await inflight; return }
+    let timer
+    await Promise.race([inflight, new Promise(resolve => { timer = setTimeout(resolve, maxMs) })])
+    clearTimeout(timer)
   }
 
   /** 按指纹合并写入质检结果（导题账号或 Owner）。同一指纹后写的覆盖先写的。 */
@@ -382,5 +441,5 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     return stages
   }
 
-  return { getSnapshot, invalidate, writeQc, qcQueue }
+  return { getSnapshot, invalidate, isWarm: () => cache !== null, isRefreshing, refresh, settled, warm, writeQc, qcQueue }
 }

@@ -18,6 +18,7 @@ import {
 import { STEM_TYPE_RULE_VERSION, classifyStemType } from '../../shared/listening-rec/stemType.mjs'
 import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { LISTENING_EMBEDDING_VERSION, listeningProfileHash, listeningProfileText } from '../../shared/similar/listeningProfile.mjs'
+import { syncLibraryScan } from '../search/libraryScan.mjs'
 import { prepareVectorMatrixSteps } from '../search/similarVectors.mjs'
 import { listeningCalibrationFor, listeningVectorsFile, readListeningVectors, writeListeningVectors } from './listeningVectors.mjs'
 import { recordingClusterSteps, recordingShingles } from './recordings.mjs'
@@ -462,7 +463,7 @@ export function createListeningRecLabelStore({
       return cache
     }
     if (cache && now() - cache.builtAt <= CACHE_MS) return cache
-    const snapshot = build()
+    const snapshot = syncLibraryScan('listening-rec', build)
     // 生产卷目录只有 versions/<v>/，当前版本要从发布记录查：没有发布读者时只看得到旧布局，
     // 这样建出来的快照不完整，不缓存（同相似篇章向量）。
     if (!hasPublicationRequest()) {
