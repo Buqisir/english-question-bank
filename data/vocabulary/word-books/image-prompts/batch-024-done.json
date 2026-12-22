@@ -1713,5 +1713,15 @@
     "seq": 284,
     "outputFile": "otter-forecast--s1--b024r2--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 279,
+    "outputFile": "otter-whale--s1--b024r3--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 342,
+    "outputFile": "otter-fancy--s4--b024r2--v3.svg",
+    "note": ""
   }
 ]
