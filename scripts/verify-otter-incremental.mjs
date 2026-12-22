@@ -11,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { OTTER_GRAMMAR_FILL_INPUT_VERSION, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_MATCHER_VERSION, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -64,6 +64,16 @@ assert(papers.size >= 8, `real sample papers: ${papers.size}`)
     text: 'The children adored the old dog, and every guest adored the garden by noon.' }]
   papers.set('paper-mock-incremental-lemma', { ...base, groups: [group], paperId: 'paper-mock-incremental-lemma', tier: 'mock', title: 'lemma',
     listeningAnalysis: null })
+}
+{
+  // orchestra only as a possessive (orchestra's, orchestras'): the matcher files those under orchestra, so an edit of
+  // that entry must reach this paper too.
+  const base = structuredClone(papers.values().next().value)
+  const group = base.groups.find(item => item.passage?.paragraphs?.length)
+  group.passage.paragraphs = [{ paragraphId: `${group.passage.paragraphs[0].paragraphId}-possessive`,
+    text: 'We loved the orchestra’s sound, and both orchestras\' players came back.' }]
+  papers.set('paper-mock-incremental-possessive', { ...base, groups: [group], paperId: 'paper-mock-incremental-possessive', tier: 'mock',
+    title: 'possessive', listeningAnalysis: null })
 }
 {
   // A continuation-writing group as imports store it: the given opening lines are passage paragraphs.
@@ -357,6 +367,13 @@ try {
   const deleted = edited(map => map.delete(gone))
   await verifyCase(`deleted entry ${gone}`, entries, deleted, { expectRebuilt: papersOf(gone) })
 
+  // 3b. An entry a paper has only as a possessive: deleting it, and putting it back, both rebuild that paper.
+  assert.deepEqual(read(base, "SELECT surface FROM occurrence WHERE paper_id = 'paper-mock-incremental-possessive' AND entry_id = 'w:orchestra' ORDER BY start_cp")
+    .map(row => row.surface), ['orchestra', 'orchestras'])
+  const noOrchestra = edited(map => map.delete('w:orchestra'))
+  await verifyCase('deleted entry w:orchestra (possessive only)', entries, noOrchestra, { expectRebuilt: ['paper-mock-incremental-possessive'] })
+  await verifyCase('new entry w:orchestra (possessive only)', noOrchestra, entries, { expectRebuilt: ['paper-mock-incremental-possessive'] })
+
   // 4. A phrase over two indexed words that already match on their own (the words' inPhrase and counts change in
   // the papers that have it; their stats elsewhere must still equal a full rebuild).
   const pair = read(base, `SELECT a.entry_id AS first, b.entry_id AS second, lower(a.surface) AS w1, lower(b.surface) AS w2,
@@ -500,7 +517,7 @@ try {
     const run = await reconcile(file, entries)
     assert.equal(run.indexed, 0, `migration rebuilds nothing: ${run.lines.join(' | ')}`)
     assert(run.lines.some(line => /match keys written for \d+ entries; \d+ papers kept, no rebuild/.test(line)), run.lines.join(' | '))
-    assert.deepEqual(read(file, 'SELECT DISTINCT matcher_version FROM paper_index').map(row => row.matcher_version), ['otter-match-3'])
+    assert.deepEqual(read(file, 'SELECT DISTINCT matcher_version FROM paper_index').map(row => row.matcher_version), [OTTER_MATCHER_VERSION])
     assertSameIndex(file, base, 'migrated file')
     console.log('ok incremental migration: a file built with the same entries gets its keys and keeps every paper')
   }
@@ -528,7 +545,7 @@ try {
     db.close()
     const run = await reconcile(file, entries, { QUESTION_BANK_OTTER_HOLD_FULL_REBUILD: '0' })
     assert.equal(run.indexed, total, run.lines.join(' | '))
-    assert(run.lines.some(line => /ALERT full rebuild of every paper: matcher algorithm otter-match-2 -> otter-match-3/.test(line)))
+    assert(run.lines.some(line => line.includes(`ALERT full rebuild of every paper: matcher algorithm otter-match-2 -> ${OTTER_MATCHER_VERSION}`)))
     assertSameIndex(file, base, 'algorithm change')
   }
   {

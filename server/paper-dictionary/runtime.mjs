@@ -41,6 +41,7 @@ import { createUsageLedger, unavailableLedger } from '../paper-translation/usage
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { createSenseAssets, dedupeEntryAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
@@ -396,6 +397,12 @@ export function createPaperDictionaryRuntime({
     return { source, slices }
   }
 
+  // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。
+  function findWord(surface) {
+    const base = nounPossessiveBase(surface)
+    return otter?.find(surface) ?? (base === null ? null : otter?.find(base)) ?? null
+  }
+
   function completeWord({ stream, segment }) {
     const word = classifyCompleteEnglishWord(stream.text, segment.start, segment.end)
     return word?.start === segment.start && word.end === segment.end ? word : null
@@ -422,7 +429,7 @@ export function createPaperDictionaryRuntime({
     const occurrence = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
     // 没判义的行（senseId 为 null）照样给词条，只是不给本文义。
     const match = word && occurrence ? (occurrence.senseId ? senseFitsForm(occurrence, word.surface) : occurrence) : null
-    const found = word ? otter?.find(word.surface) : null
+    const found = word ? findWord(word.surface) : null
     // 选中的就是一个短语本身（in front of、made up her mind），但这一处没有预制的短语出现记录：git 分片里没有这份卷
     // （新卷、软发布卷），或这一行还没判义。按选中的字面走和查词框一样的搜索（词形、物主代词、拼写变体），
     // 给词条不给本文义。选区比短语大、或两段选区都不猜。
@@ -738,7 +745,7 @@ export function createPaperDictionaryRuntime({
     })
     const match = senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface)
     if (match) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
-    const entry = otter?.find(word.surface)
+    const entry = findWord(word.surface)
     if (entry && entry.kind !== 'phrase') {
       const noMatch = { status: 'none', match: null, phrase: null, otterSenseId: null }
       const occurrence = readOtterOccurrence(slice.stream, word)

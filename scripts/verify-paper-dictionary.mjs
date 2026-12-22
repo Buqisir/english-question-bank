@@ -1120,6 +1120,30 @@ evilRuntime.close()
           && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
             from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6 }]), JSON.stringify({ due, dueSpans }))
       }
+      {
+        // 点 give's（名词所有格）：前端给的选区带 's，底座的行只盖 give，要对得上；没有行时按去尾后的词查词条。
+        const ownText = "The give's price. It's give. The run’s end."
+        sideIndex.replacePaper(paperMeta('paper-side-possessive'), [{ blockKey: 'k-o', ordinal: 0, groupId: 'g', groupType: 'reading',
+          blockKind: 'paragraph', locator: 'p1', text: ownText, blockHash: hashPhraseBlock(ownText) }],
+        [{ blockKey: 'k-o', sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'give', entryId: 'w:give' }])
+        sideIndex.writeSenseAnnotations([{ paperId: 'paper-side-possessive', blockKey: 'k-o', sentence: 1, start: 4, end: 8, entryId: 'w:give',
+          senseId: 'w:give#s1', blockHash: hashPhraseBlock(ownText) }], { source: 'editor' })
+        activeSource = { ...phraseSource, paperId: 'paper-side-possessive', streams: [{ streamId: 'own', text: ownText, role: 'passage-body',
+          groupId: 'g', flow: true, length: ownText.length, leaves: [{ kind: 'paragraph', id: 'p1', start: 0, end: ownText.length }] }] }
+        const onOwn = async selectedText => {
+          const start = ownText.indexOf(selectedText)
+          return (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId: 'paper-side-possessive', sourceRevision: phraseSource.sourceRevision,
+            segments: [{ streamId: 'own', start, end: start + selectedText.length, selectedText }] }, sideContext)).parsed
+        }
+        const own = await onOwn("give's")
+        const noRow = await onOwn('run’s')
+        const contraction = await onOwn("It's")
+        activeSource = phraseSource
+        check('side rows: a possessive selection finds the row of its noun, with the in-text sense',
+          own.otter?.entryId === 'w:give' && own.otterSenseId === 'w:give#s1' && own.lookupSource === 'side-rows', JSON.stringify(own))
+        check('a possessive without a row falls back to the noun by its word form; a contraction does not',
+          noRow.otter?.entryId === 'w:run' && noRow.lookupSource === 'surface' && !contraction.otter, JSON.stringify({ noRow, contraction }))
+      }
       const staffOnly = await onPaper('paper-side-staff', 'made up her mind')
       check('side rows: a staff-only paper gives a student no rows (literal fallback, says hidden)',
         lastAt()?.args.staff === false && staffOnly.otter?.entryId === 'w:make-up-ones-mind' && staffOnly.otterSenseId === null
