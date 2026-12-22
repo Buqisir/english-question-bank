@@ -333,5 +333,60 @@
     "seq": 69,
     "outputFile": "otter-vote--s2--b045--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "otter-wait-out--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-waiting-to-happen--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 73,
+    "outputFile": "otter-wake--s4--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "otter-wake--s8--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-walk-of-life--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-virtual--s3--b045--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 76,
+    "outputFile": "otter-walk-out--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-wall--s8--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 78,
+    "outputFile": "otter-wander--s3--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-wander--s4--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-want--s4--b045--v3.svg",
+    "note": ""
   }
 ]

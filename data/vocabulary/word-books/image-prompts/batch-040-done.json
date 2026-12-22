@@ -328,5 +328,45 @@
     "seq": 66,
     "outputFile": "otter-atmosphere--s3--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 67,
+    "outputFile": "otter-attack--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-attempt--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 69,
+    "outputFile": "otter-attend--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "otter-attitude--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 72,
+    "outputFile": "otter-awful--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 73,
+    "outputFile": "otter-awkward--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 74,
+    "outputFile": "otter-back-off--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 75,
+    "outputFile": "otter-back--s19--b040--v3.svg",
+    "note": ""
   }
 ]

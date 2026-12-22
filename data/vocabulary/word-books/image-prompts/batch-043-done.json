@@ -418,5 +418,50 @@
     "seq": 85,
     "outputFile": "otter-open--s21--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 86,
+    "outputFile": "otter-operation--s7--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 88,
+    "outputFile": "otter-order-in--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 89,
+    "outputFile": "otter-original--s5--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-out-of-the-way--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 93,
+    "outputFile": "otter-out--s25--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-or-anything--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 92,
+    "outputFile": "otter-out-west--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 94,
+    "outputFile": "otter-out--s27--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 95,
+    "outputFile": "otter-out--s28--b043--v3.svg",
+    "note": ""
   }
 ]
