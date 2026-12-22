@@ -2627,35 +2627,42 @@ button:disabled {
 /* 中等宽度（平板、半屏窗口）放不下 11 个城市：和手机一样横滑，不折行，列表不下移。 */
 @media (min-width: 641px) and (max-width: 1099px) {
   .concierge-series-row {
+    --concierge-row-fade: 32px;
     flex-wrap: nowrap;
     overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .concierge-series-row::-webkit-scrollbar {
-    display: none;
-  }
-  .concierge-series-row > :not(.concierge-browse-chip-divider) {
-    flex: 0 0 auto;
-  }
-  /* 右缘淡出，提示右边还有；末尾留同样宽的空白，滚到头时最后一枚不被盖住，放得下时也看不出来。 */
-  .concierge-series-row {
-    --concierge-row-fade: 32px;
+    /* 四边让出 4px 给键盘焦点环，再用负外边距抵掉，位置不变。 */
+    padding: 4px;
+    margin: -4px;
+    /* 右缘淡出，提示右边还有；末尾留同样宽的空白，滚到头时最后一枚不被盖住，放得下时也看不出来。 */
     mask-image: linear-gradient(to right, #000 calc(100% - var(--concierge-row-fade)), transparent);
+    scroll-padding-inline: 4px var(--concierge-row-fade);
   }
   .concierge-series-row::after {
     content: '';
     flex: 0 0 calc(var(--concierge-row-fade) - 8px);
     align-self: stretch;
   }
+  .concierge-series-row > :not(.concierge-browse-chip-divider) {
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: coarse) {
+  .concierge-series-row {
+    scrollbar-width: none;
+  }
+  .concierge-series-row::-webkit-scrollbar {
+    display: none;
+  }
 }
 /* 鼠标没法横滑：同样的宽度露出细滚动条，多出来的高用负外边距抵掉，列表不下移。 */
 @media (min-width: 641px) and (max-width: 1099px) and (pointer: fine) {
   .concierge-series-row {
-    scrollbar-width: thin;
-    scrollbar-color: var(--eqb-color-border-strong) transparent;
-    height: 44px;
+    box-sizing: border-box;
+    height: 48px;
     align-items: flex-start;
     margin-bottom: -16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--eqb-color-border-strong) transparent;
   }
   .concierge-series-row > .concierge-browse-chip-divider {
     align-self: flex-start;
