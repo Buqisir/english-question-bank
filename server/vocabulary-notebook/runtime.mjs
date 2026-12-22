@@ -331,21 +331,21 @@ export function createVocabularyNotebookRuntime({
     const paper = indexedPaper(paperId, viewer)
     if (!paper) return null
     const tail = surface === null ? 0 : nounPossessiveTail(surface)
-    const place = anchor.blockKind === 'paragraph' && stream ? pagePlace(stream, anchor) : null
-    if (place) {
-      const block = paper.blocks.find(item => item.groupId === anchor.groupId && item.blockKind === 'paragraph' && item.paragraphId === place.piece.id)
-      const at = block && indexRangeOf(place.piece, block.text, place.from, place.to)
+    const place = anchor.source !== 'listening' && stream ? pagePlace(stream, anchor) : null
+    const paragraphId = place && anchor.blockKind === 'paragraph' ? place.piece.id : anchor.paragraphId
+    const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
+      anchor.source === 'listening'
+        ? item.blockKind === 'transcript' && item.paragraphId === anchor.segmentId && String(item.locator ?? '').endsWith(`:${anchor.sentenceId}`)
+        : (anchor.blockKind === 'paragraph' && item.blockKind === 'paragraph' && item.paragraphId === paragraphId)
+          || (anchor.blockKind === 'stem' && item.blockKind === 'stem' && item.questionId === anchor.questionId)
+          || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
+          || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
+    if (block && place) {
+      const at = indexRangeOf(place.piece, block.text, place.from, place.to)
       if (!at) return { block: null, rows: [] }
       return { block, rows: paper.rows.filter(row => row.blockKey === block.blockKey && row.sentenceStart + row.start === at[0]
         && (row.sentenceStart + row.end === at[1] || row.sentenceStart + row.end === at[1] - tail)) }
     }
-    const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
-      anchor.source === 'listening'
-        ? item.blockKind === 'transcript' && item.paragraphId === anchor.segmentId && String(item.locator ?? '').endsWith(`:${anchor.sentenceId}`)
-        : (anchor.blockKind === 'paragraph' && item.blockKind === 'paragraph' && item.paragraphId === anchor.paragraphId)
-          || (anchor.blockKind === 'stem' && item.blockKind === 'stem' && item.questionId === anchor.questionId)
-          || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
-          || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
     if (!block) return { block: null, rows: [] }
     const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
       && row.start === anchor.start && (row.end === anchor.end || row.end === anchor.end - tail))

@@ -12,7 +12,9 @@ import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { listCurrentPublications, loadPaperForIndex } from '../server/paper-dictionary/otterPublications.mjs'
+import { leafLocator } from '../server/paper-dictionary/otter.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from '../server/paper-dictionary/sideLookup.mjs'
+import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
 import { alignIndexText, indexRangeOf, leafPieces, locateFocusWord } from '../shared/paper-selection/indexText.mjs'
 import { buildSelectionSourceFromConsumption, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
@@ -24,6 +26,8 @@ const temp = mkdtempSync(path.join(tmpdir(), 'eqb-otter-blank-'))
 const bank = path.join(temp, 'bank.sqlite')
 const assets = path.join(temp, 'assets')
 const FAMILY = /(cloze|grammar|seven)/u
+// 正式内容改正过原文错字的段落，底座还是旧字：按规矩算 stale，等底座吃到改正后的文字。
+const REPAIRED = new Set(['para-2026-i-reading-c-2']) // 「一a major factor」改成「—a major factor」
 const codePoints = (text, at) => [...text.slice(0, at)].length
 
 try {
@@ -43,7 +47,23 @@ try {
   })
   const otter = { entryById: id => ({ entryId: id, kind: entries.get(id).kind, senses: [{ senseId: 's', glossZh: '' }] }) } // 匹配器读的词条不带义项，这里只看词条
 
-  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, words: 0, phrases: 0 }
+  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, other: 0, glossed: 0, words: 0, phrases: 0 }
+  // 没有空的块（阅读、题干、选项……）：哈希一样，或者只差中文注释的括号；每个词仍换到同一个词。
+  function checkPlain(paperId, blocks, stream, leaf, piece) {
+    const locator = leaf.sourceParts?.length ? piece.id : leafLocator(leaf)
+    const block = blocks.find(item => item.groupId === stream.groupId && item.locator === locator)
+    if (!block) return // 导语、说明这类不进底座
+    seen.other += 1
+    if (hashPhraseBlock(piece.text) !== block.blockHash) seen.glossed += 1
+    const aligned = alignIndexText(piece, block.text)
+    if (REPAIRED.has(locator)) { assert.equal(aligned, null, `${locator} 已经对得上，从名单里去掉`); return }
+    assert(aligned, `${paperId} ${locator} 对不上\n卷面 ${piece.text}\n底座 ${block.text}`)
+    for (const found of piece.text.matchAll(/[A-Za-z]+/gu)) {
+      const there = aligned.toIndex(found.index, found.index + found[0].length)
+      assert.equal(there && block.text.slice(...there), found[0], `${paperId} ${locator} ${found[0]}`)
+    }
+  }
+
   for (const ref of listCurrentPublications(openDatabase)) {
     const paper = await loadPaperForIndex({ openDatabase, paperAssetsDir: assets }, ref)
     if (!paper) continue // 这份卷不在目录里，生产上也不进底座
@@ -52,10 +72,10 @@ try {
     const { blocks, rows } = index.listPaperOccurrences(ref.paper_id, { viewer: { staff: true } })
     const source = await pageOf(ref.paper_id)
     for (const stream of source.streams) {
-      const family = FAMILY.exec(stream.groupId ?? '')?.[1]
-      if (!family) continue
-      for (const leaf of stream.leaves) for (const piece of leaf.kind === 'paragraph' ? leafPieces(stream.text, leaf) : []) {
-        if (!piece.blanks.length) continue
+      if (!stream.groupId) continue
+      const family = FAMILY.exec(stream.groupId)?.[1]
+      for (const leaf of stream.leaves) for (const piece of leafPieces(stream.text, leaf)) {
+        if (!piece.blanks.length) { checkPlain(ref.paper_id, blocks, stream, leaf, piece); continue }
         seen[family] += 1
         const where = `${ref.paper_id} ${piece.id}`
         const block = blocks.find(item => item.blockKind === 'paragraph' && item.groupId === stream.groupId && item.paragraphId === piece.id)
@@ -108,7 +128,7 @@ try {
   }
   index.close()
   // 样本够不够：三种题都有几十段，单词和短语都真的查到过。
-  assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100, JSON.stringify(seen))
+  assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100 && seen.other > 1000, JSON.stringify(seen))
   assert(seen.slowestChangedMs < 100, `改掉末词后 ${Math.round(seen.slowestChangedMs)} ms 才答对不上`)
   console.log(`ok blank paragraphs reach their dictionary rows, both ways: ${JSON.stringify(seen)}`)
 
@@ -128,6 +148,34 @@ try {
     assert.equal(alignIndexText(piece, written.replace('out', 'out there')), null, `${name}：多了字还认`)
     assert.equal(alignIndexText(piece, written.replace(mark(41), '')), null, `${name}：少了一个空还认`)
   }
+  // 中文注释：卷面统一写成「word (中文) next」，原文的括号全半角、两侧空白各式各样；别的括号和空白不放松。
+  const glossed = { text: 'Try judo (柔道) master, a cone (甜筒)60 costs (about 4) the (低价 引流): end (完)', blanks: [{ start: 33, end: 35, no: 60 }] }
+  for (const written of ['Try judo（柔道）master, a cone（甜筒）__60__ costs (about 4) the（低价 引流）: end（完）',
+    'Try judo(柔道) master, a cone (甜筒) ____ costs (about 4) the(低价 引流) : end (完) ', 'Try judo （ 柔道 ）master, a cone（甜筒） __60__ costs (about 4) the (低价 引流): end(完)']) {
+    const aligned = alignIndexText(glossed, written)
+    assert(aligned, written)
+    for (const found of glossed.text.matchAll(/[A-Za-z]+|柔道|甜筒/gu)) {
+      const there = aligned.toIndex(found.index, found.index + found[0].length)
+      assert.equal(written.slice(...there), found[0], written)
+      assert.deepEqual(aligned.toPage(...there), [found.index, found.index + found[0].length])
+    }
+    for (const [from, to] of [['柔道', '柔術'], ['(about 4)', '(about4)'], ['(about 4)', '（about 4）'], ['master', 'masters'], ['costs', 'cos ts']]) {
+      assert.equal(alignIndexText(glossed, written.replace(from, to)), null, `${from} → ${to} 还认`)
+    }
+  }
+  const table = { text: ' Rams v Cowboys', blanks: [] }
+  assert.deepEqual(alignIndexText(table, '[表: fig-1] Rams v Cowboys').toIndex(1, 5), [11, 15], '图表占位不算字')
+  assert.equal(alignIndexText(table, '[注: fig-1] Rams v Cowboys'), null)
+  // 注释在前、同一句里同形词有两处：浏览器手上没有底座原文，回卷面时取离得近的那一处。
+  const twice = 'In judo (柔道) a throw follows a throw.'
+  const twiceSource = { streams: [{ streamId: 's', text: twice, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: twice.length }] }] }
+  const inStore = 'In judo（柔道）a throw follows a throw.'
+  for (const nth of [0, 1]) {
+    const from = [...inStore.matchAll(/throw/gu)][nth].index
+    const there = locateFocusWord(twiceSource, { paragraphId: 'p', sentence: 1, start: from, end: from + 5, word: 'throw' })
+    assert.equal(there.start, [...twice.matchAll(/throw/gu)][nth].index, `第 ${nth + 1} 处 throw`)
+  }
+
   // 空很多、末词对不上：各种写法都要很快答「对不上」。
   for (const mark of [() => '____', no => `__${no}__`, no => `_____${no}_____`, no => `${no}. ____`, () => '____ ____']) {
     const numbers = Array.from({ length: 40 }, (_, n) => n + 1)

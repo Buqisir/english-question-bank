@@ -1001,8 +1001,8 @@ evilRuntime.close()
     const paperMeta = (paperId, visibility = 'public') => ({ paperId, versionName: 'v1', publicationDigest: 'd', visibility, tier: 'gaokao',
       year: 2025, title: paperId, shortTitle: paperId, matcherVersion: 'm' })
     const sideBlocks = (hash = null) => [
-      { blockKey: 'k-p1', ordinal: 0, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p1', text: phraseText,
-        blockHash: hash ?? hashPhraseBlock(phraseText) },
+      { blockKey: 'k-p1', ordinal: 0, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p1',
+        text: hash ? `${phraseText} More.` : phraseText, blockHash: hash ?? hashPhraseBlock(phraseText) },
       { blockKey: 'k-p2', ordinal: 1, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p2', text: laterText,
         blockHash: hashPhraseBlock(laterText) },
     ]
@@ -1062,8 +1062,9 @@ evilRuntime.close()
         judged.otter?.entryId === 'w:give' && judged.otterSenseId === 'w:give#s1' && judged.lookupSource === 'side-rows'
         && judged.phrases?.[0]?.entryId === 'w:give-up' && lastAt()?.timeoutMs === 300,
         JSON.stringify(judged))
-      check('side rows: the worker gets the block locator, hash and code point range, not text',
-        JSON.stringify(lastAt()?.args.spans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(phraseText), from: 4, to: 8 }]))
+      check('side rows: the worker gets the block locator, hash, code point range and the text as shown on the page',
+        JSON.stringify(lastAt()?.args.spans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(phraseText), from: 4, to: 8,
+          page: { text: phraseText, blanks: [] } }]))
       const unjudged = await onPaper(phraseSource.paperId, 'made')
       check('side rows: an unjudged word still gives its entry, without an in-text sense',
         unjudged.otter?.entryId === 'w:make' && unjudged.otterSenseId === null && unjudged.lookupSource === 'side-rows', JSON.stringify(unjudged))
@@ -1133,7 +1134,7 @@ evilRuntime.close()
         check('side rows: a phrase in a later half is looked up in its own source block, offsets from that block',
           due.otter?.entryId === 'w:due-to' && due.lookupSource === 'side-rows'
           && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
-            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6 }]), JSON.stringify({ due, dueSpans }))
+            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, page: { text: laterText, blanks: [] } }]), JSON.stringify({ due, dueSpans }))
       }
       {
         // 点 give's（名词所有格）：前端给的选区带 's，底座的行只盖 give，要对得上；没有行时按去尾后的词查词条。
