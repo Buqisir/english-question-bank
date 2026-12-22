@@ -1,8 +1,8 @@
-# 词图第 040 批（已出 319 张，画风 v3）
+# 词图第 040 批（共 334 张，画风 v3）
 
-第 040 批 = 「画满所有义项」圈三第九批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 039 的下 400 个，逐条判能不能画（已判 362 个：A 271 / B 48 / N 43；N 不配图；另有 38 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 040 批 = 「画满所有义项」圈三第九批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 039 的下 400 个，逐条判能不能画（已判 362 个：A 275 / B 59 / N 28；N 不配图；另有 38 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 2 句、补 15 条。
 
-统计：一个人 72 / 多人 148 / 只有手 28 / 无人 71（无人或只有手 31.0%）。例句：新写已批 319。
+统计：一个人 75 / 多人 158 / 只有手 29 / 无人 72（无人或只有手 30.2%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -60,7 +60,7 @@
 | 52 | arrest | v. 阻止；遏制 | A wide ditch arrested the fire. | 新写已批 | none | nature | On a hillside low flames have eaten the dry grass up to a broad bare ditch, and on the far side the wood stands untouched. |
 | 53 | arrive | v. 获得成功；得到认可 | When she saw her name in lights, she knew she had arrived. | 新写已批 | person | street | In front of a theater at night a young woman with a worn violin case looks up at a giant picture of her own face over the doors. |
 | 54 | artificial | adj. 做作的；不自然的；不真诚的 | The salesman gave us an artificial smile. | 新写已批 | person | public | Behind a counter a man in a stiff suit shows every tooth in a wide grin, but his eyes stay cold and tired. |
-| 55 | as it is | 短语 照原样；按现状 | They left his study as it was. | 新写已批 | none | home | In a quiet study with dust on everything glasses lie on an open book, a coat hangs on the chair and a pen rests in a dry ink pot. |
+| 55 | as it is | 短语 照原样；按现状 | Leave the room just as it is. | 新写已批 | none | home | In a quiet study with dust on everything glasses lie on an open book, a coat hangs on the chair and a pen rests in a dry ink pot. |
 | 56 | as you like | 短语 按自己的喜好；随意 | Decorate your cookies as you like. | 新写已批 | hands | home | Round a tray four small hands put nuts, berries and stars on cookies, every cookie quite different. |
 | 57 | ask for trouble | 短语 自找麻烦；自招祸患 | He is just asking for trouble. | 新写已批 | person | nature | In a meadow a boy tickles the nose of a huge sleeping bull with a long blade of grass. |
 | 58 | ask | v. 邀请 | He asked her to the summer dance. | 新写已批 | people | home | At a garden fence a blushing boy with a comb-flat parting holds out one flower, and a girl on the swing smiles. |
@@ -269,7 +269,7 @@
 | 261 | clean | adv. 完全地；彻底地 | The saw went clean through the log. | 新写已批 | hands | work | Two hands lift a saw away from a log that lies in two halves with smooth flat ends, sawdust below. |
 | 262 | clean | adj. 公平的；不犯规的 | It was a hard but clean tackle. | 新写已批 | people | sport | On a wet field a player slides on his side and touches only the ball with his boot, and the other player jumps clear over him. |
 | 263 | clear (sth) up | 短语 说清（疑点）；澄清（误会） | One look inside cleared up the mix-up. | 新写已批 | people | travel | At an airport two strangers with the same suitcase open both on the floor, one lifts out a tutu, the other a rugby boot, and they laugh. |
-| 264 | clear (sth) up | 短语 使（症状）消退 | Her rash cleared up in three days. | 新写已批 | person | home | At a bathroom mirror a girl strokes her smooth cheek with a smile, an almost empty tube of cream and a wad of cotton by the sink. |
+| 264 | clear (sth) up | 短语 使（症状）消退 | The cream cleared up her rash in three days. | 新写已批 | person | home | At a bathroom mirror a girl strokes her smooth cheek with a smile, an almost empty tube of cream and a wad of cotton by the sink. |
 | 265 | clear | adj. （砍伐）不留树木的 | The hill was cut clear last year. | 新写已批 | none | nature | A whole hillside is nothing but tree stumps and dry branches, and a sharp edge of forest starts at the next hill. |
 | 266 | clear | adv. 一直；远至 | From the tower you can see clear to the sea. | 新写已批 | person | travel | On top of a stone tower a girl leans on the wall and looks over fields, a town and hills to a thin line of water with a sail. |
 | 267 | clear | v. 变得通畅 | We waited for the road to clear. | 新写已批 | people | street | On a mountain road the last sheep of a flock leave the lane, and drivers lean on their open car doors. |
@@ -325,3 +325,18 @@
 | 317 | cool | n. 便携式保冷箱（cooler） | Put the drinks in the cooler. | 新写已批 | none | travel | On a sandy beach a small box with a thick lid stands open, juice boxes and a melon among lumps of ice inside. |
 | 318 | corn | n. （英）谷物；当地主要粮食作物 | The corn is ready to cut. | 新写已批 | none | nature | A field of tall ripe wheat with heavy ears runs up to a stone barn, a scythe leans on the gate. |
 | 319 | corner | 短语 出现转机；开始好转（turn a corner） | The patient has turned the corner. | 新写已批 | people | work | In a hospital bed an old man sits up and eats soup with a big appetite, and a nurse rolls the drip stand out of the room. |
+| 320 | acid | adj. 尖刻的；挖苦人的 | Her acid words made the baker blush. | 新写已批 | people | public | At a bakery counter a lady with curled lips and raised brows eyes a lopsided cake, and the baker behind it hangs his head and twists his apron. |
+| 321 | all right | 短语 好；那么 | All right, class, let's begin! | 新写已批 | people | school | At the front of a classroom a teacher claps both hands before an open book, and pupils hurry back to their chairs. |
+| 322 | barrier | n. 界限；关口 | She broke the four-minute barrier. | 新写已批 | people | sport | On a running track a woman breaks the tape with her chest, and beside the lane her coach jumps high with a stopwatch held up. |
+| 323 | body | n. 团体；机构 | The student body voted for longer breaks. | 新写已批 | people | school | In a school yard a great square of pupils in uniform all raise one hand, and a teacher on a box counts them. |
+| 324 | body | n. 人；个体 | Seven bodies squeezed into the tiny car. | 新写已批 | people | street | A tiny round car is packed to the roof with people, cheeks and palms pressed flat against every window. |
+| 325 | broadcast | adj. 广播的 | The storm gave the broadcast reporter no rest. | 新写已批 | people | work | On a sea wall in strong wind a reporter with an inside-out umbrella holds a microphone and talks into a television camera on a man's shoulder. |
+| 326 | career | adj. 职业的；把……当作职业的 | She is a career firefighter. | 新写已批 | person | work | In a fire station a white-haired woman in firefighter gear hangs up her helmet at the end of a long shelf of older and older helmets. |
+| 327 | black | 短语 吞噬时间或资源的事物（black hole） | The game was a black hole for his weekend. | 新写已批 | person | home | In a messy room a boy with tired eyes stares at a glowing screen, piles of dirty plates around his chair and the sun coming up behind the curtain. |
+| 328 | away | 短语 从……中获得启示或得出结论（take away from） | She took one lesson away from the fall. | 新写已批 | person | street | On a park bench a girl with a plaster on her knee ties her shoelaces into big double knots, a skateboard at her feet. |
+| 329 | charity | n. 宽容；仁爱 | He judged their mistake with charity. | 新写已批 | people | home | Before a broken window an old man smiles and pats a crying boy on the shoulder, and hands the ball back to him. |
+| 330 | chapter | n. （团体的）地方分会 | Our town has its own chapter of the bird club. | 新写已批 | people | nature | On a small hill about ten people with binoculars stand close together under a flag that shows a bird. |
+| 331 | clear out | 短语 腾出（一段时间） | She cleared out the afternoon for her son. | 新写已批 | people | work | At an office desk a woman crosses out three lines in a pocket diary and shuts her laptop with her elbow, and a small boy with a kite waits at the door. |
+| 332 | copy | n. 供刊印的文字；文案 | She writes copy for a toothpaste ad. | 新写已批 | hands | work | On a desk a hand with a pencil fills a sheet with wavy lines beside a sketch of a big smile, a tube of toothpaste standing next to it. |
+| 333 | cell | n. 器件中的小型功能单元 | Each cell of the panel turns light into power. | 新写已批 | none | close-up | Close view of a solar panel made of many equal squares, one square lifted out of its frame and lying in front with two thin wires. |
+| 334 | chart | n. （音乐销量等的）排行榜 | Her song topped the charts. | 新写已批 | people | work | In a recording room a singer with headphones round her neck lifts a framed shiny record above her head, and her band jumps for joy. |
