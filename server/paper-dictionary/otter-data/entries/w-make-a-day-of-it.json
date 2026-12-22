@@ -12,6 +12,7 @@
       "it"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "make",

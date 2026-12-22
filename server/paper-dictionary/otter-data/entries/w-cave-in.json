@@ -9,6 +9,7 @@
       "in"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "cave",

@@ -12,6 +12,7 @@
       "dust"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "be",

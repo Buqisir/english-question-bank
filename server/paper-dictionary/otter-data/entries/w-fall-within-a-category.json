@@ -11,6 +11,7 @@
       "category"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "fall",

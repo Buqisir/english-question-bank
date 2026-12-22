@@ -12,6 +12,7 @@
       "walk"
     ],
     "separable": false,
+    "modifiers": "walk",
     "alternatives": [
       [
         "take",

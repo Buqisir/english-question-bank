@@ -10,6 +10,7 @@
       "shape"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "get",

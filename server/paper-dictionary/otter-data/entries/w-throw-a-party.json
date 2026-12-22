@@ -10,6 +10,7 @@
       "party"
     ],
     "separable": false,
+    "modifiers": "party",
     "alternatives": [
       [
         "throw",

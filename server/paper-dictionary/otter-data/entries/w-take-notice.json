@@ -9,6 +9,7 @@
       "notice"
     ],
     "separable": false,
+    "modifiers": "notice",
     "alternatives": [
       [
         "take",

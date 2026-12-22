@@ -11,6 +11,7 @@
       "bandwagon"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "jump",

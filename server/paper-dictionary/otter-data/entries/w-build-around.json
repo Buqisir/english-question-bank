@@ -9,6 +9,7 @@
       "around"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "build",

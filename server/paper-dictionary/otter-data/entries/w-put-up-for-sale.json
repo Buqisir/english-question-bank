@@ -11,6 +11,7 @@
       "sale"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "put",

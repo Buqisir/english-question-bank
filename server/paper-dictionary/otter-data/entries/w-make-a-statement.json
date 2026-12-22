@@ -12,6 +12,7 @@
       "statement"
     ],
     "separable": false,
+    "modifiers": "statement",
     "alternatives": [
       [
         "make",

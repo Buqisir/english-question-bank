@@ -10,6 +10,7 @@
       "foundation"
     ],
     "separable": false,
+    "modifiers": "foundation",
     "alternatives": [
       [
         "lay",

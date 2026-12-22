@@ -10,6 +10,7 @@
       "look"
     ],
     "separable": false,
+    "modifiers": "look",
     "alternatives": [
       [
         "have",

@@ -11,6 +11,7 @@
       "fence"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "sit",

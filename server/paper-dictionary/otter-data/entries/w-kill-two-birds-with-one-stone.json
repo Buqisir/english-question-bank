@@ -13,6 +13,7 @@
       "stone"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "kill",

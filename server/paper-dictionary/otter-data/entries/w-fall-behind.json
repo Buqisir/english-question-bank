@@ -11,6 +11,7 @@
       "behind"
     ],
     "separable": false,
+    "modifiers": "behind",
     "alternatives": [
       [
         "fall",

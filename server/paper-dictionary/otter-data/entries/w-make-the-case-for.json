@@ -13,6 +13,7 @@
       "for"
     ],
     "separable": false,
+    "modifiers": "case",
     "alternatives": [
       [
         "make",

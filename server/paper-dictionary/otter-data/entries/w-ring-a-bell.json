@@ -10,6 +10,7 @@
       "bell"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "ring",

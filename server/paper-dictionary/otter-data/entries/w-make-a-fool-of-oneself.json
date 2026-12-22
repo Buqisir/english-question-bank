@@ -12,6 +12,7 @@
       "oneself"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "make",

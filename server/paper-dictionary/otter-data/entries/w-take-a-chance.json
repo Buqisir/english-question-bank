@@ -12,6 +12,7 @@
       "chance"
     ],
     "separable": false,
+    "modifiers": "chance",
     "alternatives": [
       [
         "take",

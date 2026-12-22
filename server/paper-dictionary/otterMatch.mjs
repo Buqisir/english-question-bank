@@ -5,7 +5,7 @@ import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { endsInParticle, hasMiddleObject, hasMiddleSlot, objectFits, phraseSlotForms } from './phraseSlots.mjs'
+import { MAX_MODIFIERS, endsInParticle, hasMiddleObject, hasMiddleSlot, isModifierSlot, modifiersFit, objectFits, phraseSlotForms, verbFits } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
@@ -58,6 +58,8 @@ export const indexedWordEntry = entry => entry.lists?.some(list => list === '300
 // 短语 pattern 首词的动词变形：「shake {one's} head」也匹配 shook his head、caught her eye。变形只取词条表里同拼写单词
 // 词条的标准动词形态（标签含 past / participle / third-person），不自己造规则；首词不是动词（so、out、in）就没有展开。
 // 展开两种 pattern.alternatives：带 one's 空位的，和中间夹 sb/sth 宾语的（woke their mother up，BUB-509）。后一种要过
+// 词条另有两个标记，只加给核过的词条（不标就和以前一样）：pattern.inflects 没有空位的动词短语也展开动词变形（shook off、
+// got along with），oneself 同时换成各人称（enjoyed ourselves）；pattern.modifiers 动词和固定名词之间可以夹修饰词（phraseSlots.mjs）。
 // phraseSlots.mjs 的护栏：12-14 不加护栏全展开，抽 50 处有 15 处误配（tears spilling down → tear down、空位吞词）。没有空位的
 // 不展开（all sorts of → sort of、seen you → see you）；forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集。
 const INFLECTION_TAGS = ['past', 'participle', 'third-person']
@@ -77,26 +79,61 @@ export function verbFormsOf(entries) {
   return new Map([...forms].map(([head, set]) => [head, [...set].sort()]))
 }
 
+// 名词复数（decision → decisions），只认规则写法：动词过去式也带 plural 标签，不能按标签取。
+export function nounPluralsOf(entries) {
+  const plurals = new Map()
+  for (const entry of entries.values()) {
+    if (entry.kind === 'phrase' || !entry.headword) continue
+    const head = fold(entry.headword)
+    const regular = new Set([`${head}s`, `${head}es`, `${head.slice(0, -1)}ies`])
+    const found = [...new Set((entry.forms ?? []).map(({ form }) => fold(form)).filter(form => regular.has(form)))].sort()
+    if (found.length) plurals.set(head, found)
+  }
+  return plurals
+}
+
 const isOnes = token => token?.slot === "one's"
 
 // 一个短语的全部匹配 pattern（原有的 + 首词变形展开的），和 locatePhraseOccurrence 核对用的补充形态（展开后的固定词，
 // 空位 one's 照写）。expanded 只列展开出来的那些，指纹用。
 // 原 pattern 带 one's 的也列进 checkForms：词条 forms 常漏掉 one's（put one's stamp on sth 的 form 是 put stamp on），核对时会全被丢。
-export function phrasePatternsOf(entry, verbForms, formsOf) {
+const ONESELF = ['myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'yourselves', 'themselves']
+
+// play {modifiers} role：由 tokens 展开，动词取全部变形；带 a/an/the 的名词也认复数（made better decisions、make mistakes）。
+function* modifierPatterns({ tokens: [verb, ...rest], modifiers }, verbForms, nounPlurals) {
+  const at = rest.indexOf(modifiers)
+  if (at < 0) return
+  const article = at > 0 ? rest[0] : null
+  for (const form of [verb, ...verbForms.get(fold(verb)) ?? []]) {
+    yield [form, { slot: 'modifiers', article }, ...rest.slice(at)]
+    if (article === null) continue
+    for (const plural of nounPlurals.get(fold(modifiers)) ?? []) {
+      yield [form, { slot: 'modifiers', article, plural: true }, plural, ...rest.slice(at + 1)]
+      yield [form, plural, ...rest.slice(at + 1)]
+    }
+  }
+}
+
+export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   const base = [...entry.pattern?.alternatives ?? [], ...formsOf(entry).map(text =>
     tokens(fold(text)).map(([token]) => token === "one's" ? { slot: token } : token))]
   const seen = new Set(base.map(pattern => JSON.stringify(pattern)))
   const expanded = []
-  for (const pattern of entry.pattern?.alternatives ?? []) {
-    if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern))) continue
-    for (const form of verbForms.get(fold(pattern[0])) ?? []) {
-      const next = [form, ...pattern.slice(1)]
-      const key = JSON.stringify(next)
-      if (seen.has(key)) continue
-      seen.add(key)
-      expanded.push(next)
-    }
+  const push = pattern => {
+    const key = JSON.stringify(pattern)
+    if (!seen.has(key)) expanded.push(pattern)
+    seen.add(key)
   }
+  for (const pattern of entry.pattern?.alternatives ?? []) {
+    if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern) || entry.pattern.inflects)) continue
+    const verbs = verbForms.get(fold(pattern[0])) ?? []
+    if (entry.pattern.inflects && pattern.includes('oneself')) {
+      for (const verb of [pattern[0], ...verbs]) for (const self of ONESELF) {
+        push([verb, ...pattern.slice(1).map(token => token === 'oneself' ? self : token)])
+      }
+    } else for (const form of verbs) push([form, ...pattern.slice(1)])
+  }
+  if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
   const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => pattern.some(isOnes)), ...expanded]
   const checkForms = checked.map(pattern => pattern.filter(token => typeof token === 'string' || isOnes(token))
     .map(token => typeof token === 'string' ? token : "one's").join(' '))
@@ -120,13 +157,15 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
   let built = 0
   const verbForms = verbFormsOf(entries)
+  const nounPlurals = nounPluralsOf(entries)
+  const allVerbForms = new Set([...verbForms.values()].flat())
   const slotForms = phraseSlotForms(entries, fold, indexedWordEntry)
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
     if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
     if (entry.kind === 'phrase') {
-      const { patterns, expanded, checkForms } = phrasePatternsOf(entry, verbForms, formsOf)
+      const { patterns, expanded, checkForms } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const check = checkForms.length ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
@@ -134,7 +173,12 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         // 夹宾语的：展开出来的都过护栏；原形的只管「动词开头、小品词结尾」（so … that、not only … but also 不管）。空位是 sb/sth、
         // 以小品词结尾的短语首词都是动词（词条里核过），不用再查词性：key 在单词词条里没有动词形态，查了反而漏掉 key {sth} in。
         const guarded = (hasMiddleSlot(pattern) && expanded.includes(pattern)) || (hasMiddleObject(pattern) && endsInParticle(pattern))
-        phraseIndex.get(first).push({ entry, pattern, check, guarded })
+        const slot = pattern.find(isModifierSlot)
+        const fits = slot ? (items, fixed) => modifiersFit({ words: items.slice(fixed[0] + 1, fixed[1]).map(item => item.word).filter(word => word !== '-'),
+          before: items[fixed[0] - 1]?.word, after: items[fixed.at(-1) + 1]?.word, verb: fold(entry.pattern.tokens[0]), slot, verbForms: allVerbForms })
+          : guarded ? (items, fixed) => objectFits(items, fixed, slotForms)
+            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms) : null
+        phraseIndex.get(first).push({ entry, pattern, check, fits, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -192,9 +236,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
         }
-        for (const { entry, pattern, check, guarded } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
+        for (const { entry, pattern, check, fits, whole } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
           for (const fixed of matchPattern(pattern, items, j)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed) && (!guarded || objectFits(items, fixed, slotForms))) add(entry, fixed, undefined, check)
+            if (fixed.length && followedAsRequired(entry, items, fixed) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
           }
         }
       }
@@ -247,6 +291,16 @@ function matchPattern(pattern, items, at, step = 0, fixed = []) {
     return []
   }
   const matches = []
+  if (isModifierSlot(token)) {
+    // 连字号单独成词（a 5-minute break），不算一个修饰词。
+    for (let length = 1, words = 0; words <= MAX_MODIFIERS; length++) {
+      const word = items[at + length - 1]?.word
+      if (word !== '-' && !slotWord.test(word ?? '')) break
+      if (word !== '-') words++
+      if (words <= MAX_MODIFIERS) matches.push(...matchPattern(pattern, items, at + length, step + 1, fixed))
+    }
+    return matches
+  }
   for (let length = 1; length <= 3 && slotWord.test(items[at + length - 1]?.word ?? ''); length++) {
     matches.push(...matchPattern(pattern, items, at + length, step + 1, fixed))
   }
@@ -257,11 +311,14 @@ const envelope = row => [row.sentenceStart + row.start, row.sentenceStart + row.
 const overlap = ([a, b], [c, d]) => a < d && c < b
 export function phraseWinners(rows, priority = () => 0) {
   const accepted = []
-  const parts = row => row.parts ?? [[row.start, row.end]]
+  // whole：中间夹修饰词的（made a lot of sense）按整段比长短，不让里面的 a lot of 抢走；和一字不差的词条（play a leading role in）
+  // 一样长时让后者。
+  const parts = row => row.whole ? [[row.start, row.end]] : row.parts ?? [[row.start, row.end]]
   const length = row => parts(row).reduce((sum, [a, b]) => sum + b - a, 0)
   const words = row => parts(row).reduce((sum, [a, b]) =>
     sum + [...row.sentenceText].slice(a, b).join('').split(/\s+/u).length, 0)
   for (const row of [...rows].sort((a, b) => priority(b) - priority(a) || words(b) - words(a) || length(b) - length(a) ||
+    Boolean(a.whole) - Boolean(b.whole) ||
     envelope(a)[0] - envelope(b)[0] || envelope(a)[1] - envelope(b)[1] || a.entryId.localeCompare(b.entryId))) {
     if (!accepted.some(previous => overlap(envelope(previous), envelope(row)))) accepted.push(row)
   }

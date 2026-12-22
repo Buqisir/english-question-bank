@@ -9,6 +9,7 @@
       "through"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "sail",

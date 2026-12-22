@@ -11,6 +11,7 @@
       "fun"
     ],
     "separable": false,
+    "modifiers": "fun",
     "alternatives": [
       [
         "have",

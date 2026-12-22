@@ -9,6 +9,7 @@
       "value"
     ],
     "separable": false,
+    "modifiers": "value",
     "alternatives": [
       [
         "add",

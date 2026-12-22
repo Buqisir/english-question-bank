@@ -13,6 +13,7 @@
       "horse"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "put",

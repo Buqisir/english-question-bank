@@ -10,6 +10,7 @@
       "nest"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "fly",

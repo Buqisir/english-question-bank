@@ -11,6 +11,7 @@
       "money"
     ],
     "separable": false,
+    "modifiers": "money",
     "alternatives": [
       [
         "make",

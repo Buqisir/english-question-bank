@@ -12,6 +12,7 @@
       "sleep"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "put",

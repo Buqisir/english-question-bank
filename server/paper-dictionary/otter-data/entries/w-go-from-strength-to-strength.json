@@ -12,6 +12,7 @@
       "strength"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "go",

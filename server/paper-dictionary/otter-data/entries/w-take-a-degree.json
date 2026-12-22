@@ -10,6 +10,7 @@
       "degree"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "take",

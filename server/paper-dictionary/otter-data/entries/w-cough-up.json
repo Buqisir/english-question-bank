@@ -9,6 +9,7 @@
       "up"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "cough",

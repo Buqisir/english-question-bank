@@ -11,6 +11,7 @@
       "idea"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "hit",

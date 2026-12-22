@@ -9,6 +9,7 @@
       "over"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "boil",

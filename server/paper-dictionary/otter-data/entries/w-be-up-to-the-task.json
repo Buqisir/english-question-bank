@@ -12,6 +12,7 @@
       "task"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "be",

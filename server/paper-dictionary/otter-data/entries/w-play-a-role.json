@@ -12,6 +12,7 @@
       "role"
     ],
     "separable": false,
+    "modifiers": "role",
     "alternatives": [
       [
         "play",

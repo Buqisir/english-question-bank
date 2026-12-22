@@ -11,6 +11,7 @@
       "mischief"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "get",

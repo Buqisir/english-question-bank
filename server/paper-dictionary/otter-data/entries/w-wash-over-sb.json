@@ -12,6 +12,7 @@
       }
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "wash",

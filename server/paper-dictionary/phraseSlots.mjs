@@ -13,6 +13,7 @@ const PRONOUNS = words('it him them me us you himself herself itself themselves 
   + 'someone somebody something anyone anybody anything nothing people things')
 // 前面是这些词，首词就是名词（a key role in、her hand was in）。that、this、her 后面也常接动词，不算。
 const BEFORE_NOUN = words('the a an my your its our their every each')
+const ARTICLE_OR_OWNER = words('a an the my your his her its our their')
 const SUBJECT = words('what that which who it he she this')
 // in、on 结尾、后面又接一个名词短语：in、on 是介词，不是小品词（put stress on their bones）。后面是时间、方式副词的不算。
 const PREPOSITION_TOO = words('in on')
@@ -31,6 +32,14 @@ export const endsInParticle = pattern => typeof pattern.at(-1) === 'string' && P
 
 // items：这一句的词（fold 过）；fixed：固定词的下标。首词不是动词、或中间那段不像宾语时返回 false。
 // forms：{ plurals 首词能当名词复数的, sForms 以 s 结尾的词形, participles 动词 -ing }，由 phraseSlotForms 从词条表取。
+// 没有空位的动词短语，变形展开出来的：前面是冠词、物主代词时首词是名词。首词也是名词复数、后面全是介词小品词时
+// （just steps away from our house、with smiles on），前面要有 it、who 这类主语才算；falls in love with 有实词，不受限。
+export function verbFits(items, fixed, forms) {
+  const before = items[fixed[0] - 1]?.word
+  if (BEFORE_NOUN.has(before)) return false
+  return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
+}
+
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
   if (at < 0) return true // 宾语不在中间
@@ -54,6 +63,35 @@ export function objectFits(items, fixed, forms) {
   const timeNext = DETERMINERS.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
   if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
   return true
+}
+
+// ——动词和固定名词之间夹修饰词（play an increasingly important role、made a lot of sense）——
+// 词条标 pattern.modifiers = 那个固定名词（或副词，fall far short）。空位 { slot: 'modifiers', article }：article 是词条里名词前的
+// 冠词，没有就是 null（pay attention）；plural 表示这个 pattern 用的是名词复数（made better decisions）。
+const REFLEXIVES = words('myself yourself himself herself itself ourselves yourselves themselves')
+const QUANTITY_OF = [['a', 'lot', 'of'], ['lots', 'of'], ['plenty', 'of'], ['a', 'bit', 'of'], ['a', 'little', 'bit', 'of'], ['a', 'great', 'deal', 'of'],
+  ['kind', 'of'], ['sort', 'of']]
+const OBJECT_PRONOUN = words('me him it them us you people')
+const MORE_DETERMINERS = words('one all more less much enough another further what such')
+export const MAX_MODIFIERS = 5
+export const isModifierSlot = token => token?.slot === 'modifiers'
+
+// words：中间夹的词（fold 过）；verb：首词原形；before、after：短语前后各一个词；verbForms：全部动词变形（不含原形）。
+export function modifiersFit({ words: between, before, after, verb, slot, verbForms }) {
+  // after：took my breath away、draw students' attention away from 是另外的短语。
+  if (BEFORE_NOUN.has(before) || after === 'away') return false
+  const prefix = QUANTITY_OF.find(words => words.every((word, i) => between[i] === word))
+  const middle = prefix ? between.slice(prefix.length) : between
+  if (middle.length > 4 || middle.some(word => NOT_IN_OBJECT.has(word) || OBJECT_PRONOUN.has(word) || REFLEXIVES.has(word))) return false
+  if (prefix) return slot.article === null
+  // had taken a good look：是完成时的 take，不是 have a look。
+  if (verb === 'have' && middle.some(word => verbForms.has(word))) return false
+  // carry the weight、taking the part：本来没有冠词的，只多一个限定词是另一个意思。
+  const ownerOrArticle = word => ARTICLE_OR_OWNER.has(word) || /['’]s$/u.test(word)
+  if (slot.article === null) return !(middle.length === 1 && ARTICLE_OR_OWNER.has(middle[0]))
+  // 单数可数名词前总有限定词：had taken | a good look 的 taken、go | terribly wrong 这类开头不是限定词的不算。
+  return Boolean(slot.plural) || DETERMINERS.has(middle[0]) || MORE_DETERMINERS.has(middle[0]) || ownerOrArticle(middle[0])
+    || (middle.length > 1 && ownerOrArticle(middle[1]))
 }
 
 // 只看进索引的单词词条：它们的词形一改，指纹就变，含这个词形的卷会重配，所以 sForms、participles 不用另进指纹。

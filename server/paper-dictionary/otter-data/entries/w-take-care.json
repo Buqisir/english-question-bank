@@ -12,6 +12,7 @@
       "care"
     ],
     "separable": false,
+    "modifiers": "care",
     "alternatives": [
       [
         "take",
