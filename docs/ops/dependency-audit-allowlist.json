@@ -12,15 +12,6 @@
     },
     {
       "scope": "server",
-      "advisory": "GHSA-c6wh-w8c3-cv3g",
-      "package": "glob",
-      "via": "archiver 7 -> archiver-utils -> glob",
-      "reason": "Same as GHSA-3g3m-2fjr-6pw4: no glob pattern or ignore option ever reaches archiver.",
-      "addedAt": "2026-12-09",
-      "reviewBy": "2027-03-09"
-    },
-    {
-      "scope": "server",
       "advisory": "GHSA-g3hv-75wg-m249",
       "package": "minimatch",
       "via": "archiver 7 -> archiver-utils/readdir-glob -> minimatch",
