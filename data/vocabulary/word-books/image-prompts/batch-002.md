@@ -832,11 +832,11 @@
 
 ## 172. quit（放弃（正在尝试的事））
 - 义项：`w:quit#s1`
-- 例句（新写，Owner 已批）：After falling ten times, he quit and walked home. / 别因为第一次很难就放弃。
-- 画面：Two small panels of the same boy learning to ride a bike: left, he falls and looks like giving up; right, he gets up and tries again with his friend's help.
+- 例句（新写，Owner 已批）：After falling ten times, he quit and walked home. / 摔了十次之后，他放弃了，走回家去。
+- 画面：A skate park: a boy walking away with his head down and his skateboard under his arm, the ramp empty behind him.
 - 避免：No text.
-- 中文 alt：男孩摔倒后爬起来再试，表示不要放弃。
-- 文件名：`gaokao-frequency-1368-quit--dont-quit-bike.svg`
+- 中文 alt：配图：摔了十次之后，他放弃了，走回家去。
+- 文件名：`gaokao-frequency-1368-quit--dont-quit-bike-r--v3.svg`
 
 ## 173. independent（独立的）
 - 义项：`w:independent#s2`
@@ -1664,11 +1664,11 @@
 
 ## 306. cheat（欺骗；骗取）
 - 义项：`w:cheat#s2`
-- 例句（新写，Owner 已批）：The seller cheated customers by pressing on the scale. / 诚实的店主从不欺骗顾客。
-- 画面：A fruit seller weighs apples on a simple scale and turns the scale so the customer can see it clearly; the customer smiles. Two people, one scale, a basket of apples.
-- 避免：No money, no thief; the point is fair, open weighing.
-- 中文 alt：店主把秤转向顾客让她看清，表示不欺骗顾客。
-- 文件名：`gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale.svg`
+- 例句（新写，Owner 已批）：The seller cheated customers by pressing on the scale. / 小贩偷偷压秤，欺骗顾客。
+- 画面：A market stall: a seller secretly pressing one finger on the scale pan under the fruit while a customer looks into her purse.
+- 避免：No numbers on the scale.
+- 中文 alt：配图：小贩偷偷压秤，欺骗顾客。
+- 文件名：`gaokao-frequency-1973-cheat--honest-shopkeeper-fair-scale-r--v3.svg`
 
 ## 307. twin（双胞胎之一）
 - 义项：`w:twin#s1`
@@ -1752,11 +1752,11 @@
 
 ## 317. recall（回忆）
 - 义项：`w:recall#s1`
-- 例句（已审）：Grandma recalled her wedding day as she opened the old box. / 我记不起把钥匙放在哪里了。
-- 画面：A woman stands in a hallway, hand on her forehead, searching her memory; thought bubble shows a coat pocket, a drawer and a table with question-like empty spaces.
-- 避免：No question marks or text.
-- 中文 alt：女子扶额回想钥匙放在哪里。
-- 文件名：`gaokao-frequency-1758-recall--cannot-recall-keys.svg`
+- 例句（新写，Owner 已批）：Grandma recalled her wedding day as she opened the old box. / 奶奶打开旧盒子，回忆起结婚那天。
+- 画面：A bedroom: an old woman smiling as she lifts a wedding veil out of an old open box, a framed wedding photo on the shelf.
+- 避免：No thought bubble.
+- 中文 alt：配图：奶奶打开旧盒子，回忆起结婚那天。
+- 文件名：`gaokao-frequency-1758-recall--cannot-recall-keys-r--v3.svg`
 
 ## 318. crucial（至关重要的）
 - 义项：`w:crucial#s1`
@@ -4096,11 +4096,11 @@
 
 ## 674. dare（敢）
 - 义项：`w:dare#s1`
-- 例句（已审）：Only one girl dared to touch the big snake. / 她不敢问老师问题。
-- 画面：In class, a shy girl half-raises her hand, then pulls it back, peeking at the teacher.
+- 例句（新写，Owner 已批）：Only one girl dared to touch the big snake. / 只有一个女孩敢摸那条大蛇。
+- 画面：A zoo talk: a girl stretching out her hand to touch a big snake held by a keeper while other children step back.
 - 避免：No text.
-- 中文 alt：她不敢向老师提问。
-- 文件名：`gaokao-frequency-1903-dare--shy-girl-not-dare-ask.svg`
+- 中文 alt：配图：只有一个女孩敢摸那条大蛇。
+- 文件名：`gaokao-frequency-1903-dare--shy-girl-not-dare-ask-r--v3.svg`
 
 ## 675. appropriate（合适的）
 - 义项：`w:appropriate#s1`
@@ -4792,11 +4792,11 @@
 
 ## 778. dismiss（摈弃）
 - 义项：`w:dismiss#s1`
-- 例句（新写，Owner 已批）：The boss dismissed her idea after one quick look. / 不要只因为一个新想法一开始听起来奇怪就不予考虑。
-- 画面：A boy holds up a strange invention (an umbrella with a small fan); two friends laugh and wave it away, but a girl looks at it with interest.
-- 避免：Focus on the friends brushing it off.
-- 中文 alt：朋友不把新点子当回事，表示不予考虑。
-- 文件名：`gaokao-frequency-2536-dismiss--friends-dismiss-new-idea.svg`
+- 例句（新写，Owner 已批）：The boss dismissed her idea after one quick look. / 老板扫了一眼就否决了她的想法。
+- 画面：An office table: a man waving away a small model and turning back to his papers while a young woman holds it out to him.
+- 避免：No text.
+- 中文 alt：配图：老板扫了一眼就否决了她的想法。
+- 文件名：`gaokao-frequency-2536-dismiss--friends-dismiss-new-idea-r--v3.svg`
 
 ## 780. competence（能力）
 - 义项：`w:competence#s1`
@@ -4984,11 +4984,11 @@
 
 ## 810. fantasy（幻想）
 - 义项：`w:fantasy#s1`
-- 例句（已审）：In his fantasy, he is a brave knight. / 她成为歌手的梦想不仅仅是幻想。
-- 画面：A girl practises singing in her bedroom with a hairbrush as a microphone; a thought cloud shows her on a big stage singing to a crowd.
-- 避免：No text.
-- 中文 alt：她想象自己站在大舞台上唱歌，表示幻想。
-- 文件名：`gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage.svg`
+- 例句（新写，Owner 已批）：In his fantasy, he is a brave knight. / 在他的幻想里，他是一名勇敢的骑士。
+- 画面：A living room: a boy with a cooking pot on his head riding a broom like a horse and holding up a cardboard sword.
+- 避免：No thought bubble.
+- 中文 alt：配图：在他的幻想里，他是一名勇敢的骑士。
+- 文件名：`gaokao-frequency-2380-fantasy--girl-dreams-of-singing-on-stage-r--v3.svg`
 
 ## 811. channel（渠道；途径；通道）
 - 义项：`w:channel#s3`
