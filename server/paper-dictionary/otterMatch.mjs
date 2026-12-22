@@ -140,6 +140,20 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   return { patterns: [...base, ...expanded], expanded, checkForms }
 }
 
+// 核对定位用的词条：locatePhraseOccurrence 只认词条 forms 里的写法，展开出来的（plays a key role、shook his head）要补进去。
+const withCheckForms = (entry, checkForms) => checkForms.length
+  ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry
+const formsForMatching = entry => [entry.headword, ...entry.variants,
+  ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
+
+// 匹配器以外的地方（dict-update）核对匹配器给出的短语行时用它取词条，不要直接用原词条。
+export function phraseChecker(entries) {
+  const verbForms = verbFormsOf(entries)
+  const nounPlurals = nounPluralsOf(entries)
+  return entry => entry.kind === 'phrase'
+    ? withCheckForms(entry, phrasePatternsOf(entry, verbForms, formsForMatching, nounPlurals).checkForms) : entry
+}
+
 export function matcher(entries, options) {
   const steps = matcherSteps(entries, options)
   for (;;) {
@@ -153,8 +167,7 @@ export function matcher(entries, options) {
 export function* matcherSteps(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
   const wordIndex = new Map()
   const phraseIndex = new Map()
-  const formsOf = entry => [entry.headword, ...entry.variants,
-    ...entry.forms.filter(({ tags }) => isStandardSearchForm(tags) && !isPartsOnlyForm(tags)).map(({ form }) => form)]
+  const formsOf = formsForMatching
   let built = 0
   const verbForms = verbFormsOf(entries)
   const nounPlurals = nounPluralsOf(entries)
@@ -166,7 +179,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
     if (entry.kind === 'phrase') {
       const { patterns, expanded, checkForms } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
-      const check = checkForms.length ? { ...entry, forms: [...entry.forms, ...checkForms.map(form => ({ form, tags: [] }))] } : entry
+      const check = withCheckForms(entry, checkForms)
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])

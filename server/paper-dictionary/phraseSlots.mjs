@@ -11,6 +11,7 @@ const DETERMINERS = words("the a an this that these those my your his her its ou
 const UNFINISHED = words('the a an my your its our their every')
 const BACK_BEFORE = words('together up down in on')
 const DEFINITE = words('the this that these those my your his her its our their')
+const SUBJECT_PRONOUN = words('i you he she it we they')
 const PRONOUNS = words('it him them me us you himself herself itself themselves myself yourself ourselves everyone everybody everything '
   + 'someone somebody something anyone anybody anything nothing people things')
 // 前面是这些词，首词就是名词（a key role in、her hand was in）。that、this、her 后面也常接动词，不算。
@@ -52,7 +53,10 @@ export function objectFits(items, fixed, forms) {
   const object = items.slice(fixed[at - 1] + 1, fixed[at]).map(item => item.word)
   const last = items[fixed.at(-1)].word
   const next = items[fixed.at(-1) + 1]?.word
-  if (BACK_BEFORE.has(last) && object.length > 1 && object.at(-1) === 'back') object.pop() // put them back together、set the tent back up
+  // put them back together、set the tent back up 去掉 back；turned his back on 的 back 是名词。her 也能单独作宾语（wake her back up）。
+  const beforeBack = object.at(-2)
+  if (BACK_BEFORE.has(last) && object.at(-1) === 'back' && beforeBack
+    && !(ARTICLE_OR_OWNER.has(beforeBack) && (beforeBack !== 'her' || PREPOSITION_TOO.has(last)))) object.pop()
   if (object[1] === 'of' && object.length > 2 && QUANTIFIER.has(object[0])) object.splice(0, 2)
   // words and pictures、myself and Nick：并列的宾语只认复数名词和反身代词开头的，saw him and rushed off 不算。
   if (object.length === 3 && object[1] === 'and' && !PREPOSITION_TOO.has(last)
@@ -69,8 +73,10 @@ export function objectFits(items, fixed, forms) {
   if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
   // take a boat trip down the river、take cable cars up the mountain：up、down 后面接 the、my 这类，是介词。
   // 宾语是代词（wake me up this Friday）、the 后面是时间或 way（the next morning、the way you heard it）的不算。
-  const following = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
-  if ((last === 'up' || last === 'down') && !PRONOUNS.has(object[0]) && !['her', 'this', 'that'].includes(object.join(' ')) && DEFINITE.has(next) && !following.some(word => TIME_WORD.has(word) || WHEN.has(word))) return false
+  // that 后面是主格代词的是定语从句（write the number down that he gave you）。
+  const [, second, third] = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
+  const notPlace = WHEN.has(second) || TIME_WORD.has(second) || TIME_WORD.has(third) || third === 'day' || (next === 'that' && SUBJECT_PRONOUN.has(second))
+  if ((last === 'up' || last === 'down') && !PRONOUNS.has(object[0]) && !['her', 'this', 'that'].includes(object.join(' ')) && DEFINITE.has(next) && !notPlace) return false
   return true
 }
 

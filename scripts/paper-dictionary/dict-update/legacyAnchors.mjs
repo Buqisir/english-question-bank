@@ -64,7 +64,7 @@ function archiveLayouts(raw, current, confirmed, originalQuote) {
   return layouts.filter((_, index) => scores[index] === best)
 }
 
-export function reanchorLegacy(paperId, block, confirmed, matches, entries, exampleQuotes = new Map()) {
+export function reanchorLegacy(paperId, block, confirmed, matches, entries, exampleQuotes = new Map(), checkEntry = entry => entry) {
   const reasons = new Map()
   const assigned = new Map()
   const review = new Set()
@@ -156,7 +156,7 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
           (!candidate || normalizeSearch(candidate.row.sentenceText) !== quote)) {
         const { senseId, ...legacy } = first
         const archived = { ...legacy, ...source }
-        if (locatePhraseOccurrence(normalized, archived, archived.sentenceText, entry)) {
+        if (locatePhraseOccurrence(normalized, archived, archived.sentenceText, checkEntry(entry))) {
           proposed.push({ saved, row: archived, exact: true })
           continue
         }
@@ -203,7 +203,7 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
         for (const hit of other) review.add(hit)
         continue
       }
-      if (phrase && !locatePhraseOccurrence(normalized, target, target.sentenceText, entry)) {
+      if (phrase && !locatePhraseOccurrence(normalized, target, target.sentenceText, checkEntry(entry))) {
         for (const item of saved) reasons.set(item, 'invalidPhrase')
         continue
       }

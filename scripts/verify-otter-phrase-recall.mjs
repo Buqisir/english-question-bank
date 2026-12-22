@@ -12,7 +12,7 @@ import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs
 import { createIndexMatcher, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 
-const MAX = { nomatch: 16, beaten: 67 }
+const MAX = { nomatch: 15, beaten: 67 }
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')
 const entries = readMatchEntries(rootDir)

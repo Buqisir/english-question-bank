@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { agentReader, blocksOf, json, localPaper, ndjson, readLegacy, rowLocator,
   tierOf, validPaperId } from './source.mjs'
-import { matcher, phraseWinners } from './match.mjs'
+import { matcher, phraseChecker, phraseWinners } from './match.mjs'
 import { reanchorLegacy } from './legacyAnchors.mjs'
 import { budget, editorialSense, legacyRecord, makeRecord, normalizedSentenceKey, position, recordRows, reusePicks, sentencesOf,
   UNMARKED, unresolved, verifiedLegacyHit } from './annotations.mjs'
@@ -51,6 +51,8 @@ for (const file of readdirSync(dir('entries')).filter(f => f.endsWith('.json')))
   names.set(entry.entryId, join('entries', file))
   entries.set(entry.entryId, entry)
 }
+let checker
+const checkEntry = entry => (checker ??= phraseChecker(entries))(entry)
 // 并进别的词条的旧词条（otter-data/entry-redirects.json）不参与匹配，和出现索引一致；词条本身照常读写。
 const matchEntries = () => {
   const redirects = JSON.parse(read(dir('entry-redirects.json')) ?? '{}').redirects ?? {}
@@ -221,7 +223,7 @@ async function prepare() {
         const confirmed = aliases(block).flatMap(locator => at.get(locator) ?? [])
         const matches = match(id, block)
         const originalPositions = new Set(matches.map(position))
-        const { rows, assigned, reasons, review } = reanchorLegacy(id, block, confirmed, matches, entries, exampleQuotes)
+        const { rows, assigned, reasons, review } = reanchorLegacy(id, block, confirmed, matches, entries, exampleQuotes, checkEntry)
         for (const [saved, reason] of reasons) missedLegacy.set(saved, reason)
         for (const row of rows) {
           const verified = assigned.get(row) ?? []
@@ -386,7 +388,7 @@ function validate(rows, raw) {
   for (const row of rows) assert(senseOf(row), `无效义项引用 ${row.entryId} ${row.senseId}`)
   const phrases = rows.filter(row => entries.get(row.entryId).kind === 'phrase')
   assert(phrases.every(row => locatePhraseOccurrence(normalizePhraseText(raw), row, row.sentenceText,
-    entries.get(row.entryId))), '短语定位校验失败')
+    checkEntry(entries.get(row.entryId)))), '短语定位校验失败')
   assert.equal(phraseWinners(phrases).length, phrases.length, '短语命中重叠')
 }
 

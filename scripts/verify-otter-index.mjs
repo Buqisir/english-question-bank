@@ -15,8 +15,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
-import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
-import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
+import { blocksOf, fold, matcher, phraseChecker, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
+import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
@@ -122,6 +122,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It was fine until I put it on this morning.', 'w:put-on=put it on'],
       ['They are putting it down to the weather.', 'w:put-down=putting it down'],
       ['We set the tent back up.', 'w:set-up=set the tent back up'],
+      ['Please wake her back up.', 'w:wake-sb-up=wake her back up'],
+      ['Write the number down that he gave you.', 'w:write-down=Write the number down'],
       ['Turn the volume down to a whisper.', 'w:turn-sth-down=Turn the volume down'],
       ['Break the task down to its basic steps.', 'w:break-down=Break the task down'],
       ['Please write it down the way you heard it.', 'w:write-down=write it down'],
@@ -178,10 +180,20 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['She took the picture off the wall.', 'w:take-a-picture'],
       ['We took this picture down from the wall.', 'w:take-a-picture'],
       ['Taking responsibility breaks down defensiveness.', 'w:take-a-break'],
+      ['Take cable cars up the mountain first.', 'w:take-up'],
+      ['He turned his back on what he had.', 'w:turn-sth-on'],
       ['We are taking a boat trip down the river.', 'w:take-down'],
       ['I took notes before going on to the next book.', 'w:go-on-to-do'],
       ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
+    {
+      // dict-update 核对匹配器给的行：要用 phraseChecker 取的词条，原词条不认展开的写法。
+      const checkEntry = phraseChecker(real)
+      for (const [raw, id] of [['It plays a key role in this.', 'w:play-a-role'], ['He shook his head.', 'w:shake-ones-head']]) {
+        const row = match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) }).find(row => row.entryId === id)
+        assert(locatePhraseOccurrence(normalizePhraseText(raw), row, row.sentenceText, checkEntry(real.get(id))), `${raw} is located with phraseChecker`)
+      }
+    }
     {
       const run = (groupId, raw) => match('p', { raw, groupId, kind: 'paragraph', id: 'x', hash: hashPhraseBlock(raw) })
         .map(row => `${row.entryId}:${row.surface}`)
