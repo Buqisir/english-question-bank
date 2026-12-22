@@ -28,6 +28,9 @@
 //                     （conventional 配山顶婚礼），021 抽检 F 类。换肯定句；词本身仍看得见的（needle、smog、tolerate），看过后写 draw.reviewed: ["negated-highlight"] 免报。
 //   invisible-thing   例句、释义或 scene 涉及气体、蒸汽、雾、气味、沸腾（gas/steam/vapour/mist/fog/smell/boil…），scene 里却没写看得见的载体
 //                     （冒白汽、起雾的镜子、呼出的白气、翻滚的气泡、捂鼻子的人……），017 抽检 D 类扩展
+//   pos-mismatch      （警告）释义词性和例句里高亮词的实际词性像是对不上：名词义配了动词句（He bowed）、动词义配了名词句（a bite），
+//                     且同词有另一词性的兄弟义项。多半是例句说的其实是兄弟义项。-ing 当名词的不报；看过没错的写 draw.reviewed: ["pos-mismatch"] 免报。
+//                     已在 primary-caption-review-v1.json 里改过的不报（主图例句核对，指导线程 12-21 PT）。
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
 // 2026-12-20 起（Owner 规则「多做共性修复，不要只改个别词」），线程「画满所有义项的词图」。
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
@@ -65,6 +68,7 @@ const quiet = args.includes('--quiet')
 const strong = new Set()
 const exampleCounts = new Map()
 const exampleText = new Map()
+const posBySense = new Map() // senseId → {pos, siblings: [pos]}
 const addWords = (set, text) => {
   for (const w of String(text ?? '').toLowerCase().match(/[a-z]+/g) ?? []) set.add(w)
 }
@@ -76,6 +80,7 @@ for (const file of readdirSync(join(OTTER, 'entries'))) {
   for (const variant of entry.variants ?? []) addWords(strong, typeof variant === 'string' ? variant : variant?.form ?? variant?.headword)
   for (const alt of entry.pattern?.alternatives ?? []) for (const token of alt) addWords(strong, token)
   for (const sense of entry.senses ?? []) {
+    posBySense.set(sense.senseId, { pos: sense.pos ?? '', siblings: entry.senses.filter((x) => x !== sense && !x.folded).map((x) => x.pos ?? '') })
     for (const example of sense.examples ?? []) {
       if (example.exampleId) exampleText.set(example.exampleId, String(example.text ?? ''))
       for (const w of String(example.text ?? '').toLowerCase().match(/[a-z]+/g) ?? []) {
@@ -128,6 +133,28 @@ const splitGlued = (w) => {
     const rest = w.slice(0, -tail.length)
     if (w.endsWith(tail) && rest.length >= 2 && knownInflected(rest)) return `${rest} ${tail}`
   }
+  return null
+}
+
+// ---- 释义词性和例句词性（名词义配动词句、动词义配名词句），只报候选，要人看 ----
+const IS_VERB = /(^|[ /])v\./
+const IS_NOUN = /(^|[ /])n\./
+const captionReviewPath = join(PROMPTS, 'primary-caption-review-v1.json')
+const captionReviewed = new Set(existsSync(captionReviewPath) ? JSON.parse(readFileSync(captionReviewPath, 'utf8')).rows.map((r) => `${r.senseId}|${r.file}`) : [])
+const posMismatch = (item) => {
+  const info = posBySense.get(item.otterSenseId)
+  const word = String(item.headword ?? '').toLowerCase()
+  const hl = String(item.sentence?.highlight ?? '').toLowerCase()
+  if (!info || !hl || word.includes(' ') || captionReviewed.has(`${item.otterSenseId}|${item.draw?.outputFile}`)) return null
+  const english = String(item.sentence?.english ?? '')
+  const at = english.toLowerCase().search(new RegExp(`\\b${hl.replace(/[^a-z ]/g, '.')}\\b`))
+  const before = english.slice(0, Math.max(at, 0)).trim()
+  if (IS_NOUN.test(info.pos) && !IS_VERB.test(info.pos) && info.siblings.some((p) => IS_VERB.test(p))) {
+    if (/ed$/.test(hl) && !/ed$/.test(word)) return `名词义，句中是 ${hl}`
+    if (/\b(I|you|we|they|he|she|to|can|could|will|would|must|should|please|not|may|did)$/i.test(before) && !/\b(go|goes|went|come|came|get|got|walk|walks|bike|give in|due|from \w+) to$/i.test(before)) return `名词义，前面是 ${before.split(' ').pop()}`
+    if (hl === `${word}s` && /\b(head|he|she|it)$/i.test(before)) return '名词义，句中像三单动词'
+  }
+  if (IS_VERB.test(info.pos) && !IS_NOUN.test(info.pos) && info.siblings.some((p) => IS_NOUN.test(p)) && hl === word && /\b(an?|the|my|her|his|their|our|your|this|of|some|no)$/i.test(before)) return `动词义，前面是 ${before.split(' ').pop()}`
   return null
 }
 
@@ -185,6 +212,8 @@ for (const n of batches) {
   for (const item of batch.items ?? []) {
     if (item.drawStatus && item.drawStatus !== 'draw') continue
     if (item.withdrawn) continue
+    const mismatch = item.draw?.reviewed?.includes('pos-mismatch') ? null : posMismatch(item)
+    if (mismatch) add('warn', 'pos-mismatch', n, item, mismatch)
     if (n >= CLUE_REQUIRED_FROM) {
       const clue = String(item.draw?.clue ?? '').trim()
       if (!clue) add('error', 'clue-missing', n, item, '')

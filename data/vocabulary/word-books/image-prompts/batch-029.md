@@ -1,6 +1,6 @@
 # 词图第 029 批（要出 23 张，画风 v3）
 
-第 029 批 = 主图例句核对后的补画（BUB-544）：原来这 23 个义项的主图，图和例句其实是同词另一个义项的（如 bad「坏的」配了 junk food is bad for your health），图已挪到对的义项，这里给原义项重写例句、重画。含从它们借图的派生词 5 个（badly、completion、positively、preparation、reflection）。emerge「开始出现」太抽象，判不配图。例句新写（Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画风 v3，是主图，有真题数，优先画，可以插在任何一批之间。
+第 029 批 = 主图例句核对后的补画（BUB-544）：原来这 23 个义项的主图，图和例句其实是同词另一个义项的（如 bad「坏的」配了 junk food is bad for your health），图已挪到对的义项，这里给原义项重写例句、重画。含从它们借图的派生词 5 个（badly、completion、positively、preparation、reflection）。emerge「开始出现」在 021 批已有画好的图，不用重画。例句新写（Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画风 v3，是主图，有真题数，优先画，可以插在任何一批之间。
 
 统计：一个人 2 / 多人 9 / 只有手 6 / 无人 6。例句：新写已批 23。
 
