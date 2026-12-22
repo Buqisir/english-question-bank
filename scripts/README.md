@@ -32,7 +32,7 @@
 | `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），请求里一口气扫全库（`library-scan-sync`），或接口没返回 2xx |
 | `verify-library-scans.mjs` | BUB-559（静态）：捕获 `server/` 里新增的「列出整个卷库目录」的循环没有归类、标成分片的循环里没有 yield、标成有日志的一口气重建没走 `syncLibraryScan`，或归类清单已经过时 |
 | `paperFacetIndexes.test.mjs` (`server/search/`) | BUB-559：捕获相似检索索引和一口气重建的结果不一致、发布后重读了没变的卷、几个请求各建一份、建索引途中发布却留下旧索引、撤下或仅员工可见的卷从旧索引里搜出来、建失败后不能重试、一次读盘失败让这卷一直搜不到、向量建不出来时不退回规则结果、向量重建沿用旧版本的卷、等索引没有上限或超时没回「稍后再试」、草稿卷打印不先看题组来源那份卷就翻全库 |
-| `blockStudentPdf.test.mjs` (`server/draft-paper/`) | BUB-524：捕获新三款 PDF 分块规划让写作排法压过行距档、续写不单独起块、分页计划格式或行距档位越界仍被接纳 |
+| `blockStudentPdf.test.mjs` (`server/draft-paper/`) | BUB-524：捕获新三款 PDF 分块规划让写作排法压过行距档、续写不单独起块、分页计划格式或行距档位越界、有听力小字在最小框排坏时不试大框就降行距、17pt 以上仍拿框换行距仍被接纳 |
 | `pdfUpgradePack.test.mjs` (`server/paper-import/`) | BUB-524：捕获升级包开关关着或 disabled 时仍对外提供、旧发布的包被登记、字节被改的 PDF 仍放出、页数表坏了让开卷失败、建包/回退接口放过非 Agent 或跨站 Owner、核查下载不校验字节；BUB-553 子进程出包丢了错误字段或临时目录、子进程做出的学生打印 HTML 和投影线程版不一致、堆超限时卡住不报 500 |
 | `paperPdfProducts.test.mjs` (`shared/`) | BUB-524：捕获有升级包时旧三款没被替换、超 8 页的有听力小字没排到有听力大字后面或没写「用纸同上」 |
 | `rendererBuildIdProvider.test.mjs` (`server/import-review/`) | BUB-476：捕获生产进程渲染版本号又在请求里同步哈希、后台哈希算出两个不同值、后台失败后不能重试或同步兜底失效 |
