@@ -453,6 +453,31 @@ try {
   console.log('ok review-decide: judged once a day after all settles; single-sense review kept out of review-2')
 }
 
+// 新义项自动挂起（指导验收 12-21）：没见过、样本不到 9 条的义项让整条不走近邻；满 9 条放回；一义变多义列出旧的单义项直判行。
+{
+  const { execFileSync } = await import('node:child_process')
+  const { singleRowsToRecheck } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const code = `
+import json, sys
+sys.path.insert(0, 'scripts/paper-dictionary/sense-judge')
+from sensehold import sense_holds
+E = lambda e, *ids: {e: {'senses': [{'senseId': e + '#' + i} for i in ids]}}
+lib = lambda s, n: [{'e': s.split('#')[0], 's': s}] * n
+seen = {'w:old': ['w:old#s1', 'w:old#s2'], 'w:grew': ['w:grew#s1', 'w:grew#s2'], 'w:one': ['w:one#s1']}
+ents = {**E('w:old', 's1', 's2', 'gone'), **E('w:grew', 's1', 's2', 'n'), **E('w:one', 's1', 'n'), **E('w:unlike', 's1', 's2')}
+print(json.dumps([sense_holds(ents, lib('w:grew#n', n) + lib('w:unlike#s1', 40), seen, {'w:old#gone': None}) for n in (8, 9)]))`
+  const [eight, nine] = JSON.parse(execFileSync(process.env.SENSE_PYTHON ?? 'python3', ['-I', '-c', code.replace("'scripts/paper", `'${process.cwd()}/scripts/paper`)], { encoding: 'utf8' }))
+  const unlike = { 'w:unlike': ['w:unlike#s2'] }
+  assert.deepEqual(eight, [{ 'w:grew': ['w:grew#n'], 'w:one': ['w:one#n'], ...unlike }, ['w:one'], { 'w:unlike': ['w:unlike#s1'] }], 'old zero-sample senses pass, new ones hold the entry')
+  assert.deepEqual(nine, [{ 'w:one': ['w:one#n'], ...unlike }, ['w:one'], { 'w:grew': ['w:grew#n'], 'w:unlike': ['w:unlike#s1'] }], 'nine samples release the entry')
+  const ledger = [{ source: 'single-sense', entryId: 'w:one', senseId: 'w:one#s1', anchor: { sentence: 1 }, sentenceText: 'a' },
+    { source: 'agent', entryId: 'w:one', senseId: 'w:one#s1', anchor: { sentence: 2 }, sentenceText: 'b' }]
+  const due = singleRowsToRecheck(['w:one'], { 'w:one': ['w:one#n'] }, ledger)
+  assert.deepEqual(due.map(line => [line.entryId, line.newSense, line.rows.length]), [['w:one', 'w:one#n', 1]], 'only single-sense writes are listed')
+  assert.deepEqual(singleRowsToRecheck(['w:one'], { 'w:one': ['w:one#n'] }, ledger, due), [], 'each new sense is listed once')
+  console.log('ok new senses hold the entry until nine samples; old single-sense writes are listed once')
+}
+
 // 停用词条（manifest.heldEntries）的样本不进停用判断（规划 12-20）：结果行带 byEntry 的整条扣掉；没带的旧账按原数算。
 {
   const { reviewVerdict, decideReviews, withoutHeld } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

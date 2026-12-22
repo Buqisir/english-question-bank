@@ -19,6 +19,7 @@ import argparse, collections, datetime, hashlib, json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sensehold import sense_holds  # noqa: E402
 from senseform import form_matches  # noqa: E402  按词形停用的词形比较（不依赖 numpy，verify 对拍）
 
 MODEL = 'bert-base-uncased'
@@ -26,6 +27,7 @@ REVISION = '86b5e0934494bd15c9632b12f734a8a67f723594'
 RULE = 'neighbor-d-v1'
 LIBRARY_SOURCES = {'agent', 'editor', 'legacy'}
 K = 10
+SEEN_FILE = 'seen-senses.json'
 RARE_GAP = 0.04
 CENTRE_MARGIN = 0.06
 
@@ -189,6 +191,7 @@ def cmd_judge(args):
     by_entry = collections.defaultdict(list)
     held = set()
     released = set()
+    new_held, once_single = {}, []
     entries = queue.get('entries') or {}
     if library is not None:
         manifest, lib_vectors, lib_meta = library
@@ -199,6 +202,18 @@ def cmd_judge(args):
         released = {(r['e'], r['form']) for r in manifest.get('releasedForms', [])}
         for r, m in enumerate(lib_meta):
             by_entry[m['e']].append(r)
+        seen_file = os.path.join(args.library, SEEN_FILE)
+        if not os.path.exists(seen_file):
+            sys.exit(f'样本库缺 {SEEN_FILE}（已见义项表），认不出新补的义项，不判')
+        seen = json.load(open(seen_file))
+        new_held, once_single, added = sense_holds(entries, lib_meta, seen, moves)
+        held |= set(new_held)
+        if added:
+            for entry_id, senses in added.items():
+                seen[entry_id] = sorted(set(seen.get(entry_id) or []) | set(senses))
+            with open(seen_file + '.tmp', 'w') as f:
+                json.dump(seen, f, ensure_ascii=False)
+            os.replace(seen_file + '.tmp', seen_file)
     for i, item in enumerate(items):
         anchor = {k: item[k] for k in ('paperId', 'blockKey', 'sentence', 'start', 'end', 'blockHash', 'surface')}
         if item.get('singleSense'):
@@ -225,7 +240,8 @@ def cmd_judge(args):
                 continue
         rest.append(i)
     np.save(args.out.replace('.json', '') + '.vectors.npy', vectors)
-    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved)}, open(args.out, 'w'), ensure_ascii=False)
+    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved),
+               'newSenseHeld': new_held, 'onceSingle': once_single}, open(args.out, 'w'), ensure_ascii=False)
     tally = collections.Counter(p['source'] for p in picks)
     print(json.dumps({'items': len(items), 'neighbor': tally['neighbor'], 'singleSense': tally['single-sense'], 'rest': len(rest)}))
 
