@@ -253,5 +253,35 @@
     "seq": 51,
     "outputFile": "otter-push-through--s1--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 52,
+    "outputFile": "otter-put--s32--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 53,
+    "outputFile": "otter-qualification--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 54,
+    "outputFile": "otter-qualify--s4--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 57,
+    "outputFile": "otter-radio--s4--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-queen--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 56,
+    "outputFile": "otter-rabbit-hole--s1--b039--v3.svg",
+    "note": ""
   }
 ]

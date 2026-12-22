@@ -278,5 +278,70 @@
     "seq": 60,
     "outputFile": "otter-settle--s6--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 45,
+    "outputFile": "otter-service--s8--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 47,
+    "outputFile": "otter-set-aside--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 49,
+    "outputFile": "otter-set-fire-to--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 57,
+    "outputFile": "otter-set--s30--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-severe--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 66,
+    "outputFile": "otter-shadow--s8--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 67,
+    "outputFile": "otter-shake-hands--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-shake--s10--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 58,
+    "outputFile": "otter-setting--s12--b044--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 69,
+    "outputFile": "otter-shall--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 70,
+    "outputFile": "otter-shallow--s4--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-shade--s4--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-shape-up--s1--b044--v3.svg",
+    "note": ""
   }
 ]

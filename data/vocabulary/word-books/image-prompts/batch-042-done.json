@@ -273,5 +273,45 @@
     "seq": 54,
     "outputFile": "otter-high-point--s2--b042--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-hold-off--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-high--s13--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-hit--s16--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-hit--s19--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-hold-on--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-hold-to--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-hold-hands--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 67,
+    "outputFile": "otter-hold--s19--b042--v3.svg",
+    "note": ""
   }
 ]
