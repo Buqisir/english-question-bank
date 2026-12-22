@@ -21,6 +21,7 @@ import { beginOwnershipWrite, invalidateGroupOwnership, refreshPublishedOwnershi
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
+import { waitForDictionary } from './lib/dictionaryReady.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
@@ -429,6 +430,7 @@ try {
   await check(member, `/paper-assets/${legacyId}/versions/v2/paper-asset.json`, 404)
 
   const word = '/api/paper-dictionary/entry?w=town'
+  await waitForDictionary(`http://127.0.0.1:${port}`, member)
   const examples = entry => JSON.parse(entry).senses.flatMap(sense => sense.examples)
   const sample = examples(await check(member, word, 200))[0]
   const examplePaper = sample.source.paperId

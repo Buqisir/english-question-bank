@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
+import { waitForDictionary } from './lib/dictionaryReady.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -1063,6 +1064,10 @@ async function main() {
       page.on('pageerror', (error) => errors.push(error.message))
       const login = await page.request.post(`${origin}/api/auth/login`, { data: { username: users[index], password } })
       assert.ok(login.ok(), await login.text())
+      if (index === 0) {
+        const cookies = await page.context().cookies(origin)
+        await waitForDictionary(origin, { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join('; ') })
+      }
       if (notebookOnly) continue
       await page.goto(origin)
       const topbar = page.locator('header.topbar')

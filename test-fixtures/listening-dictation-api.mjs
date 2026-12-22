@@ -15,6 +15,7 @@ import { ensureAgentTokenShape } from '../server/agent-api/agentTokens.mjs'
 import { ensureCanonicalPublicationDatabaseShape, recordCanonicalPublicationCurrent, snapshotCanonicalReviewCompilation } from '../server/paper-canonical/publication.mjs'
 import { LISTENING_AUDIO_PATHS } from '../server/paper-import/listeningAudioEvidence.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { waitForDictionary } from '../scripts/lib/dictionaryReady.mjs'
 
 const repository = path.resolve(import.meta.dirname, '..')
 const api = '/api/listening-dictations'
@@ -141,6 +142,7 @@ export async function verifyListeningDictationApi() {
       if (status !== 401) assert.equal(response.headers.get('cache-control'), 'private, no-store')
       return json
     }
+    await waitForDictionary(origin, owner.headers)
     const input = (paperId, extra = {}) => ({ sources: [{ paperId, segmentIds: ['text:1'] }], mode: 'key', count: 6, ...extra })
 
     // 登录才能生成；输入不对回 400。
