@@ -950,6 +950,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (;;) {
       const step = steps.next()
       if (step.done) return step.value
+      // Nobody else can finish the open write while this loop runs.
+      if (step.value === WRITE_OPEN_WAIT) { steps.return(); throw writeOpenError() }
     }
   }
 
@@ -1133,15 +1135,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // loop back between steps (indexPaperSliced). The transaction commits after the last step; a generator that is
   // abandoned (return/throw) or fails rolls it back, so readers only ever see the whole paper or none of it.
   // With recompute (one paper at a time) only the rows that differ are written, and the pages they sit on are read
-  // before the transaction opens; other writes may run between those first steps. Without it (bulk) the paper is
-  // deleted and written whole, and its entries are left dirty.
-  function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true } = {}) {
-    if (stepsOpen) throw writeOpenError()
-    if (recompute) {
-      yield* warmPaperDiffSteps(paper, yield* planPaperDiffSteps(paper, blocks, rows, strays))
-      // The caller may have let another write open meanwhile.
-      if (stepsOpen) throw writeOpenError()
-    }
+  // before the transaction opens. Other writes may run between those first steps: one that is still open is waited for
+  // (WRITE_OPEN_WAIT steps), and stillCurrent() is asked again right before the transaction; false returns null and
+  // writes nothing. Without recompute (bulk) the paper is deleted and written whole, and its entries are left dirty.
+  function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true, stillCurrent = () => true } = {}) {
+    if (recompute) yield* warmPaperDiffSteps(paper, yield* planPaperDiffSteps(paper, blocks, rows, strays))
+    while (stepsOpen) yield WRITE_OPEN_WAIT
+    if (!stillCurrent()) return null
     db.exec('BEGIN IMMEDIATE')
     stepsOpen = true
     let committed = false
@@ -2596,6 +2596,8 @@ const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 100
+// The step replacePaperSteps yields while another paper's write is open: drive that one, or pause, then go on.
+const WRITE_OPEN_WAIT = 'write-open'
 // The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
 const PAPER_COLUMNS = {
   block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',

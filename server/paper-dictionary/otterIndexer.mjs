@@ -394,18 +394,20 @@ export async function indexPaperSliced(index, paper, { match, matcherVersion, le
     if (!stillCurrent()) return null
     const { blocks, rows, strays } = step.value
     if (!index.replacePaperSteps) return { paperId: paper.paperId, ...index.replacePaper(meta, blocks, rows, strays, { recompute }) }
-    const writes = index.replacePaperSteps(meta, blocks, rows, strays, { recompute })
+    const writes = index.replacePaperSteps(meta, blocks, rows, strays, { recompute, stillCurrent })
     try {
       sliceStart = performance.now()
       let write = writes.next()
       while (!write.done) {
-        if (performance.now() - sliceStart >= sliceMs) {
+        // 'write-open': another write is open, so give way every time until it is done.
+        if (write.value === 'write-open' || performance.now() - sliceStart >= sliceMs) {
           await pause()
           sliceStart = performance.now()
         }
         write = writes.next()
       }
-      return { paperId: paper.paperId, ...write.value }
+      // null: the paper changed during the reads before the transaction (stillCurrent), nothing was written.
+      return write.value && { paperId: paper.paperId, ...write.value }
     } finally {
       // An error between steps (or in pause) rolls the transaction back before markPaperFailed writes.
       writes.return()

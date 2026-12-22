@@ -835,6 +835,40 @@ try {
   assert.equal(slicedOk.paperId, 'paper-gaokao-2025-moved')
   assert(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0)
 
+  // The reads before a paper's transaction (BUB-591) leave a gap other writes can use. A write still open there is
+  // waited for, the paper is not marked failed; a sense written there is in the new rows; a paper that changed there is
+  // not written.
+  const gapId = 'paper-gaokao-2025-gap'
+  const gapPaper = paperFor(gapId)
+  assert(await indexPaperSliced(migrated, gapPaper, { ...options, recompute: true, pause: () => Promise.resolve(), sliceMs: 0 }))
+  const gapState = () => migrated.db.prepare('SELECT version_name, status FROM paper_index WHERE paper_id = ?').get(gapId)
+  const revisedGap = { ...gapPaper, versionName: 'v-gap', publicationDigest: 'sha256:gap' }
+  let asked = 0
+  const late = await indexPaperSliced(migrated, revisedGap, { ...options, recompute: true, pause: () => Promise.resolve(), sliceMs: 0,
+    stillCurrent: () => ++asked < 2 })
+  assert.deepEqual([late, asked, migrated.writeOpen()], [null, 2, false], 'asked again right before the transaction')
+  assert.equal(gapState().version_name, gapPaper.versionName, 'the old version stays')
+  const open = migrated.removePaperSteps('paper-gaokao-2025-moved', { recompute: true })
+  open.next()
+  assert.equal(migrated.writeOpen(), true)
+  assert.throws(() => migrated.replacePaper(paperIndexMeta(revisedGap, options.matcherVersion), [], []), error => error.code === 'OTTER_WRITE_OPEN')
+  let waits = 0
+  let pauses = 0
+  const waited = await indexPaperSliced(migrated, revisedGap, { ...options, recompute: true, sliceMs: Infinity, pause: async () => {
+    pauses++
+    if (!migrated.writeOpen()) return
+    if (++waits < 3) return
+    while (!open.next().done);
+    const row = migrated.db.prepare(`SELECT o.*, b.block_hash FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND o.sense_id IS NULL AND o.ambiguous = 0 LIMIT 1`).get(gapId)
+    const result = migrated.writeSenseAnnotations([{ paperId: gapId, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp,
+      end: row.end_cp, entryId: row.entry_id, senseId: `${row.entry_id}#gap`, blockHash: row.block_hash }], { source: 'agent', ruleVersion: 'test' })
+    assert.equal(result.accepted, 1)
+  } })
+  assert.deepEqual([waits, pauses, waited.paperId], [3, 3, gapId], 'waits for the open write, then goes on')
+  assert.deepEqual({ ...gapState() }, { version_name: 'v-gap', status: 'indexed' })
+  assert.equal(migrated.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ? AND sense_id LIKE '%#gap'").get(gapId).n, 1)
+
   // A paper's write yields inside one transaction (replacePaperSteps): another connection sees none of it until the
   // last step, an abandoned write rolls back, and the connection refuses other writes while it is open.
   const stepPaper = paperFor('paper-gaokao-2025-steps')
@@ -847,7 +881,8 @@ try {
   abandoned.next()
   assert.equal(migrated.writeOpen(), true)
   assert.throws(() => migrated.recomputeStats(['w:leaf']), error => error.code === 'OTTER_WRITE_OPEN')
-  assert.throws(() => migrated.replacePaperSteps(stepMeta, [], [], []).next(), error => error.code === 'OTTER_WRITE_OPEN')
+  assert.equal(migrated.replacePaperSteps(stepMeta, [], [], [], { recompute: false }).next().value, 'write-open', 'a second paper waits')
+  assert.throws(() => migrated.replacePaper(stepMeta, [], []), error => error.code === 'OTTER_WRITE_OPEN')
   assert.equal(reader.listPaperOccurrences('paper-gaokao-2025-steps'), null, 'a read-only connection sees no half-written paper')
   abandoned.return()
   assert.equal(migrated.writeOpen(), false)
