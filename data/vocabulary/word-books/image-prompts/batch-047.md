@@ -1,8 +1,8 @@
-# 词图第 047 批（已出 33 张，画风 v3）
+# 词图第 047 批（共 33 张，画风 v3）
 
 第 047 批 = 换义项后缺图的补画（BUB-544、BUB-566）：教学例句逐句挂义项后，旧图跟着例句挪走、原义项没有图了的，补一张 v3 图；另补 later、on 换新图和 old 去掉补丁裙子（已判 33 个：A 24 / B 9；N 不配图；另有 1 个先不画）。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图，换下图标。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 7 / 多人 16 / 只有手 3 / 无人 7（无人或只有手 30.3%）。例句：新写已批 33。
+统计：一个人 7 / 多人 16 / 只有手 3 / 无人 7（无人或只有手 30.3%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +36,6 @@
 | 28 | input | n. 投入的资源 | Seeds, water and hard work are the inputs of a farm. | 新写已批 | none | nature | At the edge of a freshly dug field stand an open sack of seeds, a full watering can and a spade stuck in the soil, side by side. |
 | 29 | international | adj. 国际的；跨国的 | An international team works on the space station. | 新写已批 | people | work | Inside a round space station five astronauts with clearly different faces, hair and skin float in the air and pass tools to each other, and the round Earth fills the window. |
 | 30 | private | adj. 私人所有的 | This is private land. | 新写已批 | people | nature | Across a lane into a wood stands a gate with a chain and a big lock, and behind it a farmer holds up his flat palm to two hikers. |
-| 31 | later | adv. 后来；以后 | A year later, the puppy was bigger than her. | 新写已批 | person | home | Two pictures side by side: in the left one a girl holds a tiny puppy in her two hands, and in the right one the same girl leans on the same dog, now taller than she is. |
+| 31 | later | adv. 后来；以后 | A year later, the puppy was bigger than her. | 新写已批 | person | home | A girl sits on a rug and leans against a huge dog that is taller than she is, and in a frame on the wall behind them the same girl holds the same dog in her two hands as a tiny puppy. |
 | 32 | on | prep. 在……上面 | The cat is asleep on the piano. | 新写已批 | none | home | A cat lies curled up right on the lid of a tall piano, one paw hanging down over the edge. |
 | 33 | old | adj. 陈旧的；已用过的 | They made a swing from an old tyre. | 新写已批 | person | nature | A girl swings high under a big tree in a car tyre that hangs on one rope, the rubber of the tyre cracked and its pattern almost gone. |
