@@ -75,7 +75,8 @@ export function spellingVariantPairs(entries, redirected = new Set()) {
 
 // 已升词条的 senseId 只增不改（规划 12-21）：生成器按位置编 id，重跑时顺序一变就会给已判行换义项。
 // promoted-sense-ids.json 记着每个已提交义项的 id → 词性；词条里这些 id 必须还在、词性不变（并进别的词条的源除外）。
-export function senseLedgerProblems(entries, ledger, redirected = new Set()) {
+// 要撤义项只能走 sense-moves.json 的 moves（argument#s2 → s1，已判行跟着改挂）；撤下的 id 不许再给别的义项用。
+export function senseLedgerProblems(entries, ledger, redirected = new Set(), moves = {}) {
   const byId = new Map(entries.map(entry => [entry.entryId, entry]))
   const problems = []
   for (const [entryId, senses] of Object.entries(ledger)) {
@@ -84,7 +85,8 @@ export function senseLedgerProblems(entries, ledger, redirected = new Set()) {
     if (!entry) { problems.push(`${entryId} 词条没了`); continue }
     const now = new Map((entry.senses ?? []).map(sense => [sense.senseId, sense.pos]))
     for (const [senseId, pos] of Object.entries(senses)) {
-      if (!now.has(senseId)) problems.push(`${senseId} 不见了`)
+      if (Object.hasOwn(moves, senseId)) { if (now.has(senseId)) problems.push(`${senseId} 已在 sense-moves 撤下，又被用了`) }
+      else if (!now.has(senseId)) problems.push(`${senseId} 不见了`)
       else if (now.get(senseId) !== pos) problems.push(`${senseId} 词性 ${pos} → ${now.get(senseId)}`)
     }
   }
