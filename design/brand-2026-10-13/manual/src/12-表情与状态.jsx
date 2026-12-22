@@ -109,7 +109,7 @@
           <div style={{ ...box, flexBasis: 0, flexGrow: 1 }}>
             <Head title="原来的状态图"><Tag>停用 · 第 114、133 条</Tag></Head>
             <div style={{ ...body, paddingTop: '10px' }}>
-              半身四张（找题中、递出结果、没找到、登录页探头）和仰躺抱石不再进空白页，文件留在 mascot/states/。致谢时刻递东西的三张半身还是原来的画法，等照新的重画。
+              半身四张（找题中、递出结果、没找到、登录页探头）和仰躺抱石不再进空白页，文件留在 mascot/states/。致谢时刻递东西的三张 2026-12-22 换成新身体，侧着递过来，72px 高。
             </div>
           </div>
         </div>
