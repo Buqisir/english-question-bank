@@ -1,8 +1,8 @@
-# 词图第 032 批（共 341 张，画风 v3）
+# 词图第 032 批（共 340 张，画风 v3）
 
-第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 366 个：A 187 / B 136 / C 21 / N 22；N 不配图；另有 34 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
+第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 365 个：A 187 / B 136 / C 20 / N 22；N 不配图；另有 35 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 77 / 多人 145 / 只有手 52 / 无人 67（无人或只有手 34.9%）。
+统计：一个人 77 / 多人 145 / 只有手 51 / 无人 67（无人或只有手 34.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -17,7 +17,6 @@
 | 9 | heritage | n. 文化遗产；历史传承 | The old theater is part of the city's heritage. | 新写已批 | none | street | A carved wooden opera stage with a curved tiled roof stands in a small square between plain glass towers. |
 | 10 | quiet | adj. 不张扬的 | With quiet pride, he set the cup on the shelf. | 新写已批 | person | home | Alone in his room, a boy sets a small trophy among his books with just a hint of a smile. |
 | 11 | pile | n. 一堆 | A pile of dirty clothes lay on the floor. | 新写已批 | none | home | A heap of shirts, jeans and socks on the floor next to an open washing machine. |
-| 12 | protein | n. 一种蛋白质（分子） | In class, we built a model of a protein out of beads. | 新写已批 | hands | school | Two hands bend a long string of beads into a tight, folded coil on a school desk, loose beads scattered around. |
 | 13 | steady | adj. 稳定持续的 | A steady rain fell all day. | 新写已批 | none | home | Seen through a window, even lines of rain fall on an empty garden with wide puddles and a dripping bench. |
 | 14 | quote | n. 引文 | She copied her favorite quote from the novel into her notebook. | 新写已批 | hands | close-up | One hand holds a novel open at an underlined passage while the other hand copies it into a small notebook. |
 | 15 | wave | n. 波（传播的振动） | He shook the rope, and a wave ran along it. | 新写已批 | people | school | In a school yard a boy flicks one end of a long rope and a single tall hump travels toward the girl holding the other end. |
