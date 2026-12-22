@@ -10,6 +10,8 @@
 //   exam-drift        真题句（带 exampleId）和词典里同一例句的现文不一致（词典修过字，批次还是旧抄本）
 //   glued-word        词典和词形表里都查不到、但能拆成两个已知词的词（多半是粘连，如 thebook）
 //   withdrawn-sense-drawn  义项在某批 withdrawn[] 里整个撤了（scope 缺省 'sense' 或 'vocab-only' = 词典和背词判 N 不配图），别的批次却还有它的条目（不论 --from/--to 都查全部批次）
+//   late-primary-promote  轮换图标了 promotesToPrimary，但这个义项后来在别的批次（028 起的补画）有了自己的 v3 主图：标记该撤
+//   late-primary-scene    轮换图和这张后来的主图是同一场景类（024#306 defend 和 029#23 都是鸟护巢）：换场景或撤掉。核对表里挪走、收起的不报
 //   withdrawn-scope   withdrawn[].scope 不是 sense / vocab-only / image；或 vocab-only 的义项在所有批次里都没写 vocabKeep（过生词要照旧显示的那张图）
 // 警告（不影响退出码）：
 //   unknown-word      词典和词形表里都查不到、也拆不开的小写词（拼写错或超纲词，人工看）
@@ -140,7 +142,9 @@ const splitGlued = (w) => {
 const IS_VERB = /(^|[ /])v\./
 const IS_NOUN = /(^|[ /])n\./
 const captionReviewPath = join(PROMPTS, 'primary-caption-review-v1.json')
-const captionReviewed = new Set(existsSync(captionReviewPath) ? JSON.parse(readFileSync(captionReviewPath, 'utf8')).rows.map((r) => `${r.senseId}|${r.file}`) : [])
+const captionReviewRows = existsSync(captionReviewPath) ? JSON.parse(readFileSync(captionReviewPath, 'utf8')).rows : []
+const captionReviewed = new Set(captionReviewRows.map((r) => `${r.senseId}|${r.file}`))
+const captionMovedAway = new Set(captionReviewRows.filter((r) => r.action !== 'sentence').map((r) => `${r.senseId}|${r.file}`))
 const posMismatch = (item) => {
   const info = posBySense.get(item.otterSenseId)
   const word = String(item.headword ?? '').toLowerCase()
@@ -298,6 +302,25 @@ for (const n of allBatches) {
     const w = withdrawnScope.get(item.otterSenseId)
     if (!w) continue
     add('error', 'withdrawn-sense-drawn', n, item, `已在 ${w.where} 整个撤图（${w.scope}）`)
+  }
+}
+// 轮换批次写完后，补画批次又给同一义项画了主图时，两边互相看不见：在这里对一遍。
+const latePrimary = new Map()
+for (const pass of ['primary', 'rotation']) {
+  for (const n of allBatches) {
+    if (pass === 'rotation' && (n < from || n > to)) continue
+    for (const item of JSON.parse(readFileSync(join(PROMPTS, `batch-${String(n).padStart(3, '0')}.json`), 'utf8')).items ?? []) {
+      if (item.drawStatus !== 'draw') continue
+      if (pass === 'primary') {
+        if (item.slot !== 'rotation' && n >= 28) latePrimary.set(item.otterSenseId, { n, item })
+        continue
+      }
+      const primary = item.slot === 'rotation' ? latePrimary.get(item.otterSenseId) : null
+      if (!primary || primary.n === n || captionMovedAway.has(`${item.otterSenseId}|${item.draw?.outputFile}`)) continue
+      const where = `主图 ${String(primary.n).padStart(3, '0')}#${primary.item.seq}「${primary.item.sentence?.english}」`
+      if (item.promotesToPrimary) add('error', 'late-primary-promote', n, item, where)
+      if (item.draw?.sceneCategory === primary.item.draw?.sceneCategory) add('error', 'late-primary-scene', n, item, `${where} 同为 ${item.draw.sceneCategory}`)
+    }
   }
 }
 for (const p of scopeProblems) problems.push({ level: 'error', rule: 'withdrawn-scope', batch: Number(p.where.slice(0, 3)), seq: p.w.seq ?? null, senseId: p.w.otterSenseId, headword: p.w.headword ?? null, type: null, english: null, detail: p.detail })

@@ -1530,7 +1530,6 @@
       "candidate": 19,
       "slot": "rotation",
       "rotationIndex": 1,
-      "promotesToPrimary": true,
       "otterSenseId": "w:license#s1",
       "headword": "license",
       "pos": "n.",
@@ -1544,10 +1543,10 @@
       },
       "drawStatus": "draw",
       "primary": {
-        "style": "koboyo-icon",
-        "scene": null,
-        "people": null,
-        "caption": "He got his driver's license last week."
+        "style": "eqb-v3",
+        "scene": "public",
+        "people": "none",
+        "caption": "The new bakery has hung its business license on the wall."
       },
       "draw": {
         "scene": "A home kitchen: a woman hanging a framed certificate with a round stamp above trays of buns while her son claps.",
@@ -1579,10 +1578,10 @@
       },
       "drawStatus": "draw",
       "primary": {
-        "style": "koboyo-icon",
-        "scene": null,
-        "people": null,
-        "caption": "He got his driver's license last week."
+        "style": "eqb-v3",
+        "scene": "public",
+        "people": "none",
+        "caption": "The new bakery has hung its business license on the wall."
       },
       "draw": {
         "scene": "A shopping street: a man with a guitar holding out a small card with a photo to a police officer.",
@@ -1614,10 +1613,10 @@
       },
       "drawStatus": "draw",
       "primary": {
-        "style": "koboyo-icon",
-        "scene": null,
-        "people": null,
-        "caption": "He got his driver's license last week."
+        "style": "eqb-v3",
+        "scene": "public",
+        "people": "none",
+        "caption": "The new bakery has hung its business license on the wall."
       },
       "draw": {
         "scene": "A riverbank: a ranger checking a fisherman's card while his rod rests on the grass.",
