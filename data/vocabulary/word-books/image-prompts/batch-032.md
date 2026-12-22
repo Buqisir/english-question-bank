@@ -254,7 +254,7 @@
 | 261 | approve | v. 赞同；认可 | Grandma clearly approved of my cooking. | 新写已批 | people | home | A grandmother with closed, smiling eyes holds out her empty bowl for more to a boy in an apron. |
 | 262 | be supposed to | 短语 按计划或预期会；原本要 | It was supposed to be a sunny picnic. | 新写已批 | people | nature | A family in sunglasses and sun hats huddles under a picnic table while heavy rain falls on their food. |
 | 263 | contrast | v. 对比；形成反差 | The glass tower contrasts with the old temple. | 新写已批 | none | travel | A smooth, plain glass tower stands right behind a low wooden temple with a curved roof and stone lions. |
-| 264 | faint | adj. 微弱的 | A faint light showed under the door. | 新写已批 | none | home | A dark hallway with a closed door, one thin pale strip on the floor along its bottom edge. |
+| 264 | faint | adj. 微弱的 | A faint light showed at the end of the tunnel. | 新写已批 | none | travel | From deep inside a dark railway tunnel only one small pale opening is seen far away, and it touches the ends of the rails. |
 | 265 | fill | v. 填补（空缺） | She filled the empty goalkeeper position. | 新写已批 | people | sport | A small girl pulls on gloves that are too big and walks into an empty soccer goal as her team claps. |
 | 266 | hunt | v. 搜寻 | She hunted everywhere for her keys. | 新写已批 | person | street | At her front door a woman kneels among everything from her bag, one hand deep inside the empty bag and hair in her face. |
 | 267 | in a row | 短语 排成一行；连成一线 | The ducklings crossed the road in a row. | 新写已批 | none | street | A mother duck and six ducklings cross a road in one straight line while a car waits. |
@@ -284,7 +284,7 @@
 | 292 | exceed | v. 超过 | The number of guests exceeded the number of chairs. | 新写已批 | people | public | In a small hall every chair is taken and more guests stand along the walls and sit on the window sills. |
 | 293 | fail | v. （考试）不及格 | He failed the math test. | 新写已批 | person | school | A boy at his desk holds his head over a test paper covered with big crosses. |
 | 294 | giant | adj. 巨大的 | A giant pumpkin filled the whole truck. | 新写已批 | people | street | A single pumpkin taller than a man sits on a small truck, its sides pressed out, while two farmers scratch their heads. |
-| 295 | go up | 短语 向上移动；升高 | The curtain slowly went up on the first act. | 新写已批 | people | public | In a theater the heavy curtain has risen halfway and shows actors from the waist down, the audience in the dark in front. |
+| 295 | go up | 短语 向上移动；升高 | The balloon went up slowly over the field. | 新写已批 | people | nature | A big hot-air balloon lifts off a wide meadow, its basket already above the grass, a few small people below looking up. |
 | 296 | hear | n. 听力；听觉 | His hearing is poor, so she spoke into his ear. | 新写已批 | people | home | On a sofa a girl cups her hands around the ear of her grandfather, who bends toward her. |
 | 297 | insist | v. 坚称 | He insisted that the dog ate the cake. | 新写已批 | people | home | A small boy with cream all around his mouth looks up at his mother with wide eyes, an empty plate and a clean dog beside him. |
 | 298 | jump | v. 骤增 | Ice cream sales jumped during the heat wave. | 新写已批 | people | street | A very long line of people with fans and wet foreheads bends around the corner from a tiny ice cream cart, the seller scooping fast. |

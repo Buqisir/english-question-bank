@@ -2,7 +2,7 @@
 
 第 033 批 = 「画满所有义项」圈三第二批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少指导线程 12-22 看过提示词：撤 4 条（和单词同义或义项并掉）、换 4 条、补 2 条到批尾；取第 401–800 个，逐条判能不能画（已判 373 个：A 241 / B 83 / C 7 / N 42；N 不配图；另有 27 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的三条（grey、purple、gold）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 69 / 多人 155 / 只有手 46 / 无人 57（无人或只有手 31.5%）。
+统计：一个人 69 / 多人 155 / 只有手 45 / 无人 58（无人或只有手 31.5%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@
 | 9 | wave | n. 一段持续的高温天气（heat wave） | The heat wave emptied the streets. | 新写已批 | none | street | A bare street at noon with short black shadows, every shutter closed, and a dog flat on its belly under a parked car. |
 | 10 | weak | adj. （信号等）微弱的 | The phone signal is weak in the mountains. | 新写已批 | person | nature | A hiker stands on tiptoe on a high rock and holds his phone up to the sky, squinting at it. |
 | 11 | a wealth of sth | 短语 大量的；丰富的 | The old library holds a wealth of books. | 新写已批 | none | public | A round reading hall with book shelves four floors high and a long ladder. |
-| 12 | bin | n. 垃圾桶 | He dropped the banana skin into the bin. | 新写已批 | hands | street | A hand lets a banana skin fall into an open street trash bin. |
+| 12 | bin | n. 垃圾桶 | The bin was so full that the lid would not close. | 新写已批 | none | street | In an empty park a street trash bin is so full of paper cups and bags that its lid stands half open. |
 | 13 | block | v. 屏蔽（消息、账号等） | She blocked the rude caller. | 新写已批 | hands | home | A thumb presses the screen of a phone that shows a round portrait with a thick bar across it. |
 | 14 | break free | 短语 挣脱；摆脱束缚或限制 | The horse broke free and ran into the hills. | 新写已批 | none | nature | A horse gallops toward open hills, a snapped rope trailing from its neck and a broken post behind it. |
 | 15 | burn | v. 消耗（能量） | Climbing the stairs burns a lot of energy. | 新写已批 | person | public | A man with a wet back pulls himself up the last steps of a tall stairwell, floors of railings far below. |
@@ -58,7 +58,7 @@
 | 53 | stretch | v. 延续 | The meeting stretched late into the night. | 新写已批 | people | work | Around an office table people yawn over empty paper cups and noodle boxes, the window behind them black with a small moon. |
 | 54 | take (sth) off | 短语 迅速走红；很快成功 | His cooking videos really took off last year. | 新写已批 | people | street | At a tiny food stall a young cook flips a pan in front of his phone on a stand while a big crowd films him with their own phones. |
 | 55 | tomorrow | n. 未来 | We plant these trees for tomorrow. | 新写已批 | people | nature | A grandfather and a small child press soil around a thin young tree, a long row of young trees behind them. |
-| 58 | weather | v. 挺过（困难） | The little boat weathered the storm. | 新写已批 | people | nature | In calm morning water two tired sailors lean on a small boat with a torn sail and a cracked mast, dark clouds moving away. |
+| 58 | weather | v. 挺过（困难） | The little boat weathered the storm. | 新写已批 | people | nature | In calm morning water, among floating broken branches, two tired sailors sit in a small boat with a torn sail and a cracked mast. |
 | 59 | window | n. 了解某事的途径 | Books gave her a window on the world. | 新写已批 | person | home | In a small farm kitchen a girl is lost in a big picture book open at towers, camels and ships, a sleeping hen by her feet. |
 | 60 | aid | n. 辅助物；辅助器具 | Grandpa wears a hearing aid. | 新写已批 | person | home | A side view of an old man's head with a small curved device behind his ear, as he bends toward a radio with a smile. |
 | 61 | bad | adj. 不擅长的 | I am really bad at drawing cats. | 新写已批 | hands | home | A hand holds a pencil over a drawing of a lumpy potato with whiskers, a real cat sitting next to the paper. |
@@ -150,7 +150,7 @@
 | 148 | figure | n. 画出或做出来的人形、动物形或几何形 | He makes little clay figures of farm animals. | 新写已批 | hands | work | Fingers shape the ear of a clay pig, a row of finished clay cows and ducks on the bench. |
 | 149 | fit in | 短语 融入；合群 | It took the new girl only a week to fit in. | 新写已批 | people | school | At a school lunch table a girl with a foreign-looking braid laughs in the middle of a close group that shares its food with her. |
 | 150 | fix | n. 解决办法 | Tape was a quick fix for his glasses. | 新写已批 | person | school | A student in class wears glasses with a thick lump of tape around the middle and reads on. |
-| 151 | flash | v. 一闪而过 | A deer flashed across the road. | 新写已批 | none | travel | In the pale patch of a car's headlights a deer is caught in mid-leap at the edge of a dark forest road. |
+| 151 | flash | v. 一闪而过 | The express train flashed past the little station. | 新写已批 | none | travel | A long fast train rushes past the empty platform of a little station, and a loose newspaper flies up beside it. |
 | 152 | fool | v. 欺骗 | The rubber spider fooled everyone. | 新写已批 | people | home | At a dinner table three people jump back from a big rubber spider on a plate while a small girl hides her laugh behind her hand. |
 | 153 | force | n. 武力 | The police opened the door by force. | 新写已批 | people | street | Two officers in helmets swing a heavy metal ram into a wooden door that cracks around the lock. |
 | 154 | fulfil | v. 实现（愿望） | At eighty, she fulfilled her dream of seeing the sea. | 新写已批 | person | nature | A very old woman with rolled-up trousers stands in the first wave with her shoes in her hand and laughs. |
@@ -292,7 +292,7 @@
 | 294 | condition | n. （须满足的）条件；条款 | You can keep the puppy on one condition: you walk it every day. | 新写已批 | people | home | A mother holds out a leash to her son with a firm look, and he nods hard with a puppy in his arms. |
 | 295 | cross | n. 十字；十字架；叉形记号 | A cross marks the place on the old map. | 新写已批 | hands | close-up | Hands unroll a stained old map with a dotted path that ends in one thick cross by a palm tree. |
 | 297 | dedicate | v. 奉献；投入（时间、精力等） | She dedicated her life to this forest. | 新写已批 | person | nature | An old woman with a spade and a basket of seedlings looks up at the tall trees she once planted in straight rows. |
-| 298 | defend | v. 为……辩护；为……申辩 | The lawyer defended the old man in court. | 新写已批 | people | work | In a courtroom a lawyer stands with one hand on the shoulder of a frightened old man and speaks to the judge. |
+| 298 | defend | v. 为……辩护；为……申辩 | The lawyer defended the old man in court. | 新写已批 | people | work | Seen from behind in a courtroom, a lawyer in a long robe stands in front of a small old man and faces the judge's high desk. |
 | 299 | desperate | adj. 急需的；极想要的 | After the hike, he was desperate for water. | 新写已批 | person | street | A dusty hiker falls to his knees at a village tap and gulps straight from it, his empty bottle rolling away. |
 | 300 | engineer | v. 通过基因工程改造 | They engineered a rice plant that needs little water. | 新写已批 | person | work | In a lab a scientist with a thin glass tube bends over a dish of tiny plants, one healthy rice plant in a pot of cracked dry soil beside her. |
 | 301 | every single | 短语 每一个（强调无一例外） | She thanked every single guest at the door. | 新写已批 | people | home | At an open door a bride shakes hands with the first of a very long line of guests that bends round the garden. |

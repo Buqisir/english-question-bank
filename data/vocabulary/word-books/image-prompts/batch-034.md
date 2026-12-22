@@ -2,7 +2,7 @@
 
 第 034 批 = 「画满所有义项」圈三第三批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 033 的下 400 个，逐条判能不能画（已判 387 个：A 283 / B 68 / N 36；N 不配图；另有 13 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（yellow 变黄、orange 橙色）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：撤 1 条（in the distance 共用 033#82）、换 10 条画面、补 vivid 到批尾；seq 65、230 的 prompt 里写明唯一允许出现的字符（draw.allowText）。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 81 / 多人 109 / 只有手 62 / 无人 98（无人或只有手 45.7%）。
+统计：一个人 81 / 多人 109 / 只有手 59 / 无人 101（无人或只有手 45.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@
 | 49 | amateur | adj. 业余的；非专业的 | He is an amateur astronomer. | 新写已批 | person | home | On a flat roof between washing lines a man in pyjamas and slippers bends to a homemade telescope aimed at the night sky. |
 | 50 | as a whole | 短语 作为一个整体；从整体上看 | From the air, the fields as a whole look like a quilt. | 新写已批 | none | nature | Seen from high up, dozens of small fields with stripes, dots and squares lie side by side like one big patchwork. |
 | 51 | ask for | 短语 需要；要求具备 | This job asks for steady hands. | 新写已批 | hands | close-up | Two hands with long tweezers lower a tiny mast into a ship inside a glass bottle. |
-| 52 | assume | v. 承担；担任 | She assumed command of the ship at noon. | 新写已批 | people | travel | On a ship's bridge an old captain steps back from the wheel and gives his cap to a young woman officer, who already has one hand on the wheel. |
+| 52 | assume | v. 承担；担任 | She assumed command of the ship at noon. | 新写已批 | people | travel | On a ship's bridge a young woman officer in gloves holds the big wheel, while the old captain leaves through the door with his bag. |
 | 53 | baby step | 短语 迈向目标的一小步；循序渐进中的小步骤 | Putting one toe in the water was his first baby step. | 新写已批 | person | sport | At the edge of a pool a grown man in a swim cap and arm floats grips the rail and dips just one toe in the water. |
 | 54 | bank | n. 土堤；斜坡 | The ball rolled down the steep bank. | 新写已批 | none | nature | A football rolls through long grass down a steep slope beside a country road, toward a ditch. |
 | 55 | be known as | 短语 被公认为（某类人或事物） | She is known as the best baker in town. | 新写已批 | people | street | A long line of people winds round the corner to one small bakery, where a baker hands out loaves, while the bakery opposite stands empty. |
@@ -147,7 +147,7 @@
 | 142 | push | v. 向用户推送（内容或更新） | The app pushed another ad to his phone. | 新写已批 | hands | home | A hand holds a phone on which a box with a picture of a sofa has dropped down over a video of a cat. |
 | 143 | put (sb/sth) down | 短语 写下；记下 | He put down every idea in a small notebook. | 新写已批 | hands | travel | On a train table a hand scribbles fast in a small notebook already full of tiny sketches and wavy lines. |
 | 144 | put (sb/sth) together | 短语 把零件或材料组装、拼合起来 | She put the stool together in ten minutes. | 新写已批 | hands | home | One hand holds the last leg to an upside-down stool while the other turns a screwdriver, a few screws in a saucer. |
-| 145 | quit | v. 停止（某个习惯） | My uncle quit smoking today. | 新写已批 | hands | home | A hand crushes a full pack of cigarettes over a kitchen bin, an ashtray already lying inside it. |
+| 145 | quit | v. 停止（某个习惯） | My uncle quit smoking today. | 新写已批 | none | home | A full pack of cigarettes and an ashtray lie on top of the trash in an open kitchen bin. |
 | 146 | reflect | v. 反射（光等） | The mirror reflected the light onto the ceiling. | 新写已批 | hands | home | A hand tilts a small round mirror by a window, and a bright round patch sits on the ceiling, watched by a cat. |
 | 147 | regard | n. 问候 | Give my regards to your mother! | 新写已批 | people | street | At a garden gate an old man lifts his hat to a boy who cycles off with a waving hand and a basket of apples. |
 | 148 | roll out | 短语 推出（产品或服务）；推行（方法或计划） | The city rolled out a fleet of new buses. | 新写已批 | none | street | From the wide doors of a garage a line of identical shiny new buses drives out, ribbons on their mirrors. |
@@ -158,7 +158,7 @@
 | 153 | set to | 短语 按计划将要；预计会 | The train is set to leave. | 新写已批 | person | travel | On a platform a conductor lifts a small flag and puts a whistle to his lips beside a train with every door shut. |
 | 154 | sharp | adj. 感官敏锐的 | Eagles have sharp eyes. | 新写已批 | none | nature | From a high cliff an eagle bends its head and stares down at one tiny rabbit in a wide valley far below. |
 | 155 | sheet | n. 大片覆盖的物质 | A sheet of ice covered the lake. | 新写已批 | none | nature | One flat unbroken surface of ice stretches from shore to shore, and a rowing boat is frozen fast in it. |
-| 156 | slip | v. 滑脱 | The wet plate slipped from her hands. | 新写已批 | hands | home | Over a sink two soapy hands snatch at a plate that is already falling between them. |
+| 156 | slip | v. 滑脱 | The wet plate slipped from her hands. | 新写已批 | hands | home | Over a sink two hands in thick rubber gloves snatch at a plate that is already falling between them. |
 | 157 | slow | adv. 慢慢地 | The bus went slow behind the sheep. | 新写已批 | none | travel | On a narrow lane between stone walls a bus creeps along right behind a flock of sheep that fills the road. |
 | 158 | solar | n. 太阳能 | The whole farm runs on solar. | 新写已批 | none | nature | Rows of tilted panels cover the roof of a barn and the field beside it, and cows rest in their shade. |
 | 159 | sort through | 短语 逐步理清（想法、感受或问题） | A long walk helped him sort through his feelings. | 新写已批 | person | nature | A man walks slowly along an empty beach with his hands in his pockets and his head low, a long trail of footprints winding behind him. |
@@ -211,11 +211,11 @@
 | 206 | come in | 短语 进来；进入 | Come in, the door is open! | 新写已批 | people | home | An old woman stirring a pot waves a spoon in welcome as a visitor with wet boots and flowers steps over the doorstep. |
 | 207 | come on | 短语 快点；来吧 | Come on, the bus is leaving! | 新写已批 | people | street | From the step of a bus a girl stretches out her hand to her little brother, who runs up with a shoe in his hand. |
 | 208 | come together | 短语 聚集；汇合 | Two rivers come together below the town. | 新写已批 | none | nature | Seen from a hill, two winding rivers join into one wide river just past a small town. |
-| 209 | command | n. 掌握；运用能力 | She has a good command of sign language. | 新写已批 | people | public | Two women chat across a café table with quick shaping hands, both laughing, their coffee untouched. |
+| 209 | command | n. 掌握；运用能力 | She has a good command of English. | 新写已批 | people | public | At a village market stall a girl chats easily with two tourists in backpacks and sun hats, and all three are laughing. |
 | 210 | compose | v. 创作（音乐、诗文等） | He composed the song at his kitchen table. | 新写已批 | person | home | A man in slippers plays a few strings of a guitar and writes notes on ruled paper, crumpled sheets all round his mug. |
 | 211 | compose | v. 使镇定；使平静 | She composed herself before going on stage. | 新写已批 | person | public | Behind a heavy curtain a singer stands with closed eyes, one hand flat on her chest, breathing slowly out. |
 | 212 | concrete | v. 用混凝土覆盖 | They concreted the garden path. | 新写已批 | hands | home | Two hands in gloves smooth wet concrete between two boards with a flat trowel, a bucket beside them. |
-| 213 | conduct | v. 传导（电、热等） | Copper conducts electricity well. | 新写已批 | none | school | On a school desk two bare copper wires run from a square battery to a small bulb in a holder, and the bulb lights a bright round patch on the dark desk top. |
+| 213 | conduct | v. 传导（电、热等） | Metal conducts heat well. | 新写已批 | none | home | A long metal spoon stands in a steaming pot of soup, and a lump of butter on the top end of its handle is melting and running down. |
 | 214 | conscious | adj. 清醒的；有意识的 | The climber was still conscious after the fall. | 新写已批 | people | nature | At the foot of a cliff a man on a stretcher, his leg in a splint, looks up with open eyes and squeezes a rescuer's hand. |
 | 215 | contract | v. 收缩；缩小 | The cat's pupils contracted in the bright light. | 新写已批 | none | close-up | Close up, a cat's face at a sunny window: the pupils are two thin upright slits, and the frame's shadow falls across its fur. |
 | 216 | course | n. 航向；路线；行动方向 | The ship changed course to avoid the iceberg. | 新写已批 | none | travel | Seen from above, a ship leaves a long curved trail in the sea as it swings round a huge iceberg. |
@@ -248,7 +248,7 @@
 | 243 | fit for purpose | 短语 符合预定用途；满足实际使用要求 | His patched old boat is still fit for purpose. | 新写已批 | person | nature | An old man rows calmly across a lake in a boat covered with patches of tin and wood, its bottom quite dry. |
 | 244 | flat | adv. 平贴地 | She lay flat on the grass and watched the clouds. | 新写已批 | person | nature | A girl lies on her back on a lawn with arms and legs spread out, puffy clouds above her. |
 | 245 | float | n. 浮体 | The float dipped, and he knew he had a fish. | 新写已批 | none | nature | On still water a small fishing float is pulled half under, rings spreading round it and the line running tight to a rod on the bank. |
-| 246 | fluent | adj. 流畅的 | She draws in quick, fluent lines. | 新写已批 | hands | close-up | A hand with a brush finishes a running horse made of one long unbroken line on a big sheet. |
+| 246 | fluent | adj. 流畅的 | She draws in quick, fluent lines. | 新写已批 | hands | close-up | A hand with a brush finishes a swan made of one long unbroken line on a big sheet. |
 | 247 | foundation | n. 地基 | Workers poured the foundation of the house. | 新写已批 | people | work | In a deep square pit two workers guide wet concrete from a wide pipe over a grid of steel bars. |
 | 248 | frame | n. 框子 | The photo stands in a carved wooden frame. | 新写已批 | none | home | On a shelf a photo of a dog stands in a thick frame carved with leaves. |
 | 249 | from the bottom of one's heart | 短语 打心底里；发自内心 | He thanked the doctor from the bottom of his heart. | 新写已批 | people | public | In a hospital corridor an old man holds a doctor's hand in both of his, eyes wet, his wife smiling in a wheelchair behind. |
@@ -270,7 +270,7 @@
 | 265 | hold in | 短语 憋住；压抑（情绪、笑声等） | She tried to hold in her laughter in class. | 新写已批 | people | school | In class a girl with puffed cheeks presses both hands over her mouth, and her friend beside her shakes behind a book. |
 | 266 | hold | v. 使保持在某一位置或状态 | Hold the ladder steady, please! | 新写已批 | hands | home | Two hands grip the sides of a ladder at its foot, and a pair of boots stands on a rung above them. |
 | 267 | honey | n. 亲爱的（称呼） | Good night, honey. | 新写已批 | people | home | A mother kisses the forehead of a sleepy little girl and pulls the quilt up to her chin. |
-| 269 | interfere with sth | 短语 妨碍；干扰……的正常进行或运作 | The cat interfered with his work. | 新写已批 | person | home | A man tries to type round a large cat that lies across his keyboard with its tail in his face. |
+| 269 | interfere with sth | 短语 妨碍；干扰……的正常进行或运作 | The cat interfered with his work. | 新写已批 | person | home | At his desk a man leans back with folded arms, because a large cat lies across his keyboard with its tail in his face. |
 | 270 | join | v. 连接；接合 | A rope bridge joins the two cliffs. | 新写已批 | none | travel | A thin bridge of ropes and planks hangs across a deep gap from one cliff to the other. |
 | 271 | jump into action | 短语 立即行动起来；迅速采取行动 | When the boat turned over, the lifeguards jumped into action. | 新写已批 | people | nature | On a lake shore two lifeguards sprint into the water with a rescue board, a whistle still swinging from one neck, and a rowing boat lies upside down further out. |
 | 272 | jump | v. 受惊而猛动 | The bang made her jump. | 新写已批 | person | home | A woman at a table jerks up with raised shoulders, coffee flying from her cup, as the wind slams a window behind her. |
@@ -293,7 +293,7 @@
 | 290 | meet | v. 相接；交汇 | The two roads meet at an old oak. | 新写已批 | none | nature | Seen from a slope, two country roads run through fields and come together at the foot of one big oak. |
 | 291 | minute | n. 一小会儿；片刻 | Wait a minute while I tie my shoe. | 新写已批 | people | nature | On a forest trail a girl kneels to tie her boot, and her friend stops a few steps ahead and turns round. |
 | 293 | mount | v. 逐渐增加 | Unopened letters mounted up behind the door. | 新写已批 | none | home | Under a mail slot in a front door letters lie in a deep heap that has already pushed the doormat aside. |
-| 294 | mountain | n. 大量；多得像山一样 | He faced a mountain of dirty laundry. | 新写已批 | person | home | A young man with one small basket stands before a heap of dirty clothes that is taller than he is. |
+| 294 | mountain | n. 大量；多得像山一样 | He faced a mountain of dirty laundry. | 新写已批 | person | home | Seen from behind with his hands in his pockets, a young man stands before a heap of dirty clothes that is taller than he is. |
 | 295 | myth | n. 神话 | In the old myth, a boy flies too close to the sun. | 新写已批 | person | nature | High above the sea a boy in a tunic beats a pair of wax wings, and feathers drop away one by one. |
 | 296 | net | n. 球网 | The ball just cleared the net. | 新写已批 | none | sport | A tennis ball hangs a hair above the white band of a net on an empty court. |
 | 297 | no more | 短语 不再；再也没有 | The old mill turns no more. | 新写已批 | none | nature | A broken water wheel stands still in a dry stream bed, wrapped in ivy, with a bird's nest between its boards. |
@@ -301,16 +301,16 @@
 | 299 | on demand | 短语 按需；一经要求即可获得或启动 | This machine makes fresh juice on demand. | 新写已批 | hands | public | One finger presses a big button on a machine full of oranges, and juice runs into the cup under it. |
 | 300 | one by one | 短语 一个接一个地；逐一 | The penguins jumped in one by one. | 新写已批 | none | nature | On the edge of an ice shelf penguins wait in a line, the first in mid-air above the water, the next already leaning forward. |
 | 301 | open house | 短语 （学校或机构的）开放日；开放参观活动 | The fire station held an open house on Sunday. | 新写已批 | people | public | Families wander round a fire station, children climb on a fire truck, and one tries on a huge helmet with a firefighter's help. |
-| 302 | open up | 短语 敞开心扉；吐露心事 | He slowly opened up to his friend. | 新写已批 | people | nature | In a small boat at dusk a man speaks with lowered eyes and open hands, and his friend lets his fishing line hang to listen. |
-| 303 | operation | n. 操作 | The operation of this old loom takes great skill. | 新写已批 | person | work | At a big wooden loom an old woman throws a shuttle through the threads with one hand while her bare feet work the pedals below. |
-| 304 | orange | n. 橙色 | He painted the old boat a bright orange. | 新写已批 | hands | work | A hand with a wide brush paints the side of a small wooden boat that lies upside down on two blocks. |
+| 302 | open up | 短语 敞开心扉；吐露心事 | He slowly opened up to his friend. | 新写已批 | people | nature | In a small boat at dusk a man in mittens speaks with lowered eyes, and his friend has laid his fishing rod aside and leans close to listen. |
+| 303 | operation | n. 操作 | The operation of this old loom takes great skill. | 新写已批 | person | work | Seen from the side at a big wooden loom, an old woman passes a shuttle through the threads, a strip of patterned cloth growing in front of her. |
+| 304 | orange | n. 橙色 | He painted the old boat a bright orange. | 新写已批 | none | work | Seen straight from the side, a small wooden boat rests on two blocks, with an open paint can and a wide brush on the grass beside it. |
 | 305 | orchestra | n. 管弦乐队 | The orchestra tuned up before the concert. | 新写已批 | people | public | On a stage rows of players with violins, cellos, horns and drums bend over their instruments before a conductor's empty stand. |
 | 306 | out of hand | 短语 失去控制；难以收拾 | The food fight got out of hand. | 新写已批 | people | school | In a school canteen children hurl cake and spaghetti from behind tipped-over tables, and a teacher with a plate on his head throws up his arms. |
 | 307 | Pacific | adj. 太平洋的；太平洋地区的 | Palm trees lean over a quiet Pacific beach. | 新写已批 | none | travel | Palm trees bend over a white beach beside a calm lagoon, a canoe with a side float pulled up on the sand. |
 | 308 | pan | n. 钢鼓 | He plays the pan in a street band. | 新写已批 | person | street | A man in a loose shirt taps two short sticks on a shallow steel drum with round dents in its top. |
 | 309 | party | n. 一方（交易或争议中的人或团体） | Both parties signed the contract. | 新写已批 | hands | work | Across a table two hands in different sleeves sign two copies of the same document at the same time. |
 | 310 | peak | n. 顶峰；最高点 | The cherry trees are at their peak this week. | 新写已批 | none | nature | Along a river every branch of a row of cherry trees is packed with open blossoms, only the first few petals on the water. |
-| 311 | pepper | n. 辣椒；甜椒 | She cut the pepper in half. | 新写已批 | hands | home | A knife has just split a fat bell pepper on a board, and its hollow inside shows a cluster of small seeds. |
+| 311 | pepper | n. 辣椒；甜椒 | She cut the pepper in half. | 新写已批 | none | home | On a board a fat bell pepper lies in two halves beside a knife, its hollow inside showing a cluster of small seeds. |
 | 312 | pet | v. 抚摸（动物） | You can pet the rabbit if you are gentle. | 新写已批 | hands | home | A small hand strokes the back of a rabbit that sits calmly in a grown-up's lap. |
 | 313 | player | n. 重要参与者 | The port is a key player in world trade. | 新写已批 | none | work | A giant harbour spreads along a coast, with rows of cranes, mountains of containers and ships waiting out to the horizon. |
 | 314 | press | v. 挤压 | They press olives to make oil. | 新写已批 | hands | work | Two hands turn the big screw of a wooden press, and oil runs from the crushed olives into a jar. |
@@ -325,17 +325,17 @@
 | 326 | room | n. 余地 | His first mug left some room for improvement. | 新写已批 | none | work | On a pottery bench a crooked clay mug leaks tea from its side next to a neat, even one. |
 | 327 | saving | n. 节约 | Water saving starts at the tap. | 新写已批 | hands | home | A hand turns off a tap above a toothbrush in a cup, one last drop hanging from it. |
 | 328 | screen | n. 拍摄用的背景幕 | They filmed her in front of a plain screen. | 新写已批 | people | work | In a studio an actress with a cape hangs on wires before a huge plain cloth while a crew films her. |
-| 329 | sea | n. 大量涌现的人或物 | The singer looked out at a sea of faces. | 新写已批 | people | public | Seen from behind a small singer on a stage, thousands of faces fill a stadium to its farthest rows. |
+| 329 | sea | n. 大量涌现的人或物 | The singer looked out at a sea of faces. | 新写已批 | people | public | Seen from behind a small singer on a stage, rows of simple round faces fill the whole hall, and only the nearest rows show eyes and mouths. |
 | 330 | security | n. 保安人员 | Security stopped him at the door. | 新写已批 | people | public | Two broad guards in dark suits with earpieces block a doorway in front of a man in a party hat. |
 | 331 | set the stage | 短语 为后续事态创造条件；为……铺路 | The dry summer set the stage for a forest fire. | 新写已批 | none | nature | Under a hard sun dead leaves and fallen branches lie deep between dry bare trees, and one thin line of smoke rises far off. |
-| 332 | shake sth off | 短语 摆脱（困扰、负面情绪等） | She went for a run to shake off her bad mood. | 新写已批 | person | nature | On a windy hill path a woman runs hard with a loosening face, her hair flying, dark clouds breaking up behind her. |
+| 332 | shake sth off | 短语 摆脱（困扰、负面情绪等） | She went for a run to shake off her bad mood. | 新写已批 | person | nature | On a windy hill path a woman in gloves runs fast with a growing smile, her hair and scarf flying behind her. |
 | 333 | skate | v. 玩滑板 | He skates to school on his board. | 新写已批 | person | street | A boy with a school bag pushes off along the pavement on a skateboard, knees bent. |
-| 334 | slip | v. 犯小错（slip up） | The magician slipped up, and the rabbit got out too early. | 新写已批 | person | public | On a small stage a magician waves his stick over an empty hat while a rabbit hops out of the back of his coat. |
+| 334 | slip | v. 犯小错（slip up） | The magician slipped up, and the rabbit got out too early. | 新写已批 | person | public | Seen from behind on a small stage, a magician in white gloves bows over an empty hat while a rabbit hops out from under the back of his coat. |
 | 335 | slip | n. 纸条 | He pushed a slip of paper under the door. | 新写已批 | hands | home | Fingers push a narrow strip of paper with one wavy line on it through the gap under a door. |
 | 336 | slow | adj. 理解迟缓的 | He was slow to get the joke. | 新写已批 | people | public | Round a café table four friends rock with laughter, and one man looks from face to face with a finger on his chin. |
 | 337 | snowy | adj. 被雪覆盖的 | Two deer crossed the snowy field. | 新写已批 | none | nature | Two deer walk across a field deep in snow, leaving two thin lines of tracks, fence posts capped with snow behind them. |
 | 338 | sorry | adj. 难过的 | She felt sorry for the wet kitten. | 新写已批 | person | street | In the rain a girl squats under her umbrella and holds it over a tiny soaked kitten in a cardboard box. |
-| 339 | spell | n. 咒语 | The witch cast a spell on the frog. | 新写已批 | person | nature | A witch bends over a frog on a stone with a raised stick and an open old book, and the frog already wears a tiny crown. |
+| 339 | spell | n. 咒语 | The witch cast a spell on the frog. | 新写已批 | person | nature | A frog in a tiny crown sits on a stone, and a witch in long wide sleeves bends over it with a raised stick, an open old book on a stump beside her. |
 | 340 | stand | v. 忍受 | How can he stand this cold? | 新写已批 | people | street | In falling snow a man in shorts and a T-shirt calmly eats ice cream while bundled-up people at the same bus stop stare at him. |
 | 341 | step by step | 短语 一步一步地；按步骤逐步进行 | She learned to fold a paper crane step by step. | 新写已批 | hands | home | On a table a row of paper goes from a flat square to a triangle, a kite shape and a half-made bird, and two hands pull out the wings of the finished crane at the end. |
 | 342 | step forward | 短语 主动站出来（发言、参与或提供帮助） | An old woman stepped forward as a witness. | 新写已批 | people | street | In front of a smashed shop window an old woman walks out of a silent crowd toward a police officer with a notebook. |
@@ -344,7 +344,7 @@
 | 345 | strong suit | 短语 强项；长处 | Cooking is his strong suit. | 新写已批 | person | home | A man flips a pancake high from one pan while he stirs a second and shakes a third, perfectly calm. |
 | 346 | survey | n. 勘测 | They made a survey of the land before building. | 新写已批 | people | work | In an empty field one worker looks through an instrument on a tripod, and another holds a tall striped pole far off. |
 | 347 | sweat | v. 出汗 | He was sweating in the bear suit. | 新写已批 | person | street | On a bench a man in a furry bear suit with the bear's head in his lap wipes drops from his forehead and drinks water. |
-| 348 | task | v. 交给某人一项任务 | She was tasked with washing the elephant. | 新写已批 | person | work | A young zoo worker with a tiny bucket and a brush looks up at the side of a huge muddy elephant. |
+| 348 | task | v. 交给某人一项任务 | She was tasked with washing the elephant. | 新写已批 | person | work | A young zoo worker with a bucket and a long brush stands in front of a huge muddy elephant and looks up at it. |
 | 349 | term | phr. 按自己的方式或条件（on one's own terms） | She lives life on her own terms. | 新写已批 | person | travel | At the edge of a cliff a woman drinks tea on the roof of her small van, a surfboard and a kitchen garden in boxes tied to its side. |
 | 350 | term | n. 条款 | Read the terms before you sign. | 新写已批 | hands | work | One hand moves a magnifying glass over rows of tiny wavy lines on a long contract while the other holds back an uncapped pen. |
 | 351 | text | n. 短信 | A text from Mum popped up on his phone. | 新写已批 | hands | street | A hand holds a phone with one rounded box of wavy lines on it next to a small round portrait of a woman. |
@@ -352,7 +352,7 @@
 | 353 | till | prep. 直到 | The noodle shop stays open till midnight. | 新写已批 | none | street | On a dark street one small shop still has its lamps lit and steam drifting from its door, a clock inside with both hands straight up. |
 | 354 | touch | n. 处理方式；手法 | The baker has a light touch with pastry. | 新写已批 | hands | work | Fingertips lift a sheet of dough so thin that the pattern of the tablecloth shows through it. |
 | 355 | understand | adj. 善解人意的；体谅的 | The teacher was very understanding about it. | 新写已批 | people | school | A soaked boy with a broken bicycle chain in his hand stands at a classroom door, and his teacher smiles and hands him a towel. |
-| 356 | walk out | 短语 走出去；步行离开 | He walked out into the snow. | 新写已批 | person | nature | From the lit doorway of a cabin a man in a fur hat steps down into deep fresh snow. |
+| 356 | walk out | 短语 走出去；步行离开 | He walked out into the snow. | 新写已批 | person | nature | From the lit doorway of a cabin a man in a fur hat and mittens steps down into deep fresh snow. |
 | 357 | walk | v. 带动物散步 | She walks five dogs every morning. | 新写已批 | person | public | A woman leans back against the pull of five dogs of all sizes on five leashes along a park path. |
 | 358 | recording | n. 录制过程 | The recording took all night. | 新写已批 | people | work | Behind a thick window a singer with headphones stands at a microphone, and at the control desk a man yawns among empty coffee cups. |
 | 359 | vivid | adj. 颜色鲜艳的 | She painted the door a vivid red. | 新写已批 | person | home | On a street of plain house fronts a woman on a doorstep runs a wide brush down one big flat front door, a paint tin at her feet. |
