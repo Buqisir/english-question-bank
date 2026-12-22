@@ -78,9 +78,24 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:undo#s2",
+      "pos": "adj.",
+      "form": "undone",
+      "glossZh": "没做的；没做完的",
+      "pronunciationId": "w:undo#p-main",
+      "note": "用 undone：leave sth undone。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

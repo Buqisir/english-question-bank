@@ -62,7 +62,7 @@
     {
       "senseId": "w:reminder#s1",
       "pos": "n.",
-      "glossZh": "提醒；提示",
+      "glossZh": "提醒；提示；让人想起某事的东西",
       "pronunciationId": "w:reminder#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

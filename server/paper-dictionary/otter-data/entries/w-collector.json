@@ -62,7 +62,7 @@
     {
       "senseId": "w:collector#s1",
       "pos": "n.",
-      "glossZh": "收集者；收藏者",
+      "glossZh": "收藏者；收集者；收取（税款等）的人",
       "pronunciationId": "w:collector#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

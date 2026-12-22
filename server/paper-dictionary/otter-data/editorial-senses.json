@@ -908,5 +908,51 @@
     "pos": "短语",
     "glossZh": "装上；安上（部件）",
     "note": "put the wheels on。"
+  },
+  "w:always#s-new-a059eb660863d81d": {
+    "entryId": "w:always",
+    "senseId": "w:always#s-new-a059eb660863d81d",
+    "pos": "adv.",
+    "glossZh": "（用于提建议，常和 can 连用）总还可以"
+  },
+  "w:give#s-new-16508f072de33999": {
+    "entryId": "w:give",
+    "senseId": "w:give#s-new-16508f072de33999",
+    "pos": "v.",
+    "glossZh": "做出、给予（某个动作，与动作名词连用）",
+    "note": "give a smile、give sb a hug、give it a try。"
+  },
+  "w:pay#s-new-c7a6b40b790ea493": {
+    "entryId": "w:pay",
+    "senseId": "w:pay#s-new-c7a6b40b790ea493",
+    "pos": "v.",
+    "glossZh": "给予（注意、尊重等）；进行（拜访）",
+    "note": "pay attention、pay a visit、pay respect。"
+  },
+  "w:recycle#s-new-84eb03e08130d29d": {
+    "entryId": "w:recycle",
+    "senseId": "w:recycle#s-new-84eb03e08130d29d",
+    "pos": "v.",
+    "glossZh": "（照搬）重复使用（旧内容）"
+  },
+  "w:take#s-new-c525d669b3747c77": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-c525d669b3747c77",
+    "pos": "v.",
+    "glossZh": "做一次（某事，与动作名词连用）",
+    "note": "take a walk、take a look。"
+  },
+  "w:wealth#s-new-769c10362cef1e2c": {
+    "entryId": "w:wealth",
+    "senseId": "w:wealth#s-new-769c10362cef1e2c",
+    "pos": "n.",
+    "glossZh": "大量；丰富",
+    "note": "a wealth of sth。"
+  },
+  "w:week#s-new-3ce927d6df2402b4": {
+    "entryId": "w:week",
+    "senseId": "w:week#s-new-3ce927d6df2402b4",
+    "pos": "n.",
+    "glossZh": "工作日（周一至周五）；工作周"
   }
 }

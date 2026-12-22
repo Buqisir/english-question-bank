@@ -64,9 +64,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:workable#s2",
+      "pos": "adj.",
+      "glossZh": "易加工的；可塑的",
+      "pronunciationId": "w:workable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

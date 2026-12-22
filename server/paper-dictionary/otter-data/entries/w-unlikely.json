@@ -64,9 +64,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:unlikely#s2",
+      "pos": "adj.",
+      "glossZh": "意想不到的；出人意料的",
+      "pronunciationId": "w:unlikely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

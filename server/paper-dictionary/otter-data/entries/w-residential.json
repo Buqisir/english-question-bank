@@ -64,9 +64,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:residential#s2",
+      "pos": "adj.",
+      "glossZh": "提供住宿的；寄宿的",
+      "pronunciationId": "w:residential#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

@@ -55,7 +55,7 @@
     {
       "senseId": "w:sharply#s1",
       "pos": "adv.",
-      "glossZh": "尖锐地；陡然地",
+      "glossZh": "急剧地；明显地；尖锐地",
       "pronunciationId": "w:sharply#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

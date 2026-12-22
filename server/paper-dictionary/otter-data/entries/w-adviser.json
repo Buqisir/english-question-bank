@@ -62,7 +62,7 @@
     {
       "senseId": "w:adviser#s1",
       "pos": "n.",
-      "glossZh": "顾问；咨询者",
+      "glossZh": "顾问；指导老师；导师",
       "pronunciationId": "w:adviser#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

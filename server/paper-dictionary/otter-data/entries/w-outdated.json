@@ -59,7 +59,7 @@
     {
       "senseId": "w:outdated#s1",
       "pos": "adj.",
-      "glossZh": "过时的；陈旧的",
+      "glossZh": "过时的；陈旧的；过期的",
       "pronunciationId": "w:outdated#p-main",
       "origin": "dictionary",
       "counts": {
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

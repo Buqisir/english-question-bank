@@ -55,7 +55,7 @@
     {
       "senseId": "w:dog-friendly#s1",
       "pos": "adj.",
-      "glossZh": "可带狗进入的",
+      "glossZh": "适合狗的；可带狗进入的",
       "pronunciationId": "w:dog-friendly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

@@ -55,7 +55,7 @@
     {
       "senseId": "w:educational#s1",
       "pos": "adj.",
-      "glossZh": "教育的；与教育有关的",
+      "glossZh": "教育的；有教育意义的",
       "pronunciationId": "w:educational#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

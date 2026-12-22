@@ -64,9 +64,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:mindful#s2",
+      "pos": "adj.",
+      "glossZh": "正念的；专注当下的",
+      "pronunciationId": "w:mindful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

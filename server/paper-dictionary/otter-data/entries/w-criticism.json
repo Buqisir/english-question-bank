@@ -56,9 +56,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:criticism#s2",
+      "pos": "n.",
+      "glossZh": "（文学、音乐等的）评论",
+      "pronunciationId": "w:criticism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

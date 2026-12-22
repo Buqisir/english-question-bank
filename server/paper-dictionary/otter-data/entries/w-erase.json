@@ -69,7 +69,7 @@
     {
       "senseId": "w:erase#s1",
       "pos": "v.",
-      "glossZh": "擦掉文字或痕迹",
+      "glossZh": "擦掉；抹去（痕迹、记忆等）；消除",
       "pronunciationId": "w:erase#p-main",
       "origin": "dictionary",
       "counts": {
@@ -81,6 +81,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

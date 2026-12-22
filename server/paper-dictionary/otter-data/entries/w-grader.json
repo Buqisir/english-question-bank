@@ -56,9 +56,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:grader#s2",
+      "pos": "n.",
+      "glossZh": "（某）年级的学生",
+      "pronunciationId": "w:grader#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

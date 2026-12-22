@@ -121,11 +121,25 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:wealth#s-new-769c10362cef1e2c",
+      "pos": "n.",
+      "glossZh": "大量；丰富",
+      "pronunciationId": "w:wealth#p-main",
+      "note": "a wealth of sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

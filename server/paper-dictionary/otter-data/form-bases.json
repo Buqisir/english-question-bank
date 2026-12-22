@@ -87,7 +87,8 @@
     "base": 0
    },
    "senses": [
-    "w:disable#s1"
+    "w:disable#s1",
+    "w:disable#s2"
    ]
   },
   "disadvantaged": {
@@ -123,7 +124,8 @@
     "base": 0
    },
    "senses": [
-    "w:discourage#s1"
+    "w:discourage#s1",
+    "w:discourage#s2"
    ]
   },
   "endangered": {

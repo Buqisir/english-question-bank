@@ -71,9 +71,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:discourage#s2",
+      "pos": "v.",
+      "glossZh": "劝阻；阻止；使不愿做",
+      "pronunciationId": "w:discourage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

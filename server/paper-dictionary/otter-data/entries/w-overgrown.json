@@ -43,7 +43,7 @@
     {
       "senseId": "w:overgrown#s1",
       "pos": "adj.",
-      "glossZh": "杂草丛生的",
+      "glossZh": "杂草丛生的；（植物）长得过大过密的",
       "pronunciationId": "w:overgrown#p-main",
       "origin": "dictionary",
       "counts": {
@@ -55,6 +55,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

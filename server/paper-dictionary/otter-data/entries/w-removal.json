@@ -62,7 +62,20 @@
     {
       "senseId": "w:removal#s1",
       "pos": "n.",
-      "glossZh": "移除；清除",
+      "glossZh": "移除；清除；赶走",
+      "pronunciationId": "w:removal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:removal#s2",
+      "pos": "n.",
+      "glossZh": "搬迁；搬家",
       "pronunciationId": "w:removal#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +87,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

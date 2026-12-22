@@ -71,7 +71,7 @@
     {
       "senseId": "w:lengthy#s1",
       "pos": "adj.",
-      "glossZh": "冗长的；持续很久的",
+      "glossZh": "很长的；冗长的；持续很久的",
       "pronunciationId": "w:lengthy#p-main",
       "origin": "dictionary",
       "counts": {
@@ -83,6 +83,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

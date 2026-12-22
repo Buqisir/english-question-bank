@@ -71,9 +71,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:generator#s2",
+      "pos": "n.",
+      "glossZh": "（生成图像、视频等的）生成工具",
+      "pronunciationId": "w:generator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

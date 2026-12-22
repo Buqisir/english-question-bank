@@ -62,7 +62,7 @@
     {
       "senseId": "w:repay#s1",
       "pos": "v.",
-      "glossZh": "偿还；还清",
+      "glossZh": "偿还；还清；报答",
       "pronunciationId": "w:repay#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

@@ -934,6 +934,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:take#s-new-c525d669b3747c77",
+      "pos": "v.",
+      "glossZh": "做一次（某事，与动作名词连用）",
+      "pronunciationId": "w:take#p-main",
+      "note": "take a walk、take a look。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -942,8 +956,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-17",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -55,7 +55,7 @@
     {
       "senseId": "w:regularly#s1",
       "pos": "adv.",
-      "glossZh": "定期地；有规律地",
+      "glossZh": "定期地；经常地",
       "pronunciationId": "w:regularly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

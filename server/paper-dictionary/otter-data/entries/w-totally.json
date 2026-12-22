@@ -55,7 +55,7 @@
     {
       "senseId": "w:totally#s1",
       "pos": "adv.",
-      "glossZh": "完全地；彻底地",
+      "glossZh": "完全地；彻底地；（加强语气）绝对、当然",
       "pronunciationId": "w:totally#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

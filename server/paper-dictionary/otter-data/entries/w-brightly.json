@@ -55,7 +55,7 @@
     {
       "senseId": "w:brightly#s1",
       "pos": "adv.",
-      "glossZh": "明亮地",
+      "glossZh": "明亮地；鲜艳地；灿烂地",
       "pronunciationId": "w:brightly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

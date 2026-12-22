@@ -2,12 +2,15 @@
 // 把升词条的共性修补落到已提交的 indexTier 词条上（不重跑生成器，已上线的 1,446 批也覆盖到）：
 //   1. promotion-ipa-overrides.json 里有的词：只有一个读音时换成人工核定的那个；
 //   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）；
-//   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）；
+//   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）；课标主库词条也认这张表，
+//      新义 id 照 dict-update 的写法（#s-new-<摘要>）并登记 editorial-senses.json；
 //   4. 先核 promoted-sense-ids.json（已提交义项 id 只增不改），再把新义项 id 补进去。
 // 改完由 entry-lint.test.mjs（verify-word-breakdown）全量把关。用法：node scripts/paper-dictionary/word-breakdown/apply-entry-fixes.mjs
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { editorialSense } from '../dict-update/annotations.mjs'
 import { extendSenseLedger, senseLedgerProblems } from './entry-lint.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -18,13 +21,19 @@ const ledgerFile = path.join(here, 'promoted-sense-ids.json')
 let ledger = {}
 try { ledger = JSON.parse(readFileSync(ledgerFile, 'utf8')).entries } catch (error) { if (error.code !== 'ENOENT') throw error }
 const moves = JSON.parse(readFileSync(path.resolve(entriesDir, '../sense-moves.json'), 'utf8')).moves
+const editorialFile = path.resolve(entriesDir, '../editorial-senses.json')
+const editorialBefore = readFileSync(editorialFile, 'utf8')
+const editorial = JSON.parse(editorialBefore)
+const seen = new Set()
 const changed = []
 for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
   const full = path.join(entriesDir, file)
   const before = readFileSync(full, 'utf8')
   const entry = JSON.parse(before)
-  if (!entry.indexTier) continue
-  const fixed = overrides[entry.headword]
+  const order = entry.kind === 'phrase' ? undefined : senseOrder[entry.headword]
+  if (!entry.indexTier && !order) continue
+  if (order) seen.add(entry.headword)
+  const fixed = entry.indexTier ? overrides[entry.headword] : undefined
   if (fixed && entry.pronunciations?.length === 1) {
     const p = entry.pronunciations[0]
     p.ipa = { uk: fixed.uk, us: fixed.us }
@@ -32,10 +41,9 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     delete p.needsCheck
     if (entry.ipa) entry.ipa = { uk: fixed.uk, us: fixed.us }
   }
-  if (/(?:ed|less|ful|ing)$/u.test(entry.headword) && entry.forms) {
+  if (entry.indexTier && /(?:ed|less|ful|ing)$/u.test(entry.headword) && entry.forms) {
     entry.forms = entry.forms.filter(form => !form.tags?.some(tag => tag === 'comparative' || tag === 'superlative'))
   }
-  const order = senseOrder[entry.headword]
   if (order) {
     for (const [id, zh] of Object.entries(order.gloss ?? {})) {
       const sense = entry.senses.find(item => item.senseId === id)
@@ -48,8 +56,12 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
       const used = [...entry.senses.map(sense => sense.senseId), ...Object.keys(ledger[entry.entryId] ?? {})]
       const next = Math.max(...used.map(id => Number(/#s(\d+)$/u.exec(id)?.[1] ?? 0))) + 1
       const like = entry.senses.find(sense => sense.pos === item.pos) ?? entry.senses[0]
-      entry.senses.push({ senseId: `${entry.entryId}#s${next}`, pos: item.pos, glossZh: item.zh, pronunciationId: like.pronunciationId,
-        origin: 'dictionary', counts: { gaokao: 0, mock: 0 }, folded: true, examples: [] })
+      const senseId = entry.indexTier || entry.curriculumRoot ? `${entry.entryId}#s${next}`
+        : editorialSense({ pos: item.pos, glossZh: item.zh, ...item.note ? { note: item.note } : {} }, entry, editorial,
+          spec => `${entry.entryId}#s-new-${createHash('sha256').update(JSON.stringify(spec)).digest('hex').slice(0, 16)}`)
+      // form：分词形容词义挂在动词下（undone、embodied），和 interest 的 interested 一样写明管哪个词形。
+      entry.senses.push({ senseId, pos: item.pos, ...item.form ? { form: item.form } : {}, glossZh: item.zh, pronunciationId: like.pronunciationId,
+        ...item.note ? { note: item.note } : {}, origin: 'dictionary', counts: { gaokao: 0, mock: 0 }, folded: true, examples: [] })
     }
     const front = (order.order ?? []).map(id => entry.senses.find(sense => sense.senseId === id) ?? (() => { throw new Error(`${entry.headword}: 没有义项 ${id}`) })())
     entry.senses = [...front, ...entry.senses.filter(sense => !front.includes(sense))]
@@ -62,6 +74,10 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     changed.push(entry.headword)
   }
 }
+const missed = Object.keys(senseOrder).filter(word => !seen.has(word))
+if (missed.length) throw new Error(`promotion-sense-order.json 登记了没有词条的词：${missed.join('、')}`)
+const editorialAfter = `${JSON.stringify(editorial, null, 2)}\n`
+if (JSON.stringify(editorial) !== JSON.stringify(JSON.parse(editorialBefore))) writeFileSync(editorialFile, editorialAfter)
 const redirectsFile = path.resolve(entriesDir, '../entry-redirects.json')
 const redirected = new Set(Object.keys(JSON.parse(readFileSync(redirectsFile, 'utf8')).redirects))
 const all = readdirSync(entriesDir).filter(name => name.startsWith('w-')).map(name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8')))

@@ -135,6 +135,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:recycle#s-new-84eb03e08130d29d",
+      "pos": "v.",
+      "glossZh": "（照搬）重复使用（旧内容）",
+      "pronunciationId": "w:recycle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -143,6 +156,6 @@
       "reason": "体育专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

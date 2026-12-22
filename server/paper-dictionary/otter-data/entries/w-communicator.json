@@ -62,7 +62,7 @@
     {
       "senseId": "w:communicator#s1",
       "pos": "n.",
-      "glossZh": "善于沟通的人；沟通者",
+      "glossZh": "善于沟通的人；沟通者；传播者",
       "pronunciationId": "w:communicator#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

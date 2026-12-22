@@ -49,9 +49,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:generative#s2",
+      "pos": "adj.",
+      "glossZh": "能产生新事物的；有创造力的",
+      "pronunciationId": "w:generative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

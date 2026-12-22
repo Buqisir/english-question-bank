@@ -113,11 +113,24 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:always#s-new-a059eb660863d81d",
+      "pos": "adv.",
+      "glossZh": "（用于提建议，常和 can 连用）总还可以",
+      "pronunciationId": "w:always#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:as-always"
   ]
