@@ -101,6 +101,9 @@ const anchorOf = row => ({ paperId: row.paperId, blockKey: row.blockKey, sentenc
 let rowsSent = 0
 async function writeBack(source, rows, { dryRun }) {
   if (!rows.length) return { accepted: 0, rejected: [] }
+  // 最后一道：任何来源都不写撤下的义项。
+  const withdrawn = rows.find(row => senseMoves().has(row.senseId))
+  if (withdrawn) throw new Error(`${source} 要写撤下的义项 ${withdrawn.senseId}（sense-moves.json），整批不发`)
   rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
   if (CONCENTRATED) return writeBackConcentrated(source, rows)
@@ -136,17 +139,72 @@ export function writeBackProblem(source, sent, accepted, rejected) {
   return null
 }
 
+// 撤下的同形混入义项（BUB-561）：sense-moves.json 的 moves 表 12-10 就定了撤下 feeling#s6（应是 feel#s1）这类义项，
+// 多数还在词条里。判义这边只读这张表，不另写名单：题包不列；选到有去处的写去处，选到 null（没有去处）的不写、交 Agent；
+// 去处是短语词条的当 null（位置跨度对不上）；去处词条不在这一处的候选里就不写，计数 movedNoCandidate。
+export function resolveMoves(moves, isPhrase = () => false) {
+  const out = new Map()
+  for (const from of Object.keys(moves)) {
+    let to = moves[from]
+    for (let hops = 0; to && Object.hasOwn(moves, to); hops += 1) {
+      if (hops > 10) throw new Error(`sense-moves 的 ${from} 绕成了圈`)
+      to = moves[to]
+    }
+    out.set(from, to && !isPhrase(to.split('#')[0]) ? to : null)
+  }
+  return out
+}
+let movesTable = null
+export function senseMoves() {
+  if (movesTable) return movesTable
+  const data = path.join(here, '..', '..', '..', 'server', 'paper-dictionary', 'otter-data')
+  const { moves } = readJson(path.join(data, 'sense-moves.json'))
+  const targets = new Set(Object.values(moves).filter(Boolean).map(senseId => senseId.split('#')[0]))
+  const phrases = new Set()
+  for (const name of readdirSync(path.join(data, 'entries'))) {
+    if (!name.endsWith('.json')) continue
+    const entry = readJson(path.join(data, 'entries', name))
+    if (targets.has(entry.entryId) && entry.kind === 'phrase') phrases.add(entry.entryId)
+  }
+  return movesTable = resolveMoves(moves, entryId => phrases.has(entryId))
+}
+// 一处选中的义项 → 能写回的 { senseId } 或 { senseId: null, reason }。candidates 是这一处的候选词条。
+export function movedPick(senseId, candidates, moves = senseMoves()) {
+  if (!moves.has(senseId)) return { senseId }
+  const to = moves.get(senseId)
+  if (!to) return { senseId: null, reason: 'movedNull' }
+  return candidates.includes(to.split('#')[0]) ? { senseId: to } : { senseId: null, reason: 'movedNoCandidate' }
+}
+// 样本库和 picks-ledger 的原文件不改，读出来时换成去处；没有去处的保留原样。
+export function movedLedgerRow(row, moves = senseMoves()) {
+  const to = moves.get(row.senseId)
+  return to ? { ...row, senseId: to, entryId: to.split('#')[0] } : row
+}
+export const withoutMovedSenses = (item, moves = senseMoves()) => ({ ...item,
+  entries: item.entries.map(entry => ({ ...entry, senses: entry.senses.filter(sense => !moves.has(sense.senseId)) })) })
+// 单义项直判也先换：没有去处、或去处词条不在候选里的，不直判，按原因计数。
+export function moveSingleSense(queue, moves = senseMoves()) {
+  const counts = {}
+  const items = (queue.items ?? []).map(item => {
+    if (!item.singleSense) return item
+    const { senseId, reason } = movedPick(item.singleSense, item.candidates ?? [], moves)
+    if (reason) counts[reason] = (counts[reason] ?? 0) + 1
+    return senseId === item.singleSense ? item : { ...item, singleSense: senseId }
+  })
+  return { queue: { ...queue, items }, counts }
+}
+
 // Agent 题包的一行。sentence 是句号（整数锚点，写回要用），加了【】的句子放 marked；
 // 两者曾共用 sentence 字段，句号被覆盖成字符串，写回全部被拒（incomplete）。
 export function packetItem(item, queue, idx) {
   const hit = formHit(item, queue.entries)
-  return {
+  return withoutMovedSenses({
     idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
       senses: judgeSenses(queue.entries[entryId]?.senses) })),
     // 题面标出词形（规划 12-20）：这处就是某个 form，带「仅 form」的义项是它专用的（常作形容词）。
     ...(hit.length ? { formNote: `本处词形 ${hit[0].form}：标「仅 ${hit[0].senseForm}」的义项只用于这个词形${hit[0].senseForm === hit[0].form ? '' : `（${hit[0].form} 是它的另一种拼法）`}（多作形容词），其余义项是原形的用法` } : {}),
-  }
+  })
 }
 
 // 题包行 + Agent 选的义项 → 写回行。锚点不完整就当场报错，不让服务器静默拒收整批。
@@ -169,7 +227,9 @@ function libraryMajority() {
   if (!existsSync(manifestPath)) return new Map()
   const counts = new Map()
   for (const shard of readJson(manifestPath).shards) {
-    for (const row of readLines(path.join(LIBRARY, shard.meta))) {
+    for (const line of readLines(path.join(LIBRARY, shard.meta))) {
+      const { entryId: e, senseId: s } = movedLedgerRow({ entryId: line.e, senseId: line.s })
+      const row = { e, s }
       const entry = counts.get(row.e) ?? new Map()
       entry.set(row.s, (entry.get(row.s) ?? 0) + 1)
       counts.set(row.e, entry)
@@ -298,14 +358,17 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
       return { queue, headerMs: lastHeaderMs }
     })
     : await api('GET', queueUrl)
-  const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
+  const { queue: movedQueue, counts: movedSingle } = moveSingleSense(dropFoldedSingleSense(fetched))
+  const queue = dropSkippedPhrases(movedQueue, skipped, unsure)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
   writeFileSync(path.join(dir, 'queue.json'), JSON.stringify(queue))
   const picksFile = path.join(dir, 'picks.json')
+  const movesFile = path.join(dir, 'moves.json')
+  writeFileSync(movesFile, JSON.stringify(Object.fromEntries(senseMoves())))
   const library = existsSync(path.join(LIBRARY, 'manifest.json')) ? ['--library', LIBRARY] : []
   if (!library.length) say(`没有近邻样本库（${LIBRARY}），近邻跳过，单义项照判，其余全交 Agent`)
-  execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--out', picksFile],
+  execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--moves', movesFile, '--out', picksFile],
     { stdio: ['ignore', 'inherit', 'inherit'] })
   const judged = readJson(picksFile)
   // 落在待判短语范围内的单词行先挂起（2026-12-11 规划线程定）：不交近邻、单义项，也不进 Agent 题包，
@@ -360,6 +423,8 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
     outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size - posPicks.length, posMismatch,
+    // 撤下的义项（BUB-561）：近邻投中没有去处的 → movedNull；单义项按原因计。都没写，留给 Agent。
+    movedSenses: { neighbor: judged.moved ?? {}, singleSense: movedSingle },
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
     autoCandidates: autoReady.length, neighborOn: Boolean(library.length) && !readJson(path.join(LIBRARY, 'manifest.json')).disabled }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
@@ -392,6 +457,8 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   const rows = []
   const newSenses = []
   const unsure = []
+  const withdrawn = []
+  let rehomed = 0
   for (const answer of answers) {
     const item = byIdx.get(answer.idx)
     if (!item) throw new Error(`答案 idx ${answer.idx} 不在题包里`)
@@ -399,8 +466,13 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (answer.pick === 'UNSURE') { unsure.push(item); continue }
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
-    rows.push(agentRow(item, entry.entryId, answer.pick))
+    const { senseId, reason } = movedPick(answer.pick, item.entries.map(candidate => candidate.entryId))
+    if (!senseId) { withdrawn.push({ ...answer, reason, item }); continue }
+    if (senseId !== answer.pick) rehomed += 1
+    rows.push(agentRow(item, senseId.split('#')[0], senseId))
   }
+  writeLines(path.join(dir, 'withdrawn.ndjson'), withdrawn)
+  if (rehomed || withdrawn.length) say(`撤下的义项（sense-moves）：改写成去处 ${rehomed} 处，没有去处、不写的 ${withdrawn.filter(row => row.reason === 'movedNull').length} 处，去处不在候选里、不写的 ${withdrawn.filter(row => row.reason === 'movedNoCandidate').length} 处`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const deferred = rows.splice(maxRows)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
@@ -1015,7 +1087,8 @@ function agentPack(dirs, { maxRows = AGENT_PACK_DEFAULT_ROWS, priorityFile = nul
   const gaokaoFirst = new Set(gaokaoFirstFile ? readPriority(gaokaoFirstFile) : [])
   const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
   const phraseSpans = loadJudgedPhraseSpans(new Set(packets.flat().map(item => item.paperId)))
-  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst, tiers })
+  // 旧工作目录的题面可能还列着撤下的义项，出包时再滤一遍。
+  const items = agentPackItems(packets, skip, maxRows, priority, unsure, { phraseSpans, gaokaoFirst, tiers }).map(item => withoutMovedSenses(item))
   const unsureSkipped = packets.flat().filter(item => unsure.has(agentItemKey(item))).length
   const inPhraseSkipped = packets.flat().filter(item => insideJudgedPhrase(item, phraseSpans)).length
   const bareSkipped = packets.flat().filter(item => isBareItem(item) && !item.entries.some(entry => priority.has(entry.entryId))).length
@@ -1103,6 +1176,7 @@ export function reviewSource(source) {
 function review({ count = 50, minority = 0, since = null, seed = new Date().toISOString().slice(0, 10), source = 'neighbor' } = {}) {
   const ledger = readLines(path.join(LIBRARY, 'picks-ledger.ndjson'))
     .filter(row => row.sentenceText && row.source === source && (!since || row.at >= since))
+    .map(row => movedLedgerRow(row))
   const reviewed = new Set(readLines(path.join(LIBRARY, 'review-ledger.ndjson')).map(row => JSON.stringify(row.anchor)))
   const open = shuffled(ledger.filter(row => !reviewed.has(JSON.stringify(row.anchor))), seed)
   const majority = libraryMajority()
@@ -1113,7 +1187,7 @@ function review({ count = 50, minority = 0, since = null, seed = new Date().toIS
   const dir = mkdtempSync(path.join(tmpdir(), source === 'agent' ? 'otter-sense-agent-review-' : 'otter-sense-review-'))
   writeFileSync(path.join(dir, 'review-meta.json'), JSON.stringify({ rule: reviewRuleOf(source) }))
   const catalog = senseCatalog()
-  const sensesOf = entryId => judgeSenses(catalog.get(entryId)?.senses)
+  const sensesOf = entryId => judgeSenses(catalog.get(entryId)?.senses).filter(sense => !senseMoves().has(sense.senseId))
   writeLines(path.join(dir, 'packet.ndjson'), sample.map((row, idx) => ({ idx, sentence: markSentence({ ...row.anchor, sentenceText: row.sentenceText }),
     entries: [{ entryId: row.entryId, headword: catalog.get(row.entryId)?.headword ?? null, senses: sensesOf(row.entryId) }] })))
   writeLines(path.join(dir, 'review-key.ndjson'), sample.map((row, idx) => ({ idx, ...row,
@@ -1180,7 +1254,7 @@ function formStatusCommand() {
 
 // 复核作答和近邻一致的直接算对；不一致的出盲裁题包：两个义项随机排成 A / B，裁决填 A | B | both | match。
 function reviewApply(dir) {
-  const key = readLines(path.join(dir, 'review-key.ndjson'))
+  const key = readLines(path.join(dir, 'review-key.ndjson')).map(row => movedLedgerRow(row))
   const answers = new Map(readLines(path.join(dir, 'answers.ndjson')).map(answer => [answer.idx, answer.pick]))
   const disputes = key.filter(row => answers.has(row.idx) && !['UNSURE', 'MATCH'].includes(answers.get(row.idx))
     && answers.get(row.idx) !== row.senseId)
@@ -1263,7 +1337,7 @@ export function rollingDecision(history, today) {
 // 结算只记账：停用判断一天只算一次，放在当天所有复核结算完之后（review-decide，规划线程 12-19 定）。
 // 12-19 的教训：单义复核 10 处先结算，那一刻旧样本刚滚出窗口、当天 50 处还没进来，少数义只剩 38 处就触发了停用。
 function reviewSettle(dir) {
-  const key = readLines(path.join(dir, 'review-key.ndjson'))
+  const key = readLines(path.join(dir, 'review-key.ndjson')).map(row => movedLedgerRow(row))
   const answers = new Map(readLines(path.join(dir, 'answers.ndjson')).map(answer => [answer.idx, answer.pick]))
   const sides = new Map(readLines(path.join(dir, 'adjudicate-key.ndjson')).map(row => [row.idx, row.neighborSide]))
   const adjudications = new Map(readLines(path.join(dir, 'adjudicate-answers.ndjson'))

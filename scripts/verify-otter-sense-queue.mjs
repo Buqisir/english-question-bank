@@ -918,6 +918,30 @@ try {
   const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
   assert.equal(readsInLastHour(ledger, hourNow), 2)
+  // 撤下的同形混入义项（BUB-561）：判义不列、不写 sense-moves.json 的 moves 键。
+  {
+    const { resolveMoves, senseMoves, movedPick, movedLedgerRow, moveSingleSense, packetItem: pack } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const moves = senseMoves()
+    assert.deepEqual(movedPick('w:feeling#s6', ['w:feeling', 'w:feel']), { senseId: 'w:feel#s1' })
+    assert.deepEqual(movedPick('w:found#s4', ['w:found', 'w:find']), { senseId: 'w:find#s1' })
+    assert.deepEqual(movedPick('w:left#s5', ['w:left', 'w:leave']), { senseId: 'w:leave#s1' })
+    assert.deepEqual(movedPick('w:found#s7', ['w:found', 'w:find']), { senseId: null, reason: 'movedNull' })
+    assert.deepEqual(movedPick('w:feeling#s6', ['w:feeling']), { senseId: null, reason: 'movedNoCandidate' })
+    assert.deepEqual(movedPick('w:feel#s1', ['w:feel']), { senseId: 'w:feel#s1' }, 'other senses pass through')
+    assert.equal(resolveMoves({ 'w:a#s1': 'p:b#s1' }, id => id === 'p:b').get('w:a#s1'), null, 'a phrase target counts as none')
+    assert.equal(resolveMoves({ 'w:a#s1': 'w:b#s1', 'w:b#s1': 'w:c#s1' }).get('w:a#s1'), 'w:c#s1', 'chains end at the last target')
+    for (const to of moves.values()) assert.ok(!to || !moves.has(to), 'no target is itself withdrawn')
+    assert.deepEqual(movedLedgerRow({ entryId: 'w:feeling', senseId: 'w:feeling#s6', at: 1 }), { entryId: 'w:feel', senseId: 'w:feel#s1', at: 1 })
+    const single = moveSingleSense({ items: [
+      { candidates: ['w:argument'], singleSense: 'w:argument#s2' }, { candidates: ['w:found'], singleSense: 'w:found#s7' },
+      { candidates: ['w:feeling'], singleSense: 'w:feeling#s6' }, { candidates: ['w:cat'], singleSense: 'w:cat#s1' }] })
+    assert.deepEqual(single.queue.items.map(item => item.singleSense), ['w:argument#s1', null, null, 'w:cat#s1'])
+    assert.deepEqual(single.counts, { movedNull: 1, movedNoCandidate: 1 })
+    const feeling = pack({ paperId: 'p', blockKey: 'b', sentence: 0, start: 0, end: 7, surface: 'Feeling', sentenceText: 'Feeling tired, he left.', candidates: ['w:feeling', 'w:feel'] },
+      { paper: { tier: 'mock' }, entries: { 'w:feeling': { headword: 'feeling', senses: [{ senseId: 'w:feeling#s1' }, { senseId: 'w:feeling#s6' }] }, 'w:feel': { headword: 'feel', senses: [{ senseId: 'w:feel#s1' }] } } }, 0)
+    assert.deepEqual(feeling.entries.flatMap(entry => entry.senses.map(sense => sense.senseId)), ['w:feeling#s1', 'w:feel#s1'], 'withdrawn senses are not offered')
+    console.log('ok withdrawn senses (sense-moves): never offered or written; picks go to their target or to Agent')
+  }
   console.log('ok concentrated run: chunks of 500 rows / 4 papers, 04:00–04:30 PT quiet, rolling one-hour budget')
   console.log('ok single sense: a lone sense whose part of speech does not fit the headword goes to Agent')
   console.log('ok queue order gaokao first; auto budget fills the cap only while review-2 holds')

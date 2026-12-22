@@ -90,6 +90,12 @@ def write_shard(path, vectors, meta, note):
     return manifest
 
 
+def move_meta(meta, moves):
+    """撤下的义项（BUB-561，sense-moves.json）：投票之前就把样本的义项和词条一起换成去处，免得 feeling#s6 和 feel#s1 分开计票。
+    没有去处（None）的样本留着参加投票，投中它的处交 Agent；直接删掉会让其余义项虚高。样本库原文件不改。"""
+    return [{**m, 's': moves[m['s']], 'e': moves[m['s']].split('#')[0]} if moves.get(m['s']) else m for m in meta]
+
+
 def decide(query, rows, vectors, meta):
     """Rule B over library rows of the candidate entries. Returns (senseId, votes) or None."""
     if len(rows) < 3:
@@ -147,6 +153,8 @@ def candidate_rows(item, entries, by_entry, meta, released):
 def cmd_judge(args):
     queue = json.load(open(args.queue))
     items = queue['items']
+    moves = json.load(open(args.moves)) if args.moves else {}
+    moved = collections.Counter()
     picks, rest = [], []
     library = None
     if args.library and os.path.exists(os.path.join(args.library, 'manifest.json')):
@@ -166,6 +174,7 @@ def cmd_judge(args):
     entries = queue.get('entries') or {}
     if library is not None:
         manifest, lib_vectors, lib_meta = library
+        lib_meta = move_meta(lib_meta, moves)
         # 近邻停用名单（规划 12-18）：名单里的词条近邻一律不判、交 Agent，与样本数无关；移出名单由人定。
         held = {h['e'] for h in manifest.get('heldEntries', [])}
         # 按词形停用（规划 12-20）：放回的（词条，词形）由规划看过日报后写进 manifest.releasedForms。
@@ -190,11 +199,15 @@ def cmd_judge(args):
             hit = decide(query, rows, lib_vectors, lib_meta)
             if hit:
                 sense, votes = hit
+                if sense in moves:
+                    moved['movedNull'] += 1
+                    rest.append(i)
+                    continue
                 picks.append({**anchor, 'entryId': sense.split('#')[0], 'senseId': sense, 'source': 'neighbor', 'votes': votes})
                 continue
         rest.append(i)
     np.save(args.out.replace('.json', '') + '.vectors.npy', vectors)
-    json.dump({'rule': RULE, 'picks': picks, 'rest': rest}, open(args.out, 'w'), ensure_ascii=False)
+    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved)}, open(args.out, 'w'), ensure_ascii=False)
     tally = collections.Counter(p['source'] for p in picks)
     print(json.dumps({'items': len(items), 'neighbor': tally['neighbor'], 'singleSense': tally['single-sense'], 'rest': len(rest)}))
 
@@ -237,7 +250,7 @@ def cmd_build(args):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='command', required=True)
-    j = sub.add_parser('judge'); j.add_argument('--queue', required=True); j.add_argument('--library'); j.add_argument('--out', required=True)
+    j = sub.add_parser('judge'); j.add_argument('--queue', required=True); j.add_argument('--library'); j.add_argument('--moves'); j.add_argument('--out', required=True)
     a = sub.add_parser('add'); a.add_argument('--rows', required=True); a.add_argument('--library', required=True); a.add_argument('--source', required=True)
     b = sub.add_parser('build'); b.add_argument('--data', required=True); b.add_argument('--vectors', required=True)
     b.add_argument('--moves'); b.add_argument('--library', required=True)

@@ -34,3 +34,15 @@ assert N.candidate_rows({'candidates': ['w:organise'], 'surface': 'Organized'}, 
 for a, b in [('organised', 'organized'), ('neighbouring', 'neighboring'), ('laboured', 'labored'), ('travelled', 'traveled')]:
     assert fold_form(a) == fold_form(b), (a, b)
 print('ok neighbor form rows')
+# 撤下的义项（BUB-561）：投票前换成去处，票合在一起；没有去处的留着投票
+import numpy as np
+moves = {'w:feeling#s6': 'w:feel#s1', 'w:found#s7': None}
+lib = [{'e': 'w:feeling', 's': 'w:feeling#s6', 'src': 'legacy'}] * 6 + [{'e': 'w:feel', 's': 'w:feel#s1', 'src': 'agent'}] * 6 + [{'e': 'w:found', 's': 'w:found#s7', 'src': 'legacy'}]
+moved = N.move_meta(lib, moves)
+assert [m['s'] for m in moved] == ['w:feel#s1'] * 12 + ['w:found#s7'] and moved[0]['e'] == 'w:feel'
+assert lib[0]['s'] == 'w:feeling#s6', 'the stored rows stay as they are'
+q = np.ones(4, np.float32) / 2
+V = np.tile(q, (12, 1))
+assert N.decide(q, list(range(12)), V, lib) is None, 'split votes used to miss'
+assert N.decide(q, list(range(12)), V, moved) == ('w:feel#s1', 10)
+print('ok neighbor moved senses')
