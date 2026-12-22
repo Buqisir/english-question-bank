@@ -119,3 +119,7 @@ for (const [name, held] of Object.entries(HELD)) {
   const farEar = `<ellipse cx="508" cy="130" rx="31" ry="34" fill="${C.mint}"/><path d="M539 124C542 146 532 160 512 166C524 152 516 134 539 124Z" fill="${C.dark}"/>`
   fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), still(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 700 734"><path d="M0 730C0 706 26 698 60 700Q90 692 120 700T180 700T240 700T300 700T360 700T420 700T480 700T540 700T600 700C650 698 674 708 674 724C674 742 640 748 600 748H70C24 748 0 746 0 730Z" fill="${C.pale}"/><g clip-path="url(#eqb-thanks-waterline)">${farEar}${b.s}</g><clipPath id="eqb-thanks-waterline"><path d="M0 0H690V712H0Z"/></clipPath><g id="held">${held}</g>${front(b, 'n', [[404, 462], [450, 452], [486, 460], [508, 475], [521, 492], [518, 506], [500, 520], [440, 536], [404, 536]])}</svg>`) + '\n')
 }
+
+// 登录页：往下潜的一只（LoginPage 内联，画布和原来一样大，位置和摆动都在 LoginPage.css）
+uid = 95
+fs.writeFileSync(path.join(ROOT, 'app/src/auth/login-otter.svg'), still(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1015"><g transform="translate(524 476) rotate(-9) scale(1.02) translate(-524 -368)">${body('dive').s}</g></svg>`) + '\n')
