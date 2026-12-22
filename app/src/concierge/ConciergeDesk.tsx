@@ -705,7 +705,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const seriesRowShown = filters.sourceType === 'mock_exam' && browseSeries.length > 0
   const activeSeries = browseSeries.find(series => series.id === filters.series?.split('.')[0])
   const seriesChildren = activeSeries && activeSeries.children.length > 1 ? activeSeries.children : []
-  const seriesMonthsShown = seriesChildren.length === 0 && filters.year !== undefined && browseMonths.length > 1
+  const seriesMonthsShown = seriesChildren.length === 0 && filters.year !== undefined && (browseMonths.length > 1 || filters.month !== undefined)
   // 选着月份又停在有下一层的系列时（搜索里选的月份、直接打开的链接），上面没有月份胶囊，就在列表上方列出来，点得掉。
   const monthHidden = seriesRowShown && !seriesMonthsShown
   const summaryFilterEntries = browseChipsShown
