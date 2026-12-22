@@ -1,8 +1,8 @@
-# 词图第 035 批（已出 363 张，画风 v3）
+# 词图第 035 批（共 365 张，画风 v3）
 
-第 035 批 = 「画满所有义项」圈三第四批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 034 的下 400 个，逐条判能不能画（已判 390 个：A 282 / B 81 / N 27；N 不配图；另有 10 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（orange 橙色的猫）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 035 批 = 「画满所有义项」圈三第四批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 034 的下 400 个，逐条判能不能画（已判 390 个：A 283 / B 82 / N 25；N 不配图；另有 10 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（orange 的猫、paint 的橙色湖面）要填色，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：换 5 条画面、补 option 和 paint 到批尾；seq 254 的 prompt 里写明唯一允许出现的字符（draw.allowText）。
 
-统计：一个人 88 / 多人 104 / 只有手 47 / 无人 124（无人或只有手 47.1%）。例句：新写已批 363。
+统计：一个人 86 / 多人 108 / 只有手 47 / 无人 124（无人或只有手 46.8%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@
 | 57 | drive (sb/sth) away | 短语 开车离开 | They waved to Grandma and drove away. | 新写已批 | people | travel | A car rolls off down a country lane with hands waving out of both back windows, and an old woman at a gate waves after it. |
 | 58 | early bird | 短语 早起的人；较早到达或抢先行动的人 | The early bird gets the best seat. | 新写已批 | person | public | At sunrise on a wide empty lawn one woman already sits in a folding chair right in front of an empty stage, a flask beside her. |
 | 59 | elder | n. 长辈 | At New Year the children bow to their elders. | 新写已批 | people | home | In a living room two children in festive clothes bow low before an old couple who sit side by side on a carved bench. |
-| 60 | element | n. 少量 | There is always an element of danger in climbing. | 新写已批 | person | sport | A climber hangs by one hand from the edge of a cliff and feels for the next hold, a river tiny far below. |
+| 60 | element | n. 少量 | There is an element of luck in this board game. | 新写已批 | people | home | Over a game board with small wooden figures a girl rests her chin on her fist and thinks, and a hand across the table has just thrown two dice. |
 | 61 | escape | v. 逸出 | Steam escaped from the cracked pipe. | 新写已批 | none | work | In a cellar a thick pipe has a crack at the joint, and a cloud of white steam shoots out of it across the wall. |
 | 62 | escape | n. 逃脱 | The monkey made its escape through the roof. | 新写已批 | none | public | A monkey climbs out through a hole in the top of a zoo cage, one foot still inside, a half-eaten banana left on the floor. |
 | 63 | eye | n. 眼光 | She has a good eye for old furniture. | 新写已批 | person | public | In a crowded junk shop a woman pulls a dusty sheet off a finely carved chair and runs her palm along its arm. |
@@ -259,7 +259,7 @@
 | 251 | budget | adj. 经济型的；价廉的 | We stayed in a budget hotel. | 新写已批 | none | travel | A tiny hotel room holds only two bunk beds with thin mattresses, one hook on the wall and a shower in the corner. |
 | 252 | build sth into sth | 短语 把……嵌入……；把……纳入……成为一部分 | The bookshelves are built into the wall. | 新写已批 | none | home | In a thick wall of a quiet room rows of books fill deep square openings on both sides of a window seat. |
 | 253 | button | n. （屏幕、网站上的）按钮 | Click the big button to play the video. | 新写已批 | hands | work | A hand on a mouse lies before a screen where the cursor rests on one large rounded button under a still picture of a whale. |
-| 254 | calligraphy | n. 书法作品；某人的书法风格 | A piece of calligraphy hangs in the tea room. | 新写已批 | none | home | In a plain tea room a long hanging scroll with bold sweeping brush strokes covers the wall above a low table with a teapot. |
+| 254 | calligraphy | n. 书法作品；某人的书法风格 | A piece of calligraphy hangs in the tea room. | 新写已批 | none | home | In a plain tea room a long hanging scroll with one big brush-written Chinese character 山 hangs on the wall above a low table with a teapot. |
 | 255 | calm | adj. （海、天气等）风平浪静的 | The sea is calm this morning. | 新写已批 | none | nature | A small sailing boat with hanging sails sits still on a flat sea, its whole shape upside down in the water below it. |
 | 256 | capital | n. 资本；资金 | The bank lent her the capital to open a shop. | 新写已批 | people | work | Across a desk a banker pushes three thick bundles of notes to a woman with a small cardboard model of a flower shop on her lap. |
 | 257 | cartoon | n. 动画或漫画中的图像 | The cup has a cartoon bear on it. | 新写已批 | none | close-up | On a breakfast table stands a cup with a simple round-eyed bear in a bow tie drawn on its side, toast on a plate behind it. |
@@ -288,7 +288,7 @@
 | 280 | dignity | n. 庄重；体面 | The old queen stood with quiet dignity. | 新写已批 | person | public | On palace steps in falling snow a very old queen in a plain dark dress and small crown stands perfectly straight, both hands on her stick. |
 | 281 | disappoint | v. 使失望；使落空 | The gift disappointed him. | 新写已批 | person | home | Beside a huge open gift box and heaps of torn paper a boy lets one small pair of socks hang from his fingers, his shoulders low. |
 | 282 | distance | v. 使疏远；与……拉开距离 | He distanced himself from his noisy friends. | 新写已批 | people | public | On a long park bench four teenagers sing and throw popcorn at one end, and a boy sits at the very other end with his back to them. |
-| 283 | division | n. 部门；分区；组别 | She works in the toy division of the company. | 新写已批 | person | work | In a workshop with shelves full of dolls, wooden trains and stuffed animals a woman sews an eye onto a bear. |
+| 283 | division | n. 部门；分区；组别 | She works in the toy division of the company. | 新写已批 | people | work | A cut-open view of a company building shows two rooms side by side: in one a woman in front sews an eye onto a toy bear among shelves of dolls, and next door two people put a bicycle together. |
 | 284 | duck | v. 低头躲避；迅速钻进 | The rider ducked under the branch. | 新写已批 | person | nature | On a forest track a rider lies flat on the neck of a trotting horse as a thick low branch passes just over her helmet. |
 | 285 | economy | n. / adj. 经济舱；经济型的 | We flew economy to save money. | 新写已批 | people | travel | In a plane three grown-ups sit pressed together in one narrow row, their knees against the seats in front and small trays under their chins. |
 | 286 | enter | v. 出现；登场 | The king enters in the last scene. | 新写已批 | people | public | On a stage a man in a crown and long cape steps out between two curtains, and two kneeling actors turn their heads to him. |
@@ -341,8 +341,8 @@
 | 333 | innocent | adj. 无害的 | The scary shadow had an innocent cause. | 新写已批 | none | home | On a bedroom wall looms a big shadow with horns and claws, and on the chair before the night lamp sit only a teddy bear and a coat hanger. |
 | 334 | input | n. 提供的意见 | The pupils gave their input on the new playground. | 新写已批 | people | school | Round a big flat model of a yard pupils set down tiny swings, trees and slides while a woman with a hard hat takes notes. |
 | 335 | instant | adj. 即冲即用的（预制食品） | He had instant noodles for dinner. | 新写已批 | hands | home | One hand pours a kettle with steam rising from it into a paper cup of dry curly noodles, the other peels back the lid. |
-| 336 | integrity | n. 完整性；完好无损 | A long crack threatens the integrity of the dam. | 新写已批 | none | work | Across the high curved wall of a dam runs a long jagged crack with thin jets of water, the full lake behind it. |
-| 337 | invest | v. 投资以获取收益 | He invested all his money in one race horse. | 新写已批 | person | sport | In a small stable a man in a patched coat gently brushes a gleaming slim race horse in a fine blanket. |
+| 336 | integrity | n. 完整性；完好无损 | Engineers check the integrity of the bridge every year. | 新写已批 | people | work | Two engineers in helmets hang on ropes at the side of a smooth, whole stone bridge, and one taps its wall with a small hammer. |
+| 337 | invest | v. 投资以获取收益 | He invested all his money in one race horse. | 新写已批 | people | sport | At a stable door a man in a patched coat hands a thick bundle of notes to the owner of a slim race horse, his other hand already on the reins. |
 | 338 | jump | v. 跳转至 | Tap a cake to jump to its recipe. | 新写已批 | hands | home | On a flour-dusted kitchen table a fingertip touches one of nine small cake pictures on a tablet screen. |
 | 339 | junior | adj. 职位较低的 | The junior clerk makes coffee for the whole office. | 新写已批 | person | work | In an office corridor a nervous young man in a new suit balances a tray with nine full coffee cups and pushes a door open with his foot. |
 | 340 | justify | v. 足以证明……合理 | The view justified the long climb. | 新写已批 | person | travel | At the top of a stone stair that winds far down the mountain a sweaty hiker drops her pack and spreads her arms before a sea of clouds and peaks. |
@@ -369,3 +369,5 @@
 | 361 | magnificent | adj. 极好的 | She gave a magnificent performance. | 新写已批 | people | public | A dancer bows on a stage covered with thrown flowers, and the whole audience is on its feet with hands high in applause. |
 | 362 | seed | n. 萌芽的起因 | A toy plane planted the seed of his dream. | 新写已批 | person | nature | In a meadow by an airport a small boy runs with a toy plane held high, his face turned up to a real plane coming in to land. |
 | 363 | ambition | n. 抱负；想实现的目标 | Her ambition is to sail round the world. | 新写已批 | person | work | In a shed a young woman planes a board of a half-built sailing boat, a globe and rolled sea maps on the bench beside her. |
+| 364 | option | n. 选择权 | Visitors have the option of walking or taking the cable car. | 新写已批 | person | travel | At the foot of a mountain a hiker with a backpack stops between stone steps and a cable car station, one foot on the first step and his head turned to a cabin that floats up the slope. |
+| 365 | paint | v. 使染上颜色；使呈现某种光色 | The setting sun painted the whole lake orange. | 新写已批 | none | nature | A wide calm lake fills most of the picture, with low hills far off and half of a setting sun behind them. |
