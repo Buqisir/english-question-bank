@@ -13,6 +13,7 @@ import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_MATCHER_VERSION, createIndexMatcher, indexPaper, matchKeysFor, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'otter-incremental-'))
@@ -468,21 +469,26 @@ try {
       const again = await reconcile(file, entries)
       assert(!run.lines.some(line => /ALERT writer slice/.test(line)), `re-homing yields between papers: ${run.lines.join(' | ')}`)
       assert(!again.lines.some(line => /sense-moves/.test(line)), 'the same moves file runs once')
-      // A file from before the record of done keys (12-21: re-homing copied rows and left the old ones): a key whose rows
-      // all have a judged target counts as done and stays as it is, also when the file content changes.
+      // A file from before the record of done keys (12-21: re-homing copied rows and left the old ones): the keys of
+      // that time count as done and their rows stay as they are, also where the target's judgement was cleared since: the
+      // old row must not write it back.
       {
         const db = new DatabaseSync(file)
         const put = db.prepare(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface,
           block_hash, sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'legacy', NULL, '2026-12-01T00:00:00.000Z')`)
-        for (const a of judged) put.run(a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.entry_id, a.surface, a.block_hash, a.sense_id)
+        // One old row keeps its copy on the kept entry, the other's copy is gone (cleared).
+        const oldKey = 'w:look-to-do#s1'
+        assert(REHOMED_BEFORE_RECORD.includes(oldKey))
+        for (const a of judged) put.run(a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, 'w:look-to-do', a.surface, a.block_hash, oldKey)
+        put.run(first.paper_id, first.group_id, first.locator, first.sentence, first.start_cp, first.end_cp, 'w:look-to', first.surface, first.block_hash, 'w:look-to#s1')
         db.exec("DELETE FROM meta WHERE key = 'sense_moves_rehomed'")
         db.close()
         const table = () => read(file, 'SELECT * FROM sense_annotation ORDER BY paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id')
         const before = table()
-        writeFileSync(path.join(movesDir, 'sense-moves.json'), JSON.stringify({ moves: { 'w:boarding-school#s1': null }, rehome: { [`${twin}#s1`]: 'w:boarding-school#s1' } }))
+        writeFileSync(path.join(movesDir, 'sense-moves.json'), JSON.stringify({ moves: { 'w:boarding-school#s1': null }, rehome: { [oldKey]: 'w:look-to#s1' } }))
         await reconcile(file, entries)
         assert.deepEqual(table(), before, 'historical rows of a done key are left alone')
-        assert.deepEqual(JSON.parse(read(file, "SELECT value FROM meta WHERE key = 'sense_moves_rehomed'")[0].value), [`${twin}#s1`])
+        assert.deepEqual(JSON.parse(read(file, "SELECT value FROM meta WHERE key = 'sense_moves_rehomed'")[0].value), [...REHOMED_BEFORE_RECORD].sort())
       }
       writeFileSync(path.join(movesDir, 'sense-moves.json'), '{ broken')
       const broken = await reconcile(file, entries)

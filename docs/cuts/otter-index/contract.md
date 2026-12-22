@@ -152,7 +152,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ### 7.2 同形词和义项改挂
 
 - `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
-- `otter-data/sense-moves.json`：旧义项的去处，值是新义项 id，`null` 表示没有对应义项。两张表：`moves` 是从同形词条里撤下的义项，写入线程不自动执行，走 §7.8 的接口（补录脚本 backfill 仍按它写 `legacy-moved`）；`rehome` 是词条合并用的，写入线程每次对账先看文件内容摘要（meta `sense_moves_digest`），变了才跑，只处理新加的键（处理过的记在 meta `sense_moves_rehomed`）：标注按同一位置换到新义项所在词条，来源、规则版本、判义时间照抄，旧行删掉；该位置新词条已有标注的只删旧行；`null` 的不动。然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。12-21 以前是复制一份（source=`legacy-moved`、旧行还留着），那些行不动。每处写一行日志（actor `auto:rehome`，规则版本 `rehome-<摘要>`），可按 §7.8 撤回。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
+- `otter-data/sense-moves.json`：旧义项的去处，值是新义项 id，`null` 表示没有对应义项。两张表：`moves` 是从同形词条里撤下的义项，写入线程不自动执行，走 §7.8 的接口（补录脚本 backfill 仍按它写 `legacy-moved`）；`rehome` 是词条合并用的，写入线程每次对账先看文件内容摘要（meta `sense_moves_digest`），变了才跑，只处理新加的键（处理过的记在 meta `sense_moves_rehomed`）：标注按同一位置换到新义项所在词条，来源、规则版本、判义时间照抄，旧行删掉；该位置新词条已有标注的只删旧行；`null` 的不动。然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。12-21 以前是复制一份（source=`legacy-moved`、旧行还留着）：以前的库没有这份记录时，`REHOMED_BEFORE_RECORD`（senseMoves.mjs，当时的 28 个键）都算处理过，那些行不动，去处的判义后来被清掉的也不补回。每处写一行日志（actor `auto:rehome`，规则版本 `rehome-<摘要>`），可按 §7.8 撤回。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
 - 读的一侧：用户库里存的旧义项 id 不改写，读时用 `otter.judgedSense(entryId, senseId)` 或 `entryRedirects().sense(senseId)`（`{ senseId, entryId, moved }`）解析到去处；去处为 `null` 时按词条显示、没有本文义，不拿第一个义项顶上。
 
 ### 7.3 超纲词
@@ -273,7 +273,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ### 7.8 旧义项改挂（BUB-561，2026-12-21）
 - `POST /api/paper-dictionary/sense-moves`（`senseMoveRoutes.mjs`）`{ action: move|undo, reason, ruleVersion, maxPapers?, dryRun?, expect? }`，只给 Owner 人类账号和导题账号。改哪些行由写入线程按 `moves` 表推出，调用方不传行，多传参数 400。
-- 归类（一处一类，`senseMoves.mjs`）：`merged` 同词条合并，原地改义项，来源不限；`moved` 换到去处词条，来源、规则版本、判义时间照抄；`targetKept` 去处词条在这一处已判，只删旧判义；`requeued` 退回待判，原因 `null`（没有去处）、`legacy`（旧数据抽查不合格）、`phrase`（去处是短语）、`notCandidate`（现行匹配器在这一处给不出去处词条，或已标误配）；同一处别名定位上的多余旧行计 `duplicates`。拒收：`unknownBlock`、`blockHashMismatch`、`staleTarget`。行数对不平就报错，不写。
+- 归类（一处一类，`senseMoves.mjs`）：`merged` 同词条合并，原地改义项，来源不限；`moved` 换到去处词条，来源、规则版本、判义时间照抄；`targetKept` 去处词条在这一处已判，只删旧判义；`requeued` 退回待判，原因 `null`（没有去处）、`legacy`（旧数据抽查不合格）、`phrase`（去处是短语）、`notCandidate`（现行匹配器在这一处给不出去处词条，或已标误配）；同一处别名定位上的多余旧行计 `duplicates`。拒收：`unknownBlock`、`blockHashMismatch`、`staleTarget`。行数对不平就报错，不写；整卷都拒收的卷单列在 `rejectedOnly`，`counts` + `remaining` + `rejectedOnly` 等于表里的总行数。
 - 预演只读，回这一批和剩下的数。执行必须带 `expect: { rows, digest }`，对不上 409 `OTTER_SENSE_MOVE_PLAN_CHANGED`、什么也不写；写每个事务前按卷再核一次，变了的卷跳过、列在 `changed`。一批最多 15 份卷（含已在等重新匹配的），每个事务最多 4 份。
 - 换词条和退回的卷 `matcher_version` 置空，下次对账重新匹配，去处词条的行和歧义候选这样才回来；重新匹配前这几处显示为未判。
 - 日志写 `sense_misfit_log`：`move`、`move-requeue`、`move-undo`，`detail` 存每一行原样。撤回按 `ruleVersion` 读日志恢复；旧义项已不在词条文件里时 409 `OTTER_SENSE_MOVE_OLD_SENSE_GONE`（先回退词条那一笔），这一处后来又判过（`rejudged`）或已变（`changed`）的不撤。

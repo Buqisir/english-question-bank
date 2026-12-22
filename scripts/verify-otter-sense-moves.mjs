@@ -218,6 +218,8 @@ try {
   assertSame(tables(freshFile), after, 'moved and matched again equals a full build')
   const again = await execute(writer)
   assert.deepEqual([again.accepted, again.rematch], [0, []], 'a second run finds nothing to move')
+  assert.deepEqual([again.counts.rows, again.rejectedOnly.papers, again.rejectedOnly.rejected], [0, 2, { unknownBlock: 2, blockHashMismatch: 2 }],
+    'papers with nothing but refused rows are counted on their own, so the totals add up to the table')
   const log = all(file, "SELECT action, actor, rule_version, detail FROM sense_misfit_log ORDER BY id")
   assert.deepEqual([log.length, log.filter(row => row.action === 'move-requeue').length], [20, 10], 'one log row per place')
   assert(log.every(row => row.actor === 'owner:u1' && row.rule_version === 'sense-moves-t1' && JSON.parse(row.detail).ops.length))
@@ -260,6 +262,39 @@ try {
   await writer.reconcile()
   assertSame(tables(file), after, 'moving again gives the same tables')
   await writer.stop()
+  // Planned while a paper is being rewritten in steps: the plan waits for the commit, it never reads half a paper.
+  {
+    const bigId = 'paper-mock-moves-big'
+    const big = paperFor(bigId)
+    big.groups[0].passage.paragraphs = Array.from({ length: 500 }, (_, i) => ({ paragraphId: `p:${bigId}:${i}`, text: `${TEXT} ${i}` }))
+    // Small papers before it: a plan pauses between papers, so the big one's rewrite opens in the middle of a plan.
+    for (let i = 3; i < 14; i++) papers.set(`paper-mock-moves-${i}`, paperFor(`paper-mock-moves-${i}`))
+    papers.set(bigId, big)
+    withDb(bankFile, db => { for (const id of [...papers.keys()].slice(2)) db.prepare("INSERT INTO canonical_paper_publications VALUES (?, 'v1', ?, 'public', 1)").run(id, `sha256:${id}`) })
+    const bigFile = makeFile()
+    const mid = await build(bigFile)
+    const rows = all(bigFile, `SELECT o.paper_id, b.group_id, b.locator, b.block_hash, o.sentence, o.start_cp, o.end_cp, o.entry_id, o.surface FROM occurrence o JOIN block b
+      ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.entry_id = 'w:found' AND o.sentence = 1`)
+    withDb(bigFile, db => {
+      for (const row of rows) {
+        db.prepare(`INSERT INTO sense_annotation (${COLUMNS.join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'w:found#s4', 'agent', 'agent-v1', '2026-12-01T00:00:00.000Z')`)
+          .run(row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, row.entry_id, row.surface, row.block_hash)
+      }
+      db.exec("UPDATE paper_index SET matcher_version = ''")
+    })
+    let running = true
+    const reconciling = mid.reconcile().finally(() => { running = false })
+    let plans = 0
+    while (running) {
+      const { payload } = await call(owner, body({ dryRun: true }), mid)
+      assert.deepEqual([payload.counts.rows + payload.remaining.rows, payload.rejected.length], [rows.length, 0], 'a plan made during a reconcile sees whole papers')
+      plans++
+      await new Promise(resolve => setTimeout(resolve, 1))
+    }
+    await reconciling
+    assert(rows.length > 400 && plans > 1, `${plans} plans of ${rows.length} rows during the reconcile`)
+    await mid.stop()
+  }
   console.log('ok sense moves undo: restores every table, refuses missing senses, keeps places judged since, runs once')
 
   // ---- readers: a stored old sense shows where it lives now ----

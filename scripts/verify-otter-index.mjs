@@ -20,6 +20,7 @@ import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '..
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
@@ -340,6 +341,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     const data = JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'))
     assert.deepEqual(Object.keys(field ? data[field] : data).filter(id => Object.hasOwn(moves, id)), [], `${file} keeps no withdrawn sense`)
   }
+  for (const senseId of REHOMED_BEFORE_RECORD) assert(Object.hasOwn(rehome, senseId), `${senseId} was copied before the record of done keys`)
   for (const [senseId, target] of Object.entries(rehome)) {
     const from = senseId.split('#')[0]
     assert(redirects[from], `rehome ${senseId}: only senses of a redirected entry are re-homed`)

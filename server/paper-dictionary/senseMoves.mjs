@@ -15,6 +15,17 @@ import { MISFIT_REMATCH_MAX_PAPERS } from './otterIndex.mjs'
 export const SENSE_MOVE_ACTIONS = Object.freeze(['move', 'undo'])
 export const SENSE_MOVE_MAX_PAPERS = MISFIT_REMATCH_MAX_PAPERS
 export const REQUEUED_SOURCES = Object.freeze(['legacy', 'legacy-moved'])
+// BUB-561 之前的写入线程按 rehome 复制标注（旧行留着）时，表里就有的键。以前的库没有「处理过哪些键」的记录，这些键一律算处理过：
+// 去处缺判义的行可能是后来特意清掉的，不能拿旧行补回去。表以后只加新键，这里不用再改。
+export const REHOMED_BEFORE_RECORD = Object.freeze([
+  'w:used-to-do#s1', 'w:feel-like-doing-sth#s1', 'w:feel-like-doing-sth#s2', 'w:look-to-do#s1',
+  'w:set-about-doing-sth#s1', 'w:set-about-doing#s1', 'w:meant-to#s1', 'w:meant-to#s2',
+  'w:meant-to#s3', 'w:meant-to#s4', 'w:how-about-doing-sth#s1', 'w:heat-up-sth#s1',
+  'w:as-many-as-phrase#s1', 'w:no-such-thing-as-slot#s1', 'w:cant-help-doing-sth#s1', 'w:bring-sth-to-life#s1',
+  'w:bring-sth-to-life#s2', 'w:get-out-of-doing-sth#s1', 'w:had-better-do-sth#s1', 'w:be-based-on#s1',
+  'w:look-forward-to-doing-sth#s1', 'w:turn-sb-off#s1', 'w:take-sb-in#s1', 'w:take-sb-in#s2',
+  'w:keep-sth-in-mind#s1', 'w:free-up#s1', 'w:little-ones#s1', 'w:left-over#s1',
+])
 const entryOf = senseId => senseId.split('#')[0]
 const parse = text => { try { return JSON.parse(text) } catch { return null } }
 const annotationOf = row => ({ paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
@@ -215,6 +226,7 @@ export function* senseMoveBatchSteps(db, planner, { action, ruleVersion, maxPape
   const waiting = new Set(db.prepare("SELECT paper_id FROM paper_index WHERE matcher_version = ''").all().map(row => row.paper_id))
   const plans = []
   const later = []
+  const refused = []
   const rejected = []
   let full = false
   for (const paperId of planner.paperIds()) {
@@ -222,7 +234,7 @@ export function* senseMoveBatchSteps(db, planner, { action, ruleVersion, maxPape
     const plan = planner.plan(paperId)
     yield
     rejected.push(...plan.rejected)
-    if (!plan.items.length) continue
+    if (!plan.items.length) { if (plan.rejected.length) refused.push(plan); continue }
     const rematch = plan.items.some(item => item.rematch) && !waiting.has(paperId)
     if (plans.length >= maxPapers || (rematch && waiting.size >= MISFIT_REMATCH_MAX_PAPERS)) {
       full = plans.length >= maxPapers
@@ -235,6 +247,8 @@ export function* senseMoveBatchSteps(db, planner, { action, ruleVersion, maxPape
   const digest = digestOf(action, ruleVersion, plans)
   return { action, plans, rejected, papers: plans.length, rows: plans.reduce((sum, plan) => sum + plan.items.length, 0),
     counts: countsOf(plans), digest,
+    // 整卷都拒收的卷没有要改的，不进这一批也不进剩下的；单列出来，几份数加起来才等于表里的总行数。
+    rejectedOnly: { papers: refused.length, ...countsOf(refused) },
     ...(all ? { remaining: { papers: later.length, ...countsOf(later) } } : {}) }
 }
 export { countsOf as senseMoveCounts, digestOf as senseMoveDigest }

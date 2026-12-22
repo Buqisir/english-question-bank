@@ -6,7 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
-import { createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
+import { REHOMED_BEFORE_RECORD, createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
@@ -483,8 +483,8 @@ export function createOtterWriter({
   const senseMovesFile = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
   // sense-moves.json 变了（按内容摘要）才跑：只处理 rehome 表（词条合并）里新加的键，先把被并义项的标注换到保留词条，
   // 再做同一轮的增量重建，重建出来的保留词条新行直接是已判（otterIndex rehomePlans）。moves 表不在这里自动执行：
-  // 走 senseMoves()，先预演再执行。处理过的键记在 meta sense_moves_rehomed；以前的库没有这份记录时，标注在去处都已经
-  // 有判义的键算处理过（12-21 之前是复制，旧行还留着，那些行不动）。
+  // 走 senseMoves()，先预演再执行。处理过的键记在 meta sense_moves_rehomed；以前的库没有这份记录时，REHOMED_BEFORE_RECORD
+  // 里的键算处理过（那时是复制，旧行还留着，那些行不动）。
   // One paper per transaction, yielding between papers, without count deltas: these rows belong to an entry that left
   // the matcher, so the rebuild this same reconcile runs rewrites their papers and moves the counts (12-15 prod wrote
   // 176 rows in one 15.7 s step that read 298 MB for count deltas and held the write lock throughout).
@@ -501,12 +501,9 @@ export function createOtterWriter({
       return 0
     }
     const done = JSON.parse(target.meta('sense_moves_rehomed') ?? 'null')
-    const added = Object.fromEntries(Object.entries(rehome).filter(([from]) => !done?.includes(from)))
-    let plans = syncStep('sense-moves', () => target.rehomePlans(added))
-    if (!done && target.meta('sense_moves_digest') !== null) {
-      const fresh = new Set(plans.flatMap(plan => plan.items).filter(item => item.outcome === 'moved').map(item => item.ops[0].row.senseId))
-      plans = plans.map(plan => ({ ...plan, items: plan.items.filter(item => fresh.has(item.ops[0].row.senseId)) })).filter(plan => plan.items.length)
-    }
+      ?? (target.meta('sense_moves_digest') === null ? [] : REHOMED_BEFORE_RECORD)
+    const added = Object.fromEntries(Object.entries(rehome).filter(([from]) => !done.includes(from)))
+    const plans = syncStep('sense-moves', () => target.rehomePlans(added))
     const rows = plans.reduce((sum, plan) => sum + plan.items.length, 0)
     const phase = track('sense-moves-write')
     try {
@@ -515,7 +512,7 @@ export function createOtterWriter({
         target.writeSenseMoves([plan], { actor: 'auto:rehome', reason: 'sense-moves.json rehome', ruleVersion: `rehome-${digest}` })
       }
     } finally { phase.done() }
-    target.setMeta('sense_moves_rehomed', JSON.stringify([...new Set([...done ?? [], ...Object.keys(rehome)])].sort()))
+    target.setMeta('sense_moves_rehomed', JSON.stringify([...new Set([...done, ...Object.keys(rehome)])].sort()))
     target.setMeta('sense_moves_digest', digest)
     if (rows) logger.info?.(`[otter-index] sense-moves ${digest}: ${rows} annotations re-homed, rule version rehome-${digest}`)
     return rows
@@ -944,7 +941,19 @@ export function createOtterWriter({
       target = await writable(false, deadline)
       planner = createSenseMovePlanner(target.db, { moves, match })
     }
-    const batch = await sliced('sense-moves-plan', senseMoveBatchSteps(target.db, planner, { action, ruleVersion, maxPapers, all: dryRun }))
+    // 对账可能正把一份卷分步重写在没提交的事务里（同一条连接看得到写了一半的块）：每份卷归类之前都等写口空出来。
+    const steps = senseMoveBatchSteps(target.db, planner, { action, ruleVersion, maxPapers, all: dryRun })
+    const phase = track('sense-moves-plan')
+    let batch
+    try {
+      for (;;) {
+        await writable(false, deadline)
+        phase.waited()
+        const step = steps.next()
+        if (step.done) { batch = step.value; break }
+        await phase.pause()
+      }
+    } finally { phase.done() }
     const { plans, ...summary } = batch
     if (dryRun) return { ...summary, dryRun: true, paperIds: plans.map(plan => plan.paperId), generation: target.generation }
     if (!expect || summary.rows !== expect.rows || summary.digest !== expect.digest) {

@@ -1231,7 +1231,7 @@ export function createVocabularyNotebookRuntime({
     let translationStatus = translation ? 'ready' : 'empty'
     let errorCode = null
     let retryable = false
-    const dictionaryGloss = glossFor(word, row)
+    const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
     if (word?.entry_id) {
       // The otter dictionary gives the gloss; no model call for the sense.
       gloss = dictionaryGloss.text

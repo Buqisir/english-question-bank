@@ -574,6 +574,11 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   const judgedRead = await read()
   check('judged again since: the sense judged at that place', judgedRead.list['w:being']?.gloss.text === placed.glossZh
     && contextOf(judgedRead, 'being')?.sense.senseId === placed.senseId, JSON.stringify(judgedRead.list['w:being']))
+  const beingId = contextOf(judgedRead, 'being').contextId ?? contextOf(judgedRead, 'being').occurrenceId
+  await movedRuntime.enrich('local', beingId, { context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human', userId: 'local' } }, requestId: 'r' })
+  const enriched = database('moved.sqlite')()
+  check('filling it in stores the sense judged at that place', enriched.prepare("SELECT gloss_zh FROM vocabulary_notebook_occurrences WHERE surface = 'being'").get().gloss_zh === placed.glossZh)
+  enriched.close()
   index = null
   check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
 }

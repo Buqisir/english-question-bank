@@ -231,7 +231,7 @@ export function createOtterIndexService({
   // Longer than a sense write: the first one after a start builds the matcher, a dry run classifies every paper.
   facade.senseMoves = async options => {
     if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
-    return request('senseMoves', [options], { timeoutMs: Math.max(requestTimeoutMs, 60_000) })
+    return request('senseMoves', [options], { timeoutMs: Math.max(requestTimeoutMs, 120_000) })
   }
 
   // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other
