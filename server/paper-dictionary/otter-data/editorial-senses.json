@@ -844,5 +844,41 @@
     "senseId": "w:tax#s-new-d01f2d10dd071e68",
     "pos": "adj.",
     "glossZh": "费力的；累人的"
+  },
+  "w:find#s-new-89a36b34284a9ac2": {
+    "entryId": "w:find",
+    "senseId": "w:find#s-new-89a36b34284a9ac2",
+    "pos": "v.",
+    "glossZh": "获得；感受到（乐趣、安慰等）"
+  },
+  "w:find#s-new-7217f24a1277e507": {
+    "entryId": "w:find",
+    "senseId": "w:find#s-new-7217f24a1277e507",
+    "pos": "v.",
+    "glossZh": "发觉自己（处于某种境地）"
+  },
+  "w:find#s-new-7bbf19cd90273898": {
+    "entryId": "w:find",
+    "senseId": "w:find#s-new-7bbf19cd90273898",
+    "pos": "v.",
+    "glossZh": "见于；存在于（多用被动）"
+  },
+  "w:leave#s-new-430dc0137fb48af9": {
+    "entryId": "w:leave",
+    "senseId": "w:leave#s-new-430dc0137fb48af9",
+    "pos": "v.",
+    "glossZh": "剩下；余下"
+  },
+  "w:mean#s-new-7c0fd3f4539dc40f": {
+    "entryId": "w:mean",
+    "senseId": "w:mean#s-new-7c0fd3f4539dc40f",
+    "pos": "v.",
+    "glossZh": "对某人很重要；有意义（mean a lot to sb）"
+  },
+  "w:grand#s-new-d892ff9839d648e8": {
+    "entryId": "w:grand",
+    "senseId": "w:grand#s-new-d892ff9839d648e8",
+    "pos": "adj.",
+    "glossZh": "（奖项等）最高的；首要的"
   }
 }

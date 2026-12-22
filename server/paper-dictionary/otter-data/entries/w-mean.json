@@ -462,6 +462,18 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:mean#s-new-7c0fd3f4539dc40f",
+      "pos": "v.",
+      "glossZh": "对某人很重要；有意义（mean a lot to sb）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -478,8 +490,8 @@
       "reason": "非正式用法，本批语料无证据"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

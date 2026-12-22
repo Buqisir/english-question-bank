@@ -339,6 +339,42 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:find#s-new-89a36b34284a9ac2",
+      "pos": "v.",
+      "glossZh": "获得；感受到（乐趣、安慰等）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:find#s-new-7217f24a1277e507",
+      "pos": "v.",
+      "glossZh": "发觉自己（处于某种境地）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:find#s-new-7bbf19cd90273898",
+      "pos": "v.",
+      "glossZh": "见于；存在于（多用被动）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -347,8 +383,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
