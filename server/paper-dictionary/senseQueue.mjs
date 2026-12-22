@@ -7,7 +7,8 @@ import path from 'node:path'
 import { senseEntryOf } from './otter.mjs'
 import { formMatches } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 import { roleOf } from './otterIndex.mjs'
-import { coveredByParts, judgedPhraseParts, phrasePartsOf } from './phraseCover.mjs'
+import { addPhraseParts, coveredByParts, phrasePartsOf } from './phraseCover.mjs'
+import { runStepsSync } from './steps.mjs'
 
 export const SENSE_QUEUE_SCHEMA = 'otter-sense-queue-v1'
 export const SENSE_SOURCES = new Set(['agent', 'neighbor', 'single-sense'])
@@ -86,29 +87,67 @@ export function listQueuePapers(index) {
       visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, pendingContent: row.pending_content, total: row.total }))
 }
 
-function sentenceBounds(db, paperId) {
+// 一份卷的出现行只读一遍、一行让一次：待判的行、已判短语的固定词段、每块各句的起点（按句序）都从这一遍里取。
+// 分几条带条件的查询读时，条件命中少的那条一步要跳过几千行才出一行，冷盘上中途让不出来。
+function* paperRowsSteps(db, paperId) {
+  const pending = []
+  const judgedParts = new Map()
   const bounds = new Map()
-  for (const row of db.prepare(`SELECT DISTINCT block_key, sentence, sentence_start FROM (
-      SELECT block_key, sentence, sentence_start FROM occurrence WHERE paper_id = ?
-      UNION SELECT block_key, sentence, sentence_start FROM stray_word WHERE paper_id = ?)
-    ORDER BY block_key, sentence`).all(paperId, paperId)) {
+  const seen = new Set()
+  const note = row => {
+    const key = `${row.block_key}#${row.sentence}#${row.sentence_start}`
+    if (seen.has(key)) return
+    seen.add(key)
     if (!bounds.has(row.block_key)) bounds.set(row.block_key, [])
-    bounds.get(row.block_key).push(row)
+    bounds.get(row.block_key).push({ sentence: row.sentence, sentence_start: row.sentence_start })
   }
-  return bounds
+  for (const row of db.prepare(`SELECT o.*, CASE WHEN o.sense_id IS NOT NULL
+      THEN (SELECT e.kind FROM entry e WHERE e.entry_id = o.entry_id) END AS judged_kind
+    FROM occurrence o WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.entry_id`).iterate(paperId)) {
+    note(row)
+    if (row.sense_id === null) pending.push(row)
+    else if (row.judged_kind === 'phrase') addPhraseParts(judgedParts, row)
+    yield
+  }
+  for (const row of db.prepare('SELECT block_key, sentence, sentence_start FROM stray_word WHERE paper_id = ?').iterate(paperId)) {
+    note(row)
+    yield
+  }
+  for (const list of bounds.values()) list.sort((x, y) => x.sentence - y.sentence || x.sentence_start - y.sentence_start)
+  return { pending, judgedParts, bounds }
+}
+
+// 一份卷里按块取原句：每块只查一次、只拆一次码点。块不在时 null（和原来 JOIN block 一样，那一处不出）。
+function sentenceReader(db, paperId, bounds) {
+  const statement = db.prepare('SELECT text, block_hash, block_kind, ordinal FROM block WHERE paper_id = ? AND block_key = ?')
+  const blocks = new Map()
+  const blockOf = blockKey => {
+    if (!blocks.has(blockKey)) blocks.set(blockKey, statement.get(paperId, blockKey) ?? null)
+    return blocks.get(blockKey)
+  }
+  const textOf = (blockKey, sentence) => {
+    const block = blockOf(blockKey)
+    const list = bounds.get(blockKey) ?? []
+    const at = list.findIndex(item => item.sentence === sentence)
+    if (at < 0) return null
+    block.points ??= [...block.text]
+    return block.points.slice(list[at].sentence_start, list[at + 1]?.sentence_start ?? block.points.length).join('').trim()
+  }
+  return { blockOf, textOf }
 }
 
 // 这份卷的游离词（stray_word：卷面上词典里没有的词），只要正文和选项（不要题干、答案）。
 // 侧表每日增量用（规划 12-16）：每处给锚点，原句按句去重放 sentences。专名不筛，调用方自己过滤。
-function straysForPaper(db, paperId, bounds) {
+function* straysSteps(db, paperId, sentenceAt) {
   const rows = db.prepare(`SELECT s.block_key, s.sentence, s.start_cp, s.end_cp, s.surface, s.fold, s.lemma,
-      b.block_kind, b.text, b.block_hash, b.ordinal FROM stray_word s
+      b.block_kind, b.block_hash, b.ordinal FROM stray_word s
       JOIN block b ON b.paper_id = s.paper_id AND b.block_key = s.block_key
-    WHERE s.paper_id = ? ORDER BY b.ordinal, s.block_key, s.sentence, s.start_cp, s.end_cp`).all(paperId)
+    WHERE s.paper_id = ? ORDER BY b.ordinal, s.block_key, s.sentence, s.start_cp, s.end_cp`).iterate(paperId)
   const strays = []
   const sentences = []
   const seen = new Set()
   for (const row of rows) {
+    yield
     const role = roleOf(row.block_kind)
     if (role !== 'passage' && role !== 'option') continue
     strays.push({ fold: row.fold, surface: row.surface, lemma: row.lemma ?? null, blockKey: row.block_key, role,
@@ -117,37 +156,33 @@ function straysForPaper(db, paperId, bounds) {
     if (seen.has(key)) continue
     seen.add(key)
     sentences.push({ blockKey: row.block_key, sentence: row.sentence, blockHash: row.block_hash,
-      sentenceText: sentenceText(row.text, bounds.get(row.block_key) ?? [], row.sentence) })
+      sentenceText: sentenceAt.textOf(row.block_key, row.sentence) })
   }
   return { strays, sentences }
 }
 
-function sentenceText(text, list, sentence) {
-  const at = list.findIndex(item => item.sentence === sentence)
-  if (at < 0) return null
-  const points = [...text]
-  return points.slice(list[at].sentence_start, list[at + 1]?.sentence_start ?? points.length).join('').trim()
-}
-
 // 一份卷的待判清单。每一项是卷面上的一处（歧义组合成一处），带原句和各候选词条的义项。
 // inBudget 表示这处在 Agent 判义预算内；近邻和单义项可以判全部，不受预算限制。
-export function pendingForPaper(index, entries, paperId, { priority = new Set(), strays = false, gaokaoSingle = null } = {}) {
+// 分步算（BUB-567）：insights worker 边算边让出；调用方要保证从头到尾看到同一份库（worker 用一条自己的只读连接、开着读事务）。
+export const pendingForPaper = (index, entries, paperId, options) => runStepsSync(pendingSteps(index, entries, paperId, options))
+
+export function* pendingSteps(index, entries, paperId, { priority = new Set(), strays = false, gaokaoSingle = null } = {}) {
   const db = index.db
   if (!db) return null
   const paper = db.prepare(`SELECT * FROM paper_index WHERE paper_id = ? AND status = 'indexed'`).get(paperId)
   if (!paper) return null
-  const rows = db.prepare(`SELECT o.*, b.text, b.block_hash, b.block_kind FROM occurrence o
-      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    WHERE o.paper_id = ? AND o.sense_id IS NULL ORDER BY o.ordinal, o.sentence, o.start_cp, o.entry_id`).all(paperId)
-  const bounds = sentenceBounds(db, paperId)
-  // 已判短语的固定词不再单独判义（规划 12-17）；空位里的词照常判。和 paper_index 的待判计数同一口径。
-  const judgedParts = judgedPhraseParts(db, paperId)
+  // judgedParts：已判短语的固定词不再单独判义（规划 12-17）；空位里的词照常判。和 paper_index 的待判计数同一口径。
+  const { pending, judgedParts, bounds } = yield* paperRowsSteps(db, paperId)
+  const sentenceAt = sentenceReader(db, paperId, bounds)
   const isPhraseId = id => entries.get(id)?.kind === 'phrase'
   const items = []
   const byPlace = new Map()
   // 每处在卷里的位置（第一行的排序键），分页游标用：判义写回会让前面的处离开队列，按位置续翻不会跳过或重复。
   const positions = new Map()
-  for (const row of rows) {
+  for (const row of pending) {
+    yield
+    const block = sentenceAt.blockOf(row.block_key)
+    if (!block) continue
     if (judgedParts.size && !isPhraseId(row.entry_id)
       && coveredByParts(judgedParts, row.block_key, row.sentence, row.start_cp, row.end_cp)) continue
     const place = row.candidate_group !== null && row.candidate_group !== undefined
@@ -155,9 +190,9 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
     let item = byPlace.get(place)
     if (!item) {
       item = {
-        paperId, blockKey: row.block_key, groupId: row.group_id, groupType: row.group_type, blockKind: row.block_kind,
+        paperId, blockKey: row.block_key, groupId: row.group_id, groupType: row.group_type, blockKind: block.block_kind,
         role: row.role, sentence: row.sentence, start: row.start_cp, end: row.end_cp, surface: row.surface,
-        blockHash: row.block_hash, sentenceText: sentenceText(row.text, bounds.get(row.block_key) ?? [], row.sentence),
+        blockHash: block.block_hash, sentenceText: sentenceAt.textOf(row.block_key, row.sentence),
         ambiguous: Boolean(row.ambiguous), candidates: [], inBudget: false, singleSense: null,
         // 固定词的位置（有空位的短语才有，连写短语为 null）：挂起范围内单词时只挂固定词，空位里的词不挂。
         parts: row.parts_json ? phrasePartsOf(row.parts_json, row.start_cp, row.end_cp) : null,
@@ -170,6 +205,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
   }
   const used = new Map()
   for (const item of items) {
+    yield
     const phrase = item.candidates.some(id => entries.get(id)?.kind === 'phrase')
     const own = item.candidates.length === 1 ? entries.get(item.candidates[0]) : null
     item.singleSense = own ? singleSenseOf(own, paper.tier, item.ambiguous ? null : gaokaoSingle, item.surface) : null
@@ -197,6 +233,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
       seen.count++
     }
   }
+  yield
   const entryIds = new Set(items.flatMap(item => item.candidates))
   const senseEntries = Object.fromEntries([...entryIds].map(id => {
     const entry = entries.get(id)
@@ -209,7 +246,7 @@ export function pendingForPaper(index, entries, paperId, { priority = new Set(),
     entries: senseEntries,
     items,
     // 游离词只在请求带 include=strays 时给（规划 12-16：daily、短语扫读用不到，不多背）。
-    ...(strays ? straysForPaper(db, paperId, bounds) : {}),
+    ...(strays ? yield* straysSteps(db, paperId, sentenceAt) : {}),
   }
   // 不进 JSON：只给 queuePage 分页用。
   Object.defineProperty(result, 'positions', { value: positions })
@@ -286,6 +323,51 @@ export function queuePage(result, { kind = null, limit = null, cursor = null } =
     ...(cursor || !result.strays ? {} : { strays: result.strays, sentences: result.sentences }),
     nextCursor: last ? Buffer.from(JSON.stringify(last)).toString('base64url') : null,
   }
+}
+
+// 清单编成 JSON 字节，分步：顶层的数组、对象一项一项编，内容和 JSON.stringify(result) 逐字节相同。
+// 返回独占一块 ArrayBuffer 的 Uint8Array（worker 要 transfer）。
+const JSON_CHUNK = 32768
+export function* encodeSteps(result) {
+  const chunks = []
+  let bytes = 0
+  let text = ''
+  const push = piece => {
+    text += piece
+    if (text.length < JSON_CHUNK) return
+    flush()
+  }
+  const flush = () => {
+    const chunk = Buffer.from(text, 'utf8')
+    chunks.push(chunk)
+    bytes += chunk.length
+    text = ''
+  }
+  push('{')
+  let first = true
+  for (const [key, value] of Object.entries(result)) {
+    if (value === undefined) continue
+    push(`${first ? '' : ','}${JSON.stringify(key)}:`)
+    first = false
+    if (value === null || typeof value !== 'object') { push(JSON.stringify(value)); continue }
+    const list = Array.isArray(value)
+    push(list ? '[' : '{')
+    let open = true
+    for (const [name, item] of list ? value.entries() : Object.entries(value)) {
+      const encoded = JSON.stringify(item)
+      if (!list && encoded === undefined) continue
+      push(`${open ? '' : ','}${list ? '' : `${JSON.stringify(name)}:`}${encoded ?? 'null'}`)
+      open = false
+      yield
+    }
+    push(list ? ']' : '}')
+  }
+  push('}')
+  flush()
+  const out = new Uint8Array(bytes)
+  let at = 0
+  for (const chunk of chunks) { out.set(chunk, at); at += chunk.length }
+  return out
 }
 
 // 校验并写回。每行 { paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }。

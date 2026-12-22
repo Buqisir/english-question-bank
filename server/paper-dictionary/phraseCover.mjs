@@ -8,11 +8,16 @@ export function judgedPhraseParts(db, paperId) {
   for (const row of db.prepare(`SELECT o.block_key, o.sentence, o.start_cp, o.end_cp, o.parts_json FROM occurrence o
       JOIN entry e ON e.entry_id = o.entry_id
     WHERE o.paper_id = ? AND o.sense_id IS NOT NULL AND e.kind = 'phrase'`).all(paperId)) {
-    const key = `${row.block_key}#${row.sentence}`
-    if (!parts.has(key)) parts.set(key, [])
-    parts.get(key).push(...phrasePartsOf(row.parts_json, row.start_cp, row.end_cp))
+    addPhraseParts(parts, row)
   }
   return parts
+}
+
+// 一行已判短语的固定词段加进去（判义队列一遍读完一份卷的行时也用它）。
+export function addPhraseParts(parts, row) {
+  const key = `${row.block_key}#${row.sentence}`
+  if (!parts.has(key)) parts.set(key, [])
+  parts.get(key).push(...phrasePartsOf(row.parts_json, row.start_cp, row.end_cp))
 }
 
 export function phrasePartsOf(partsJson, start, end) {

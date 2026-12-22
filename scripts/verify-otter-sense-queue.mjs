@@ -330,6 +330,57 @@ try {
     assert(Object.values(body.entries).every(entry => entry.headword.endsWith('-new')), 'a later call with the new projection is answered with it')
     await client.stop()
   }
+  // BUB-567：一份大卷的清单分步算。算到一半来的点词先答（100 ms 内，早于清单），中途有判义写进来，清单仍是开始那一刻的
+  // 样子，和不让出时逐字节相同。防住的错误：清单一口气占住 worker 0.7 s，点词等到超时，卡片没有本文义。
+  {
+    const paperId = 'paper-mock-large'
+    const large = paperFor(paperId, 'mock')
+    const sentences = 'We look forward to the leaves. Address it 😀 now. The sky left “the address” with a zorbling problem. '
+    large.groups[0].passage.paragraphs = Array.from({ length: 24 }, (_, at) => ({ paragraphId: `block:${paperId}:reading-a:${at + 1}`,
+      text: sentences.repeat(40).trim() }))
+    indexPaper(index, large, { match, matcherVersion: 'test-1' })
+    const client = createInsightsWorkerClient({ rootDir: root, logger: { info() {}, warn: console.warn } })
+    const senses = senseProjectionOf(senseEntries)
+    const options = { priority: readSensePriority(root) }
+    const sync = args => JSON.stringify(queuePage(pendingForPaper(index, senseEntries, paperId, { ...options, strays: args.strays === true }), args))
+    const textOf = value => Buffer.from(value.body).toString('utf8')
+    const block = index.db.prepare('SELECT group_id, locator, block_key, block_hash FROM block WHERE paper_id = ? LIMIT 1').get(paperId)
+    const point = { paperId, staff: true, spans: [{ groupId: block.group_id, locator: block.locator, from: 0, to: 40 }] }
+    // 先热身：worker 起来、义项送到。
+    await client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses })
+    const half = JSON.parse(sync({})).items[3000]
+    const cursor = JSON.parse(Buffer.from(JSON.parse(sync({ limit: 700 })).nextCursor, 'base64url').toString('utf8'))
+    for (const args of [{}, { strays: true }, { kind: 'word' }, { kind: 'phrase', limit: 50 }, { kind: 'word', limit: 700, cursor }]) {
+      const expected = sync(args)
+      const done = []
+      const list = client.call(index, 'senseQueuePaper', { paperId, ...args }, { senses }).then(value => { done.push('list'); return value })
+      await new Promise(resolve => setTimeout(resolve, 30))
+      const asked = performance.now()
+      const at = await client.call(index, 'otterAt', point)
+      const waited = performance.now() - asked
+      done.push('point')
+      assert.equal(at.state, 'ok')
+      assert(at.spans[0].rows.length > 0)
+      const value = await list
+      assert.deepEqual(done, ['point', 'list'], 'a word lookup sent halfway is answered before the list')
+      assert(waited < 100, `the lookup waited ${waited.toFixed(0)} ms`)
+      assert(value.timing.pauses > 1 && value.timing.ms > 0 && value.timing.worstSliceMs > 0, 'the answer carries the server time')
+      assert(textOf(value) === expected, `stepped list = unstepped list, byte for byte (${JSON.stringify(args)})`)
+    }
+    // 中途写回一处判义：正在算的清单不变，下一次才少这一处。
+    const before = sync({})
+    const running = client.call(index, 'senseQueuePaper', { paperId }, { senses })
+    await new Promise(resolve => setTimeout(resolve, 30))
+    const written = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'step-test', rows: [{ paperId, blockKey: half.blockKey,
+      sentence: half.sentence, start: half.start, end: half.end, entryId: half.candidates[0], senseId: `${half.candidates[0]}#s1`, blockHash: half.blockHash }] })
+    assert.equal(written.accepted, 1)
+    assert(textOf(await running) === before, 'a write-back halfway does not mix into the running list')
+    assert(sync({}) !== before && textOf(await client.call(index, 'senseQueuePaper', { paperId }, { senses })) === sync({}), 'the next list has it')
+    await client.stop()
+    const routed = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
+    assert.match(routed.headers['server-timing'], /^total;dur=\d+, worker;dur=\d+, slice;dur=\d+$/)
+    console.log('ok sense queue in steps: a lookup sent halfway is answered first, the list is byte-identical to the unstepped one, write-backs halfway stay out')
+  }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
     assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)
   }
