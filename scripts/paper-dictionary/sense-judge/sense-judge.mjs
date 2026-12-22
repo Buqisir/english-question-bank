@@ -291,15 +291,13 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const skipped = new Set(skipLines.map(skipKey))
   const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
   const queueUrl = `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`
-  let fetched = await api('GET', queueUrl)
-  if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS && justRestarted(serverStartedAt)) {
-    say(`${paperId} 读题用了 ${lastHeaderMs} ms，服务端 ${serverStartedAt} 刚重启（冷缓存），等 2 分钟重试一次`)
-    await sleep(RESTART_RETRY_WAIT_MS)
-    // 重读也走读题账本（滚动额度、5 秒间隔、4:00–4:30 自检窗口）。
-    if (!(await takeQueueRead(paperId))) throw queueReadsExhausted()
-    fetched = await api('GET', queueUrl)
-  }
-  if (CONCENTRATED && lastHeaderMs > READ_SLOW_MS) throw Object.assign(new Error(`${paperId} 读题用了 ${lastHeaderMs} ms（> 1 秒），停`), { readSlow: true })
+  // 集中判读题按 slowReadAction 处理变慢；返回 5xx 立刻停、不重试（指导验收 12-21）。
+  const fetched = CONCENTRATED
+    ? await readQueueConcentrated(paperId, async () => {
+      const queue = await api('GET', queueUrl, undefined, { restartRetry: false })
+      return { queue, headerMs: lastHeaderMs }
+    })
+    : await api('GET', queueUrl)
   const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
   const skippedPhrases = (fetched.items ?? []).length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
@@ -365,6 +363,11 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
     autoCandidates: autoReady.length, neighborOn: Boolean(library.length) && !readJson(path.join(LIBRARY, 'manifest.json')).disabled }
   writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 2))
+  // 近邻和单义项全部写完、题包也落盘了才算「写完」；续跑按这本账跳过，不按读题账本（读了没写完的要重读）。
+  // 因写回上限（rowBudget）截掉一部分的不算。
+  if (CONCENTRATED && !dryRun && picks.length === autoReady.length) {
+    appendFileSync(path.join(LIBRARY, 'paper-done.ndjson'), JSON.stringify({ at: new Date().toISOString(), paperId, work: dir }) + '\n')
+  }
   say(`${paperId}：待判 ${summary.pending} 处，单义项 ${picks.filter(p => p.source === 'single-sense').length}，`
     + `近邻 ${picks.filter(p => p.source === 'neighbor').length}，交 Agent ${packet.length}，预算外留待以后 ${summary.outOfBudget}，`
     + `短语里挂起 ${held}`)
@@ -508,6 +511,49 @@ const CHUNK_GAP_MS = 20_000
 const READ_GAP_MS = 5_000
 export const READ_SLOW_MS = 1_000
 const HOUR_MS = 3_600_000
+// 读题变慢怎么办（指导验收 12-21，代替「一次 >1 秒就停」：19:30 PT 有一卷服务端只用 392 ms，多出来的是 2 MB 回包的传输）：
+// 一次 >1 秒：停读停写，等 2 分钟重读同一份卷，第二次还超就停；滚动 1 小时内已重试满 3 次，不再重试，直接停；
+// 一次 >3 秒：立刻停，不重试。重试记在 read-slow.ndjson，重启脚本不清零。
+export const READ_STOP_MS = 3_000
+export const READ_RETRIES_PER_HOUR = 3
+export const READ_RETRY_WAIT_MS = 2 * 60_000
+export function slowReadAction(headerMs, { retried = false, retriesInHour = 0 } = {}) {
+  if (headerMs <= READ_SLOW_MS) return 'ok'
+  if (headerMs > READ_STOP_MS || retried || retriesInHour >= READ_RETRIES_PER_HOUR) return 'stop'
+  return 'retry'
+}
+export const retriesInLastHour = (lines, now = Date.now()) =>
+  lines.filter(line => line.action === 'retry' && now - Date.parse(line.at) < HOUR_MS).length
+// 另一个进程（apply）也按这本账停写：最近一次 retry 之后的 2 分钟内不发新块。返回还要等的毫秒数。
+export const slowReadHoldMs = (lines, now = Date.now()) => {
+  const last = lines.filter(line => line.action === 'retry').at(-1)
+  return last ? Math.max(0, Date.parse(last.at) + READ_RETRY_WAIT_MS - now) : 0
+}
+const slowReadFile = () => path.join(LIBRARY, 'read-slow.ndjson')
+// fetchQueue 返回 { queue, headerMs }。其余参数可替换，检查里不连服务器、不碰账本、不等。
+export async function readQueueConcentrated(paperId, fetchQueue, { history = () => readLines(slowReadFile()),
+  record = line => appendFileSync(slowReadFile(), JSON.stringify(line) + '\n'), takeRead = takeQueueRead, pause = sleep } = {}) {
+  for (let retried = false; ; retried = true) {
+    const { queue, headerMs } = await fetchQueue()
+    const retriesInHour = retriesInLastHour(history())
+    const action = slowReadAction(headerMs, { retried, retriesInHour })
+    if (action === 'ok') return queue
+    record({ at: new Date().toISOString(), paperId, headerMs, action, retried })
+    if (action === 'stop') {
+      const why = headerMs > READ_STOP_MS ? '超过 3 秒' : retried ? '重读后仍超过 1 秒' : `超过 1 秒，且 1 小时内已重试 ${retriesInHour} 次`
+      throw Object.assign(new Error(`${paperId} 读题用了 ${headerMs} ms，${why}，停`), { readSlow: true })
+    }
+    say(`${paperId} 读题用了 ${headerMs} ms（> 1 秒），停读停写 2 分钟后重读这份卷（1 小时内第 ${retriesInHour + 1} 次重试）`)
+    await pause(READ_RETRY_WAIT_MS)
+    if (!(await takeRead(paperId))) throw queueReadsExhausted()
+  }
+}
+// 续跑点：since 之后写完的卷跳过；读过但没写完的列出来重读（12-21 按「读过」跳过，漏了 8 份断在半路的卷）。
+export function resumePoint(reads, done, since) {
+  const after = lines => new Set(lines.filter(line => Date.parse(line.at) >= Date.parse(since)).map(line => line.paperId))
+  const finished = after(done)
+  return { finished, unfinished: [...after(reads)].filter(paperId => !finished.has(paperId)) }
+}
 export function inQuietWindow(at = new Date()) {
   const [hour, minute] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
     .formatToParts(at).filter(part => part.type === 'hour' || part.type === 'minute').map(part => Number(part.value))
@@ -547,6 +593,8 @@ async function waitWriteSlot(rows) {
     const last = lines.length ? Date.parse(lines.at(-1).at) : 0
     const gap = CHUNK_GAP_MS - (Date.now() - last)
     if (gap > 0) { await sleep(gap); continue }
+    const hold = slowReadHoldMs(readLines(slowReadFile()))
+    if (hold > 0) { say(`读题变慢，停写 ${Math.ceil(hold / 1000)} 秒`); await sleep(hold); continue }
     const used = rowsInLastHour(lines)
     if (used + rows > HOURLY_ROWS) { say(`滚动 1 小时已写 ${used} 行（上限 ${HOURLY_ROWS}），等 60 s`); await sleep(60_000); continue }
     return
@@ -667,18 +715,16 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   const autoSweptFile = path.join(LIBRARY, 'auto-swept.ndjson')
   const swept = autoSweptPapers(readLines(autoSweptFile), papers)
   const ordered = queueOrder(papers)
-  // 集中判中途停过再接着跑（--skip-read-since ISO）：这之后已读过的卷不再读，读取额度留给没读过的卷。
-  // --skip-read-until ISO 可选：只算这之前读的（停的那一刻正在读、没判完的卷照读）。
-  const readSince = option(process.argv, '--skip-read-since', null)
-  const readUntil = option(process.argv, '--skip-read-until', null)
-  for (const [flag, value] of [['--skip-read-since', readSince], ['--skip-read-until', readUntil]]) {
-    if (value !== null && Number.isNaN(Date.parse(value))) throw new Error(`${flag} ${value} 不是合法时间（要 ISO，如 2026-12-21T15:58:00Z）`)
+  // 集中判中途停过再接着跑（--skip-done-since ISO）：这之后写完的卷不再读；读了没写完的照读。
+  if (['--skip-read-since', '--skip-read-until'].some(flag => process.argv.includes(flag))) {
+    throw new Error('--skip-read-since / --skip-read-until 已去掉（会漏掉读了没写完的卷），用 --skip-done-since')
   }
-  const readAlready = new Set(readSince ? readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson'))
-    .filter(line => Date.parse(line.at) >= Date.parse(readSince) && (!readUntil || Date.parse(line.at) < Date.parse(readUntil)))
-    .map(line => line.paperId) : [])
-  if (readAlready.size) say(`跳过 ${readAlready.size} 份 ${readSince} 之后已读过的卷（--skip-read-since）`)
-  const todo = ordered.filter(paper => !swept.has(paper.paperId) && !readAlready.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
+  const doneSince = option(process.argv, '--skip-done-since', null)
+  if (doneSince !== null && Number.isNaN(Date.parse(doneSince))) throw new Error(`--skip-done-since ${doneSince} 不是合法时间（要 ISO，如 2026-12-21T15:58:00Z）`)
+  const resume = doneSince ? resumePoint(readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson')), readLines(path.join(LIBRARY, 'paper-done.ndjson')), doneSince)
+    : { finished: new Set(), unfinished: [] }
+  if (doneSince) say(`跳过 ${resume.finished.size} 份 ${doneSince} 之后写完的卷；读了没写完、这次重读的 ${resume.unfinished.length} 份${resume.unfinished.length ? `：${resume.unfinished.join('、')}` : ''}`)
+  const todo = ordered.filter(paper => !swept.has(paper.paperId) && !resume.finished.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
   if (swept.size) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
   const results = []
   let failed = null

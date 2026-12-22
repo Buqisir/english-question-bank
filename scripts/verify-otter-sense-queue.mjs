@@ -868,6 +868,52 @@ try {
   assert.equal(justRestarted(null, Date.parse('2026-12-21T17:41:24Z')), false, 'no start time from the server: no grace')
   assert.equal(justRestarted('not a date'), false)
   assert.equal(justRestarted('2026-12-21T17:45:00Z', Date.parse('2026-12-21T17:41:24Z')), false, 'a start time in the future (clock skew) gives no grace')
+  // 读题变慢（指导验收 12-21）：>1 秒等 2 分钟重读一次，再超停；1 小时内重试满 3 次停；>3 秒立刻停。
+  const { slowReadAction, retriesInLastHour, slowReadHoldMs, readQueueConcentrated, resumePoint } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  assert.equal(slowReadAction(1000), 'ok')
+  assert.equal(slowReadAction(1019), 'retry')
+  assert.equal(slowReadAction(1019, { retried: true }), 'stop')
+  assert.equal(slowReadAction(1019, { retriesInHour: 2 }), 'retry')
+  assert.equal(slowReadAction(1019, { retriesInHour: 3 }), 'stop')
+  assert.equal(slowReadAction(3000), 'retry')
+  assert.equal(slowReadAction(3001), 'stop')
+  {
+    const runReads = async (times, past = []) => {
+      const log = [...past]; const waits = []; let taken = 0; const left = [...times]
+      const outcome = await readQueueConcentrated('p', async () => {
+        const next = left.shift()
+        if (next instanceof Error) throw next
+        return { queue: `after ${next}`, headerMs: next }
+      }, { history: () => log, record: line => log.push(line), pause: async ms => { waits.push(ms) }, takeRead: async () => { taken += 1; return true } })
+        .catch(error => error)
+      return { outcome, waits, taken, left: left.length, log }
+    }
+    const recovered = await runReads([1019, 400])
+    assert.equal(recovered.outcome, 'after 400', 'one slow read: wait two minutes, reread the same paper, go on')
+    assert.deepEqual([recovered.waits, recovered.taken], [[120_000], 1], 'the reread is booked in the read ledger')
+    const twice = await runReads([1019, 1100, 1])
+    assert.equal(twice.outcome.readSlow, true, 'slow again: stop')
+    assert.equal(twice.left, 1, 'no third read')
+    const now = new Date().toISOString()
+    const worn = await runReads([1019, 1], [1, 2, 3].map(() => ({ at: now, action: 'retry' })))
+    assert.equal(worn.outcome.readSlow, true, 'three retries within the hour: stop without another')
+    assert.deepEqual([worn.waits, worn.left], [[], 1])
+    const verySlow = await runReads([3500, 1])
+    assert.deepEqual([verySlow.outcome.readSlow, verySlow.waits, verySlow.left], [true, [], 1], 'over 3 s: stop at once')
+    const down = await runReads([Object.assign(new Error('HTTP 503'), { status: 503 }), 1])
+    assert.deepEqual([down.outcome.status, down.waits, down.left], [503, [], 1], '5xx: stop at once')
+  }
+  const slowAt = Date.parse('2026-12-21T10:00:00Z')
+  const slowLog = [{ at: '2026-12-21T08:59:00Z', action: 'retry' }, { at: '2026-12-21T09:59:00Z', action: 'retry' }, { at: '2026-12-21T09:59:30Z', action: 'stop' }]
+  assert.equal(retriesInLastHour(slowLog, slowAt), 1, 'only retries of the last 60 minutes')
+  assert.equal(slowReadHoldMs(slowLog, slowAt), 60_000, 'the other writer holds until two minutes after the retry')
+  assert.equal(slowReadHoldMs([], slowAt), 0)
+  // 续跑：读了没写完的卷要重读，写完的才跳过。
+  const resumed = resumePoint(
+    [{ at: '2026-12-21T16:00:00Z', paperId: 'a' }, { at: '2026-12-21T16:01:00Z', paperId: 'b' }, { at: '2026-12-21T15:00:00Z', paperId: 'c' }],
+    [{ at: '2026-12-21T16:00:40Z', paperId: 'a' }, { at: '2026-12-21T15:00:40Z', paperId: 'c' }], '2026-12-21T15:58:00Z')
+  assert.deepEqual([...resumed.finished], ['a'], 'only papers finished since then are skipped')
+  assert.deepEqual(resumed.unfinished, ['b'], 'read but not written back: read it again')
   const hourNow = Date.parse("2026-12-21T10:00:00Z")
   const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
