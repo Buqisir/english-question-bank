@@ -333,5 +333,75 @@
     "seq": 78,
     "outputFile": "otter-gate--s2--b035--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 58,
+    "outputFile": "otter-early-bird--s1--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-eye--s9--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 13,
+    "outputFile": "otter-anyway--s2--b035--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 17,
+    "outputFile": "otter-as-soon-as-possible--s1--b035--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 29,
+    "outputFile": "otter-break-into--s1--b035--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 49,
+    "outputFile": "otter-complex--s2--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 50,
+    "outputFile": "otter-composition--s4--b035--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 53,
+    "outputFile": "otter-defeat--s2--b035--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 79,
+    "outputFile": "otter-get-into--s3--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-get-through--s1--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 82,
+    "outputFile": "otter-guess--s2--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 84,
+    "outputFile": "otter-happy--s4--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 85,
+    "outputFile": "otter-have-to--s2--b035--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 87,
+    "outputFile": "otter-head--s10--b035--v3.svg",
+    "note": ""
   }
 ]
