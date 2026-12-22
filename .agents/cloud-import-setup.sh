@@ -16,6 +16,8 @@ export PATH="$HOME/.local/node-24/bin:$PATH"
 
 # Website for the isolated local Review (local-review.mjs) and Screen captures.
 corepack enable >/dev/null 2>&1 || true
+# Without this a bare `pnpm` is the latest one, which refuses app's lock file; same version as CI.
+corepack prepare pnpm@10.34.9 --activate
 # Installs server/ and app/ from their lock files and stamps them, so the session-start hook
 # (.claude/hooks/session-start.sh) only reinstalls after the lock files change (缺口 #7).
 node scripts/ensure-deps.mjs --no-restart

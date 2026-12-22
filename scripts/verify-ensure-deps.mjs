@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  DEPENDENCY_TREES, dependencyStatus, expectedStamp, installedStamps, stampPath, writeStamp,
+  DEPENDENCY_TREES, PNPM_VERSION, dependencyStatus, expectedStamp, installedStamps, stampPath, writeStamp,
 } from './lib/dependencyStamp.mjs'
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-ensure-deps-'))
@@ -24,6 +24,17 @@ const check = (name, fn) => {
 }
 
 try {
+  check('app installs with the pnpm version CI and the cloud setup scripts pin', () => {
+    const app = DEPENDENCY_TREES.find((tree) => tree.name === 'app')
+    assert.deepEqual(app.install[1].slice(0, 1), [`pnpm@${PNPM_VERSION}`])
+    for (const file of ['.github/workflows/verify.yml', '.agents/setup', '.agents/cloud-import-setup.sh']) {
+      const text = readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8')
+      const pins = [...text.matchAll(/corepack prepare pnpm@(\S+) --activate/gu)].map((match) => match[1])
+      assert.ok(pins.length > 0, file)
+      assert.deepEqual([...new Set(pins)], [PNPM_VERSION], file)
+    }
+  })
+
   check('no inputs: nothing to install', () => {
     assert.deepEqual(reasons(), { server: 'no-inputs', app: 'no-inputs' })
     assert.equal(dependencyStatus(root).some((entry) => entry.stale), false)

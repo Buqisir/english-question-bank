@@ -36,12 +36,15 @@ if (!stale.length) process.exit(0)
 let failed = false
 let reinstalled = false
 for (const entry of stale) {
-  const [command, commandArgs] = entry.tree.install
-  console.error(`[ensure-deps] ${entry.tree.name}: ${command} ${commandArgs.join(' ')}`)
-  const result = spawnSync(command, commandArgs, {
-    // Progress goes to stderr: stdout of a SessionStart hook lands in the session's context.
-    cwd: root, stdio: ['ignore', 2, 2], env: { ...process.env, CI: 'true' },
-  })
+  const install = ([command, commandArgs]) => {
+    console.error(`[ensure-deps] ${entry.tree.name}: ${command} ${commandArgs.join(' ')}`)
+    return spawnSync(command, commandArgs, {
+      // Progress goes to stderr: stdout of a SessionStart hook lands in the session's context.
+      cwd: root, stdio: ['ignore', 2, 2], env: { ...process.env, CI: 'true', COREPACK_ENABLE_DOWNLOAD_PROMPT: '0' },
+    })
+  }
+  let result = install(entry.tree.install)
+  if (result.error?.code === 'ENOENT' && entry.tree.fallback) result = install(entry.tree.fallback)
   if (result.status !== 0) {
     console.error(`[ensure-deps] ${entry.tree.name} install failed (${result.error?.message ?? `exit ${result.status}`})`)
     failed = true
