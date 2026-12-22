@@ -1,8 +1,8 @@
-# 词图第 042 批（共 339 张，画风 v3）
+# 词图第 042 批（共 342 张，画风 v3）
 
-第 042 批 = 「画满所有义项」圈三第十一批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 041 的下 400 个，逐条判能不能画（已判 358 个：A 291 / B 48 / N 19；N 不配图；另有 42 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 042 批 = 「画满所有义项」圈三第十一批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 041 的下 400 个，逐条判能不能画（已判 358 个：A 291 / B 51 / N 16；N 不配图；另有 42 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 8 条、补 3 条。
 
-统计：一个人 49 / 多人 183 / 只有手 35 / 无人 72（无人或只有手 31.6%）。
+统计：一个人 50 / 多人 184 / 只有手 36 / 无人 72（无人或只有手 31.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -59,7 +59,7 @@
 | 51 | herb | n. 调味香草 | She put fresh herbs on the fish. | 新写已批 | hands | home | Two hands lay small leafy sprigs over a whole fish in an oven dish, pots of the same plants on the sill. |
 | 52 | here and there | 短语 在各处；零星分布在不同地方 | Small houses stand here and there in the hills. | 新写已批 | none | nature | Over wide round hills a few tiny houses lie far apart from each other, one by a stream, one on a ridge, one in a wood. |
 | 53 | here and there | 短语 偶尔；间或 | The postman stops here and there to pat a cat. | 新写已批 | person | street | On a village lane a postman with a full bag squats and strokes a cat on a step, and two more cats wait further along the wall. |
-| 54 | high point | 名词短语 最精彩的部分；最难忘的时刻 | The fireworks were the high point of the festival. | 新写已批 | none | public | Over an old bridge at night three huge round fireworks open in the sky and show again upside down in the river. |
+| 54 | high point | 名词短语 最精彩的部分；最难忘的时刻 | The boat race was the high point of the festival. | 新写已批 | people | public | On a river two long dragon boats shoot side by side across the finish line, and both banks are packed with people waving and jumping. |
 | 55 | high | n. 强烈的兴奋感；快感 | She was on a high after the concert. | 新写已批 | person | street | On a dark empty street a girl with a violin case dances round a lamp post with one arm out and her head back. |
 | 56 | hike | n. （价格等）大幅上涨 | The bread price hike made the queue angry. | 新写已批 | people | public | At a bakery a woman lays three coins beside one small loaf and frowns, and the people behind her throw up their hands. |
 | 57 | hit on | 短语 突然想到（主意、办法）；偶然发现（答案） | She hit on a way to dry the wet shoes. | 新写已批 | person | nature | In a camp a girl with bright eyes hangs two dripping shoes on the ends of her skis over a small fire. |
@@ -147,7 +147,7 @@
 | 139 | jacket | n. 西装上衣 | His suit jacket hangs on the chair. | 新写已批 | none | work | Over the back of an office chair hangs a smart dark jacket with lapels, a tie in its breast pocket. |
 | 140 | jacket | n. 黄胡蜂（yellow jacket） | A yellow jacket landed on my peach. | 新写已批 | none | close-up | Close view of a striped wasp with a narrow waist and folded wings on a bitten peach. |
 | 141 | jam | v. 即兴合奏 | They jammed on the porch until midnight. | 新写已批 | people | home | On a porch under a lamp and a moon one friend plucks a banjo, one drums on a bucket and one blows across a bottle. |
-| 142 | Japanese | n. 日语 | She is learning Japanese with a calligraphy brush. | 新写已批 | person | home | On a floor mat before a low table a woman in socks paints one big character with a brush, a tray of tea and a paper crane beside her. |
+| 142 | Japanese | n. 日语 | She is learning Japanese with a calligraphy brush. | 新写已批 | person | home | On a floor mat before a low table a woman in socks paints one big curved letter の with a brush on a white sheet, a tray of tea and a paper crane beside her. |
 | 143 | jaw | n. 下颌部 | His jaw dropped at the size of the bill. | 新写已批 | person | public | At a restaurant table a man holds a very long slip of paper that hangs to the floor, his mouth wide open and his chin low. |
 | 144 | joint | n. 小店；小餐馆 | We ate at a tiny noodle joint by the port. | 新写已批 | none | street | Between two warehouses squeezes a tiny eating place with three stools at a counter, a steaming pot and a paper lantern. |
 | 145 | joke around | 短语 说笑；开玩笑逗乐 | Dad loves to joke around at breakfast. | 新写已批 | people | home | At a breakfast table a father with two egg halves over his eyes and a banana on his head bows, and the children spit out their milk. |
@@ -171,7 +171,7 @@
 | 163 | keep sth at bay | 短语 挡住威胁；防止有害事物侵扰 | The fire kept the wolves at bay all night. | 新写已批 | people | nature | In a dark wood two travellers sit close to a tall camp fire, and pairs of bright eyes and wolf heads stay back between the trees. |
 | 164 | keep time | 短语 合着节拍；与……的节奏同步 | She kept time with her foot. | 新写已批 | person | street | On a street stool a girl plays a small accordion, and one raised toe with a bell on its strap comes down on a wooden box. |
 | 165 | keep | 短语 陪伴某人（keep sb company） | The cat kept me company while I was ill. | 新写已批 | person | home | In a bed heaped with tissues a boy with a wrapped throat does a puzzle on a tray, a big cat curled on his feet. |
-| 166 | key sth in | 短语 键入；用键盘输入（文字、数字等） | Key in your code and pull the door. | 新写已批 | hands | public | One finger presses a button on a small keypad beside a heavy door, the other hand shields it. |
+| 166 | key sth in | 短语 键入；用键盘输入（文字、数字等） | Key in your code and pull the door. | 新写已批 | hands | public | One finger presses a button on a small keypad beside a heavy door, and the door already stands open a crack with light behind it. |
 | 167 | key | n. 琴键 | One key of the old piano is broken. | 新写已批 | none | close-up | Close view of a row of piano keys, where one key in the middle has sunk deep below the others. |
 | 168 | kick (sth) off | 短语 踢掉（鞋袜等） | He kicked off his boots at the door. | 新写已批 | person | home | In a hallway a tired farmer leans on the wall with one bare sock in the air as one boot sails over a sleeping dog. |
 | 169 | kick | v. 戒掉 | She finally kicked the habit of biting her nails. | 新写已批 | hands | close-up | Two hands with ten long neat nails lie spread on a table, an old bitten glove and a bottle of bitter drops pushed aside. |
@@ -184,7 +184,7 @@
 | 176 | know of sb/sth | 短语 听说过；知道某人或某事存在 | Do you know of a quiet place to eat? | 新写已批 | people | travel | On a noisy square a tourist couple with backpacks asks a street sweeper, who tilts his head and strokes his chin. |
 | 177 | labour | adj. （呼吸等）费力的 | After the stairs the old dog's breathing was laboured. | 新写已批 | none | home | On the top step of a stair a fat old pug lies flat on its belly with bulging eyes and its long tongue out. |
 | 178 | lamb | n. 羔羊肉 | We had roast lamb on Sunday. | 新写已批 | none | home | On a big dish lies a roast leg with a bare bone end and potatoes round it, two slices already cut, and a small toy sheep stands on the shelf behind. |
-| 179 | land on sth | 短语 目光落在……上；看到并留意到 | Her eyes landed on a tiny door behind the stove. | 新写已批 | person | home | In an old kitchen a girl with a broom stops and bends sideways to stare at a little wooden door low in the wall. |
+| 179 | land on sth | 短语 目光落在……上；看到并留意到 | His eyes landed on his lost key in a bird's nest. | 新写已批 | person | nature | Under a small tree a boy stops with his head tilted back and his mouth open, looking at a big old key that sticks out of a bird's nest on a low branch. |
 | 180 | land | v. （笑话等）达到预期效果 | His joke landed, and the whole class laughed. | 新写已批 | people | school | Before a blackboard a small boy in glasses takes a bow, and his classmates bang on their desks and hold their sides. |
 | 181 | landscape | n. 经美化布置的室外景观 | He designs landscapes for city parks. | 新写已批 | person | work | At a drawing table a man sets tiny trees on a model of a park with a curved pond, paths and round flower beds. |
 | 182 | lantern | n. 有罩的提灯 | She lit the lantern and went to the barn. | 新写已批 | hands | home | One hand holds up an old lamp with a glass chimney and a wire handle before the dark door of a barn. |
@@ -194,7 +194,7 @@
 | 186 | last moment | 短语 最后关头 | He caught the vase at the last moment. | 新写已批 | person | home | Flat on his belly on a carpet a boy holds a tall vase with his fingertips a hand's width above the floor. |
 | 187 | laugh at sb/sth | 短语 不把（威胁、困难等）当回事 | The old sailor laughs at storms. | 新写已批 | people | nature | On a deck washed by a huge wave an old sailor drinks from a mug with one hand on the wheel and grins, and a young one hugs the mast. |
 | 188 | laugh | n. 笑柄（laughing stock） | His homemade car was the laughing stock of the race. | 新写已批 | people | sport | At a starting line a boy sits stiff in a box car with four different wheels, and other drivers and the crowd hold their bellies. |
-| 189 | lay sth out | 短语 列出；清楚说明（计划、事实等） | She laid out her plan for the new park. | 新写已批 | people | public | At a long table a girl moves small paper trees over a big map, and three town officials bend forward and follow her hand. |
+| 189 | lay sth out | 短语 列出；清楚说明（计划、事实等） | He laid out his plan for the tree house. | 新写已批 | people | home | Beside a big tree a boy holds his hand to a row of rough drawings pinned along a fence, and three friends with hammers and planks nod. |
 | 190 | lay | v. 强调；重视（lay emphasis on） | Our coach lays great emphasis on stretching. | 新写已批 | people | sport | On a sports field a coach goes from player to player in a long row of bent bodies and presses one back lower. |
 | 191 | lazy | adj. 舒缓的；慢悠悠的 | We floated down the lazy river. | 新写已批 | none | nature | A wide smooth river winds in slow curves through flat meadows, and an empty rubber ring with a sun hat drifts among water lilies. |
 | 192 | leader | n. 亏本销售以招徕顾客的商品（loss leader） | The cheap milk is a loss leader. | 新写已批 | people | public | At a shop door people grab bottles from a tall milk stack, and behind it their carts already fill up with toys, cakes and a television. |
@@ -214,7 +214,7 @@
 | 206 | leave | v. 遗漏；省去（leave sth out） | Don't leave out the baby when you count us. | 新写已批 | people | home | Before a photo camera on legs a big family lines up in neat rows, and a baby crawls off through the grass behind them. |
 | 207 | leave | v. 错失可获得的好处（leave sth on the table） | He sold too fast and left money on the table. | 新写已批 | hands | street | Over a market table one hand gives a painted vase away for a single coin, and a late third hand holds open a purse full of coins. |
 | 208 | lecture | v. 训斥；说教 | She lectured him about his muddy boots. | 新写已批 | people | home | In a hall with a trail of footprints a woman with one hand on her hip wags a finger, and a tall man hangs his head and holds his boots. |
-| 209 | leg up | 短语 有助于领先或取得进展的助力 | The free lessons gave poor children a leg up. | 新写已批 | people | school | In a small shed with a blackboard a retired teacher holds a boy's hand round a pencil, and a row of children in patched clothes writes along. |
+| 209 | leg up | 短语 有助于领先或取得进展的助力 | The free lessons gave village children a leg up. | 新写已批 | people | school | In a small village shed with a blackboard a retired teacher holds a boy's hand round a pencil, and a row of children on benches write along. |
 | 210 | lend itself to sth | 短语 适于某种用途或做法；有利于某事 | The flat roof lends itself to a garden. | 新写已批 | none | home | On the wide flat top of a city house stand beds of lettuce, bean poles and two deck chairs, other rooftops all round. |
 | 211 | let go | 短语 解雇；辞退 | Half the workers were let go in the spring. | 新写已批 | people | work | Out of a factory gate workers walk with cardboard boxes and lowered heads, and a manager shuts the gate behind them. |
 | 212 | let it be | 短语 别再干预；让它顺其自然 | The nest is fine; let it be. | 新写已批 | people | nature | By a low bush with a nest of open beaks a father draws his small son's reaching hand back with a smile. |
@@ -240,7 +240,7 @@
 | 232 | light (sth) up | 短语 （群聊等）突然活跃起来 | The group chat lit up after the match. | 新写已批 | hands | home | One hand holds a phone with a long stack of short messages and smiling faces, and a second phone beside it dances off the table edge. |
 | 233 | light | adj. 颜色浅的 | The walls of her new room are light blue. | 新写已批 | none | home | In an empty room a paint roller leans on a tall smooth wall without a single picture, a step ladder beside it. |
 | 234 | light | adj. 轻松的；不严肃的 | I want some light reading for the beach. | 新写已批 | person | nature | In a deck chair a woman giggles over a thin book with a cartoon duck on the cover, a fat heavy book under the leg of the chair. |
-| 235 | light | n. 热情；兴致（比喻） | The light went out of his eyes when the game was called off. | 新写已批 | people | home | In a doorway a boy in full football kit stares at the rain with empty eyes and a ball sinking from his arm, and his father lays a hand on his cap. |
+| 235 | light | n. 热情；兴致（比喻） | The light came back into his eyes when the rain stopped. | 新写已批 | person | home | In a doorway a boy in football kit hugs a ball and lifts his face with a wide smile and bright eyes, as the sun breaks out over wet ground. |
 | 236 | like father, like son | 短语 有其父必有其子 | Like father, like son: both sleep with their mouths open. | 新写已批 | people | home | On a sofa a big man and a tiny boy sleep in the very same pose, one arm over the back and mouth open. |
 | 237 | like it or not | 短语 不管愿不愿意；无论是否喜欢 | Like it or not, the dog needs a haircut. | 新写已批 | people | public | In a pet salon two helpers carry a stiff giant poodle with all four legs braced against the door frame. |
 | 238 | like no other | 短语 独一无二的；无与伦比的 | It is a house like no other. | 新写已批 | none | street | In a street of plain square houses one house has the shape of a giant shoe with a door in its heel. |
@@ -271,7 +271,7 @@
 | 263 | lock sb/sth in | 短语 锁定；确保（价格、条件、支出等） | She booked early and locked in a low price. | 新写已批 | people | travel | At a travel desk a woman calmly pockets her ticket and walks off, and behind her a long worried queue digs in purses. |
 | 264 | lock | v. 扣合；卡住 | The two pieces of the puzzle lock together. | 新写已批 | hands | close-up | Close view of two fingertips that press the round knob of one jigsaw piece into the gap of another. |
 | 265 | long shot | 短语 希望渺茫的尝试；不大可能实现的事 | Asking the film star to dance was a long shot. | 新写已批 | people | public | At a grand ball a small shy boy with one flower stands before a tall film star in a glittering gown, a line of handsome men behind her. |
-| 266 | look after | 短语 负责管理；料理 | Mr Hill looks after the school's bees. | 新写已批 | person | school | On a flat school roof a man in a net hat lifts the lid of a wooden hive, two more hives and a basketball hoop behind him. |
+| 266 | look after | 短语 负责管理；料理 | Mr Hill looks after the school clock. | 新写已批 | person | school | On a ladder an old man in overalls turns a big winding key in the face of a large wall clock with plain marks, an oil can hanging from his belt. |
 | 267 | look ahead | 短语 朝前方看 | Look ahead when you ride, not at your feet. | 新写已批 | people | street | On a park path a small girl on a bike lifts her chin and keeps her eyes on the way before her, and her grandfather runs beside with a hand on the seat. |
 | 268 | look on the bright side | 短语 往好处想；看到不利处境中有利的一面 | Look on the bright side: we don't need a shower. | 新写已批 | people | travel | In pouring rain on a broken-down open cart a man rubs soap into his hair and laughs, and his wife under a sack begins to grin. |
 | 269 | look on | 短语 看待；把……视为 | The orphans look on her as their grandmother. | 新写已批 | people | home | On a big step an old cook with a ladle sits among many small children who lean on her knees and put a paper crown on her hair. |
@@ -345,3 +345,6 @@
 | 337 | mount | v. 发起；组织开展 | The village mounted a search for the lost child. | 新写已批 | people | nature | At dusk a long line of villagers with lamps and dogs walks shoulder to shoulder through a corn field. |
 | 338 | mouth | n. 河口 | The town lies at the mouth of the river. | 新写已批 | none | nature | Seen from high up a river widens into the sea, and on both sides of the opening lie the roofs of a town and a lighthouse. |
 | 339 | move away | 短语 逐渐弃用（某种做法或说法） | The school is moving away from paper books. | 新写已批 | people | school | In a classroom pupils read on thin tablets, and through the door a man wheels out a cart piled with old books. |
+| 340 | jump to (sth) | 短语 直接跳转到（网页、文档等的某处） | Click here to jump to the recipes. | 新写已批 | hands | close-up | One fingertip taps a small pie picture in the row of tiny dishes at the top of a screen, and the page below already shows one huge pie. |
+| 341 | jump to (sth) | 短语 （数值）猛增到 | The price jumped to ten coins. | 新写已批 | none | public | Two market cloths lie side by side with the same kind of melon on each, a single coin beside the melon on the left and a tall stack of ten coins beside the one on the right. |
+| 342 | jump | v. 突然浮现于（脑海） | A silly idea jumped into his head. | 新写已批 | people | home | In a garden a boy beside a full bucket of water stops with raised eyebrows and a sly grin, his eyes on his big brother asleep in a hammock. |
