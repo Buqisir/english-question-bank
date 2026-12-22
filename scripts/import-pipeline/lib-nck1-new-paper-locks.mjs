@@ -94,6 +94,8 @@ export function assertApplicationGivenOwnership(group) {
     throw new Error('application givenSkeleton needs source-provided parts or evidenced absence')
   }
   for (const part of skeleton.parts) {
+    // Parts the prompt settles (ADR-0032) are prompt ranges by definition; the compiler proves them.
+    if (part.source !== undefined) continue
     if (!text(part.blockRef).trim() || promptIds.includes(part.blockRef)) {
       throw new Error('application given text must occur only inside its response box, not again in the prompt')
     }

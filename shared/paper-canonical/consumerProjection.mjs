@@ -6,6 +6,7 @@ import {
   layoutFixedFourColumnClozeOptionSet,
   layoutListeningOptionSet,
 } from './abcdLayout.mjs'
+import { settledGivenText } from './applicationPromptGivens.mjs'
 import { closureAdmitsInImageOptionLabelMeasurements, authorityAdmitsApplicationDrawingArea, authorityAdmitsMultipleWritingNotices, closureAdmitsReadingStemFigures, authorityAdmitsApplicationPromptFigures, resolveCanonicalAuthority } from './authority.mjs'
 import { isBase64String } from './base64.mjs'
 import { consumerRendersApplicationDrawingArea, consumerRendersReadingStemFigures, consumerRendersApplicationPromptFigures } from './consumers.mjs'
@@ -990,6 +991,20 @@ function projectApplicationWritingConsumerGroup(input, occurrence) {
   const projectGivenParts = (parts, placement) => parts.map((part) => {
     const block = contentById.get(part?.blockRef)
     const currentRole = roleOrder.get(part?.role)
+    if (part?.source !== undefined) {
+      const text = settledGivenText(part, contentById)
+      if (text === null || (part.promptRef && !promptBlockIds.has(part.promptRef.blockRef)) || part.placement !== placement
+        || typeof part.givenPartId !== 'string' || seenGivenPartIds.has(part.givenPartId) || currentRole <= previousRole) {
+        throw rejected(`Canonical Application Writing occurrence ${groupId} has an invalid settled given part`)
+      }
+      previousRole = currentRole
+      seenGivenPartIds.add(part.givenPartId)
+      return {
+        givenPartId: part.givenPartId, role: part.role, placement: part.placement,
+        source: part.source, ...(part.promptRef ? { promptRef: structuredClone(part.promptRef) } : {}), text,
+        inlines: [{ kind: 'text', nodeId: `text:${part.givenPartId}`, text }],
+      }
+    }
     if (
       typeof part?.givenPartId !== 'string'
       || currentRole === undefined

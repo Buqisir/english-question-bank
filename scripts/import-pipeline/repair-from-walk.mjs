@@ -32,6 +32,9 @@ import {
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
+import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
+import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
+import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
@@ -43,6 +46,7 @@ const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
   L: '这条听力规则还没有确定的自动修法',
+  G1: '写作框缺的给定内容要照原卷（含答题卡）补；题干写明的题目、收信人和 Owner 给的文字能补（detail.promptTitle / letterTo / ownerParts + ownerRef）',
   W12: '标题排版是结构改动，这一版返修命令还不做',
   S: '结构类问题，这一版返修命令还不做',
   // A placeholder group gist means the paper has no lecture; lecture-redo writes one (cloud skill §5.3).
@@ -70,12 +74,14 @@ export function classifyFindings(report) {
   const structure = []
   const listening = []
   const spelling = []
+  const promptGivens = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
+    else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
@@ -84,7 +90,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -213,6 +219,21 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
   const materialization = JSON.parse(materializationBytes.toString('utf8'))
 
+  // 0b. Writing-box text the prompt settles (ADR-0032): its own overlay, never the materialization.
+  let givensAdded = false
+  for (const finding of plan.promptGivens) {
+    try {
+      const { bytes } = planWritingPromptGivens({ paperDir: bundle, title: finding.detail.promptTitle, letterTo: finding.detail.letterTo,
+        ownerParts: finding.detail.ownerParts, ownerRef: finding.detail.ownerRef, reason: finding.detail.reason })
+      writeFileSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE), bytes)
+      givensAdded = true
+      fixed.push(finding.key)
+    } catch (error) {
+      if (error.code !== 'WRITING_PROMPT_GIVENS_STOPPED') throw error
+      skipped.push({ key: finding.key, reason: error.message })
+    }
+  }
+
   // 1. Answers the Owner approved by rule.
   const answerItems = []
   for (const finding of plan.answers) {
@@ -313,7 +334,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       }
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
-
+  }
+  if (changes.length || joins.length || givensAdded) {
     // 3. Rebind candidate-bound sidecars.
     const oldIdentity = candidateIdentity(sealed)
     identity = candidateIdentity(bundle)
@@ -339,7 +361,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
   // (a dash that splits "neuroplasticity-the" adds a word). Nothing authored changes.
-  if ((changes.length || joins.length) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
+  if ((changes.length || joins.length || givensAdded) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
     const file = path.join(bundle, SEARCH_METADATA_FILE)
     const bytes = readFileSync(file, 'utf8')
     const loaded = loadNck1ReviewSource(bundle)
@@ -365,7 +387,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 // The hash swaps that follow a rebound file. A rule file may be named by the hash it was first
@@ -665,11 +687,11 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = expected.filter(name => before[name] !== after[name])
-  // A joined paragraph may reflow; a run that also edits text must keep every page.
-  if (moved.length && (!applied.joins.length || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
+  // A joined paragraph or an added given line may reflow; a run that also edits text must keep every page.
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
-  if (!applied.changes.length && !applied.joins.length) {
+  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded) {
     for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
   }
   const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
@@ -680,6 +702,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
+    || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
     || (replanned.length && file === PAPER_PAGINATION_PLAN_FILE_NAME)
@@ -728,7 +751,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -755,7 +778,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins) })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.listeningChanged) {
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -767,7 +790,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
+        joins: applied.joins, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })

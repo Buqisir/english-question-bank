@@ -2251,7 +2251,7 @@ function paperQaCheck(ctx) {
   const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
-  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections))
+  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections), { writingGivens: source.writingGivens })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))

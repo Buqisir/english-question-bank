@@ -241,7 +241,7 @@ function writingGivenIdentity(part: WritingGivenPart): Record<string, string> {
     'data-canonical-given-part-id': part.givenPartId,
     'data-canonical-given-role': part.role,
     'data-canonical-given-placement': part.placement,
-    'data-canonical-block-id': part.blockRef,
+    ...(part.blockRef ? { 'data-canonical-block-id': part.blockRef } : {}),
   }
 }
 

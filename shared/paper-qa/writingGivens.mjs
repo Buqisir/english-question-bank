@@ -5,9 +5,10 @@
 // 已给出」「请按如下格式作答」), yet the writing box carries no given text. The BUB-555 answer-sheet
 // check found 11 such papers live (5 gaokao, 6 mock): the import found no given block and asserted
 // the box was empty without reading the notice. The rule only reads the notice; it never guesses
-// what the givens are. They come from the original paper.
+// what the givens are. They come from the original paper. v3 checks each promised part on its own
+// (a box with only a title still misses its first sentence).
 
-export const WRITING_GIVENS_RULES_VERSION = 'writing-givens-rules-v2'
+export const WRITING_GIVENS_RULES_VERSION = 'writing-givens-rules-v3'
 export const G1_RULE_ID = 'G1.application-givens-promised-missing'
 
 // 「（结束语|题目和首句|开头和结尾）已（经）（为你）写好 / 给出 / 给定」，「按（照）如下 / 以下 / 下面（的）格式」，
@@ -59,29 +60,56 @@ export function noticeTexts(texts) {
  * @returns {{ phrase: string, sentence: string } | null}
  */
 export function promisedGivens(texts) {
+  const [part] = promisedParts(texts)
+  return part ? { phrase: part.phrase, sentence: part.sentence } : null
+}
+
+// What a promise names, and which given roles keep it: 开头 is kept by a salutation or a first
+// sentence, 结尾 by a closing line or a signature. A promise that names nothing (「请按如下格式作答」)
+// is kept by any given text.
+const NAMED = [
+  { roles: ['title'], label: '题目', pattern: /题目|标题|\btitle\b/iu },
+  { roles: ['salutation'], label: '称呼', pattern: /称呼|\bsalutation\b/iu },
+  { roles: ['opening', 'salutation'], label: '开头', pattern: /首句|开头|第一句|\b(?:beginning|opening|begins?|first sentence)\b/iu },
+  { roles: ['closing', 'signature'], label: '结尾', pattern: /结束语|结尾|末句|最后一句|\b(?:ending|closing|ends?|last sentence)\b/iu },
+  { roles: ['signature'], label: '落款', pattern: /落款|署名|\bsignature\b/iu },
+]
+const ANY_ROLE = ['title', 'salutation', 'opening', 'closing', 'signature']
+
+/** Every promise of the notice, one entry per named part: { phrase, sentence, label, roles }. */
+export function promisedParts(texts) {
+  const parts = []
   for (const text of noticeTexts(texts)) {
+    const sentences = new Set()
     for (const pattern of PROMISES) {
-      const match = pattern.exec(text)
-      if (match) return { phrase: match[0], sentence: sentenceAround(text, match.index) }
+      for (const match of text.matchAll(new RegExp(pattern.source, `${pattern.flags}g`))) {
+        const sentence = sentenceAround(text, match.index)
+        if (sentences.has(sentence)) continue
+        sentences.add(sentence)
+        // 「题目自拟，开头已给出」 leaves the title to the student.
+        const printed = sentence.split(/[，,]/u).filter((clause) => !/自拟/u.test(clause)).join('，')
+        const named = NAMED.filter((entry) => entry.pattern.test(printed))
+        for (const { label, roles } of named.length ? named : [{ label: '格式', roles: ANY_ROLE }]) {
+          parts.push({ phrase: match[0], sentence, label, roles })
+        }
+      }
     }
   }
-  return null
+  return parts
 }
 
 /**
- * @param {{ texts: string[], givenCount: number }} input
- *   texts: the application group's source paragraphs; givenCount: given parts in the writing box
- *   (title, salutation, opening, closing, signature), drawing-area labels not counted.
- * @returns {{ ruleId, level, message, excerpt }[]}
+ * @param {{ texts: string[], givenRoles: string[] }} input
+ *   texts: the application group's source paragraphs; givenRoles: roles of the given parts in the
+ *   writing box, drawing-area labels not counted.
+ * @returns {{ ruleId, level, message, excerpt }[]} at most one finding, naming every missing part
  */
-export function checkApplicationGivens({ texts, givenCount }) {
-  if (givenCount > 0) return []
-  const promise = promisedGivens(texts)
-  if (!promise) return []
-  return [{
-    ruleId: G1_RULE_ID,
-    level: 'fail',
-    message: `应用文「注意」写了「${promise.phrase}」，写作框里却没有给定内容：照原卷（含答题卡）补上框里印好的文字（标题、称呼、开头、结尾、落款），不能猜；给定内容常只印在答题卡上，原材料里确实找不到就报 Owner；记 source-as-is 时 reason 要写明缺什么（例如「缺答题卡，题目和首句未知」），不能只写已确认`,
-    excerpt: promise.sentence,
-  }]
+export function checkApplicationGivens({ texts, givenRoles }) {
+  const missing = promisedParts(texts).filter((part) => !part.roles.some((role) => givenRoles.includes(role)))
+  if (!missing.length) return []
+  const labels = [...new Set(missing.map((part) => part.label))].join('、')
+  return [{ ruleId: G1_RULE_ID, level: 'fail', excerpt: missing[0].sentence,
+    message: `应用文「注意」写了「${missing[0].phrase}」，写作框里却缺：${labels}。照原卷（含答题卡）补上框里印好的文字，不能猜；`
+      + '题干写明了题目，或是写信、写邮件且写明了收信人的，用 writing-prompt-givens.mjs 印题目或称呼、落款；'
+      + '答题卡没拿到、其余补不了的，框里留空，记 source-as-is，理由写明缺哪几项、查过哪些原材料' }]
 }

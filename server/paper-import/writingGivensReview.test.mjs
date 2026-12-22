@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { locatePromptGivens } from '../../scripts/import-pipeline/writing-prompt-givens.mjs'
+import { settledGivenText } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { applyWritingGivensReview, verifyWritingGivensReview } from './writingGivensReview.mjs'
+
+const encode = value => new TextEncoder().encode(JSON.stringify(value))
+const groupId = 'group:p:writing-application'
+const absenceRef = 'observation:absence'
+const LETTER = ['假定你是李华，请你给外教Ms. Jenkins写一封邮件，内容包括：', '注意：', '（2）请按如下格式作答。']
+const TITLED = ['请以Be smart为题写一篇发言稿。', '注意：', '2.题目和首句已为你写好。']
+
+function fixture(texts, { family = 'application-writing', writingTask = {} } = {}) {
+  const paragraphs = texts.map((text, index) => ({ kind: 'paragraph', nodeId: `block:${index}`, inlines: [{ kind: 'text', text }] }))
+  const materialization = { paperId: 'p', groups: [{ groupId, family, writingTask, blocks: paragraphs.map(block => ({ blockId: block.nodeId, source: {} })) }] }
+  const materializationBytes = encode(materialization)
+  const source = {
+    groups: [{ groupId, content: { blocks: paragraphs }, variant: { family, promptBlockRefs: paragraphs.map(block => block.nodeId),
+      givenSkeleton: { presence: 'none', answerRegionAbsenceAssertionRef: absenceRef } } }],
+    observations: [{ observationId: absenceRef }],
+  }
+  const verify = (groups, change = {}) => verifyWritingGivensReview({ materializationBytes, materialization, reviewBytes: encode({
+    schemaVersion: 'writing-givens-review-v1', paperId: 'p', materializationSha256: sha256(materializationBytes), reviewedBy: 'import_agent', groups, ...change }) })
+  const apply = groups => applyWritingGivensReview(source, groups, (observationId, kind, value) => source.observations.push({ observationId, kind, value }))
+  return { paragraphs, source, verify, apply }
+}
+const rejects = (run, rule) => assert.throws(run, error => error.code === 'WRITING_GIVENS_REVIEW_INVALID' && error.rule === rule, rule)
+const stops = (texts, input, message) => assert.throws(() => locatePromptGivens(fixture(texts).paragraphs, input), message)
+
+test('a letter gets its salutation and ending from the names in the prompt', () => {
+  const { paragraphs, source, verify, apply } = fixture(LETTER)
+  const givens = locatePromptGivens(paragraphs, { letterTo: 'Ms. Jenkins' })
+  assert.deepEqual(givens.map(part => [part.role, part.text]), [['salutation', 'Dear Ms. Jenkins,'], ['closing', 'Yours,'], ['signature', 'Li Hua']])
+  apply(verify([{ groupId, givens, reason: 'r' }]))
+  const { givenSkeleton } = source.groups[0].variant
+  assert.equal(givenSkeleton.presence, 'provided')
+  assert.deepEqual(givenSkeleton.parts.map(part => [part.source, part.placement]),
+    [['prompt_composed', 'answer_region_top'], ['prompt_composed', 'answer_region_bottom'], ['prompt_composed', 'answer_region_bottom']])
+  assert.ok(!source.observations.some(entry => entry.observationId === absenceRef), 'the false empty-box assertion is gone')
+  assert.equal(source.observations.length, 3)
+})
+
+test('a letter to one of the writer\'s own friends is a letter', () => {
+  for (const ask of ['假定你是李华，请给你的英国朋友Tom写一封信。', '你的朋友Tom写信告诉你他要来，请你回信。']) {
+    const texts = ['假定你是李华。', ask, ...LETTER.slice(1)]
+    assert.equal(locatePromptGivens(fixture(texts).paragraphs, { letterTo: 'Tom' })[0].text, 'Dear Tom,', ask)
+  }
+})
+
+test('a stated title is the exact prompt text', () => {
+  const { paragraphs } = fixture(TITLED)
+  assert.equal(locatePromptGivens(paragraphs, { title: 'Be smart' })[0].text, 'Be smart')
+})
+
+test('a title the Owner supplied is stored as typed and marked as such', () => {
+  const { paragraphs, source, verify, apply } = fixture(['请以向学校英文报投稿的方式写一次经历。', '注意：', '2. 开头和结尾已给出。'])
+  const givens = locatePromptGivens(paragraphs, { ownerParts: [{ role: 'title', text: 'Learning a New Skill' }], ownerRef: 'BUB-558' })
+  apply(verify([{ groupId, givens, reason: 'r' }]))
+  const [part] = source.groups[0].variant.givenSkeleton.parts
+  assert.deepEqual([part.role, part.source, part.text, part.promptRef], ['title', 'owner_provided', 'Learning a New Skill', undefined])
+  assert.equal(source.observations[0].value.ownerRef, 'BUB-558')
+  assert.throws(() => locatePromptGivens(paragraphs, { ownerParts: [{ role: 'title', text: 'Learning a New Skill' }] }), /--owner-ref/u)
+  const page = locatePromptGivens(paragraphs, { ownerRef: 'BUB-558', ownerParts: [{ role: 'signature', text: 'Li Hua' }, { role: 'salutation', text: 'Dear Editor,' }] })
+  assert.deepEqual(page.map(part => part.role), ['salutation', 'signature'], 'printed order, whatever order the Owner gave')
+  assert.throws(() => locatePromptGivens(paragraphs, { ownerRef: 'BUB-558', ownerParts: [{ role: 'greeting', text: 'Hi' }] }), /写明是哪一项/u)
+  for (const text of ['学一项新技能', ' Learning', 'two\nlines']) {
+    const bad = fixture(['写一次经历。', '注意：', '2. 开头和结尾已给出。'])
+    rejects(() => bad.apply(bad.verify([{ groupId, givens: [{ role: 'title', text, ownerRef: 'BUB-558' }], reason: 'r' }])), 'C2.text')
+  }
+})
+
+test('the command refuses whatever the prompt does not settle', () => {
+  stops(LETTER, { letterTo: 'Chris' }, /题干里没有「Chris」/u)
+  stops(LETTER, { letterTo: '外教' }, /不能直接当收信人/u)
+  stops([LETTER[0].replace('李华', '王明'), ...LETTER.slice(1)], { letterTo: 'Ms. Jenkins' }, /题干里没有「李华」/u)
+  stops(['假定你是李华，请为Chris写一篇文章投稿。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
+  stops(['你的朋友Chris写信告诉你他要来。请为校报写一篇通知。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
+  stops(['假定你是李华，外教Chris给你写了封邮件，请你写一篇发言稿。', ...LETTER.slice(1)], { letterTo: 'Chris' }, /没有要求写信或写邮件/u)
+  stops([LETTER[0].replace('Ms. Jenkins', 'Christine'), ...LETTER.slice(1)], { letterTo: 'Chris' }, /题干里没有「Chris」/u)
+  stops([LETTER[0], '注意：', '词数80左右。'], { letterTo: 'Ms. Jenkins' }, /没有说框里印有给定内容/u)
+  stops(TITLED, { title: 'Be wise' }, /题干里没有/u)
+  stops(LETTER.with(2, '2. 结束语已为你写好。'), { title: 'Ms. Jenkins' }, /没有说题目已写好/u)
+  stops(TITLED, { title: 'Be smart', letterTo: 'x' }, /正好给一种/u)
+})
+
+test('the overlay is rejected whole on a stale binding, a wrong shape or typed text', () => {
+  const { paragraphs, verify, apply } = fixture(LETTER)
+  const givens = locatePromptGivens(paragraphs, { letterTo: 'Ms. Jenkins' })
+  const group = { groupId, givens, reason: 'r' }
+  rejects(() => verify([group], { materializationSha256: `sha256:${'0'.repeat(64)}` }), 'R3.materialization')
+  rejects(() => verify([group], { reviewedBy: 'someone' }), 'R2.envelope')
+  rejects(() => verify([{ ...group, reason: ' ' }]), 'G1.shape')
+  rejects(() => verify([group, group]), 'G2.unique')
+  rejects(() => verify([{ ...group, givens: [givens[0], givens[0]] }]), 'P1.shape')
+  rejects(() => verify([{ ...group, givens: [{ ...givens[0], role: 'opening' }] }]), 'P1.shape')
+  rejects(() => verify([{ ...group, givens: [{ role: 'title', text: 'T', ownerRef: ' ' }] }]), 'P1.shape')
+  rejects(() => apply([{ ...group, givens: [{ ...givens[0], text: 'Dear Miss Jenkins,' }] }]), 'C2.text')
+  rejects(() => fixture(LETTER, { family: 'continuation' }).verify([group]), 'G3.group')
+  rejects(() => fixture(LETTER, { writingTask: { givenSkeleton: [{}] } }).verify([group]), 'G4.owned')
+  apply([group])
+  rejects(() => apply([group]), 'C1.box')
+})
+
+test('a stored part prints nothing when its source, place or range does not fit its role', () => {
+  const { paragraphs } = fixture(LETTER)
+  const blocks = new Map(paragraphs.map(block => [block.nodeId, block]))
+  const start = LETTER[0].indexOf('Ms.')
+  const part = { role: 'salutation', source: 'prompt_composed', placement: 'answer_region_top', promptRef: { blockRef: 'block:0', start, end: start + 11 } }
+  assert.equal(settledGivenText(part, blocks), 'Dear Ms. Jenkins,')
+  for (const wrong of [{ source: 'prompt_derived' }, { placement: 'answer_region_bottom' }, { role: 'opening' }, { role: 'signature', placement: 'answer_region_bottom' },
+    { promptRef: { ...part.promptRef, end: 999 } }, { promptRef: { ...part.promptRef, note: 'x' } }]) {
+    assert.equal(settledGivenText({ ...part, ...wrong }, blocks), null, JSON.stringify(wrong))
+  }
+})

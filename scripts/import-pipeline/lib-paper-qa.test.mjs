@@ -117,6 +117,10 @@ test('G1 on the materialization: the notice promises givens, the writing box is 
   assert.deepEqual(empty.map((issue) => [issue.ruleId, issue.level, issue.products[0].product]),
     [['G1.application-givens-promised-missing', 'fail', 'data']])
   assert.equal(empty[0].excerpt, '2. 开头和结尾已给出，不计入总词数。')
-  const filled = dataQaIssues({ groups: [group([{ text: 'Learning a new skill', role: 'opening' }])], answers: [] }, { words: new Set(['learning', 'a', 'new', 'skill']) })
+  const titled = dataQaIssues({ groups: [group([])], answers: [] }, { words: new Set(),
+    writingGivens: [{ groupId: 'group:p:writing-application', givens: [{ role: 'title', text: 'Learning' }] }] })
+  assert.deepEqual(titled.map((issue) => [issue.ruleId, issue.level]), [['G1.application-givens-promised-missing', 'info'], ['G1.application-givens-promised-missing', 'fail']], 'a title is not an opening or an ending')
+  const filled = dataQaIssues({ groups: [group([{ text: 'Learning a new skill', role: 'opening' }, { text: 'Learning a skill', role: 'closing' }])], answers: [] },
+    { words: new Set(['learning', 'a', 'new', 'skill']) })
   assert.deepEqual(filled.filter((issue) => issue.ruleId.startsWith('G1')), [])
 })

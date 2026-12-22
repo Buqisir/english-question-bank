@@ -19,7 +19,7 @@ import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/p
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
-import { WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
+import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -136,7 +136,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [] } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -161,18 +161,25 @@ export function dataQaIssues(materialization, { words = dictionaryWords() } = {}
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues, ...writingGivensIssues(materialization), ...wordSplitIssues(materialization, words)]
+  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words)]
 }
 
-// G1 (BUB-558): the notice promises printed givens but the writing box is empty. Repair by adding
-// the original paper's givens, never by guessing them.
-function writingGivensIssues(materialization) {
+// G1 (BUB-558): the notice promises printed givens the writing box lacks. Repair by adding the
+// original paper's givens, never by guessing them; `writingGivens` is the overlay of parts the prompt settles (ADR-0032).
+function writingGivensIssues(materialization, writingGivens) {
   const issues = []
   for (const group of materialization?.groups || []) {
     if (group.family !== 'application-writing' || !group.writingTask) continue
     const texts = [group.writingTask.prompt, ...(group.blocks || []).filter((block) => Array.isArray(block.content))
       .map((block) => block.content.map((item) => item.text ?? '').join(''))]
-    for (const finding of checkApplicationGivens({ texts, givenCount: (group.writingTask.givenSkeleton || []).length })) {
+    const review = writingGivens.find((entry) => entry.groupId === group.groupId)
+    const givenRoles = [...(group.writingTask.givenSkeleton || []).map((part) => part.role), ...(review?.givens ?? []).map((part) => part.role)]
+    if (review) {
+      const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
+      issues.push({ key: issueKey({ ruleId: G1_RULE_ID, excerpt: `${group.groupId}:补上:${text}` }), ruleId: G1_RULE_ID, level: 'info',
+        message: '写作框里的这几项是补上的，导入的原稿里没有', excerpt: text, products: [{ product: 'data' }] })
+    }
+    for (const finding of checkApplicationGivens({ texts, givenRoles })) {
       issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }),
         ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
@@ -180,8 +187,8 @@ function writingGivensIssues(materialization) {
   return issues
 }
 
-export function withDataQa(report, materialization) {
-  const issues = dataQaIssues(materialization)
+export function withDataQa(report, materialization, { writingGivens } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens })
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
@@ -268,6 +275,7 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
   const open = openPaperQaFailures(report, decisions, codeIssues)
   const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
   const candidates = report.issues.filter((issue) => issue.level === 'candidate')
+  const recorded = report.issues.filter((issue) => issue.level === 'info')
   const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.product === 'listening' ? '听力' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
   const grouped = (issues) => {
@@ -284,6 +292,7 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
     `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，全站代码问题 ${site.length} 处（已登记，不拦），候选 ${candidates.length} 处`
       + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : ''),
     ...grouped(open), ...(candidates.length ? ['候选（不拦送审，请逐条看）：', ...grouped(candidates)] : []),
+    ...(recorded.length ? ['已记录（不拦送审、不用表态）：', ...grouped(recorded)] : []),
     ...(site.length ? [`全站代码问题（渲染代码统一修，不拦送审、不用表态）：${[...new Set(site.map((issue) => issue.ruleId))].join('、')}`] : []),
   ].join('\n') }
 }
