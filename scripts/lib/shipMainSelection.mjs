@@ -8,10 +8,16 @@
 //
 // These reasons put a registered check on the list:
 //   related   it is a changed file, or its source names a changed file
+//   pinned    it compares output with a fixed hash or snapshot, and its import graph reaches a
+//             changed file: the source never names that file, yet its bytes end up in the hash
+//   scans     it lists a directory that holds a changed file
 //   frequent  it is on the frequently-red list
 //   new       it has no measured duration yet and it changed
 //   page      a browser page check that the change reaches (shipMainPageChecks.mjs, BUB-486);
 //             always run locally, however slow, and may be a seam script outside the registry
+// pinned / scans 起因（BUB-372）：9f3bf224 改了嵌进打印 HTML 的字体块，main 上红了三个检查
+// （讲评快照、V4 固定哈希、.d.mts 声明对照），源码里都没写改动的文件名，或者超了 related 的时限。
+// 固定输出几乎一定会被这类改动打红，所以时限放宽到 pinnedSeconds。
 // related checks slower than their limit are listed as deferred to CI, never dropped silently;
 // slow frequently-red checks (storage, nck1-publish, promotion) simply stay with CI.
 // A split check (verify-ci.mjs splitChecks) is selected or deferred as a whole group.
@@ -39,6 +45,27 @@ export function referencedChanges(source, changedFiles) {
   })
 }
 
+// The check holds a full sha256 literal, or hashes its output against a stored snapshot.
+export function pinsOutput(source) {
+  return /['"`](?:sha256[:-])?[a-f0-9]{64}['"`]/u.test(source)
+    || (/createHash|sha256/iu.test(source) && /snapshot/iu.test(source))
+}
+
+// Changed files under a directory that the source lists. Top-level directories ('app', 'shared')
+// do not count: naming them says nothing about the change.
+export function scannedChanges(source, changedFiles) {
+  if (!/\breaddir(?:Sync)?\s*\(/u.test(source)) return []
+  return changedFiles.filter((file) => {
+    const segments = file.split('/')
+    for (let depth = segments.length - 1; depth >= 2; depth -= 1) {
+      const directory = segments.slice(0, depth).join('/')
+      if (["'", '"', '`'].some((quote) => source.includes(`${quote}${directory}${quote}`)
+        || source.includes(`${quote}${directory}/${quote}`))) return true
+    }
+    return false
+  })
+}
+
 export function selectShipChecks({
   changedFiles,
   registered,
@@ -47,7 +74,9 @@ export function selectShipChecks({
   frequentlyRed = {},
   required = {},
   readSource,
+  importClosure = (script) => new Set([script]),
   relatedSeconds = 120,
+  pinnedSeconds = 240,
   frequentSeconds = 30,
 }) {
   const registeredSet = new Set(registered)
@@ -90,8 +119,12 @@ export function selectShipChecks({
       continue
     }
     const source = readSource(script)
-    if (source !== null && referencedChanges(source, changedFiles).length > 0) {
-      consider(script, 'related', relatedSeconds)
+    if (source === null) continue
+    if (referencedChanges(source, changedFiles).length > 0) consider(script, 'related', relatedSeconds)
+    if (scannedChanges(source, changedFiles).length > 0) consider(script, 'scans', relatedSeconds)
+    if (pinsOutput(source)) {
+      const reached = importClosure(script)
+      if (changedFiles.some((file) => reached.has(file))) consider(script, 'pinned', pinnedSeconds)
     }
   }
   for (const script of Object.keys(frequentlyRed)) {
