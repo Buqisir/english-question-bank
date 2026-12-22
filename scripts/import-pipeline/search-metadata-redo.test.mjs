@@ -1,9 +1,13 @@
-import { equal, ok, throws, deepStrictEqual } from 'node:assert/strict'
+import { equal, ok, throws, deepStrictEqual, strictEqual } from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { reviewedTextEdits } from './lib-text-repair.mjs'
-import { storageAuditIssues } from './review.mjs'
-import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE } from './search-metadata-redo.mjs'
+import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
+import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
+import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
 
 const legacy = Buffer.from(JSON.stringify({ figure: 'A'.repeat(70 * 1024) }))
 const file = { path: 'source-references-v1.json', mediaType: 'application/json', role: 'source_references' }
@@ -29,6 +33,32 @@ test('a lecture fix may change only the fixed file, the analysis PDF and the pro
   assertOnlyReplacedFilesChanged([...next, { path: SEARCH_METADATA_FILE, sha256: 's', byteLength: 1, mediaType: 'application/json', role: 'x' }], base, ['analysis-reading-b.json'])
   throws(() => assertOnlyReplacedFilesChanged(next.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, ['analysis-reading-b.json']))
   throws(() => assertOnlyReplacedFilesChanged(next, base, []), 'without a fix the analysis PDF stays byte-equal')
+  const rebound = base.map(f => f.path === 'products/manifest-v1.json' ? { ...f, sha256: 'rebound' } : f)
+  assertOnlyReplacedFilesChanged(rebound, base, [], 'rebound')
+  throws(() => assertOnlyReplacedFilesChanged(rebound, base, []), 'an unexplained manifest change')
+  throws(() => assertOnlyReplacedFilesChanged(rebound, base, [], 'other'), 'a manifest that is not the computed rebind')
+  throws(() => assertOnlyReplacedFilesChanged(rebound.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, [], 'rebound'))
+})
+
+test('the expected rebind comes from the sealed manifest and only replaces a stale inputDigest', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rebound-'))
+  try {
+    strictEqual(sealedReboundManifestSha(dir, []), null, 'no manifest')
+    mkdirSync(path.join(dir, 'products'))
+    writeFileSync(path.join(dir, 'config.json'), '{"a":1}')
+    const config = { path: 'config.json', role: 'config', mediaType: 'application/json' }
+    const seal = inputDigest => {
+      const bytes = `${JSON.stringify({ paperName: 'x', inputDigest, files: [] }, null, 2)}\n`
+      writeFileSync(path.join(dir, 'products/manifest-v1.json'), bytes)
+      return [config, { path: 'products/manifest-v1.json', role: 'pdf_products_manifest', mediaType: 'application/json', sha256: sha256(Buffer.from(bytes)) }]
+    }
+    const current = productInputDigest(dir, [config])
+    const stale = seal('sha256:old')
+    strictEqual(sealedReboundManifestSha(dir, stale), sha256(reboundProductManifestBytes({ paperName: 'x', inputDigest: 'sha256:old', files: [] }, current)))
+    writeFileSync(path.join(dir, 'products/manifest-v1.json'), '{"paperName":"y","inputDigest":"sha256:old"}')
+    throws(() => sealedReboundManifestSha(dir, stale), 'a sealed manifest edited on disk')
+    strictEqual(sealedReboundManifestSha(dir, seal(current)), null, 'already current')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
 const review = text => ({ targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: text, corrections: [] }] })
