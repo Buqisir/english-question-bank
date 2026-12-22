@@ -19,7 +19,7 @@ if [ -x "$HOME/.local/node-24/bin/node" ]; then
 fi
 # The container sets no UTF-8 locale; Chromium then drops Chinese download names (smoke-c8-my-space).
 if [ -n "${CLAUDE_ENV_FILE:-}" ] && ! grep -qs 'LANG=C.UTF-8' "$CLAUDE_ENV_FILE"; then
-  echo 'export LANG="${LANG:-C.UTF-8}"' >> "$CLAUDE_ENV_FILE"
+  echo 'case "${LANG:-C}" in C|POSIX) export LANG=C.UTF-8 ;; esac' >> "$CLAUDE_ENV_FILE"
 fi
 command -v pnpm >/dev/null 2>&1 || corepack enable >/dev/null 2>&1 || true
 

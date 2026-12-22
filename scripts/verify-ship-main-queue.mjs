@@ -265,5 +265,18 @@ if (process.platform === 'linux') {
     const code = await new Promise(resolve => child.once('close', resolve))
     assert.deepEqual([out, code], ['ready\ncleaned\n', 3])
   })
+  await check('kill -9 on cloud-run stops the command too', async () => {
+    const child = spawn('python3', [wrapper, process.execPath, '-e',
+      'setInterval(() => {}, 1000); console.log(process.pid)'], { stdio: ['ignore', 'pipe', 'inherit'] })
+    let pid = 0
+    child.stdout.once('data', chunk => { pid = Number(String(chunk)); child.kill('SIGKILL') })
+    // stdout closes only once the command itself is gone.
+    const closed = await Promise.race([
+      new Promise(resolve => child.once('close', () => resolve(true))),
+      new Promise(resolve => setTimeout(resolve, 20_000, false).unref()),
+    ])
+    if (!closed) process.kill(pid, 'SIGKILL')
+    assert.equal(closed, true)
+  })
 }
 console.log(`ship-main queue: ${passed} passed`)

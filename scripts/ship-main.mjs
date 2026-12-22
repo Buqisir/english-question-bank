@@ -74,8 +74,14 @@ function step(title) {
 const started = performance.now()
 const abort = new AbortController()
 setMaxListeners(jobs + 4, abort.signal)
-process.once('SIGINT', () => abort.abort('SIGINT'))
-process.once('SIGTERM', () => abort.abort('SIGTERM'))
+// 整组信号会到两次（终端一次，cloud-run 转发一次）：紧跟着的第二次不算，否则来不及清理就退出。
+// 隔 2 秒以上再按一次才是要强制退出。
+let interruptedAt = 0
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
+  if (interruptedAt && performance.now() - interruptedAt > 2000) process.exit(signal === 'SIGINT' ? 130 : 143)
+  interruptedAt ||= performance.now()
+  abort.abort(signal)
+})
 const seconds = (from) => ((performance.now() - from) / 1000).toFixed(1)
 
 // 1. 候选必须是干净、已提交、在最新 origin/main 之上的直线历史。
@@ -347,6 +353,9 @@ const ciAgain = readMainVerify(base)
 if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`main 的 Verify 是红的：${ciAgain.detail}`)
 step(`git push origin ${head.slice(0, 9)}:refs/heads/main`)
 for (let attempt = 1; attempt <= 4; attempt += 1) {
+  // 让排着的信号先到：已经要求中断就绝不推。
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  if (abort.signal.aborted) fail('已中断，没有推送')
   const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/main`], { cwd: rootDir, encoding: 'utf8' })
   process.stdout.write(push.stdout)
   process.stderr.write(push.stderr)

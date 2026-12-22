@@ -16,11 +16,13 @@ import os
 import signal
 import sys
 
+PR_SET_PDEATHSIG = 1
 PR_SET_CHILD_SUBREAPER = 36
 
 if len(sys.argv) < 2:
     sys.exit('Usage: cloud-run.py <command> [args...]')
-if ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+prctl = ctypes.CDLL(None, use_errno=True).prctl
+if prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
     print('cloud-run: cannot adopt orphans; cleanup checks may misreport survivors', file=sys.stderr)
 
 # Python 3.7+ already sets LC_CTYPE=C.UTF-8 when no locale is given; this covers an explicit C.
@@ -31,8 +33,13 @@ if 'utf' not in (env.get('LC_ALL') or env.get('LC_CTYPE') or env.get('LANG') or 
 # Block the signals until the handlers know the child, so an early Ctrl-C is not lost.
 forwarded = {signal.SIGINT, signal.SIGTERM, signal.SIGHUP}
 signal.pthread_sigmask(signal.SIG_BLOCK, forwarded)
+wrapper = os.getpid()
 child = os.fork()
 if child == 0:
+    # kill -9 on this wrapper must stop the command too: a ship-main left behind could still push.
+    prctl(PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0)
+    if os.getppid() != wrapper:
+        os._exit(137)
     signal.pthread_sigmask(signal.SIG_UNBLOCK, forwarded)
     # Python ignores these two; the command must not inherit that.
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
