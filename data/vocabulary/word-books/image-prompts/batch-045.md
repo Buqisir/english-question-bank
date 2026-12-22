@@ -1,8 +1,8 @@
-# 词图第 045 批（已出 139 张，画风 v3）
+# 词图第 045 批（共 139 张，画风 v3）
 
-第 045 批 = 「画满所有义项」圈三第十四批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 044 的下 400 个，逐条判能不能画（已判 139 个：A 133 / B 6；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 045 批 = 「画满所有义项」圈三第十四批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 044 的下 400 个，逐条判能不能画（已判 139 个：A 133 / B 6；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 1 条。
 
-统计：一个人 41 / 多人 49 / 只有手 18 / 无人 31（无人或只有手 35.3%）。例句：新写已批 139。
+统计：一个人 41 / 多人 49 / 只有手 18 / 无人 31（无人或只有手 35.3%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -135,7 +135,7 @@
 | 127 | would rather | 短语 宁愿；更愿意 | She would rather climb trees than play with dolls. | 新写已批 | person | nature | From a branch a girl hangs by her knees and laughs, and three neat dolls sit untouched on a blanket below. |
 | 128 | wrap | v. 埋头于；忙于（be wrapped up in） | He was so wrapped up in his model ship that he forgot dinner. | 新写已批 | person | home | Under a lamp a man with tweezers sets a tiny sail on a model ship, and beside him a cat eats the cold dinner off his plate. |
 | 129 | write (sb/sth) off | 短语 认定某人无望或某事物无价值而放弃 | She wrote the plant off and threw it out. | 新写已批 | hands | home | One hand lifts the lid of a bin, and the other holds a pot with one dry bare stick over it. |
-| 130 | write the book | 短语 对某事了如指掌；是某方面的权威 | When it comes to bread, she wrote the book. | 新写已批 | people | work | Before a wall of loaves in a hundred shapes an old woman baker lifts one finger, and four young bakers around her scribble on their pads. |
+| 130 | write the book | 短语 对某事了如指掌；是某方面的权威 | When it comes to mushrooms, she wrote the book. | 新写已批 | people | nature | In a forest an old woman in a headscarf holds up one big mushroom and talks, and four people with baskets on their arms bend over their notebooks and write. |
 | 131 | wrong | n. 不公正的行为 | After forty years, he came back to put right an old wrong. | 新写已批 | people | home | At a garden gate an old man with a bowed head gives a rusty bicycle back to an old woman, and she lays a hand on her cheek. |
 | 132 | yield | v. 让步、屈服；交出控制权 | On the narrow bridge, one goat had to yield. | 新写已批 | none | nature | On a single log over a stream two goats stand horn to horn, and one of them already steps backward with a lowered head. |
 | 133 | you cannot please everyone | 短语 不可能让所有人都满意 | You cannot please everyone. | 新写已批 | people | public | At one table a man fans his burning tongue over a bowl of soup, a woman shakes more pepper into hers, and the cook between them lifts both palms. |
