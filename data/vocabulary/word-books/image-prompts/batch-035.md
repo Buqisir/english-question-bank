@@ -2,7 +2,7 @@
 
 第 035 批 = 「画满所有义项」圈三第四批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 034 的下 400 个，逐条判能不能画（已判 381 个：A 277 / B 79 / N 25；N 不配图；另有 19 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（orange 的猫、paint 的橙色湖面）要填色，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：换 5 条画面、补 option 和 paint 到批尾；seq 254 的 prompt 里写明唯一允许出现的字符（draw.allowText）。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 85 / 多人 104 / 只有手 46 / 无人 121（无人或只有手 46.9%）。
+统计：一个人 86 / 多人 104 / 只有手 45 / 无人 121（无人或只有手 46.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -325,7 +325,7 @@
 | 325 | hybrid | n. 混合动力汽车 | Her new car is a hybrid. | 新写已批 | none | travel | A small car stands in a garage with a charging cable in its front, and a fuel can and funnel wait beside the open fuel cap at its back. |
 | 326 | i love you | 短语 我爱你 | I love you, Dad! | 新写已批 | people | home | A small girl in pajamas hangs round her father's neck and presses her cheek to his with closed eyes, his work bag still in his hand. |
 | 327 | image | n. 对身体外貌的自我认知 | She has a healthy body image. | 新写已批 | person | home | A round woman in a sports top and shorts stands before a long mirror with her hands on her hips and smiles at herself. |
-| 328 | in place | 短语 在应在的位置；固定在位 | A few pins hold her hair in place. | 新写已批 | hands | close-up | Seen from behind, two hands slide a last hairpin into a neat round bun with three pins already in it. |
+| 328 | in place | 短语 在应在的位置；固定在位 | A few pins hold her hair in place. | 新写已批 | person | close-up | Seen from behind and a little to the side, a young dancer slides one more hairpin into the neat round bun on the back of her head, her ear, neck and bare shoulders in clear view. |
 | 329 | in return | 短语 作为回报、交换或回应 | He fixed her roof, and she baked him a pie in return. | 新写已批 | people | home | At the foot of a ladder an old woman holds out a fresh pie to a man with a hammer in his belt, new tiles shining on the roof above. |
 | 330 | in the hope of | 短语 希望能……；抱着……的希望 | The dog sat by the table in the hope of a sausage. | 新写已批 | none | home | A dog sits very straight beside a dinner table and stares up at one sausage on the edge of a plate. |
 | 331 | in the process of | 短语 在……的过程中 | We are in the process of moving house. | 新写已批 | none | home | In a half-empty living room some shelves are bare and some still full, with open boxes, a rolled carpet and a sofa standing on its end. |

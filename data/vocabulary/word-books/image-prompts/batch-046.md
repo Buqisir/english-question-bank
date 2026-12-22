@@ -1,8 +1,8 @@
-# 词图第 046 批（已出 42 张，画风 v3）
+# 词图第 046 批（共 42 张，画风 v3）
 
 第 046 批 = 过生词单词纸补画（BUB-544）：常用词的第一个中文意思还只有图标或没有图的，补一张 v3 图（已判 44 个：A 33 / B 9 / N 2；N 不配图；另有 0 个先不画：march、bury、order、possession 这几个意思在 035–039 批已有图，登记时直接用）。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图，换下图标。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 9 / 多人 11 / 只有手 9 / 无人 13（无人或只有手 52.4%）。例句：新写已批 42。
+统计：一个人 9 / 多人 11 / 只有手 9 / 无人 13（无人或只有手 52.4%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 10 | strong | adj. 强壮的 | The farmer is strong enough to carry a calf. | 新写已批 | person | work | A broad-shouldered woman in rubber boots strides through a farm gate with a whole calf across her shoulders, one arm round its legs, and she smiles. |
 | 11 | top | n. 顶部 | A stork has built its nest on top of the chimney. | 新写已批 | none | street | Above the tiled roofs of a village rises a tall brick chimney, and right on the top of it a stork stands in a big nest of sticks. |
 | 12 | appear | v. 似乎；看来；显得 | The cat appears to be asleep, but it is watching the fish. | 新写已批 | none | home | A cat lies curled up on a table as if fast asleep, but one of its eyes is open a slit toward the goldfish bowl right beside it. |
-| 13 | population | n. 人口（某地居民总数） | The city has a huge population. | 新写已批 | people | street | Seen from high above, a dense crowd fills a big city crossing from edge to edge, and tall apartment blocks with hundreds of windows stand close together all round. |
+| 13 | population | n. 人口（某地居民总数） | The city has a huge population. | 新写已批 | people | street | At a big city crossing five people wait in the front row, seen from the back, and beyond them plain round outlines of heads fill the whole street from wall to wall, between tall apartment blocks that stand close together. |
 | 14 | connect | v. 连接；接通；使相连 | Connect the hose to the tap. | 新写已批 | hands | home | On a garden wall two hands screw the end of a long coiled hose onto a tap, and the first drops already leak from the other end in the flower bed. |
 | 15 | weight | n. 物体的重量 | The shelf bent under the weight of the books. | 新写已批 | none | home | A long shelf packed with thick books sags deep in the middle, while an empty shelf under it is perfectly straight. |
 | 16 | wide | adj. 宽阔的 | The river is too wide to swim across. | 新写已批 | person | nature | A tiny figure in swimming trunks stands on the near bank of a huge river, and the trees on the far bank are only a thin line of dots across the water. |
@@ -47,4 +47,4 @@
 | 39 | noble | adj. 贵族的 | She comes from an old noble family. | 新写已批 | person | home | On the great staircase of a castle a girl in riding boots slides down the banister past a long row of framed portraits of ancestors with crowns, wigs and stiff collars. |
 | 40 | regard | v. 认为 | They regard the old turtle as one of the family. | 新写已批 | people | home | At a family dinner table a huge turtle sits on its own chair with a napkin round its neck and a plate of lettuce, between two children who eat as if nothing were unusual. |
 | 41 | further | adv. 更远地 | My paper plane flew further than all the others. | 新写已批 | none | sport | On a sports field five paper planes lie close together in the grass, and one more glides on far ahead of them toward the trees. |
-| 42 | throughout | prep. 遍及 | There are cats throughout the old town. | 新写已批 | none | street | In a small old town on a hill, cats lie on every roof, windowsill, step and wall, from the harbour below up to the tower. |
+| 42 | throughout | prep. 遍及 | There are cats throughout the old town. | 新写已批 | none | street | On a steep lane of a small old town big cats with solid dark fur lie on the roofs, the windowsills, the steps and the garden walls, each one large and easy to spot. |
