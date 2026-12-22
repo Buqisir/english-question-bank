@@ -30,13 +30,13 @@ export function isGuangdongPaper(paper = {}, region = '') {
 // before, the word may split two ways: 「联考|试题」「质量检测|试卷」 are names of
 // their own and lose the whole 试题, 「期中考试|卷」「调研测试|卷」 lose only 卷.
 const SUBJECT = '英语(?:学科)?'
-const EXAM_NAME = '(?:[月联统高会段周大补调模摸]|(?<!期)中)考|[检监预抽评联]测'
-const TITLE_TAIL = new RegExp(`\\s*(?:${SUBJECT}|（英语）|\\(英语\\)|试题卷|(?<=${EXAM_NAME})试[卷题]|(?<![考测])试[卷题]|(?<=考试|测试)[卷题]|[及和与]?(?:参考)?答案)\\s*$`, 'u')
+const EXAM_NAME = '(?:[月联统高会周大补调模摸首选]|(?<!阶)段|(?<![入开])学|(?<!期)中)考|[检监预抽评联统周月]测'
+const TITLE_TAIL = new RegExp(`\\s*(?:${SUBJECT}|（英语）|\\(英语\\)|试题卷|(?<=${EXAM_NAME})试[卷题]|(?<![考测])试[卷题]|(?<=考试|测试)[卷题]|[及和与+＋、含附]?(?:参考|官方)?答案)\\s*$`, 'u')
 // The same words before a closing note: 「…考试英语（全国甲卷）」.
 const SUBJECT_BEFORE_NOTE = new RegExp(`\\s*${SUBJECT}(?:试题卷|试题|试卷)?\\s*(?=[（(][^（）()]*[）)]$)`, 'u')
-// What is left does not name a paper: only year, 届, grade and a closing note, or
+// What is left does not name a paper: only year, month, 届, grade and a closing note, or
 // a name cut at 「适应性」 (「高三英语适应性试题」). The whole name is printed then.
-const NOT_A_NAME = /^(?:20\d\d|[-—～~\s]|学?年度?|届|高[一二三](?:年级)?)*(?:[（(][^（）()]*[）)])?$|适应性$/u
+const NOT_A_NAME = /^(?:20\d\d|\d{1,2}月|[-—～~\s]|学?年度?|届|高[一二三](?:年级)?)*(?:[（(][^（）()]*[）)])?$|适应性$/u
 
 export function answerSheetTitle(title) {
   const original = text(title).replace(/[-—－]\s*答案版\s*$/u, '').trim()
