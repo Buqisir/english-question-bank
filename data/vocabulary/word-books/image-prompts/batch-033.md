@@ -1,8 +1,8 @@
-# 词图第 033 批（已出 338 张，画风 v3）
+# 词图第 033 批（共 336 张，画风 v3）
 
-第 033 批 = 「画满所有义项」圈三第二批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 401–800 个，逐条判能不能画（已判 382 个：A 248 / B 83 / C 7 / N 44；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的三条（grey、purple、gold）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 033 批 = 「画满所有义项」圈三第二批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少指导线程 12-22 看过提示词：撤 4 条（和单词同义或义项并掉）、换 4 条、补 2 条到批尾；取第 401–800 个，逐条判能不能画（已判 382 个：A 249 / B 84 / C 7 / N 42；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的三条（grey、purple、gold）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 73 / 多人 162 / 只有手 45 / 无人 58（无人或只有手 30.5%）。例句：新写已批 338。
+统计：一个人 70 / 多人 161 / 只有手 46 / 无人 59（无人或只有手 31.2%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -36,7 +36,6 @@
 | 28 | hand (sb/sth) over | 短语 交出；移交（物品、职责或控制权） | The thief handed over the stolen necklace. | 新写已批 | people | street | On a street corner a young man with a lowered head puts a necklace into the open palm of a police officer. |
 | 29 | hear | v. 认真听取（某人意见） | At our family meetings, even the youngest is heard. | 新写已批 | people | home | Around a kitchen table four adults lean toward a tiny girl on a stack of cushions as she speaks with a raised finger. |
 | 30 | load | n. 工作负担 | The new teacher has a heavy load this term. | 新写已批 | person | school | A young teacher sits at a desk almost hidden behind tall stacks of exercise books, a pen in hand. |
-| 31 | lose weight | 短语 体重减轻；减重 | The vet says our dog must lose weight. | 新写已批 | people | work | On an exam table a very round dog spreads over the edges while a vet measures its belly with a tape and the owner looks guilty. |
 | 32 | maintain | v. 维护；保养 | He maintains his old car himself. | 新写已批 | person | street | A man in overalls pours oil under the open hood of a well-kept old car, clean cloths and tools in a row. |
 | 33 | make (sth) up | 短语 编造；虚构 | Dad made up a story about a hungry dragon. | 新写已批 | people | home | By a bedside lamp a father's hands throw the shadow of a dragon on the wall while two children in bed stare at it. |
 | 34 | mass | n. 质量 | The two balls have the same mass. | 新写已批 | none | school | On a school balance with level pans sit a large foam ball and a tiny metal ball. |
@@ -49,7 +48,7 @@
 | 41 | push | n. 推的动作 | The old gate needs a hard push. | 新写已批 | person | street | A girl puts her shoulder and both hands against a heavy wooden gate, her back foot dug into the ground. |
 | 42 | reference | n. 文献出处 | List all your references on the last page. | 新写已批 | hands | school | A student's hand writes short lines at the end of a report while the other hand keeps a finger in one of four open books. |
 | 43 | review | n. 正式审查 | The bridge is closed for a safety review. | 新写已批 | people | work | Two engineers with helmets and clipboards look closely at a bolt on an empty bridge behind a rope barrier. |
-| 44 | run out of sth | 短语 用完；耗尽（资源、时间、点子等） | We ran out of gas in the middle of nowhere. | 新写已批 | people | travel | On a long empty road two people push a car with an open fuel cap, a dry gas can on its roof. |
+| 44 | run out of sth | 短语 用完；耗尽（资源、时间、点子等） | We ran out of milk at breakfast. | 新写已批 | hands | home | Over a bowl of dry cereal a hand turns a milk carton upside down, and only one last drop hangs from its lip. |
 | 45 | scale | n. 秤 | The seller put the apples on the scale. | 新写已批 | hands | public | Hands set a bag of apples on the round pan of a market scale with a single needle. |
 | 46 | scan | v. 扫视搜寻 | The lifeguard scanned the beach. | 新写已批 | people | nature | From a high wooden chair a lifeguard with a hand above his eyes looks over a beach full of swimmers. |
 | 47 | score | v. 得分（比赛） | He scored with his left foot. | 新写已批 | people | sport | The ball stretches the net behind a diving goalkeeper as a player's left leg is still high in the air. |
@@ -80,7 +79,7 @@
 | 72 | conflict | n. 不相容；（日期或日程）冲突 | There is a conflict between her dance class and the match. | 新写已批 | person | school | In a school changing room a girl in a ballet skirt sits with one ballet shoe on and one soccer boot on, looking from foot to foot. |
 | 73 | consume | v. （情绪等）完全占据；使充满 | Worry consumed him all night. | 新写已批 | person | home | A man sits on the edge of an unslept bed with his head in both hands, a small lamp still on and the window dark. |
 | 74 | count | n. 计数；总数 | By my count, one sheep is still outside. | 新写已批 | person | nature | A shepherd stands at a pen full of sheep, fingers folded as he counts, and looks toward a single sheep on the hill. |
-| 75 | date | v. 始于；追溯到 | These cave paintings date from very ancient times. | 新写已批 | none | travel | On a rough cave wall simple figures of deer, bulls and hunters with spears, lit by one lamp on the ground. |
+| 75 | date | v. 始于；追溯到 | These cave paintings date back to very ancient times. | 新写已批 | none | travel | On a rough cave wall simple figures of deer, bulls and hunters with spears, lit by one lamp on the ground. |
 | 76 | dedicate | adj. 尽心尽力的；专注的 | The dedicated nurse stayed by his side all night. | 新写已批 | people | work | In a dark ward a nurse with tired eyes holds the hand of a sleeping old man, a blanket over her own shoulders. |
 | 77 | delight | n. 高兴；喜悦 | The children jumped in the fountain with delight. | 新写已批 | people | public | On a hot square laughing children leap among water jets with their arms up, soaked to the skin. |
 | 78 | depress | adj. 令人沮丧的 | It was a cold, depressing room. | 新写已批 | none | home | A narrow bare room with one hanging bulb, a cracked wall, a thin mattress and rain on a tiny high window. |
@@ -239,8 +238,8 @@
 | 231 | log | v. 伐木 | The company has been logging this forest for years. | 新写已批 | people | work | Two workers with a chain saw cut through a thick trunk, rows of stumps and stacked trunks behind them. |
 | 232 | loss | n. 亲人去世 | The whole family felt the loss of Grandpa. | 新写已批 | people | home | A family eats quietly around a table, one chair left empty with a hat and a walking stick on it. |
 | 233 | loss | n. 失利 | After the loss, the coach bought everyone ice cream. | 新写已批 | people | sport | On a bench beside a field a muddy team with long faces takes ice cream cones from its coach, the other team dancing with a cup far behind. |
-| 234 | match | v. 比得上 | Few runners can match her speed. | 新写已批 | people | sport | A girl crosses the finish tape on a track while a group of runners is still far back on the bend. |
-| 235 | material | adj. 物质的 | She cares little about material things. | 新写已批 | person | home | In a nearly bare room with one mat, one bowl and one book, a smiling woman drinks tea by a wide-open window. |
+| 234 | match | v. 比得上 | The boy's speed matched his father's. | 新写已批 | people | sport | A boy and his father burst through the finish tape of a park race side by side, arms high, chests level. |
+| 235 | material | adj. 物质的 | The palace was full of material comforts. | 新写已批 | none | home | A palace room overflows with silk cushions, gold plates, thick carpets, a huge carved bed and tables heaped with fruit. |
 | 236 | mine | n. 矿井；矿场 | The workers went down into the mine. | 新写已批 | people | work | Miners with helmet lamps ride an open lift down a dark shaft held up with wooden beams. |
 | 237 | modify | v. 修改；调整 | He modified his bike to carry his dog. | 新写已批 | person | street | A man rides a bicycle with a wooden box bolted in front of the handlebars, a happy dog sitting in it. |
 | 238 | move | n. 举措 | Buying the longer ladder was a smart move. | 新写已批 | people | nature | On a tall ladder a girl easily picks the topmost apples of a tree, while a neighbor on a short ladder stretches in vain. |
@@ -259,7 +258,6 @@
 | 251 | resistance | n. 阻力 | A parachute uses air resistance to slow the fall. | 新写已批 | person | sport | A jumper hangs under a wide round parachute that is pulled tight and full above the fields. |
 | 252 | resistance | n. 抗性 | This kind of rice has strong resistance to disease. | 新写已批 | none | nature | In a field of bent, spotted, dying rice one square patch stands straight and full of grain. |
 | 253 | retire | v. 使停止使用 | The city retired its old trams. | 新写已批 | none | travel | Two old trams stand with grass up to their windows on a dead end of rusty rails. |
-| 254 | role | n. 职位 | He took on a new role as a night guard. | 新写已批 | person | work | In a dark museum hall a man in a stiff new uniform tries out a flashlight, a ring of keys on his belt. |
 | 255 | rush | v. 奔流 | Water rushed down between the rocks. | 新写已批 | none | nature | A mountain stream shoots down a narrow gap between big rocks and breaks into foam. |
 | 256 | sauce | n. 调味酱 | She dipped the dumpling in the sauce. | 新写已批 | hands | close-up | Chopsticks lower a dumpling into a small dish of dark sauce. |
 | 257 | scale | v. 扩大规模 | The family scaled up their little bakery. | 新写已批 | people | work | In a wide hall a baker couple walk past a long row of big new ovens, their old small oven kept in the corner. |
@@ -301,7 +299,6 @@
 | 293 | comic | n. 漫画；连环漫画书 | He reads comics under his blanket at night. | 新写已批 | person | home | Under a tent of blanket a boy with a flashlight reads a thin book whose pages are full of small picture boxes. |
 | 294 | condition | n. （须满足的）条件；条款 | You can keep the puppy on one condition: you walk it every day. | 新写已批 | people | home | A mother holds out a leash to her son with a firm look, and he nods hard with a puppy in his arms. |
 | 295 | cross | n. 十字；十字架；叉形记号 | A cross marks the place on the old map. | 新写已批 | hands | close-up | Hands unroll a stained old map with a dotted path that ends in one thick cross by a palm tree. |
-| 296 | date back | 短语 始于；可追溯到 | This stone bridge dates back a thousand years. | 新写已批 | none | travel | A low arched bridge of worn, mossy blocks stands over a stream, its path stones rounded smooth and a tree root grown through one side. |
 | 297 | dedicate | v. 奉献；投入（时间、精力等） | She dedicated her life to this forest. | 新写已批 | person | nature | An old woman with a spade and a basket of seedlings looks up at the tall trees she once planted in straight rows. |
 | 298 | defend | v. 为……辩护；为……申辩 | The lawyer defended the old man in court. | 新写已批 | people | work | In a courtroom a lawyer stands with one hand on the shoulder of a frightened old man and speaks to the judge. |
 | 299 | desperate | adj. 急需的；极想要的 | After the hike, he was desperate for water. | 新写已批 | person | street | A dusty hiker falls to his knees at a village tap and gulps straight from it, his empty bottle rolling away. |
@@ -332,7 +329,6 @@
 | 324 | lean | v. 倚靠 | He leaned against the wall and waited. | 新写已批 | person | street | A boy rests his back and one foot against a brick wall, hands in his pockets, eyes on the corner. |
 | 325 | lend a hand | 短语 帮忙；搭把手 | A stranger lent a hand with the heavy pram. | 新写已批 | people | travel | On the steps of a subway exit a young man lifts the front of a pram while a mother holds the handle. |
 | 326 | lift sb up | 短语 鼓舞某人；使某人振作 | A kind note from a friend lifted her up. | 新写已批 | person | school | At a school desk a girl with wet cheeks starts to smile over a tiny folded note. |
-| 327 | long for sb/sth | 短语 渴望；盼望 | The young sailor longed for home. | 新写已批 | person | travel | In a narrow ship's bunk a young sailor holds a photo of a farmhouse with a big tree close to the round window. |
 | 328 | lovely | adj. 令人愉快的 | We had a lovely evening by the river. | 新写已批 | people | nature | Friends sit on a wooden dock with their feet in the water, small lanterns and a guitar between them, the sun low. |
 | 329 | make it | 短语 成功；做到 | He fell many times, but at last he made it. | 新写已批 | people | sport | A boy with dirty knees stands on a skateboard on the top of a ramp with both fists up, his friends jumping below. |
 | 330 | master | n. 硕士 | She got her master's degree in music. | 新写已批 | people | school | On the steps of a university a woman in a gown and square cap holds a rolled diploma and a violin case while her parents take a photo. |
@@ -344,3 +340,5 @@
 | 336 | open | adj. 坦诚的；直率的 | She was open with her mother about her fears. | 新写已批 | people | home | On a bed at night a girl speaks with both hands on her heart, and her mother listens close with an arm around her. |
 | 337 | perform | v. 运作；发挥效能 | Grandpa's old tractor still performs well. | 新写已批 | person | nature | An old man on a patched, dented tractor pulls a plow through heavy soil and leaves perfect straight lines. |
 | 338 | pick (sb/sth) up | 短语 察觉到（气味等） | The dog picked up the scent at once. | 新写已批 | person | nature | In a forest a search dog with its nose to a glove on the ground pulls hard on the leash of an officer. |
+| 339 | phase | n. 物态；相 | Water has three phases: ice, liquid and steam. | 新写已批 | none | home | On a stove top a dish of ice cubes, a clear bowl of still water and a pot puffing white steam stand in a row. |
+| 340 | ahead of | 短语 早于……；在……之前 | She arrived at the party ahead of all the other guests. | 新写已批 | people | home | On a ladder a man is still hanging balloons over an empty table when a woman with a wrapped gift steps in at the open door. |

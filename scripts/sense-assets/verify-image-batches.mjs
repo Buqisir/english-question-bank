@@ -28,6 +28,7 @@
 //                     另一个人只露手、在屏幕里或本来就不用画的，看过后写 draw.reviewed: ["second-person"] 免报。
 //   negated-highlight （警告）高亮词前的同一分句里有否定词（not/no/never/without/ended/instead of/says no to…）：图容易只剩反面
 //                     （conventional 配山顶婚礼），021 抽检 F 类。换肯定句；词本身仍看得见的（needle、smog、tolerate），看过后写 draw.reviewed: ["negated-highlight"] 免报。
+//                     few、little（几乎没有）、rarely、seldom、hardly 同样算（033 指导预审）。
 //                     没有 not、但说目标词不在了的也算（forgot / lost / lack / missed / ran out of / short of / out of court 紧挨在高亮词前），025 抽检：
 //                     失去的那一刻本身看得出词义（失去平衡快摔倒）或图里仍看得见的，写 draw.reviewed 免报
 //   unbalanced-quote  真题句从引语中间截断，引号只剩一半（she left a note, “I'm leaving.）：删掉引语部分再用
@@ -60,7 +61,9 @@ const PERSON_NOUNS = /\b(boy|girl|man|woman|child|kid|baby|toddler|teacher|stude
 // 句子没有 not，但说的是「目标词不在了」：忘带、丢了、缺、用完、在……之外（pole 配「忘带鱼竿」，图里没有竿），025 抽检
 const ABSENT = /\b(forg(e|o)t(s|ting|ten)?( to (take|bring|pack|buy))?|(?<!\b(the|a|an|his|her|my|our|their) )los(e|es|ing|t)|lack(s|ed|ing)?|miss(es|ed|ing)?|short of|free of|(run|runs|ran|running|be|is|are|was|were|settled?( \w+){0,3}) out of)( (?!to\b)[\w'’-]+){0,3} ?$/i
 const SPOKEN = /^(I|we) (bet|guess|mean|dare say|reckon)\b|[,;] (I (bet|guess|mean)|you (know|see|mean))\b(?=[,.;?!]|$)/i
-const NEGATED = /\b(not|no|never|without|nobody|none|neither|nor|cannot|hardly|barely|\w+n['’]t|end(s|ed|ing)?|stop(s|ped|ping)?|instead of)\b(?!\s+(at|to|by)\b)/i
+// few / little（几乎没有）也算否定；a few / a little 和「小」的 little（little girl）不算，后者靠后面的不可数名词词尾区分。033 指导预审，F 类
+const SCARCE = /(?<!\b(?:a|the|very|this|that|his|her) )\blittle (about|of|to|(re|be)lief|time|money|help|hope|sleep|food|water|interest|\w+(ion|ness|ment|ence|ance|ity|ty|ship|dom|ort))\b/i
+const NEGATED = /\b(not|no|never|without|nobody|none|neither|nor|cannot|hardly|barely|rarely|seldom|scarcely|(?<!\ba )few(?!er)|\w+n['’]t|end(s|ed|ing)?|stop(s|ped|ping)?|instead of)\b(?!\s+(at|to|by)\b)/i
 const INVISIBLE = /\b(?!steam (train|engine|locomotive|age|era|ship|boat)s?\b)(gas(es)?|steam(ing|y)?|vapou?rs?|mist(y)?|fog(gy)?|smell(s|ed|ing)?|odou?rs?|scents?|boil(s|ed|ing)?|fumes?)\b/i
 const VISIBLE_CARRIER = /\b(wisps?|puffs?|plumes?|clouds? of|curl(s|ing)?|swirl(s|ing)?|rising|drifting|bubbl(e|es|ing)|shooting|billowing|puffing|pouring out|boil(s|ing)? over|fogged|misted|condensation|white breath|breath (shows|showing|visible)|haze|hazy|blurr(ed|ing)|holding (his|her|their) nose|pinch(es|ing)? (his|her|their) nose|covers? (his|her|their) nose|wrinkl(es|ing)? (his|her|their) nose|sniff(s|ing)?)\b/i
 
@@ -257,7 +260,7 @@ for (const n of batches) {
       const sentence = String(item.sentence?.english ?? '')
       const at = sentence.toLowerCase().indexOf(String(item.sentence?.highlight ?? '').toLowerCase())
       const before = at > 0 ? sentence.slice(0, at).split(/[,;:.!?–—]/).pop() : ''
-      const negated = before.match(NEGATED) ?? before.match(ABSENT)
+      const negated = before.match(NEGATED) ?? before.match(ABSENT) ?? `${before}${item.sentence?.highlight ?? ''}`.match(SCARCE)
       if (item.sentence?.highlight && negated && !reviewed.includes('negated-highlight')) add('warn', 'negated-highlight', n, item, `高亮词前有「${negated[0]}」`)
       const quotes = (ch) => sentence.split(ch).length - 1
       if (quotes('“') !== quotes('”') || quotes('"') % 2) add('error', 'unbalanced-quote', n, item, sentence)
