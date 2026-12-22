@@ -394,10 +394,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   const insertFacet = () => q(`INSERT INTO entry_facet (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous, n)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  const groupValues = group => [group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank,
+    group.year_key, group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id, group.stem_hits]
   const insertGroup = group => q(`INSERT OR REPLACE INTO entry_group (entry_id, audience, paper_id, group_id, group_type, tier_rank,
       year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id, stem_hits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank, group.year_key,
-      group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id, group.stem_hits)
+    .run(...groupValues(group))
 
   // Which entries' list rows a delta may move: all once the backfill is done, else those it has passed (by entry
   // id, the backfill's order). The others are written whole when the backfill reaches them.
@@ -540,6 +541,23 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     WHERE o.entry_id = ? AND o.paper_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
   const slotKey = row => `${row.entry_id}\u001f${row.dedupe_key}\u001f${row.sentence}\u001f${row.start_cp}\u001f${row.end_cp}`
   const counted = row => !row.ambiguous && row.role !== 'answer'
+  // The slots with a row that is not the same on both sides (ids are kept for unchanged rows and never reused within a
+  // write, see writePaperDiffSteps). Everything a count, a facet or the choice of a representative reads is compared.
+  const scopeSignature = row => JSON.stringify([slotKey(row), row.block_key, row.sense_id, row.group_type, row.ambiguous,
+    row.role, row.tier, row.year, row.visibility])
+  function changedSlots(beforeRows, afterRows) {
+    const slots = new Set()
+    const held = new Map(beforeRows.map(row => [row.id, row]))
+    for (const row of afterRows) {
+      const old = held.get(row.id)
+      held.delete(row.id)
+      if (old && scopeSignature(old) === scopeSignature(row)) continue
+      slots.add(slotKey(row))
+      if (old) slots.add(slotKey(old))
+    }
+    for (const row of held.values()) slots.add(slotKey(row))
+    return slots
+  }
   const audiencesOf = row => row.visibility === 'public' ? ['public', 'all'] : ['all']
 
   // Membership of one paper per entry: { public, all } booleans, from that paper's rows (whole-paper scope) or
@@ -578,12 +596,23 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const slots = new Set()
     const hashes = new Set()
     const entries = new Set()
+    // A whole paper: most of its rows are the same before and after (replacePaperSteps keeps them). Only the slots with
+    // a row that came, went or changed can move a count or a flag; the rest are left out here.
+    const beforeAll = before.rows
+    const afterAll = after.rows
+    const inScope = new Set([...beforeAll, ...afterAll].map(row => row.id))
+    let moved = null
+    if (!positions) {
+      moved = changedSlots(beforeAll, afterAll)
+      before = { ...before, rows: beforeAll.filter(row => moved.has(slotKey(row))) }
+      after = { ...after, rows: afterAll.filter(row => moved.has(slotKey(row))) }
+      yield
+    }
     for (const row of [...before.rows, ...after.rows]) {
       slots.add(slotKey(row))
       entries.add(row.entry_id)
       if (row.shared) hashes.add(row.block_hash)
     }
-    const inScope = new Set([...before.rows, ...after.rows].map(row => row.id))
     const others = []
     let read = 0
     for (const hash of hashes) {
@@ -646,6 +675,15 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (rep[0]) addToStat(deltaOf(row.entry_id).public, row, fromYear, 1)
       if (rep[1]) addToStat(deltaOf(row.entry_id).all, row, fromYear, 1)
     }
+    // The rows left out above keep their stored flags, and their groups are rebuilt with the changed rows' ones.
+    if (!positions) {
+      for (const row of afterAll) {
+        if (page()) yield
+        if (moved.has(slotKey(row))) continue
+        if (row.rep_public && row.visibility === 'public') addGroupRow(ownGroups, 'public', row)
+        if (row.rep_all) addGroupRow(ownGroups, 'all', row)
+      }
+    }
     yield
     // Paper counts: this paper counted for an entry before, after, or both.
     // An entry seen on one side only (a candidate that went, a row that came): its membership on the other side
@@ -677,14 +715,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     yield* applyFacetDeltaSteps(facetDeltas)
     yield
     if (!positions) {
-      // The paper's old group rows, by key from its old rows (each entry's groups of this paper).
+      // The paper's old group rows, from its old rows and their stored flags: only the ones that differ are written.
       const old = new Map()
-      for (const row of before.rows) old.set(`${row.entry_id}\u001f${row.group_id}`, row)
-      for (const row of old.values()) {
-        q('DELETE FROM entry_group WHERE entry_id = ? AND paper_id = ? AND group_id = ?').run(row.entry_id, paperId, row.group_id)
+      for (const row of beforeAll) {
+        if (page()) yield
+        if (row.rep_public && row.visibility === 'public') addGroupRow(old, 'public', row)
+        if (row.rep_all) addGroupRow(old, 'all', row)
+      }
+      const same = (a, b) => a && b && JSON.stringify(groupValues(a)) === JSON.stringify(groupValues(b))
+      for (const [key, group] of old) {
+        if (ownGroups.has(key)) continue
+        q('DELETE FROM entry_group WHERE entry_id = ? AND audience = ? AND paper_id = ? AND group_id = ?')
+          .run(group.entry_id, group.audience, paperId, group.group_id)
         if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
-      for (const group of ownGroups.values()) {
+      for (const [key, group] of ownGroups) {
+        if (same(old.get(key), group)) continue
         insertGroup(group)
         if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
@@ -907,20 +953,206 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     }
   }
 
+  // ---- One paper's rows: the wanted ones, and how they differ from the stored ones ----
+  const blockValues = (paper, block) => [paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
+    block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
+    block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
+    block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null]
+  const strayValues = (paper, stray) => [paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
+    stray.surface, stray.fold, stray.lemma ?? null]
+  const insertRow = (table, values) => q(`INSERT INTO ${table} (${PAPER_COLUMNS[table].join(', ')})
+    VALUES (${PAPER_COLUMNS[table].map(() => '?').join(', ')})`).run(...values)
+
+  // The occurrence rows a paper gets, as column values, with the saved senses and misfits applied by anchor. One list
+  // per position, so candidates of one place stay together.
+  function* wantedOccurrenceSteps(paper, blocks, rows) {
+    const byKey = new Map(blocks.map(block => [block.blockKey, block]))
+    // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
+    const positions = Map.groupBy(rows, row => positionKey(row.blockKey, row.sentence, row.start, row.end))
+    const keys = [tierRank(paper.tier), yearKey(paper.year)]
+    const wanted = new Map()
+    let group = 0
+    let done = 0
+    for (const [position, matched] of positions) {
+      if (++done % WRITE_STEP_ROWS === 0 || heavy()) yield
+      const block = byKey.get(matched[0].blockKey)
+      // Rows marked 「不是这个词条」 leave the index; a group left with one candidate is no longer ambiguous.
+      const candidates = matched.filter(row => !blockMisfit({ ...row, paperId: paper.paperId }, block))
+      if (!candidates.length) continue
+      const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
+      const ambiguous = candidates.length > 1 && candidates.some(row => row.ambiguous)
+      const settled = ambiguous ? annotated.findIndex(Boolean) : -1
+      const keep = settled >= 0 ? [candidates[settled]] : candidates
+      const candidateGroup = ambiguous && settled < 0 ? ++group : null
+      wanted.set(position, keep.map(row => {
+        const annotation = annotated[candidates.indexOf(row)]
+        return [paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
+          row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
+          annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
+          row.parts ? JSON.stringify(row.parts) : null, ...keys]
+      }))
+    }
+    return wanted
+  }
+
+  // How the stored rows of a paper differ from the wanted ones, reading only: { table: { insert, update, remove } } with
+  // the values of the rows to insert, [rowid, column numbers, values] to update and [rowid, values] to remove. A stored
+  // row is the wanted one when it sits at the same key (block key; position with the same candidate entries).
+  function* planPaperDiffSteps(paper, blocks, rows, strays) {
+    const plan = {}
+    const stored = table => q(`SELECT rowid AS stored_rowid, ${PAPER_COLUMNS[table].join(', ')} FROM ${table} WHERE paper_id = ? ORDER BY rowid`)
+      .all(paper.paperId).map(row => ({ id: row.stored_rowid, values: PAPER_COLUMNS[table].map(column => row[column]) }))
+    const wantedRows = yield* wantedOccurrenceSteps(paper, blocks, rows)
+    yield
+    const diff = function* (table, heldBy, wantedBy, identity) {
+      const change = plan[table] = { insert: [], update: [], remove: [] }
+      let done = 0
+      for (const [key, wanted] of wantedBy) {
+        if (++done % DELTA_PAGE_ROWS === 0) yield
+        const held = heldBy.get(key) ?? []
+        heldBy.delete(key)
+        // Another set of candidates at one position: the whole position is written again, in the wanted order.
+        if (held.length !== wanted.length || held.some((row, at) => identity(row.values) !== identity(wanted[at]))) {
+          change.remove.push(...held.map(row => [row.id, row.values]))
+          change.insert.push(...wanted)
+          continue
+        }
+        held.forEach((row, at) => {
+          const columns = row.values.flatMap((value, column) => value === wanted[at][column] ? [] : [column])
+          if (columns.length) change.update.push([row.id, columns, wanted[at], row.values])
+        })
+      }
+      for (const held of heldBy.values()) change.remove.push(...held.map(row => [row.id, row.values]))
+      yield
+    }
+    const heldBlocks = Map.groupBy(stored('block'), row => row.values[1])
+    yield* diff('block', heldBlocks, Map.groupBy(blocks.map(block => blockValues(paper, block)), values => values[1]), values => values[1])
+    const heldRows = Map.groupBy(stored('occurrence'), row => positionKey(row.values[1], row.values[5], row.values[7], row.values[8]))
+    plan.entries = new Set([...heldRows.values()].flatMap(list => list.map(row => row.values[10])))
+    plan.stored = [...heldRows.values()].reduce((sum, list) => sum + list.length, 0)
+    yield
+    yield* diff('occurrence', heldRows, wantedRows, values => values[10])
+    // Strays are compared whole: any other value is another row.
+    const strayKey = values => JSON.stringify(values)
+    yield* diff('stray_word', Map.groupBy(stored('stray_word'), row => strayKey(row.values)),
+      Map.groupBy(strays.map(stray => strayValues(paper, stray)), strayKey), strayKey)
+    return plan
+  }
+
+  // Reads the pages the write of this plan will touch, before its transaction: on a cold file those reads were most of
+  // the time a paper held the writer (BUB-591: 235 MB and 8 of 10 s). Reads only, and only a hint: the plan is made again
+  // inside the transaction, so a write that lands in between is seen there.
+  function* warmPaperDiffSteps(paper, plan) {
+    let done = 0
+    const page = () => ++done % DELTA_WRITE_OPS === 0 || heavy()
+    const held = q("SELECT tier, year, visibility FROM paper_index WHERE paper_id = ? AND status = 'indexed'").get(paper.paperId)
+    // Another tier, year or visibility moves every count of the paper, not only the changed rows' ones.
+    const whole = held && (held.tier !== paper.tier || held.year !== (paper.year ?? null) || held.visibility !== paper.visibility)
+    const { occurrence, block, stray_word: stray } = plan
+    const changed = [...occurrence.insert, ...occurrence.remove.map(row => row[1]), ...occurrence.update.flatMap(row => [row[2], row[3]])]
+    const entryIds = new Set(whole ? plan.entries : [])
+    const groups = new Map()
+    const senses = new Map()
+    for (const values of changed) {
+      entryIds.add(values[10])
+      groups.set(`${values[10]}\u001f${values[2]}`, [values[10], values[2]])
+      senses.set(`${values[10]}\u001f${values[11]}`, [values[11], values[10]])
+    }
+    if (whole) {
+      for (const row of q('SELECT DISTINCT entry_id, group_id FROM occurrence WHERE paper_id = ?').all(paper.paperId)) {
+        groups.set(`${row.entry_id}\u001f${row.group_id}`, [row.entry_id, row.group_id])
+      }
+    }
+    for (const entryId of entryIds) {
+      if (page()) yield
+      q('SELECT COUNT(*) FROM occurrence INDEXED BY occurrence_entry WHERE entry_id = ? AND paper_id = ?').get(entryId, paper.paperId)
+      q('SELECT SUM(gaokao) FROM entry_stat WHERE entry_id = ?').get(entryId)
+      q('SELECT SUM(gaokao) FROM sense_stat WHERE entry_id = ?').get(entryId)
+      q('SELECT SUM(n) FROM entry_facet WHERE entry_id = ?').get(entryId)
+      const keys = [tierRank(paper.tier), yearKey(paper.year), paper.paperId]
+      for (const flag of [0, 1]) {
+        for (const column of ['rep_public', 'rep_all']) {
+          q(`SELECT COUNT(*) FROM occurrence WHERE entry_id = ? AND ${column} = ? AND tier_rank = ? AND year_key = ? AND paper_id = ?`).get(entryId, flag, ...keys)
+        }
+      }
+    }
+    for (const [entryId, groupId] of groups.values()) {
+      if (page()) yield
+      for (const audience of ['public', 'all']) {
+        q('SELECT hits FROM entry_group WHERE entry_id = ? AND audience = ? AND paper_id = ? AND group_id = ?').get(entryId, audience, paper.paperId, groupId)
+      }
+    }
+    for (const [senseId, entryId] of senses.values()) {
+      if (page()) yield
+      q('SELECT MAX(id) FROM occurrence INDEXED BY occurrence_pending WHERE sense_id IS ? AND entry_id = ?').get(senseId, entryId)
+    }
+    const hashes = new Set([...block.insert, ...block.remove.map(row => row[1]), ...block.update.flatMap(row => [row[2], row[3]])].map(values => values[12]))
+    if (whole) for (const row of q('SELECT block_hash FROM block WHERE paper_id = ?').all(paper.paperId)) hashes.add(row.block_hash)
+    else {
+      const keys = new Set(changed.map(values => values[1]))
+      for (const row of q('SELECT block_key, block_hash FROM block WHERE paper_id = ?').all(paper.paperId)) if (keys.has(row.block_key)) hashes.add(row.block_hash)
+    }
+    for (const hash of hashes) {
+      if (page()) yield
+      sharedTextRows().all(hash)
+    }
+    for (const fold of new Set([...stray.insert, ...stray.remove.map(row => row[1])].map(values => values[7]))) {
+      if (page()) yield
+      q('SELECT MAX(rowid) FROM stray_word INDEXED BY stray_word_fold WHERE fold = ?').get(fold)
+    }
+  }
+
+  // Writes a plan in the caller's transaction. Rows are inserted before the old ones are deleted, so a new row never
+  // takes the id of one that goes (changedSlots compares by id). Blocks first go, then come: their key is unique.
+  function* writePaperDiffSteps(plan) {
+    let done = 0
+    const page = () => ++done % WRITE_STEP_ROWS === 0 || heavy()
+    const removeRows = function* (table) {
+      for (const [id] of plan[table].remove) {
+        q(`DELETE FROM ${table} WHERE rowid = ?`).run(id)
+        if (page()) yield
+      }
+    }
+    yield* removeRows('block')
+    for (const table of ['block', 'occurrence', 'stray_word']) {
+      for (const [id, columns, values] of plan[table].update) {
+        q(`UPDATE ${table} SET ${columns.map(column => `${PAPER_COLUMNS[table][column]} = ?`).join(', ')} WHERE rowid = ?`)
+          .run(...columns.map(column => values[column]), id)
+        if (page()) yield
+      }
+      for (const values of plan[table].insert) {
+        insertRow(table, values)
+        if (page()) yield
+      }
+    }
+    yield* removeRows('occurrence')
+    yield* removeRows('stray_word')
+  }
+
   // The same write, yielding every WRITE_STEP_ROWS rows inside one transaction, so the caller can give the event
   // loop back between steps (indexPaperSliced). The transaction commits after the last step; a generator that is
   // abandoned (return/throw) or fails rolls it back, so readers only ever see the whole paper or none of it.
+  // With recompute (one paper at a time) only the rows that differ are written, and the pages they sit on are read
+  // before the transaction opens; other writes may run between those first steps. Without it (bulk) the paper is
+  // deleted and written whole, and its entries are left dirty.
   function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true } = {}) {
     if (stepsOpen) throw writeOpenError()
+    if (recompute) {
+      yield* warmPaperDiffSteps(paper, yield* planPaperDiffSteps(paper, blocks, rows, strays))
+      // The caller may have let another write open meanwhile.
+      if (stepsOpen) throw writeOpenError()
+    }
     db.exec('BEGIN IMMEDIATE')
     stepsOpen = true
     let committed = false
+    const heldFrom = performance.now()
     let since = 0
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
-      const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
-      yield* deletePaperRowsSteps(paper.paperId)
+      const plan = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
+      const before = plan?.entries ?? q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
+      if (!plan) yield* deletePaperRowsSteps(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
           matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'indexed', NULL)
         ON CONFLICT(paper_id) DO UPDATE SET version_name = excluded.version_name,
@@ -929,50 +1161,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           matcher_version = excluded.matcher_version, indexed_at = excluded.indexed_at, status = 'indexed', error = NULL`)
         .run(paper.paperId, paper.versionName, paper.publicationDigest, paper.visibility, paper.tier, paper.year ?? null,
           paper.title, paper.shortTitle, paper.matcherVersion, new Date(now()).toISOString())
-      const byKey = new Map()
-      const insertBlock = q(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator,
-        paragraph_id, question_id, option_label, is_correct, text, block_hash, source_sentence_id, source_text_sha, aliases_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      for (const block of blocks) {
-        byKey.set(block.blockKey, block)
-        insertBlock.run(paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
-          block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
-          block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
-          block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null)
-        if (tick()) yield
-      }
-      // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
-      const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
-      const insert = q(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start,
-        start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json, tier_rank, year_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      const keys = [tierRank(paper.tier), yearKey(paper.year)]
-      let group = 0
-      for (const matched of positions.values()) {
-        const block = byKey.get(matched[0].blockKey)
-        // Rows marked 「不是这个词条」 leave the index; a group left with one candidate is no longer ambiguous.
-        const candidates = matched.filter(row => !blockMisfit({ ...row, paperId: paper.paperId }, block))
-        if (!candidates.length) continue
-        const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
-        const ambiguous = candidates.length > 1 && candidates.some(row => row.ambiguous)
-        const settled = ambiguous ? annotated.findIndex(Boolean) : -1
-        const keep = settled >= 0 ? [candidates[settled]] : candidates
-        const candidateGroup = ambiguous && settled < 0 ? ++group : null
-        for (const row of keep) {
-          const annotation = annotated[candidates.indexOf(row)]
-          insert.run(paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
-            row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
-            annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
-            row.parts ? JSON.stringify(row.parts) : null, ...keys)
+      if (plan) yield* writePaperDiffSteps(plan)
+      else {
+        for (const block of blocks) {
+          insertRow('block', blockValues(paper, block))
           if (tick()) yield
         }
-      }
-      const insertStray = q(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface,
-        fold, lemma) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      for (const stray of strays) {
-        insertStray.run(paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
-          stray.surface, stray.fold, stray.lemma ?? null)
-        if (tick()) yield
+        for (const list of (yield* wantedOccurrenceSteps(paper, blocks, rows)).values()) {
+          for (const values of list) {
+            insertRow('occurrence', values)
+            if (tick()) yield
+          }
+        }
+        for (const stray of strays) {
+          insertRow('stray_word', strayValues(paper, stray))
+          if (tick()) yield
+        }
       }
       // fillStrayLemmas looks for strays without a lemma only while this is set.
       if (strays.some(stray => !stray.lemma)) setMeta('stray_lemmas_missing', '1')
@@ -985,9 +1189,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       bump()
       const result = { touched: touched.length,
         occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
+      if (plan) {
+        const { insert, update, remove } = plan.occurrence
+        result.changed = { inserted: insert.length, updated: update.length, removed: remove.length, stored: plan.stored }
+      }
       db.exec('COMMIT')
       committed = true
       writeSeq++
+      result.heldMs = Math.round(performance.now() - heldFrom)
       return result
     } finally {
       stepsOpen = false
@@ -2387,6 +2596,15 @@ const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 100
+// The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
+const PAPER_COLUMNS = {
+  block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',
+    'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json'],
+  occurrence: ['paper_id', 'block_key', 'group_id', 'group_type', 'ordinal', 'sentence', 'sentence_start', 'start_cp', 'end_cp',
+    'surface', 'entry_id', 'sense_id', 'sense_source', 'role', 'ambiguous', 'candidate_group', 'parts_json', 'tier_rank', 'year_key'],
+  stray_word: ['paper_id', 'block_key', 'sentence', 'sentence_start', 'start_cp', 'end_cp', 'surface', 'fold', 'lemma'],
+}
+const positionKey = (blockKey, sentence, start, end) => JSON.stringify([blockKey, sentence, start, end])
 const RECOMPUTE_PAGE_ROWS = 500
 // Rows a position delta handles in memory before it yields.
 const DELTA_PAGE_ROWS = 400

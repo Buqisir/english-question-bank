@@ -611,6 +611,10 @@ export function createOtterWriter({
           sliceMs: RECOMPUTE_SLICE_MS, stillCurrent, recompute: !bulk }).finally(() => phase.done())
         if (!written) { result.skipped++; again = true; continue }
         result.indexed++
+        if (written.changed) {
+          const { inserted, updated, removed: gone, stored } = written.changed
+          logger.info?.(`[otter-index] ${ref.paper_id}: ${inserted} rows in, ${updated} updated, ${gone} out of ${stored} stored; writer held ${written.heldMs} ms`)
+        }
       } catch (error) {
         if (error.code === 'OTTER_WRITER_STOPPING') throw error
         result.failed++

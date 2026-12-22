@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { createIndexMatcher, indexPaper, indexPaperSliced, matcherVersionFor, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -157,6 +157,30 @@ function compareWithFull(label) {
     assert.fail(`${label}: ${table} differs from a whole recompute (${have[table].length} vs ${want[table].length} rows), e.g. ${JSON.stringify(diff)}`)
   }
 }
+// The rows a changed-rows write (BUB-591) leaves are the ones a whole rewrite of the same papers gives: a second index
+// file written the bulk way (every row deleted and inserted), with the same senses. Ids differ, so rows compare by value;
+// candidate group numbers too (a settled place leaves a gap that a rewrite closes), a group being one place's rows.
+const ROW_TABLES = {
+  block: '*',
+  occurrence: `paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id,
+    sense_id, sense_source, role, ambiguous, candidate_group IS NOT NULL AS grouped, parts_json, tier_rank, year_key`,
+  stray_word: '*',
+}
+function compareWithRewrite(label, papers) {
+  const copy = path.join(tmp, 'rewrite.sqlite')
+  index.db.exec(`VACUUM INTO '${copy}'`)
+  const whole = openOtterIndex({ filePath: copy })
+  for (const paper of papers) indexPaper(whole, paper, { match, matcherVersion, recompute: false })
+  for (const [table, columns] of Object.entries(ROW_TABLES)) {
+    const rows = target => read(target, `SELECT ${columns} FROM ${table}`).map(row => JSON.stringify(row)).sort()
+    const have = rows(index.db)
+    const want = rows(whole.db)
+    const at = have.findIndex((row, place) => row !== want[place])
+    assert(at < 0 && have.length === want.length, `${label}: ${table} differs from a whole rewrite (${have.length} vs ${want.length} rows): ${have[at]} / ${want[at]}`)
+  }
+  whole.close()
+  rmSync(copy, { force: true })
+}
 const ok = message => console.log(`ok ${message}`)
 // CI runs this check as two registered parts on different runners (verify-ci.mjs splitChecks,
 // 2026-12-14 weekly shard check: 402 s in one piece, 182 s of it the random steps). Both parts build
@@ -177,6 +201,34 @@ for (const paper of pool.slice(0, -4)) {
 }
 compareWithFull('build')
 ok(`deltas: ${live.size} papers built one by one match a whole recompute`)
+
+// 1b. A paper written again unchanged writes no row; a revision writes only the changed blocks' rows and keeps the ids of
+// the others; an abandoned write leaves the old version whole.
+if (runs('rest')) {
+  const paper = [...live.values()].find(item => item.groups.some(group => group.passage?.paragraphs?.length))
+  const ids = () => new Set(read(index.db, `SELECT id FROM occurrence WHERE paper_id = '${paper.paperId}'`).map(row => row.id))
+  const first = ids()
+  const same = write(variant(paper, { visibility: paper.visibility }))
+  assert.deepEqual([same.changed.inserted, same.changed.updated, same.changed.removed], [0, 0, 0], 'nothing changed, nothing written')
+  assert.deepEqual(ids(), first)
+  const next = edited(paper)
+  const built = buildPaperIndex(next, { match })
+  const steps = index.replacePaperSteps(paperIndexMeta(next, matcherVersion), built.blocks, built.rows, built.strays)
+  while (!index.writeOpen()) assert(!steps.next().done, 'the reads before the transaction end in it')
+  steps.next()
+  steps.return()
+  assert.equal(index.writeOpen(), false)
+  assert.deepEqual(ids(), first, 'an abandoned revision leaves the old rows')
+  compareWithFull('abandoned revision')
+  const revised = write(next)
+  live.set(next.paperId, next)
+  assert(revised.changed.inserted > 0 && revised.changed.inserted < first.size / 2, `a revision writes a part: ${JSON.stringify(revised.changed)}`)
+  const kept = ids()
+  assert([...first].filter(id => kept.has(id)).length > first.size / 2, 'the other rows keep their ids')
+  compareWithFull('revision by changed rows')
+  compareWithRewrite('revision by changed rows', [next])
+  ok(`changed rows: an unchanged paper writes 0 rows, a revision ${JSON.stringify(revised.changed)}; same rows as a whole rewrite`)
+}
 
 // 2. Publish, withdraw and revise three papers.
 if (runs('rest')) {
@@ -293,6 +345,7 @@ if (runs('rest')) {
 // 5. 200 random steps: publish, withdraw, revise, change visibility, twin, sense write-back; compared every 20.
 if (runs('random')) {
   let lastOp = null
+  let touched = new Map()
   const ops = { publish: 0, withdraw: 0, revise: 0, visibility: 0, twin: 0, sense: 0 }
   for (let step = 1; step <= 200; step++) {
     const roll = random()
@@ -336,7 +389,11 @@ if (runs('random')) {
       ops.sense++
       lastOp = 'sense'
     }
-    if (step % (Number(process.env.OTTER_DELTA_EVERY) || 20) === 0) compareWithFull(`random step ${step} (${lastOp}) after ${JSON.stringify(ops)}`)
+    if (step % (Number(process.env.OTTER_DELTA_EVERY) || 20) === 0) {
+      compareWithFull(`random step ${step} (${lastOp}) after ${JSON.stringify(ops)}`)
+      compareWithRewrite(`random step ${step} (${lastOp})`, [...live.values()].filter(paper => touched.get(paper.paperId) !== paper.versionName))
+      touched = new Map([...live.values()].map(paper => [paper.paperId, paper.versionName]))
+    }
   }
   ok(`deltas: 200 random steps ${JSON.stringify(ops)} match a whole recompute every ${Number(process.env.OTTER_DELTA_EVERY) || 20} steps`)
 }
