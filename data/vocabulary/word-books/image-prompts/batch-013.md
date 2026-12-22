@@ -280,7 +280,7 @@
 | 272 | draw sth from sth | 短语 从……取材；从……汲取（灵感等） | The painter draws ideas from nature. | 新写已批 | person | nature | A painter sketches wildflowers in a meadow. |
 | 273 | draw sth from sth | 短语 引起（某方的反应）；赢得（某方的支持） | In the silence, each sound drew looks from other readers. | 真题 | people | school | Readers in a quiet library turn to look at a boy who dropped a book. |
 | 274 | for fear of | 短语 唯恐；因为担心…… | She tiptoed for fear of waking the baby. | 新写已批 | person | home | A bedroom: a girl tiptoes past a cot where a baby is fast asleep, the baby's face visible, her finger on her lips. |
-| 275 | go to waste | 短语 白白浪费掉；没能得到利用 | Don't let the food go to waste. | 新写已批 | hands | home | Hands pack leftover food into boxes after a party. |
+| 275 | go to waste | 短语 白白浪费掉；没能得到利用 | A lot of food went to waste after the party. | 新写已批 | hands | home | A kitchen after a party: hands scraping plates of half-eaten food into a full bin. |
 | 276 | helpful | adj. 乐于助人的 | The helpful boy carried the old man's bags. | 新写已批 | people | street | A boy carries shopping bags for an old man up a street. |
 | 277 | in need of | 短语 需要…… | The old house is in need of paint. | 新写已批 | none | home | An old wooden house with peeling paint. |
 | 278 | leave | v. 把……交给他人照管 | We left the dog with our neighbour. | 新写已批 | people | home | A family hands a dog's leash to a smiling neighbour. |
@@ -327,3 +327,5 @@
 | 319 | poverty | n. 贫困 | Poverty showed in the patched roof and old shoes. | 新写已批 | none | home | A small house with a patched tin roof and a pair of worn, mended shoes on the step. |
 
 缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 104 张、第 151 张、第 250 张、第 274 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 275 张。

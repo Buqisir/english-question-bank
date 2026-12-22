@@ -44,7 +44,7 @@
 | 36 | carbon | n. 碳；碳元素 | Diamonds and pencil lead are both made of carbon. | 新写已批 | none | close-up | Close-up on a table: a diamond ring lying next to two sharpened pencils and pencil shavings. |
 | 37 | case | n. 案件；待处理的事项 | The police are investigating the case. | 新写已批 | people | street | At night, two detectives shine a flashlight on the broken window of a small shop. |
 | 38 | challenge | n. 挑战活动；挑战赛 | She joined a thirty-day running challenge. | 新写已批 | person | street | At dawn, a girl runs along a riverside path, a small fitness band on her wrist, the city still asleep. |
-| 39 | charge | v. 收费；收取费用 | The museum doesn't charge for children. | 新写已批 | people | public | A museum ticket counter: the staff member waves a child through the gate while the parent pays for one adult ticket. |
+| 39 | charge | v. 收费；收取费用 | The swimming pool charges visitors a small fee. | 新写已批 | people | public | A pool entrance: a ticket seller taking coins from a mother with two children carrying swimming rings. |
 | 40 | chat | v. 聊天；闲谈 | Two old friends chatted over tea. | 新写已批 | people | public | Two elderly women at a teahouse table, teacups and a teapot between them, chatting cheerfully. |
 | 41 | chest | n. 大箱子；储物箱 | The wooden chest is full of old toys. | 新写已批 | none | home | An open wooden chest in an attic full of old toys: a teddy bear, blocks, a toy train. |
 | 42 | circus | n. （古罗马）环形竞技场；战车赛场 | Chariots raced around the circus in ancient Rome. | 新写已批 | people | sport | A wide view of an ancient Roman chariot racing arena: two horse-drawn chariots race on the track, crowds on stone stands. |
@@ -381,7 +381,7 @@
 | 376 | press | v. 把（东西）硬塞给 | Grandma pressed some money into my hand. | 新写已批 | hands | close-up | Close-up: an old woman's hands fold a young person's fingers around some folded banknotes. |
 | 377 | pressure | v. 向……施压 | The villagers pressured the factory to clean up the river. | 新写已批 | people | work | Outside a factory gate, villagers hold up jars of dirty river water to a manager. |
 | 378 | procedure | n. 医疗操作 | The procedure took two hours. | 新写已批 | people | public | An operating room: surgeons in masks bend over a patient under bright lights. |
-| 379 | process | v. （按程序）处理 | He couldn’t process the return. | 真题 | people | public | A shop counter: a cashier shakes her head apologetically at a customer holding a box. |
+| 379 | process | v. （按程序）处理 | The clerk processed the return in two minutes. | 真题 | people | public | A shop counter: a cashier scanning a returned box and handing banknotes back to a customer. |
 | 380 | process | v. 加工 | Workers process fish at the port every morning. | 新写已批 | hands | work | Gloved hands clean and pack fish into a box of ice on a long port table. |
 | 381 | profession | n. 某一职业界 | Many students are curious about the law and ask how they can join the profession. | 真题 | people | school | A law school open day: students crowd around a lawyer in a suit, asking questions. |
 | 382 | professional | adj. 出自专业人员的 | They got professional help to move the piano. | 新写已批 | people | home | A staircase: two removal workers with straps carry an upright piano up the steps. |
@@ -510,7 +510,7 @@
 | 505 | enter into a contract | 短语 订立合同 | The two companies entered into a contract. | 新写已批 | people | work | An office meeting room: two business people sign papers on a table, then shake hands. |
 | 506 | figure (sth) out | 短语 搞清楚；想明白 | He finally figured out how the old clock works. | 新写已批 | person | home | A workbench: a boy studies the open back of an old clock, its gears spread on a cloth, a small smile. |
 | 507 | fly the nest | 短语 （子女）离开父母家独立生活 | Her sons have all flown the nest. | 新写已批 | people | home | A front gate: an older woman waves goodbye as her grown son drives off with a car full of boxes. |
-| 508 | gain weight | 动词短语 体重增加；长胖 | He eats a lot but never gains weight. | 新写已批 | people | street | A street café: a slim couple eat a big plate of pasta happily. |
+| 508 | gain weight | 动词短语 体重增加；长胖 | Our cat gained weight over the winter. | 新写已批 | people | street | A kitchen: a very round cat squeezing halfway through a small cat door, a full food bowl beside it. |
 | 509 | gather sth up | 短语 收拢；拿齐（物品） | I gathered up my wallet and room key and set off. | 真题 | hands | public | A hotel bedside table: a hand scoops up a wallet and a room key card. |
 | 510 | get into a panic | 短语 惊慌起来；陷入恐慌 | He got into a panic when his head got stuck. | 新写已批 | person | home | A boy has got his head stuck between two chair bars and is panicking, arms flailing. |
 | 511 | hide and seek | 短语 捉迷藏 | Young children across the globe enjoy playing games of hide and seek. | 真题 | people | nature | A garden: one child counts with eyes covered against a tree while others hide behind bushes and a shed. |
@@ -625,7 +625,7 @@
 | 622 | sharp | adj. 犀利的 | Her sharp comments made the whole meeting go quiet. | 新写已批 | people | work | In a meeting room, a woman finishes speaking with a calm face while the others at the table sit silent, one looking down at his papers. |
 | 623 | shock | n. 令人震惊的事 | The news came as a shock to everyone. | 新写已批 | people | home | In a living room, a family stands frozen in front of the TV, one hand over a mouth, another person still holding a dish. |
 | 624 | sight | v. 发现 | The sailors sighted land at dawn. | 新写已批 | people | nature | On the deck of a sailing ship at dawn, sailors at the bow lean forward looking at a dark island appearing on the horizon. |
-| 625 | soul | n. 人 | There wasn't a soul on the beach. | 新写已批 | none | nature | A long empty beach at dawn, waves rolling in, a few seagulls and a single beach umbrella folded up. |
+| 625 | soul | n. 人 | A few brave souls swam in the icy lake. | 新写已批 | none | nature | An icy lake in winter: four swimmers in woolly hats wading in among floating ice. |
 | 626 | specific | adj. 具体明确的 | Please give me a specific example. | 已批 | people | school | In a classroom, a teacher leans on her desk listening while a student stands and holds up a real leaf to show the class as his example. |
 | 627 | stage | n. 戏剧界 | She has worked on the stage for thirty years. | 新写已批 | person | public | Backstage, an older actress sits at a mirror ringed with bulbs, putting on stage make-up, costumes hanging on a rail behind her. |
 | 628 | string | v. 串联 | The toddler can now string a few words together. | 新写已批 | people | home | On a living room rug, a toddler talks to his grandmother, who listens with delight while holding a picture book open. |
@@ -674,3 +674,5 @@
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 412 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 630 张 super（双倍马拉松）改判不配图撤图。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 39、379、508、625 张。

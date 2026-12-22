@@ -135,7 +135,7 @@
 | 127 | bookshop | n. 书店 | We spent an hour in the little bookshop. | 新写已批 | people | public | Two friends browse in a cosy little bookshop with books piled to the ceiling. |
 | 128 | campsite | n. 露营地 | We put up our tent at the campsite by the lake. | 新写已批 | people | nature | Two people stake a tent at a lakeside campsite. |
 | 129 | check (sb/sth) out | 短语 结账离开；办理退房 | We checked out of the hotel early. | 新写已批 | people | travel | A family with suitcases hands key cards to a hotel receptionist. |
-| 130 | come down | 短语 下来；从高处落下 | The cat won't come down from the tree. | 新写已批 | none | nature | A cat clinging to a high branch of a tree. |
+| 130 | come down | 短语 下来；从高处落下 | The cat came down from the tree for its dinner. | 新写已批 | none | nature | A tree: a cat climbing down the trunk tail first, a bowl of food on the grass below. |
 | 131 | downstream | adj. 下游的；顺流而下的 | The downstream villages were flooded. | 新写已批 | none | nature | A river spilling over its banks into villages further down the valley. |
 | 132 | hold (sb/sth) back | 短语 阻挡；遏制（前进或蔓延） | Sandbags held back the flood. | 新写已批 | none | street | A wall of sandbags keeping floodwater away from a row of houses. |
 | 133 | lighthouse | n. 灯塔 | The lighthouse shines over the dark sea. | 新写已批 | none | nature | A lighthouse on a rocky point sending a beam over the night sea. |
@@ -169,7 +169,7 @@
 | 161 | lengthy | adj. 冗长的；持续很久的 | The meeting was lengthy, and everyone was tired. | 新写已批 | people | work | People slumped around a meeting table, one yawning, cups empty. |
 | 162 | password | n. 密码；口令 | She covered the keyboard as she typed her password. | 新写已批 | hands | close-up | One hand shields the other as it types on a laptop keyboard. |
 | 163 | red | adj. 脸红的 | The woman’s face immediately turned red with embarrassment. | 真题 | person | public | A woman covers her flushed cheeks with her hands, embarrassed, after dropping a tray. |
-| 164 | room | n. 空间 | There's no room for another chair. | 新写已批 | people | home | A boy holds a chair beside a small crowded dinner table where everyone is squeezed together. |
+| 164 | room | n. 空间 | There is room for one more on the bench. | 新写已批 | people | home | A school lunch table: three students sliding along a bench to leave an open space for a girl holding a tray. |
 | 165 | rough | adj. 粗略的 | She drew a rough sketch of the park. | 新写已批 | hands | close-up | A hand makes quick loose pencil lines of trees and paths on paper. |
 | 166 | taste | n. 品味 | He has good artistic taste. | 真题 | person | home | A man hangs a painting on a wall carefully arranged with frames, pottery and plants. |
 | 167 | voyage | n. 长途航行 | The ship set off on a long voyage. | 新写已批 | none | travel | A tall sailing ship leaving harbour for the open ocean. |
@@ -425,3 +425,5 @@
 12-20 PT 指导线程方向词口径（东、西可借日出日落画；南、北、东南等和表示地区的「西部的」类判 N）：第 352 张 south（向南）改判不配图撤图。
 
 缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 53 张、第 80 张、第 195 张、第 262 张、第 386 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 130、164 张。

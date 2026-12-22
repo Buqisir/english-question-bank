@@ -832,7 +832,7 @@
 
 ## 172. quit（放弃（正在尝试的事））
 - 义项：`w:quit#s1`
-- 例句（新写，Owner 已批）：Don't quit just because the first try is hard. / 别因为第一次很难就放弃。
+- 例句（新写，Owner 已批）：After falling ten times, he quit and walked home. / 别因为第一次很难就放弃。
 - 画面：Two small panels of the same boy learning to ride a bike: left, he falls and looks like giving up; right, he gets up and tries again with his friend's help.
 - 避免：No text.
 - 中文 alt：男孩摔倒后爬起来再试，表示不要放弃。
@@ -1664,7 +1664,7 @@
 
 ## 306. cheat（欺骗；骗取）
 - 义项：`w:cheat#s2`
-- 例句（新写，Owner 已批）：An honest shopkeeper never cheats his customers. / 诚实的店主从不欺骗顾客。
+- 例句（新写，Owner 已批）：The seller cheated customers by pressing on the scale. / 诚实的店主从不欺骗顾客。
 - 画面：A fruit seller weighs apples on a simple scale and turns the scale so the customer can see it clearly; the customer smiles. Two people, one scale, a basket of apples.
 - 避免：No money, no thief; the point is fair, open weighing.
 - 中文 alt：店主把秤转向顾客让她看清，表示不欺骗顾客。
@@ -1752,7 +1752,7 @@
 
 ## 317. recall（回忆）
 - 义项：`w:recall#s1`
-- 例句（已审）：I can't recall where I put my keys. / 我记不起把钥匙放在哪里了。
+- 例句（已审）：Grandma recalled her wedding day as she opened the old box. / 我记不起把钥匙放在哪里了。
 - 画面：A woman stands in a hallway, hand on her forehead, searching her memory; thought bubble shows a coat pocket, a drawer and a table with question-like empty spaces.
 - 避免：No question marks or text.
 - 中文 alt：女子扶额回想钥匙放在哪里。
@@ -4096,7 +4096,7 @@
 
 ## 674. dare（敢）
 - 义项：`w:dare#s1`
-- 例句（已审）：She doesn't dare to ask the teacher a question. / 她不敢问老师问题。
+- 例句（已审）：Only one girl dared to touch the big snake. / 她不敢问老师问题。
 - 画面：In class, a shy girl half-raises her hand, then pulls it back, peeking at the teacher.
 - 避免：No text.
 - 中文 alt：她不敢向老师提问。
@@ -4792,7 +4792,7 @@
 
 ## 778. dismiss（摈弃）
 - 义项：`w:dismiss#s1`
-- 例句（新写，Owner 已批）：Don't dismiss a new idea just because it sounds strange at first. / 不要只因为一个新想法一开始听起来奇怪就不予考虑。
+- 例句（新写，Owner 已批）：The boss dismissed her idea after one quick look. / 不要只因为一个新想法一开始听起来奇怪就不予考虑。
 - 画面：A boy holds up a strange invention (an umbrella with a small fan); two friends laugh and wave it away, but a girl looks at it with interest.
 - 避免：Focus on the friends brushing it off.
 - 中文 alt：朋友不把新点子当回事，表示不予考虑。
@@ -4984,7 +4984,7 @@
 
 ## 810. fantasy（幻想）
 - 义项：`w:fantasy#s1`
-- 例句（已审）：Her dream of becoming a singer is not just a fantasy. / 她成为歌手的梦想不仅仅是幻想。
+- 例句（已审）：In his fantasy, he is a brave knight. / 她成为歌手的梦想不仅仅是幻想。
 - 画面：A girl practises singing in her bedroom with a hairbrush as a microphone; a thought cloud shows her on a big stage singing to a crowd.
 - 避免：No text.
 - 中文 alt：她想象自己站在大舞台上唱歌，表示幻想。
@@ -5795,3 +5795,5 @@
 12-21 PT 指导线程：数值义项（比率、平均）主图和已撤的轮换图口径一致，一起撤：第 22 张 average（平均数）改判不配图撤图。
 
 12-21 PT 指导线程「过生词保图例外」：数值义项在词典和背词里撤图，过生词 3000 词照旧显示原图：第 43 张 billion（十亿）在词典和背词里撤图，过生词单词纸照旧用原图（vocab-only）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组：重画（画完前显示旧图）：第 172、306、317、674、778、810 张。

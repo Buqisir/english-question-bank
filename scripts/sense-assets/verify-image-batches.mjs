@@ -22,6 +22,10 @@
 //   sound-light       释义是声音或光（声/响/音/噪/叫/光/亮/照/闪），scene 里却没写人的反应或投影、亮斑（声音画人的反应，光画投影或亮斑轮廓）
 //   second-party      （020 起为错误，旧批为警告）scene 或 clue 里点了第二方（观众、人群、孩子、学生、球迷、一家人、婴儿、乘客、客人……），draw.people 却是 person：
 //                     Codex 按 person 只画一个人，第二方就缺了（017 抽检 E 类）。改 people 为 people，并在 clue 里写全两方；第二方确实在画外时把画外写进 scene（off-frame / out of the picture）。
+//   second-person     （警告）draw.people 是 person，clue 里却有两种以上的人物名词（lifeguard + boy）：single person 只画一个人，另一个会缺。
+//                     另一个人只露手、在屏幕里或本来就不用画的，看过后写 draw.reviewed: ["second-person"] 免报。
+//   negated-highlight （警告）高亮词前的同一分句里有否定词（not/no/never/without/ended/instead of/says no to…）：图容易只剩反面
+//                     （conventional 配山顶婚礼），021 抽检 F 类。换肯定句；词本身仍看得见的（needle、smog、tolerate），看过后写 draw.reviewed: ["negated-highlight"] 免报。
 //   invisible-thing   例句、释义或 scene 涉及气体、蒸汽、雾、气味、沸腾（gas/steam/vapour/mist/fog/smell/boil…），scene 里却没写看得见的载体
 //                     （冒白汽、起雾的镜子、呼出的白气、翻滚的气泡、捂鼻子的人……），017 抽检 D 类扩展
 //   spaced-hyphen     连字符两边都有空格，或一边有空格（当破折号用了），应改 — 或改写
@@ -41,6 +45,9 @@ const stripOwnSubject = (t) => t
   .replace(/\bkey detail:\s*(an?|the)\s+(\w+\s+){0,2}?(child|kid|baby|toddler)\b/gi, '')
   .replace(/\bfamily\s+(table|kitchen|photos?|pictures?|car|home|house|dog|cat|album|dinner|meal)\b/gi, '')
 const OFF_FRAME = /off[- ]frame|out of (the )?(picture|frame)|outside the frame|not shown/i
+// 「缺第二方」的单数人物：person 只画一个人，clue 里点了两种人就要核
+const PERSON_NOUNS = /\b(boy|girl|man|woman|child|kid|baby|toddler|teacher|student|coach|player|runner|doctor|nurse|patient|driver|passenger|waiter|customer|shopkeeper|farmer|mother|father|mum|dad|grandma|grandpa|friend|lifeguard|swimmer|guide|tourist|visitor|guard|officer|judge|brother|sister|neighbour|clerk|seller|classmate|teammate|audience|crowd|children|people|others|team|men|women)s?\b/gi
+const NEGATED = /\b(not|no|never|without|nobody|none|neither|nor|cannot|hardly|barely|\w+n['’]t|end(s|ed|ing)?|stop(s|ped|ping)?|instead of)\b(?!\s+(at|to|by)\b)/i
 const INVISIBLE = /\b(?!steam (train|engine|locomotive|age|era|ship|boat)s?\b)(gas(es)?|steam(ing|y)?|vapou?rs?|mist(y)?|fog(gy)?|smell(s|ed|ing)?|odou?rs?|scents?|boil(s|ed|ing)?|fumes?)\b/i
 const VISIBLE_CARRIER = /\b(wisps?|puffs?|plumes?|clouds? of|curl(s|ing)?|swirl(s|ing)?|rising|drifting|bubbl(e|es|ing)|shooting|billowing|puffing|pouring out|boil(s|ing)? over|fogged|misted|condensation|white breath|breath (shows|showing|visible)|haze|hazy|blurr(ed|ing)|holding (his|her|their) nose|pinch(es|ing)? (his|her|their) nose|covers? (his|her|their) nose|wrinkl(es|ing)? (his|her|their) nose|sniff(s|ing)?)\b/i
 
@@ -201,6 +208,14 @@ for (const n of batches) {
       const rest = [item.draw?.scene ?? '', item.draw?.clue ?? ''].map(stripOwnSubject).join(' ')
       const hit = rest.match(SECOND_PARTY)
       if (item.draw?.people === 'person' && hit && !OFF_FRAME.test(text)) add(n >= CLUE_REQUIRED_FROM ? 'error' : 'warn', 'second-party', n, item, `person 但写了「${hit[0]}」：${(text.match(new RegExp(`.{0,30}${hit[0]}.{0,20}`, 'i')) ?? [hit[0]])[0]}`)
+      const reviewed = item.draw?.reviewed ?? []
+      const persons = new Set([...String(item.draw?.clue ?? '').matchAll(PERSON_NOUNS)].map((m) => m[1].toLowerCase()))
+      if (item.draw?.people === 'person' && persons.size > 1 && !reviewed.includes('second-person') && !(hit && n >= CLUE_REQUIRED_FROM)) add('warn', 'second-person', n, item, `person 但 clue 里有「${[...persons].join('、')}」`)
+      const sentence = String(item.sentence?.english ?? '')
+      const at = sentence.toLowerCase().indexOf(String(item.sentence?.highlight ?? '').toLowerCase())
+      const before = at > 0 ? sentence.slice(0, at).split(/[,;:.!?–—]/).pop() : ''
+      const negated = before.match(NEGATED)
+      if (item.sentence?.highlight && negated && !reviewed.includes('negated-highlight')) add('warn', 'negated-highlight', n, item, `高亮词前有「${negated[0]}」`)
       const about = `${item.sentence?.english ?? ''} ${item.sense ?? ''} ${item.draw?.scene ?? ''}`.replace(/\bgas (knob|stove|cooker|ring|burner|station|bottle|cylinder)s?\b/gi, '')
       if (INVISIBLE.test(about) && !VISIBLE_CARRIER.test(text)) add('warn', 'invisible-thing', n, item, (about.match(INVISIBLE) ?? [''])[0])
     }

@@ -148,7 +148,7 @@
 | 141 | pair | v. 把……配成一对 | The teacher paired me with a new student. | 新写已批 | people | school | In a classroom, a teacher brings a new student to sit beside a girl, two worksheets on the desk. |
 | 142 | soft | adj. 轻柔的 | She sang a soft song to the baby. | 新写已批 | people | home | A mother sings quietly to a baby in a cot in a dim nursery. |
 | 143 | try | n. 尝试 | Encouraged by his words, I agreed to give it a try. | 真题 | people | sport | At the foot of a climbing wall, a friend gives a nervous girl a thumbs-up as she grips the first hold. |
-| 144 | hope | n. 希望；事情发生的可能性 | Seeing no hope of immediate rescue, Emily decided to spend the night in her car. | 真题 | person | travel | At night, a woman wrapped in a blanket sits in a car stuck in deep snow. |
+| 144 | hope | n. 希望；事情发生的可能性 | The lights of the rescue boat gave them hope. | 真题 | person | travel | A flooded street at dusk: a family on a rooftop standing up and waving as a rescue boat comes toward them. |
 | 145 | wild | adj. 不受约束的 | The garden was left wild. | 新写已批 | none | nature | An overgrown garden with tall flowers, weeds and climbing plants covering an old bench. |
 | 146 | wrong | adj. 不合适的 | He wore the wrong shoes for the hike. | 新写已批 | person | nature | On a muddy mountain trail, a man in shiny dress shoes slips while holding a branch. |
 | 147 | hurry | v. 赶快；匆忙行动 | We hurried to catch the bus. | 新写已批 | people | street | A mother and child run hand in hand toward a bus about to leave. |
@@ -332,7 +332,7 @@
 | 326 | foreigner | n. 外国人 | A foreigner asked us for directions. | 新写已批 | people | street | A tourist holding a map talks to two students on a street corner. |
 | 327 | match | n. 相配的人或物 | The new scarf is a perfect match for her coat. | 新写已批 | person | public | A woman tries on a scarf in a mirror; it goes well with her coat. |
 | 328 | philosopher | n. 哲学家 | The old philosopher sat thinking under a tree. | 新写已批 | person | nature | An old man with a beard sits under a big tree, chin on hand, deep in thought. |
-| 329 | spread | n. 传播 | Washing hands stops the spread of germs. | 新写已批 | hands | close-up | Hands lather soap under a running tap. |
+| 329 | spread | n. 传播 | One open cough can start the spread of a cold on a bus. | 新写已批 | hands | close-up | Inside a bus: a man coughing with an open mouth while the passengers around him lean away and cover their noses. |
 | 330 | upload | v. 上传数据 | She uploaded the photos to her blog. | 新写已批 | hands | close-up | Hands on a laptop keyboard; the screen shows a grid of small photos. |
 | 331 | cover (sb/sth) up | 动词短语 遮住；盖严 | She covered up the cake with a cloth. | 新写已批 | hands | close-up | Hands spread a cloth over a cake on a plate. |
 | 332 | cut out | 短语 剪出；切出 | The kids cut out paper stars. | 新写已批 | hands | close-up | Small hands cut a star out of paper with scissors; finished stars lie on the table. |
@@ -351,7 +351,7 @@
 | 345 | memorize | v. 背熟；记住 | She memorized the poem. | 新写已批 | person | home | A girl with eyes closed recites, a closed book in her lap. |
 | 346 | planner | n. 计划者 | A city planner looks at a model of the new park. | 新写已批 | person | work | A planner bends over a table model of a park with trees and paths. |
 | 347 | pull over | 短语 （司机或车辆）靠边停车 | “Are you sure, Kenny?” Dad asked and slowly pulled over to check. | 真题 | people | travel | A father pulls the family car over to the side of a country road; a boy in the back seat leans forward. |
-| 348 | reach | v. 与……取得联系 | I couldn't reach him by phone. | 新写已批 | person | home | A worried woman holds a phone to her ear, waiting, looking out of a window. |
+| 348 | reach | v. 与……取得联系 | After three tries, she reached her son by phone. | 新写已批 | person | home | A kitchen: an old woman smiling with relief as she talks on the phone, a framed photo of a young man beside her. |
 | 349 | take (sb/sth) back | 短语 把……带回原处；归还 | Please take the books back to the library. | 新写已批 | person | public | A girl drops books into a library return slot. |
 | 350 | thank | intj. 谢谢 | Thanks for the ride! | 新写已批 | people | street | A girl waves from the curb to a friend's mother in a car. |
 | 351 | voice | v. 表达（意见等） | Residents voiced their worries at the town meeting. | 新写已批 | people | public | In a town hall, a resident stands up to speak while others listen in rows. |
@@ -401,3 +401,7 @@
 12-21 PT 指导线程 016 复验（声音画人的反应、光画亮斑轮廓、不靠颜色区分）：第 333 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 55 张、第 235 张、第 257 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 144、348 张。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）第二组：重画（画完前显示旧图）：第 329 张。

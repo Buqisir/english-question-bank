@@ -80,7 +80,7 @@
 | 72 | word | n. 消息 | We got word that our team had won. | 新写已批 | people | school | Kids in a classroom jump up cheering as one holds up a phone. |
 | 73 | bad | adj. 难受的；伤心的；内疚的 | He felt bad about stepping on her drawing. | 新写已批 | people | school | A boy looks guilty at a footprint on a girl's drawing on the floor. |
 | 74 | live with | 短语 接受并应对长期存在的情况；忍受 | Grandpa lives with back pain. | 新写已批 | person | home | An old man stands up slowly from a chair, a hand on his lower back. |
-| 75 | used to | 短语 习惯于；已适应 | City kids are not used to farm animals. | 新写已批 | people | nature | A nervous city boy steps back as a cow sniffs him, a farm girl laughing. |
+| 75 | used to | 短语 习惯于；已适应 | The farm girl is used to big animals. | 新写已批 | people | nature | A cowshed: a small girl calmly brushing a huge cow that leans its head over her shoulder. |
 | 76 | cartoonist | n. 漫画家 | The cartoonist drew a funny cat. | 新写已批 | hands | close-up | A hand draws a funny cat on paper with a pen. |
 | 77 | catch | n. 接住的动作 | Henry Tyler made the catch of the year on the weekend. | 真题 | person | sport | A player dives full stretch to make a catch. |
 | 78 | checkout | n. 酒店退房；退房时间 | Checkout is at noon, so we packed early. | 新写已批 | people | travel | A family zips up suitcases in a hotel room. |
@@ -203,7 +203,7 @@
 | 196 | bad | adj. 变质的；腐坏的 | This milk is bad. | 新写已批 | person | home | A boy sniffs a glass of milk and pulls a face. |
 | 197 | bring (sb/sth) in | 短语 引进；纳入（物种、观点、规则等） | The farm brought in a new kind of sheep. | 新写已批 | none | nature | Woolly sheep of a new breed stepping off a truck onto a farm. |
 | 198 | difficult | adj. （人）难相处的；难应付的 | Our grumpy neighbour is difficult. | 新写已批 | people | home | An old man scowls holding a football that kids kicked into his garden. |
-| 199 | give up on sb/sth | 短语 对某人或某事失去信心；不再抱希望 | The coach never gave up on the weakest player. | 新写已批 | people | sport | A coach stays late to practise passing with one boy. |
+| 199 | give up on sb/sth | 短语 对某人或某事失去信心；不再抱希望 | After an hour, Dad gave up on the old car. | 新写已批 | people | sport | A country roadside: a man walking away with his bag from a broken old car with its bonnet up and tools on the ground. |
 | 200 | go into sth | 短语 （资金、精力等）投入；用于 | Weeks of work went into the wedding cake. | 新写已批 | person | work | A baker adds the last sugar flower to a tall cake. |
 | 201 | great | int. 太好了 | "Great! We won!" shouted my brother. | 新写已批 | people | home | A boy jumps up cheering on the sofa with his sister. |
 | 202 | look | n. 审视 | The doctor took a look at my throat. | 新写已批 | people | public | A doctor looks into a girl's open mouth with a small light. |
@@ -386,3 +386,5 @@
 12-21 PT 指导线程 016 复验：数值义项看真图看不出：第 84 张 double（两倍的；双份的）改判不配图撤图。
 
 缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 11 张、第 224 张、第 356 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（画完前显示旧图）：第 75、199 张。

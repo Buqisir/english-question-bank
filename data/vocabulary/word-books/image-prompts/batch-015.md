@@ -211,7 +211,7 @@
 | 207 | positive | adj. 表示赞许的 | 2 | The coach gave a positive nod after my jump. | 新写已批 | people | sport | A coach nods at a girl climbing off a trampoline. | eqb-v3 -/people：The film received positive reviews from most critics. |
 | 208 | positive | adj. 好的；令人满意的 | 1 升主图 | The doctor had positive news about Dad's leg. | 新写已批 | people | public | A doctor smiles at a family beside a man with a leg cast. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
 | 209 | positive | adj. 好的；令人满意的 | 2 | Our trip was a positive experience for everyone. | 新写已批 | people | travel | Classmates laugh together on a ferry deck. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
-| 210 | positive | adj. 好的；令人满意的 | 3 | The first test of the new kite was positive. | 新写已批 | person | nature | A boy watches his homemade kite rise high above a hill. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
+| 210 | positive | adj. 好的；令人满意的 | 3 | The first flight of the new kite had a positive result. | 新写已批 | person | nature | A boy watches his homemade kite rise high above a hill. | koboyo-icon school/person：The teacher gave positive comments on my essay. |
 | 211 | positive | adj. 积极乐观的 | 1 | Stay positive. | 真题 | person | sport | A girl with a bandaged knee smiles on the team bench. | eqb-v1 nature/-：Exercise has a positive effect on health. |
 | 212 | positive | adj. 积极乐观的 | 2 | Grandma is always positive, even in hospital. | 新写已批 | person | public | An old woman in a hospital bed laughs as she knits. | eqb-v1 nature/-：Exercise has a positive effect on health. |
 | 213 | major | adj. 重要的；重大的 | 1 | The flood caused major damage to the farm. | 新写已批 | none | nature | A farm with a flattened fence and mud across the fields. | eqb-v1 street/-：Traffic is a major problem in big cities. |
@@ -414,8 +414,8 @@
 | 414 | function | v. 运转 | 2 | The old lift still functions. | 新写已批 | people | public | People step into an old iron cage lift in a hall. | eqb-v3 -/none：The old washing machine still functions well. |
 | 415 | function | v. 起……的作用 | 1 | The sofa functions as a bed for guests. | 新写已批 | none | home | A sofa made up with a pillow and blanket. | eqb-v3 nature/people：The big tent now functions as a hospital. |
 | 416 | function | v. 起……的作用 | 2 | This old bus now functions as a library. | 新写已批 | people | street | Children climb into a bus lined with bookshelves. | eqb-v3 nature/people：The big tent now functions as a hospital. |
-| 417 | memory | n. 记忆；记忆系统 | 1 | The smell of bread brought back a memory of Grandma's kitchen. | 新写已批 | person | home | A woman pauses, eyes closed, holding a warm loaf. | eqb-v3 close-up/people：The trip left a lasting memory. |
-| 418 | memory | n. 记忆；记忆系统 | 2 | The old song stirred a memory of summer camp. | 新写已批 | person | travel | Inside a car: a young woman smiles while driving as music plays, a photo of a summer camp bonfire clipped to the driver's sun visor above her. | eqb-v3 close-up/people：The trip left a lasting memory. |
+| 417 | memory | n. 记忆；记忆系统 | 1 | Grandpa's memory is still sharp at ninety. | 新写已批 | person | home | A card table at home: a ninety-year-old man turning over the last matching pair in a memory card game, the other pairs in neat piles beside him. | eqb-v3 close-up/people：The trip left a lasting memory. |
+| 418 | memory | n. 记忆；记忆系统 | 2 | The taxi driver has an amazing memory for streets. | 新写已批 | person | travel | Inside a taxi in a maze of narrow lanes: a driver turning the wheel confidently, a folded map lying unused on the dashboard. | eqb-v3 close-up/people：The trip left a lasting memory. |
 | 419 | memory | n. 记忆力 | 1 | Chess players need a good memory. | 新写已批 | person | public | A boy at a chess table recalls a move with eyes closed. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 420 | memory | n. 记忆力 | 2 | Elephants have excellent memories. | 新写已批 | none | nature | An elephant herd walking to a water hole. | eqb-v3 -/people：My grandfather has an amazing memory for old stories. |
 | 421 | memory | n. 回忆；记得的经历 | 1 | Those trips are among my fondest memories. | 真题 | person | home | A girl smiles over a photo album on her bed. | eqb-v3 travel/people：The trip to the mountains is one of my best memories. |
@@ -511,3 +511,5 @@
 12-20 PT 指导线程 016 抽检 C 类（高亮词在句子次要位置，改新写句）：第 79 张、第 240 张、第 242 张、第 255 张、第 277 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
 
 缺第二方共性重画（017 抽检 E 类，指导线程 12-21 PT）：画面要的另一方没画出来：第 107 张、第 128 张、第 393 张按 clue 重画（出图文件名加 r，画完前继续显示旧图）。
+
+12-21 PT 共性修复（义项错位、否定句画反、第二方缺席、代词开头）：重画（旧图先不显示）：第 417、418 张；只换例句：第 210 张。
