@@ -518,12 +518,23 @@ export function createPaperDictionaryRuntime({
     return asset ? { asset } : {}
   }
 
+  // found、left、means 这类词头又是别的词的变形（BUB-561）：带上原形的几个常用义，每义一句例句，先挑用到这个词形的句子。
+  function formBaseOf(entry, viewSenses) {
+    const base = otter.formBase(entry.entryId)
+    if (!base) return {}
+    const usesForm = new RegExp(`\\b${base.form}\\b`, 'iu')
+    const senses = dedupeEntryAssets(viewSenses(base.senses)).map(sense => ({ ...sense,
+      examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean) }))
+    return { formBase: { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
+      form: base.form, label: base.label, first: base.first, senses } }
+  }
+
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
   async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
     if (!entry) return null
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
-    const senses = entry.senses.map(sense => ({
+    const viewSenses = list => list.map(sense => ({
       ...sense,
       // 义项资产表（BUB-519）：能给学生看的图和它的图注，词典和背词共用。
       ...withAsset(sense.senseId),
@@ -535,6 +546,7 @@ export function createPaperDictionaryRuntime({
           : { ...example, source: { label: example.source.label, linkable: false } }]
       }),
     }))
+    const senses = viewSenses(entry.senses)
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
     let frequency = null
     const side = forPassages ? null : sideReads(context)
@@ -556,7 +568,7 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    return { ...entry, senses: dedupeEntryAssets(senses), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    return { ...entry, senses: dedupeEntryAssets(senses), ...(forPassages ? {} : formBaseOf(entry, viewSenses)), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 

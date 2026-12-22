@@ -160,6 +160,8 @@ export type OtterEntry = {
   frequencySource?: 'index'
   /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
   redirectedFrom?: string
+  /** 词头又是别的词的变形（found 是 find 的过去式，BUB-561）：原形的几个常用义；first = 卷子里判给原形的更多，排在前面。 */
+  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses'> & { form: string; label: string; first: boolean }
   /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
   mergedHeadwords?: string[]
 }

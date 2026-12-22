@@ -214,17 +214,26 @@ function wordCandidates(word) {
 
 const cards = new Map()
 const examplesBySense = new Map()
+// 教学例句默认跟教学义项走；一个教学义（「努力」「安静的」）在词典里分成两个义项时，逐句指定去处（exampleSenses，BUB-561）。
+const exampleSenses = new Map(Object.entries(teachingPlan.exampleSenses || {}))
+const usedExampleSenses = new Set()
 for (const word of words) {
   for (const row of word.teaching) {
     if (!row.senseId) continue
-    const list = examplesBySense.get(row.senseId) || []
     for (const example of word.g.reviewed.examples) {
-      if (example.teachingSense === row.teachingSense && !list.some((x) => x.english === example.english)) {
-        list.push({ id: `${word.g.entryId}:${example.candidateId}`, english: example.english, chinese: example.chinese, highlight: example.highlight })
-      }
+      if (example.teachingSense !== row.teachingSense) continue
+      const id = `${word.g.entryId}:${example.candidateId}`
+      const senseId = exampleSenses.get(id)?.senseId ?? row.senseId
+      if (exampleSenses.has(id)) usedExampleSenses.add(id)
+      const list = examplesBySense.get(senseId) || []
+      if (!list.some((x) => x.english === example.english)) list.push({ id, english: example.english, chinese: example.chinese, highlight: example.highlight })
+      examplesBySense.set(senseId, list)
     }
-    examplesBySense.set(row.senseId, list)
   }
+}
+for (const [id, { senseId }] of exampleSenses) {
+  if (!usedExampleSenses.has(id)) throw new Error(`teaching-examples-v1: exampleSenses 的 ${id} 找不到这句教学例句`)
+  if (!senseById.has(senseId) || Object.prototype.hasOwnProperty.call(moves, senseId)) throw new Error(`teaching-examples-v1: exampleSenses 的 ${senseId} 不是在用的义项`)
 }
 const plainExample = ({ id, english, chinese, highlight }) => ({ id, english, chinese, highlight })
 for (const [senseId, rule] of Object.entries(teachingPlan.examples)) {

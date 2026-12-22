@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
@@ -311,6 +312,20 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     const { senses } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
     for (const sense of senses) assert(sense.origin !== 'dictionary' || sense.folded, `${sense.senseId}: origin dictionary must be folded`)
   }
+  // form-bases.json (BUB-561): found, left, means… carry their base verb's senses. A stale file would list withdrawn
+  // senses or drop a new shared form, so it must equal what build-form-bases.mjs builds now.
+  const formBases = readFormBases(dataDir)
+  const rootDir = path.resolve(import.meta.dirname, '..')
+  assert.deepEqual(formBases, buildFormBases(rootDir), 'form-bases.json is stale: run scripts/paper-dictionary/otter-index/build-form-bases.mjs')
+  const formDictionary = openOtterDictionary(rootDir)
+  for (const [form, base] of Object.entries(formBases)) {
+    const got = formDictionary.formBase(base.ownId)
+    assert(got && got.senses.length === base.senses.length && got.entry.entryId === base.entryId, `${form} opens its base entry`)
+  }
+  assert.equal(formDictionary.formBase('w:found').first, true, 'found is mostly the past of find, so find comes first')
+  assert.equal(formDictionary.formBase('w:rose').first, formBases.rose.judged.base > formBases.rose.judged.own, 'the judged counts decide the order')
+  assert.equal(formDictionary.formBase('w:find'), null, 'a plain headword has no base section')
+
   // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
   // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.
   const liveSenses = new Set(readdirSync(path.join(dataDir, 'entries'))

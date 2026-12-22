@@ -156,9 +156,16 @@ export function DictionaryEntry(props: EntryProps) {
   const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
   const quickSense = context ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
+  // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
+  const formBase = entry?.formBase
+  const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
+  // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。
+  const baseFirst = quick && !context && !formPick && formBase?.first ? formBase.senses[0] : null
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
-  const forms = entry ? [entry.headword, ...entry.variants, ...entry.forms.map(item => item.form)] : []
+  const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
+  const forms = entry ? formsOf(entry) : []
+  const alternatives = props.density === 'full' ? props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? [] : []
   const verbFirst = props.density === 'full' && !context && verbFormOnly(entry, props.surface)
   const order = (senses: OtterSense[]) => verbFirst ? verbSensesFirst(senses) : senses
   const sections: { title: string; senses: OtterSense[]; folded?: boolean }[] = entry && full ? [
@@ -171,6 +178,41 @@ export function DictionaryEntry(props: EntryProps) {
   if (sections.length && sections.every(section => section.folded || !section.senses.length)) {
     sections[2] = { title: '意思', senses: sections[2].senses }
   }
+
+  /** 一条义项：词性、释义、例句、配图。 */
+  function renderSense(sense: OtterSense, examples: OtterExample[], forms: string[]) {
+    const body = <>
+      <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
+      {examples.length > 0 && <SourceLineList label="例句">
+        {examples.slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
+          <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
+            ranges={example.highlightRanges} layout="sentence" label={example.source.label}
+            href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
+      </SourceLineList>}
+      {examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
+        icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
+        onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
+        {expanded[sense.senseId] ? '收起例句' : `更多例句 ${examples.length - 1}`}
+      </Button>}
+    </>
+    return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
+      {sense.asset ? <div className="otter-sense--figure">
+        <div className="otter-sense-text">{body}</div>
+        <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
+          width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption}
+          sourceNote={sense.asset.borrowed ? borrowedNote(sense.asset.borrowed) : null} />
+      </div> : body}
+    </li>
+  }
+
+  const baseSection = full && formBase ? (
+    <section key="form-base" aria-label={`${formBase.headword} 的${formBase.label}`} className="otter-senses">
+      <h3>{baseTitle}</h3>
+      <ol>{formBase.senses.map(sense => renderSense(sense, sense.examples, formsOf(formBase)))}</ol>
+      <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
+        看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
+    </section>
+  ) : null
 
   return (
     <div className={`otter-entry otter-entry--${props.density}${full ? '' : ' paper-selection-card paper-dictionary-card'}`}
@@ -203,8 +245,8 @@ export function DictionaryEntry(props: EntryProps) {
       {full && Boolean(entry?.mergedHeadwords?.length) && (
         <p className="otter-alternatives">也写作：<span lang="en">{entry?.mergedHeadwords?.join('、')}</span></p>
       )}
-      {props.density === 'full' && Boolean(props.alternatives?.length) && (
-        <p className="otter-alternatives">也可能是：{props.alternatives?.map(({ entryId, headword }, index) => (
+      {alternatives.length > 0 && (
+        <p className="otter-alternatives">也可能是：{alternatives.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
             href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
         ))}</p>
@@ -219,44 +261,24 @@ export function DictionaryEntry(props: EntryProps) {
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {quick && <>
+        {baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>}
         {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
         {formPick?.second && <p className="otter-gloss" data-form-second=""><i lang="en">{formPick.second.pos}</i> {formPick.second.glossZh}</p>}
         {quick.fallback}
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}
       </>}
+      {formBase?.first && baseSection}
       {sections.filter(section => section.senses.length).map(({ title, senses, folded }) => (
         <section key={title} aria-label={title} className="otter-senses">
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
             icon={<DisclosureIcon size={12} expanded={otherOpen} />}>{title}</Button> : <h3>{title}</h3>}
           {(!folded || otherOpen) && <ol>
-            {senses.map(sense => {
-              const body = <>
-                <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
-                {fillFor(sense).length > 0 && <SourceLineList label="例句">
-                  {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
-                    <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
-                      ranges={example.highlightRanges} layout="sentence" label={example.source.label}
-                      href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
-                </SourceLineList>}
-                {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
-                  icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
-                  onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
-                  {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
-                </Button>}
-              </>
-              return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
-                {sense.asset ? <div className="otter-sense--figure">
-                  <div className="otter-sense-text">{body}</div>
-                  <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
-                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption}
-                    sourceNote={sense.asset.borrowed ? borrowedNote(sense.asset.borrowed) : null} />
-                </div> : body}
-              </li>
-            })}
+            {senses.map(sense => renderSense(sense, fillFor(sense), forms))}
           </ol>}
         </section>
       ))}
+      {!formBase?.first && baseSection}
       {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">

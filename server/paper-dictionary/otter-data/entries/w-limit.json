@@ -132,6 +132,25 @@
             "start": 60,
             "end": 65
           }
+        },
+        {
+          "exampleId": "w:limited#e-2019326e80e2cc2d",
+          "text": "Determined to make a change, he started eating only during certain hours of the day and limited himself to 1,200 calories, drinking tea or black coffee until dinner.",
+          "source": {
+            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
+            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 95
+          }
         }
       ]
     },

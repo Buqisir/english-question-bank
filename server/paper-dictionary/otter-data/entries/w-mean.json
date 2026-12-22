@@ -146,6 +146,25 @@
             "start": 43,
             "end": 47
           }
+        },
+        {
+          "exampleId": "w:means#e-9f48910838eac869",
+          "text": "As an education researcher and former high school history teacher, I know that history class can stimulate critical thinking – but only if teachers and schools understand what it really means.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 186,
+            "end": 191
+          }
         }
       ]
     },
@@ -216,6 +235,25 @@
           "target": {
             "start": 33,
             "end": 38
+          }
+        },
+        {
+          "exampleId": "w:means#e-90f3810659a20c53",
+          "text": "That means Maughan has to follow his planned path very carefully.",
+          "source": {
+            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
+            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
+            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-b:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 10
           }
         }
       ]

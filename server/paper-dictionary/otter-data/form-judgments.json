@@ -1,0 +1,342 @@
+{
+ "version": 1,
+ "note": "生产词典索引一次只读计数（2026-12-21 20:07 PT，已判义的行）：词形 → 义项 → 次数。用来决定 found 这类词先列原形还是本词条，build-form-bases.mjs 读它；要更新就重数一次替换。",
+ "forms": {
+  "being": {
+   "w:be#s2": 6,
+   "w:be#s6": 99,
+   "w:being#s1": 2,
+   "w:being#s2": 3,
+   "w:being#s4": 150,
+   "w:being#s5": 63
+  },
+  "bit": {
+   "w:bit#s1": 12,
+   "w:bite#s1": 1,
+   "w:bite#s6": 2
+  },
+  "building": {
+   "w:build#s1": 21,
+   "w:build#s2": 28,
+   "w:building#s1": 89,
+   "w:building#s2": 33,
+   "w:building#s3": 6
+  },
+  "classified": {
+   "w:classify#s1": 1
+  },
+  "crowded": {
+   "w:crowd#s2": 2,
+   "w:crowded#s1": 61
+  },
+  "deepening": {
+   "w:deepen#s1": 1
+  },
+  "disabled": {
+   "w:disabled#s1": 12,
+   "w:disabled#s2": 2,
+   "w:disabled#s3": 7,
+   "w:disabled#s4": 1
+  },
+  "disadvantaged": {
+   "w:disadvantaged#s1": 4
+  },
+  "disappointed": {
+   "w:disappoint#s1": 1,
+   "w:disappointed#s1": 30
+  },
+  "discouraging": {
+   "w:discouraging#s1": 2
+  },
+  "endangered": {
+   "w:endangered#s1": 34,
+   "w:endangered#s2": 2
+  },
+  "feeling": {
+   "w:feel#s1": 90,
+   "w:feel#s2": 2,
+   "w:feel#s3": 1,
+   "w:feel#s4": 3,
+   "w:feel#s6": 1,
+   "w:feeling#s1": 57,
+   "w:feeling#s2": 4,
+   "w:feeling#s3": 5,
+   "w:feeling#s6": 32,
+   "w:feeling#s7": 1
+  },
+  "finding": {
+   "w:find#s1": 79,
+   "w:find#s2": 12,
+   "w:find#s3": 2,
+   "w:finding#s1": 45,
+   "w:finding#s4": 5,
+   "w:finding#s5": 1
+  },
+  "found": {
+   "w:find#s1": 90,
+   "w:find#s2": 125,
+   "w:find#s3": 9,
+   "w:find#s7": 1,
+   "w:found#s4": 50,
+   "w:found#s5": 78,
+   "w:found#s6": 18,
+   "w:found#s7": 24,
+   "w:found#s8": 9,
+   "w:found#s9": 27
+  },
+  "gifted": {
+   "w:gift#s4": 1,
+   "w:gifted#s1": 8,
+   "w:gifted#s2": 1
+  },
+  "housing": {
+   "w:house#s7": 2,
+   "w:housing#s1": 49
+  },
+  "lay": {
+   "w:lay#s12": 1,
+   "w:lay#s4": 3,
+   "w:lay#s6": 4,
+   "w:lie#s2": 16,
+   "w:lie#s3": 17,
+   "w:lie#s4": 7
+  },
+  "left": {
+   "w:leave#s1": 74,
+   "w:leave#s2": 53,
+   "w:leave#s3": 51,
+   "w:leave#s4": 2,
+   "w:left#s1": 24,
+   "w:left#s11": 26,
+   "w:left#s2": 10,
+   "w:left#s3": 9,
+   "w:left#s5": 3,
+   "w:left#s6": 5,
+   "w:left#s7": 6
+  },
+  "limited": {
+   "w:limit#s1": 8,
+   "w:limited#s1": 126,
+   "w:limited#s2": 27,
+   "w:limited#s4": 1
+  },
+  "living": {
+   "w:live#s1": 20,
+   "w:live#s2": 5,
+   "w:live#s3": 7,
+   "w:living#s1": 43,
+   "w:living#s2": 2,
+   "w:living#s3": 18,
+   "w:living#s4": 48,
+   "w:living#s5": 54
+  },
+  "lost": {
+   "w:lose#s1": 33,
+   "w:lose#s2": 10,
+   "w:lose#s3": 6,
+   "w:lost#s1": 18,
+   "w:lost#s10": 2,
+   "w:lost#s2": 33,
+   "w:lost#s3": 2,
+   "w:lost#s4": 14,
+   "w:lost#s7": 3,
+   "w:lost#s9": 9
+  },
+  "means": {
+   "w:mean#s1": 42,
+   "w:mean#s2": 29,
+   "w:means#s1": 27,
+   "w:means#s2": 2,
+   "w:means#s5": 23,
+   "w:means#s6": 13,
+   "w:means#s7": 3
+  },
+  "meeting": {
+   "w:meet#s1": 12,
+   "w:meet#s10": 2,
+   "w:meet#s12": 1,
+   "w:meet#s2": 6,
+   "w:meet#s3": 9,
+   "w:meet#s4": 2,
+   "w:meet#s7": 1,
+   "w:meeting#s1": 168,
+   "w:meeting#s2": 15,
+   "w:meeting#s3": 3,
+   "w:meeting#s4": 7,
+   "w:meeting#s5": 4,
+   "w:meeting#s6": 1
+  },
+  "misleading": {
+   "w:misleading#s1": 5
+  },
+  "missing": {
+   "w:miss#s3": 1,
+   "w:miss#s4": 9,
+   "w:miss#s5": 4,
+   "w:miss#s8": 2,
+   "w:missing#s1": 20,
+   "w:missing#s2": 17,
+   "w:missing#s4": 1,
+   "w:missing#s5": 4,
+   "w:missing#s6": 2
+  },
+  "misunderstanding": {
+   "w:misunderstanding#s1": 6
+  },
+  "multitasking": {
+   "w:multitasking#s1": 3
+  },
+  "parking": {
+   "w:parking#s1": 87
+  },
+  "personalized": {
+   "w:personalized#s1": 15
+  },
+  "rating": {
+   "w:rate#s4": 2,
+   "w:rating#s1": 6
+  },
+  "recording": {
+   "w:record#s3": 25,
+   "w:record#s4": 1,
+   "w:recording#s1": 4,
+   "w:recording#s3": 6,
+   "w:recording#s5": 2
+  },
+  "refined": {},
+  "rose": {
+   "w:rise#s1": 6,
+   "w:rise#s13": 2,
+   "w:rise#s2": 4,
+   "w:rise#s3": 1,
+   "w:rise#s4": 1,
+   "w:rose#s1": 8,
+   "w:rose#s2": 10
+  },
+  "saving": {
+   "w:save#s1": 4,
+   "w:save#s2": 4,
+   "w:save#s3": 10,
+   "w:save#s5": 3,
+   "w:save#s6": 2,
+   "w:save#s7": 6,
+   "w:saving#s10": 1,
+   "w:saving#s11": 3,
+   "w:saving#s3": 3,
+   "w:saving#s5": 4,
+   "w:saving#s6": 1
+  },
+  "saying": {
+   "w:say#s1": 92,
+   "w:say#s3": 5,
+   "w:saying#s1": 23,
+   "w:saying#s2": 2,
+   "w:saying#s3": 16
+  },
+  "setting": {
+   "w:set#s12": 1,
+   "w:set#s25": 1,
+   "w:set#s27": 1,
+   "w:set#s28": 1,
+   "w:set#s7": 1,
+   "w:set#s8": 42,
+   "w:setting#s1": 24,
+   "w:setting#s12": 1,
+   "w:setting#s13": 1,
+   "w:setting#s2": 4,
+   "w:setting#s3": 4,
+   "w:setting#s7": 2,
+   "w:setting#s8": 1
+  },
+  "softened": {
+   "w:soften#s2": 4
+  },
+  "softening": {
+   "w:soften#s1": 1,
+   "w:soften#s2": 2
+  },
+  "specialized": {
+   "w:specialize#s2": 1,
+   "w:specialized#s1": 7
+  },
+  "surrounding": {
+   "w:surround#s1": 2,
+   "w:surrounding#s1": 20,
+   "w:surrounding#s2": 1,
+   "w:surrounding#s3": 1,
+   "w:surrounding#s5": 1
+  },
+  "swimming": {
+   "w:swim#s1": 18,
+   "w:swimming#s1": 74,
+   "w:swimming#s2": 3
+  },
+  "thinking": {
+   "w:think#s1": 22,
+   "w:think#s2": 6,
+   "w:think#s3": 7,
+   "w:think#s4": 1,
+   "w:thinking#s1": 120,
+   "w:thinking#s2": 33,
+   "w:thinking#s3": 37,
+   "w:thinking#s4": 3
+  },
+  "thought": {
+   "w:think#s1": 134,
+   "w:think#s2": 30,
+   "w:think#s3": 26,
+   "w:think#s4": 9,
+   "w:thought#s1": 22,
+   "w:thought#s2": 29,
+   "w:thought#s3": 6,
+   "w:thought#s4": 52,
+   "w:thought#s5": 7,
+   "w:thought#s6": 3,
+   "w:thought#s7": 7
+  },
+  "training": {
+   "w:train#s2": 30,
+   "w:train#s4": 1,
+   "w:training#s1": 104,
+   "w:training#s2": 114,
+   "w:training#s3": 5
+  },
+  "unfolding": {
+   "w:unfold#s1": 2,
+   "w:unfold#s2": 1
+  },
+  "upgrading": {
+   "w:upgrade#s2": 2
+  },
+  "used": {
+   "w:use#s1": 239,
+   "w:use#s10": 4,
+   "w:used#s1": 11,
+   "w:used#s2": 13,
+   "w:used#s4": 36,
+   "w:used#s5": 4
+  },
+  "warning": {
+   "w:warning#s1": 51
+  },
+  "weakened": {
+   "w:weaken#s1": 3,
+   "w:weakened#s1": 1
+  },
+  "weakening": {
+   "w:weaken#s1": 4,
+   "w:weaken#s2": 1,
+   "w:weakening#s1": 2
+  },
+  "widening": {},
+  "worsening": {
+   "w:worsen#s1": 1,
+   "w:worsen#s2": 3,
+   "w:worsening#s1": 1
+  },
+  "wound": {
+   "w:wound#s1": 13,
+   "w:wound#s4": 1
+  }
+ }
+}

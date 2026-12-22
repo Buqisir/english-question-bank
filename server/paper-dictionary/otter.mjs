@@ -7,6 +7,7 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
@@ -262,6 +263,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const redirectTables = createEntryRedirects({ dataDir: dir })
   const redirects = redirectTables.entries
   const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
+  // 同形词头 → 原形（found → find 的过去式，BUB-561）。
+  const formBases = new Map(Object.entries(readFormBases(dir)).map(([form, base]) => [base.ownId, { form, ...base }]))
   // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
   const keptId = entryId => redirects.get(entryId) ?? entryId
   // 只作为短语开头出现的词（according → according to、kung → kung fu）：单查这个词时进以它开头的短语，
@@ -462,6 +465,14 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     search: (surface, db) => search(surface, db, findId),
     searchId: (surface, db) => search(surface, db, findId)?.entryId ?? null,
     find: surface => entryById(findId(surface)),
+    /** 词头本身又是别的词的变形（found = find 的过去式）：原形、叫法、先列的义项；first = 卷子里判给原形的更多。 */
+    formBase(entryId) {
+      const base = formBases.get(entryId)
+      const entry = base && entryById(base.entryId)
+      if (!entry) return null
+      const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
+      return senses.length ? { entry, form: base.form, label: base.label, first: base.judged.base > base.judged.own, senses } : null
+    },
     relatedPhrases(entry) {
       return [...new Set(entry.relatedPhrases)]
         .map(id => phraseEntries.get(id))

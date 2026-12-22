@@ -138,6 +138,25 @@
             "start": 2,
             "end": 6
           }
+        },
+        {
+          "exampleId": "w:feeling#e-c9e6609a3d1bc84f",
+          "text": "Researchers explained as children grow older, they become more concerned with feeling at ease – even if their actions might not be moral.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 85
+          }
         }
       ]
     },
@@ -210,6 +229,25 @@
             "start": 24,
             "end": 28
           }
+        },
+        {
+          "exampleId": "w:feeling#e-58d4a6b74aa42d74",
+          "text": "Slowly, the idea that he might actually help me stopped feeling so terrifying.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年12月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:writing-continuation:6",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 63
+          }
         }
       ]
     },
@@ -280,6 +318,25 @@
           "target": {
             "start": 34,
             "end": 39
+          }
+        },
+        {
+          "exampleId": "w:feeling#e-f5a0f62152f75681",
+          "text": "As Sandstrom, a well-known psychologist, explains, “That sense of community is a huge thing we get from talking to strangers – it’s just feeling there’s this shared humanity and that we are seen by other people and valued by other people.” This feeling helps people recognize themselves as part of a community.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 137,
+            "end": 144
           }
         }
       ]
@@ -417,6 +474,25 @@
           "target": {
             "start": 25,
             "end": 29
+          }
+        },
+        {
+          "exampleId": "w:feeling#e-87aebffa85816a40",
+          "text": "Walking the streets, seeing the landscapes and feeling the atmosphere of a novel’s setting deepens my understanding of the story.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 54
           }
         }
       ]

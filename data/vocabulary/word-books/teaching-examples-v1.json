@@ -1,6 +1,6 @@
 {
  "schemaVersion": "word-books-teaching-examples-v1",
- "note": "书里所有卡都没有教学例句的 211 个词（规划 12-17/18 定）：attach 按卡 key 给现有卡挂这个词自己的已审例句（同义不同词性也算挂得上）；teachingCards 是教学义的例句一句都挂不上现有卡时补出的卡（新 key，增量），在这个词的卡里排在主卡后面、按教学义顺序；examples 覆盖某义项卡上的教学例句（only 只留这几句，add 新写句）。status new-pending-owner 是新写句，Owner 批之前不上卡。 teachingCards 带 held 的行先不出卡。 Owner 12-18 卡片批了 5 句新写句（murder/commit/abuse/strike 4 句整批 + bless \"Bless you!\"），已改 new-owner-approved，bless 卡放出。",
+ "note": "书里所有卡都没有教学例句的 211 个词（规划 12-17/18 定）：attach 按卡 key 给现有卡挂这个词自己的已审例句（同义不同词性也算挂得上）；teachingCards 是教学义的例句一句都挂不上现有卡时补出的卡（新 key，增量），在这个词的卡里排在主卡后面、按教学义顺序；examples 覆盖某义项卡上的教学例句（only 只留这几句，add 新写句）。status new-pending-owner 是新写句，Owner 批之前不上卡。 teachingCards 带 held 的行先不出卡。 Owner 12-18 卡片批了 5 句新写句（murder/commit/abuse/strike 4 句整批 + bless \"Bless you!\"），已改 new-owner-approved，bless 卡放出。 exampleSenses 把单句教学例句挂到指定义项（同一教学义在词典里分成两个义项时用；BUB-561）。",
  "attach": [
   {
    "cardKey": "sense:w:solar#w:solar#s1",
@@ -2749,6 +2749,36 @@
      "status": "new-owner-approved"
     }
    ]
+  }
+ },
+ "exampleSenses": {
+  "gaokao-frequency-0368-effort:a": {
+   "senseId": "w:effort#s2",
+   "why": "made a great effort to improve：为做成某事的努力"
+  },
+  "gaokao-frequency-0802-quiet:b": {
+   "senseId": "w:quiet#s2",
+   "why": "The town is quiet：说的是地方"
+  },
+  "gaokao-frequency-0459-real:b": {
+   "senseId": "w:real#s3",
+   "why": "a real talent：加强语气"
+  },
+  "gaokao-frequency-1347-carbon:b": {
+   "senseId": "w:carbon#s2",
+   "why": "carbon emissions：碳排放"
+  },
+  "gaokao-frequency-0611-choice:c": {
+   "senseId": "w:choice#s2",
+   "why": "no choice but：选择的余地"
+  },
+  "gaokao-frequency-0186-idea:b": {
+   "senseId": "w:idea#s4",
+   "why": "have no idea：对某事的了解"
+  },
+  "gaokao-frequency-0555-role:c": {
+   "senseId": "w:role#s3",
+   "why": "the role of team leader：职务"
   }
  }
 }

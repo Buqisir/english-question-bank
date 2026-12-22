@@ -151,6 +151,25 @@
             "start": 22,
             "end": 25
           }
+        },
+        {
+          "exampleId": "w:used#e-fe3943573f605aa2",
+          "text": "They also carry mechanical energy that can be used for free.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 50
+          }
         }
       ]
     },

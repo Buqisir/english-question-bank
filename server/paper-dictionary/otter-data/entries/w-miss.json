@@ -305,6 +305,26 @@
             "start": 50,
             "end": 56
           }
+        },
+        {
+          "exampleId": "w:missing#e-fc03665f74e26579",
+          "text": "She regrets missing the show.",
+          "source": {
+            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
+            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
+            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:listening.short-dialogue",
+            "locator": {
+              "question": 4,
+              "questionId": "question:listening:4",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
         }
       ]
     },
@@ -375,6 +395,25 @@
           "target": {
             "start": 123,
             "end": 129
+          }
+        },
+        {
+          "exampleId": "w:missing#e-ad9924134b982156",
+          "text": "I worry I’m missing some parental duty, so I pick up my phone and open the camera app.",
+          "source": {
+            "paperId": "paper-mock-chongqing-nankai-2026-m2",
+            "paperTitle": "重庆市高2026届高三第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
           }
         }
       ]

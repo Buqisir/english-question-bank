@@ -135,6 +135,25 @@
             "start": 2,
             "end": 5
           }
+        },
+        {
+          "exampleId": "w:meeting#e-95704eaa68a06da1",
+          "text": "The MBTI personality test may show something you don’t know about yourself and can even be a fun ice-breaker question when meeting new friends.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:seven-choices",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 123,
+            "end": 130
+          }
         }
       ]
     },
@@ -205,6 +224,25 @@
           "target": {
             "start": 28,
             "end": 32
+          }
+        },
+        {
+          "exampleId": "w:meeting#e-b21a55291714513c",
+          "text": "When the package finally arrives, opening it feels like meeting an old friend.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 63
           }
         }
       ]
@@ -277,6 +315,25 @@
             "start": 23,
             "end": 28
           }
+        },
+        {
+          "exampleId": "w:meeting#e-17ad0f837e69054b",
+          "text": "Given the energy consumption, AI adoption won’t slow as firms view it as essential, so a smart strategy is needed to employ AI’s benefits while meeting sustainable goals.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a",
+            "locator": {
+              "paragraph": 11,
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 144,
+            "end": 151
+          }
         }
       ]
     },
@@ -329,6 +386,25 @@
           "target": {
             "start": 0,
             "end": 4
+          }
+        },
+        {
+          "exampleId": "w:meeting#e-972c1706bbbb9158",
+          "text": "The secret to meeting this challenge?",
+          "source": {
+            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
+            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
+            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:grammar-fill",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-jiangsu-2026-03-senior-three-march-survey:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 21
           }
         }
       ]
@@ -547,6 +623,25 @@
           "target": {
             "start": 132,
             "end": 136
+          }
+        },
+        {
+          "exampleId": "w:meeting#e-901b1ebf8f495c67",
+          "text": "Moving quickly and meeting audiences “where they’re at,” Shah says, enables Meet Cute to be “part of the conversation.”",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 26
           }
         }
       ]

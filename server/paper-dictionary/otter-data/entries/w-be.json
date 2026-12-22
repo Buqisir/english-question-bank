@@ -518,6 +518,25 @@
             "start": 52,
             "end": 54
           }
+        },
+        {
+          "exampleId": "w:being#e-8823d05538a1b497",
+          "text": "“Adaptive signals can make sure that the traffic demand that is there is being addressed,” says Alex Stevanovic, a researcher at Florida Atlantic University.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 73,
+            "end": 78
+          }
         }
       ]
     },

@@ -136,6 +136,25 @@
             "start": 51,
             "end": 57
           }
+        },
+        {
+          "exampleId": "w:lost#e-678a345594a7e5bc",
+          "text": "As the economy was in decline, some people in the town had lost their jobs.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 59,
+            "end": 63
+          }
         }
       ]
     },
@@ -206,6 +225,26 @@
           "target": {
             "start": 30,
             "end": 34
+          }
+        },
+        {
+          "exampleId": "w:lost#e-92049a22947df957",
+          "text": "The opposing team lost.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:listening.long-form",
+            "locator": {
+              "question": 9,
+              "questionId": "question:listening:9",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 22
           }
         }
       ]

@@ -144,6 +144,25 @@
             "start": 36,
             "end": 41
           }
+        },
+        {
+          "exampleId": "w:left#e-a25ed4fc212e0864",
+          "text": "After their mother left the room, the children sat thinking about Bernard.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 23
+          }
         }
       ]
     },
@@ -216,6 +235,25 @@
             "start": 94,
             "end": 101
           }
+        },
+        {
+          "exampleId": "w:left#e-740502fa66b6481d",
+          "text": "Spain has lovely white towns and the scent(芳香)of oranges, but it is also a treasury of ancient remains including the cities left by the Greeks, Romans and Arabs.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-a",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 124,
+            "end": 128
+          }
         }
       ]
     },
@@ -287,6 +325,25 @@
             "start": 44,
             "end": 49
           }
+        },
+        {
+          "exampleId": "w:left#e-756a0b0f3e984911",
+          "text": "They put some rice into a pot of water and left it to boil while they made the French toast.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 47
+          }
         }
       ]
     },
@@ -319,6 +376,25 @@
           "target": {
             "start": 96,
             "end": 101
+          }
+        },
+        {
+          "exampleId": "w:left#e-225e8e8931f0e8b9",
+          "text": "Therefore, he was left in the care of Mrs. Hill, an old lady who lived next door.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 22
           }
         }
       ]
