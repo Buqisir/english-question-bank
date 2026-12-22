@@ -390,7 +390,7 @@ const conceptGroups = new Map(readJson(`${PROMPTS}/sense-concepts-v1.json`).grou
 for (const group of conceptGroups.values()) {
   for (const sourceId of group.members) {
     const source = rows.get(sourceId)
-    if (!source?.image?.display || source.image.conceptFrom) continue
+    if (!source?.image?.display || source.image.conceptFrom || source.image.sharedFrom) continue
     const listed = new Set(listedBorrowers(group, sourceId))
     for (const id of listed) if (!group.members.includes(id)) problems.push({ kind: 'concept-borrow-not-member', conceptId: group.conceptId, senseId: id })
     for (const memberId of group.members) {
@@ -423,6 +423,36 @@ for (const group of conceptGroups.values()) {
   }
 }
 
+// ---------- 同义共用图（圈三，指导线程 12-22 PT）----------
+// shared-images-v1.json 逐条写：短语和单词同义（run after / after）、同词名动同义（collapse）等，画面会一模一样的不重画，
+// 共用被借义项的主图或轮换图里钉住的那张（file），配自己的图注例句（必须含这个词条本身），记 sharedFrom。
+// 和概念组借图的区别：这里带自己的图注、词性可以不同；自己已有能显示的图就不借。
+const sharedImages = []
+const sharedTable = readJson(`${PROMPTS}/shared-images-v1.json`)
+const sharedSeen = new Set()
+for (const item of sharedTable.rows) {
+  if (sharedSeen.has(item.senseId)) problems.push({ kind: 'shared-twice', senseId: item.senseId })
+  sharedSeen.add(item.senseId)
+  const { senseId } = resolveSense(item.senseId)
+  const { senseId: fromId } = resolveSense(item.from)
+  if (!senseId || !fromId) { problems.push({ kind: 'shared-sense-gone', senseId: item.senseId, from: item.from }); continue }
+  // 词典合并义项后两边成了同一个：不用借了。
+  if (senseId === fromId) continue
+  const existing = rows.get(senseId)
+  if (existing?.noImage || existing?.image?.display) continue
+  const source = rows.get(fromId)
+  const own = source?.image?.display && !source.image.conceptFrom && !source.image.derivedFrom && !source.image.sharedFrom
+  const image = own ? [source.image, ...(source.rotation ?? [])].find((img) => img.file === item.file) : null
+  if (!image) { problems.push({ kind: 'shared-file-not-shown', senseId, from: fromId, file: item.file }); continue }
+  if (!item.reason) problems.push({ kind: 'shared-without-reason', senseId })
+  const row = rowFor(senseId)
+  if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })
+  const { review, movedFrom, replacedSense, fromWord, teachingSense, caption: _caption, promotesToPrimary: _mark, captionMovedFrom: _moved, ...rest } = image
+  row.image = { ...rest, alt: `配图：${item.sentence.chinese}`, sharedFrom: fromId, displayReason: 'shared-image' }
+  row.caption = captionFrom(item.sentence)
+  sharedImages.push(senseId)
+}
+
 // ---------- 派生词借词根的图（第二版，规划线程 12-19 方案 4.4）----------
 // derived-borrow-v1.json 逐条判过（带理由）的透明派生词：借词根那个义项自己的、能显示的图，记 derivedFrom。
 // 否定和反向词缀一律不借（表里 decision=no）。借来的图本行不带图注（图注例句里是词根，不是这个词）；
@@ -436,7 +466,7 @@ for (const item of derivedTable.rows) {
   const existing = rows.get(item.senseId)
   if (existing?.noImage || existing?.image?.display) continue
   const source = rows.get(item.from)
-  if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
+  if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom || source.image.sharedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
   if (senseById.get(item.senseId).entry.derivedFrom !== item.from.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
   if (!item.reason) problems.push({ kind: 'derived-borrow-without-reason', senseId: item.senseId })
   const row = rowFor(item.senseId)
@@ -508,6 +538,13 @@ for (const row of rows.values()) {
     const from = rows.get(row.image.derivedFrom)
     if (!from?.image?.display || from.image.conceptFrom || from.image.derivedFrom || from.image.file !== row.image.file || row.caption) problems.push({ kind: 'derived-borrow-invalid', senseId: row.senseId, from: row.image.derivedFrom })
   }
+  if (row.image?.sharedFrom) {
+    // 共用的图：图注必须是自己的，高亮里要看得到词条本身（按词头每个词的前两个字母认，容得下变形；sth、sb、括号不算）。
+    const shown = (row.caption?.highlight ?? '').toLowerCase()
+    const words = row.headword.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z']+/).filter((w) => w && !['sth', 'sb', 'one', "one's", 'oneself'].includes(w))
+    const missing = words.filter((w) => !shown.split(/[^a-z']+/).some((t) => t.startsWith(w.slice(0, 2))) && !sharedTable.rows.find((r) => r.senseId === row.senseId)?.irregular)
+    if (!row.caption || missing.length) problems.push({ kind: 'shared-caption-without-headword', senseId: row.senseId, highlight: shown, missing })
+  }
   if (row.image?.set && !publicFile(row.image.set, row.image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${row.image.set}/${row.image.file}` })
   if (row.caption && row.caption.highlight && !row.caption.english.toLowerCase().includes(String(row.caption.highlight).toLowerCase())) {
     problems.push({ kind: 'caption-highlight-missing', senseId: row.senseId, highlight: row.caption.highlight })
@@ -569,6 +606,7 @@ const stats = {
   tagsFromBatch: allImages.filter((image) => image.tagSource === 'batch').length,
   conceptBorrowed: conceptBorrows.length,
   derivedBorrowed: derivedBorrows.length,
+  sharedImages: sharedImages.length,
   koboyoReplacedByV3: koboyoReplaced,
   promotePending: promotePending.length,
   captionReviewWaiting: captionReviewWaiting.length,
@@ -579,7 +617,7 @@ const stats = {
 const head = {
   schemaVersion: 'sense-assets-v2',
   version: VERSION,
-  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。image + caption 是主图（词典只出主图）；rotation 是轮换图（背词轮换、看图选词），每张自带 caption。每张图带 style 画风、people 有没有人、scene 场景类别、tagSource（batch 批次写的 / inferred 推的）。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.derivedFrom 是透明派生词借的词根义项的图（derived-borrow-v1.json 逐条判过）；image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
+  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。image + caption 是主图（词典只出主图）；rotation 是轮换图（背词轮换、看图选词），每张自带 caption。每张图带 style 画风、people 有没有人、scene 场景类别、tagSource（batch 批次写的 / inferred 推的）。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.derivedFrom 是透明派生词借的词根义项的图（derived-borrow-v1.json 逐条判过）；image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；image.sharedFrom 是和同义的另一义项共用一张图、配自己的图注（shared-images-v1.json 逐条写）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
   imageBasePath: VISUAL_BASE,
   scenes: SCENES,
   stats,

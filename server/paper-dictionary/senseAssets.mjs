@@ -31,6 +31,7 @@ function* compactSteps(table) {
         alt: image.alt ?? null,
         ...(image.conceptFrom ? { conceptFrom: image.conceptFrom } : {}),
         ...(image.derivedFrom ? { derivedFrom: image.derivedFrom } : {}),
+        ...(image.sharedFrom ? { sharedFrom: image.sharedFrom } : {}),
       },
       // 借同概念组的图（conceptFrom）在词典里只给图、不给图注：组员自己的例句是给词书卡用的（规划线程 12-16 PT）。
       // 派生词借词根的图（derivedFrom，第二版 BUB-545）：标明是词根的图（borrowed）；sentence-scene 的图离开例句看不懂，
@@ -110,6 +111,7 @@ export function createSenseAssets({ file = DEFAULT_FILE, read = readFile, logger
 
 /**
  * 同一词条里同一张图只出一次（概念组借图碰上同词条的两个义项时）：留给自己画的那个义项，借来的那份去掉。
+ * 同义共用图（sharedFrom，圈三）各配各的例句，不算重复，两边都留。
  * senses 是已带 asset 的义项列表，返回新列表。
  */
 export function dedupeEntryAssets(senses) {
@@ -117,7 +119,7 @@ export function dedupeEntryAssets(senses) {
   const seen = new Set()
   return senses.map(sense => {
     const src = sense.asset?.image.src
-    if (!src) return sense
+    if (!src || sense.asset.image.sharedFrom) return sense
     if ((sense.asset.image.conceptFrom && own.has(src)) || seen.has(src)) {
       const { asset, ...rest } = sense
       return rest

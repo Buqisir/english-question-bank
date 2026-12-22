@@ -159,9 +159,14 @@
 {"senseId": "w:lower#s3", "file": "otter-lower--s3--b015r1--v3.svg", "was": {"english": "The lower branches are easy to climb."}, "action": "move", "to": "w:lower#s4", "waitFor": "otter-lower--s3--b031--v3.svg"},
 {"senseId": "w:lower#s3", "file": "otter-lower--s3--b015r2--v3.svg", "was": {"english": "Small kids use the lower hooks for their coats."}, "action": "move", "to": "w:lower#s4", "waitFor": "otter-lower--s3--b031--v3.svg"},
 {"senseId": "w:free#s8", "file": "otter-free--s8--b013--v3.svg", "was": {"english": "The vet freed the fox from the trap."}, "action": "move", "to": "w:free#s7", "waitFor": "otter-free--s8--b031--v3.svg"},
-{"senseId": "w:time#s4", "file": "otter-time--s4--b013--v3.svg", "was": {"english": "It's time for bed, so put the book down."}, "action": "move", "to": "w:time#s3", "waitFor": "otter-time--s4--b031--v3.svg"}
+{"senseId": "w:time#s4", "file": "otter-time--s4--b013--v3.svg", "was": {"english": "It's time for bed, so put the book down."}, "action": "move", "to": "w:time#s3", "waitFor": "otter-time--s4--b031--v3.svg"},
+{"senseId": "w:occur#s1", "file": "gaokao-frequency-1381-occur--mistakes-rarely-occur--v3.svg", "was": {"english": "Such mistakes rarely occur in his work."}, "action": "drop", "reason": "句子说「很少发生」，图上却画着正在出错，画反了"},
+{"senseId": "w:relief#s2", "file": "otter-relief--s2--b006--v3.svg", "was": {"english": "He tried muscle-relaxing drugs but found little relief."}, "action": "drop", "reason": "句子说「没什么缓解」，图上看不出缓解，画反了"},
+{"senseId": "w:recognition#s2", "file": "otter-recognition--s2--b018r1--v3.svg", "was": {"english": "Tharp worked behind the scenes, receiving little recognition for her groundbreaking work."}, "action": "drop", "reason": "句子说「没得到多少认可」，图和词义相反"}
  ],
  "promote": [
+{"senseId": "w:occur#s1", "file": "otter-occur--s1--b020r1--v3.svg", "reason": "原主图画反收起，路口事故最直接"},
+{"senseId": "w:relief#s2", "file": "otter-relief--s2--b022r1--v3.svg", "reason": "原主图画反收起，凉毛巾敷额头最直接"},
 {"senseId": "w:positive#s1", "file": "otter-positive--s1--b015r2--v3.svg", "reason": "原主图是 positive effect（有益的），已挪走；奶奶住院仍笑着织毛线，盖住例句也看得出乐观"},
 {"senseId": "w:shoot#s4", "file": "otter-shoot--s4--b018r1r--v3.svg", "reason": "原主图是射门，已挪走；射箭最直接"},
 {"senseId": "w:within#s1", "file": "otter-within--s1--b016r1--v3.svg", "reason": "原主图是步行距离以内，已挪到 s2；面包几秒内烤焦"},
