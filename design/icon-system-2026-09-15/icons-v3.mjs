@@ -1,4 +1,5 @@
 import { extended } from './extended.mjs'
+import { paperSeries } from './paper-series.mjs'
 
 // Family calibration 2026-10-03: keep selected silhouettes; align related frames and internal weights.
 // Current per-family dimensions and exceptions are recorded in craft-rules.md.
@@ -646,6 +647,6 @@ const G2 = {
   // 第 10 组「其他」（Owner 2026-11-03）：扫码、趣味练习去掉局部线宽后按中心收小；扫码再收会让定位框之间低于 G4 1.5，停在 0.885。
   'qr-code': 0.885, 'grid-2x2': 0.915,
 }
-const merged = { ...generic, ...domain, ...extended }
+const merged = { ...generic, ...domain, ...extended, ...paperSeries }
 for (const [name, v] of Object.entries(G2)) merged[name] = Array.isArray(v) ? sized(v[0], merged[name], v[1]) : sized(v, merged[name])
 export const all = merged

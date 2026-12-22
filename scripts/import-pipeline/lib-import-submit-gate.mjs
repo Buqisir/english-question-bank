@@ -1,5 +1,6 @@
 import { chineseContextNumbering } from '../../shared/chineseContextNumbering.mjs'
 import { paperCoverName } from '../../shared/paper-canonical/paperCoverName.mjs'
+import { paperSeriesLabel, suggestPaperSeries } from '../../shared/paper-series/suggestPaperSeries.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -93,6 +94,8 @@ export function assertImportSubmissionReady(paperDir, materialization = null, { 
   }
   const coverIssue = coverNameIssue(paperDir)
   if (coverIssue) console.warn(`送审提示（不阻塞）：${coverIssue.code}: ${coverIssue.message}`)
+  const seriesIssue = paperSeriesIssue(paperDir)
+  if (seriesIssue) console.warn(`送审提示（不阻塞）：${seriesIssue.code}: ${seriesIssue.message}`)
   if (blockers.length) throw Object.assign(new Error(`送审门禁拒绝：\n${blockers.map(issue =>
     `${issue.code}: ${issue.groups?.join(', ') || `${issue.field}: ${issue.matches.join(', ')}`}`).join('\n')}`),
   { code: blockers[0].code, issues: blockers })
@@ -119,4 +122,19 @@ export function coverNameIssue(paperDir) {
     if (error.code !== 'PAPER_COVER_NAME_STALE') throw error
     return { code: error.code, message: error.message }
   }
+}
+
+// 找题页特色分类（BUB-570）：模拟卷该进哪个系列。只给建议，不写对照表；认不准的不许猜，列给 Owner。
+export function paperSeriesIssue(paperDir) {
+  const configFile = path.join(paperDir, 'config.json')
+  if (!existsSync(configFile)) return null
+  const { paperId, provenance } = JSON.parse(readFileSync(configFile, 'utf8'))
+  if (typeof paperId !== 'string' || !(provenance?.sourceType === '模拟题' || paperId.startsWith('paper-mock-'))) return null
+  const { status, keys } = suggestPaperSeries({ paperId, paperName: provenance?.paperName })
+  if (status !== 'sure' && status !== 'ask') return null
+  const names = keys.map(key => `${paperSeriesLabel(key)}（${key}）`).join('、')
+  const table = 'shared/paper-series/paper-series-v1.json'
+  return status === 'sure'
+    ? { code: 'IMPORT_PAPER_SERIES_SUGGESTED', keys, message: `卷名写明属于「${names}」，把 ${paperId} 加进 ${table} 的这一项` }
+    : { code: 'IMPORT_PAPER_SERIES_CONFIRM', keys, message: `可能属于「${names}」，卷名没写明。对照原卷的学校、出卷方：能确定就把 ${paperId} 加进 ${table}；不能确定不要猜，先不加，整批一次列给 Owner` }
 }

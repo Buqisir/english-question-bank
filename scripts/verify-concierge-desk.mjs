@@ -986,7 +986,7 @@ console.log('\nTest 21: C5 卷名结巴 fix — stripLeadingYearToken month form
     const full = String(year)
     const short = full.slice(2)
     const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
+    const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})(?!\\s*(?:届|学年|[-—~～－]\\s*20\\d\\d))(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
     const match = paperName.match(pattern)
     if (!match) return paperName
     const month = match[1]

@@ -11,6 +11,7 @@
 //  3. 首页 → 整卷（第一次）：顶栏每一帧都在（整卷页顶栏通栏，宽度会变，这是 D3 定的例外）；100ms 内有回应。
 //  4. 首页 → 浏览全部：100ms 内有回应。
 //  5. 浏览页点筛选胶囊：第一张卷行、列表的上沿不动。
+//  5b. 特色分类第二排（BUB-570）：选「模拟」出现，点开一类、点到城市、逐层退回、换到「真题」，卷行和列表上沿都不动，筛选结果对。
 //  6. 首页展开卷行：被点的那一行不动，页面不自己滚。
 //  7. 连点：点「个人空间」后马上点「獭獭词典」，只算最后一下，停在词典。
 //  8. 后退：首页滚下去，开整卷，再后退，回到原来的滚动位置。
@@ -41,6 +42,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { PAPER_SERIES } from '../shared/paper-series/paperSeries.mjs'
 import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
@@ -279,6 +281,18 @@ async function multiplyPapers(ctx, n) {
       }
     }
     await route.fulfill({ response, json: { ...body, questionGroups: groups } })
+  })
+}
+
+// 每个特色系列造一套模拟卷，另加一套真题（只在本检查里，路由层改返回）。
+async function seriesPapers(page) {
+  await page.route('**/api/question-groups*', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    const template = body.questionGroups[0]
+    const paper = (id, name, sourceType) => ({ ...template, id: `series-${id}`, canonicalPaperId: id, paperName: name, source: name, sourceType, year: 2026, month: 3 })
+    const mocks = PAPER_SERIES.flatMap(series => (series.children ?? [series]).map(leaf => paper(leaf.paperIds[0], `${leaf.label}高三模拟`, 'mock_exam')))
+    await route.fulfill({ response, json: { ...body, questionGroups: [...mocks, paper('paper-series-real', '真题一套', 'real_exam')] } })
   })
 }
 
@@ -695,6 +709,37 @@ async function main() {
       run = await collect(page, 1200)
       check(label('浏览页点筛选：第一张卷行上沿不动'), run.after.every(f => f.o.row && f.o.row.y === run.base.o.row.y), describe(run, 'row'))
       check(label('浏览页点筛选：列表上沿不动'), run.after.every(f => f.o.list && f.o.list.y === run.base.o.list.y), describe(run, 'list'))
+
+      // 5b. 特色分类第二排（BUB-570）：选「模拟」后出现，逐层点开、收起，卷行和列表上沿都不动
+      await fresh('/?view=browse')
+      await seriesPapers(page)
+      await page.reload({ waitUntil: 'networkidle' })
+      await page.waitForTimeout(600)
+      const seriesRow = page.getByRole('group', { name: '特色分类' })
+      const chip = (name) => seriesRow.getByRole('button', { name, exact: true })
+      const rowCount = () => page.locator('.concierge-paper-row').count()
+      check(label('特色分类：没选「模拟」时不出现'), await seriesRow.count() === 0)
+      const allMocks = PAPER_SERIES.reduce((n, item) => n + (item.children?.length ?? 1), 0)
+      const step = async (name, act, verify) => {
+        await arm(page, { row: '.concierge-paper-row', list: '.concierge-list-surface' })
+        await act()
+        const frames = await collect(page, 500)
+        check(label(`特色分类 · ${name}：卷行和列表上沿不动`), ['row', 'list'].every(k => frames.after.every(f => f.o[k] && f.o[k].y === frames.base.o[k].y)), describe(frames, 'row'))
+        check(label(`特色分类 · ${name}：结果对`), await verify(), `${await rowCount()} rows, ${page.url()}`)
+      }
+      const series = () => new URL(page.url()).searchParams.get('f.series')
+      const leafCount = (id) => PAPER_SERIES.find(item => item.id === id).children.length
+      await step('选「模拟」', () => page.getByRole('button', { name: '模拟', exact: true }).first().click(),
+        async () => await seriesRow.count() === 1 && await chip('大市精选').isVisible() && await chip('康德').isVisible() && await rowCount() === allMocks)
+      await step('点开「大市精选」', () => chip('大市精选').click(),
+        async () => series() === 'city' && !await chip('康德').isVisible() && await chip('温州').isVisible() && await rowCount() === leafCount('city'))
+      await step('点「温州」', () => chip('温州').click(), async () => series() === 'city.wenzhou' && await rowCount() === 1)
+      await step('再点「温州」退回大市', () => chip('温州').click(), async () => series() === 'city' && await rowCount() === leafCount('city'))
+      await step('再点「大市精选」收起', () => chip('大市精选').click(),
+        async () => series() === null && await chip('康德').isVisible() && await chip('温州').count() === 0 && await rowCount() === allMocks)
+      await step('点开「名校卷」', () => chip('名校卷').click(), async () => await chip('巴蜀').isVisible() && await rowCount() === leafCount('school'))
+      await step('回到「真题」', () => page.getByRole('button', { name: '真题', exact: true }).first().click(),
+        async () => series() === null && await seriesRow.count() === 0)
 
       // 6. 首页展开卷行
       await fresh('/')
