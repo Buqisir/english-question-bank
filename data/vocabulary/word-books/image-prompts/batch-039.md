@@ -2,7 +2,7 @@
 
 第 039 批 = 「画满所有义项」圈三第八批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 038 的下 374 个，逐条判能不能画（已判 346 个：A 259 / B 69 / N 18；N 不配图；另有 28 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 7 条画面、补 5 条。
 
-统计：一个人 74 / 多人 147 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
+统计：一个人 75 / 多人 146 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -123,7 +123,7 @@
 | 115 | sandwich | v. 夹在中间 | The tiny house is sandwiched between two towers. | 新写已批 | none | street | A narrow crooked cottage with a chimney stands squeezed between the walls of two giant office blocks. |
 | 116 | say | v. 写着 | The label says to wash it by hand. | 新写已批 | hands | home | One hand turns out a small label with wavy lines in the collar of a sweater, and beside it lies a second sweater shrunk to the size of a doll's. |
 | 117 | second | adj. 次于……的 | In our house the dog is second to the cat. | 新写已批 | none | home | A cat lies stretched over a big soft armchair, and a large dog sits on the bare floor beside it with a sad look. |
-| 118 | see beyond sth | 短语 看出表象背后的东西；从更广的角度看待 | She could see beyond his rough clothes. | 新写已批 | people | travel | On a cold platform a man with a torn coat wraps a puppy in a scarf, and an old lady smiles warmly at him while others turn their heads away. |
+| 118 | see beyond sth | 短语 看出表象背后的东西；从更广的角度看待 | She could see beyond the rough stone to the lion inside. | 新写已批 | person | travel | In a yard a woman with a chisel looks up at a great rough block of stone, and out of its top a smooth lion's head is already coming, the rest still raw rock. |
 | 119 | seize | v. 没收 | Officers seized the stolen paintings. | 新写已批 | people | work | At a harbor two customs officers lift framed paintings out of a crate of bananas, and a man beside it hangs his head. |
 | 120 | selling point | 短语 卖点；吸引顾客的特点 | The view is the flat's main selling point. | 新写已批 | people | home | In an empty flat an agent opens both wings of a huge window, and a couple gasps at a bay with mountains and ships. |
 | 121 | send | v. 使陷入某状态 | A mouse sent the whole kitchen into a panic. | 新写已批 | people | work | In a restaurant kitchen three cooks stand on tables and stools with raised pans while one tiny mouse sits in the middle of the floor. |
