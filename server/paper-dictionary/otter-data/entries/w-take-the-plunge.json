@@ -10,6 +10,7 @@
       "plunge"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "take",

@@ -9,6 +9,7 @@
       "from"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "spring",

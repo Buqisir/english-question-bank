@@ -10,6 +10,7 @@
       "balance"
     ],
     "separable": false,
+    "modifiers": "balance",
     "alternatives": [
       [
         "strike",

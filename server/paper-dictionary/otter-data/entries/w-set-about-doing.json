@@ -10,6 +10,7 @@
       "doing"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "set",

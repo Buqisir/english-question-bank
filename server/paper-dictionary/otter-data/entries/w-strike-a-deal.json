@@ -10,6 +10,7 @@
       "deal"
     ],
     "separable": false,
+    "modifiers": "deal",
     "alternatives": [
       [
         "strike",

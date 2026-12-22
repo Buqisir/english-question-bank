@@ -9,6 +9,7 @@
       "down"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "strike",

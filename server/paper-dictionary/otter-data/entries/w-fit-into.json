@@ -9,6 +9,7 @@
       "into"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "fit",

@@ -128,6 +128,20 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He shook Adam’s hand last.', 'w:shake-ones-hand=shook Adam’s hand'],
       ['Few things strike fear into a child’s heart like failing.', 'w:strike-fear-into-ones-heart=strike fear into a child’s heart'],
       ['Now they put their stamp on it.', 'w:put-ones-stamp-on-sth=put their stamp on'],
+      // 固定短语的动词变形（pattern.inflects），oneself 换成各人称
+      ['Maya shook off the umbrella.', 'w:shake-off=shook off'],
+      ['I got along with them.', 'w:get-along-with=got along with'],
+      ['We were really enjoying ourselves.', 'w:enjoy-oneself=enjoying ourselves'],
+      ['The king falls in love with her.', 'w:fall-in-love-with-sb=falls in love with'],
+      // 动词和固定名词之间夹修饰词（pattern.modifiers）
+      ['It plays an increasingly important role in communication.', 'w:play-a-role=plays an increasingly important role'],
+      ['What Skimmy had said made a lot of sense.', 'w:make-sense=made a lot of sense'],
+      ['Take a 5-minute break.', 'w:take-a-break=Take a 5-minute break'],
+      ['They make better decisions.', 'w:make-a-decision=make better decisions'],
+      ['It made no difference to her.', 'w:make-a-difference=made no difference'],
+      ['Such facts make the difference.', 'w:make-the-difference=make the difference'],
+      ['The sites are taken good care of.', 'w:take-care-of=taken good care of'],
+      ['I want to take an active part in it.', 'w:take-part-in=take an active part in'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -142,6 +156,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Tears streamed down his face.', 'w:tear-down'],
       ['She saw him and rushed off.', 'w:see-sb-off'],
       ['He found a way out.', 'w:find-out'],
+      ['It is just steps away from our house.', 'w:step-away-from'],
+      ['By then I had taken a good look at it.', 'w:have-a-look'],
+      ['They carry the weight of the world.', 'w:carry-weight'],
+      ['It made them the most money.', 'w:make-money'],
+      ['It took my breath away.', 'w:take-a-breath'],
+      ['It made no difference to her.', 'w:make-the-difference'],
       ['She had to deal with it.', 'w:have-to-do-with-sth'],
       ['It was taking a back seat.', 'w:take-back'],
       ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
@@ -1329,10 +1349,12 @@ function verifyMatcherFieldsFingerprinted(real) {
       { paragraphId: 'block:fp:reading-a:1', text: 'That is, we look forward to it. A system that is gaining looks after the leaves and left.' }] },
     questions: [] }] }, { match })
   const keyOf = (map, id) => matchKeysFor(map).get(id)?.fp
-  const changes = (id, edit) => {
+  // withId：一起给指纹看的单词词条（展开变形要有动词词条）。
+  const changes = (id, edit, withId) => {
     const entry = real.get(id)
     assert(entry, id)
-    return keyOf(new Map([[id, entry]]), id) !== keyOf(new Map([[id, edit(structuredClone(entry))]]), id)
+    const others = withId ? [[withId, real.get(withId)]] : []
+    return keyOf(new Map([[id, entry], ...others]), id) !== keyOf(new Map([[id, edit(structuredClone(entry))], ...others]), id)
   }
   const FINGERPRINTED = {
     'entry.kind': () => changes('w:look', entry => ({ ...entry, kind: 'phrase' })),
@@ -1342,6 +1364,9 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.forms[].tags': () => changes('w:so-that', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: [] })) })),
     'entry.pattern.alternatives': () => changes('w:look-forward-to', entry => ({ ...entry,
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
+    'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),
+    'entry.pattern.modifiers': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, modifiers: undefined } })),
+    'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),

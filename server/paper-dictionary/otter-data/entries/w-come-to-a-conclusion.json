@@ -11,6 +11,7 @@
       "conclusion"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "come",

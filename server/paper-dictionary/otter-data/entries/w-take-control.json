@@ -11,6 +11,7 @@
       "control"
     ],
     "separable": false,
+    "modifiers": "control",
     "alternatives": [
       [
         "take",

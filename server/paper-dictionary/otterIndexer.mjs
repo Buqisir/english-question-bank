@@ -5,7 +5,7 @@ import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
-import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
+import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, nounPluralsOf, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { hasMiddleSlot, phraseSlotForms } from './phraseSlots.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
@@ -168,6 +168,7 @@ export function* matchKeysSteps(entries) {
   const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
   const verbForms = verbFormsOf(entries)
+  const nounPlurals = nounPluralsOf(entries)
   const { plurals } = phraseSlotForms(entries, fold, indexedWordEntry)
   yield
   for (const entry of entries.values()) {
@@ -176,12 +177,12 @@ export function* matchKeysSteps(entries) {
     if (entry.redirectTo) continue
     if (entry.kind === 'phrase') {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
-      const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf)
+      const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const base = patterns.slice(0, patterns.length - expanded.length)
       // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
       const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
-      // 夹宾语的护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
-      const pluralFirst = [...new Set(patterns.filter(hasMiddleSlot).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
+      // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
+      const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern))).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
       const nouns = pluralFirst.length ? [{ pluralFirst }] : []
       keys.set(entry.entryId, {
         fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy, ...nouns]

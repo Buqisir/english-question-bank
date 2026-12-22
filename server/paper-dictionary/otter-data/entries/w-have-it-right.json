@@ -10,6 +10,7 @@
       "right"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "have",

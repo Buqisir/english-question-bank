@@ -10,6 +10,7 @@
       "track"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "stay",

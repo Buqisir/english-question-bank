@@ -10,6 +10,7 @@
       "into"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "throw",

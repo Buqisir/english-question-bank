@@ -10,6 +10,7 @@
       "connection"
     ],
     "separable": false,
+    "modifiers": "connection",
     "alternatives": [
       [
         "make",

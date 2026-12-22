@@ -9,6 +9,7 @@
       "off"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "scare",

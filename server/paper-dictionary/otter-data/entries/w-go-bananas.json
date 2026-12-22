@@ -9,6 +9,7 @@
       "bananas"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "go",

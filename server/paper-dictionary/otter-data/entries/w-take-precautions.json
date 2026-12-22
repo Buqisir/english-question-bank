@@ -9,6 +9,7 @@
       "precautions"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "take",

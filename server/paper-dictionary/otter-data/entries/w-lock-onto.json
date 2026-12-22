@@ -9,6 +9,7 @@
       "onto"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "lock",

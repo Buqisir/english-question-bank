@@ -13,6 +13,7 @@
       "part"
     ],
     "separable": false,
+    "modifiers": "part",
     "alternatives": [
       [
         "take",

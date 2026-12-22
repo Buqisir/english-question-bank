@@ -10,6 +10,7 @@
       "effort"
     ],
     "separable": false,
+    "modifiers": "effort",
     "alternatives": [
       [
         "make",

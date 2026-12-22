@@ -10,6 +10,7 @@
       "part"
     ],
     "separable": false,
+    "modifiers": "part",
     "alternatives": [
       [
         "play",

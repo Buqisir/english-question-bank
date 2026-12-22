@@ -10,6 +10,7 @@
       "of"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "catch",

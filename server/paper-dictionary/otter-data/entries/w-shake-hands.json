@@ -9,6 +9,7 @@
       "hands"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "shake",

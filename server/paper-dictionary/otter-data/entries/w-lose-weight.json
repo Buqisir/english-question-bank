@@ -9,6 +9,7 @@
       "weight"
     ],
     "separable": false,
+    "modifiers": "weight",
     "alternatives": [
       [
         "lose",

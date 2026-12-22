@@ -9,6 +9,7 @@
       "notes"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "compare",

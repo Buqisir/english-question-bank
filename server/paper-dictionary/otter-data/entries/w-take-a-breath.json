@@ -10,6 +10,7 @@
       "breath"
     ],
     "separable": false,
+    "modifiers": "breath",
     "alternatives": [
       [
         "take",

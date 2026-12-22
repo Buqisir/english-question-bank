@@ -11,6 +11,7 @@
       "back"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "bite",

@@ -9,6 +9,7 @@
       "attention"
     ],
     "separable": false,
+    "modifiers": "attention",
     "alternatives": [
       [
         "draw",

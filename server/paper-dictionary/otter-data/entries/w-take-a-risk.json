@@ -12,6 +12,7 @@
       "risk"
     ],
     "separable": false,
+    "modifiers": "risk",
     "alternatives": [
       [
         "take",

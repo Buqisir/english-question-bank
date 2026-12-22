@@ -11,6 +11,7 @@
       "pocket"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "pay",

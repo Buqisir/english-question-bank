@@ -15,6 +15,7 @@
       "chew"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "bite",

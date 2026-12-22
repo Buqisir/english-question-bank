@@ -12,6 +12,7 @@
       "short"
     ],
     "separable": false,
+    "modifiers": "short",
     "alternatives": [
       [
         "fall",

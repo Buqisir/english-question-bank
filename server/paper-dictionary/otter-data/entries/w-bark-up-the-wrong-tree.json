@@ -12,6 +12,7 @@
       "tree"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "bark",

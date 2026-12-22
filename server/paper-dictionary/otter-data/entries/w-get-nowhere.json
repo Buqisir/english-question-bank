@@ -9,6 +9,7 @@
       "nowhere"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "get",

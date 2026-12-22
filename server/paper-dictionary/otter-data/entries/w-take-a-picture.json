@@ -13,6 +13,7 @@
       "picture"
     ],
     "separable": false,
+    "modifiers": "picture",
     "alternatives": [
       [
         "take",

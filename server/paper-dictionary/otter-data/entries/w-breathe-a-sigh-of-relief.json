@@ -12,6 +12,7 @@
       "relief"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "breathe",

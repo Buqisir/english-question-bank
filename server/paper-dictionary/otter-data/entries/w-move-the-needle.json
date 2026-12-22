@@ -10,6 +10,7 @@
       "needle"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "move",

@@ -10,6 +10,7 @@
       "compliments"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "fish",

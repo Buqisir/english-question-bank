@@ -10,6 +10,7 @@
       "cycle"
     ],
     "separable": false,
+    "modifiers": "cycle",
     "alternatives": [
       [
         "break",

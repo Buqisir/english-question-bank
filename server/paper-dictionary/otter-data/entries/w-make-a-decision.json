@@ -12,6 +12,7 @@
       "decision"
     ],
     "separable": false,
+    "modifiers": "decision",
     "alternatives": [
       [
         "make",

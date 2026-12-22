@@ -10,6 +10,7 @@
       "hand"
     ],
     "separable": false,
+    "modifiers": "hand",
     "alternatives": [
       [
         "lend",
