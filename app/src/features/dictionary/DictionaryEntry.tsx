@@ -146,9 +146,10 @@ export function DictionaryEntry(props: EntryProps) {
   }
 
   const frequency = entry?.frequency
+  const frequencyBadge = ({ counts, realPapers, years }: NonNullable<OtterEntry['frequency']>) =>
+    <FrequencyBadge gaokao={counts.real} mock={counts.mock} papers={counts.papers} realPapers={realPapers} byYear={counts.byYear} years={years} />
   const badge = entry && !isPhrase ? (frequency
-    ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
-      realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
+    ? frequencyBadge(frequency)
     // 没走底座时读词条自带计数；全 0（新升的派生词条要等判义才有数）整行不显示（规划线程 12-18）。
     : entry.counts && entry.frequencySource !== 'index' && entry.counts.gaokao + entry.counts.mock > 0 ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
@@ -205,9 +206,13 @@ export function DictionaryEntry(props: EntryProps) {
     </li>
   }
 
+  // 原形在前时，词头下不写本词条的卷数（found「创立」几次会被读成 found 一共几次）：各自的卷数跟着各自的义项。
+  const ownBadgeInBody = full && Boolean(formBase?.first)
+
   const baseSection = full && formBase ? (
     <section key="form-base" aria-label={`${formBase.headword} 的${formBase.label}`} className="otter-senses">
       <h3>{baseTitle}</h3>
+      {formBase.frequency && frequencyBadge(formBase.frequency)}
       <ol>{formBase.senses.map(sense => renderSense(sense, sense.examples, formsOf(formBase)))}</ol>
       <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
         看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
@@ -233,7 +238,7 @@ export function DictionaryEntry(props: EntryProps) {
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
-        {badge}
+        {!ownBadgeInBody && !baseFirst && badge}
       </header>}
       {/* 升了词条的派生词、合成词（BUB-518）：标题下留构词行；拆了看不出意思的（opaque）没有。 */}
       {full && entry?.morphology && <div className="otter-breakdown otter-breakdown--full">
@@ -269,10 +274,11 @@ export function DictionaryEntry(props: EntryProps) {
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}
       </>}
       {formBase?.first && baseSection}
-      {sections.filter(section => section.senses.length).map(({ title, senses, folded }) => (
+      {sections.filter(section => section.senses.length).map(({ title, senses, folded }, index) => (
         <section key={title} aria-label={title} className="otter-senses">
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
             icon={<DisclosureIcon size={12} expanded={otherOpen} />}>{title}</Button> : <h3>{title}</h3>}
+          {index === 0 && ownBadgeInBody && badge}
           {(!folded || otherOpen) && <ol>
             {senses.map(sense => renderSense(sense, fillFor(sense), forms))}
           </ol>}

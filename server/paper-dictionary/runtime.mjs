@@ -519,14 +519,12 @@ export function createPaperDictionaryRuntime({
   }
 
   // found、left、means 这类词头又是别的词的变形（BUB-561）：带上原形的几个常用义，每义一句例句，先挑用到这个词形的句子。
-  function formBaseOf(entry, viewSenses) {
-    const base = otter.formBase(entry.entryId)
-    if (!base) return {}
+  function formBaseView(base, viewSenses, frequency) {
     const usesForm = new RegExp(`\\b${base.form}\\b`, 'iu')
     const senses = dedupeEntryAssets(viewSenses(base.senses)).map(sense => ({ ...sense,
       examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean) }))
-    return { formBase: { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
-      form: base.form, label: base.label, first: base.first, senses } }
+    return { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
+      form: base.form, label: base.label, first: base.first, senses, ...(frequency && { frequency }) }
   }
 
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
@@ -548,27 +546,36 @@ export function createPaperDictionaryRuntime({
     }))
     const senses = viewSenses(entry.senses)
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
+    // 同形词（found）的原形那节也要原形自己的卷数，同一次请求里一起算。
     let frequency = null
+    let baseFrequency = null
+    const base = forPassages ? null : otter.formBase(entry.entryId)
     const side = forPassages ? null : sideReads(context)
     if (side) {
       // 读路径切换后（契约 §8.3）：词典底座的计数，在 insights worker 里查。底座没就绪、这个词在更新中或 worker 出错时
       // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
       try {
         // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
-        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
-        const counts = summary.entries?.[entry.entryId]?.counts
-        if (counts) frequency = { counts, years: summary.years, realPapers: summary.realPapers }
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry, base?.entry].filter(Boolean).map(item => item.entryId) }, { timeoutMs: BADGE_WAIT_MS })
+        const frequencyOf = ({ entryId }) => {
+          const counts = summary.entries?.[entryId]?.counts
+          return counts ? { counts, years: summary.years, realPapers: summary.realPapers } : null
+        }
+        frequency = frequencyOf(entry)
+        baseFrequency = base && frequencyOf(base.entry)
       } catch {
         frequency = null
       }
     } else if (!forPassages) {
       try {
-        frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
+        const frequencyOf = item => frequencyData().summary(item, { isHidden: id => Boolean(paperHidden(id)) })
+        frequency = frequencyOf(entry)
+        baseFrequency = base && frequencyOf(base.entry)
       } catch {
         frequency = null
       }
     }
-    return { ...entry, senses: dedupeEntryAssets(senses), ...(forPassages ? {} : formBaseOf(entry, viewSenses)), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    return { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, baseFrequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 

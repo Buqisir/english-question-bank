@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { curriculumLevelsOf, sectionLabel } from './otter.mjs'
+import { entryRedirects } from './entryRedirects.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS } from './otterMatch.mjs'
 
 /**
@@ -91,7 +92,7 @@ const yieldToLoop = () => new Promise(resolve => setImmediate(resolve))
  * 聚合不卡请求：一份卷一份卷地读，每读完一份让出一次事件循环（生产是单个 Node 进程，同步算 1.5 秒全站都会卡）。
  * 数据来自随发布打包的 git 文件，进程里从不失效，只在部署重启后重算一次。
  */
-export async function buildFrequencyIndex({ shardRows }) {
+export async function buildFrequencyIndex({ shardRows, entryOfSense = () => null }) {
   const papers = new Map()
   const groups = new Map()
   // entryId → Map(groupId → hits)。同一处（题组、段落或选项、句、起止）只算一次。
@@ -103,7 +104,7 @@ export async function buildFrequencyIndex({ shardRows }) {
     const seen = new Set()
     for (const row of rows) {
       if (row.paperId !== paperId || !row.entryId || !row.groupId) continue
-      const entryId = FORM_OF_SENSES.get(row.senseId) ?? row.entryId
+      const entryId = FORM_OF_SENSES.get(row.senseId) ?? entryOfSense(row.senseId) ?? row.entryId
       // 题干里的词（What does paragraph 2 mainly…、Which is the best title…）是出题套话，不算这个词考过；
       // 正文、听力原文和选项照算（完形、七选五的考点在选项里）。
       if (row.questionId && !row.questionId.includes('#option') && !row.questionId.startsWith('option-bank:') && !row.paragraphId) continue
@@ -218,7 +219,11 @@ export function createOtterFrequency({ otter, readShards, levels = new Map() }) 
     if (Date.now() - failedAt < 60_000) {
       return Promise.reject(Object.assign(new Error('frequency index unavailable'), { code: 'DICTIONARY_UNAVAILABLE', status: 503 }))
     }
-    building ??= buildFrequencyIndex({ shardRows: readShards ?? (() => readOccurrenceShards(otter.dir)) })
+    building ??= buildFrequencyIndex({
+      shardRows: readShards ?? (() => readOccurrenceShards(otter.dir)),
+      // 撤下的义项（found 里 find 的义项，BUB-561）算到去处的词条上，和生产改挂后的口径一致。
+      entryOfSense: senseId => entryRedirects().sense(senseId).entryId,
+    })
       .then(built => { index = built; return built })
       .catch(error => {
         failedAt = Date.now()
