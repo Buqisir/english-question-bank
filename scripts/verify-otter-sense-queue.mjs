@@ -1052,7 +1052,7 @@ async function verifyJudgedPhraseFixedWords() {
 
 // 近邻 / 单义项的原始结果怎么分流（指导验收 12-21）：虚词不写也不交 Agent，单义项短语交 Agent，单义项实词先查再写，近邻实词照写。
 async function verifyAutoSplit() {
-  const { splitPicks } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const { splitPicks, staleRows } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const sentenceText = 'They closely watched the of take part sky tonight.'
   const at = (surface, entryId, extra = {}) => { const start = sentenceText.indexOf(surface)
     return { blockKey: 'b', sentence: 0, start, end: start + surface.length, surface, sentenceText, candidates: [entryId], ...extra } }
@@ -1067,6 +1067,8 @@ async function verifyAutoSplit() {
   assert.deepEqual(out.singleCheck.map(row => row.entryId), ['w:closely'], 'single-sense content words wait for the entry check')
   assert.deepEqual(out.rest, [4, 3], 'a one-sense phrase goes to Agent; function words go nowhere')
   assert.equal(out.functionWords, 1)
+  assert.equal(staleRows([{ source: 'neighbor' }, { source: 'neighbor', rule: 'neighbor-b-v1' }, { source: 'neighbor', rule: 'neighbor-d-v1' }, { source: 'single-sense' }]).length, 2,
+    'flush refuses neighbor rows judged under another rule')
   console.log('ok auto split: function words are left alone, one-sense phrases go to Agent, one-sense words wait for the entry check')
 
   // 规则 D：少样本义项贴得近、或两个义项中心分不开，就不判。要 numpy；没有就明说跳过。
@@ -1109,7 +1111,7 @@ async function verifyStopFile() {
     const marker = path.join(library, 'stop-writing.json')
     writeFileSync(marker, JSON.stringify({ at: '2026-12-21T20:42:00-08:00', reason: 'check' }))
     writeFileSync(path.join(work, 'queue.json'), '{"items":[],"entries":{}}')
-    writeFileSync(path.join(work, 'auto-rows.ndjson'), JSON.stringify({ ...row, entryId: 'w:run', senseId: 'w:run#s1', source: 'neighbor' }) + '\n')
+    writeFileSync(path.join(work, 'auto-rows.ndjson'), JSON.stringify({ ...row, entryId: 'w:run', senseId: 'w:run#s1', source: 'neighbor', rule: 'neighbor-d-v1' }) + '\n')
     writeFileSync(path.join(work, 'packet.ndjson'), JSON.stringify({ ...row, idx: 0, entries: [{ entryId: 'w:run', senses: [{ senseId: 'w:run#s1' }] }] }) + '\n')
     writeFileSync(path.join(work, 'answers.ndjson'), '{"idx":0,"pick":"w:run#s1"}\n')
     if (name === 'flush') writeFileSync(path.join(library, 'paper-held.ndjson'), JSON.stringify({ paperId: 'p', work }) + '\n')

@@ -408,6 +408,8 @@ async function flush({ idleMinutes = 30 } = {}) {
     const next = heldToWrite(readLines(path.join(LIBRARY, 'paper-held.ndjson')), readLines(path.join(LIBRARY, 'paper-done.ndjson')))[0]
     if (!next) { await sleep(20_000); continue }
     const rows = readLines(path.join(next.work, 'auto-rows.ndjson'))
+    const stale = staleRows(rows)
+    if (stale.length) throw new Error(`${next.paperId} 有 ${stale.length} 处近邻不是按 ${RULES.neighbor} 判的（${next.work}），先按现行规则重算再写`)
     await writeAuto(next.paperId, readJson(path.join(next.work, 'queue.json')), rows)
     appendFileSync(path.join(LIBRARY, 'paper-done.ndjson'), JSON.stringify({ at: new Date().toISOString(), paperId: next.paperId, work: next.work }) + '\n')
     papers += 1
@@ -416,6 +418,8 @@ async function flush({ idleMinutes = 30 } = {}) {
   }
   say(`${idleMinutes} 分钟没有新判好的卷，共写 ${papers} 份，结束`)
 }
+// 判好压着的近邻行带判它的规则；换了规则，旧结果不能照写（12-21 规则 B 换 D）。
+export const staleRows = rows => rows.filter(row => row.source === 'neighbor' && row.rule !== RULES.neighbor)
 export function heldToWrite(held, done) {
   const written = new Set(done.map(line => line.work))
   return held.filter(line => !written.has(line.work))

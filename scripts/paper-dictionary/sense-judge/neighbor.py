@@ -220,7 +220,7 @@ def cmd_judge(args):
                     moved['movedNull'] += 1
                     rest.append(i)
                     continue
-                picks.append({**anchor, 'entryId': sense.split('#')[0], 'senseId': sense, 'source': 'neighbor', 'votes': votes})
+                picks.append({**anchor, 'entryId': sense.split('#')[0], 'senseId': sense, 'source': 'neighbor', 'rule': RULE, 'votes': votes})
                 continue
         rest.append(i)
     np.save(args.out.replace('.json', '') + '.vectors.npy', vectors)
