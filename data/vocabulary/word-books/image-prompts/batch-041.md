@@ -1,8 +1,8 @@
-# 词图第 041 批（已出 340 张，画风 v3）
+# 词图第 041 批（共 350 张，画风 v3）
 
-第 041 批 = 「画满所有义项」圈三第十批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 040 的下 400 个，逐条判能不能画（已判 369 个：A 292 / B 48 / N 29；N 不配图；另有 31 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 041 批 = 「画满所有义项」圈三第十批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 040 的下 400 个，逐条判能不能画（已判 369 个：A 292 / B 58 / N 19；N 不配图；另有 31 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 3 条画面、补 10 条。
 
-统计：一个人 68 / 多人 170 / 只有手 29 / 无人 73（无人或只有手 30.0%）。例句：新写已批 340。
+统计：一个人 71 / 多人 172 / 只有手 29 / 无人 78（无人或只有手 30.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@
 | 31 | dare | v. 激将；向某人挑战 | They dared him to touch the old bell. | 新写已批 | people | public | On a dark tower stair three grinning boys push a pale friend forward, and he reaches one finger towards a huge old bell. |
 | 32 | date | n. 椰枣 | Sweet dates grow at the top of the palm. | 新写已批 | none | nature | Under the leaves of a tall desert palm hang thick bunches of small oval fruits, and a full basket of them stands at the foot. |
 | 33 | day and age | 短语 当今时代；现如今 | In this day and age, even Grandpa pays by phone. | 新写已批 | people | street | At a village vegetable stall an old man in a straw hat holds his phone over a small card on the counter, and the seller nods. |
-| 34 | day by day | 短语 日渐；一天天地 | Day by day the snowman grew smaller. | 新写已批 | none | home | In a yard with patches of grass a tiny snowman leans to one side, a hat far too big for it and a scarf in a wet puddle. |
+| 34 | day by day | 短语 日渐；一天天地 | Day by day the sunflower grew taller. | 新写已批 | person | home | By a garden wall a girl on tiptoe scratches a new line in the plaster behind a tall sunflower, a ladder of older lines below it. |
 | 35 | day by day | 短语 逐日；一天一天地做 | He marked the wait day by day on the wall. | 新写已批 | hands | home | On the wooden wall of a cabin a hand with a piece of chalk adds one more short stroke to long rows of strokes. |
 | 36 | day or night | 短语 不分昼夜；任何时候都可以 | The vet comes to our farm day or night. | 新写已批 | people | work | Under a bright moon a vet with a coat over striped pyjamas and a bag in one hand runs to a barn, where a farmer holds up a lantern. |
 | 37 | dead end | 短语 死胡同；没有出口的路 | The street is a dead end. | 新写已批 | none | street | A narrow lane between two houses stops at a high brick wall, and a small van stands with its nose against the bricks. |
@@ -164,7 +164,7 @@
 | 156 | fall for sb/sth | 短语 信以为真而上当 | He fell for the old trick again. | 新写已批 | people | street | On a pavement a man bends to pick up a wallet, and two giggling children behind a wall pull it away on a thin thread. |
 | 157 | fall in love with sb/sth | 短语 爱上某人；对某人产生爱意 | She fell in love with a boy from the bakery. | 新写已批 | people | public | At a bakery counter a girl and a young baker look into each other's eyes, and flour runs from his tipped scoop onto the floor. |
 | 158 | fall in love | 短语 爱上某物；迷上某个地方或活动 | He tried surfing once and fell in love. | 新写已批 | person | sport | At sunset on a beach a young man with wet hair hugs a surfboard and lays his cheek against it. |
-| 159 | fall into place | 短语 （事情）逐渐理顺；各环节顺利衔接 | With the last clue, everything fell into place. | 新写已批 | person | work | On a wall full of photos joined with thread a detective pins up one last photo and lifts both fists in joy. |
+| 159 | fall into place | 短语 （事情）逐渐理顺；各环节顺利衔接 | On the last day of practice, everything fell into place. | 新写已批 | people | school | On a school stage actors in costume stand in a neat half circle, the band sits ready below under bright lamps, and a teacher in front lifts both hands and lets her shoulders sink with a smile. |
 | 160 | fall into | 短语 偶然从事（某种工作）；无意中进入（某个行业） | He fell into cooking when the chef got sick. | 新写已批 | people | work | In a busy kitchen a surprised waiter in a bow tie stirs a big pan with a chef's hat too large for him, and a cook with a runny nose leaves. |
 | 161 | fall on | 短语 （光线）照到……上 | Moonlight fell on the empty bed. | 新写已批 | none | home | Through a window with a full moon a bright square patch lies across a neatly made bed in a dark room. |
 | 162 | fall | v. 衰亡 | Great empires rise and fall. | 新写已批 | none | nature | In a desert broken columns and the giant stone head of a king lie half under the sand, and a lizard sits on his crown. |
@@ -273,7 +273,7 @@
 | 265 | get around | 短语 绕过（障碍物） | The ants got around the stone in the path. | 新写已批 | none | nature | On a dirt path a line of ants splits before a big round stone, curves past it on both sides and meets again. |
 | 266 | get between | 短语 介入双方之间；妨碍双方直接接触 | Never get between a bear and her cubs. | 新写已批 | people | nature | In a wood a frozen hiker stands on a path with two cubs on his left and a huge mother bear up on her hind legs on his right. |
 | 267 | get down to business | 短语 进入正题；开始认真办正事 | They drank their tea and got down to business. | 新写已批 | people | work | At a desk two men push empty teacups aside and bend together over a big plan of a house with pencils in hand. |
-| 268 | get down to | 短语 开始认真做；着手处理 | It's time to get down to homework. | 新写已批 | person | home | At a tidy desk a boy ties up his hair, his phone and a football shut in a glass box behind him, and opens the first book of a pile. |
+| 268 | get down to | 短语 开始认真做；着手处理 | It's time to get down to painting the fence. | 新写已批 | person | home | Before a long bare wooden fence a girl with rolled-up sleeves pries open a can of paint, a clean brush between her teeth. |
 | 269 | get down to | 短语 把范围缩小到；筛选到只剩 | The judges got down to two cakes. | 新写已批 | people | public | At a long table three judges with forks bend over two cakes in the middle, and helpers carry a row of other cakes away. |
 | 270 | get in | 短语 被录取；获准进入 | She opened the letter and learned she got in. | 新写已批 | people | home | At a front door a girl with an open letter jumps into the arms of her father, a picture of a grand college on the envelope. |
 | 271 | get in | 短语 抽空做成（某事） | He got in a quick nap between classes. | 新写已批 | people | school | In a school hall a teacher sleeps upright on a bench with a book over his face, and pupils tiptoe past. |
@@ -346,3 +346,13 @@
 | 338 | grey area | 短语 灰色地带；界限或判断标准不明确的领域 | Picking the apples that hang over our wall is a grey area. | 新写已批 | people | home | Over a garden wall a branch full of apples hangs into the next yard, and a boy there reaches up and looks round at the owner's window. |
 | 339 | ground | adj. 磨碎的 | She keeps the ground pepper in a jar. | 新写已批 | none | home | On a kitchen shelf a jar of fine powder stands beside a small hand mill and a few whole peppercorns. |
 | 340 | ground | n. 渣滓（如咖啡渣） | He feeds his roses with coffee grounds. | 新写已批 | hands | home | One hand knocks a wet dark lump out of a coffee filter onto the soil round a rose bush. |
+| 341 | down and out | 短语 穷困潦倒的 | He was down and out that winter. | 新写已批 | person | street | Outside the lit window of a restaurant a man in a patched coat pulls out both his empty trouser pockets, snow on his shoulders. |
+| 342 | earth | n. （rare earth）稀土 | This phone needs tiny amounts of rare earths. | 新写已批 | none | close-up | On a workbench a phone lies taken apart into its small pieces, and beside it four little dishes hold tiny heaps of powder. |
+| 343 | four | num. 四点钟 | Tea is at four. | 新写已批 | none | home | On the wall above a tea table with a pot, cups and scones hangs a round clock with plain marks, its short hand at four and its long hand straight up. |
+| 344 | gold | adj. 金奖级的；最高等级的 | Her robot won the Gold Prize. | 新写已批 | none | school | On a stand with three steps sit three small robots made of cans, and the one on the highest step in the middle wears a huge ribbon rosette. |
+| 345 | grammar | phr. 文法中学（grammar school，英国选拔性中学） | He went to the old grammar school in town. | 新写已批 | person | school | A boy in a school cap, blazer and tie walks with a stack of books through a stone arch into an old school building with tall narrow windows. |
+| 346 | database | v. 录入数据库 | She databased every butterfly in the museum. | 新写已批 | person | work | At a desk a woman types on a computer with her eyes on a flat tray of pinned butterflies, more trays stacked beside her. |
+| 347 | eighth | n. 八分之一 | He ate an eighth of the pie. | 新写已批 | none | home | Seen from above a round pie is cut into eight equal slices, and one slice is gone from the dish. |
+| 348 | fire | n. 神经冲动的发放 | The firing of brain cells helps us learn. | 新写已批 | none | close-up | Close view of four star-shaped nerve cells with long thin branches, small sparks jumping where the branches almost touch. |
+| 349 | fold | 后缀 ……倍 | The harvest grew threefold. | 新写已批 | none | work | On a barn floor one full sack of wheat stands on the left, and three equal full sacks stand together on the right. |
+| 350 | force | n. 效力 | The new rule came into force today. | 新写已批 | people | street | On a town street a worker pulls the cover off a new round sign with a car crossed out, and a driver before it turns his car round with a sigh. |
