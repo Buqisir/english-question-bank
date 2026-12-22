@@ -49,7 +49,7 @@
     {
       "senseId": "w:carbon#s1",
       "pos": "n.",
-      "glossZh": "碳；碳元素",
+      "glossZh": "碳（化学元素）",
       "pronunciationId": "w:carbon#p-main",
       "origin": "gaokao",
       "counts": {
@@ -120,7 +120,7 @@
     {
       "senseId": "w:carbon#s2",
       "pos": "n.",
-      "glossZh": "二氧化碳或温室气体排放（简称）",
+      "glossZh": "碳排放；（排放的）二氧化碳",
       "pronunciationId": "w:carbon#p-main",
       "origin": "gaokao",
       "counts": {
@@ -228,8 +228,8 @@
       "reason": "旧式办公、行业或冷僻用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false
 }

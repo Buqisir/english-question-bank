@@ -210,7 +210,7 @@
     {
       "senseId": "w:good#s3",
       "pos": "adj.",
-      "glossZh": "合适的",
+      "glossZh": "合适的；方便的",
       "pronunciationId": "w:good#p-main",
       "origin": "gaokao",
       "counts": {
@@ -994,8 +994,8 @@
       "reason": "姓氏专名，g110、g111 留空"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

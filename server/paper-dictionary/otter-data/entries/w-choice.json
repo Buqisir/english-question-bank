@@ -82,7 +82,7 @@
     {
       "senseId": "w:choice#s1",
       "pos": "n.",
-      "glossZh": "选择；挑选；抉择",
+      "glossZh": "选择；抉择（做出的决定）",
       "pronunciationId": "w:choice#p-main",
       "origin": "gaokao",
       "counts": {
@@ -333,6 +333,6 @@
       "reason": "数学术语、缩写或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

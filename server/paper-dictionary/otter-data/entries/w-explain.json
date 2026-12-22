@@ -68,7 +68,7 @@
     {
       "senseId": "w:explain#s1",
       "pos": "v.",
-      "glossZh": "解释清楚",
+      "glossZh": "（人）解释；说明",
       "pronunciationId": "w:explain#p-main",
       "origin": "gaokao",
       "counts": {
@@ -139,7 +139,7 @@
     {
       "senseId": "w:explain#s2",
       "pos": "v.",
-      "glossZh": "成为……的原因",
+      "glossZh": "（事物）是……的原因；说明了为什么",
       "pronunciationId": "w:explain#p-main",
       "origin": "gaokao",
       "counts": {
@@ -214,6 +214,6 @@
       "reason": "历史旧义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

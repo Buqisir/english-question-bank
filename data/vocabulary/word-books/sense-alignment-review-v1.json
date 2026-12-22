@@ -6626,6 +6626,24 @@
    "teachingSense": "弯曲",
    "pick": "s2",
    "note": "词典补了分词形容词义（s-new-…）后规则拿不准；保持原来的挂法，卡片不变（2026-12-20 复核）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0368-effort",
+   "teachingSense": "努力",
+   "pick": "s1",
+   "note": "沿用原来的 s1，改释义后两义都含「努力」（BUB-561）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0459-real",
+   "teachingSense": "真的",
+   "pick": "s1",
+   "note": "教学例句 a real diamond（BUB-561 改释义后重判）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0802-quiet",
+   "teachingSense": "安静的",
+   "pick": "s1",
+   "note": "教学例句 Please be quiet in the library 指人不出声（BUB-561 改释义后规则会挂到 s2）"
   }
  ]
 }

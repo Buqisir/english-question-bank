@@ -77,7 +77,7 @@
     {
       "senseId": "w:quiet#s1",
       "pos": "adj.",
-      "glossZh": "安静的（声音很小）",
+      "glossZh": "（声音）轻的；不出声的",
       "pronunciationId": "w:quiet#p-main",
       "origin": "gaokao",
       "counts": {
@@ -148,7 +148,7 @@
     {
       "senseId": "w:quiet#s2",
       "pos": "adj.",
-      "glossZh": "清静的",
+      "glossZh": "（地方、时段）安静的；清静的",
       "pronunciationId": "w:quiet#p-main",
       "origin": "gaokao",
       "counts": {
@@ -480,8 +480,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

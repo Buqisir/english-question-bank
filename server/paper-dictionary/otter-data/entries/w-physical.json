@@ -40,7 +40,7 @@
     {
       "senseId": "w:physical#s1",
       "pos": "adj.",
-      "glossZh": "物质世界的；自然界的",
+      "glossZh": "有形的；实物的；物质世界的",
       "pronunciationId": "w:physical#p-main",
       "origin": "dictionary",
       "counts": {
@@ -53,7 +53,7 @@
     {
       "senseId": "w:physical#s2",
       "pos": "adj.",
-      "glossZh": "身体的；肉体上的",
+      "glossZh": "身体的；体力的",
       "pronunciationId": "w:physical#p-main",
       "origin": "dictionary",
       "counts": {
@@ -65,6 +65,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }
