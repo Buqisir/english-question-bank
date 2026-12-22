@@ -6,12 +6,14 @@ import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWra
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
+import { hasMiddleSlot, phraseSlotForms } from './phraseSlots.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
 // 匹配规则的版本。改 otterMatch.mjs 的匹配行为时加一，服务器会按版本重建所有卷的出现位置（全量）。
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
 // otter-match-4：名词所有格（author's、students'）归到去尾后的词（nounPossessive.mjs）。
+// 同一版还有短语的三处（BUB-509）：夹宾语的动词变形加护栏（phraseSlots.mjs）、one's 空位认名词所有格、句子边界按 splitSentences 认。
 export const OTTER_MATCHER_VERSION = 'otter-match-4'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
@@ -166,6 +168,7 @@ export function* matchKeysSteps(entries) {
   const unique = sets => [...new Map(sets.map(set => [JSON.stringify(set), set])).values()].sort((a, b) =>
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
   const verbForms = verbFormsOf(entries)
+  const { plurals } = phraseSlotForms(entries, fold, indexedWordEntry)
   yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
@@ -177,9 +180,12 @@ export function* matchKeysSteps(entries) {
       const base = patterns.slice(0, patterns.length - expanded.length)
       // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
       const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
+      // 夹宾语的护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
+      const pluralFirst = [...new Set(patterns.filter(hasMiddleSlot).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
+      const nouns = pluralFirst.length ? [{ pluralFirst }] : []
       keys.set(entry.entryId, {
-        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy]
-          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy]),
+        fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy, ...nouns]
+          : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy, ...nouns]),
         keys: { kind: 'phrase', sets: unique(patterns.map(pattern => [...new Set(pattern.filter(token => typeof token === 'string').map(fold))])) },
       })
     } else if (indexedWordEntry(entry)) {
