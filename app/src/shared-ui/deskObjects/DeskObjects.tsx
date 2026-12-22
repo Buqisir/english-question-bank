@@ -105,8 +105,13 @@ export function DeskCopybook({ title, ...common }: Common & { title: string }) {
 export function DeskWordCards({ word, ipa, small, ...common }: Common & { word: string; ipa?: string | null; small?: boolean }) {
   return (
     <Frame kind={small ? 'cards-small' : 'cards'} {...common} over={(
-      <svg className="eqb-desk-ring" viewBox="0 0 34 34">
-        <circle cx="17" cy="17" r="12" /><path d="M7 12a11.5 11.5 0 0 1 8-6.3" />
+      // 左上角打一个孔，环从孔里穿下去、从卡片背后绕出来：所以环在孔的下沿和卡片左边各断一次，不是画坏了。
+      // 坐标以卡片左上角为原点。
+      <svg className="eqb-desk-ring" viewBox="-16 -16 38 38">
+        <circle cx="14" cy="14" r="4.8" data-part="hole" /><path d="M9.2 14a4.8 4.8 0 0 1 9.6 0a4.8 3.1 0 0 0 -9.6 0" data-part="depth" />
+        <path d="M15.39 15.09A16.26 16.26 0 0 0 18.12 -3.13" data-part="shade" />
+        <path d="M10.40 16.72A16.26 16.26 0 1 0 0.00 18.57" data-part="wire" />
+        <path d="M-13.90 0.19A16.56 16.56 0 0 1 4.23 -13.97" data-part="light" />
       </svg>
     )}>
       <span className="eqb-desk-word" data-long={word.length > 11 ? '' : undefined} lang="en">{word}</span>
