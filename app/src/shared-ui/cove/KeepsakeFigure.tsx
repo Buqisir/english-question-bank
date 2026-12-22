@@ -24,7 +24,7 @@ export type KeepsakeFigureProps = {
   today?: string
   /** 边长，CSS 像素。默认 36。 */
   size?: number
-  /** 夜里（加州罂粟合上）。 */
+  /** 夜里（海滩月见草合上）。 */
   night?: boolean
   /** 读屏名字；不给就隐身。 */
   label?: string

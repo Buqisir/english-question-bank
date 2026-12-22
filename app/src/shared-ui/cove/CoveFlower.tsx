@@ -19,7 +19,7 @@ export function CoveFlower({ coveSeed, id, t: rawT, night = false }: CoveFlowerP
   const tipX = lean * g
   const bud = ease((t - 0.3) / 0.25)
   let open = ease((t - 0.55) / 0.45)
-  if (sp === 1 && night) open *= 0.12 // 加州罂粟夜里合上
+  if (sp === 1 && night) open *= 0.12 // 海滩月见草夜里合上
   const cx1 = lean * 0.1
   const cy1 = -h * 0.5
   const at = (p: number): [number, number] => { const q = 1 - p; return [2 * q * p * cx1 + p * p * tipX, 2 * q * p * cy1 + p * p * -h] }
