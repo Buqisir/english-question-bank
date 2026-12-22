@@ -53,6 +53,7 @@ import { createPassageLocateService } from './search/passageLocateService.mjs'
 import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
 import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
+import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -753,6 +754,7 @@ const serverRoutes = [
   ...createPassageLocateRoutes({ getService: () => passageLocateService, sharedState: runtimeState() }),
   ...createSenseQueueRoutes({ rootDir }),
   ...createSenseMisfitRoutes(),
+  ...createSenseMoveRoutes(),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   ...createWordReviewRoutes(),

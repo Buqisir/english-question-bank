@@ -403,19 +403,42 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
+  // The sense now judged at a saved occurrence's place on the page ({ entry, sense } or null): what a saved sense
+  // that was withdrawn without a target is read from.
+  function senseAtPlace(row, viewer) {
+    const otter = otterDictionary()
+    const anchor = viewer ? storedAnchor(row) : null
+    if (!anchor || !otter) return null
+    const found = indexRowsAt(row.paper_id, anchor, viewer, row.surface)
+    if (!found?.block || (row.block_hash && found.block.blockHash !== row.block_hash)) return null
+    const judged = found.rows.filter(item => item.senseId && !item.ambiguous)
+    if (judged.length !== 1) return null
+    const { entry, sense } = otter.judgedSense(judged[0].entryId, judged[0].senseId)
+    return sense ? { entry, sense } : null
+  }
+
   // gloss: this occurrence's judged sense; else the entry's first sense, pending; else the old model gloss.
-  function glossFor(word, row) {
+  // The saved sense id is never rewritten: a sense that moved (merged entry, or a homograph's sense that went back to
+  // its base entry: found "找到" → find) is read where it is now, and the word stays the one the learner saved.
+  function glossFor(word, row, viewer = null) {
     const otter = otterDictionary()
     const entry = word?.entry_id && otter ? otter.entryById(word.entry_id) : null
     if (entry?.senses?.length) {
-      // An occurrence judged on a merged entry's sense keeps that id; read it through the rehome table.
       const resolved = row?.sense_id ? redirects.sense(row.sense_id) : null
       const senseId = resolved?.senseId ?? null
-      if (resolved?.moved && !senseId && !unmovedSenses.has(row.sense_id)) {
-        unmovedSenses.add(row.sense_id) // rehome null: the kept entry has no such sense, show it by entry
-        console.info(`[vocabulary-notebook] entry-redirect sense without target ${JSON.stringify({ senseId: row.sense_id })}`)
+      if (resolved?.moved && !senseId) {
+        if (!unmovedSenses.has(row.sense_id)) {
+          unmovedSenses.add(row.sense_id)
+          console.info(`[vocabulary-notebook] entry-redirect sense without target ${JSON.stringify({ senseId: row.sense_id })}`)
+        }
+        // Moved without a target: the entry's first sense would be a wrong gloss (found: 创立), so the sense judged at
+        // this place since, or none yet.
+        const placed = senseAtPlace(row, viewer)
+        return placed ? { text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
+          : { text: null, senseId: null, pending: true }
       }
-      const sense = senseId ? entry.senses.find(item => item.senseId === senseId) : null
+      const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
+      const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
       if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
@@ -824,8 +847,8 @@ export function createVocabularyNotebookRuntime({
     return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
   }
 
-  function contextDto(row, word, aligned = {}, groupTitle = null) {
-    const gloss = glossFor(word, row)
+  function contextDto(row, word, aligned = {}, groupTitle = null, viewer = null) {
+    const gloss = glossFor(word, row, viewer)
     const translation = row.translation_zh
     const targetRanges = translation && gloss.text
       ? (row.gloss_zh === gloss.text ? parseRanges(row) : alignGloss(translation, gloss.text).ranges)
@@ -951,7 +974,7 @@ export function createVocabularyNotebookRuntime({
     let items = words.map(word => {
       const rows = byWord.get(word.id) ?? []
       const latest = rows[0]
-      const gloss = glossFor(word, latest)
+      const gloss = glossFor(word, latest, viewer)
       return { word, rows, latest, gloss, frequency: word.entry_id ? frequency.get(word.entry_id) ?? null : null,
         mastery: masteryValue(mastery, masteryKey(word)) }
     })
@@ -1031,7 +1054,7 @@ export function createVocabularyNotebookRuntime({
         paperId,
         paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
         available: Boolean(synced.paper),
-        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null)),
+        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null, viewer)),
       }
     }).filter(group => group.contexts.length)
     return {
@@ -1107,7 +1130,7 @@ export function createVocabularyNotebookRuntime({
         })
       }
       const entry = group.entries.get(word.id)
-      const context = contextDto(item.row, word, item, group.groupLabel)
+      const context = contextDto(item.row, word, item, group.groupLabel, viewer)
       entry.contexts.push(context)
       if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
     }
@@ -1145,7 +1168,7 @@ export function createVocabularyNotebookRuntime({
       if (!word || !item.anchor) continue
       const groupTitle = paper.groups.get(item.row.group_id)?.label ?? item.row.group_label
       groupTitles[item.row.group_id] = groupTitle
-      const gloss = glossFor(word, item.row)
+      const gloss = glossFor(word, item.row, viewer)
       const mark = {
         occurrenceId: item.row.id,
         wordId: word.id,

@@ -350,6 +350,7 @@ const registry = {
   'scripts/verify-paper-vocabulary.mjs',
   'scripts/verify-otter-sense-queue.mjs',
   'scripts/verify-otter-sense-misfits.mjs',
+  'scripts/verify-otter-sense-moves.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
   'scripts/verify-sense-assets.mjs',
   'scripts/sense-assets/verify-image-batches.mjs',

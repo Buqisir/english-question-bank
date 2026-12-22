@@ -57,12 +57,12 @@ const leafParts = row => (row.parts?.length ? row.parts : [[row.start, row.end]]
 
 /**
  * 把 worker 回来的行对回选区。
- * otter：主线程词典（entryById 走 entry-redirects，并进来的旧词条给保留词条）；senseOf：义项 rehome（redirectTables.sense）。
+ * otter：主线程词典（entryById 走 entry-redirects，并进来的旧词条给保留词条；judgedSense 把旧义项解析到现在的词条和义项）。
  * word：单词选区（completeWord 的结果）或 null（划选短语）。
  * 返回 { match, hits }：match 是单词这一处的词条和本文义（未判义时 senseId 为 null）；hits 是覆盖选区的短语，
  * 和 git 读法同一形状（{ entry, sense, exact, source, glossZh? }）。未判义的短语给第一个义项、列前两个义项的中文，不标本文义。
  */
-export function matchSideRows({ spans, answers, word, otter, senseOf }) {
+export function matchSideRows({ spans, answers, word, otter }) {
   const hits = []
   let match = null
   let wordRows = 0
@@ -73,11 +73,9 @@ export function matchSideRows({ spans, answers, word, otter, senseOf }) {
     if (answer?.state !== 'ok') return
     const source = leafSource(span.stream, span.leaf)
     for (const row of answer.rows) {
-      const entry = otter.entryById(row.entryId)
+      const { entry, sense } = row.senseId ? otter.judgedSense(row.entryId, row.senseId) : { entry: otter.entryById(row.entryId), sense: null }
       if (!entry) continue
       const [rowFrom, rowTo] = leafRange(row)
-      const keptSense = row.senseId ? senseOf(row.senseId) : null
-      const sense = keptSense ? entry.senses.find(item => item.senseId === keptSense) ?? null : null
       if (entry.kind === 'phrase') {
         const hit = word
           ? leafParts(row).some(([from, to]) => from <= span.from && span.to <= to)

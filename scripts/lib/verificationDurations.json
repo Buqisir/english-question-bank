@@ -177,6 +177,7 @@
   "scripts/verify-otter-insights-worker.mjs": 96.6,
   "scripts/verify-otter-insights.mjs": 1.5,
   "scripts/verify-otter-sense-misfits.mjs": 1.2,
+  "scripts/verify-otter-sense-moves.mjs": 3,
   "scripts/verify-otter-sense-queue.mjs": 1.7,
   "scripts/verify-otter-stat-deltas-random.mjs": 206.9,
   "scripts/verify-otter-stat-deltas-rest.mjs": 247.1,

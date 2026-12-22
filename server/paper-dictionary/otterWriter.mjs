@@ -6,6 +6,7 @@ import v8 from 'node:v8'
 import { enterBackgroundStage } from '../observability.mjs'
 import { createStrayLemmatizerAsync, fillStrayLemmasSteps, readExtraEntries, syncExtraEntriesSteps } from './extraEntries.mjs'
 import { OTTER_STATS_VERSION, openOtterIndex, otterIndexPath, planSenseMisfits } from './otterIndex.mjs'
+import { createSenseMovePlanner, createSenseMoveUndoPlanner, senseMoveBatchSteps, senseMoveCounts, senseMoveDigest } from './senseMoves.mjs'
 import { SENSE_SKIP_LIST_FILE, readSenseSkipList } from './senseSkipList.mjs'
 import { OTTER_GRAMMAR_FILL_INPUT_VERSION, OTTER_LISTENING_INPUT_VERSION, OTTER_MATCHER_VERSION, WRITING_PROMPT_RULE, changedMatchKeys, createIndexMatcherSteps, indexPaperSliced, matchKeysSteps,
   matcherVersionFor, readMatchEntriesAsync } from './otterIndexer.mjs'
@@ -479,16 +480,16 @@ export function createOtterWriter({
     return false
   }
 
-  // sense-moves.json 变了（按内容摘要）才跑：按其中 rehome 表（词条合并用；moves 表只给一次性补录）先把被并义项的
-  // 标注改挂到保留词条，再做同一轮的增量重建，
-  // 重建出来的保留词条新行直接是已判（otterIndex senseMoveRows）。
-  // Written one paper's rows at a time (at most 200), without the per-write count deltas (recompute: false only marks
-  // the entries dirty; the rebuild this same reconcile runs moves the counts), yielding between batches: 12-15 prod
-  // wrote 176 rows in one 15.7 s step that read 298 MB for count deltas and held the write lock throughout.
-  const SENSE_MOVE_WRITE_ROWS = 200
+  const senseMovesFile = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
+  // sense-moves.json 变了（按内容摘要）才跑：只处理 rehome 表（词条合并）里新加的键，先把被并义项的标注换到保留词条，
+  // 再做同一轮的增量重建，重建出来的保留词条新行直接是已判（otterIndex rehomePlans）。moves 表不在这里自动执行：
+  // 走 senseMoves()，先预演再执行。处理过的键记在 meta sense_moves_rehomed；以前的库没有这份记录时，标注在去处都已经
+  // 有判义的键算处理过（12-21 之前是复制，旧行还留着，那些行不动）。
+  // One paper per transaction, yielding between papers, without count deltas: these rows belong to an entry that left
+  // the matcher, so the rebuild this same reconcile runs rewrites their papers and moves the counts (12-15 prod wrote
+  // 176 rows in one 15.7 s step that read 298 MB for count deltas and held the write lock throughout).
   async function applySenseMoves(target) {
-    const file = path.join(rootDir, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
-    const text = existsSync(file) ? readFileSync(file, 'utf8') : null
+    const text = existsSync(senseMovesFile) ? readFileSync(senseMovesFile, 'utf8') : null
     const digest = text === null ? 'none' : createHash('sha256').update(text).digest('hex').slice(0, 16)
     if (target.meta('sense_moves_digest') === digest) return 0
     let rehome = {}
@@ -499,22 +500,25 @@ export function createOtterWriter({
       logger.warn?.(`[otter-index] ALERT sense-moves.json unreadable, re-homing skipped: ${error.message}`)
       return 0
     }
-    const rows = syncStep('sense-moves', () => target.senseMoveRows(rehome))
-    let copied = 0
-    const batches = []
-    for (const paperRows of Map.groupBy(rows, row => row.paperId).values()) {
-      for (let at = 0; at < paperRows.length; at += SENSE_MOVE_WRITE_ROWS) batches.push(paperRows.slice(at, at + SENSE_MOVE_WRITE_ROWS))
+    const done = JSON.parse(target.meta('sense_moves_rehomed') ?? 'null')
+    const added = Object.fromEntries(Object.entries(rehome).filter(([from]) => !done?.includes(from)))
+    let plans = syncStep('sense-moves', () => target.rehomePlans(added))
+    if (!done && target.meta('sense_moves_digest') !== null) {
+      const fresh = new Set(plans.flatMap(plan => plan.items).filter(item => item.outcome === 'moved').map(item => item.ops[0].row.senseId))
+      plans = plans.map(plan => ({ ...plan, items: plan.items.filter(item => fresh.has(item.ops[0].row.senseId)) })).filter(plan => plan.items.length)
     }
+    const rows = plans.reduce((sum, plan) => sum + plan.items.length, 0)
     const phase = track('sense-moves-write')
     try {
-      for (const [i, batch] of batches.entries()) {
+      for (const [i, plan] of plans.entries()) {
         if (i) await phase.pause()
-        copied += target.writeSenseAnnotations(batch, { source: 'legacy-moved', recompute: false }).accepted
+        target.writeSenseMoves([plan], { actor: 'auto:rehome', reason: 'sense-moves.json rehome', ruleVersion: `rehome-${digest}` })
       }
     } finally { phase.done() }
+    target.setMeta('sense_moves_rehomed', JSON.stringify([...new Set([...done ?? [], ...Object.keys(rehome)])].sort()))
     target.setMeta('sense_moves_digest', digest)
-    if (rows.length) logger.info?.(`[otter-index] sense-moves ${digest}: ${copied} of ${rows.length} annotations re-homed`)
-    return copied
+    if (rows) logger.info?.(`[otter-index] sense-moves ${digest}: ${rows} annotations re-homed, rule version rehome-${digest}`)
+    return rows
   }
 
   async function reconcileWith(target, { only = null } = {}) {
@@ -895,11 +899,89 @@ export function createOtterWriter({
     return { ...total, pendingRematch: total.rematch.length > 0, rematchHeld, generation: target.generation }
   }
 
+  // 义项改挂 / 撤回（BUB-561，senseMoves.mjs）。行由这里按 sense-moves.json 的 moves 表推出，调用方不传行。
+  // 预演只读，给这一批和剩下的数；执行必须带预演的 expect，对不上就 409、什么也不写。写入每个事务最多 4 份卷，写之前在同一个
+  // 同步步骤里按卷再归类一次，和这一批的预演不一样的卷跳过（changed），下一批再来。
+  async function writable(started, deadline) {
+    for (;;) {
+      if (stopping) throw stopped()
+      if (!started && Date.now() > deadline) throw Object.assign(new Error('otter sense move waited past its deadline'), { code: 'OTTER_WRITER_TIMEOUT', status: 503 })
+      const target = current()
+      if (!target) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
+      if (!buildingIndexes && !target.writeOpen()) return target
+      await sleep(5)
+    }
+  }
+  // 撤回要放回去的旧义项得还能用：词条文件里有它，词条也没被并掉。
+  function senseUsable() {
+    const dataDir = path.dirname(senseMovesFile)
+    const redirectFile = path.join(dataDir, 'entry-redirects.json')
+    const redirects = existsSync(redirectFile) ? JSON.parse(readFileSync(redirectFile, 'utf8')).redirects ?? {} : {}
+    const senses = new Map()
+    return senseId => {
+      const entryId = senseId.split('#')[0]
+      if (Object.hasOwn(redirects, entryId)) return false
+      if (!senses.has(entryId)) {
+        const file = path.join(dataDir, 'entries', `${entryId.replace(':', '-')}.json`)
+        senses.set(entryId, new Set(existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).senses.map(sense => sense.senseId) : []))
+      }
+      return senses.get(entryId).has(senseId)
+    }
+  }
+  async function senseMoves({ action, actor, reason = null, ruleVersion, maxPapers, dryRun = false, expect = null }, { deadline = Infinity } = {}) {
+    let target = await writable(false, deadline)
+    let planner
+    if (action === 'undo') {
+      planner = createSenseMoveUndoPlanner(target.db, { ruleVersion, senseExists: senseUsable() })
+      if (planner.missingSenses.length) {
+        throw Object.assign(new Error(`要放回的旧义项词条里没有了（${planner.missingSenses.slice(0, 5).join('、')}${planner.missingSenses.length > 5 ? ` 等 ${planner.missingSenses.length} 个` : ''}），先把词条那一笔回退再撤回`),
+          { status: 409, code: 'OTTER_SENSE_MOVE_OLD_SENSE_GONE' })
+      }
+    } else {
+      const all = await matchEntries()
+      match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
+      const { moves = {} } = JSON.parse(readFileSync(senseMovesFile, 'utf8'))
+      target = await writable(false, deadline)
+      planner = createSenseMovePlanner(target.db, { moves, match })
+    }
+    const batch = await sliced('sense-moves-plan', senseMoveBatchSteps(target.db, planner, { action, ruleVersion, maxPapers, all: dryRun }))
+    const { plans, ...summary } = batch
+    if (dryRun) return { ...summary, dryRun: true, paperIds: plans.map(plan => plan.paperId), generation: target.generation }
+    if (!expect || summary.rows !== expect.rows || summary.digest !== expect.digest) {
+      throw Object.assign(new Error(`改挂预演对不上：现在 ${summary.rows} 处，预演 ${expect?.rows} 处，请重新预演`),
+        { status: 409, code: 'OTTER_SENSE_MOVE_PLAN_CHANGED' })
+    }
+    const written = []
+    const changed = []
+    const rematch = []
+    let accepted = 0
+    for (let at = 0; at < plans.length; at += MISFIT_CHUNK_PAPERS) {
+      target = await writable(at > 0, deadline)
+      const now = plans.slice(at, at + MISFIT_CHUNK_PAPERS).filter(plan => {
+        const same = senseMoveDigest(action, ruleVersion, [planner.plan(plan.paperId)]) === senseMoveDigest(action, ruleVersion, [plan])
+        if (!same) changed.push(plan.paperId)
+        return same
+      })
+      const result = target.writeSenseMoves(now, { actor, reason, ruleVersion, undo: action === 'undo' })
+      accepted += result.accepted
+      rematch.push(...result.rematch)
+      written.push(...now)
+      announce()
+      if (at + MISFIT_CHUNK_PAPERS < plans.length) await sleep(0)
+    }
+    if (rematch.length) schedule(0)
+    else if (!running) { const left = watchDirty(); if (left && timerDue === null) retryDirty(left) }
+    logger.info?.(`[otter-index] sense moves ${action} ${ruleVersion}: ${accepted} places in ${written.length} papers, ${rematch.length} to re-match, ${changed.length} changed`)
+    return { ...summary, counts: senseMoveCounts(written), dryRun: false, accepted, paperIds: written.map(plan => plan.paperId), changed, rematch,
+      pendingRematch: rematch.length > 0, rematchHeld: rematch.length > 0 && (rebuildHeld ?? holdFullRebuild), generation: target.generation }
+  }
+
   return {
     schedule,
     reconcile: run,
     writeSenseAnnotations,
     writeSenseMisfits,
+    senseMoves,
     // The generation the read side should key its caches on (null before the file is open).
     generation() { return current()?.generation ?? null },
     memory() {

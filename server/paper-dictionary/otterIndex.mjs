@@ -59,7 +59,9 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
   PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
 -- Misfits (「不是这个词条」, contract §7.5): a matched row that is not this entry. Kept by anchor like sense_annotation,
 -- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
--- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON).
+-- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON). Senses moved
+-- to another sense or back to pending (senseMoves.mjs, BUB-561) are there too: 'move', 'move-requeue', 'move-undo',
+-- detail = every annotation row deleted, written or changed, which is what an undo restores from.
 CREATE TABLE IF NOT EXISTS sense_misfit (
   paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT, block_hash TEXT,
@@ -1372,20 +1374,95 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return { accepted: accepted.length, rejected, touched: touched.size }
   }
 
-  // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注，按同一位置复制一份挂到保留词条的义项上，
-  // source = legacy-moved。只复制保留词条在该位置还没有标注的；值为 null（作废）的不动。可以重复跑。
-  // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor）。
-  function senseMoveRows(moves) {
+  // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注按同一位置换到保留词条的义项上，来源、规则版本、判义时间
+  // 照抄，旧行删掉；保留词条在该位置已有标注的只删旧行。值为 null（作废）的不动。返回 writeSenseMoves 收的格式。
+  // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor），
+  // 所以这里不碰出现行、不排重新匹配。
+  function rehomePlans(moves) {
     const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
     if (!pairs.length) return []
-    return q(`SELECT a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.surface, a.block_hash, m.value AS target
-      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key
-      WHERE NOT EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id AND b.group_id = a.group_id
-        AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp AND b.end_cp = a.end_cp
-        AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1))`)
-      .all(JSON.stringify(Object.fromEntries(pairs)))
-      .map(row => ({ paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
-        end: row.end_cp, surface: row.surface, blockHash: row.block_hash, entryId: row.target.split('#')[0], senseId: row.target }))
+    const claimed = new Set()
+    const items = q(`SELECT a.*, m.value AS target, EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id
+        AND b.group_id = a.group_id AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp
+        AND b.end_cp = a.end_cp AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1)) AS judged
+      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key ORDER BY a.paper_id, a.rowid`)
+      .all(JSON.stringify(Object.fromEntries(pairs))).map(row => {
+        const old = { paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
+          end: row.end_cp, entryId: row.entry_id, surface: row.surface, blockHash: row.block_hash, senseId: row.sense_id,
+          source: row.source, ruleVersion: row.rule_version, annotatedAt: row.annotated_at }
+        const entryId = row.target.split('#')[0]
+        const key = JSON.stringify([row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId])
+        const kept = Boolean(row.judged) || claimed.has(key)
+        claimed.add(key)
+        return { paperId: row.paper_id, blockKey: null, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
+          start: row.start_cp, end: row.end_cp, blockHash: row.block_hash, entryId: row.entry_id,
+          outcome: kept ? 'targetKept' : 'moved', to: row.target, oldRows: 1,
+          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: row.target } }])],
+          occurrence: null, rematch: false, undoRematch: true }
+      })
+    return [...Map.groupBy(items, item => item.paperId)].map(([paperId, own]) => ({ paperId, items: own }))
+  }
+
+  // 义项改挂（senseMoves.mjs 归类好的 plans，每份卷一项）：一次调用一个事务。标注表按 ops 逐行改，日志每处一行；
+  // 出现行：同词条原地换义项，换词条和退回的先清掉义项（差额更新统计），再把卷的 matcher_version 置空，
+  // 下次对账重新匹配：去处词条的行、判义当时删掉的歧义候选这样才回来。
+  function writeSenseMoves(plans, { actor, reason = null, ruleVersion, undo = false } = {}) {
+    if (typeof actor !== 'string' || !actor) throw new TypeError('sense move actor is required')
+    if (typeof ruleVersion !== 'string' || !ruleVersion) throw new TypeError('sense move ruleVersion is required')
+    const at = new Date(now()).toISOString()
+    const rematch = []
+    let accepted = 0
+    transaction(() => {
+      const remove = q(`DELETE FROM sense_annotation WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?
+        AND end_cp = ? AND entry_id = ? AND sense_id = ?`)
+      const insert = q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
+        sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const change = q(`UPDATE sense_annotation SET sense_id = ? WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ?
+        AND start_cp = ? AND end_cp = ? AND entry_id = ? AND sense_id = ?`)
+      const log = q(`INSERT INTO sense_misfit_log (at, action, paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id,
+        block_hash, actor, reason, rule_version, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const one = (result, row) => {
+        if (result.changes !== 1) throw new Error(`sense move: ${row.paperId} ${row.locator} ${row.senseId} changed under the plan`)
+      }
+      for (const { paperId, items } of plans) {
+        const positions = [...new Map(items.filter(item => item.blockKey && item.occurrence)
+          .map(item => [JSON.stringify([item.blockKey, item.sentence, item.start, item.end]), [item.blockKey, item.sentence, item.start, item.end]])).values()]
+        const scope = positions.length ? captureScope(paperId, positions) : null
+        for (const item of items) {
+          for (const { op, row, to } of item.ops) {
+            const place = [row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId]
+            if (op === 'delete') one(remove.run(...place, row.senseId), row)
+            else if (op === 'sense') one(change.run(to, ...place, row.senseId), row)
+            else insert.run(...place, row.surface, row.blockHash, row.senseId, row.source, row.ruleVersion, row.annotatedAt)
+          }
+          const position = [paperId, item.blockKey, item.sentence, item.start, item.end]
+          if (item.occurrence?.op === 'sense') {
+            q(`UPDATE occurrence SET sense_id = ? WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ? AND end_cp = ?
+              AND entry_id = ? AND sense_id = ?`).run(item.occurrence.to, ...position, item.entryId, item.occurrence.from)
+          } else if (item.occurrence?.op === 'clear') {
+            for (const entryId of item.occurrence.entries ?? [item.entryId]) {
+              q(`UPDATE occurrence SET sense_id = NULL, sense_source = NULL WHERE paper_id = ? AND block_key = ? AND sentence = ?
+                AND start_cp = ? AND end_cp = ? AND entry_id = ?`).run(...position, entryId)
+            }
+          }
+          log.run(at, undo ? 'move-undo' : item.outcome === 'requeued' ? 'move-requeue' : 'move', paperId, item.groupId,
+            item.locator ?? item.ops[0].row.locator, item.sentence, item.start, item.end, item.entryId, item.blockHash, actor, reason, ruleVersion,
+            JSON.stringify(undo ? { undoes: item.undoes } : { outcome: item.outcome, reason: item.reason ?? null, to: item.to ?? null,
+              blockKey: item.blockKey, ops: item.ops, occurrence: item.occurrence, rematch: item.undoRematch ?? item.rematch }))
+          accepted++
+        }
+        if (scope) {
+          drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+          refreshPaperCounts(paperId)
+        }
+        if (items.some(item => item.rematch)) {
+          q("UPDATE paper_index SET matcher_version = '' WHERE paper_id = ?").run(paperId)
+          rematch.push(paperId)
+        }
+      }
+      if (accepted) bump()
+    })
+    return { accepted, rematch }
   }
 
   // 误配标记 / 撤销（契约 §7.5）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
@@ -2121,7 +2198,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows, writeSenseMisfits,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,

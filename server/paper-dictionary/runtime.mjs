@@ -502,7 +502,7 @@ export function createPaperDictionaryRuntime({
     }
     if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
     if (answer.state !== 'ok') return empty(answer.state)
-    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter, senseOf: otter.keptSenseId })
+    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter })
     const state = states.every(item => item === 'ok') ? 'ok' : states.find(item => item !== 'ok')
     return { state, match, hits }
   }
@@ -756,7 +756,7 @@ export function createPaperDictionaryRuntime({
       ...record,
     })
     const match = senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface)
-    if (match) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
+    if (match?.senseId) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
     const entry = otter?.find(word.surface)
     if (entry && entry.kind !== 'phrase') {
       const noMatch = { status: 'none', match: null, phrase: null, otterSenseId: null }

@@ -168,6 +168,7 @@ export function createOtterIndexService({
       // half the reply timeout: a batch that starts by then (5,000 rows: ten chunks of about 0.35 s, each perhaps after
       // one paper write) still answers before the caller gives up.
       if ((op === 'writeSenseAnnotations' || op === 'writeSenseMisfits') && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs / 2 }]
+      if (op === 'senseMoves' && Number.isFinite(timeoutMs)) args = [args[0], { deadline: Date.now() + timeoutMs / 2 }]
       const timer = Number.isFinite(timeoutMs) ? setTimeout(() => {
         pending.delete(id)
         holdWhilePending()
@@ -226,6 +227,11 @@ export function createOtterIndexService({
   facade.writeSenseMisfits = async (rows, options) => {
     if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
     return request('writeSenseMisfits', [rows, options])
+  }
+  // Longer than a sense write: the first one after a start builds the matcher, a dry run classifies every paper.
+  facade.senseMoves = async options => {
+    if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
+    return request('senseMoves', [options], { timeoutMs: Math.max(requestTimeoutMs, 60_000) })
   }
 
   // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other

@@ -533,6 +533,51 @@ check('an author’s saved before this rule becomes the word author', ownUpgrade
 check('a contraction is not cut to its pronoun, nor at the end of several words', otter.findId('it’s') !== 'w:it'
   && ["so that's", "over there's", "no matter what's", "provided that's"].every(text => !otter.findId(text) && !otter.search(text, null)) && otter.findId("author's") === 'w:author' && otter.search("author's", null)?.entryId === 'w:author')
 
+// BUB-561: a sense withdrawn from a homograph (found: 找到 → w:find) is read where it lives now; the saved word and
+// the saved sense id stay. Without a target the word shows the sense judged at that place since, or none: never the
+// entry's first sense.
+{
+  const { moves } = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
+  const target = moves['w:found#s4']
+  const targetGloss = otter.entryById('w:find').senses.find(sense => sense.senseId === target).glossZh
+  check('the cases still have the kinds they stand for', target.startsWith('w:find#') && moves['w:being#s4'] === null)
+  const movedText = 'We found a key. The boy was being rude.'
+  papers.set('paper-moved', paperFixture({ paperId: 'paper-moved', body: movedText }))
+  const movedRuntime = makeRuntime('moved.sqlite')
+  for (const [word, senseId] of [['found', 'w:found#s4'], ['being', 'w:being#s4']]) {
+    const at = movedText.indexOf(word)
+    await movedRuntime.add('local', v1Body('reading-a/body', at, at + word.length, word, `mutation-moved-${word}`, 'paper-moved'))
+    const db = database('moved.sqlite')()
+    db.prepare("UPDATE vocabulary_notebook_occurrences SET sense_id = ?, sense_source = 'agent' WHERE surface = ?").run(senseId, word)
+    db.close()
+  }
+  const read = async () => {
+    const list = Object.fromEntries(movedRuntime.listWords('local', {}, { viewer }).items.map(item => [item.wordKey, item]))
+    const paper = (await movedRuntime.listPaper('local', 'paper-moved', { viewer })).revisions[0].groups[0].entries
+    const marks = (await movedRuntime.marks('local', 'paper-moved', { viewer })).marks
+    return { list, marks, contexts: Object.fromEntries(paper.map(entry => [entry.entryKey ?? entry.wordKey ?? entry.contexts[0].surface, entry.contexts[0]])) }
+  }
+  const stored = () => { const db = database('moved.sqlite')(); try { return db.prepare('SELECT surface, sense_id FROM vocabulary_notebook_occurrences ORDER BY surface').all().map(row => `${row.surface} ${row.sense_id}`) } finally { db.close() } }
+  const movedRead = await read()
+  const contextOf = (result, surface) => Object.values(result.contexts).find(item => JSON.stringify(item).includes(`"${surface}"`))
+  check('a moved sense shows the target gloss, the word stays found', movedRead.list['w:found']?.gloss.text === targetGloss
+    && contextOf(movedRead, 'found')?.glossZh === targetGloss && contextOf(movedRead, 'found').sense.senseId === target && !contextOf(movedRead, 'found').sense.pending,
+    JSON.stringify([movedRead.list['w:found'], contextOf(movedRead, 'found')]))
+  check('a sense without a target shows no gloss, pending', movedRead.list['w:being']?.gloss.text === null
+    && contextOf(movedRead, 'being')?.sense.senseId === null && contextOf(movedRead, 'being').sense.pending === true, JSON.stringify([movedRead.list['w:being'], contextOf(movedRead, 'being')]))
+  const hash = hashPhraseBlock(movedText)
+  const beingRow = match('paper-moved', { raw: movedText, groupId: 'reading-a', kind: 'paragraph', id: 'para-a1', hash }).find(row => row.surface === 'being')
+  const placed = otter.entryById('w:being').senses[1] ?? otter.entryById('w:being').senses[0]
+  index = { ready: true, generation: 1, entryStats: () => ({}), listPaperOccurrences: () => ({
+    blocks: [{ blockKey: 'b1', groupId: 'reading-a', blockKind: 'paragraph', paragraphId: 'para-a1', text: movedText, blockHash: hash }],
+    rows: [{ ...beingRow, entryId: 'w:being', blockKey: 'b1', senseId: placed.senseId, senseSource: 'agent', ambiguous: false }] }) }
+  const judgedRead = await read()
+  check('judged again since: the sense judged at that place', judgedRead.list['w:being']?.gloss.text === placed.glossZh
+    && contextOf(judgedRead, 'being')?.sense.senseId === placed.senseId, JSON.stringify(judgedRead.list['w:being']))
+  index = null
+  check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
+}
+
 // A word the otter dictionary lacks stays surface:/lemma: and is upgraded when the dictionary knows its form.
 const missingOtter = { available: true, findId: () => null, entryById: () => null, findOccurrence: () => null }
 let currentOtter = missingOtter

@@ -372,9 +372,18 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const resolver = createEntryRedirects()
   assert.equal(resolver.entry('w:used-to-do'), 'w:used-to')
   assert.equal(resolver.entry('w:used-to'), 'w:used-to')
-  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', moved: true })
-  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', moved: false })
-  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, moved: true }, 'no rehome target: shown by entry')
+  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', entryId: 'w:used-to', moved: true })
+  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', entryId: 'w:used-to', moved: false })
+  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, entryId: 'w:used-to', moved: true }, 'no rehome target: shown by entry')
+  // Withdrawn senses (moves, BUB-561): the target may be in another entry; null = shown by the entry, no sense.
+  for (const [from, to] of Object.entries(moves)) {
+    const own = from.split('#')[0]
+    assert.deepEqual(resolver.sense(from), { senseId: to, entryId: to === null ? own : to.split('#')[0], moved: true }, from)
+    const judged = otter.judgedSense(own, from)
+    assert.equal(judged.moved, true)
+    assert.equal(judged.entry.entryId, to === null ? own : to.split('#')[0], from)
+    assert.equal(judged.sense?.senseId ?? null, to, `${from}: the judged sense a reader shows`)
+  }
   // A git shard row of a merged entry whose sense has no rehome target would vanish from lookups (findPhrases
   // drops it): none may exist; send such a sense to the sense judge before listing it as notMoved.
   const occurrenceDir = path.join(dataDir, 'occurrences')
@@ -1186,6 +1195,20 @@ async function verifyWriterWorker() {
   const annotationSources = service.index.db.prepare('SELECT source FROM sense_annotation WHERE paper_id = ? ORDER BY source').all(papers[0])
     .map(row => row.source)
   assert.deepEqual(annotationSources, ['agent'], 'the Agent annotation stays, the legacy one is gone')
+  // BUB-561: a sense move through the worker: planned there from the moves file, executed with the dry run's digest.
+  const movesFile = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
+  mkdirSync(path.dirname(movesFile), { recursive: true })
+  writeFileSync(movesFile, JSON.stringify({ moves: { 'w:address#s1': 'w:address#s2' }, rehome: {} }))
+  const move = { action: 'move', actor: 'owner:t', reason: 'BUB-561 worker', ruleVersion: 'sense-moves-t1', maxPapers: 15 }
+  const movePlan = await service.index.senseMoves({ ...move, dryRun: true })
+  assert.deepEqual([movePlan.rows, movePlan.counts.outcomes], [1, { merged: 1 }])
+  await assert.rejects(service.index.senseMoves({ ...move, expect: { rows: 2, digest: movePlan.digest } }),
+    error => error.status === 409 && error.code === 'OTTER_SENSE_MOVE_PLAN_CHANGED', 'the refusal keeps its status through the worker')
+  const moveDone = await service.index.senseMoves({ ...move, expect: { rows: movePlan.rows, digest: movePlan.digest } })
+  assert.deepEqual([moveDone.accepted, moveDone.rematch], [1, []])
+  assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+    AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s2')
+  rmSync(movesFile)
   await service.reconcile()
   writePaper('paper-gaokao-2024-w5')
   publishTo('paper-gaokao-2024-w5', 'v1')

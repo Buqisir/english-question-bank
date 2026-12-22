@@ -433,7 +433,7 @@ try {
   }
 
   // 7. Twin phrases merged (sense-moves.json): the merged phrase's judged senses move to the kept one at the same
-  // place before the rebuild, so its new rows come back judged; the moves run once per file content.
+  // place before the rebuild, source kept, old rows gone, so its new rows come back judged; only keys new to the file run.
   {
     const twin = 'w:a-boarding-school'
     const twins = edited(map => map.set(twin, { ...structuredClone(map.get('w:boarding-school')), entryId: twin }))
@@ -451,19 +451,39 @@ try {
     writeFileSync(path.join(movesDir, 'sense-moves.json'), JSON.stringify({ moves: { 'w:boarding-school#s1': 'w:other#s1' }, rehome: { [`${twin}#s1`]: 'w:boarding-school#s1', 'w:boarding-school#s9': null } }))
     try {
       const run = await reconcile(file, entries)
-      assert(run.lines.some(line => new RegExp(`sense-moves [0-9a-f]{16}: ${judged.length - 1} of ${judged.length - 1} annotations re-homed`).test(line)), run.lines.join(' | '))
+      assert(run.lines.some(line => new RegExp(`sense-moves [0-9a-f]{16}: ${judged.length} annotations re-homed, rule version rehome-`).test(line)), run.lines.join(' | '))
       const kept = read(file, `SELECT paper_id, start_cp, end_cp, sense_id, sense_source FROM occurrence WHERE entry_id = 'w:boarding-school'
         AND paper_id IN (${judged.map(() => '?').join(', ')}) ORDER BY 1, 2`, ...judged.map(row => row.paper_id))
       assert.deepEqual(kept.map(row => JSON.stringify([row.paper_id, row.start_cp, row.end_cp, row.sense_id, row.sense_source])).sort(),
         judged.map(row => JSON.stringify([row.paper_id, row.start_cp, row.end_cp, row === first ? 'w:boarding-school#s7' : 'w:boarding-school#s1',
-          row === first ? 'editor' : 'legacy-moved'])).sort(),
+          'editor'])).sort(),
         'the kept phrase has the same places, judged')
       assert.equal(read(file, 'SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = ?', twin)[0].n, 0)
-      assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE source = 'legacy-moved'")[0].n, judged.length - 1)
+      assert.equal(read(file, 'SELECT COUNT(*) AS n FROM sense_annotation WHERE entry_id = ?', twin)[0].n, 0, 'the old annotations are gone')
+      const logged = read(file, "SELECT action, actor, rule_version, detail FROM sense_misfit_log WHERE action LIKE 'move%' ORDER BY id")
+      assert.equal(logged.length, judged.length, 'one log row per annotation')
+      assert(logged.every(row => row.action === 'move' && row.actor === 'auto:rehome' && /^rehome-[0-9a-f]{16}$/.test(row.rule_version)))
+      assert.deepEqual(logged.map(row => JSON.parse(row.detail).outcome).sort(), judged.map(row => row === first ? 'targetKept' : 'moved').sort())
       assert.equal(read(file, "SELECT COUNT(*) AS n FROM sense_annotation WHERE entry_id = 'w:other'")[0].n, 0, 'the backfill moves table is not applied')
       const again = await reconcile(file, entries)
       assert(!run.lines.some(line => /ALERT writer slice/.test(line)), `re-homing yields between papers: ${run.lines.join(' | ')}`)
       assert(!again.lines.some(line => /sense-moves/.test(line)), 'the same moves file runs once')
+      // A file from before the record of done keys (12-21: re-homing copied rows and left the old ones): a key whose rows
+      // all have a judged target counts as done and stays as it is, also when the file content changes.
+      {
+        const db = new DatabaseSync(file)
+        const put = db.prepare(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface,
+          block_hash, sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'legacy', NULL, '2026-12-01T00:00:00.000Z')`)
+        for (const a of judged) put.run(a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.entry_id, a.surface, a.block_hash, a.sense_id)
+        db.exec("DELETE FROM meta WHERE key = 'sense_moves_rehomed'")
+        db.close()
+        const table = () => read(file, 'SELECT * FROM sense_annotation ORDER BY paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id')
+        const before = table()
+        writeFileSync(path.join(movesDir, 'sense-moves.json'), JSON.stringify({ moves: { 'w:boarding-school#s1': null }, rehome: { [`${twin}#s1`]: 'w:boarding-school#s1' } }))
+        await reconcile(file, entries)
+        assert.deepEqual(table(), before, 'historical rows of a done key are left alone')
+        assert.deepEqual(JSON.parse(read(file, "SELECT value FROM meta WHERE key = 'sense_moves_rehomed'")[0].value), [`${twin}#s1`])
+      }
       writeFileSync(path.join(movesDir, 'sense-moves.json'), '{ broken')
       const broken = await reconcile(file, entries)
       assert(broken.lines.some(line => /ALERT sense-moves\.json unreadable/.test(line)), 'a broken file alerts and the reconcile goes on')

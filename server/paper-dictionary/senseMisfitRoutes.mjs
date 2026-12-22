@@ -11,10 +11,10 @@ import { MISFIT_ACTIONS, OPT_IN_CLEARABLE_SOURCES, clearSourcesOf, planSenseMisf
 
 const WRITE_MAX_BYTES = 2_000_000
 const MAX_ROWS = 2000
-const RULE_VERSION_PATTERN = /^[a-z0-9][a-z0-9.:_-]{0,63}$/
-const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/
+export const RULE_VERSION_PATTERN = /^[a-z0-9][a-z0-9.:_-]{0,63}$/
+export const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/
 
-function actorOf(context) {
+export function actorOf(context) {
   const session = context.session
   if (context.authMode !== 'enforced') return 'local'
   if (session?.role === 'owner' && session?.accountKind === 'human') return `owner:${session.userId ?? session.id ?? 'unknown'}`

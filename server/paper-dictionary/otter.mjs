@@ -429,6 +429,15 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     entries.set(entryId, entry)
     return entry
   }
+  /**
+   * 一条判义（词条 + 义项 id）现在该显示的 { entry, sense, moved }。义项搬到别的词条（found 里「找到」→ w:find）时
+   * entry 是去处词条；没有去处，或这个义项已经不在词条里时 sense 为 null，entry 仍是原词条。
+   */
+  function judgedSense(entryId, senseId) {
+    const kept = redirectTables.sense(senseId)
+    const entry = entryById(kept.moved && kept.senseId ? kept.entryId : entryId)
+    return { entry, sense: entry?.senses.find(item => item.senseId === kept.senseId) ?? null, moved: kept.moved }
+  }
   function rawFindId(surface) {
     const key = normalize(surface)
     const direct = headwords.get(key) ?? aliases.get(key.toLowerCase())
@@ -458,8 +467,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     isRedirected: entryId => redirects.has(entryId),
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
-    /** 义项 rehome 后的 id（合并词条、义项搬家后旧义项给新义项；卷面点词读底座的行用）。 */
-    keptSenseId: senseId => redirectTables.sense(senseId).senseId,
+    judgedSense,
     findId,
     paperRows,
     search: (surface, db) => search(surface, db, findId),
@@ -502,9 +510,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
         return [...rows].sort((a, b) => a.sentence - b.sentence || a.start - b.start).flatMap(row => {
           // git 分片里还有被并旧词条的行（BUB-512）：按旧词条的写法定位，给保留词条和 rehome 后的义项。
           const written = fileEntry(row.entryId)
-          const entry = entryById(row.entryId)
-          const senseId = redirectTables.sense(row.senseId).senseId
-          const sense = entry?.senses.find(item => item.senseId === senseId)
+          const { entry, sense } = judgedSense(row.entryId, row.senseId)
           if (!sense) return []
           const positions = new Map()
           for (const sentence of row.indexedSentences) {
@@ -556,11 +562,10 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       const match = positions?.get(occurrenceKey(sentenceNumber, start, end, word.surface))
       if (!match) return null
       if (match.blockHash && match.blockHash !== hashPhraseBlock(stream.text.slice(leaf.start, leaf.end))) return null
-      const entry = entryById(match.entryId)
-      const senseId = redirectTables.sense(match.senseId).senseId
-      return entry?.senses.some(sense => sense.senseId === senseId)
-        ? { entry, senseId }
-        : null
+      const { entry, sense, moved } = judgedSense(match.entryId, match.senseId)
+      if (sense) return { entry, senseId: sense.senseId }
+      // 撤下又没有去处的义项（being 的「正在」）：和底座里没判义的行一样，给词条、不给本文义。
+      return entry && moved ? { entry, senseId: null } : null
     },
   }
 }
