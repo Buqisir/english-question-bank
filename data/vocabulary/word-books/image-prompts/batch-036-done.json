@@ -1428,5 +1428,60 @@
     "seq": 289,
     "outputFile": "otter-frame--s4--b036--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 283,
+    "outputFile": "otter-foot--s8--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 287,
+    "outputFile": "otter-forward--s6--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 290,
+    "outputFile": "otter-fulfil--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 291,
+    "outputFile": "otter-generous--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 292,
+    "outputFile": "otter-gentle--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 293,
+    "outputFile": "otter-geography--s2--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 295,
+    "outputFile": "otter-get-on-with--s1--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 296,
+    "outputFile": "otter-get-over--s3--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 297,
+    "outputFile": "otter-get-through--s4--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 300,
+    "outputFile": "otter-give-way--s1--b036--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 298,
+    "outputFile": "otter-give-away--s1--b036--v3.svg",
+    "note": ""
   }
 ]

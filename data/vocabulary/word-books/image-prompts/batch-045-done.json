@@ -538,5 +538,25 @@
     "seq": 108,
     "outputFile": "otter-white--s4--b045--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 110,
+    "outputFile": "otter-wide-open--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 112,
+    "outputFile": "otter-wild-west--s1--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 114,
+    "outputFile": "otter-window--s2--b045--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 113,
+    "outputFile": "otter-wind--s6--b045--v3.svg",
+    "note": ""
   }
 ]

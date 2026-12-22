@@ -473,5 +473,25 @@
     "seq": 92,
     "outputFile": "otter-roll-out--s2--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 90,
+    "outputFile": "otter-roll-around--s1--b039--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-round--s8--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 99,
+    "outputFile": "otter-rubbish--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 100,
+    "outputFile": "otter-rude--s2--b039--v3.svg",
+    "note": ""
   }
 ]

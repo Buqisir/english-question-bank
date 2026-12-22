@@ -543,5 +543,55 @@
     "seq": 109,
     "outputFile": "otter-sing--s3--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 113,
+    "outputFile": "otter-sit-with--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 110,
+    "outputFile": "otter-sink--s12--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 111,
+    "outputFile": "otter-sit-up--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 112,
+    "outputFile": "otter-sit-up--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 114,
+    "outputFile": "otter-sit-with--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 116,
+    "outputFile": "otter-sit--s11--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 119,
+    "outputFile": "otter-skin--s5--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 120,
+    "outputFile": "otter-skip--s10--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 121,
+    "outputFile": "otter-skip--s9--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 122,
+    "outputFile": "otter-slave--s2--b044--v3.svg",
+    "note": ""
   }
 ]
