@@ -493,5 +493,25 @@
     "seq": 100,
     "outputFile": "otter-rude--s2--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 102,
+    "outputFile": "otter-run-into-sth--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "otter-run-into-sth--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 101,
+    "outputFile": "otter-run-after--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 104,
+    "outputFile": "otter-run-on--s2--b039--v3.svg",
+    "note": ""
   }
 ]

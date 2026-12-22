@@ -653,5 +653,30 @@
     "seq": 135,
     "outputFile": "otter-shower--s5--b037--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 136,
+    "outputFile": "otter-signal--s3--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 137,
+    "outputFile": "otter-silence--s5--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 128,
+    "outputFile": "otter-shall--s2--b037--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 138,
+    "outputFile": "otter-sink--s11--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 134,
+    "outputFile": "otter-shoot--s15--b037--v3.svg",
+    "note": ""
   }
 ]
