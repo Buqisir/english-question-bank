@@ -368,5 +368,45 @@
     "seq": 75,
     "outputFile": "otter-back--s19--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 77,
+    "outputFile": "otter-bad-guy--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 78,
+    "outputFile": "otter-bad-language--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 82,
+    "outputFile": "otter-banana--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 83,
+    "outputFile": "otter-band-together--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-away--s14--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 81,
+    "outputFile": "otter-ballet--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 80,
+    "outputFile": "otter-ball--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 84,
+    "outputFile": "otter-bank--s5--b040--v3.svg",
+    "note": ""
   }
 ]

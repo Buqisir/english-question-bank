@@ -463,5 +463,65 @@
     "seq": 95,
     "outputFile": "otter-out--s28--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 96,
+    "outputFile": "otter-out--s29--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 102,
+    "outputFile": "otter-over-with--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 97,
+    "outputFile": "otter-out--s35--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 98,
+    "outputFile": "otter-out--s37--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 101,
+    "outputFile": "otter-outside-of--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 103,
+    "outputFile": "otter-over--s21--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 104,
+    "outputFile": "otter-own--s5--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 105,
+    "outputFile": "otter-pace--s4--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 106,
+    "outputFile": "otter-pace--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 111,
+    "outputFile": "otter-panel--s7--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 107,
+    "outputFile": "otter-packet--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 109,
+    "outputFile": "otter-pain--s3--b043--v3.svg",
+    "note": ""
   }
 ]
