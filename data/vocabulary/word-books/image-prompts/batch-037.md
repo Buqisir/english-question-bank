@@ -1,13 +1,11 @@
-# 词图第 037 批（共 332 张，画风 v3）
+# 词图第 037 批（共 335 张，画风 v3）
 
-第 037 批 = 「画满所有义项」圈三第六批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 036 的下 400 个，逐条判能不能画（已判 386 个：A 272 / B 60 / N 54；N 不配图；另有 14 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（brown 棕色的熊）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。带 draw.allowText 的条目，图里只画它指定的那一个符号，此外不出现任何文字、数字和标志。
+第 037 批 = 「画满所有义项」圈三第六批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 036 的下 400 个，逐条判能不能画（已判 384 个：A 275 / B 60 / N 49；N 不配图；另有 16 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（brown 棕色的熊）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。带 draw.allowText 的条目，图里只画它指定的那一个符号，此外不出现任何文字、数字和标志。
 
-统计：一个人 76 / 多人 133 / 只有手 39 / 无人 84（无人或只有手 37.0%）。
+统计：一个人 77 / 多人 133 / 只有手 40 / 无人 85（无人或只有手 37.3%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
-| 1 | jump | v. 马上着手；迅速投入 | When the bell rang, the firefighters jumped into action. | 新写已批 | people | work | In a fire station two firefighters slide down a pole one above the other, and a third already pulls on a big boot beside the truck. |
-| 2 | jump | n. 激增 | The heat brought a jump in ice cream sales. | 新写已批 | people | public | Under a blazing sun a line of people with hats and paper fans winds all the way around a square from one small ice cream cart. |
 | 3 | junior | 短语 （英国）小学高年级学校（junior school） | He walks his sister to junior school every morning. | 新写已批 | people | school | A tall teenage boy walks along a lane beside a girl of about eight in a round school hat, and at the end of the lane other children of her size run in at a school gate. |
 | 4 | keen | adj. 敏锐的 | The dog followed the trail with its keen nose. | 新写已批 | none | nature | In a wet forest a dog runs with its nose on the ground along a line of boot prints that winds off between the trees. |
 | 5 | keep up | 短语 维持（水平、速度等）；持续进行 | The two friends kept up their morning swim all winter. | 新写已批 | people | sport | Two old women in bathing caps wade into a lake with snow on the banks and a thin edge of ice along the water. |
@@ -135,7 +133,7 @@
 | 127 | shake sb's hand | 短语 和某人握手 | The queen shook the young sailor's hand. | 新写已批 | people | public | On the deck of a ship a small old lady with a crown and white gloves shakes hands with a blushing young sailor in a row of sailors. |
 | 128 | shall | aux. 征求意见 | Shall we dance? | 新写已批 | people | public | At the edge of a dance floor an old man bows and holds out his open hand to an old lady on a chair. |
 | 129 | sharp | adj. （风或寒气）刺骨的 | A sharp wind blew in from the sea. | 新写已批 | person | nature | On an empty pier a woman bends forward with her collar up and one hand on her hat, her scarf straight out behind her. |
-| 130 | shine a light on sth | 短语 揭示；使人看清或关注某事 | Her photos shine a light on the lives of street children. | 新写已批 | people | public | In a gallery well-dressed visitors stand silent before one very large photo of a barefoot boy asleep on a sack in a doorway. |
+| 130 | shine a light on sth | 短语 揭示；使人看清或关注某事 | Her photos shine a light on plastic in the sea. | 新写已批 | people | public | In a gallery visitors stand silent before one very large photo of a sea turtle that is caught in a plastic bag. |
 | 131 | shine through | 短语 （光）透进来；透过去 | The morning sun shone through the leaves. | 新写已批 | none | nature | Under a big tree the ground is dark with shade and dotted all over with small bright patches of sun, and a deer stands in one of them. |
 | 132 | shoot up | 短语 猛地向上冲；一下子举起 | Excited hands shot up. | 真题 | people | school | Seen from behind the teacher, a whole class leans forward over the desks with arms stretched straight up. |
 | 133 | shoot | n. 照片；镜头 | This shot of a leaping whale won a prize. | 新写已批 | none | public | On a gallery wall hangs a big framed photo of a whale high out of the sea, with a ribbon rosette on the corner of the frame. |
@@ -144,7 +142,7 @@
 | 136 | signal | n. 提示行动的信号 | When the flag dropped, that was the signal to start. | 新写已批 | people | sport | On a snowy track a man swings a checked flag down, and three dog sleds shoot off side by side. |
 | 137 | silence | v. 压制发言 | They tried to silence the reporter. | 新写已批 | people | public | At a crowded event a woman speaks into a microphone, a big man in dark glasses closes his fist around it, and another pushes her camera down. |
 | 138 | sink | v. （使）突然感到沮丧或不安 | His heart sank when he saw the pile of dishes. | 新写已批 | person | home | In a kitchen door a boy with a towel lets his shoulders and mouth drop before a sink with plates and pots piled to the ceiling. |
-| 139 | sit back | 短语 袖手旁观；坐等事态发展 | He sat back and let the others do the work. | 新写已批 | people | nature | At a campsite a man lies in a folding chair with a drink and his feet on a cooler, while two women fight with the poles of a big fallen tent. |
+| 139 | sit back | 短语 袖手旁观；坐等事态发展 | He sat back and let the others do the work. | 新写已批 | people | nature | At a campsite a man lies in a folding chair with a box of juice and a straw and his feet on a cooler, while two women fight with the poles of a big fallen tent. |
 | 140 | slide | v. 轻轻地放入 | He slid the ring onto her finger. | 新写已批 | hands | close-up | One hand holds another gently and slides a thin ring over the knuckle of its fourth finger. |
 | 141 | slip away | 短语 （时间）悄悄流逝；（快乐等）逐渐消失 | The last days of summer slipped away. | 新写已批 | none | nature | On an empty beach dry leaves blow around a closed ice cream hut and one folded deck chair, and the sea has eaten half a sandcastle. |
 | 142 | slip | v. 悄悄递送 | She slipped a note into his coat pocket. | 新写已批 | hands | street | Two fingers push a small folded paper into the pocket of a coat that hangs on someone's back in a crowd. |
@@ -175,7 +173,7 @@
 | 167 | stimulate | v. 促进发展 | The new bridge stimulated trade in the village. | 新写已批 | none | street | At the end of a new bridge a row of fresh market stalls, a new inn and half-built shops stand where the road enters a small old village. |
 | 168 | strawberry | adj. 草莓味的 | One strawberry ice cream, please. | 新写已批 | hands | street | A hand holds out a cone with one round scoop full of small fruit pieces and a whole strawberry stuck on top. |
 | 169 | stretch | n. 一段时间 | He can play chess for hours at a stretch. | 新写已批 | person | public | In a park at night a boy still bends over a chess board under a lamp, a cold untouched lunch and a blown-over paper cup beside him. |
-| 170 | strike | 短语 引起共鸣（strike a chord） | The song struck a chord with the old sailors. | 新写已批 | people | public | In a harbor tavern a young woman sings with a small accordion, and three old sailors at a table stare into their mugs with wet eyes. |
+| 170 | strike | 短语 引起共鸣（strike a chord） | The song struck a chord with the old sailors. | 新写已批 | people | public | In a small harbor cafe a young woman sings with a small accordion, and three old sailors at a table stare into their tea cups with wet eyes. |
 | 171 | studio | n. 播音室 | He reads the news from a tiny studio. | 新写已批 | person | work | In a small room with thick foam on the walls a man in headphones reads from a sheet of paper into a big microphone. |
 | 172 | sum | n. 一笔钱 | The old suitcase held a large sum of money. | 新写已批 | none | home | On an attic floor a dusty open suitcase is packed to the rim with bundles of banknotes. |
 | 173 | sunny | adj. 开朗的 | Our baker has a warm and sunny nature. | 新写已批 | person | work | Behind a counter of loaves a round-faced baker with flour on his cheeks laughs with his whole face and throws a bun up in the air. |
@@ -214,7 +212,7 @@
 | 206 | vital | adj. 充满活力的 | At eighty, Grandma is as vital as ever. | 新写已批 | person | public | In a park a white-haired woman in sneakers turns a cartwheel on the grass, her handbag and walking stick left on a bench. |
 | 207 | walk | v. 逐步指导（walk someone through） | The pilot walked the boy through the controls. | 新写已批 | people | travel | In the cockpit of a parked plane a boy in a big cap sits in the seat with his hands on the wheel, and the pilot bends in and lays a hand on one lever. |
 | 208 | wall | n. 岩壁；陡壁 | Two climbers moved slowly up the rock wall. | 新写已批 | people | sport | On a sheer rock face high above a forest two tiny climbers hang on one rope. |
-| 209 | wash | n. 一次清洗 | That dog needs a good wash. | 新写已批 | none | home | A dog caked in mud up to its ears sits on a trail of paw marks beside an empty tin tub. |
+| 209 | wash | n. 一次清洗 | The dog got a good wash. | 新写已批 | person | home | In a yard a big dog stands in a tin tub with foam up to its ears, and a girl scrubs its back with a brush. |
 | 210 | wave | n. 挥手；挥动的动作 | He rode off with a cheerful wave. | 新写已批 | person | street | Seen from behind, a boy on a bicycle rides down a country lane with one arm high in the air. |
 | 211 | wear (sb/sth) out | 短语 使筋疲力尽；累垮 | The long day at the zoo wore the children out. | 新写已批 | people | travel | On the back seat of a bus three children with balloons sleep in a heap over their father, mouths open. |
 | 212 | wear | n. 服装 | This shop sells warm winter wear. | 新写已批 | none | street | In a shop window stand two dummies in thick coats, and beside them hang wool hats, scarves and mittens. |
@@ -291,7 +289,7 @@
 | 283 | border | n. （园圃的）狭长花坛 | A border of tulips runs along the wall. | 新写已批 | none | home | At the foot of a long garden wall a narrow strip of earth is planted with one close row of tulips, with cut lawn beside it. |
 | 284 | born | adj. 天生适于（做某事）的 | Ducks are born swimmers. | 新写已批 | none | nature | From a nest at the edge of a pond tiny ducklings drop into the water one after another, and the first ones already paddle away with a bit of eggshell on their heads. |
 | 285 | borrow | v. 借钱 | He borrowed some money from his sister. | 新写已批 | people | home | A boy with both trouser pockets turned inside out holds out his palm, and his sister counts a few notes into it from an open piggy bank. |
-| 286 | bottom | n. 水底；河底；海底 | An old key lay at the bottom of the stream. | 新写已批 | none | nature | Through clear water a big old key shows among round pebbles, and two small fish swim over it. |
+| 286 | bottom | n. 水底；河底；海底 | A crab crawled along the bottom of the sea. | 新写已批 | none | nature | On the sandy sea floor a crab climbs over a huge iron anchor, and the anchor chain runs up to the hull of a ship far above. |
 | 287 | bound | adj. 结合在一起的 | The old letters were bound together with a ribbon. | 新写已批 | none | home | In a wooden box lies a thick bundle of worn envelopes tied crosswise with a ribbon. |
 | 288 | bow | n. 船头 | She stood at the bow and watched for land. | 新写已批 | person | travel | At the very front of a sailing ship, where the hull cuts the waves, a woman holds a rope and looks out to sea. |
 | 289 | boy | n. 对雄性宠物的昵称 | Good boy! Now give me your paw. | 新写已批 | person | home | On a kitchen floor a man squats before a very big shaggy dog that sits and lays one paw in his hand. |
@@ -320,7 +318,7 @@
 | 312 | bug | n. （程序、系统等的）错误；缺陷 | A bug made the little knight walk on the ceiling. | 新写已批 | none | home | On a computer screen a castle hall of a game shows one small knight walking upside down along the ceiling while the others stand on the floor. |
 | 313 | build sth around sth | 短语 以……为核心来构建或组织 | The whole feast was built around one giant fish. | 新写已批 | none | home | On a long table a giant baked fish lies in the middle, and around it in rings stand fish soup, fish pies and small fish rolls. |
 | 314 | building block | 短语 砌块；搭建用的块状部件 | She set one more building block on the tower. | 新写已批 | hands | home | A small hand sets a wooden cube on top of a crooked tower of cubes on a rug. |
-| 315 | burn (sth) down | 短语 烧毁（建筑物等）；被大火烧毁 | The old barn burned down in one night. | 新写已批 | none | nature | In a wide field a few charred posts and a stone chimney stand over a black square of ash, and thin smoke still rises. |
+| 315 | burn (sth) down | 短语 烧毁（建筑物等）；被大火烧毁 | The old barn burned down before the fire truck came. | 新写已批 | none | nature | In a field a barn stands in high flames and its roof falls in, and a fire truck is still small and far away on the road. |
 | 316 | burst with sth | 短语 充满；满是 | The little garden was bursting with flowers. | 新写已批 | none | home | Flowers of every shape push over the top and through every gap of a low garden fence and half cover the gate. |
 | 317 | burst | v. 爆裂；突然破开 | The paper bag burst and the oranges rolled away. | 新写已批 | person | street | On a flight of steps a woman looks down at a paper bag torn open at the bottom, and oranges bounce down the stairs. |
 | 318 | bury | v. 埋葬；安葬 | They buried their old dog under the apple tree. | 新写已批 | people | home | Under an apple tree two children and their father stand around a small fresh mound with a collar and a ball on top. |
@@ -338,3 +336,8 @@
 | 330 | card | n. （report card）成绩单 | He showed his mother his report card. | 新写已批 | people | home | In a hallway a boy with a schoolbag holds out a folded card with a shy smile, and his mother reads it with a hand on her cheek. |
 | 331 | cast | v. 选派演员；分配角色 | The director cast the smallest boy as the giant. | 新写已批 | people | school | On a school stage a teacher sets a huge false beard on the smallest boy in a row, and the tall boys beside him laugh. |
 | 332 | catch a glimpse of sb/sth | 短语 瞥见；短暂地看见 | We caught a glimpse of a deer through the trees. | 新写已批 | none | travel | Seen through the side window of a car, the back half of a deer disappears between tree trunks. |
+| 333 | mineral | n. 矿物质（营养成分） | Cows lick the salt block for its minerals. | 新写已批 | none | nature | On a pasture two cows stretch their long tongues to a square salt block fixed on a wooden post, and the licked sides have smooth hollows. |
+| 334 | opera | n. 歌剧团 | The opera packed its costumes and set off for the next town. | 新写已批 | people | work | At the back door of a theater singers who still wear their tall stage headdresses lift costume trunks and a painted stage tree onto a truck. |
+| 335 | X-ray | n. X 射线 | X-rays show what is inside the suitcase. | 新写已批 | none | travel | At an airport a suitcase slides on a belt into a machine, and a screen beside it shows the outlines of shoes, keys and a teddy bear inside the case. |
+| 336 | bow | n. 另一项本领（another string to one’s bow） | Juggling is another string to the cook's bow. | 新写已批 | people | work | In a restaurant kitchen a cook keeps five eggs in the air over a pan that still fries on the stove, and a young helper stares with an open mouth. |
+| 337 | bond | n. 化学键 | A strong bond joins the two atoms. | 新写已批 | hands | school | Two hands push two balls together on the ends of one short stick, and a finished model of balls and sticks stands beside them on the desk. |
