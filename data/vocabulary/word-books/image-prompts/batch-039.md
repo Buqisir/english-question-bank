@@ -1,8 +1,8 @@
-# 词图第 039 批（已出 323 张，画风 v3）
+# 词图第 039 批（共 328 张，画风 v3）
 
-第 039 批 = 「画满所有义项」圈三第八批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 038 的下 374 个，逐条判能不能画（已判 344 个：A 258 / B 65 / N 21；N 不配图；另有 30 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 039 批 = 「画满所有义项」圈三第八批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 038 的下 374 个，逐条判能不能画（已判 346 个：A 259 / B 69 / N 18；N 不配图；另有 28 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 7 条画面、补 5 条。
 
-统计：一个人 71 / 多人 146 / 只有手 43 / 无人 63（无人或只有手 32.8%）。例句：新写已批 323。
+统计：一个人 74 / 多人 147 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -89,7 +89,7 @@
 | 81 | ride | n. 一段经历 | The first year with the twins was a wild ride. | 新写已批 | people | home | In a kitchen a father with a baby on each arm stands among spilled cereal and hanging diapers, a bottle on his head and a tired grin. |
 | 82 | right as rain | 短语 身体很好；恢复健康 | After a week in bed she was right as rain. | 新写已批 | person | home | Beside an unmade bed with a cold cloth and a medicine bottle a girl in pajamas does a handstand against the wall. |
 | 83 | right of way | 短语 （交通中的）优先通行权 | Cows have the right of way here. | 新写已批 | people | street | On a country road a line of cows crosses at an easy walk, and drivers in a long row of cars wait with their engines off. |
-| 84 | ring | n. 铃声 | The ring of the phone woke the whole house. | 新写已批 | people | home | On a hall table an old telephone shakes on its rest, and from three bedroom doors people in nightclothes stumble out. |
+| 84 | ring | n. 铃声 | The ring of the phone scared the cat. | 新写已批 | none | home | On a small hall table an old telephone shakes on its rest, and a cat beside it leaps straight up with its fur on end. |
 | 85 | rise | adj. 崭露头角的 | The rising young artist sold every picture. | 新写已批 | people | public | In a small gallery a young man in a paint-stained shirt stands amazed while visitors carry framed pictures past him to the door. |
 | 86 | rise | v. （受挫后）重新振作 | She fell, but she rose again and finished the dance. | 新写已批 | person | sport | On an ice rink a skater with ice on her knees lifts herself up with one hand and raises her chin. |
 | 87 | rival | n. 竞争对手 | The two bakers are old rivals. | 新写已批 | people | street | Two bakeries stand face to face on a street, and at each door a baker holds up a cake and frowns at the other's cake. |
@@ -136,7 +136,7 @@
 | 128 | set | n. 一组连续演出 | The band played a short set at the fair. | 新写已批 | people | public | On a cart with straw bales three musicians with a banjo, a fiddle and a drum play to people with paper plates. |
 | 129 | set | n. 舞台或拍摄布景 | They painted the set for the school play. | 新写已批 | people | school | On a school stage two pupils on ladders paint trees and a castle on a tall wall of cloth, wooden waves at its foot. |
 | 130 | settle down | 短语 安静下来；平静下来 | The puppies finally settled down. | 新写已批 | none | home | Among chewed shoes and torn paper five puppies lie asleep in one heap in a basket. |
-| 131 | shake | v. 动摇 | Nothing could shake her focus. | 新写已批 | people | home | On a sofa a girl reads calmly while two brothers have a pillow fight over her head and a dog howls beside her. |
+| 131 | shake | v. 动摇 | The bad review shook his confidence. | 新写已批 | person | work | In a quiet restaurant kitchen a cook stares at an open newspaper with hanging shoulders, and his tall hat lies on the table beside him. |
 | 132 | shake | n. 摇动 | Give the bottle a good shake first. | 新写已批 | hands | home | Two hands hold a closed bottle of salad dressing upside down in a tight grip, foam and herbs whirl inside. |
 | 133 | shallow | adj. 浅促的（呼吸） | His breathing was fast and shallow. | 新写已批 | person | home | On the last step of a long stair a man holds the rail with one hand and his chest with the other, mouth open. |
 | 134 | shame | v. 羞辱 | It is cruel to shame a child in front of others. | 新写已批 | people | school | In a classroom a teacher holds up a blotted page for all to see, and a boy beside her looks at the floor while the class laughs. |
@@ -220,7 +220,7 @@
 | 212 | subject | v. 使遭受 | They subjected the new boots to ice and mud. | 新写已批 | people | work | In a yard one tester stands in a tub of ice cubes, another in a tub of thick mud, and both look at their tall boots. |
 | 213 | suffering from | 短语 正在遭受（短缺等不利情况） | The village is suffering from a lack of water. | 新写已批 | people | public | At a dry fountain a long line of people with empty cans waits, and a single drop hangs from the pipe. |
 | 214 | suggest | v. 使人联想到 | The rock suggests a sleeping elephant. | 新写已批 | none | nature | On a beach lies a huge smooth rock with a long hanging arch like a trunk and one big flat ear, waves round its foot. |
-| 215 | suggestion | n. 暗示 | One yawn works like a suggestion on the whole bus. | 新写已批 | people | travel | On a bus a driver yawns in the mirror, and row after row of passengers yawns with wide open mouths. |
+| 215 | suggestion | n. 暗示 | The power of suggestion made him sleepy. | 新写已批 | people | home | In a dim room a woman lets a pocket watch hang from a chain before a man in an armchair, whose eyelids are almost shut. |
 | 216 | super | adj. 有超能力的 | Flying is her super power. | 新写已批 | person | street | Over the roofs of a town a girl in a cape flies with one fist forward, pigeons on both sides of her. |
 | 217 | suspend | v. 悬挂 | A whale skeleton is suspended from the ceiling. | 新写已批 | none | public | In a tall museum hall the long bones of a whale hang on thin wires high above empty benches. |
 | 218 | sweep | v. 挥动 | He swept his arm across the desk. | 新写已批 | hands | work | A long bare arm lies flat across a desk, and pens, papers and a cup fall off the far end. |
@@ -254,7 +254,7 @@
 | 246 | thin | v. 使减少或减弱 | She thinned the soup with a little milk. | 新写已批 | hands | home | One hand pours milk from a jug into a pot, and the other lifts a ladle from which thick soup runs in a smooth stream. |
 | 247 | thin | adj. 稀薄的 | The air is thin at the top. | 新写已批 | people | nature | Near a sharp snowy peak above the clouds climbers in thick suits lean on their axes and breathe through masks from small bottles. |
 | 248 | think sth over | 短语 仔细考虑；反复斟酌 | I need a day to think it over. | 新写已批 | person | public | On a park bench a man with his chin in his hand looks at a small ring in an open box, pigeons round his feet. |
-| 249 | think straight | 短语 清醒而有条理地思考 | I cannot think straight in this heat. | 新写已批 | person | work | At a desk by a fan a man in a wet shirt pours water from a jug onto his papers beside the glass, his eyes half shut. |
+| 249 | think straight | 短语 清醒而有条理地思考 | After a cold shower she could think straight. | 新写已批 | person | home | At a desk a woman with a towel round her wet hair writes with a steady hand, and the papers beside her lie in four neat piles. |
 | 250 | threat | n. 恐吓 | Nobody took the pirate's threats seriously. | 新写已批 | people | nature | On a beach a tiny boy in a pirate hat shakes a wooden sword at three big sailors, and they hold their bellies with laughter. |
 | 251 | throw (sth) in | 短语 把……扔进去 | At the end she threw in a handful of herbs. | 新写已批 | hands | home | Above a wide pot an open hand lets a bunch of chopped leaves drop into the bubbling stew. |
 | 252 | throw | v. 使突然陷入某种状态（throw ... into） | One goat threw the whole market into confusion. | 新写已批 | people | public | On a market square a goat runs with a string of sausages, stalls lie on their sides and sellers climb after rolling apples. |
@@ -278,8 +278,8 @@
 | 270 | turn (sb/sth) back | 短语 把时钟拨回；向后调 | She turned the clock back one hour. | 新写已批 | hands | home | One hand steadies a round wall clock on a table, and a finger of the other pushes the long hand backward. |
 | 271 | turn (sth) over | 短语 翻过来；翻面；翻倒 | Turn the pancake over when it bubbles. | 新写已批 | hands | home | Over a stove a hand slides a flat wooden turner under a pancake with small bubbles on top and lifts one edge. |
 | 272 | turn | 短语 转折点 | The goal was the turning point of the match. | 新写已批 | people | sport | On a muddy football field a small team in torn socks piles onto the boy who has just scored, and the tall rivals stare with open mouths. |
-| 273 | umbrella | n. 遮阳伞 | They ate their lunch under a big beach umbrella. | 新写已批 | none | travel | On a sunny beach a wide striped sunshade throws a round patch of shade over two empty chairs and a picnic box. |
-| 274 | under | adv. 在下方 | Lift the stone and see what lives under it. | 新写已批 | hands | nature | Two small hands tip up a flat stone, and on the damp ground below it beetles, worms and a tiny snail scatter. |
+| 273 | umbrella | n. 遮阳伞 | They ate their lunch under a big beach umbrella. | 新写已批 | people | travel | On a sunny beach a couple sits in the round shade of a wide striped sunshade and eats sandwiches from a picnic box. |
+| 274 | under | adv. 在下方 | He lifted the wire and crawled under. | 新写已批 | person | nature | At the edge of a field a boy on his belly holds up the lowest wire of a fence with one hand, his head and arms already through. |
 | 275 | union | n. 联盟 | The five villages formed a union. | 新写已批 | people | public | Round a big tree five old villagers in different hats lay their hands one on top of another, five paths meet at the tree behind them. |
 | 276 | up close | 短语 近距离地；从近处 | She saw a hummingbird up close. | 新写已批 | person | nature | At a bush a girl holds quite still, and a tiny bird with a long beak hovers just in front of her nose. |
 | 277 | up in arms | 短语 愤怒地表示强烈反对 | The village was up in arms over the new road. | 新写已批 | people | street | On a village street angry people with rakes and pans block a bulldozer, and an old lady sits down in front of its blade. |
@@ -320,7 +320,7 @@
 | 312 | worry | n. 让人发愁的事 | The leaking roof is a big worry. | 新写已批 | people | home | In an attic a couple with a lamp looks up at a row of drips between the beams, pots and bowls all over the floor. |
 | 313 | worse for wear | 短语 用旧了的；因劳累或折腾而状态变差的 | My suitcase came back the worse for wear. | 新写已批 | none | travel | On an airport belt a dented suitcase with one wheel, a torn corner and a rope tied round it rides between two smart new cases. |
 | 314 | worthy | adj. 值得获得……的 | His beard is worthy of a prize. | 新写已批 | person | public | On a stage at a village fair an old man stands with a beard in nine thick braids that reach his knees, a ribbon in each. |
-| 315 | wound | v. 伤害感情 | His joke wounded her deeply. | 新写已批 | people | home | At a party table a man laughs aloud with his friends, and the woman beside him looks down at her plate with a trembling lip. |
+| 315 | wound | v. 伤害感情 | It wounded her to find her gift in the bin. | 新写已批 | person | home | In a kitchen a woman with one hand on her chest looks down at a trash can from which a long hand-knitted scarf hangs out. |
 | 316 | write sth out | 短语 把内容完整或明确地写下来 | Grandma wrote the recipe out for me. | 新写已批 | hands | home | An old hand with a ring fills a card with neat wavy lines, a bowl of flour and two eggs beside it. |
 | 317 | wrong | adj. 不道德的 | It is wrong to cheat in a test. | 新写已批 | people | school | In an exam room a boy stretches his neck to look at the sheet of the girl in front, and she covers it with her arm. |
 | 318 | yard | n. 专用场地 | Old ships wait in the repair yard. | 新写已批 | none | work | On a slope by the water three rusty ships stand on wooden blocks among cranes, chains and piles of steel sheets. |
@@ -329,3 +329,8 @@
 | 321 | you know what | 短语 你知道吗？我跟你说 | You know what? Let's sleep under the stars! | 新写已批 | people | home | On a lawn at night a father drags a mattress out of the door, and two children with pillows jump up from the steps. |
 | 322 | you never know | 短语 很难说；说不定会有意想不到的结果 | Take the umbrella. You never know. | 新写已批 | people | home | At a front door under a bright clear sky a mother hangs an umbrella over the arm of a boy in shorts and sunglasses. |
 | 323 | youth | n. 年轻人的活力 | The dance brought back all the youth in her. | 新写已批 | people | street | At a street party an old woman kicks off her shoes and twirls so that her skirt flies, and young people clap round her. |
+| 324 | plane | n. 平面 | Two planes meet in a straight line. | 新写已批 | none | school | On a table two sheets of glass stand at a slant and cut through each other, and a sharp straight edge shows where they cross. |
+| 325 | slice | n. 一份 | His slice of the money was tiny. | 新写已批 | people | home | At a table two grown men sit behind tall piles of coins, and a small boy between them looks at one single coin before him. |
+| 326 | sow | v. 播下（抽象事物） | He sowed trouble between the two friends. | 新写已批 | people | school | On a school yard a boy whispers into the ear of another boy, who frowns at a third boy with a ball far away by the fence. |
+| 327 | tap | n. 点按屏幕的动作 | One tap on the screen stopped the alarm. | 新写已批 | hands | home | From under a blanket one arm reaches out, and a fingertip touches the bright screen of a phone on the night table. |
+| 328 | stand for sth | 短语 主张；支持（原则、事业等） | The mayor stands for clean rivers. | 新写已批 | people | nature | A man with rolled-up sleeves and a chain of office stands knee-deep in a river and lifts out an old tire, and people on both banks fill sacks with trash. |
