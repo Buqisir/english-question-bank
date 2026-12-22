@@ -1,8 +1,8 @@
-# 词图第 036 批（已出 347 张，画风 v3）
+# 词图第 036 批（共 352 张，画风 v3）
 
-第 036 批 = 「画满所有义项」圈三第五批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 035 的下 400 个，逐条判能不能画（已判 383 个：A 271 / B 76 / N 36；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（silver 银白色的鱼）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 036 批 = 「画满所有义项」圈三第五批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 035 的下 400 个，逐条判能不能画（已判 383 个：A 275 / B 77 / N 31；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（silver 银白色的鱼）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 93 / 多人 119 / 只有手 37 / 无人 98（无人或只有手 38.9%）。例句：新写已批 347。
+统计：一个人 91 / 多人 124 / 只有手 39 / 无人 98（无人或只有手 38.9%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@
 | 33 | pot | v. 把（植物）栽在盆里 | She potted the young tomato plants. | 新写已批 | hands | home | Two earthy hands press soil round a small leafy plant in a clay pot, three potted ones and an empty pot in a row beside it. |
 | 34 | president | n. （公司的）总裁 | The president of the company eats lunch with the workers. | 新写已批 | people | work | At a long canteen table a woman in an elegant suit sits elbow to elbow with men and women in work overalls, all with the same trays. |
 | 35 | print | n. 印痕 | The cat left prints all over the clean car. | 新写已批 | none | street | A line of small muddy paw marks runs up the front of a shiny car, over its window and across the roof, where a cat sits. |
-| 36 | prison | n. 监禁 | He was sent to prison for ten years. | 新写已批 | person | public | In a narrow cell with a barred window a thin man on an iron bed scratches one more short line into rows of lines on the wall. |
+| 36 | prison | n. 监禁 | He was sent to prison for ten years. | 新写已批 | hands | public | High in a long blank stone wall there is one small barred window, a hand holds one of its bars from inside, and birds fly off over the top of the wall. |
 | 37 | purpose | n. 决心；坚定的意志 | She walked up the steps with purpose. | 新写已批 | person | public | In wind and rain a woman strides up the wide steps of a big hall, chin high, a thick roll of plans tight under her arm. |
 | 38 | purse | n. 女式手提包 | She hung her purse on the back of the chair. | 新写已批 | none | public | In a cafe a neat leather bag with a short strap and a clasp hangs from the back of an empty chair, a coffee cup on the table. |
 | 39 | put (sth) back | 短语 使……恢复原状 | After the party they put the room back to normal. | 新写已批 | people | home | In a living room two friends push a sofa back to its place, and a third takes down balloons beside a sack of paper plates. |
@@ -101,7 +101,7 @@
 | 93 | step off | 短语 迈步下来；走下车或台阶等 | She stepped off the boat onto the sand. | 新写已批 | person | travel | A woman with sandals in her hand has one foot still on the edge of a small boat and the other on the beach. |
 | 94 | step out | 短语 走出去；出去一下 | He stepped out for some fresh air. | 新写已批 | person | work | Out of the lit back door of a hotel kitchen a cook comes into a quiet yard, loosens his collar and lifts his face to the night sky. |
 | 95 | stream | v. 连续流出 | After the match, fans streamed out of the stadium. | 新写已批 | people | street | Through three open gates of a round stadium thick lines of people with scarves pour out and fill the street. |
-| 96 | stress | v. 使承压；使处于胁迫状态 | The heat stresses the young plants. | 新写已批 | none | nature | In a cracked dry field rows of small plants hang limp with curled leaves, the air shimmer shown only by a lizard in the one bit of shade. |
+| 96 | stress | v. 使承压；使处于胁迫状态 | The heat stresses the young plants. | 新写已批 | none | nature | In a cracked dry field rows of small plants hang limp with curled leaves, and a lizard sits in the one bit of shade under a stone. |
 | 97 | stretch | n. 拉伸动作 | The cat had a long stretch after its nap. | 新写已批 | none | home | On a warm window seat a cat pushes its front paws far out with its chest down and its back end high in the air. |
 | 98 | strong | adj. 有说服力的 | A fingerprint on the glass is strong evidence. | 新写已批 | hands | work | A gloved hand moves a soft brush with dark powder over a drinking glass, and one clear fingerprint shows on its side. |
 | 99 | studio | n. 练习室 | They practise in the dance studio every day. | 新写已批 | people | public | In a long room with a mirror wall and a wooden rail six dancers in plain practice clothes bend sideways together. |
@@ -138,7 +138,7 @@
 | 130 | wear | n. 磨损 | The old stone steps show signs of wear. | 新写已批 | none | public | In a narrow tower a flight of stone steps is worn into a deep hollow in the middle of every step. |
 | 131 | well up | 短语 （眼泪等液体）涌出；涌上来 | Tears welled up in her eyes. | 新写已批 | person | close-up | Close up, a girl with trembling lips looks up, and big tears stand on the lower lids of both her eyes. |
 | 132 | well | n. 井 | She drew water from the well. | 新写已批 | person | home | In a farmyard a girl turns the handle of a small roofed stone well and a full bucket comes up on its rope. |
-| 133 | white | n. 白色 | The bride wore white. | 新写已批 | person | public | On the steps of an old hall a bride in a long plain gown and thin veil lifts her skirt a little, a few petals on the stone. |
+| 133 | white | n. 白色 | The bride wore white. | 新写已批 | people | public | On the steps of an old hall a bride stands in a long plain bright gown and veil between two rows of guests who are all in dark suits and dark dresses. |
 | 134 | win sb over | 短语 赢得某人的好感或支持；说服某人接受 | The new teacher soon won the class over with a song. | 新写已批 | people | school | A young teacher sits on the edge of a desk and plays a small guitar, and a row of pupils with folded arms begins to smile and clap. |
 | 135 | wind up | 短语 结果做了某事；最终到了某处或处于某种境地 | We took a wrong turn and wound up at the sea. | 新写已批 | people | travel | A small car stands where the road simply ends on a beach, and a couple with an open map between them stare at the waves. |
 | 136 | window | n. 服务窗口 | Buy your tickets at that window. | 新写已批 | people | travel | In a station hall a short line of people stands before a small round-topped opening in the wall, where a clerk pushes a ticket under the glass. |
@@ -166,7 +166,7 @@
 | 158 | awkward | adj. 笨拙的；难以操作的 | A cello is awkward to carry on a bicycle. | 新写已批 | person | street | A young man wobbles along a street on a bicycle with a huge cello case across his back that sticks out over his head. |
 | 159 | back and forth | 短语 双方交替；此起彼落 | They argued back and forth about the way. | 新写已批 | people | travel | Where two country roads meet a man and a woman each hold one side of the same map and talk at once, each with a thumb toward a different road. |
 | 160 | back | n. 支持；资助（backing） | The young singer has the backing of the whole village. | 新写已批 | people | public | In a village square a girl with a guitar stands beside a big glass jar, and a long line of neighbors drops notes and coins into it. |
-| 161 | bad boy | 短语 坏小子；不守规矩或有叛逆名声的男孩或男人 | He plays the bad boy in the film. | 新写已批 | person | work | Under a studio lamp a young man in a leather jacket and dark glasses leans on a motorbike and chews a match. |
+| 161 | bad boy | 短语 坏小子；不守规矩或有叛逆名声的男孩或男人 | He plays the bad boy in the film. | 新写已批 | person | work | Under a studio lamp a young man in a leather jacket and dark glasses leans on a motorbike with crossed arms. |
 | 162 | bad | adj. 严重的；厉害的 | She has had a bad cough for a week. | 新写已批 | person | home | On a sofa a woman bends forward and coughs hard into her fist, a scarf round her throat and a bottle of syrup on the table. |
 | 163 | balance | v. 保持平衡；使某物稳住 | The seal balanced a ball on its nose. | 新写已批 | none | public | On a round stand beside a pool a seal stretches its neck up and keeps a ball still on the tip of its nose. |
 | 164 | band | n. 条纹；带状区域 | The snake has dark bands round its body. | 新写已批 | none | nature | A long snake winds over sand with wide dark rings at even distances from its neck to its tail. |
@@ -244,7 +244,7 @@
 | 236 | dress | v. 处理（伤口）；给（沙拉等）加调味料 | The nurse dressed the cut on his arm. | 新写已批 | hands | public | Two hands in thin gloves wind a clean bandage over a pad on a forearm, scissors and a small bottle on a tray. |
 | 237 | drive off | 短语 开车离开；驶离 | The taxi drove off with my suitcase still on the pavement. | 新写已批 | none | travel | A lone suitcase with a hat on top stands at the curb, and a taxi grows small down the long street. |
 | 238 | dry | adj. 枯燥的；乏味的 | The guide's talk about old stones was very dry. | 新写已批 | people | public | Before a row of plain rough rocks in a museum a guide talks on with a raised finger, and a boy hangs over a rope while his sister sleeps against her father. |
-| 239 | due to | 短语 按安排将要；预计会（be due to do） | The baby is due to arrive in spring. | 新写已批 | person | home | In a rocking chair a woman with a big round belly knits a very small sock, an empty cradle ready beside her. |
+| 239 | due to | 短语 按安排将要；预计会（be due to do） | The ferry is due to leave in five minutes. | 新写已批 | people | travel | At a quay a sailor bends to untie the thick rope of a small ferry, and the last two passengers hurry up the plank with their bags. |
 | 240 | dust | v. 掸去灰尘；除尘 | He dusts his model ships every Sunday. | 新写已批 | hands | home | A hand moves a small feather brush between the masts of a model ship on a shelf, and a little cloud of dust rises. |
 | 241 | ease | v. 使更容易；使更顺利 | The new bridge eases their trip to school. | 新写已批 | people | nature | Children with school bags walk happily over a new rope bridge, and in the river far below lie the slippery stones they once had to cross. |
 | 242 | elder | n. 受敬重的社群长者 | The village elders met under the old tree. | 新写已批 | people | public | On a round stone bench under a giant tree old men and women with walking sticks talk seriously while the young stand back and listen. |
@@ -285,10 +285,10 @@
 | 277 | fit in | 短语 与整体相协调；相符 | The new house fits in well with the old street. | 新写已批 | none | street | In a row of narrow old houses with stepped roofs one fresh clean house has the same roof line, the same window shape and the same height. |
 | 278 | flat | adj. 缺乏情绪反应的 | He thanked them in a flat voice. | 新写已批 | people | home | At a birthday table a teenage boy looks down at an opened gift with an empty face, while his parents lean in with big hopeful smiles. |
 | 279 | flavour | n. 口味种类 | This jam comes in five flavours. | 新写已批 | none | close-up | On a wooden shelf stand five small jam jars, and before each lies its own fruit: a strawberry, a peach, a fig, a cherry and an orange. |
-| 280 | flow | n. 心流状态 | Deep in flow, the potter forgot her lunch. | 新写已批 | person | work | At a spinning wheel a woman shapes a tall clay vase with a calm, rapt face, a sandwich dry and untouched and the window behind her already dark. |
+| 280 | flow | n. 心流状态 | Deep in flow, the cellist did not notice the storm. | 新写已批 | person | home | In a room the window has blown open and the curtain and loose sheets of music fly about, and a man plays his cello with closed eyes and a calm face. |
 | 281 | fly | v. （时间）飞逝 | Time flies when we play together. | 新写已批 | people | home | On a carpet three children laugh over a board game, and behind them the window is dark, the lamp is on and three plates of dinner stand cold. |
 | 282 | fog | n. 头脑迷糊 | After a night without sleep his mind was in a fog. | 新写已批 | person | home | In a kitchen a man with heavy eyelids and a tie over his pajamas pours milk into the sugar bowl beside his empty cup. |
-| 283 | foot | n. 立足点；脚下的稳固程度 | It is hard to keep your footing on wet rocks. | 新写已批 | person | nature | On shiny rocks in a stream a hiker stands with bent knees and arms spread wide, one boot half sliding off the edge of a stone. |
+| 283 | foot | n. 立足点；脚下的稳固程度 | He found a firm footing on the rocks. | 新写已批 | person | nature | A close view of a rock face: one climbing boot sits firm in a deep notch in the stone, and the other boot is lifted to the next ledge. |
 | 284 | football | n. 足球 | Our football rolled under a parked car. | 新写已批 | none | street | Seen from the level of the road, a ball with five-sided patches lies in the dark space under a car between its wheels. |
 | 285 | for real | 短语 真的；认真地；实际地 | This time the lion was there for real. | 新写已批 | person | public | A small boy with a picture book open at a drawing of a lion stands nose to nose with a big live lion behind thick zoo glass. |
 | 286 | forget about | 短语 忘记；把……忘在脑后 | He forgot about the pan on the stove. | 新写已批 | person | home | In a living room a man lies on a sofa deep in a book, and through the kitchen door behind him dark smoke rises from a pan. |
@@ -344,7 +344,7 @@
 | 336 | in progress | 短语 正在进行中 | Repairs to the tower clock are in progress. | 新写已批 | person | work | High on the face of a big tower clock a worker hangs on ropes and bolts one long clock hand back on, the other hand already in place. |
 | 337 | in shape | 短语 身体状态良好；体能良好 | Grandma swims every day to keep in shape. | 新写已批 | person | sport | In an indoor pool an old woman in a cap and goggles cuts through the water with a strong straight arm in her lane. |
 | 338 | in sight | 短语 在视线范围内；看得见 | At last the hut was in sight. | 新写已批 | people | nature | In deep snow two tired hikers lift their heads, and at the top of the slope ahead stands a tiny hut with one lit window. |
-| 339 | Indian | n. 印度人 | Millions of Indians travel by train every day. | 新写已批 | people | travel | On a crowded platform women in saris and men in turbans carry baskets and bags to the open doors of a long train. |
+| 339 | Indian | n. 印度人 | Indians light small oil lamps at Diwali. | 新写已批 | people | home | On the front steps of their house a family sets out a long row of small clay oil lamps, and a girl lights the last one. |
 | 340 | ingredient | n. 必要因素 | Laughter is the main ingredient of a good party. | 新写已批 | people | home | In a plain room with only bread and juice on the table a circle of friends doubles over with laughter round a man with a pot on his head. |
 | 341 | inner child | 短语 内在小孩（保有童年感受的那部分自我） | On the swing Grandpa found his inner child. | 新写已批 | person | public | In a playground an old man with a flying scarf swings high with his legs stretched out and laughs, his walking stick lying in the sand. |
 | 342 | integrity | n. 学术诚信 | She showed integrity and looked only at her own test. | 新写已批 | people | school | In an exam room a girl shades the side of her face with one hand as she writes, and on the next desk a boy's full page lies open to her. |
@@ -353,3 +353,8 @@
 | 345 | join | v. 汇合 | The two rivers join below the village. | 新写已批 | none | nature | Seen from a hill, a narrow river and a broad one run together at a sharp tip of land and go on as one, a village above them. |
 | 346 | joint | n. 接合处 | He glued the joint and pressed it tight. | 新写已批 | hands | work | Two hands push the finger-like cut end of one board into the matching gaps of another, a line of glue along the corner. |
 | 347 | jump at the chance | 短语 毫不犹豫地抓住机会 | She jumped at the chance to ride in the balloon. | 新写已批 | people | nature | A man in the basket of a hot-air balloon holds out his hand, and a woman drops her bicycle in the grass and runs to him with a radiant face. |
+| 348 | good afternoon | 短语 下午好 | Good afternoon! A table for two? | 新写已批 | people | public | At the open door of a restaurant in bright high sun with very short shadows a waiter with menus under his arm bows with a smile to a couple who are just coming in. |
+| 349 | black | adj. 邪恶的；不祥的 | The witch used black magic to turn the prince into a frog. | 新写已批 | person | home | A witch with a crooked wooden stick stands beside a bubbling pot, and on the floor a frog sits in a heap of empty fine clothes under a tilted crown. |
+| 350 | brand | v. 为……打造品牌 | They branded their new café with a little whale. | 新写已批 | people | work | In a small cafe the same little whale is on the cups, the paper bags, the aprons and a round sign by the door, and the two owners stick it on the last cup. |
+| 351 | compass | n. 指引方向的原则或准则 | Her moral compass told her to give back the extra change. | 新写已批 | people | public | At the counter of a small shop a girl holds out a few coins on her open palm to the surprised shopkeeper. |
+| 352 | cut (sth) down | 短语 减少；削减 | He is cutting down on sugar. | 新写已批 | hands | home | One hand drops a single sugar cube into a cup of tea, and the other hand pushes a jar full of sugar cubes far away. |
