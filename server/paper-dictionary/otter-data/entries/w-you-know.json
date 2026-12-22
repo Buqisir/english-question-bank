@@ -28,6 +28,22 @@
           "as",
           "then",
           "or"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ],
+        "notAfter": [
+          "what",
+          "that",
+          "this",
+          "me",
+          "him",
+          "them"
         ]
       }
     ]

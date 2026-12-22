@@ -26,6 +26,20 @@
         "coming",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "train",
+          "bus",
+          "car",
+          "bike",
+          "plane",
+          "air",
+          "boat",
+          "taxi"
+        ]
+      }
     ]
   },
   "ipa": {

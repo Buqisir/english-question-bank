@@ -30,6 +30,29 @@
         "moved",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "a",
+          "an",
+          "my",
+          "his",
+          "her",
+          "their",
+          "our",
+          "loose",
+          "sports",
+          "harmony",
+          "sync",
+          "unison",
+          "groups",
+          "circles",
+          "step",
+          "line"
+        ]
+      }
     ]
   },
   "ipa": {

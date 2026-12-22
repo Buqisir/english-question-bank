@@ -81,6 +81,16 @@
           "as",
           "like"
         ]
+      },
+      {
+        "before": [
+          "as",
+          "like"
+        ],
+        "after": [
+          "a",
+          "an"
+        ]
       }
     ]
   },

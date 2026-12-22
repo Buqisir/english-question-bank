@@ -57,6 +57,24 @@
           "anymore",
           "longer"
         ]
+      },
+      {
+        "is": [
+          "taking"
+        ],
+        "before": [
+          "on"
+        ],
+        "after": [
+          ":edge"
+        ],
+        "sentence": [
+          "go",
+          "goes",
+          "going",
+          "gone",
+          "went"
+        ]
       }
     ]
   },

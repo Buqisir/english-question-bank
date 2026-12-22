@@ -53,17 +53,21 @@
 - 短语词条的两个可选标记（BUB-509），只加给逐个核过的词条，没有标记的短语匹配规则不变（和有标记的重叠时，仍按整段长短比），两个都进匹配指纹：
   - `pattern.inflects: true`：没有空位的动词短语也展开首词变形（shake off → shook off），`oneself` 同时换成各人称。首词其实是名词的（point of view、round table）和变形后意思不同的不标。首词变形也是名词复数、后面全是介词时（steps away from our house），前面要有 it、who 这类主语才算。
   - `pattern.modifiers: "role"`：动词和这个固定名词（或副词）之间可以夹 1–4 个修饰词，外加 a lot of、plenty of 这类；动词认全部变形，名词前有 a/an/the 的也认复数（made better decisions）。规则在 `phraseSlots.mjs` 的 `modifiersFit`。行的 parts 只有固定词；和别的短语重叠时按整段长度比，一样长时让给一字不差的那个。有更长词条的（take care of、take part in）要一起标，不然会挂到短的那个上。
+- 短语词条的 `pattern.swaps`（可选，和 `pattern.modifiers` 一起用，BUB-568）：一个意思、几个可换的词，不用每个搭配各建一条。写法是「`tokens` 里的词 → 还能换成哪些词」，例如 w:put-emphasis-on 的 `{ "put": ["place", "lay"], "emphasis": ["importance"], "on": ["upon"] }`。全部组合都匹配，动词认全部变形，中间照样可以夹冠词和修饰词。以后碰到同类搭配，只往名单里加词。单词词条里没有的动词（exert）要把各个变形也列上。它展开成匹配模式，进匹配指纹。
 - 并列的宾语（`otter-match-5`，BUB-568，`coordinatedObject`）：中间的宾语是「A and B」「A, B and C」时整个算一个宾语（taking Saturday and Sunday off），最长 10 个词；普通宾语仍最多 3 个词。每一项都要像名词短语：里面没有介词、助动词，后面的项不以动词开头（flew away、continues on 不算），代词只能自己成一项。
 - `pattern.inflects` 的 be 短语（be home to）：am、is、are 也算 be 的变形；be 和后面的词之间可以有一个副词（is also home to）。词条 `forms` 里本来就有不带 be 的写法（going to）时不展开副词，行的跨度不变。
 - 短语词条的 `pattern.contexts`（可选，`otter-match-5`，BUB-568）：一组前后文条件，满足任意一条才算。用在只看这几个词分不出来的短语上：kind of（有点）和 what kind of，for all（尽管）和 for all ages。一条里写了的键都要满足：
   - `is` / `notIs`：首词是（不是）其中之一。
   - `before` / `notBefore`、`after` / `notAfter`：前、后一个词是（不是）其中之一；中间隔一个副词时隔着看的那个词也算。
-  - `notInside`：夹在空位里的词都不是其中之一。`sentence` / `notSentence`：这一句里有（没有）其中之一。`notNear`：后面四个词里没有。
-  - 词都写小写；前后文的四个键和 `notInside` 还认这些类：`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。
+  - `notInside`：夹在空位里的词都不是其中之一。`sentence` / `notSentence`：这一句里有（没有）其中之一。`near` / `notNear`：后面四个词里有（没有）其中之一。
+  - 词都写小写；前后文的四个键、`notInside` 和 `near` 还认这些类：`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。
   - 它进匹配指纹。`:verb` 和并列宾语看一个词是不是动词，所以单词自己的指纹里也有这一项，变了只重配含这个词头的卷。写法由 verify-otter-index 检查，拼错键或类会报错。
+  - 谁来加：条件由做匹配规则的线程加，判义线程只报误配，不直接改词条。先把误配按用法归类，全库扫过同类再写。只有一两处、又分不出类的，不写条件，留给判义判「都不对」。
+  - 新卷进来时怎么发现缺条件：每批判义完，把 Agent 判成「都不对」、标 phrase-misfit 的短语按词条汇总。同一个词条出现两处以上，或几个词条错法相同（后面接动词、是名词用法、in / on 后面接地点），就是缺一条条件。标 missing 的是词条缺义项，不归这里。
+  - 改完必须用全部金标跑 verify-otter-phrase-recall，再在 verify-otter-index 里给这一类各加一句正例和反例。
   - 加条件前先扫全库：看这个词条的行里哪些用法是对的，条件要按用法的类写，不按单句写。判过的位置丢了会被 verify-otter-phrase-recall 拦下。
 - 句子边界和名词所有格（`phraseOccurrence.mjs`）：核对一处短语时，句子边界认 `splitSentences` 的结果，原来的句末标点正则只作补充（它不认省略号，也不认引号后没有空格的断句，会丢掉整句的短语）。`one's` 空位认名词所有格，前面可以再有一两个词（a child’s heart）；`one's own` 只认 my、your、his 这类。
-- 判过义的短语位置是金标：`scripts/verify-otter-phrase-recall.mjs` 用当前匹配器在原句上重跑，漏挂数只许降。
+- 判过义的短语位置是金标：`scripts/verify-otter-phrase-recall.mjs` 用当前匹配器在原句上重跑，漏挂数只许降。 Agent 判出义项的行另有一份金标，逐行对账：丢任何一行都报错，确认是误配或让给了别的短语，才写进 `scripts/paper-dictionary/otter-gold/agent-phrases-dropped.json`，并写明原因。全部金标带生产卷原句，仓库是公开的，所以只放在项目共享目录 `otter-dictionary/gold/agent-phrases.ndjson`；每行是「词条、义项、句内起点、终点、句子」，从生产 `sense_annotation` 里 `source = agent` 的行只读导出，去掉重复。
 - 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧（BUB-512）：`otter.entryById(源 id)` 给保留词条并带 `redirectedFrom`，词条页把地址换成保留 id；查词和看板（`otter.isRedirected`）不出源 id（worker 词条投影照旧含全部词条文件，和 worker 自己读目录一致）；保留词条带 `mergedHeadwords`（词条页「也写作」）。用户库：生词本里 entry_id 是源 id 的词在列表读取时走现有 `relinkWord` 改挂到保留词条（同 key 已有词就并入，出处不丢，日志 `entry-redirect relink`，幂等）；出处和复习卡上的旧 sense_id 不改写，读时经 `server/paper-dictionary/entryRedirects.mjs` 按 rehome 解析（null 按词条显示并打日志），复习卡同义项去重（siblingKey）也按解析后的义项认。
 
 ## 5. 读函数

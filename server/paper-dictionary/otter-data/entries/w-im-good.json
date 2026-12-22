@@ -16,6 +16,13 @@
         "i'm",
         "good"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "at"
+        ]
+      }
     ]
   },
   "ipa": {

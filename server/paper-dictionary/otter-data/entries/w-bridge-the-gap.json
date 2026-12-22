@@ -1,0 +1,116 @@
+{
+  "entryId": "w:bridge-the-gap",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bridge",
+      "the",
+      "gap"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bridge",
+        "the",
+        "gap"
+      ]
+    ],
+    "modifiers": "gap",
+    "swaps": {
+      "bridge": [
+        "narrow",
+        "close"
+      ]
+    },
+    "contexts": [
+      {
+        "notIs": [
+          "narrow",
+          "close"
+        ],
+        "notAfter": [
+          "year",
+          "years"
+        ]
+      },
+      {
+        "is": [
+          "narrow",
+          "close"
+        ],
+        "notBefore": [
+          "through",
+          "in",
+          "into",
+          "of",
+          "with",
+          "between",
+          "by",
+          "from",
+          "across",
+          "at",
+          "the",
+          "a",
+          "an",
+          "have",
+          "has",
+          "had",
+          "is",
+          "are",
+          "was",
+          "were",
+          "be",
+          "see",
+          "leave",
+          "leaves",
+          "left"
+        ],
+        "notAfter": [
+          "year",
+          "years"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "bridge the gap",
+  "senses": [
+    {
+      "senseId": "w:bridge-the-gap#s1",
+      "pos": "短语",
+      "glossZh": "弥合差距；缩小差距",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

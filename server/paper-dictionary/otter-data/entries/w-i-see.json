@@ -31,6 +31,31 @@
         "after": [
           ":edge"
         ]
+      },
+      {
+        "after": [
+          "what",
+          "why",
+          "how",
+          "where"
+        ]
+      },
+      {
+        "after": [
+          "the",
+          "your",
+          "his",
+          "her",
+          "their",
+          "its"
+        ],
+        "near": [
+          "point",
+          "problem",
+          "difference",
+          "reason",
+          "logic"
+        ]
       }
     ]
   },

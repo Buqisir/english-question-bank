@@ -103,10 +103,10 @@ const isOnes = token => token?.slot === "one's"
 const ONESELF = ['myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'yourselves', 'themselves']
 
 // play {modifiers} role：由 tokens 展开，动词取全部变形；带 a/an/the 的名词也认复数（made better decisions、make mistakes）。
-function* modifierPatterns({ tokens: [verb, ...rest], modifiers }, verbForms, nounPlurals) {
+function* modifierPatterns({ tokens: [verb, ...rest], modifiers, swaps }, verbForms, nounPlurals) {
   const at = rest.indexOf(modifiers)
   if (at < 0) return
-  const article = at > 0 ? rest[0] : null
+  const article = at > 0 ? rest[0] : swaps ? 'any' : null
   for (const form of [verb, ...verbForms.get(fold(verb)) ?? []]) {
     yield [form, { slot: 'modifiers', article }, ...rest.slice(at)]
     if (article === null) continue
@@ -115,6 +115,12 @@ function* modifierPatterns({ tokens: [verb, ...rest], modifiers }, verbForms, no
       yield [form, plural, ...rest.slice(at + 1)]
     }
   }
+}
+
+// 一个意思、几个可换的词（BUB-568）：put emphasis on 的 put 换 place / lay，emphasis 换 importance。pattern.swaps 按 tokens 里的词列出
+// 能换成什么，这里给出全部组合（第一个是原样）。
+export function swappedTokens({ tokens, swaps = {} }) {
+  return tokens.reduce((all, token) => all.flatMap(head => [token, ...swaps[token] ?? []].map(word => [...head, word])), [[]])
 }
 
 export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
@@ -142,7 +148,11 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   if (entry.pattern?.inflects) for (const pattern of entry.pattern.alternatives) {
     if (pattern[0] === 'be' && pattern.length > 1 && !plain.has(pattern.slice(1).join(' '))) for (const form of ['be', ...verbForms.get('be') ?? []]) push([form, { slot: 'adverb' }, ...pattern.slice(1)])
   }
-  if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
+  if (entry.pattern?.swaps) for (const words of swappedTokens(entry.pattern)) {
+    for (const verb of [words[0], ...verbForms.get(fold(words[0])) ?? []]) push([verb, ...words.slice(1)])
+    const modifiers = words[entry.pattern.tokens.indexOf(entry.pattern.modifiers)]
+    for (const pattern of modifierPatterns({ tokens: words, modifiers, swaps: entry.pattern.swaps }, verbForms, nounPlurals)) push(pattern)
+  } else if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
   const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => pattern.some(isOnes)), ...expanded]
   const checkForms = checked.map(pattern => pattern.filter(token => typeof token === 'string' || isOnes(token))
     .map(token => typeof token === 'string' ? token : "one's").join(' '))

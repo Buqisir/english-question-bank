@@ -22,6 +22,17 @@
         "after": [
           ":edge"
         ]
+      },
+      {
+        "before": [
+          "i"
+        ],
+        "after": [
+          "we",
+          "we'll",
+          "you",
+          "i'll"
+        ]
       }
     ]
   },

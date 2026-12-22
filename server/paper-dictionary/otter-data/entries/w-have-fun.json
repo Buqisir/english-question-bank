@@ -29,6 +29,16 @@
         "has",
         "fun"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "time",
+          "times",
+          "day",
+          "days"
+        ]
+      }
     ]
   },
   "ipa": {

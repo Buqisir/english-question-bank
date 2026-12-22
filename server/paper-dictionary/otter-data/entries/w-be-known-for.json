@@ -26,6 +26,13 @@
       {
         "notIs": [
           "known"
+        ],
+        "notAfter": [
+          "decades",
+          "centuries",
+          "generations",
+          "ages",
+          "months"
         ]
       },
       {
@@ -50,7 +57,11 @@
           "a",
           "certain",
           "sure",
-          "ages"
+          "ages",
+          "decades",
+          "centuries",
+          "generations",
+          "months"
         ]
       }
     ]

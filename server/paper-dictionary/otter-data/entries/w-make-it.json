@@ -34,6 +34,60 @@
     ],
     "contexts": [
       {
+        "before": [
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never"
+        ],
+        "after": [
+          "myself",
+          "yourself",
+          "himself",
+          "herself",
+          "ourselves",
+          "themselves"
+        ]
+      },
+      {
+        "before": [
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never"
+        ],
+        "after": [
+          "more"
+        ],
+        "near": [
+          ":num",
+          "a",
+          "an",
+          "one",
+          "two",
+          "three",
+          "four",
+          "five",
+          "six",
+          "seven",
+          "eight",
+          "nine",
+          "ten"
+        ]
+      },
+      {
         "after": [
           ":edge",
           "to",

@@ -43,11 +43,61 @@
     ],
     "contexts": [
       {
-        "notBefore": [
-          ":det"
+        "notIs": [
+          "turn"
         ],
-        "notAfter": [
-          "bed"
+        "notInside": [
+          ":num",
+          "old"
+        ],
+        "notNear": [
+          "seat",
+          "bed",
+          "direction",
+          "chair"
+        ]
+      },
+      {
+        "is": [
+          "turn"
+        ],
+        "before": [
+          ":edge",
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never",
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "to",
+          "and",
+          "or",
+          "not",
+          "please",
+          "will",
+          "would",
+          "can",
+          "could",
+          "should",
+          "must",
+          "may",
+          "might"
+        ],
+        "notNear": [
+          "seat",
+          "bed",
+          "direction",
+          "chair"
         ]
       }
     ]

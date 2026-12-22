@@ -177,6 +177,15 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Tourists took their time there.', 'w:take-your-time=took their time'],
       ['He had bitten off more than he could chew.', 'w:bite-off-more-than-one-can-chew=bitten off more than he could chew'],
       ['A tax on soft drinks came in.', 'w:soft-drink=soft drinks'],
+      // 几个可换的词（pattern.swaps），中间照样夹冠词、修饰词
+      ['It places an enormous demand upon our earth.', 'w:put-pressure-on=places an enormous demand upon'],
+      ['It puts the burden on creators.', 'w:put-pressure-on=puts the burden on'],
+      ['Heat exerts pressure on the wall.', 'w:put-pressure-on=exerts pressure on'],
+      ['We lay great emphasis on reading.', 'w:put-emphasis-on=lay great emphasis on'],
+      ['They place greater importance on money.', 'w:put-emphasis-on=place greater importance on'],
+      ['It can narrow the urban-rural gap.', 'w:bridge-the-gap=narrow the urban-rural gap'],
+      ['Talking helps bridge such gaps.', 'w:bridge-the-gap=bridge such gaps'],
+      ['They are filling historical gaps.', 'w:fill-the-gap=filling historical gaps'],
       // 前后文条件留住的用法
       ['I kind of like it.', 'w:kind-of=kind of'],
       ['For all his money, he is sad.', 'w:for-all=For all'],
@@ -185,6 +194,18 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['When you turn to a friend for help, listen.', 'w:turn-to-sb-sth=turn to'],
       ['I used to live here.', 'w:used-to=used to'],
       ['I will make it to the top.', 'w:make-it=make it'],
+      ['It is mostly to do with safety.', 'w:have-to-do-with-sth=to do with'],
+      ['We have a reservation in the name of Mr. Smith.', 'w:in-the-name-of=in the name of'],
+      ['I can’t make it myself.', 'w:make-it=make it'],
+      ['He wouldn’t make it more than two weeks.', 'w:make-it=make it'],
+      ['She views it as sort of a win-win.', 'w:sort-of=sort of'],
+      ['He told me to forget it.', 'w:forget-it=forget it'],
+      ['If they could go on taking it, so could I.', 'w:take-it=taking it'],
+      ['In 1993, just about three-quarters of homes had it.', 'w:just-about=just about'],
+      ['I tell you what we can do.', 'w:tell-you-what=tell you what'],
+      ['I see your point.', 'w:i-see=I see'],
+      ['I see what you mean.', 'w:i-see=I see'],
+      ['Go to a place that calls to you.', 'w:call-to=calls to'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -222,6 +243,11 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Clear bushes, plant flowers, and set up a feeder.', 'w:clear-up'],
       ['We need help making a video and setting up the desks.', 'w:make-up'],
       ['She got a promotion and moved back.', 'w:get-sth-back'],
+      // narrow、close 是形容词；名词不在名单里
+      ['The wheel got stuck in a narrow gap.', 'w:bridge-the-gap'],
+      ['Mice slip through narrow gaps in the wall.', 'w:bridge-the-gap'],
+      ['She put weight on her ankle.', 'w:put-pressure-on'],
+      ['He wants to fill a gap year with travel.', 'w:fill-the-gap'],
       // 前后文条件挡住的用法：每条是一类
       ['What kind of music do you like?', 'w:kind-of'],
       ['The museum is fun for all ages.', 'w:for-all'],
@@ -240,10 +266,23 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['The apps offer a little boy some help.', 'w:a-little'],
       ['I have known for years.', 'w:be-known-for'],
       ['He came home to an empty house.', 'w:be-home-to'],
+      ['They may want to forget it.', 'w:forget-it'],
+      ['I didn’t make it more difficult than it is.', 'w:make-it'],
+      ['I tell you what we can do.', 'w:i-tell-you'],
+      ['I see her every day.', 'w:i-see'],
+      ['She was carried away in an ambulance.', 'w:be-carried-away'],
+      ['She joined the club two years ago.', 'w:join-the-club'],
+      ['He was turning in his seat.', 'w:turn-sth-in'],
+      ['Computers are something I’m good at.', 'w:im-good'],
+      ['Knights moved in an L-shape.', 'w:move-in'],
+      ['They have gone on to distinguished universities.', 'w:go-on-to-do'],
+      ['It makes the effort worthwhile.', 'w:make-an-effort'],
+      ['We had a super fun time.', 'w:have-fun'],
+      ['You know that big box of corn?', 'w:you-know'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
-      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'notInside', 'sentence', 'notSentence', 'notNear'])
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'notInside', 'sentence', 'notSentence', 'near', 'notNear'])
       let withContexts = 0
       for (const entry of real.values()) {
         if (entry.pattern?.contexts === undefined) continue
@@ -1573,6 +1612,7 @@ function verifyMatcherFieldsFingerprinted(real) {
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
     'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),
     'entry.pattern.modifiers': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, modifiers: undefined } })),
+    'entry.pattern.swaps': () => changes('w:fill-the-gap', entry => ({ ...entry, pattern: { ...entry.pattern, swaps: { fill: ['plug'] } } })),
     'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
     'entry.pattern.contexts': () => changes('w:kind-of', entry => ({ ...entry, pattern: { ...entry.pattern, contexts: undefined } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
