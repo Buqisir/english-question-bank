@@ -245,8 +245,8 @@
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ borderRadius: '4px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '28px', overflow: 'clip' }}>
                 <div style={{ backgroundColor: '#72BFA4', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '64' }} />
-                <div style={{ backgroundColor: '#4FA189', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '15' }} />
-                <div style={{ backgroundColor: '#DDF1E8', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '20' }} />
+                <div style={{ backgroundColor: '#4FA189', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '14' }} />
+                <div style={{ backgroundColor: '#DDF1E8', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '21' }} />
                 <div style={{ backgroundColor: '#191D18', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1' }} />
               </div>
               <div style={{ boxSizing: 'border-box', columnGap: '12px', display: 'flex', flexWrap: 'wrap', rowGap: '4px' }}>
@@ -259,13 +259,13 @@
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
                   <div style={{ backgroundColor: '#4FA189', borderRadius: '2px', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
                   <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-                    次薄荷 15%
+                    次薄荷 14%
                   </div>
                 </div>
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
                   <div style={{ backgroundColor: '#DDF1E8', borderRadius: '2px', boxShadow: '#191D181A 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
                   <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-                    浅色 20%
+                    浅色 21%
                   </div>
                 </div>
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
@@ -277,7 +277,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              六张新身体的平均数。插画不定比例，深薄荷只在巨藻场景和深水里。
+              八张新身体的平均数。插画不定比例，深薄荷只在巨藻场景和深水里。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1.3', gap: '14px' }}>
