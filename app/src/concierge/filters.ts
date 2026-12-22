@@ -30,7 +30,7 @@ import {
   type SourceType,
 } from '../domain/questionBank.ts'
 import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
-import { paperInSeries } from '../../../shared/paper-series/paperSeries.mjs'
+import { PAPER_SERIES, paperInSeries } from '../../../shared/paper-series/paperSeries.mjs'
 
 export type FilterOption<TValue extends string = string> = {
   value: TValue
@@ -287,4 +287,16 @@ export function applyConciergeFilters(
     if (vocabBand !== undefined && bands?.get(group.id) !== vocabBand) return false
     return true
   })
+}
+
+/**
+ * 特色分类只属于模拟卷（BUB-570）：来源不是「模拟」时去掉系列；有下一层的系列占着月份那一排，月份也去掉。
+ * 每次改筛选后都过一遍，免得留下看不见却在起作用的条件。
+ */
+export function settleSeriesFilter(filters: ConciergeFilters): ConciergeFilters {
+  if (filters.series === undefined) return filters
+  const next = { ...filters }
+  if (next.sourceType !== 'mock_exam') delete next.series
+  else if (PAPER_SERIES.find(series => series.id === filters.series!.split('.')[0])?.children) delete next.month
+  return next
 }

@@ -17,3 +17,11 @@ for (const series of PAPER_SERIES) {
 
 export function isPaperSeriesKey(key) { return IDS.has(key) }
 export function paperInSeries(paperId, key) { return IDS.get(key)?.has(paperId) ?? false }
+
+/** 「大市精选 · 温州」。 */
+export function paperSeriesLabel(key) {
+  const [seriesId, childId] = key.split('.')
+  const series = PAPER_SERIES.find(item => item.id === seriesId)
+  const child = series?.children?.find(item => item.id === childId)
+  return child ? `${series.label} · ${child.label}` : series?.label ?? key
+}

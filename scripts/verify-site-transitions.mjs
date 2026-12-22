@@ -11,7 +11,8 @@
 //  3. 首页 → 整卷（第一次）：顶栏每一帧都在（整卷页顶栏通栏，宽度会变，这是 D3 定的例外）；100ms 内有回应。
 //  4. 首页 → 浏览全部：100ms 内有回应。
 //  5. 浏览页点筛选胶囊：第一张卷行、列表的上沿不动。
-//  5b. 特色分类第二排（BUB-570）：选「模拟」出现，点开一类、点到城市、逐层退回、换到「真题」，卷行和列表上沿都不动，筛选结果对。
+//  5b. 特色分类第二排（BUB-570）：选「模拟」出现，点开一类、点到城市、逐层退回、换到「真题」，卷行和列表上沿都不动，筛选结果对；
+//      1024、820 宽也不折行；只带 f.series 的链接看得见条件，搜索后列在结果上方、能去掉。
 //  6. 首页展开卷行：被点的那一行不动，页面不自己滚。
 //  7. 连点：点「个人空间」后马上点「獭獭词典」，只算最后一下，停在词典。
 //  8. 后退：首页滚下去，开整卷，再后退，回到原来的滚动位置。
@@ -740,6 +741,29 @@ async function main() {
       await step('点开「名校卷」', () => chip('名校卷').click(), async () => await chip('巴蜀').isVisible() && await rowCount() === leafCount('school'))
       await step('回到「真题」', () => page.getByRole('button', { name: '真题', exact: true }).first().click(),
         async () => series() === null && await seriesRow.count() === 0)
+      if (mode === 'desk') {
+        // 平板和半屏窗口放不下 11 个城市：那一排横滑，不折行。
+        for (const width of [1024, 820]) {
+          await page.setViewportSize({ width, height: 900 })
+          await page.goto(`${origin}/?view=browse&f.sourceType=mock_exam`, { waitUntil: 'networkidle' })
+          await page.waitForTimeout(600)
+          await step(`${width} 宽点开「大市精选」`, () => chip('大市精选').click(), async () => series() === 'city' && await rowCount() === leafCount('city'))
+        }
+        await page.setViewportSize({ width: 1440, height: 900 })
+      }
+      // 只带 f.series 的链接：第二排看得见；搜索以后这个条件列在结果上方，点一下就去掉。
+      await page.goto(`${origin}/?view=browse&f.series=city.wenzhou`, { waitUntil: 'networkidle' })
+      await page.waitForTimeout(600)
+      check(label('特色分类：只带 f.series 的链接按「模拟」打开'), await chip('温州').getAttribute('aria-pressed') === 'true' && await rowCount() === 1, page.url())
+      await page.locator('.concierge-desk form input').first().fill('the')
+      await page.keyboard.press('Enter')
+      const seriesEntry = page.getByRole('button', { name: '特色分类：大市精选 · 温州，移除这个筛选' })
+      await seriesEntry.waitFor({ timeout: 8000 }).catch(() => {})
+      const listed = await seriesEntry.count() === 1
+      check(label('特色分类：搜索后条件列在结果上方'), listed, page.url())
+      if (listed) await seriesEntry.click()
+      await page.waitForTimeout(300)
+      check(label('特色分类：点一下去掉这个条件'), listed && series() === null && await seriesEntry.count() === 0, page.url())
 
       // 6. 首页展开卷行
       await fresh('/')

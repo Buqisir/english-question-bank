@@ -1,6 +1,7 @@
 import { chineseContextNumbering } from '../../shared/chineseContextNumbering.mjs'
 import { paperCoverName } from '../../shared/paper-canonical/paperCoverName.mjs'
-import { paperSeriesLabel, suggestPaperSeries } from '../../shared/paper-series/suggestPaperSeries.mjs'
+import { paperSeriesLabel } from '../../shared/paper-series/paperSeries.mjs'
+import { suggestPaperSeries } from '../../shared/paper-series/suggestPaperSeries.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
