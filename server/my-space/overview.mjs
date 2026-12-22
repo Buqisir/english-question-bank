@@ -1,9 +1,11 @@
 // 个人空间首页汇总（个人空间方案第一期：N1 今天、N2 我的东西、N3 草稿卷列表）。
 // 只做汇总和入口：每个模块出一份小摘要（几个数加最近两条），这里只负责拼；某个模块的表不在或没数据，
-// 那一段就缺省（键不出现），页面照常显示其余部分。整页一个请求，只读用户库，不读卷子内容。
+// 那一段就缺省（键不出现），页面照常显示其余部分。整页一个请求，只读用户库；唯一的例外是桌上那张卷子的小样
+// （draftPreview.mjs，BUB-571）：给了 bankDb 才读，最多两份草稿卷各读一个题组的开头。
 //
 // 学习者是参数（方案「先给学生用，给老师和班级留位置」五条边界之一）：所有摘要函数按 learnerId 算；
 // 现在只允许算自己（learner = 'self'），以后班级授权后老师用同一个函数看学生的汇总，不另写一套。
+import { readDraftPreview } from './draftPreview.mjs'
 import { listeningProgress } from '../listening-rec/progress.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
 import { summarizeWorkshopDocuments } from '../user-data/workshopDocuments.mjs'
@@ -69,10 +71,18 @@ export function listDraftShelf(db, learnerId) {
   return { draftPapers: draftRows(db, learnerId, 0) }
 }
 
-function draftSummary(db, learnerId) {
+function draftSummary(db, learnerId, bankDb) {
   if (!hasTable(db, 'draft_papers')) return null
   const count = db.prepare("SELECT COUNT(*) AS count FROM draft_papers WHERE user_id = ? AND status = 'active'").get(learnerId).count
   if (!count) return null
+  // 小样最多两份：桌上正在组的一份，架子上另一份。读不出来就没有小样，不影响首页。
+  const previewOf = id => {
+    if (!bankDb) return null
+    try { return readDraftPreview({ userDb: db, bankDb, draftPaperId: id }) } catch (error) {
+      console.warn('[my-space] draft preview skipped:', error?.message || error)
+      return null
+    }
+  }
   const recent = draftRows(db, learnerId, RECENT)
   const resume = db.prepare(`
     SELECT d.id, d.title, d.updated_at AS updatedAt,
@@ -81,11 +91,15 @@ function draftSummary(db, learnerId) {
       AND (EXISTS (SELECT 1 FROM draft_paper_items i WHERE i.draft_paper_id = d.id)${blockExistsSql(db)})
     ORDER BY d.updated_at DESC, d.created_at DESC LIMIT 1
   `).get(learnerId)
+  const resumePreview = resume ? previewOf(resume.id) : null
+  // 架子上摆的是最近一份「不在桌上」的；只有一份时就摆它自己。
+  const shelved = recent.find(row => row.id !== resume?.id) ?? recent[0]
+  const shelvedPreview = shelved && (shelved.id === resume?.id ? resumePreview : previewOf(shelved.id))
   return {
     count,
     lastUsedAt: recent[0]?.updatedAt ?? null,
-    recent: recent.map(({ isCurrent: _isCurrent, ...row }) => row),
-    resume: resume ? { id: resume.id, title: resume.title, itemCount: resume.itemCount, updatedAt: isoTime(resume.updatedAt) } : null,
+    recent: recent.map(({ isCurrent: _isCurrent, ...row }) => (row.id === shelved?.id && shelvedPreview ? { ...row, preview: shelvedPreview } : row)),
+    resume: resume ? { id: resume.id, title: resume.title, itemCount: resume.itemCount, updatedAt: isoTime(resume.updatedAt), preview: resumePreview } : null,
   }
 }
 
@@ -125,25 +139,41 @@ function copybookSummary(db, learnerId) {
 }
 
 // —— 生词本 ——
-// 词数口径同生词本列表（vocabulary-notebook/store.mjs listPapers）：有例句的词才算。
+// 读第二版的表（words + occurrences，和生词本列表 vocabulary-notebook/store.mjs listPapers 同一口径：删掉的不算，
+// 同一个词在几份卷里收过只算一个词）。第一版的两张表 2026-12-10 起不再写入，读它们会漏掉之后收的词（BUB-571 修）。
 
 function vocabularySummary(db, learnerId) {
-  if (!hasTable(db, 'vocabulary_notebook_entries') || !hasTable(db, 'vocabulary_notebook_contexts')) return null
-  const papers = db.prepare(`
-    SELECT e.paper_id AS paperId, e.paper_title AS paperTitle, COUNT(DISTINCT e.id) AS entryCount, MAX(c.created_at) AS lastAddedAt
-    FROM vocabulary_notebook_entries e
-    JOIN vocabulary_notebook_contexts c ON c.entry_id = e.id AND c.user_id = e.user_id
-    WHERE e.user_id = ?
-    GROUP BY e.paper_id
-    ORDER BY lastAddedAt DESC, e.paper_id ASC
-  `).all(learnerId)
-  if (!papers.length) return null
+  if (!hasTable(db, 'vocabulary_notebook_words') || !hasTable(db, 'vocabulary_notebook_occurrences')) return null
+  const live = `FROM vocabulary_notebook_occurrences o
+    JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id AND w.deleted_at IS NULL
+    WHERE o.user_id = ? AND o.deleted_at IS NULL AND o.source_kind = 'paper'`
+  const { count } = db.prepare(`SELECT COUNT(DISTINCT o.word_id) AS count ${live}`).get(learnerId)
+  if (!count) return null
+  // 卷名取这份卷最近一次收词时记下的（SQLite：和 MAX 同一行的值）。
+  const papers = db.prepare(`SELECT o.paper_id AS paperId, o.paper_title AS paperTitle, COUNT(DISTINCT o.word_id) AS entryCount,
+      MAX(o.created_at) AS lastAddedAt ${live}
+    GROUP BY o.paper_id ORDER BY lastAddedAt DESC, o.paper_id ASC`).all(learnerId)
+  const latest = latestWord(db, learnerId)
   return {
-    count: papers.reduce((sum, paper) => sum + paper.entryCount, 0),
+    count,
     paperCount: papers.length,
     lastUsedAt: isoTime(papers[0].lastAddedAt),
     recent: papers.slice(0, RECENT).map(({ paperId, paperTitle, entryCount }) => ({ paperId, paperTitle, entryCount })),
+    ...(latest ? { latest } : {}),
   }
+}
+
+/** 最近收的一个词，印在最上面那张词卡上；只要词和一个音标，不给释义（看着词先想意思）。 */
+function latestWord(db, learnerId) {
+  const row = db.prepare(`SELECT headword, pronunciation_json AS pronunciations FROM vocabulary_notebook_words
+    WHERE user_id = ? AND deleted_at IS NULL ORDER BY last_added_at DESC, id LIMIT 1`).get(learnerId)
+  if (!row) return null
+  let list = []
+  try { list = JSON.parse(row.pronunciations || '[]') } catch { /* 坏的音标就不印 */ }
+  // 存的样子是按词性分组：[{ pos, items: [{ dialect, ipa }] }]，取第一个有音标的。
+  const ipa = (Array.isArray(list) ? list : []).flatMap(group => group?.items ?? []).map(item => item?.ipa)
+    .find(value => typeof value === 'string' && value) ?? null
+  return { headword: row.headword, ipa }
 }
 
 // —— 今天 · 听力那一行 ——
@@ -169,14 +199,16 @@ export function listeningTodayRow(summary) {
  * @param options.listening      是否带听力（导题账号没有听力题本）
  * @param options.labelSnapshot  listeningRecLabelStore.getSnapshot()，可为 null
  * @param options.listeningToday 今日听力那一行（server/listening-today/routes.mjs todayListeningSummary），给了就用它代替 listeningTodayRow；null 表示今天没有要做的
+ * @param options.reviewToday    今天该复习几张词卡（server/word-review summary().today）；0 或不给就没有这一行
+ * @param options.bankDb         题库（只读），给了才读草稿卷小样
  * @param options.now            测试用
  */
-export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, now = new Date() }) {
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, now = new Date() }) {
   const shelf = {}
   const today = []
 
   const listen = listening ? listeningSummary(db, learnerId, labelSnapshot) : null
-  const drafts = draftSummary(db, learnerId)
+  const drafts = draftSummary(db, learnerId, bankDb)
   const vocabulary = vocabularySummary(db, learnerId)
   const pdfs = pdfSummary(db, learnerId)
   const copybooks = copybookSummary(db, learnerId)
@@ -195,14 +227,16 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
   if (copybooks) shelf.copybooks = copybooks
 
   // 今天：每个模块最多一行，个人空间只拼不算（Fable 规划线程 2026-12-10 定）。最多三行，超过时按最近动过取前三。
-  // 行的 kind 是 continue / due（弱点放在「我的进展」最弱那条旁边，不在这里）；以后加生词复习、老师布置的，只是多一个模块，版面和接口都不改。
+  // 行的 kind 是 continue / due（弱点放在「我的进展」最弱那条旁边，不在这里）；以后加老师布置的，只是多一个模块，版面和接口都不改。
   const candidates = []
   const listeningRow = listen ? (listeningToday !== undefined ? listeningToday : listeningTodayRow(listen)) : null
   if (listeningRow) candidates.push(listeningRow)
   if (drafts?.resume) {
-    const { id, title, itemCount, updatedAt } = drafts.resume
-    candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt })
+    const { id, title, itemCount, updatedAt, preview } = drafts.resume
+    candidates.push({ module: 'drafts', kind: 'continue', source: 'draft-paper', id, title, itemCount, at: updatedAt, ...(preview ? { preview } : {}) })
   }
+  // 该复习的词：没有「最近动过」的时间，排在后面。
+  if (reviewToday > 0) candidates.push({ module: 'vocabulary', kind: 'due', source: 'word-review', count: reviewToday, at: null })
   // 我的进展（二期）：听力按设问类型数做对 / 做过；没作答就不给这个键，页面整层不出。
   const progress = {}
   if (listening && hasTable(db, 'listening_attempts')) {
@@ -210,7 +244,6 @@ export function buildMySpaceOverview({ db, learnerId, listening = true, labelSna
     if (listeningCounts.attempted > 0) progress.listening = listeningCounts
   }
 
-  // 生词复习（学生复习线程的 word-review summary）上线后在这里加 module: 'vocabulary' 一行，现在留空位。
   for (const row of candidates.sort((a, b) => (b.at ?? '').localeCompare(a.at ?? '')).slice(0, TODAY_MAX)) today.push(row)
 
   return {
