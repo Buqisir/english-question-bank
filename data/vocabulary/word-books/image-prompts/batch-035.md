@@ -1,8 +1,8 @@
-# 词图第 035 批（共 365 张，画风 v3）
+# 词图第 035 批（共 356 张，画风 v3）
 
-第 035 批 = 「画满所有义项」圈三第四批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 034 的下 400 个，逐条判能不能画（已判 390 个：A 283 / B 82 / N 25；N 不配图；另有 10 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（orange 的猫、paint 的橙色湖面）要填色，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：换 5 条画面、补 option 和 paint 到批尾；seq 254 的 prompt 里写明唯一允许出现的字符（draw.allowText）。
+第 035 批 = 「画满所有义项」圈三第四批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 034 的下 400 个，逐条判能不能画（已判 381 个：A 277 / B 79 / N 25；N 不配图；另有 19 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（orange 的猫、paint 的橙色湖面）要填色，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：换 5 条画面、补 option 和 paint 到批尾；seq 254 的 prompt 里写明唯一允许出现的字符（draw.allowText）。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 86 / 多人 108 / 只有手 47 / 无人 124（无人或只有手 46.8%）。
+统计：一个人 85 / 多人 104 / 只有手 46 / 无人 121（无人或只有手 46.9%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -120,12 +120,10 @@
 | 112 | make history | 短语 创造历史；取得足以载入史册的成就 | The first step on the Moon made history. | 新写已批 | person | travel | An astronaut at the foot of a short ladder sets one boot on bare dusty ground, craters all round and Earth in the dark sky. |
 | 113 | make the bed | 短语 铺床；整理床铺 | She makes the bed every morning. | 新写已批 | hands | home | Two hands pull a quilt smooth over a bed, the pillows already plump and straight, sunlight in a bright square on the cover. |
 | 114 | many hands make light work | 短语 人多好办事；大家分担，事情就容易做 | Many hands make light work. | 新写已批 | people | nature | A dozen villagers walk along a beach with a long heavy boat on their shoulders, chatting and smiling. |
-| 115 | mild | adj. （感觉、反应等）程度轻的 | The cat watched the mouse with mild interest. | 新写已批 | none | home | A cat stretched out on a sofa arm opens one eye halfway at a mouse that nibbles cheese on the carpet. |
 | 116 | mind | v. 当心；留意 | Mind your fingers! | 新写已批 | people | home | A woman raises a hammer over a nail that a boy holds against a fence board, and he leans back with one eye shut. |
 | 117 | minute | n. 最后一刻（the last minute） | He always packs at the last minute. | 新写已批 | person | home | With one arm in his coat and a taxi at the window, a man sits on a bulging suitcase and tugs at its zip, a sock hanging out. |
 | 118 | monitor | n. 监测器 | A heart monitor stood beside the bed. | 新写已批 | none | public | Beside a neat empty hospital bed a machine on a stand shows one jagged wave line across its screen, wires hanging from its side. |
 | 119 | myth | n. 普遍流传的错误观念 | It is a myth that all cats hate water. | 新写已批 | none | nature | In a farm pond a cat paddles along happily with its head and tail up among the ducks. |
-| 120 | narrow | v. 变窄 | The river narrows between the cliffs. | 新写已批 | none | nature | A broad slow river runs across a plain and squeezes into a thin channel between two high rock walls. |
 | 121 | native | n. 本地出生的人 | She is a native of this small island. | 新写已批 | person | nature | On a beach before a house on wooden legs an old woman mends a net with quick bare hands, palms bending over her. |
 | 122 | native | adj. 原住民的 | The museum shows native art from the coast. | 新写已批 | none | public | In a high museum hall stand three carved wooden poles with stacked animal faces, a painted canoe and a row of masks. |
 | 123 | negative | n. 底片 | He held the negative up to the light. | 新写已批 | hands | close-up | Two fingers hold a short strip of film with holes along its edges against a bright window, a tiny family with white hair and dark faces in it. |
@@ -153,7 +151,6 @@
 | 145 | pride | n. 狮群 | A pride of lions rested under the tree. | 新写已批 | none | nature | Under one flat-topped tree on a dry plain lie a big male lion, four lionesses and three cubs. |
 | 146 | principal | adj. 首要的 | Rice is the principal crop of this valley. | 新写已批 | none | nature | Flooded rice steps cover both sides of a whole valley, and beside one hut there is a tiny patch of corn. |
 | 147 | protein | n. 富含蛋白质的食物 | Eggs, fish and beans are healthy proteins. | 新写已批 | none | close-up | On a wooden board sit three eggs, a whole fish, a bowl of beans and a block of tofu. |
-| 148 | protest | n. 示威活动 | Thousands joined the protest in the square. | 新写已批 | people | street | A dense crowd fills a city square with raised fists, and at the front a row of people carries a long blank banner with a drawing of a tree. |
 | 149 | purchase | n. 购得的物品 | His purchases reached up to his eyes. | 新写已批 | person | street | A man comes out of a shop with a stack of boxes and bags in his arms that reaches up to his eyes. |
 | 150 | quick | adv. 迅速地 | Come quick! The bath is running over! | 新写已批 | person | home | In a hallway a girl calls out with her hands round her mouth as water spreads from under the bathroom door behind her. |
 | 151 | quiet | v. 使安静或平静；变得安静或平静 | He quieted the baby with a soft song. | 新写已批 | people | home | By a cot at night a father rocks a baby on his shoulder with his lips slightly open, and the baby's wet eyes are closing. |
@@ -218,7 +215,6 @@
 | 210 | variation | n. 遗传变异 | There is a lot of variation in the kittens' coats. | 新写已批 | none | home | A striped mother cat lies in a box with five kittens at her side: one striped, one spotted, one with patches, one plain and one all dark. |
 | 211 | virus | n. 计算机病毒 | Her computer got a virus. | 新写已批 | person | work | At a desk a woman throws up her hands before a laptop whose screen is covered with dozens of tiny crawling bug shapes. |
 | 212 | vision | n. 远见 | She had the vision to turn this barn into a school. | 新写已批 | person | work | In an empty barn with holes in the roof a woman spreads a big drawing of a classroom on a barrel and looks up at the beams with a smile. |
-| 213 | vivid | adj. 记忆中鲜明的 | Grandpa's memories of the great storm are still vivid. | 新写已批 | people | home | In a boat shed an old sailor stretches both arms high to show how tall a wave was, and two children listen with round eyes. |
 | 214 | volume | n. 数量 | The volume of mail is huge before the holidays. | 新写已批 | none | work | In a post office back room parcels and sacks are piled to the ceiling, and a moving belt is buried under more of them. |
 | 215 | weak | adj. 效力不足的；作用有限的 | The brakes on my old bike are weak. | 新写已批 | person | street | On a steep street a boy squeezes both brake levers hard and still has to drag the soles of both shoes along the road. |
 | 216 | weather | v. 风化 | Wind and rain have weathered the stone lion. | 新写已批 | none | public | Before an old gate sits a stone lion whose face is worn almost smooth, with small pits and cracks all over its back. |
@@ -258,8 +254,6 @@
 | 250 | bring sth to life | 短语 把（构想、设想等）变成现实 | The builders brought her drawing to life. | 新写已批 | none | home | A drawing of a tree house with a slide and a round window is pinned to a post, and behind it the same tree house stands finished in a big oak. |
 | 251 | budget | adj. 经济型的；价廉的 | We stayed in a budget hotel. | 新写已批 | none | travel | A tiny hotel room holds only two bunk beds with thin mattresses, one hook on the wall and a shower in the corner. |
 | 252 | build sth into sth | 短语 把……嵌入……；把……纳入……成为一部分 | The bookshelves are built into the wall. | 新写已批 | none | home | In a thick wall of a quiet room rows of books fill deep square openings on both sides of a window seat. |
-| 253 | button | n. （屏幕、网站上的）按钮 | Click the big button to play the video. | 新写已批 | hands | work | A hand on a mouse lies before a screen where the cursor rests on one large rounded button under a still picture of a whale. |
-| 254 | calligraphy | n. 书法作品；某人的书法风格 | A piece of calligraphy hangs in the tea room. | 新写已批 | none | home | In a plain tea room a long hanging scroll with one big brush-written Chinese character 山 hangs on the wall above a low table with a teapot. |
 | 255 | calm | adj. （海、天气等）风平浪静的 | The sea is calm this morning. | 新写已批 | none | nature | A small sailing boat with hanging sails sits still on a flat sea, its whole shape upside down in the water below it. |
 | 256 | capital | n. 资本；资金 | The bank lent her the capital to open a shop. | 新写已批 | people | work | Across a desk a banker pushes three thick bundles of notes to a woman with a small cardboard model of a flower shop on her lap. |
 | 257 | cartoon | n. 动画或漫画中的图像 | The cup has a cartoon bear on it. | 新写已批 | none | close-up | On a breakfast table stands a cup with a simple round-eyed bear in a bow tie drawn on its side, toast on a plate behind it. |
@@ -283,7 +277,6 @@
 | 275 | cut | v. 剪辑；剪切；删去 | She cut a scene from the old film. | 新写已批 | hands | work | One hand holds a strip of film over a lit table and the other snips it with scissors, a round film reel beside them. |
 | 276 | dawn | n. 开端；初期 | It was the dawn of air travel. | 新写已批 | people | travel | On a bumpy meadow men in caps and women in long skirts wave their hats at a small wooden plane with cloth wings that has just left the grass. |
 | 277 | day off | 短语 休息日；不用上班或上学的一天 | The nurse spent her day off in a hammock. | 新写已批 | person | home | In a garden a woman sways in a hammock with a book on her face, a nurse's uniform and cap drying on the washing line behind her. |
-| 278 | decide | v. 决定（结果）；左右（胜负） | One last shot decided the game. | 新写已批 | people | sport | A basketball drops through a net, the players in white shirts leap with raised fists, and the players in striped shirts hold their heads. |
 | 279 | delight | n. 令人愉快的人或事 | The baby elephant is a delight to watch. | 新写已批 | none | nature | In a shallow pool a baby elephant sits down with a splash and sprays water over its own head, its ears wide. |
 | 280 | dignity | n. 庄重；体面 | The old queen stood with quiet dignity. | 新写已批 | person | public | On palace steps in falling snow a very old queen in a plain dark dress and small crown stands perfectly straight, both hands on her stick. |
 | 281 | disappoint | v. 使失望；使落空 | The gift disappointed him. | 新写已批 | person | home | Beside a huge open gift box and heaps of torn paper a boy lets one small pair of socks hang from his fingers, his shoulders low. |
@@ -316,7 +309,6 @@
 | 308 | go over | 短语 走过去；到另一处去 | She went over to talk to the new boy. | 新写已批 | people | school | In a school hall a girl leaves her group of friends and crosses the empty floor toward a boy who stands alone by the wall with his lunch box. |
 | 309 | goal | n. 进球 | The whole team ran to celebrate the goal. | 新写已批 | people | sport | Behind a goalkeeper on his knees the ball lies in the net, and five players jump on top of one laughing teammate. |
 | 310 | greet | v. 映入眼帘 | A valley full of flowers greeted us at the top. | 新写已批 | none | nature | A steep stony path ends at the crest of a pass, and beyond it opens a wide valley covered with flowers down to a lake. |
-| 311 | greet | n. 问候 | The old man lifted his hat in greeting. | 新写已批 | people | street | On a morning street an old man raises his hat with a small bow to a woman who opens the shutters of her shop. |
 | 312 | grey | adj. 头发灰白的 | He found his first grey hair this morning. | 新写已批 | person | home | Close to a bathroom mirror a dark-haired man holds one single pale hair up between two fingers and frowns at it. |
 | 313 | guard | n. 警卫 | A guard stands at the palace gate. | 新写已批 | person | public | Before a high iron gate a man in uniform and a tall fur hat stands stiffly beside a small wooden shelter, a pigeon at his boots. |
 | 314 | hang (sth) up | 短语 挂断电话 | She said goodbye and hung up the phone. | 新写已批 | hands | home | A hand sets the receiver of an old telephone back on its cradle, the curly cord swinging down beside a notepad. |
@@ -369,5 +361,4 @@
 | 361 | magnificent | adj. 极好的 | She gave a magnificent performance. | 新写已批 | people | public | A dancer bows on a stage covered with thrown flowers, and the whole audience is on its feet with hands high in applause. |
 | 362 | seed | n. 萌芽的起因 | A toy plane planted the seed of his dream. | 新写已批 | person | nature | In a meadow by an airport a small boy runs with a toy plane held high, his face turned up to a real plane coming in to land. |
 | 363 | ambition | n. 抱负；想实现的目标 | Her ambition is to sail round the world. | 新写已批 | person | work | In a shed a young woman planes a board of a half-built sailing boat, a globe and rolled sea maps on the bench beside her. |
-| 364 | option | n. 选择权 | Visitors have the option of walking or taking the cable car. | 新写已批 | person | travel | At the foot of a mountain a hiker with a backpack stops between stone steps and a cable car station, one foot on the first step and his head turned to a cabin that floats up the slope. |
 | 365 | paint | v. 使染上颜色；使呈现某种光色 | The setting sun painted the whole lake orange. | 新写已批 | none | nature | A wide calm lake fills most of the picture, with low hills far off and half of a setting sun behind them. |

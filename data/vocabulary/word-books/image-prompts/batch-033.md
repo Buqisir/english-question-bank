@@ -1,13 +1,12 @@
-# 词图第 033 批（共 336 张，画风 v3）
+# 词图第 033 批（共 327 张，画风 v3）
 
-第 033 批 = 「画满所有义项」圈三第二批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少指导线程 12-22 看过提示词：撤 4 条（和单词同义或义项并掉）、换 4 条、补 2 条到批尾；取第 401–800 个，逐条判能不能画（已判 382 个：A 249 / B 84 / C 7 / N 42；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的三条（grey、purple、gold）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 033 批 = 「画满所有义项」圈三第二批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少指导线程 12-22 看过提示词：撤 4 条（和单词同义或义项并掉）、换 4 条、补 2 条到批尾；取第 401–800 个，逐条判能不能画（已判 373 个：A 241 / B 83 / C 7 / N 42；N 不配图；另有 27 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的三条（grey、purple、gold）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 70 / 多人 161 / 只有手 46 / 无人 59（无人或只有手 31.2%）。
+统计：一个人 69 / 多人 155 / 只有手 46 / 无人 57（无人或只有手 31.5%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
 | 1 | remote | adj. 远程的 | She has a remote job and works from a mountain village. | 新写已批 | person | travel | A young woman with headphones works on a laptop on a wooden porch, with terraced fields and one goat behind her. |
-| 2 | shelter | v. 为……提供庇护 | The big tree sheltered them from the rain. | 新写已批 | people | nature | Three hikers stand dry under the wide crown of one old tree while rain falls all around it. |
 | 3 | stand out | 短语 显眼；格外引人注意 | His tall hat made him stand out in the crowd. | 新写已批 | people | street | In a packed street one man in a very tall striped hat rises above rows of plain bare heads. |
 | 4 | station | n. 工作站点 | Each cook stays at his own station. | 新写已批 | people | work | In a restaurant kitchen seen from above three cooks work at separate counters: one with fish, one with noodles, one with cakes. |
 | 5 | steady | adj. 沉着的 | The pilot stayed steady in the storm. | 新写已批 | person | travel | A pilot with a calm face and relaxed hands holds the controls while lightning clouds fill the cockpit window. |
@@ -51,7 +50,6 @@
 | 44 | run out of sth | 短语 用完；耗尽（资源、时间、点子等） | We ran out of milk at breakfast. | 新写已批 | hands | home | Over a bowl of dry cereal a hand turns a milk carton upside down, and only one last drop hangs from its lip. |
 | 45 | scale | n. 秤 | The seller put the apples on the scale. | 新写已批 | hands | public | Hands set a bag of apples on the round pan of a market scale with a single needle. |
 | 46 | scan | v. 扫视搜寻 | The lifeguard scanned the beach. | 新写已批 | people | nature | From a high wooden chair a lifeguard with a hand above his eyes looks over a beach full of swimmers. |
-| 47 | score | v. 得分（比赛） | He scored with his left foot. | 新写已批 | people | sport | The ball stretches the net behind a diving goalkeeper as a player's left leg is still high in the air. |
 | 48 | senior | n. 毕业班学生 | The seniors threw their caps into the air. | 新写已批 | people | school | On the school steps students in graduation gowns throw their square caps up together. |
 | 49 | slice | v. 切成片 | He sliced the watermelon for everyone. | 新写已批 | hands | home | Hands press a long knife through half a watermelon, neat triangle pieces already fanned out on a tray. |
 | 50 | slide | n. 幻灯片 | The next slide showed a map of the river. | 新写已批 | people | school | In a dark classroom a student with a clicker stands beside a big projected picture of a winding river with its small streams. |
@@ -60,8 +58,6 @@
 | 53 | stretch | v. 延续 | The meeting stretched late into the night. | 新写已批 | people | work | Around an office table people yawn over empty paper cups and noodle boxes, the window behind them black with a small moon. |
 | 54 | take (sth) off | 短语 迅速走红；很快成功 | His cooking videos really took off last year. | 新写已批 | people | street | At a tiny food stall a young cook flips a pan in front of his phone on a stand while a big crowd films him with their own phones. |
 | 55 | tomorrow | n. 未来 | We plant these trees for tomorrow. | 新写已批 | people | nature | A grandfather and a small child press soil around a thin young tree, a long row of young trees behind them. |
-| 56 | transform | v. 发生彻底变化 | The caterpillar transformed into a butterfly. | 新写已批 | none | close-up | On a twig a fresh butterfly dries its wings beside the split empty case it has just left. |
-| 57 | warn | v. 告诫不要做 | Mom warned me not to touch the hot pan. | 新写已批 | people | home | In a kitchen a mother in oven gloves stops a small boy, her palm up before his reaching hand near a pan on the stove. |
 | 58 | weather | v. 挺过（困难） | The little boat weathered the storm. | 新写已批 | people | nature | In calm morning water two tired sailors lean on a small boat with a torn sail and a cracked mast, dark clouds moving away. |
 | 59 | window | n. 了解某事的途径 | Books gave her a window on the world. | 新写已批 | person | home | In a small farm kitchen a girl is lost in a big picture book open at towers, camels and ships, a sleeping hen by her feet. |
 | 60 | aid | n. 辅助物；辅助器具 | Grandpa wears a hearing aid. | 新写已批 | person | home | A side view of an old man's head with a small curved device behind his ear, as he bends toward a radio with a smile. |
@@ -149,7 +145,6 @@
 | 142 | eliminate | v. 消除 | The new cat eliminated our mouse problem. | 新写已批 | none | home | A proud cat sits beside an empty mouse hole and a trap whose cheese nobody has touched, cobwebs over it. |
 | 143 | exercise | v. 行使（权利） | Every citizen should exercise the right to vote. | 新写已批 | people | public | In a village hall an old woman drops a folded paper into a ballot box while others wait behind her. |
 | 144 | expand | v. 膨胀 | The metal lid expands in hot water and comes off easily. | 新写已批 | hands | home | Hands turn a jar's metal lid under a running hot tap, a small gap showing between lid and glass. |
-| 145 | extraordinary | adj. 非同寻常的 | It was an extraordinary sight: a fox on the bus. | 新写已批 | people | travel | On a city bus a fox sits upright on a seat and looks out of the window while the passengers stare. |
 | 146 | fall in love with sb/sth | 短语 深深喜欢上（某事物、活动等） | He fell in love with the old guitar at first sight. | 新写已批 | person | street | Outside a music shop a boy has both hands and his nose on the window before a single old guitar on a stand. |
 | 147 | fantasy | n. 奇幻作品 | She is reading a fantasy about dragons. | 新写已批 | person | home | A girl curled in a window seat reads a thick book with a dragon and a castle on its cover. |
 | 148 | figure | n. 画出或做出来的人形、动物形或几何形 | He makes little clay figures of farm animals. | 新写已批 | hands | work | Fingers shape the ear of a clay pig, a row of finished clay cows and ducks on the bench. |
@@ -162,7 +157,6 @@
 | 155 | giant | n. 行业巨头 | The tiny shop stands next to a supermarket giant. | 新写已批 | none | street | A narrow little grocery with crates at the door is squeezed beside an enormous supermarket with a row of glass doors. |
 | 156 | gift | n. 捐赠 | The piano was a gift to the school from an old student. | 新写已批 | people | school | In a school hall an old man pulls a cloth off a piano while the principal and pupils clap. |
 | 157 | gold | adj. 金制的 | The museum has a gold crown. | 新写已批 | none | public | A heavy crown set with stones rests on a cushion in a glass case, one small lamp above it. |
-| 158 | harmony | n. 协调一致 | The rowers moved in perfect harmony. | 新写已批 | people | sport | Eight rowers in a long boat all bend at the same angle, their oars lined up exactly side by side. |
 | 159 | inner | adj. 里面的；靠内侧的 | Peel off the old leaves and use the inner ones. | 新写已批 | hands | home | Hands pull limp outer leaves from a cabbage, and a small tight heart of fresh leaves shows in the center. |
 | 160 | introduce | v. 把……加入某处 | Farmers introduced ducks into the rice fields. | 新写已批 | people | nature | Two farmers open baskets at the edge of a rice field, and young ducks tumble into the water between the rows. |
 | 161 | keen | adj. 热切的；很感兴趣的 | She is a keen bird-watcher. | 新写已批 | person | nature | A woman lies on her stomach in wet grass with twigs in her hat and binoculars at her eyes, a small bird on a reed ahead. |
@@ -176,7 +170,6 @@
 | 169 | pour | v. 倾泻 | Water poured through the broken wall. | 新写已批 | none | street | A thick sheet of water falls through a gap in a stone wall onto a flooded street. |
 | 170 | priority | n. 优先权 | Ambulances have priority on the road. | 新写已批 | none | street | On a crowded road cars have pulled over to both sides, and an ambulance runs down the open middle. |
 | 171 | purple | n. 紫色 | In July, the hills turn into a sea of purple. | 新写已批 | none | nature | Long, rounded rows of lavender run up a gentle hill toward a small stone house. |
-| 172 | reaction | n. 身体反应 | She had a bad reaction to the peanuts. | 新写已批 | person | public | A girl beside an open bag of peanuts scratches an arm covered with round bumps, her lips swollen. |
 | 173 | recall | n. 产品召回 | The recall of the toy brought crowds to the shop. | 新写已批 | people | public | At a shop counter a line of parents hand back the same toy truck, and a big box is already full of them. |
 | 174 | sand | n. 沙滩 | They played volleyball on the sand. | 新写已批 | people | sport | Four barefoot friends jump around a net on a wide beach, the sea right behind them. |
 | 175 | seat | v. 安排就座 | The waiter seated us by the window. | 新写已批 | people | public | In a restaurant a waiter pulls out a chair at a window table for an old lady while her family waits behind her. |
@@ -295,7 +288,6 @@
 | 289 | chain | n. 一连串；连续的一系列 | One loose box started a chain of accidents. | 新写已批 | people | work | In a storeroom a fallen box has tipped a ladder, the ladder has spilled a paint can, and a man slides in the paint. |
 | 290 | cheer | n. 欢呼声；喝彩声 | A loud cheer went up when he reached the top. | 新写已批 | people | sport | Below a climbing wall a crowd of friends shouts with raised fists as a boy touches the top hold. |
 | 291 | click | n. 咔嗒声 | The seat belt closed with a click. | 新写已批 | hands | travel | Two hands push the metal tongue of a seat belt into its buckle on a car seat. |
-| 292 | collapse | v. 倒塌；坍塌 | The old bridge collapsed in the flood. | 新写已批 | none | nature | The middle of a stone bridge has fallen into a wild river, broken blocks in the water and two bare ends left. |
 | 293 | comic | n. 漫画；连环漫画书 | He reads comics under his blanket at night. | 新写已批 | person | home | Under a tent of blanket a boy with a flashlight reads a thin book whose pages are full of small picture boxes. |
 | 294 | condition | n. （须满足的）条件；条款 | You can keep the puppy on one condition: you walk it every day. | 新写已批 | people | home | A mother holds out a leash to her son with a firm look, and he nods hard with a puppy in his arms. |
 | 295 | cross | n. 十字；十字架；叉形记号 | A cross marks the place on the old map. | 新写已批 | hands | close-up | Hands unroll a stained old map with a dotted path that ends in one thick cross by a palm tree. |
@@ -320,7 +312,6 @@
 | 315 | hot | adj. 热门的；抢手的 | This toy is really hot this winter. | 新写已批 | people | public | In a toy shop parents grab at the very last box on an empty shelf, two of them holding it at the same time. |
 | 316 | in line | 短语 排着队；在队伍中 | We waited in line for an hour. | 新写已批 | people | public | A line of bored people bends twice between ropes toward one small ticket window, a boy sitting on his bag. |
 | 317 | in time | 短语 过一段时间；终有一天 | In time, this little tree will give us shade. | 新写已批 | people | home | An old man and his grandson set two garden chairs beside a tree no taller than the boy. |
-| 318 | incredible | adj. 惊人的；难以置信的 | The old man has incredible balance. | 新写已批 | people | street | On a square an old man stands on one foot on top of three stacked chairs with a teapot on his head, and people gasp. |
 | 319 | irrigation | n. 灌溉 | Irrigation turned the dry land into fields. | 新写已批 | none | nature | Straight water channels run between rows of full crops, and right beyond the last channel the ground is bare and cracked. |
 | 320 | it is time to do | 短语 到该做……的时候了 | It is time to go to bed. | 新写已批 | people | home | A father carries a yawning child in pajamas over his shoulder past a floor of toys toward a dim bedroom. |
 | 321 | keep to sth | 短语 遵守（约定、限制等）；不偏离（路线、主题等） | Keep to the path, or you will step on the flowers. | 新写已批 | people | nature | A line of children walks one behind another on a narrow path through a wide field of flowers. |

@@ -1,8 +1,8 @@
-# 词图第 034 批（共 358 张，画风 v3）
+# 词图第 034 批（共 350 张，画风 v3）
 
-第 034 批 = 「画满所有义项」圈三第三批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 033 的下 400 个，逐条判能不能画（已判 395 个：A 290 / B 69 / N 36；N 不配图；另有 5 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（yellow 变黄、orange 橙色）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：撤 1 条（in the distance 共用 033#82）、换 10 条画面、补 vivid 到批尾；seq 65、230 的 prompt 里写明唯一允许出现的字符（draw.allowText）。
+第 034 批 = 「画满所有义项」圈三第三批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 033 的下 400 个，逐条判能不能画（已判 387 个：A 283 / B 68 / N 36；N 不配图；另有 13 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（yellow 变黄、orange 橙色）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：撤 1 条（in the distance 共用 033#82）、换 10 条画面、补 vivid 到批尾；seq 65、230 的 prompt 里写明唯一允许出现的字符（draw.allowText）。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 83 / 多人 112 / 只有手 64 / 无人 99（无人或只有手 45.5%）。
+统计：一个人 81 / 多人 109 / 只有手 62 / 无人 98（无人或只有手 45.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -22,7 +22,6 @@
 | 14 | round | n. 轮次 | The boxer was tired before the last round. | 新写已批 | people | sport | In the corner of a ring a boxer slumps on a stool with his gloves in his lap while his coach holds a towel to his face. |
 | 15 | run away | 短语 跑开；逃跑；逃离 | The cat ran away from the big dog. | 新写已批 | none | home | A cat dashes along the top of a garden wall with its tail puffed out while a big dog barks up from the grass. |
 | 16 | rush | n. 突然而强烈的感觉 | She felt a rush of joy at the top of the hill. | 新写已批 | person | nature | On a bare summit a hiker drops her backpack, throws back her head and flings both arms wide in the wind. |
-| 17 | scan | n. 扫描图像 | The scan showed a broken bone. | 新写已批 | hands | work | Two hands hold a dark film up to a window, and on it a forearm bone has a clear crack across it. |
 | 18 | scare | v. 吓到 | The noisy toy robot scared the puppy. | 新写已批 | none | home | A wind-up robot marches across the floor beating a tiny drum, and a puppy squeezes backward under the sofa with flat ears. |
 | 19 | sense | v. 察觉 | The dog sensed someone behind the gate. | 新写已批 | none | home | A dog freezes in a yard with its ears up and one paw lifted, staring at the gap under a wooden gate where the shadow of two feet falls. |
 | 20 | sharp | adj. 清晰鲜明的 | This photo came out nice and sharp. | 新写已批 | hands | close-up | A hand holds two photos of the same owl: in one every feather is crisp, in the other the owl is only a soft blur. |
@@ -78,7 +77,6 @@
 | 70 | close | v. 结束；（使交易）成交 | They closed the deal on the old boat. | 新写已批 | hands | work | One hand gives a key with a small cork float, and another hand puts down a pile of banknotes, an old boat behind them. |
 | 71 | cloud | n. （烟、灰尘等的）一团 | The truck left a cloud of dust behind it. | 新写已批 | none | travel | A truck speeds along a desert track with a huge rolling mass of dust behind it. |
 | 72 | come at a cost | 短语 需要付出代价；伴随损失或不利后果 | His victory came at a cost. | 新写已批 | person | sport | A runner lifts a cup with one arm and leans on a crutch with the other, one foot thick with bandage. |
-| 73 | conservation | n. （文物等的）保护；保存 | The conservation of the old painting took a year. | 新写已批 | hands | work | A gloved hand moves a cotton swab over the face of an old portrait, one half clean and fresh, the other dim with dirt and cracks. |
 | 74 | costume | n. （某一时期、地方等的）服装；装束 | The villagers wore traditional costumes to the wedding. | 新写已批 | people | public | In a village square women in tall headdresses and embroidered skirts and men in wide sashes walk behind a bride. |
 | 75 | cure | v. / n. 消除（问题）；解决办法 | Hot soup is Mum's cure for a rainy day. | 新写已批 | hands | home | Two hands set a bowl of soup with steam curling up on a window seat, rain running down the glass and wet socks on the heater. |
 | 76 | dam | n. 水坝；堤坝 | The dam holds back a huge lake. | 新写已批 | none | nature | A tall curved wall of concrete stands across a narrow valley, deep water on one side and a thin stream far below on the other. |
@@ -127,7 +125,6 @@
 | 119 | launch | n. 发射升空 | The class cheered at the launch of their little rocket. | 新写已批 | people | school | On a school sports field a knee-high model rocket shoots up from a small metal stand on a tail of smoke, and pupils behind a rope throw their arms up. |
 | 120 | light (sth) up | 短语 （灯、屏幕等）亮起 | The phone lit up in the dark. | 新写已批 | none | home | In a dark bedroom a phone on a pillow throws a bright patch on the wall and the long shadow of a glass of water. |
 | 121 | line (sb/sth) up | 短语 事先安排好；备好 | Dad has three games lined up for the party. | 新写已批 | none | home | On an empty lawn a row of sacks, a row of spoons with eggs and a thick rope lie ready under balloons. |
-| 122 | lonely | adj. 孤身一人的 | A lonely rider crossed the desert. | 新写已批 | person | travel | Among endless dunes one tiny figure rides a camel, a single line of tracks behind. |
 | 123 | look out | 短语 朝外看；向外望 | The cat looked out at the snow. | 新写已批 | none | home | Seen from inside a dark room, a cat sits on the windowsill with its nose to the glass as snow falls on the garden. |
 | 124 | make time | 短语 （为某人或某事）腾出时间；抽空 | He always makes time for a bedtime story. | 新写已批 | people | home | A father still in his work coat, his bag dropped by the bed, reads a picture book to a child tucked under a quilt. |
 | 125 | male | n. 雄性动物 | The male has the long tail. | 新写已批 | none | nature | A peacock spreads a huge fan of tail feathers in front of a small plain hen. |
@@ -278,7 +275,6 @@
 | 271 | jump into action | 短语 立即行动起来；迅速采取行动 | When the boat turned over, the lifeguards jumped into action. | 新写已批 | people | nature | On a lake shore two lifeguards sprint into the water with a rescue board, a whistle still swinging from one neck, and a rowing boat lies upside down further out. |
 | 272 | jump | v. 受惊而猛动 | The bang made her jump. | 新写已批 | person | home | A woman at a table jerks up with raised shoulders, coffee flying from her cup, as the wind slams a window behind her. |
 | 273 | keep an eye out (for sb/sth) | 短语 留心某人或某物是否出现；留意寻找 | Keep an eye out for deer on this road. | 新写已批 | person | travel | A driver leans over the steering wheel and searches the dark edge of a forest road, where one deer stands half behind a tree. |
-| 274 | launch | n. 启动 | Crowds came to the launch of the new tram line. | 新写已批 | people | street | A woman in a hat cuts a wide ribbon across the front of a shiny new tram while the crowd cheers. |
 | 275 | lay | v. 产卵；下蛋 | This hen lays an egg every day. | 新写已批 | none | nature | In a straw nest a proud hen half stands up over one fresh egg, a bowl of eggs on the shelf beside her. |
 | 276 | leap | n. 重大进步；飞跃 | The wheel was a great leap forward. | 新写已批 | people | nature | A man in animal skins easily pulls a heavy stone on a rough cart with log wheels, and others who drag a stone by ropes stop and stare. |
 | 277 | least | pron. 最少量 | Of the three jars, this one holds the least. | 新写已批 | none | close-up | Three equal glass jars of honey stand in a row: one full, one half full and one with only a thin layer at the bottom. |
@@ -296,7 +292,6 @@
 | 289 | make (sth) up | 短语 和好；和解 | The two old friends made up after their quarrel. | 新写已批 | people | public | Beside a park table with chess pieces scattered on the ground, two old men clasp hands warmly and one pats the other on the shoulder. |
 | 290 | meet | v. 相接；交汇 | The two roads meet at an old oak. | 新写已批 | none | nature | Seen from a slope, two country roads run through fields and come together at the foot of one big oak. |
 | 291 | minute | n. 一小会儿；片刻 | Wait a minute while I tie my shoe. | 新写已批 | people | nature | On a forest trail a girl kneels to tie her boot, and her friend stops a few steps ahead and turns round. |
-| 292 | motion | n. 动作 | With one quick motion he pulled off the tablecloth. | 新写已批 | person | public | A waiter whips a white cloth from under a full table, and every plate, glass and candle stands where it was. |
 | 293 | mount | v. 逐渐增加 | Unopened letters mounted up behind the door. | 新写已批 | none | home | Under a mail slot in a front door letters lie in a deep heap that has already pushed the doormat aside. |
 | 294 | mountain | n. 大量；多得像山一样 | He faced a mountain of dirty laundry. | 新写已批 | person | home | A young man with one small basket stands before a heap of dirty clothes that is taller than he is. |
 | 295 | myth | n. 神话 | In the old myth, a boy flies too close to the sun. | 新写已批 | person | nature | High above the sea a boy in a tunic beats a pair of wax wings, and feathers drop away one by one. |
@@ -321,12 +316,9 @@
 | 314 | press | v. 挤压 | They press olives to make oil. | 新写已批 | hands | work | Two hands turn the big screw of a wooden press, and oil runs from the crushed olives into a jar. |
 | 315 | puzzle | adj. 令人费解的 | The footprints were puzzling. | 新写已批 | person | nature | In a wide snowy field a man scratches his head before a line of footprints that simply stops in the middle. |
 | 316 | puzzle | adj. 困惑的；显出困惑的 | The puzzled dog stared at the mirror. | 新写已批 | none | home | A small dog with its head tilted and one ear up looks at its own face in a tall mirror. |
-| 317 | qualify | v. 使有资格 | This jump qualified her for the final. | 新写已批 | people | sport | A long jumper lands far down a sand pit and looks up in joy at a judge who raises a small flag. |
 | 318 | question | v. 询问 | The police questioned the driver. | 新写已批 | people | street | On a roadside two officers, one with an open notebook, talk to a nervous driver beside a car with a crushed front. |
 | 319 | record | adj. 创纪录的 | He grew a record pumpkin this year. | 新写已批 | person | nature | A farmer on a ladder lays a tape over the top of a pumpkin bigger than his tractor. |
 | 320 | refresh | v. 更换为新鲜的 | She refreshed the water in the vase. | 新写已批 | hands | home | One hand lifts a bunch of tulips aside while the other pours clear water from a jug into a vase. |
-| 321 | reject | v. 拒绝接纳（某人） | At first the old cat rejected the kitten. | 新写已批 | none | home | A big old cat turns its back and flattens its ears as a tiny kitten creeps up to its basket. |
-| 322 | relax | v. 使（肌肉）放松 | The massage relaxed her stiff shoulders. | 新写已批 | people | work | A woman in an office chair lets her head drop forward with closed eyes while a woman behind her presses her thumbs into her shoulders. |
 | 323 | remain | n. 剩余物；残余物（用复数） | The remains of the picnic lay on the grass. | 新写已批 | none | nature | On a crumpled blanket lie bread crusts, chicken bones and half a melon, and ants march toward them. |
 | 324 | reserve | n. 储备 | They keep a reserve of firewood for the winter. | 新写已批 | none | nature | Along the whole wall of a snowy cabin split logs are stacked to the roof under a small shelter. |
 | 325 | roll | v. 卷起 | They rolled up the old carpet. | 新写已批 | hands | home | Two pairs of hands push a thick carpet into a big roll, bare floorboards appearing behind it. |

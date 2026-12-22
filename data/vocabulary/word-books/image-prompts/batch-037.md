@@ -1,8 +1,8 @@
-# 词图第 037 批（共 335 张，画风 v3）
+# 词图第 037 批（共 332 张，画风 v3）
 
-第 037 批 = 「画满所有义项」圈三第六批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 036 的下 400 个，逐条判能不能画（已判 384 个：A 275 / B 60 / N 49；N 不配图；另有 16 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（brown 棕色的熊）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。带 draw.allowText 的条目，图里只画它指定的那一个符号，此外不出现任何文字、数字和标志。
+第 037 批 = 「画满所有义项」圈三第六批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 036 的下 400 个，逐条判能不能画（已判 381 个：A 273 / B 59 / N 49；N 不配图；另有 19 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（brown 棕色的熊）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。带 draw.allowText 的条目，图里只画它指定的那一个符号，此外不出现任何文字、数字和标志。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 77 / 多人 133 / 只有手 40 / 无人 85（无人或只有手 37.3%）。
+统计：一个人 76 / 多人 133 / 只有手 38 / 无人 85（无人或只有手 37.0%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -119,7 +119,6 @@
 | 113 | sandwich | n. 夹层结构 | The door is a sandwich of foam between two boards. | 新写已批 | none | work | On a workbench stands a piece sawn from a door, and its cut edge shows a thick layer full of tiny bubbles between two thin wooden boards. |
 | 114 | saving | n. 夏令时制（用于 daylight saving） | We move the clocks forward for daylight saving. | 新写已批 | person | home | On a chair in a sunny hallway a woman pushes the hand of a wall clock forward with one finger. |
 | 115 | scale | n. 鳞片 | The big fish has shiny round scales. | 新写已批 | none | close-up | A close view of the side of a fish shows row on row of round overlapping scales, and a few loose ones lie on the board beside it. |
-| 116 | scan | v. 用电子设备读取 | She scanned the box with a small reader. | 新写已批 | hands | work | A hand holds a small gun-shaped reader that throws a thin line of light across a block of thick and thin stripes on a cardboard box. |
 | 117 | see through | 短语 透过遮挡物看见另一侧 | We could see through the ice to the fish below. | 新写已批 | people | nature | On a frozen lake two children lie on their stomachs with their noses almost on the clear ice, and big fish swim right under them. |
 | 118 | seed | v. 播种 | The farmer seeded the field in early spring. | 新写已批 | person | nature | A farmer with a cloth bag on her hip walks over dark plowed ground and throws a wide arc of grain from her hand. |
 | 119 | sell | v. 使人接受某个想法 | The girl sold her father on the idea of a tree house. | 新写已批 | people | home | On a garden table a girl shows a little tree house made of matches in a potted plant, and her father already picks up his saw with a grin. |
@@ -155,7 +154,6 @@
 | 149 | speak out | 短语 公开发声；直言表达看法或感受 | She spoke out against the plan to cut down the park. | 新写已批 | people | public | In a town hall a young woman stands up on her chair with a fist on her heart and speaks, and a row of men at a table with a model of tall towers look up at her. |
 | 150 | specialist | adj. 专业的 | You need specialist equipment to climb this ice wall. | 新写已批 | none | sport | At the foot of a frozen waterfall two ice axes, a coil of rope, a helmet and boots with long steel spikes lie ready on the snow. |
 | 151 | spell | n. 魔力 | The storyteller cast a spell over the children. | 新写已批 | people | nature | By a campfire an old man speaks with wide hands, and a ring of children leans toward him with round eyes and open mouths, a sausage burning on one stick. |
-| 152 | spend | v. 耗费（精力等资源） | She spent a lot of energy on the snow castle. | 新写已批 | person | nature | Beside a snow castle with towers and a gate a girl leans on her shovel with an open coat and wipes her wet forehead. |
 | 153 | split | v. 裂开 | His pants split when he bent down. | 新写已批 | person | home | In a garden a man bends over a flower pot and grabs behind him at a long tear in his trousers with dotted shorts showing. |
 | 154 | split | n. 分离；分裂 | After the split, the four musicians went their own ways. | 新写已批 | people | street | From a crossing four musicians with instrument cases walk off along four different roads with their backs to one another. |
 | 155 | split | n. 分歧 | The new rule caused a split in the club. | 新写已批 | people | public | In a meeting room the chairs have been pulled apart into two groups, and the people of both sides sit with crossed arms and glare over the empty floor between. |
@@ -202,7 +200,6 @@
 | 196 | tolerate | v. 耐受 | This cactus can tolerate great heat. | 新写已批 | none | nature | On cracked desert ground under a glaring sun one round cactus stands plump with a flower on top beside the bones of a dead bush. |
 | 197 | touch | n. 一点儿 | Just a touch of milk, please. | 新写已批 | hands | home | A hand tips a little jug so that one thin drop falls into a cup of dark tea, and another hand is held flat over the rim to stop it. |
 | 198 | track sb/sth down | 短语 追查到；费力找到 | After weeks they tracked down her stolen bike. | 新写已批 | people | street | An officer pulls open the door of an old shed, and a girl behind him throws up her hands at her bike under a dusty sheet inside. |
-| 199 | trade | n. 交换；互换 | A pear for a cookie is a fair trade. | 新写已批 | hands | school | Over two open lunch boxes one hand gives a pear while the other child's hand gives a big round cookie. |
 | 200 | trial and error | 短语 反复试错；在尝试中摸索可行办法 | She found the right key by trial and error. | 新写已批 | hands | home | Two hands push one key from a big ring into an old door lock, and a dozen tried keys lie in a row on the step. |
 | 201 | trial | v. 试用；试验 | The farm is trialing a robot that picks strawberries. | 新写已批 | person | work | Between rows of strawberry plants a small robot on wheels grips one berry with a thin arm, and a farmer squats beside it with a pencil and a notebook. |
 | 202 | trick | 短语 奏效；达到预期效果 | A little butter did the trick. | 新写已批 | hands | home | Over a butter dish two hands slide a tight ring off a shiny greased finger. |

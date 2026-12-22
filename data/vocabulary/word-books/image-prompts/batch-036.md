@@ -1,8 +1,8 @@
-# 词图第 036 批（共 352 张，画风 v3）
+# 词图第 036 批（共 350 张，画风 v3）
 
-第 036 批 = 「画满所有义项」圈三第五批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 035 的下 400 个，逐条判能不能画（已判 383 个：A 275 / B 77 / N 31；N 不配图；另有 17 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（silver 银白色的鱼）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 036 批 = 「画满所有义项」圈三第五批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 035 的下 400 个，逐条判能不能画（已判 381 个：A 274 / B 76 / N 31；N 不配图；另有 19 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（silver 银白色的鱼）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 91 / 多人 124 / 只有手 39 / 无人 98（无人或只有手 38.9%）。
+统计：一个人 91 / 多人 124 / 只有手 39 / 无人 96（无人或只有手 38.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -56,7 +56,6 @@
 | 48 | refer to | 短语 查阅；参考 | He referred to the map at every corner. | 新写已批 | person | travel | Where four narrow old lanes meet a man with a backpack stops and bends over an unfolded map. |
 | 49 | refresh | v. 使焕然一新 | New covers refreshed the old chairs. | 新写已批 | hands | home | Two hands pull fresh plain cloth tight over the seat of an old wooden chair, one finished chair on its left and one with a torn seat on its right. |
 | 50 | release | v. 松开 | She released the string, and the balloon flew away. | 新写已批 | hands | street | A small open hand reaches up with spread fingers, and just above it the end of a balloon string rises into the sky. |
-| 51 | repeat | v. 再次发生 | The flood repeats itself every spring. | 新写已批 | none | nature | On the wall of a river house one dark water line lies above another, and the river again stands up to the first window. |
 | 52 | return | n. 退货 | The desk for returns is busy after the holidays. | 新写已批 | people | public | In a department store a line of people with opened gift boxes, a too small sweater and an ugly lamp waits at one counter. |
 | 53 | return | adj. 回程的 | On the return trip both children slept. | 新写已批 | people | travel | In the back of a car two children sleep against each other with sandy feet, buckets and shells on their laps, the sea small in the rear window. |
 | 54 | return | v. 回应；回以（同样的举动） | She smiled, and the baby returned her smile. | 新写已批 | people | travel | On a tram a woman bends forward with a wide smile, and a baby in a sling across the aisle beams back at her. |
@@ -135,7 +134,6 @@
 | 127 | voluntary | adj. 自愿的 | Giving blood is voluntary. | 新写已批 | people | public | In a bright hall a man with a rolled-up sleeve and a calm smile holds out his own arm to a nurse, a line of people waiting behind him. |
 | 128 | walk in | 短语 走进来；走进去 | The cat walked in with a fish in its mouth. | 新写已批 | none | home | Over the doorstep of a kitchen a cat strides in from the garden with its head high and a big fish hanging from its jaws. |
 | 129 | wear (sb/sth) out | 短语 把……磨坏、用坏；因使用过久而磨损 | He wore out three pairs of boots on the long trail. | 新写已批 | none | travel | On a wooden porch stand three pairs of hiking boots with holes in the soles, split sides and open toes, a walking stick beside them. |
-| 130 | wear | n. 磨损 | The old stone steps show signs of wear. | 新写已批 | none | public | In a narrow tower a flight of stone steps is worn into a deep hollow in the middle of every step. |
 | 131 | well up | 短语 （眼泪等液体）涌出；涌上来 | Tears welled up in her eyes. | 新写已批 | person | close-up | Close up, a girl with trembling lips looks up, and big tears stand on the lower lids of both her eyes. |
 | 132 | well | n. 井 | She drew water from the well. | 新写已批 | person | home | In a farmyard a girl turns the handle of a small roofed stone well and a full bucket comes up on its rope. |
 | 133 | white | n. 白色 | The bride wore white. | 新写已批 | people | public | On the steps of an old hall a bride stands in a long plain bright gown and veil between two rows of guests who are all in dark suits and dark dresses. |

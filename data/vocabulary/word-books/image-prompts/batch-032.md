@@ -1,8 +1,8 @@
-# 词图第 032 批（共 357 张，画风 v3）
+# 词图第 032 批（共 341 张，画风 v3）
 
-第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 382 个：A 192 / B 146 / C 22 / N 22；N 不配图；另有 18 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。
+第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 366 个：A 187 / B 136 / C 21 / N 22；N 不配图；另有 34 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 79 / 多人 154 / 只有手 56 / 无人 68（无人或只有手 34.7%）。
+统计：一个人 77 / 多人 146 / 只有手 52 / 无人 66（无人或只有手 34.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -34,7 +34,6 @@
 | 26 | commitment | n. 投入；奉献；尽心尽力 | Rain or shine, her commitment to the team never changes. | 新写已批 | person | sport | A girl in a soaked sports uniform practices shots alone on a wet court in heavy rain, a bag of balls beside her. |
 | 27 | fund | v. 资助 | The bake sale will fund our school trip. | 新写已批 | people | school | Students sell cakes at a long table with a full cash box, and a school bus waits behind them by the gate. |
 | 28 | step | v. 迈步 | She stepped over the puddle. | 新写已批 | person | street | A girl with an umbrella takes a long stride, one foot in the air above a wide puddle on the sidewalk. |
-| 29 | treasure | n. 极珍贵的人或事物 | The baby is Grandma's little treasure. | 新写已批 | people | home | A grandmother holds a sleeping baby close to her cheek in an armchair, eyes half closed with joy. |
 | 30 | blind | adj. 看不清前方的；事先不知道内容的 | Slow down before the blind corner. | 新写已批 | person | street | On a narrow lane a cyclist brakes before a sharp bend where a tall hedge hides the nose of a car on the other side. |
 | 31 | pain | n. 精神痛苦 | She still felt the pain of losing her dog. | 新写已批 | person | home | A girl sits on the floor beside an empty dog bed, holding a leash to her chest, her head down. |
 | 32 | rhythm | n. 活动的规律节奏 | Grandpa's mornings follow a quiet rhythm. | 新写已批 | person | home | An old man waters a row of pots on his balcony, his tea, folded newspaper and birdcage set out in order on a bench. |
@@ -67,7 +66,6 @@
 | 59 | demand | v. 需要（技能、时间等） | Fixing old watches demands great patience. | 新写已批 | hands | work | One hand holds an open pocket watch while tweezers in the other hand lower a tiny gear into it, dozens of tiny parts in rows. |
 | 60 | entry | n. 参赛 | Entry to the race is free for children. | 新写已批 | people | sport | At a sign-up table by a running track a helper hands blank race vests to a line of excited children. |
 | 61 | gather | v. 搜集 | The students gathered stories from the old villagers. | 新写已批 | people | public | Two students with a recorder and a notebook sit on low stools beside an old man telling a tale under a big tree. |
-| 62 | innovation | n. 创新成果；新事物 | The folding bike was a smart innovation. | 新写已批 | hands | travel | Two hands fold a small bicycle in half at the hinge of its frame beside a train door. |
 | 63 | numerous | adj. 许多的；为数众多的 | Numerous birds rested on the wires. | 新写已批 | none | street | Dozens of small birds sit in long rows on several power lines above a quiet road. |
 | 64 | song | n. 鸟鸣 | A bird's song woke her up. | 新写已批 | person | home | A girl sits up in bed and smiles toward the open window, where a small bird on a branch sings with its beak wide open. |
 | 65 | escape | n. 暂时的解脱 | Reading is her escape from the noisy house. | 新写已批 | people | home | A girl reads happily under a table with a blanket hung over it, while two little brothers chase a dog around the room. |
@@ -78,7 +76,6 @@
 | 70 | fat | n. 体内脂肪 | Bears store fat for the long winter. | 新写已批 | none | nature | A very round, heavy bear stands in a stream with a salmon in its mouth, its belly almost touching the water. |
 | 71 | forget | v. 不再把……放在心上 | Forget the game. Let's eat! | 新写已批 | people | public | Four muddy soccer players laugh over big bowls of noodles, one throwing an arm around a teammate who starts to smile. |
 | 72 | hurt | v. 损害；不利于 | The dry summer hurt the corn crop. | 新写已批 | person | nature | A farmer kneels on cracked soil and holds a thin, drooping corn plant in a field of bent stalks. |
-| 73 | joy | n. 乐事；令人快乐的人或事 | Feeding the birds is one of his simple joys. | 新写已批 | person | public | An old man on a park bench smiles as small birds eat crumbs from his open palm. |
 | 74 | wear | v. 磨损 | The stone steps were worn by thousands of feet. | 新写已批 | none | travel | An old stone staircase in a temple gate, each step hollowed smooth in the middle. |
 | 75 | AD | n. 广告（ad 的小写用法） | The ad on the bus showed a happy cow. | 新写已批 | none | street | A city bus at a stop with a big picture of a smiling cow and a milk bottle along its side. |
 | 76 | against | prep. 防御；抵御 | She pulled up her collar against the cold wind. | 新写已批 | person | street | A woman on a snowy street holds her tall coat collar closed around her chin, scarf and hair blown to one side. |
@@ -86,24 +83,18 @@
 | 78 | consume | v. 消耗（时间、能源等） | The big truck consumes a lot of fuel. | 新写已批 | person | travel | A driver leans tiredly on a huge truck at a gas station while the hose fills its second large tank. |
 | 79 | fat | n. 食物中的脂肪 | He cut the fat off the meat. | 新写已批 | hands | home | Hands with a knife trim a thick pale strip from the edge of a piece of meat on a board. |
 | 80 | image | n. 公众形象 | The mayor swept the street to improve his image. | 新写已批 | people | street | A man in a neat suit holds a broom and smiles stiffly over a tiny pile of leaves while photographers crouch around him. |
-| 81 | inside | adv. 到里面 | It started to rain, so we ran inside. | 新写已批 | people | school | Three students run through an open school door out of the rain, jackets over their heads, one already in the hall. |
 | 82 | instruction | n. 命令；指令 | The swimmers waited for the coach's instructions. | 新写已批 | people | sport | Children in swim caps stand ready on the edge of the pool, faces turned to a coach with a raised hand and a whistle. |
 | 83 | mystery | n. 谜；未解之事 | How the cat got up there is a mystery. | 新写已批 | people | street | A cat sits calmly on top of a tall smooth flagpole while three neighbors below scratch their heads. |
 | 84 | solar | adj. 太阳的 | They watched the solar eclipse through special glasses. | 新写已批 | people | school | Students in the school yard look up through paper viewing glasses; above them a dark disc covers most of the sun. |
-| 85 | sugar | n. 糖类 | Bees turn the sugars in flowers into honey. | 新写已批 | none | nature | A bee drinks from an open flower; just behind it other bees crawl on a honeycomb that drips. |
 | 86 | block | n. 块状物 | The child stacked the wooden blocks into a tower. | 新写已批 | person | home | A toddler on a rug puts one more square block on a leaning tower as tall as she is. |
 | 87 | charge | n. 电荷；电量 | The balloon picked up a charge and lifted her hair. | 新写已批 | people | school | In a classroom a boy holds a balloon above a girl's head and her long hair stands straight up toward it. |
 | 88 | genuine | adj. 货真价实的 | The expert said the old vase was genuine. | 新写已批 | people | work | At a table an expert studies the bottom of an old vase through a magnifying glass and nods; the owner clasps her hands in relief. |
-| 89 | intervention | n. 介入；干预 | The teacher's quick intervention stopped the fight. | 新写已批 | people | school | In a school corridor a teacher stands between two angry boys, one open palm toward each. |
-| 90 | recover | v. 从困境中恢复 | The village slowly recovered after the flood. | 新写已批 | people | street | On a village street with a muddy water line along the walls, neighbors hang a new door, sweep mud and set out fruit at a stall. |
 | 91 | society | n. 协会 | She joined the school's chess society. | 新写已批 | people | school | Several students play chess at three tables in a club room, and a new girl is given a seat at a board. |
 | 92 | update | n. 最新消息 | The nurse gave the family an update. | 新写已批 | people | public | In a hospital corridor a nurse with a folder speaks to a waiting couple, whose worried faces start to relax. |
 | 93 | wave | v. 挥手示意 | I realized he was waving for me to stop. | 真题 | people | street | On a country road a farmer beside a fallen tree waves both open hands at a coming cyclist. |
 | 94 | case | n. 病例 | The clinic saw many new flu cases this week. | 新写已批 | people | work | A clinic waiting room is full of people in scarves who sneeze into tissues or hold thermometers while a nurse calls the next one. |
-| 95 | explore | v. 探寻（可能性） | The class explored different ways to protect an egg. | 新写已批 | hands | school | On a school table several hands wrap eggs in different ways: one in cotton, one in a cage of straws, one in a padded cup. |
 | 96 | force | n. 物理力 | The force of the wind broke the tree. | 新写已批 | none | street | A thick tree trunk has snapped in the middle, its top lying across a road under a stormy sky. |
 | 98 | mix | v. 把不同性质的事物结合起来 | The show mixes ballet with kung fu. | 新写已批 | people | public | On a stage a dancer in a ballet skirt balances on one toe next to a dancer in kung fu clothes in a high kick. |
-| 99 | mode | n. 所处的状态 | As soon as work ended, he switched to holiday mode. | 新写已批 | person | travel | A man in office clothes lies in a beach chair with his tie around his head and bare feet, his closed laptop under a sun hat. |
 | 100 | reason | n. 推理；推理过程 | Chess is good training for your reasoning. | 新写已批 | person | home | A girl rests her chin on her fist and studies a chessboard, one finger lightly on a knight she has not moved yet. |
 | 101 | relieve | v. 缓解（痛苦或负担） | A warm bath relieved her sore feet. | 新写已批 | person | home | A hiker sits on a stool with a relieved smile, both feet in a wooden tub of water, muddy boots beside her. |
 | 102 | rice | n. 水稻 | The farmers were planting rice in the wet fields. | 新写已批 | people | nature | A row of farmers bend over a flooded field and push thin young plants into the mud. |
@@ -126,7 +117,6 @@
 | 119 | out of | 短语 在……之外；不在……里 | Keep medicine out of children's reach. | 新写已批 | person | home | A toddler on tiptoe stretches one arm up toward a pill bottle that stands far above her on the top shelf. |
 | 120 | send | v. 使朝某处移动 | One kick sent the ball over the fence. | 新写已批 | person | sport | A boy stands with one leg still high in the air while his ball flies over a tall wire fence. |
 | 121 | strength | n. 强度 | They tested the strength of the paper bridge. | 新写已批 | hands | school | Hands lower one more book onto a stack that rests on a folded paper bridge between two chairs. |
-| 122 | wisdom | n. 由经验传承的智慧 | Grandpa shared his farming wisdom with me. | 新写已批 | people | nature | At the edge of a field an old farmer crumbles soil in his palm and shows it to a girl who feels it with her fingers. |
 | 123 | build up | 短语 逐渐积累；逐步增强或使增强 | Snow built up on the roof overnight. | 新写已批 | none | street | A small house carries a very thick, smooth layer of snow on its roof, and its garden gate is half buried. |
 | 124 | capture | v. 抓获；捕获；夺取 | The police captured the thief at the bus stop. | 新写已批 | people | street | Two police officers hold a man by both arms at a bus stop, a stolen handbag at his feet. |
 | 125 | clever | adj. 巧妙的；有创意的 | She found a clever way to carry six cups. | 新写已批 | hands | home | Two hands lift a long umbrella on which six cups hang in a row by their handles. |
@@ -169,7 +159,6 @@
 | 162 | skip | v. 不参加 | He skipped practice and went fishing. | 新写已批 | person | nature | A boy in a basketball uniform sits on a river bank with a fishing rod, his ball and sports bag dropped in the grass. |
 | 163 | smooth | adj. 顺利的 | Good planning made the move smooth. | 新写已批 | people | home | Movers pass neat, same-size boxes hand to hand from a truck into a tidy new home, everyone relaxed. |
 | 164 | thin | adj. 薄的 | Cut the cucumber into thin slices. | 新写已批 | hands | home | Hands with a kitchen knife cut a cucumber; paper-like slices fall over one another in a neat row. |
-| 165 | warm | v. 使暖和 | They warmed their hands over the campfire. | 新写已批 | hands | nature | Several open hands in thick sleeves reach over a small campfire in the snow. |
 | 166 | all over | 短语 遍及；到处都是；遍布整个表面 | There were toys all over the floor. | 新写已批 | none | home | A child's room seen from the door, the whole floor covered with blocks, cars, dolls and balls. |
 | 167 | arm | n. 臂状物；支臂 | The crane's long arm lifted the beams. | 新写已批 | none | work | On a building site a tall crane stretches its long arm over a half-built house, a bundle of beams hanging from the end. |
 | 168 | bank | n. 储存库；储备；供应中心 | Rare seeds are kept safe in a seed bank. | 新写已批 | person | work | In a cold storage room a scientist in a thick coat places a sealed jar of seeds on shelves of hundreds of jars. |
@@ -214,7 +203,6 @@
 | 207 | dive | n. 跳水；潜水；俯冲 | She did a perfect dive into the pool. | 新写已批 | person | sport | A girl enters the pool hands first, her body one straight line, with almost no splash. |
 | 208 | fall into | 短语 陷入（某种状态、处境或习惯） | He fell into the habit of sleeping with the TV on. | 新写已批 | person | home | A man sleeps on a sofa with the remote on his chest, the TV lighting the dark room, a pillow and blanket kept ready there. |
 | 209 | headline | n. 新闻标题 | The big headline caught his eye. | 新写已批 | person | street | A man at a newspaper stand bends toward a front page with one very thick wavy line on top and a photo below it. |
-| 210 | ideal | adj. 理想中完美的 | She drew her ideal house. | 新写已批 | hands | school | A child's hands color a drawing of a house with a slide from the bedroom window, a tree inside and a pool on the roof. |
 | 211 | journal | v. 写日记 | She journals every night before bed. | 新写已批 | person | home | A girl in pajamas sits up in bed and writes in a thick little book on her knees by a small lamp. |
 | 212 | label | v. 把某人或某事归为某类 | People often label big dogs as dangerous. | 新写已批 | people | street | A huge gentle dog lies on the sidewalk with a kitten asleep on its back, while a mother pulls her child across the road to get away from it. |
 | 213 | literature | n. 某领域的文献 | She has read all the literature on bees. | 新写已批 | person | school | In a library a woman reads between tall stacks of books and papers, each cover with a drawing of a bee. |
@@ -228,7 +216,6 @@
 | 221 | save | v. 攒钱 | She is saving up for a guitar. | 新写已批 | person | home | A girl drops coins into a big jar on her desk; above it a picture of a guitar is pinned to the wall. |
 | 222 | solid | adj. 坚实的 | The lighthouse stands on solid rock. | 新写已批 | none | nature | A tall lighthouse rises from a thick mass of rock while high waves break against it. |
 | 223 | transfer | n. 传递 | Heat transfer made the spoon too hot to hold. | 新写已批 | hands | home | A hand jerks away with spread fingers from the end of a metal spoon that stands in a pot of boiling soup. |
-| 224 | visible | adj. 容易察觉的 | Her fear was visible to everyone. | 新写已批 | people | school | On a school stage a girl clutches a crumpled sheet at the microphone with knees pressed together while the front row looks up kindly. |
 | 225 | vision | n. 视力 | Grandpa's vision is getting weaker. | 新写已批 | person | home | An old man in thick glasses holds a newspaper at the full length of his arm and squints at it. |
 | 226 | wind | n. 风能 | The whole farm runs on wind power. | 新写已批 | none | nature | Three tall wind turbines stand in a field beside a barn and a farmhouse with lit windows. |
 | 227 | break (sth) down | 短语 分解；使分解 | Worms break down dead leaves in the soil. | 新写已批 | none | nature | A cut view of garden ground: earthworms among leaves that are whole on top and only small scraps lower down. |
@@ -240,7 +227,6 @@
 | 233 | flow | v. 顺畅进行 | Traffic flowed again once the road was clear. | 新写已批 | none | street | On a wide road evenly spaced cars run past a tow truck that has pulled a broken car to the side. |
 | 234 | get started | 短语 开始做；着手 | We rolled up our sleeves and got started. | 新写已批 | people | home | In an empty room two friends with rolled-up sleeves paint the very first stripe on a bare wall. |
 | 235 | good morning | 短语 早上好 | “Good morning!” the baker called to her. | 新写已批 | people | street | In low early sun a baker opening his shop shutters lifts a hand and smiles at a girl passing with a school bag. |
-| 236 | himself | pron. 他亲自（强调） | The boss himself cleaned the windows. | 新写已批 | people | work | A man in a suit with his tie over his shoulder wipes an office window while three young workers stare in surprise. |
 | 237 | hit | n. 大受欢迎的人或事物 | Her dumplings were a big hit at the party. | 新写已批 | people | home | Many hands and chopsticks reach for the last dumplings on a big plate while the cook laughs, two empty plates beside it. |
 | 238 | hunt | n. 搜寻 | The hunt for the lost cat went on all night. | 新写已批 | people | street | In a dark street neighbors with flashlights look under cars and up into trees, one holds a bowl of fish. |
 | 239 | in place | 短语 已设立；已落实或生效 | With the new fence in place, the cabbages are safe. | 新写已批 | none | nature | Two rabbits sit outside a new wire fence and look at the neat rows of cabbages behind it. |
@@ -313,7 +299,6 @@
 | 307 | partner | n. 伴侣 | She introduced her partner to her parents. | 新写已批 | people | home | At a dinner table a young woman holds hands with a nervous young man as her smiling parents pour him tea. |
 | 308 | progress | v. 继续推进 | Work on the bridge is progressing quickly. | 新写已批 | none | work | Two finished halves of a long bridge reach toward each other over a river with a small gap left, cranes at both ends. |
 | 309 | property | n. 房产 | They bought a small property in the countryside. | 新写已批 | people | nature | A couple with a key stand arm in arm at the gate of a small farmhouse with a garden and an old well. |
-| 311 | refuse | v. 拒绝接受 | He politely refused a second piece of cake. | 新写已批 | people | home | At a table a man pats his round stomach and holds up an open palm to a hostess who offers him a slice of cake. |
 | 312 | reinforce | v. 强化（行为或习惯） | A small treat reinforces good behavior. | 新写已批 | hands | public | In a park a hand gives a biscuit to a puppy that sits perfectly straight, its leash loose on the grass. |
 | 313 | sample | v. 品尝 | We sampled six kinds of cheese at the market. | 新写已批 | people | public | At a market stall two friends taste tiny cubes on toothpicks from six plates of different cheeses. |
 | 314 | scan | v. 用仪器扫描 | The machine scanned every bag at the airport. | 新写已批 | people | travel | At airport security a bag enters a scanning machine while an officer watches its contents as outlines on a screen. |
@@ -324,7 +309,6 @@
 | 319 | theory | n. 推测 | My theory is that the cat took the fish. | 新写已批 | people | home | Two children with a magnifying glass follow wet paw prints from an empty plate to a sleeping cat with a fish tail by its side. |
 | 320 | tunnel | n. 隧道 | The train came out of the tunnel. | 新写已批 | none | travel | A train comes out of the dark round mouth of a tunnel in a steep mountain. |
 | 321 | twice | adv. 两倍 | This cake is twice the size of that one. | 新写已批 | none | public | In a bakery window a two-layer cake stands beside a one-layer cake of the same width, exactly half as high. |
-| 322 | vary | v. 变换（做法等） | She varies her lunch every day of the week. | 新写已批 | none | home | Five open lunch boxes stand side by side on a kitchen counter: noodles, rice and egg, a sandwich, dumplings, a salad. |
 | 323 | virtual | adj. 在线进行的 | They had a virtual dinner with Grandma. | 新写已批 | people | home | A family eats at a table where a laptop stands at one place; on its screen Grandma lifts her own bowl. |
 | 324 | visual | n. 视觉图像 | Good visuals made her talk easy to follow. | 新写已批 | people | school | A girl gives a talk in class beside a big slide that shows only a whale next to a tiny boat, and the students watch with interest. |
 | 325 | what if … | 短语 要不……怎么样（提出建议） | What if we paint flowers on this old door? | 新写已批 | people | street | Two friends with brushes and paint pots stand before a worn wooden door; one holds a paper sketch of flowers against it. |

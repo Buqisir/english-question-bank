@@ -1,8 +1,8 @@
-# 词图第 038 批（已出 328 张，画风 v3）
+# 词图第 038 批（共 334 张，画风 v3）
 
-第 038 批 = 「画满所有义项」圈三第七批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 037 的下 400 个，逐条判能不能画（已判 374 个：A 225 / B 103 / N 46；N 不配图；另有 26 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 038 批 = 「画满所有义项」圈三第七批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 037 的下 400 个，逐条判能不能画（已判 371 个：A 227 / B 107 / N 37；N 不配图；另有 29 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 6 条画面、补 7 条；mature 待合并撤下。
 
-统计：一个人 87 / 多人 141 / 只有手 24 / 无人 76（无人或只有手 30.5%）。例句：新写已批 326、真题 2。
+统计：一个人 89 / 多人 141 / 只有手 25 / 无人 79（无人或只有手 31.1%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -17,9 +17,9 @@
 | 9 | character | n. 与众不同的人；有趣的人 | Our neighbor is a real character. | 新写已批 | person | street | Down a village street an old lady in a ball gown and rubber boots pushes a pram with a goose in it. |
 | 10 | chart | n. （医护人员用的）病历表 | The nurse wrote the time on his chart. | 新写已批 | people | public | At the foot of a hospital bed a nurse writes on a clipboard with a wavy line, and a man with a bandaged leg looks on. |
 | 11 | chart | v. 绘制地图；标出 | The sailors charted the coast of the island. | 新写已批 | people | travel | On a ship's deck one man looks at a rocky island through a brass tube, and another draws the same outline on a big sheet on a barrel. |
-| 12 | cheap | adj. 廉价粗劣的；低劣的 | The cheap umbrella lasted only one day. | 新写已批 | none | street | On a wet street a small umbrella with bent ribs and torn cloth sticks out of a litter bin, and rain falls on it. |
+| 12 | cheap | adj. 廉价粗劣的；低劣的 | The cheap toy broke on the first day. | 新写已批 | none | home | On a carpet lies a toy truck with two wheels off, a cracked door and a loose spring, and torn gift paper lies beside it. |
 | 13 | check on sb/sth | 短语 核实信息；查问最新进展 | She called the shop to check on her order. | 新写已批 | person | home | In a bare living room a woman sits on the floor in the empty place of a sofa with a phone at her ear and a paper slip in her hand. |
-| 14 | cheer | v. 使高兴；使振作 | The clown cheered up the sick children. | 新写已批 | people | public | In a hospital ward a clown with a tiny hat balances a bedpan on his nose, and children with bandages in their beds shake with laughter. |
+| 14 | cheer | v. 使高兴；使振作 | The puppy cheered up the lonely old man. | 新写已批 | person | home | In an armchair by a window an old man smiles, and a puppy lies across his knees and licks his hand. |
 | 15 | chip | n. 碎片；小块 | There is a small chip of glass on the floor. | 新写已批 | hands | close-up | Two careful fingers pick up a tiny sharp piece from the floor beside a drinking glass with a notch in its rim. |
 | 16 | chip | v. 削下；凿下；崩掉一小块 | She chipped the ice off the steps. | 新写已批 | person | home | A woman in a thick coat swings a small pick at icy steps, and bits of ice lie all around her boots. |
 | 17 | choke | v. 堵塞；挤满；阻碍 | Weeds choked the little stream. | 新写已批 | none | nature | Thick water weeds fill a narrow stream from bank to bank, and a paper boat is stuck in the middle. |
@@ -44,11 +44,11 @@
 | 36 | consider | v. 仔细端详；思量 | She considered the painting for a long time. | 新写已批 | person | public | In an empty gallery a woman sits on a bench with her chin in her hand before one very large painting of a stormy sea. |
 | 37 | construction | n. 构造；构造方式 | The construction of a bird's nest is clever. | 新写已批 | none | nature | A close view of a deep nest shows an outer ring of thick twigs, a wall of woven grass and an inner cup of soft feathers. |
 | 38 | construction | n. 建成的结构物 | The tower is a huge steel construction. | 新写已批 | none | public | High above the roofs of a city stands a tall open tower of crossed steel beams with four wide legs. |
-| 39 | contact | v. 接触；碰到 | Do not let the wires contact the water. | 新写已批 | hands | work | A gloved hand lifts a loose bundle of bare wire ends just above a puddle on a workshop floor. |
+| 39 | contact | v. 接触；碰到 | The plane's wheels contacted the runway with a puff of smoke. | 新写已批 | none | travel | Close to the ground the big wheels of a plane touch a runway, and a puff of smoke rises where the tires meet the surface. |
 | 40 | content | v. 让自己满足于现有条件（content oneself with） | With no room for a garden, he contents himself with one pot. | 新写已批 | person | home | On a tiny iron balcony high over a city a man in a straw hat waters one single flower pot with a smile. |
 | 41 | cool beans | 短语 太棒了；好极了 | "Cool beans!" he said when he saw the bike. | 新写已批 | people | home | In a yard a boy with both thumbs up grins at a bike with a homemade sail, and its proud young builder bows. |
 | 42 | cool (sb/sth) off | 短语 凉快下来；使降温 | The elephants cooled off in the river. | 新写已批 | none | nature | In a wide muddy river elephants lie up to their ears in the water, and one sprays a long shower over its own back. |
-| 43 | cooperate | v. 配合；按要求协助 | The dog would not cooperate at bath time. | 新写已批 | people | home | In a bathroom two soaked children pull at a big dog that has its four stiff legs braced on the edges of the tub. |
+| 43 | cooperate | v. 配合；按要求协助 | The dog cooperated and gave the vet its paw. | 新写已批 | person | work | On a vet's table a big dog sits still and lays one paw in the open hand of the vet, who holds a bandage ready. |
 | 44 | correspond | v. 通信；有书信往来 | The two scientists corresponded for thirty years. | 新写已批 | person | home | At a desk by a window an old man in a waistcoat seals a letter, and bundles of old envelopes tied with string fill the shelf above him. |
 | 45 | cottage industry | 短语 家庭手工业 | Lace making was once a cottage industry here. | 新写已批 | people | home | In a low cottage room a mother, a grandmother and two girls make lace on round pillows, and long finished strips hang from the beams. |
 | 46 | count down | 短语 倒数剩余时间；倒计时等待 | She is counting down the days to her holiday. | 新写已批 | hands | home | A hand with a thick pen crosses out one more box on a wall sheet of boxes, and the last box has a palm tree drawn in it. |
@@ -57,7 +57,7 @@
 | 49 | craft | n. 船只；飞行器 | Many small craft lay in the harbor. | 新写已批 | none | travel | In a round harbor dozens of rowing boats, sailing boats and little motor boats lie close together on still water. |
 | 50 | crash | v. （计算机等）突然停止运行 | My computer crashed again. | 新写已批 | person | work | A man lays his forehead on the keyboard of a computer whose screen shows a jumble of broken stripes, a cold coffee beside him. |
 | 51 | crew | v. 为船或飞行器配备人员；当船员 | Four young women crewed the yacht across the ocean. | 新写已批 | people | sport | On a tilted sailing boat in high waves four young women in oilskins work at once, one at the wheel, two on ropes and one up the mast. |
-| 52 | cross | n. 供人或动物穿越道路等的通道（crossing） | A family of ducks waited at the crossing. | 新写已批 | none | street | At broad stripes painted over a road a mother duck and seven ducklings stand in line at the curb, and a car has stopped for them. |
+| 52 | cross | n. 供人或动物穿越道路等的通道（crossing） | The guard helped the children at the crossing. | 新写已批 | people | street | On broad stripes painted over a road a man in a cap holds up a round paddle to a waiting car, and five children with schoolbags walk past him. |
 | 53 | cry for | 短语 迫切需要；急需 | The dry garden is crying for rain. | 新写已批 | none | home | In a garden of cracked soil all the flowers hang over with limp heads, and a snail sits in a tipped empty watering can. |
 | 54 | cry for | 短语 哭着喊（某人）；哭着要 | The lost boy cried for his mother. | 新写已批 | people | public | In a busy store a small boy stands alone with an open wet mouth and stretched arms, and a woman with bags runs toward him from the far end. |
 | 55 | cry | n. 一场哭泣；一阵哭 | She felt better after a good cry. | 新写已批 | person | home | On a sofa a woman in a blanket smiles with puffy eyes, and the floor around her is covered with crumpled tissues. |
@@ -278,7 +278,6 @@
 | 270 | map sth out | 短语 绘出；系统地描绘（分布、联系等） | Scientists mapped out the stars of the southern sky. | 新写已批 | people | work | In a dome with a big telescope one scientist looks through it, and another sets white dots on a huge round dark chart. |
 | 271 | March | n. 行进；踏步 | It was a long march through the snow. | 新写已批 | people | nature | A long thin line of soldiers in heavy coats walks in one another's footprints over an endless snowfield. |
 | 272 | mark | n. 目标 | His first arrow was wide of the mark. | 新写已批 | person | sport | On a lawn a man with a bow covers his eyes, and his arrow sticks in a tree trunk far beside the round straw board. |
-| 273 | mature | v. 性格变得成熟 | He has matured a lot since he got a dog. | 新写已批 | person | home | At dawn a teenage boy with a clean collar fills a dog's bowl and has the leash ready, and his skateboard gathers dust in the corner. |
 | 274 | me too | 短语 我也是；我也一样 | "I'm hungry." "Me too!" | 新写已批 | people | public | On a park bench two children both hold their stomachs and stare at a man who bites into a huge sandwich. |
 | 275 | means to an end | 短语 达到其他目的的手段 | The boring job was a means to an end. | 新写已批 | person | work | Beside a factory belt a young man puts lids on jars without a look, a photo of a sailing boat taped to his machine. |
 | 276 | means | n. 经济能力；财力 | He lives far beyond his means. | 新写已批 | person | home | Before a crumbling little house a man in a patched coat polishes a very long shiny car. |
@@ -298,7 +297,7 @@
 | 290 | move on | 短语 放下过去；继续新的生活 | After a year she moved on and planted a new tree. | 新写已批 | person | home | Beside the stump of a big fallen tree with a broken swing a woman presses the earth around a young tree and smiles. |
 | 291 | music | n. 悦耳的声音 | The rain on the roof was music to the farmer. | 新写已批 | person | nature | On a porch a farmer sits with closed eyes and a smile and holds his hat out into the first heavy rain over cracked fields. |
 | 292 | narrow | adj. 勉强的；差距很小的 | The mouse had a narrow escape. | 新写已批 | none | home | A mouse's tail end slips into a hole in the wall, and a cat's claws scratch the boards just behind it. |
-| 293 | nation | n. 民族 | The whole nation danced at the spring festival. | 新写已批 | people | nature | In a wide valley people of all ages from many villages dance in one huge ring around a tall decorated pole. |
+| 293 | nation | n. 民族 | The whole nation flies kites on this day. | 新写已批 | people | nature | Over wide hills and a village kites of every shape fill the sky, and old people, farmers and children hold strings on every slope. |
 | 294 | native | n. 从小接触并熟悉某种技术的人 | Children today are digital natives. | 新写已批 | people | home | On a sofa a small girl taps a tablet with quick fingers, and her grandmother beside her holds another tablet upside down. |
 | 295 | negotiate | v. 谈判；协商 | They negotiated the price of the rug for an hour. | 新写已批 | people | public | In a market stall a buyer and a seller sit cross-legged on a big rug with tea between them, each with one hand on the same corner. |
 | 296 | negotiate | v. 设法通过（障碍） | The goat negotiated the narrow ledge with ease. | 新写已批 | none | nature | On a sheer cliff a mountain goat steps along a ledge as wide as a hand, small stones falling from under its hooves. |
@@ -334,3 +333,10 @@
 | 326 | paper | n. 平装版 | I read it in paperback on the beach. | 新写已批 | hands | nature | Two hands with sand on them bend a thick book with a thin soft cover in half. |
 | 327 | passage | n. （时间的）流逝 | The old boots show the passage of time. | 新写已批 | none | home | On a doorstep stands a pair of old cracked boots with moss on the toes and a small fern growing out of one of them. |
 | 328 | passage | n. 通行；通过某处 | The boats waited for safe passage through the ice. | 新写已批 | none | travel | A big ship with a strong bow breaks a dark open lane through thick sea ice, and a line of small boats follows behind it. |
+| 329 | engage | v. 使接合 | Pull the lever to engage the gears. | 新写已批 | hands | work | One hand pushes a long lever on an old machine, and the teeth of two big wheels slide exactly into each other. |
+| 330 | exposure | n. 曝光 | A long exposure turned the stars into circles. | 新写已批 | none | nature | On a mountain top a camera stands on three legs under a night sky, and the stars draw long curved streaks in rings above it. |
+| 331 | left | adv. 向左 | Turn left at the old oak. | 新写已批 | none | street | Seen from behind, a small car turns into the road on the left side of a fork with a huge old oak in the middle. |
+| 332 | load | n. 电气负载 | The socket cannot carry such a heavy load. | 新写已批 | none | home | On a wall one socket holds a whole tower of plugs and adapters, and a tangle of cables runs from it to a heater, a kettle and three lamps. |
+| 333 | hold | n. （图书馆的）预约借阅 | The library kept the book on hold for him. | 新写已批 | people | school | At a library counter a librarian takes a book with a paper slip round it from the shelf behind her and hands it to a smiling boy. |
+| 334 | land | v. （想法）突然浮现 | The answer landed in his head in the bath. | 新写已批 | person | home | In a bathtub a man sits bolt upright with wide eyes and one raised finger, and water splashes over the rim. |
+| 335 | menu | n. 操作选项菜单 | Choose a game from the menu. | 新写已批 | hands | home | A fingertip touches one of six small pictures in a column on a tablet screen: a ball, a fish, a car, a cat, a star and a key. |
