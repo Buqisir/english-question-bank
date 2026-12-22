@@ -11,6 +11,8 @@
 //   --ci-unknown-ok  查不到 main 的 Verify 状态时仍放行（例如本机没有 gh）
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
+//   --resume         上次没跑完或有失败时，只跑还没通过的。只认同一提交、同一 main、同样的依赖和本地数据，
+//                    6 小时内；有一样变了就全部重跑（BUB-581）
 //   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
 // 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
@@ -22,11 +24,13 @@
 // 推前小检只选和改动相关的检查，外加 ≤30 秒的常红检查（Owner 2026-12-15 定，不再每次跑全部秒级检查）。
 // 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上也失败的算本机环境或原有问题，
 // 列出来但不拦；只在本分支失败的才拦。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
+// 量时间、动画帧、CPU 的检查（scripts/lib/timingChecks.json）在并发里失败时，等别的检查跑完、CPU 空下来，
+// 单独重跑一次再决定拦不拦，过了会写明「重跑后通过」；其他检查不重跑（BUB-581）。
 // 例外（Owner 2026-12-11 定，BUB-486）：改动碰到的页面浏览器检查（scripts/lib/shipMainPageChecks.mjs
 // 按导入图和路由前缀判断，判断不了就全跑）不论多慢都本地跑，不留给 CI。
 import { execFileSync, spawnSync } from 'node:child_process'
 import { setMaxListeners } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -35,6 +39,9 @@ import { enterCloudCheckRuntime } from './lib/cloudCheckRuntime.mjs'
 import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
+import {
+  candidateKey, dependencyKey, failureLines, passRecord, planResume, rerunTimingFailures,
+} from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
@@ -51,7 +58,7 @@ const value = (name) => {
   const index = args.indexOf(name)
   return index === -1 ? undefined : args[index + 1]
 }
-const known = new Set(['--push', '--fix-red', '--ci-unknown-ok', '--plan', '--jobs', '--no-wait'])
+const known = new Set(['--push', '--fix-red', '--ci-unknown-ok', '--plan', '--jobs', '--no-wait', '--resume'])
 const POLL_MS = Number(process.env.EQB_SHIP_POLL_MS ?? 30_000)
 const round = Number(process.env.EQB_SHIP_ROUND ?? 1)
 for (const [index, arg] of args.entries()) {
@@ -272,13 +279,48 @@ if (build) {
 }
 
 // 6. 跑检查（沿用 verify-ci 的资源锁：浏览器、固定端口、独占）。
-step(`跑 ${selection.selected.length} 个检查（并发 ${jobs}）`)
-const checksStarted = performance.now()
-const failed = await runChecks(selection.selected, rootDir, jobs)
-console.log(`检查用时 ${seconds(checksStarted)}s，失败 ${failed.length} 个`)
-
+// 通过的逐个记下来，--resume 时沿用。有未跟踪文件时不记也不沿用：检查可能读到它们，提交号管不到。
 const skipped = new Set()
-async function runChecks(scripts, cwd, concurrency) {
+const logDir = path.join(tmpdir(), `eqb-ship-main-${process.getuid?.() ?? 'user'}`)
+const dependencies = dependencyKey(rootDir)
+const record = untracked || !dependencies ? null : passRecord({
+  dir: logDir,
+  key: candidateKey({
+    rootDir, head, base, dependencies,
+    ignored: git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory').split('\0').filter(Boolean),
+  }),
+})
+const unchanged = () => git('rev-parse', 'HEAD') === head && git('status', '--porcelain') === ''
+const { reused, toRun, recoveredEarlier } = planResume({
+  selected: selection.selected,
+  earlier: flag('--resume') && record ? record.read() : new Map(),
+  red: flag('--resume') && flag('--fix-red') ? mainRedScripts(base) : new Set(),
+})
+if (flag('--resume')) {
+  step('--resume')
+  console.log(untracked ? '有未跟踪文件，不沿用上次的结果，全部重跑'
+    : !record ? 'node_modules 和锁文件对不上，不沿用上次的结果，全部重跑；先跑 node scripts/ensure-deps.mjs，ops-mcp 没装时再跑 npm ci --prefix ops-mcp'
+    : reused.length === 0 ? '没有能沿用的结果（没跑过，或提交、main、依赖、环境变量、本地数据变了，或读不出 main 红了哪些），全部重跑'
+      : `同一提交、同一 main：沿用上次通过的 ${reused.length} 个，只跑剩下的 ${toRun.length} 个`)
+}
+
+step(`跑 ${toRun.length} 个检查（并发 ${jobs}）`)
+const checksStarted = performance.now()
+let failed = await runChecks(toRun, rootDir, jobs, { remember: true })
+console.log(`检查用时 ${seconds(checksStarted)}s，失败 ${failed.length} 个`)
+for (const failure of failed) reportFailure(failure)
+
+function reportFailure({ script, status, output }) {
+  mkdirSync(logDir, { recursive: true, mode: 0o700 })
+  const file = path.join(logDir, `${head.slice(0, 9)}-${path.basename(script, '.mjs')}-${Date.now()}.log`)
+  writeFileSync(file, output)
+  const { lines, named } = failureLines(output)
+  console.log(`\n--- ${script} (exit ${status}) ---`)
+  if (lines.length) console.log(lines.join('\n'))
+  if (!named) console.log(`末尾输出：\n${output.slice(-1500)}`)
+  console.log(`完整输出：${file}`)
+}
+async function runChecks(scripts, cwd, concurrency, { remember = false, rerun = false } = {}) {
   const items = scripts.map((script) => verificationSchedulingPolicy(script, readFileSync(path.join(cwd, script), 'utf8')))
   const failures = []
   await runVerificationSchedule(items, {
@@ -291,7 +333,8 @@ async function runChecks(scripts, cwd, concurrency) {
         { cwd, abortSignal: abort.signal, stdout: collect, stderr: collect })
       // 2 = 跳过（离仓库的数据不在），同 verify-ci：不算通过，也不拦。
       if (status === 2) skipped.add(item.script)
-      if (status !== 0 && status !== 2) failures.push({ script: item.script, status, tail: output.slice(-1500) })
+      if (status !== 0 && status !== 2) failures.push({ script: item.script, status, output })
+      if (remember && record) record.add(item.script, status === 0 && unchanged(), { rerun })
       return status
     },
   })
@@ -304,6 +347,23 @@ let blocking = failed
 // 只有 main 的 CI 上真正红的那些检查（要修的灯）不豁免，必须在本分支通过。读不出 CI 上红了哪些
 // 检查（gh 失败、日志过期、Verify 没跑完或被取消、红在安装等步骤）时退回全拦。
 const redOnMain = failed.length > 0 && flag('--fix-red') ? mainRedScripts(base) : new Set()
+// 量时间、动画帧、CPU 的检查：机器空下来后单独重跑一次。--fix-red 要修的那盏灯不给第二次机会。
+const { stillFailed, recovered } = await rerunTimingFailures(failed, {
+  except: redOnMain ?? new Set(failed.map(({ script }) => script)),
+  aborted: () => abort.signal.aborted,
+  log: (line) => console.log(line),
+  runAlone: async (script) => {
+    const [failure] = await runChecks([script], rootDir, 1, { remember: true, rerun: true })
+    // 跳过不算通过：第二次没真的跑，就按第一次的失败算。
+    if (!failure && skipped.delete(script)) return failed.find((item) => item.script === script)
+    if (failure) reportFailure(failure)
+    else console.log(`  ✓ ${script}：重跑后通过`)
+    return failure ?? null
+  },
+})
+if (abort.signal.aborted) fail('已中断')
+failed = stillFailed
+blocking = failed
 if (failed.length > 0 && redOnMain === null) {
   console.log('\n--fix-red：读不出 main 的 CI 上红了哪些检查，失败一律拦')
 } else if (failed.length > 0) {
@@ -326,17 +386,17 @@ if (failed.length > 0 && redOnMain === null) {
     rmSync(baseTree, { recursive: true, force: true })
   }
 }
-for (const { script, status, tail } of blocking) {
-  console.log(`\n--- ${script} (exit ${status}) 末尾输出 ---\n${tail}`)
-}
 if (blocking.length > 0) {
+  if (record) console.log('\n只是偶发、不用改代码时，加 --resume 重跑：同一提交、main 没动就只跑还没通过的')
   const why = ({ script }) => redOnMain === null ? '，没和 origin/main 对比' : redOnMain.has(script) ? '，main 的 CI 上也红，要在本分支修好' : ''
-  fail(`${blocking.length} 个检查${flag('--fix-red') ? '没通过' : '只在本分支失败'}：${blocking.map((item) => `${item.script}${why(item)}`).join('；')}`)
+  fail(`${blocking.length} 个检查${flag('--fix-red') ? '没通过' : '只在本分支失败'}：${blocking.map((item) => `${item.script}${item.rerun ? '（单独重跑仍失败）' : ''}${why(item)}`).join('；')}`)
 }
 
 // 8. 推送。
+const recoveredAll = [...recovered.map(({ script }) => script), ...recoveredEarlier]
+for (const script of recoveredAll) console.log(`\n注意：${script} 并发时失败，重跑后通过；${recoveredEarlier.includes(script) ? '是上一次预检里的事，这次沿用' : '失败的是哪条见上面'}`)
 const passedCount = selection.selected.length - failed.length - [...skipped].filter((script) => selection.selected.includes(script)).length
-const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过，${skipped.size ? `${skipped.size} 个跳过，` : ''}`
+const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过${recoveredAll.length ? `（其中 ${recoveredAll.length} 个重跑后通过）` : ''}${reused.length ? `（其中 ${reused.length} 个沿用同一提交上次的结果）` : ''}，${skipped.size ? `${skipped.size} 个跳过，` : ''}`
   + `${failed.length} 个在 origin/main 上同样失败（不拦），留给 CI ${selection.deferred.length} 个，总用时 ${seconds(started)}s`
 console.log(`\n${summary}`)
 if (!flag('--push')) {

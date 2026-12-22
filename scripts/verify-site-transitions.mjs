@@ -536,7 +536,7 @@ async function checkClassicScrollbars(origin) {
       await page.mouse.click(box.x + 160, box.y + box.height / 2)
       const run = await collect(page, 1300)
       const crossed = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)
-      if (step === '展开') check(label('首页展开卷行：页面从不满一屏变成超过一屏'), crossed)
+      if (step === '展开') check(label('首页展开卷行：页面从不满一屏变成超过一屏'), crossed, await page.evaluate(() => `page ${document.documentElement.scrollHeight}px, window ${innerHeight}px`))
       for (const name of ['topbar', 'stage', 'chip']) {
         check(label(`首页${step}卷行：${name} 横向每一帧不动`), xOnly(run, name), describe(run, name))
       }
@@ -633,7 +633,7 @@ async function main() {
       })
       check(label('首页 → 个人空间：顶栏每一帧都在、不动'), runs.every(run => run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar))), runs.map(run => describe(run, 'topbar')).join(' || '))
       check(label('首页 → 个人空间：100ms 内有回应'), respond !== null && respond < 100, `first response at ${tries}`)
-      check(label('首页 → 个人空间：到了个人空间'), new URL(page.url()).searchParams.get('view') === 'my-space')
+      check(label('首页 → 个人空间：到了个人空间'), new URL(page.url()).searchParams.get('view') === 'my-space', page.url())
       console.log(`  ${label('首页 → 个人空间')} max frame gap ${run.maxGap}ms`)
 
       // 2. 个人空间 → 獭獭词典
@@ -654,7 +654,7 @@ async function main() {
       check(label('首页 → 整卷：100ms 内有回应'), respond !== null && respond < 100, `first response at ${tries}`)
       // 只查最后有没有出来，不限时长：第一次冷开整卷在忙的 CI 上会超过上面采样的 2.5 秒（12-12、12-21 误红）。
       const paperFrom = Date.now()
-      check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first().waitFor({ timeout: 30_000 }).then(() => true, () => false))
+      check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first().waitFor({ timeout: 30_000 }).then(() => true, () => false), `30s 内没有卷面，停在 ${page.url()}`)
       if (Date.now() - paperFrom > 100) console.log(`  ${label('首页 → 整卷')}：采样 2.5 秒后又等了 ${Date.now() - paperFrom}ms`)
 
       // 4. 首页 → 浏览全部
@@ -722,7 +722,8 @@ async function main() {
       check(label('壳出来后后退：块到了也还停在首页'), new URL(page.url()).searchParams.get('view') === null
         && await page.locator('.concierge-stage').count() > 0, page.url())
       check(label('换页结束后薄纱和光标都撤掉'), await page.evaluate(() => !document.documentElement.hasAttribute('data-page-pending')
-        && !document.documentElement.hasAttribute('data-page-veil')))
+        && !document.documentElement.hasAttribute('data-page-veil')),
+        await page.evaluate(() => `html 上的属性 ${document.documentElement.getAttributeNames().join(' ')}`))
 
       // 9b. 浏览 → 整卷（冷开）：壳的等待点消失以后直接是整卷灰块或纸，中间正文没有空帧（最多 1 帧）
       await fresh('/?view=browse')
@@ -950,7 +951,7 @@ async function main() {
         })
         check(label('讲评栏换题：100ms 内有回应（单击不等双击窗口）'), ghostAt !== null && ghostAt < 100, `ghost at ${swapTries}`)
         check(label('讲评栏换题：旧讲解淡出（不一帧消失）'), swap.some(f => f.ghost !== null && f.ghost > 0.05 && f.ghost < 0.95), JSON.stringify(swap.slice(0, 8)))
-        check(label('讲评栏换题：新讲解淡入（不一帧硬切）'), swap.some(f => f.live !== null && f.live > 0.05 && f.live < 0.95))
+        check(label('讲评栏换题：新讲解淡入（不一帧硬切）'), swap.some(f => f.live !== null && f.live > 0.05 && f.live < 0.95), JSON.stringify(swap.slice(0, 8)))
         check(label('讲评栏换题：落定后替身卸掉、新讲解不透明'), swap.at(-1).ghost === null && swap.at(-1).live === 1, JSON.stringify(swap.at(-1)))
         // 上面正好量了两次时已停在第 3 题，先换开，下面第一下才真的换题。
         if (swapTries.split('、').length === 2) { await stems.nth(1).click({ position: { x: 4, y: 4 } }); await page.waitForTimeout(900) }
