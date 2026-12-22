@@ -56,7 +56,7 @@ import { Menu } from '../../shared-ui/Menu.tsx'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
 import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
-import { Notice } from '../../shared-ui/Notice.tsx'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
@@ -113,7 +113,8 @@ export type QuestionGroupDetailViewProps = {
   detail: {
     selectedDetail: QuestionGroupDetail | null
     detailStatus: 'idle' | 'loading' | 'loaded' | 'error'
-    detailError: string
+    detailError: { text: string; gone: boolean } | null
+    retryDetail: () => void
   }
 
   /** chips 数据契约（阅读）：已存 reading parse 的 per-question questionType
@@ -344,7 +345,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const {
     isOwnerView,
     onMakeCopybook,
-    detail: { selectedDetail, detailStatus, detailError },
+    detail: { selectedDetail, detailStatus, detailError, retryDetail },
     readingParse: { result: readingParseResult },
     onBack,
     onEdit,
@@ -594,7 +595,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         </Button>
         {(detailStatus === 'loading' || paperPhase === 'waiting') && detailStatus !== 'error' && <DetailOpeningSkeleton showSkeleton={paperPhase === 'waiting'} />}
         {/* 前半句是自己的话，后半句是 errorCopy 换好的中文（题组已经不在了、暂时没连上…），不登服务器英文原话。 */}
-        {detailStatus === 'error' && <Notice kind="error" className="detail-message" detail={detailError || null}>题组没打开</Notice>}
+        {detailStatus === 'error' && (
+          <EmptyState className="detail-message" scene={detailError?.gone ? 'gone' : 'offline'} role="alert"
+            action={detailError?.gone ? { label: '返回找题', onClick: onBack } : { label: '重试', onClick: retryDetail }}>
+            {detailError?.gone ? `${detailError.text}。` : `题组没打开${detailError ? `：${detailError.text}` : ''}。`}
+          </EmptyState>
+        )}
       </div>
     )
   }

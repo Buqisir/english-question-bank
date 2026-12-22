@@ -38,11 +38,9 @@
   max-width: var(--eqb-measure);
 }
 
-.listening-dictation-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--eqb-space-2);
-  color: var(--eqb-color-text-muted);
+/* 等待和打不开时整页只有这一块，在版心里居中，不照播放区靠左。 */
+.listening-dictation-shell > :is(.eqb-otter-wait, .eqb-empty-state) {
+  max-width: none;
 }
 
 .listening-dictation-stage.eqb-surface {

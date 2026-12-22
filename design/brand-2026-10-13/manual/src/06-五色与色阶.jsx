@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.12
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -20,11 +20,11 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', lineHeight: '16px' }}>
-                六色，石头另两色
+                六色，獭獭多一档，石头另两色
               </div>
               <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · 第 68、69、106 条
+                  已定 · 第 68、69、106、133 条
                 </div>
               </div>
             </div>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: 0, fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            雾薄荷、深薄荷、浅雾薄荷和雾白的色相都在 165°–170°，是一条色阶上的四档：雾薄荷管图形，深薄荷管要写字的地方，两档浅色只做同一件东西的里外层。深薄荷就是网站身份色，色值不动。墨不变。标志、母版、插画、宣传图和 3D 宣传版 2026-10-16 都已换成雾薄荷（第 70、71 条）。石头另用石色、石面两色，是不新增色相的例外（第 106 条）。
+            雾薄荷、深薄荷、浅雾薄荷和雾白的色相都在 165°–170°，是一条色阶上的四档：雾薄荷管图形，深薄荷管要写字的地方，两档浅色只做同一件东西的里外层。深薄荷就是网站身份色，色值不动。墨不变。獭獭身上另有一档次薄荷，只用来分前后（第 133 条）。石头另用石色、石面两色，是不新增色相的例外（第 106 条）。
           </div>
         </div>
         <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
@@ -48,7 +48,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#2C6E56', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '120px' }} />
+                <div style={{ backgroundColor: '#2C6E56', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     深薄荷
@@ -72,7 +72,7 @@
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#72BFA4', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '120px' }} />
+                <div style={{ backgroundColor: '#72BFA4', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     雾薄荷
@@ -94,6 +94,25 @@
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
                   品牌主色，接替竹青：标志图形，海獭的头、耳朵、下巴、背、手臂、尾巴和脚，插画主体。对页面只有 1.97，只给大块图形，不写字、不画细线。
                 </div>
+                <div style={{ borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '14px' }}>
+                  <div style={{ backgroundColor: '#4FA189', borderRadius: '6px', boxSizing: 'border-box', flexShrink: 0, height: '24px' }} />
+                  <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '18px', fontWeight: 600, lineHeight: '24px' }}>
+                      次薄荷
+                    </div>
+                    <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
+                      <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
+                        已定 · 第 133 条
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
+                    #4FA189 · oklch(0.650 0.089 172.0)
+                  </div>
+                </div>
+                <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
+                  只画在獭獭身上，分胳膊和腿的前后。不当界面色、不写字。
+                </div>
               </div>
             </div>
           </div>
@@ -108,7 +127,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#DDF1E8', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '120px' }} />
+                <div style={{ backgroundColor: '#DDF1E8', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     浅雾薄荷
@@ -132,7 +151,7 @@
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#F2FAF6', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '120px' }} />
+                <div style={{ backgroundColor: '#F2FAF6', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     雾白
@@ -167,7 +186,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ backgroundColor: '#191D18', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '120px' }} />
+              <div style={{ backgroundColor: '#191D18', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
               <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                   墨
@@ -225,33 +244,40 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div style={{ borderRadius: '4px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '28px', overflow: 'clip' }}>
-                <div style={{ backgroundColor: '#72BFA4', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '69' }} />
-                <div style={{ backgroundColor: '#DDF1E8', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '27' }} />
-                <div style={{ backgroundColor: '#191D18', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '4' }} />
+                <div style={{ backgroundColor: '#72BFA4', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '64' }} />
+                <div style={{ backgroundColor: '#4FA189', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '15' }} />
+                <div style={{ backgroundColor: '#DDF1E8', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '20' }} />
+                <div style={{ backgroundColor: '#191D18', boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1' }} />
               </div>
-              <div style={{ boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
+              <div style={{ boxSizing: 'border-box', columnGap: '12px', display: 'flex', flexWrap: 'wrap', rowGap: '4px' }}>
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
                   <div style={{ backgroundColor: '#72BFA4', borderRadius: '2px', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
                   <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-                    雾薄荷 69%
+                    雾薄荷 64%
+                  </div>
+                </div>
+                <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
+                  <div style={{ backgroundColor: '#4FA189', borderRadius: '2px', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
+                  <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
+                    次薄荷 15%
                   </div>
                 </div>
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
                   <div style={{ backgroundColor: '#DDF1E8', borderRadius: '2px', boxShadow: '#191D181A 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
                   <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-                    两档浅色 27%
+                    浅色 20%
                   </div>
                 </div>
                 <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '6px' }}>
                   <div style={{ backgroundColor: '#191D18', borderRadius: '2px', boxSizing: 'border-box', flexShrink: 0, height: '10px', width: '10px' }} />
                   <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-                    墨 4%
+                    墨 1%
                   </div>
                 </div>
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              比例从母版海獭量出来：海獭身上雾薄荷约三分之二，两档浅色合计四分之一到三分之一，墨不超过 4%。插画不定比例，深薄荷只在巨藻场景和深水里。
+              六张新身体的平均数。插画不定比例，深薄荷只在巨藻场景和深水里。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1.3', gap: '14px' }}>
@@ -332,7 +358,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §1.5、§3.2 · 第 59、67、68、69、106 条
+          出处：BRAND.md §1.5、§3.2 · 第 59、67、68、69、106、133 条
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           06

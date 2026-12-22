@@ -10,6 +10,8 @@ import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowList } from '../../shared-ui/Row'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
+import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { surfaceProps } from '../../shared-ui/surfaceProps.ts'
 import { NotebookError, readMistakeMaterial, readNotebook } from '../listening-notebook/api'
 import { isMaterialEntry, materialHeading, practiceUnits, segmentHeading, type MaterialEntry } from '../listening-notebook/practiceUnits'
@@ -265,7 +267,8 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   useEffect(() => () => audio?.pause(), [audio])
 
   const sentences = ready && ready[0].material?.segmentId === ready[0].audio.segmentId ? ready[0].material.sentences : undefined
-  const title = state && 'title' in state ? state.title : '伴听连播'
+  // 没读到前就用读到后的名字，标题不跳；从题本进来时题本名还不知道，先写页名。
+  const title = state && 'title' in state ? state.title : notebookId ? '连着听' : '做过的材料'
 
   return <div className="notebook-page listening-replay-page">
     <AppTopbar {...shellNav} pageTitle="连着听" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="standard" />
@@ -279,9 +282,9 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
           </InfoButton></span>}
       </div>
       {!userId ? <Notice kind="info">登录后可以连着听</Notice>
-        : !state ? <Notice kind="waiting">正在排材料</Notice>
-        : 'error' in state ? <Notice kind="error" action={{ label: '重试', onClick: retry }}>材料没取到。</Notice>
-        : !tracks.length ? <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
+        : <SkeletonGate pending={!state} label="正在排材料" skeleton={<ReplaySkeleton />}>{!state ? null
+        : 'error' in state ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: retry }}>材料没取到。</EmptyState>
+        : !tracks.length ? <EmptyState scene="listening" action={{ label: '去选听力题', onClick: onBrowse }}>
           {notebookId ? '这本题本里还没有做过的材料。' : '还没有做过的材料。'}
         </EmptyState>
         : <>
@@ -320,7 +323,20 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
               {position === index && <span className="notebook-muted listening-replay-now-tag">正在听</span>}
             </Row>)}
           </RowList>
-        </>}
+        </>}</SkeletonGate>}
     </main>
+  </div>
+}
+
+/** 照「正在听」那块板和下面的连播列表画。 */
+function ReplaySkeleton() {
+  return <div className="eqb-skeleton-stack">
+    <div {...surfaceProps({ padding: 'md' }, 'listening-replay-now')} aria-hidden="true">
+      <Skeleton width={72} height={12} />
+      <Skeleton width={220} height={18} />
+      <Skeleton width={160} height={12} />
+      <Skeleton width="100%" height={36} />
+    </div>
+    <RowListSkeleton detail className="listening-replay-list" />
   </div>
 }

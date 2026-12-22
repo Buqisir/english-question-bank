@@ -35,6 +35,13 @@ html[data-page-veil] header.topbar {
   margin-block-start: var(--eqb-space-5);
 }
 
+/* 草稿卷的壳：正文是一整张桌面，没有页标题那一栏，等待点放在纸会出现的地方正中（原来贴在窗口左上角，BUB-583）。 */
+main[data-page-shell-placeholder].draft-workbench-shell {
+  display: grid;
+  justify-items: center;
+  padding-block-start: calc(var(--eqb-space-5) * 4);
+}
+
 /* 整卷页的壳：整卷页的样式（paperBrowsePage.css）跟着整卷页的代码块一起到，壳先出来时还没有它，
  * 等待点会先贴在左上角、样式一到再挪 24px（手机 12px）（Fable 复量，浏览→整卷冷开）。
  * 这里先给出和 .paper-browse-skeleton-shell 一样的内边距（值以 paperBrowsePage.css 为准，改那边要一起改）。 */

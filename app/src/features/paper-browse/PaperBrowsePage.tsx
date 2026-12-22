@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -71,6 +71,7 @@ import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
 import type { ObjectiveTeachingView } from '../paper-intelligence/objectiveTeachingContentAdapter.ts'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
@@ -112,7 +113,7 @@ import {
   grammarFillRhythm,
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
-import { errorText, isBrowserNetworkFailure, isChineseReason } from '../shared/errorCopy'
+import { errorCopy, errorText, isBrowserNetworkFailure, isChineseReason, type ErrorCopy } from '../shared/errorCopy'
 import { tracePaperOpen } from '../../services/paperOpenTrace'
 import { ApiError, apiFetch, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import {
@@ -1611,6 +1612,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [error, setError] = useState<string | null>(null)
   // 拒绝的原文（英文契约原因、接口原话）不给老师看，只挂在出错区的 data-error-reason 上，给控制台和校验脚本对照。
   const [errorReason, setErrorReason] = useState('')
+  // 出错画哪一张、给哪个键：不在了的画空贝壳；一时没连上的给「重试」。
+  const [errorState, setErrorState] = useState<Pick<ErrorCopy, 'kind' | 'retryable'>>({ kind: 'unknown', retryable: true })
   const [analysisPdfBusy, setAnalysisPdfBusy] = useState(false)
   const analysisPdfSlow = useSlowWait(analysisPdfBusy)
   const [analysisPdfError, setAnalysisPdfError] = useState('')
@@ -2088,8 +2091,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const crashed = !isBrowserNetworkFailure(e)
           && (e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError)
         console.error('PaperBrowse load failed:', e)
-        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : errorText(e, { subject: '这份卷' }))
+        const copy = errorCopy(e, { subject: '这份卷' })
+        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : copy.text)
         // 只记错误码和服务器的短原因（前端有意拒绝时是那句原因），不记整段异常和代码崩溃原文。
+        setErrorState(crashed ? { kind: 'rejected', retryable: false } : copy)
         setErrorReason(e instanceof ApiError ? [e.code, e.serverMessage].filter(Boolean).join(' ')
           : crashed || !(e instanceof Error) ? '' : e.message)
         setSettledTargetKey(productTargetKey)
@@ -5549,15 +5554,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {embeddedReview ? renderEmbeddedToolbar?.()
           : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <ErrorSurface className="paper-browse-error" data-error-reason={errorReason || undefined}>
-          {/* 共用提示行：哪里没成功、东西还在不在（自己的话），后面是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
-              不登服务器英文原话和状态码（2026-12-02），行尾「返回找题」。 */}
-          <Notice
-            kind="error"
-            detail={error || null}
-            action={{ label: embeddedReview ? '返回列表' : '返回找题', icon: <ArrowLeft size={16} aria-hidden="true" />, onClick: onBackToWorkbench }}
-          >
-            整卷预览没打开，题库和草稿卷都没动
-          </Notice>
+          {/* 哪里没成功、东西还在不在（自己的话），中间是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
+              不登服务器英文原话和状态码（2026-12-02）。再试有用的给「重试」，没用的给「返回找题」；审阅里嵌的预览不整页刷新。 */}
+          <EmptyState scene={errorState.kind === 'not-found' ? 'gone' : 'offline'} role="alert" action={errorState.retryable && !embeddedReview
+            ? { label: '重试', onClick: () => window.location.reload() }
+            : { label: embeddedReview ? '返回列表' : '返回找题', onClick: onBackToWorkbench }}>
+            {errorState.kind === 'not-found' ? `${error}。` : `整卷预览没打开${error ? `：${error}` : ''}。题库和草稿卷都没动。`}
+          </EmptyState>
         </ErrorSurface>
       </div>
     )

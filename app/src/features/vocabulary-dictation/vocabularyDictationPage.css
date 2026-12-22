@@ -370,8 +370,7 @@
 
 .vocabulary-dictation-complete button,
 .vocabulary-dictation-answer-confirm button,
-.vocabulary-dictation-resume button,
-.vocabulary-dictation-message button {
+.vocabulary-dictation-resume button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -448,8 +447,7 @@
   line-height: 1.5;
 }
 
-.vocabulary-dictation-resume,
-.vocabulary-dictation-message {
+.vocabulary-dictation-resume {
   display: grid;
   place-items: center;
   min-height: min(520px, calc(100vh - 120px));
@@ -457,13 +455,11 @@
   text-align: center;
 }
 
-.vocabulary-dictation-resume > svg,
-.vocabulary-dictation-message svg {
+.vocabulary-dictation-resume > svg {
   color: var(--ink);
 }
 
-.vocabulary-dictation-resume h1,
-.vocabulary-dictation-message h1 {
+.vocabulary-dictation-resume h1 {
   margin-top: 18px;
 }
 
@@ -471,34 +467,8 @@
   margin-top: 24px;
 }
 
-.vocabulary-dictation-message {
-  min-height: 100vh;
-  background: var(--surface);
-}
-
-.vocabulary-dictation-message > div {
-  width: min(420px, 100%);
-}
-
-.vocabulary-dictation-message h1 {
-  margin-bottom: 8px;
-  color: var(--ink-strong);
-  font-size: 28px;
-}
-
-.vocabulary-dictation-message p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.vocabulary-dictation-message button {
-  margin-top: 22px;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .vocabulary-dictation-page button:hover:not(:disabled),
-  .vocabulary-dictation-message button:hover {
+  .vocabulary-dictation-page button:hover:not(:disabled) {
     border-color: transparent;
     background: var(--eqb-color-state-hover);
   }
