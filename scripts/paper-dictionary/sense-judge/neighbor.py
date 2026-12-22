@@ -33,7 +33,8 @@ CENTRE_MARGIN = 0.06
 def load_model():
     import torch
     from transformers import AutoModel, AutoTokenizer
-    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    # 读题和写回同时算向量时，两边线程数加起来别超过核数，超了会慢十几倍（12-21 实测）。
+    torch.set_num_threads(int(os.environ.get('OTTER_SENSE_THREADS') or os.cpu_count() or 1))
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     model = AutoModel.from_pretrained(MODEL, revision=REVISION, output_hidden_states=True).eval()
     return torch, tok, model
