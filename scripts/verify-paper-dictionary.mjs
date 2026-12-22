@@ -38,6 +38,8 @@ import { isStemExample, openOtterDictionary, openOtterDictionaryAsync, OTTER_OCC
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
+import { createIndexMatcher, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
+import { readSharedForms } from '../server/paper-dictionary/sharedForms.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 
@@ -1283,6 +1285,56 @@ evilRuntime.close()
       activeSource = phraseSource
       sideIndex.close()
     }
+  }
+  {
+    // 同形词（shared-forms.json 的 forms：confused、bored、found……）两个词条都是候选时的卷面点词，用真词条、真匹配器全表过一遍：
+    // 已判的位置重建后仍收成一行、带本文义（判给哪个词条就是哪个）；没判的给词头和词形完全相同的词条，不标本文义。
+    const { forms } = readSharedForms(rootDir)
+    const matchReal = createIndexMatcher(readMatchEntries(rootDir))
+    const realRuntime = createPaperDictionaryRuntime({ rootDir, loadSource: () => activeSource,
+      env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' } })
+    const entrySense = entryId => JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/entries', `${entryId.replace(':', '-')}.json`), 'utf8')).senses[0].senseId
+    const cases = [...forms].flatMap(([form, [own, ...others]]) => [
+      { form, text: `Look, ${form} again.`, judged: null, want: own },
+      ...[own, ...others].map(entryId => ({ form, text: `Look, ${form} again.`, judged: entryId, sense: entrySense(entryId), want: entryId })),
+    ]).map((item, at) => ({ ...item, at, start: item.text.indexOf(item.form) }))
+    const index = openOtterIndex({ filePath: path.join(temp, 'otter-shared-forms.sqlite') })
+    index.setMeta('index_enabled', '1')
+    const paperId = 'paper-shared-forms'
+    const meta = { paperId, versionName: 'v1', publicationDigest: 'd', visibility: 'public', tier: 'gaokao', year: 2025, title: paperId, shortTitle: paperId, matcherVersion: 'm' }
+    const blocks = cases.map(({ at, text }) => ({ blockKey: `k-${at}`, ordinal: at, groupId: 'g', groupType: 'reading', blockKind: 'paragraph',
+      locator: `p${at}`, text, blockHash: hashPhraseBlock(text) }))
+    const rowsNow = cases.flatMap(({ at, text }) => matchReal(paperId, { raw: text, groupId: 'g', kind: 'paragraph', id: `p${at}`, hash: hashPhraseBlock(text) })
+      .filter(row => !matchReal.phraseIds.has(row.entryId)).map(row => ({ ...row, blockKey: `k-${at}` })))
+    const twoCandidates = cases.filter(({ at, form }) => rowsNow.filter(row => row.blockKey === `k-${at}` && row.surface === form && row.ambiguous).length < 2)
+    check('every form in shared-forms.json is matched to both of its entries', !twoCandidates.length, JSON.stringify(twoCandidates.slice(0, 5)))
+    // 先按只有一个词条认领时的样子建好、判好，再用现在的匹配结果重建。
+    index.replacePaper(meta, blocks, cases.map(({ at, form, start, want }) => ({ blockKey: `k-${at}`, sentence: 1, sentenceStart: 0, start, end: start + form.length, surface: form, entryId: want })))
+    index.writeSenseAnnotations(cases.filter(item => item.judged).map(({ at, form, text, start, judged, sense }) => ({ paperId, blockKey: `k-${at}`, sentence: 1, start,
+      end: start + form.length, entryId: judged, senseId: sense, blockHash: hashPhraseBlock(text) })), { source: 'editor' })
+    index.replacePaper(meta, blocks, rowsNow)
+    const reads = createOtterReads({ rootDir })
+    shareInsightsClient(() => ({ inFlight: () => [], halted: () => false, call: async (side, op, args) => structuredClone(reads.at(side, args)) }))
+    const wrong = []
+    try {
+      activeSource = { ...phraseSource, paperId, streams: cases.map(({ at, text }) => ({ streamId: `s${at}`, text, role: 'passage-body', groupId: 'g', flow: true,
+        length: text.length, leaves: [{ kind: 'paragraph', id: `p${at}`, start: 0, end: text.length }] })) }
+      for (const { at, form, start, sense = null, want } of cases) {
+        const body = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId, sourceRevision: phraseSource.sourceRevision,
+          segments: [{ streamId: `s${at}`, start, end: start + form.length, selectedText: form }] },
+        { ...phraseContext, paperDictionary: realRuntime, otterIndex: index, resolveDataUserId: () => `shared-${at}` })).parsed
+        if (body?.otter?.entryId !== want || body.otterSenseId !== sense || body.lookupSource !== (sense ? 'side-rows' : 'surface')) {
+          wrong.push({ form, want, sense, got: body?.otter?.entryId, gotSense: body?.otterSenseId, from: body?.lookupSource ?? body?.error })
+        }
+      }
+    } finally {
+      shareInsightsClient(null)
+      activeSource = phraseSource
+      realRuntime.close()
+      index.close()
+    }
+    check('a judged shared form keeps its in-text sense after a rebuild; an unjudged one opens the entry spelled like it',
+      !wrong.length, `${wrong.length}/${cases.length} ${JSON.stringify(wrong.slice(0, 8))}`)
   }
   const get = (pathname, params) => {
     const response = createResponse()
