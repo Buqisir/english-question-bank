@@ -55,6 +55,8 @@ export function upgradePackReserveMb(env = process.env) {
 // sibling leaf <unit>/pdf-pack with its own memory.high/max and no swap, so
 // reclaim and an OOM kill stay inside the build and never reach main. Any
 // failure to set it up leaves the build where it is (the path before C).
+// Defaults (production, 2026-12-22, 3 large papers): one build peaked at 0.80–0.85 GB
+// anon (node 0.65, Chromium 0.22), about 0.95 GB with page cache; high is that x 1.2 and more.
 export function upgradePackCgroupLimits(env = process.env) {
   if (String(env.EQB_PDF_PACK_CGROUP ?? 'on').trim() === 'off') return null
   const highMb = budget(env, 'EQB_PDF_PACK_CGROUP_HIGH_MB', 1280, 256, 8192)
