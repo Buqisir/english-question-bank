@@ -711,7 +711,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     // Spec S8 / D8: the server decides the category; public publication then runs the
     // Owner publication path under the import account's name.
     async promoteAgentHard(paperId, revisionId, input, actor) {
-      const prepared = prepareAgentHardPublication({ store: getStore(), paperId, revisionId, input, actor,
+      const prepared = await prepareAgentHardPublication({ store: getStore(), paperId, revisionId, input, actor,
         openDatabase: options => openPromotionBank(config, options) })
       let result
       try { result = await start(paperId, 'owner_publish', { ...prepared.publish, revisionId }, actor, null,

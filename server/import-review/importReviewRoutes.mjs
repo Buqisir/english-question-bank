@@ -5,6 +5,7 @@ import {
   readFileSync,
 } from 'node:fs'
 import path from 'node:path'
+import { pipeline } from 'node:stream/promises'
 
 import { stripPrintedQuestionMarks } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -24,7 +25,7 @@ import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
 import { FILE_PART_BYTES, receiveReviewFilePart } from '../import-ops/reviewFileParts.mjs'
 import { reviewUploadMetrics } from './reviewUploadMetrics.mjs'
-import { sendListeningAudioFile } from '../paper-import/paperAssetStatic.mjs'
+import { sendListeningAudio } from '../paper-import/paperAssetStatic.mjs'
 import { FIXED_PAGINATION_EDITIONS } from '../paper-import/paginationPlan.mjs'
 import { frozenProductResult, PRODUCT_MANIFEST } from '../paper-import/frozenProducts.mjs'
 import { frozenProductInventory, frozenProductLabel, manifestProductFiles } from '../paper-import/pdfProductSet.mjs'
@@ -116,18 +117,19 @@ export function isHumanReviewOwner(context) {
   return context.session?.role === 'owner' && context.session?.accountKind !== 'import_agent'
 }
 
-export function readReviewProductInventory(store, revisionId) {
-  const { revision, filePath } = store.verifiedFileForRead(revisionId, PRODUCT_MANIFEST)
+export async function readReviewProductInventory(store, revisionId) {
+  const { revision, bytes } = await store.readVerifiedFile(revisionId, PRODUCT_MANIFEST)
   if (revision.reviewKind !== 'candidate') {
     throw reviewError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required', 409)
   }
-  const manifest = JSON.parse(readFileSync(filePath, 'utf8'))
+  const manifest = JSON.parse(bytes)
   const expectedFiles = manifestProductFiles(manifest)
   if (manifest.paperId !== revision.manifest.paperId || manifest.files?.length !== expectedFiles.length) {
     throw reviewError('FROZEN_PRODUCTS_INVALID', 'Frozen product inventory differs from its revision', 409)
   }
   for (const [index, expected] of expectedFiles.entries()) {
-    const { file } = store.verifiedFileForRead(revisionId, expected.path)
+    const { file, close } = await store.openVerifiedFile(revisionId, expected.path)
+    await close()
     const product = manifest.files[index]
     if (product.path !== expected.path || product.sha256 !== file.sha256 || product.byteLength !== file.byteLength) {
       throw reviewError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Frozen product differs from its revision', 409)
@@ -274,6 +276,17 @@ function sendBinary(
   response.end(body)
 }
 
+/** sendBinary for a readable: same headers; a failure after them cuts the response. */
+async function sendBinaryStream(response, open, contentType, fileName) {
+  response.writeHead(200, {
+    'cache-control': 'no-store',
+    'content-disposition': `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+    'content-type': contentType,
+  })
+  // Opened after the headers: a header that cannot be written leaves the file to its owner.
+  await pipeline(open(), response).catch(() => response.destroy())
+}
+
 function reviewError(code, message, status) {
   const error = new Error(message)
   error.code = code
@@ -318,15 +331,15 @@ function assertCandidateProjection(result) {
   return result
 }
 
-function frozenProductForRevision(store, revisionId, edition) {
+async function frozenProductForRevision(store, revisionId, edition) {
   frozenProductLabel(edition)
-  const { revision, filePath: manifestPath } = store.verifiedFileForRead(revisionId, PRODUCT_MANIFEST)
+  const { revision, bytes: manifestBytes } = await store.readVerifiedFile(revisionId, PRODUCT_MANIFEST)
   if (revision.reviewKind !== 'candidate') {
     throw reviewError('IMPORT_REVIEW_CANDIDATE_REQUIRED', 'A finalized Candidate is required', 409)
   }
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  const manifest = JSON.parse(manifestBytes)
   const relativePath = `products/${edition}.pdf`
-  const { file, filePath } = store.verifiedFileForRead(revisionId, relativePath)
+  const { file, bytes } = await store.readVerifiedFile(revisionId, relativePath)
   const expected = manifest.files.find(file => file.path === relativePath)
   if (expected?.sha256 !== file.sha256 || expected?.byteLength !== file.byteLength) {
     throw reviewError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Frozen product differs from its revision', 409)
@@ -334,7 +347,7 @@ function frozenProductForRevision(store, revisionId, edition) {
   return { revision,
     sourceReferencesDigest: revision.manifest.files.find(file => file.path === SOURCE_REFERENCES_FILE)?.sha256 || '',
     rendered: frozenProductResult({
-    manifest, bytes: { [relativePath]: readFileSync(filePath) },
+    manifest, bytes: { [relativePath]: bytes },
   }, edition) }
 }
 
@@ -462,7 +475,7 @@ export function createImportReviewRoutes({
   const fixedEdition = (revisionId, projection, edition) => renderReviewFixedEdition(projection, edition, buildPrintHtml,
     undefined, { studentHtml: async includeListening => String(await printHtml(revisionId, projection, 'student', includeListening)) })
 
-  function correctionSummary(paperId, revisionId) {
+  async function correctionSummary(paperId, revisionId) {
     const detail = store.paperDetail(paperId, { includeProjection: false })
     const revisions = detail.revisions.filter(revision => revision.reviewKind === 'candidate' && revision.finalizedAt)
     const current = revisions.find(revision => revision.id === revisionId)
@@ -500,7 +513,7 @@ export function createImportReviewRoutes({
     const declaration = read(current)
     for (const entry of declaration?.corrections || []) before.delete(entry.questionId)
     const currentAnswers = before.size
-      ? store.productPreviewForRevision(revisionId).preview.paperAsset.answerKey.answers
+      ? (await store.productPreviewForRevisionAsync(revisionId)).preview.paperAsset.answerKey.answers
       : undefined
     const edits = revision => olderFile(revision, SPELLING_REVIEW_FILE)?.listeningEdits ?? []
     const currentEdits = edits(current)
@@ -545,15 +558,17 @@ export function createImportReviewRoutes({
     context.sendJson(response, result.status === 'published' ? 201 : 200, result)
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/confirmation$/, route(({ response, context, match }) => {
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/confirmation$/, route(async ({ response, context, match }) => {
     if (!scopedPublicationEnabled) throw reviewError('IMPORT_REVIEW_SCOPED_PUBLICATION_DISABLED', 'Scoped publication is disabled', 404)
     if (!requireOwner(response, context)) return
+    const subject = store.publicationRequest(match[1])
+    const { corrections, listeningEdits } = await correctionSummary(subject.paperId, subject.revisionId)
+    // Read again: the summary may take a moment and the request can change state meanwhile.
     const request = store.publicationRequest(match[1])
     const hasAnalyses = Boolean(request.analysisDigest)
     const expired = Date.parse(request.expiresAt) <= Date.now()
     const disabled = expired || request.state !== 'pending'
     const preview = `/?view=paper-browse&paperId=${encodeURIComponent(request.paperId)}&reviewRevision=${encodeURIComponent(request.revisionId)}`
-    const { corrections, listeningEdits } = correctionSummary(request.paperId, request.revisionId)
     sendHtml(response, `<!doctype html><html lang="zh-CN"><head>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>确认试卷与发布</title>
 <style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#F3F6F0;color:#191D18;font:14px/1.55 Inter,'PingFang SC',system-ui,sans-serif}.page{max-width:680px;margin:0 auto;padding:64px 24px 80px}.eyebrow{font-size:12px;color:#60665C}.sheet{margin-top:16px;padding:32px;background:#FAFCF8;border:1px solid #D5DACF;border-radius:12px}h1{font-size:24px;line-height:1.25;margin:8px 0}a{color:#191D18;text-underline-offset:3px}.steps{display:grid;gap:24px;margin-top:32px}.step{padding-top:24px;border-top:1px solid #E3E8DF}.step h2{font-size:16px;margin:0 0 8px}.muted{color:#60665C}button{font:inherit;font-weight:600;padding:9px 16px;border:1px solid #191D18;border-radius:8px;background:#191D18;color:#FAFCF8}button:disabled{border-color:#D5DACF;background:#E5EAE1;color:#60665C}details{margin-top:28px;color:#60665C}code{font-size:12px;overflow-wrap:anywhere}.state{margin-top:20px}#revoke{background:transparent;color:#60665C;border-color:#D5DACF}@media(max-width:560px){.page{padding:24px 16px}.sheet{padding:24px 20px}}</style>
@@ -1065,11 +1080,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     })
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/answer-corrections$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-reviews\/papers\/([^/]+)\/revisions\/([^/]+)\/answer-corrections$/, route(async ({
     response, context, match,
   }) => {
     if (!requireOwner(response, context)) return
-    context.sendJson(response, 200, correctionSummary(decodeURIComponent(match[1]), match[2]))
+    context.sendJson(response, 200, await correctionSummary(decodeURIComponent(match[1]), match[2]))
   })))
 
   // Spec docs/cuts/agent-soft-publish S1 (Owner 2026-12-07): an import account
@@ -1318,13 +1333,13 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     ) })
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/consumption$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/consumption$/, route(async ({
     response,
     context,
     match,
   }) => {
     if (!requireReviewer(response, context)) return
-    const { preview, compatibility } = store.productPreviewForRevision(match[1])
+    const { preview, compatibility } = await store.productPreviewForRevisionAsync(match[1])
     response.setHeader?.('x-eqb-review-compatibility', compatibility.result)
     response.setHeader?.('x-eqb-review-reason', compatibility.reasonCode)
     context.sendJson(response, 200, preview.consumption)
@@ -1466,7 +1481,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 200, projection.sourceReferences)
       return
     }
-    const { preview, compatibility } = store.productPreviewForRevision(match[1])
+    const { preview, compatibility } = await store.productPreviewForRevisionAsync(match[1])
     response.setHeader?.('x-eqb-review-compatibility', compatibility.result)
     response.setHeader?.('x-eqb-review-reason', compatibility.reasonCode)
     if (match[2] === 'paper-asset.json') {
@@ -1485,12 +1500,12 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, sidecarMatch[1] === 'listening-analysis-v1.json' ? stripPrintedQuestionMarks(sidecar) : sidecar)
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/products$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/products$/, route(async ({
     response, context, match,
   }) => {
     if (!requireReviewer(response, context)) return
     const revisionId = decodeURIComponent(match[1])
-    context.sendJson(response, 200, readReviewProductInventory(store, revisionId))
+    context.sendJson(response, 200, await readReviewProductInventory(store, revisionId))
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/pagination$/, route(async ({
@@ -1514,7 +1529,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       if (url.searchParams.has('version') || url.searchParams.has('pageLayout')) {
         throw reviewError('IMPORT_REVIEW_EDITION_INVALID', 'edition 不与旧 version/pageLayout 混用', 400)
       }
-      const { rendered } = frozenProductForRevision(store, match[1], url.searchParams.get('edition'))
+      const { rendered } = await frozenProductForRevision(store, match[1], url.searchParams.get('edition'))
       sendHtml(response, rendered.paginatedHtml)
       return
     }
@@ -1543,7 +1558,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         throw reviewError('IMPORT_REVIEW_EDITION_INVALID', 'edition 不与旧 version/pageLayout 混用', 400)
       }
       const edition = url.searchParams.get('edition')
-      const { revision, sourceReferencesDigest, rendered } = frozenProductForRevision(store, match[1], edition)
+      const { revision, sourceReferencesDigest, rendered } = await frozenProductForRevision(store, match[1], edition)
       const title = revision.manifest.paperName.replace(/[\\/:*?"<>|]/g, '-')
       sendBinary(response, rendered.pdfBytes, 'application/pdf', `${title}-${frozenProductLabel(edition)}.pdf`, 'inline', {
         'x-eqb-pagination-edition': edition,
@@ -1579,7 +1594,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     sendBinary(response, pdf, 'application/pdf', `${projection.paperId}-${version}.pdf`)
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/(?:import-agent-reviews|import-review-preview)\/revisions\/([^/]+)\/files$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/(?:import-agent-reviews|import-review-preview)\/revisions\/([^/]+)\/files$/, route(async ({
     request,
     response,
     url,
@@ -1600,14 +1615,30 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 403, { error: 'forbidden' })
       return
     }
+    if (response.destroyed) return
     const relativePath = url.searchParams.get('path') || ''
-    const { file, filePath, readBytes } = store.verifiedFileForRead(match[1], relativePath)
-    if (filePath && file.role === 'listening_audio_playback' && file.mediaType === 'audio/mpeg') {
-      sendListeningAudioFile(request, response, filePath, { cacheControl: 'private, no-store' })
-      return
+    // BUB-584: the whole file is checked before the first header; a client that
+    // leaves stops the reading, and every way out closes the file.
+    const gone = new AbortController()
+    const leave = () => gone.abort()
+    response.once?.('close', leave)
+    let verified
+    try {
+      verified = await store.openVerifiedFile(match[1], relativePath, { signal: gone.signal })
+      const { file, stream } = verified
+      if (!verified.compressed && file.role === 'listening_audio_playback' && file.mediaType === 'audio/mpeg') {
+        await sendListeningAudio(request, response, { byteLength: file.byteLength, open: stream },
+          { cacheControl: 'private, no-store' })
+        return
+      }
+      // Storage rule S4: a compressed file is served as its original bytes.
+      await sendBinaryStream(response, stream, file.mediaType, path.basename(file.path))
+    } catch (error) {
+      if (!gone.signal.aborted) throw error
+    } finally {
+      response.off?.('close', leave)
+      await verified?.close()
     }
-    // Storage rule S4: a compressed file is served as its original bytes.
-    sendBinary(response, filePath ? readFileSync(filePath) : readBytes(), file.mediaType, path.basename(file.path))
   })))
 
   // BUB-524 stage B: build / roll back one paper's PDF upgrade pack (the three

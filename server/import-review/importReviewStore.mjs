@@ -4,12 +4,8 @@ import { ensurePromotionOperationShape, linkPromotionOperation, operationForExec
   promotionOperationError, publicPromotionAncestors, publicPromotionGuardId, readPromotionOperation,
   matchesPublicPromotionGuard, matchesPublicPromotionSource } from './promotionOperationStore.mjs'
 import { createHash, randomUUID } from 'node:crypto'
-import { readFile as readFileAsync } from 'node:fs/promises'
-import { gunzip } from 'node:zlib'
-import { promisify } from 'node:util'
 import {
   closeSync,
-  createReadStream,
   existsSync,
   mkdirSync,
   openSync,
@@ -23,6 +19,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { MEDIA_AI_CONFIRMATION_CHECKS } from '../../shared/paper-canonical/mediaPresentation.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { gunzipReviewFile, readReviewFileSync, reviewFileAtRest } from './reviewFileAtRest.mjs'
+import { openVerifiedReviewFile, storedReviewFileDigest } from './verifiedReviewFile.mjs'
 import { OCR_NUMBERING_REPORT_VERSION, validateOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
@@ -924,13 +921,6 @@ function sha256File(filePath) {
     return `sha256:${hash.digest('hex')}`
   } finally { closeSync(descriptor) }
 }
-async function sha256FileAsync(filePath) {
-  const hash = createHash('sha256')
-  for await (const chunk of createReadStream(filePath, { highWaterMark: 64 * 1024 })) {
-    hash.update(chunk)
-  }
-  return `sha256:${hash.digest('hex')}`
-}
 
 // Storage rule S4: digest of a stored revision file's original bytes, whether
 // it rests whole or compressed (reviewFileAtRest.mjs).
@@ -938,19 +928,6 @@ function storedFileSha(atRest, file) {
   return atRest.compressed
     ? sha256(gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength))
     : sha256File(atRest.filePath)
-}
-// Decompresses on the thread pool so a large legacy rule file does not block
-// the event loop; output past the manifest length counts as changed.
-const gunzipAsync = promisify(gunzip)
-async function storedFileShaAsync(atRest, file) {
-  if (!atRest.compressed) return sha256FileAsync(atRest.filePath)
-  try {
-    return sha256(await gunzipAsync(await readFileAsync(atRest.filePath), { maxOutputLength: file.byteLength + 1 }))
-  } catch (error) {
-    // Undecodable or oversized output means changed bytes; I/O errors surface.
-    if (/^Z_/.test(error?.code || '') || error?.code === 'ERR_BUFFER_TOO_LARGE') return null
-    throw error
-  }
 }
 
 export function createImportReviewStore({
@@ -1424,7 +1401,7 @@ export function createImportReviewStore({
     const files = storedRevisionFiles(revision)
     for (const file of files) {
       const atRest = storedRevisionFileAtRest(revision, file)
-      if (await storedFileShaAsync(atRest, file) !== file.sha256) {
+      if (await storedReviewFileDigest(atRest, file) !== file.sha256) {
         throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', `Stored file changed: ${file.path}`)
       }
     }
@@ -2238,6 +2215,14 @@ export function createImportReviewStore({
     return { revision, preview, compatibility: withDb(false, db => compatibilityFor(db, revision)) }
   }
 
+  // The request-path twin: the same checks, hashing the revision's files (65 MB
+  // median, 160 MB at most in production) without holding the event loop.
+  async function productPreviewForRevisionAsync(revisionId) {
+    const { revision, preview } = storedProductPreviewForRevision(revisionId)
+    await assertStoredRevisionFilesAsync(revision)
+    return { revision, preview, compatibility: withDb(false, db => compatibilityFor(db, revision)) }
+  }
+
   function originalReviewEvidenceForRevision(revisionId) {
     const { revision, preview } = productPreviewForRevision(revisionId)
     const baseline = withDb(false, db => checkedStoredReviewSubject(db.prepare(
@@ -2251,7 +2236,7 @@ export function createImportReviewStore({
     return { revision, preview, subject: baseline.subject }
   }
 
-  function verifiedFileForRead(revisionId, relativePath) {
+  function finalizedRevisionFile(revisionId, relativePath) {
     const revision = getRevision(revisionId)
     const file = Array.isArray(revision?.manifest?.files)
       ? revision.manifest.files.find(file => file?.path === relativePath)
@@ -2260,17 +2245,38 @@ export function createImportReviewStore({
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision file not found', 404)
     }
     const atRest = reviewFileAtRest(resolveReviewFile(revisionDirectory(revisionId), relativePath), relativePath)
+    return { revision, file, atRest }
+  }
+  const changedRevisionFile = () =>
+    storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+
+  // BUB-584: how a request serves or checks a revision file (verifiedReviewFile.mjs).
+  // The caller must close() the result unless it streams it.
+  async function openVerifiedFile(revisionId, relativePath, { signal, keepBytes } = {}) {
+    const { revision, file, atRest } = finalizedRevisionFile(revisionId, relativePath)
+    return { revision, file, ...await openVerifiedReviewFile({ atRest, file, changed: changedRevisionFile, signal, keepBytes }) }
+  }
+  async function readVerifiedFile(revisionId, relativePath) {
+    const { revision, file, bytes, close } = await openVerifiedFile(revisionId, relativePath, { keepBytes: true })
+    await close()
+    return { revision, file, bytes: bytes() }
+  }
+
+  // Synchronous: small JSON files and the publication process only. A request
+  // that serves a file or checks a large one uses openVerifiedFile.
+  function verifiedFileForRead(revisionId, relativePath) {
+    const { revision, file, atRest } = finalizedRevisionFile(revisionId, relativePath)
     if (atRest?.compressed) {
       // Storage rule S4: hand out the original bytes; there is no whole file to stream.
       const bytes = gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength)
       if (bytes.byteLength !== file.byteLength || sha256(bytes) !== file.sha256) {
-        throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+        throw changedRevisionFile()
       }
       return { revision, file, filePath: null, readBytes: () => bytes }
     }
     const filePath = atRest?.filePath
     if (!filePath || statSync(filePath).size !== file.byteLength || sha256File(filePath) !== file.sha256) {
-      throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+      throw changedRevisionFile()
     }
     return { revision, file, filePath, readBytes: () => readFileSync(filePath) }
   }
@@ -4274,6 +4280,7 @@ export function createImportReviewStore({
     cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size }),
     prepareProductPreview,
     productPreviewForRevision,
+    productPreviewForRevisionAsync,
     originalReviewEvidenceForRevision,
     sealedPublicationCommitmentForRevision,
     projectionForRevision,
@@ -4287,6 +4294,8 @@ export function createImportReviewStore({
     withPromotionContentGuard,
     releaseShippingGuard,
     verifiedFileForRead,
+    openVerifiedFile,
+    readVerifiedFile,
     revisionDirectory,
     updateIssue,
     updateIssueAsync,

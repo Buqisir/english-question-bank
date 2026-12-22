@@ -1392,7 +1392,7 @@ function analysisDigestAt(baseDir) {
 async function requestReviewAsset(projection, relativePath, session) {
   const pathname = `/api/import-review-preview/revisions/rev-fixture/asset/${relativePath}`
   const routes = createImportReviewRoutes({
-    getStore: () => ({ productPreviewForRevision: () => ({ preview: {
+    getStore: () => ({ productPreviewForRevisionAsync: async () => ({ preview: {
       paperAsset: projection.paperAsset,
       analysisSidecars: projection.analysisSidecars,
     } }) }),

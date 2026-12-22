@@ -63,6 +63,7 @@ const YIELDERS = {
   'server/paper-dictionary/otterWriter.mjs': 'dictionary writer: its work runs in its own worker, this side waits for the lock',
   'server/import-review/runReviewCompatibilityWorker.mjs': 'its own process',
   'server/search/passageLocateWriter.mjs': 'passage locate: runs in its own worker',
+  'server/import-review/verifiedReviewFile.mjs': 'sends one request its own file, one piece per turn',
   'server/paper-dictionary/otterIndexer.mjs': 'dictionary writer: runs in its own worker',
   'server/paper-dictionary/extraEntries.mjs': 'dictionary writer: runs in its own worker',
   'server/paper-dictionary/otter.mjs': 'default for scripts; the server passes its queue (loadOtterAsync in api.mjs)',
