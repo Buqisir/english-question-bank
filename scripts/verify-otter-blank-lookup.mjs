@@ -205,6 +205,12 @@ try {
     [['block:p:cloze:1', 'She 41 home and', [41]], ['block:p:cloze:2', '42 the door.', [42]]])
   const back = locateFocusWord({ streams: [joined] }, { paragraphId: 'block:p:cloze:2', sentence: 1, start: 11, end: 15, word: 'door' })
   assert.equal(joined.text.slice(back.start, back.end), 'door', '后半块的位置也跳得回来')
+  // 续写材料的折行合段也按原块切开（2026-12-22 生产统计剩下的 28 段都是这类）。
+  const material = [inline('block:p:writing:3', 1, 'If you’re willing'), { kind: 'text', nodeId: 'text:paragraph-join:k:separator:1', text: ' ' }, inline('block:p:writing:4', 1, 'to try.')]
+  const [writing] = streamsFromProjectedGroup({ groupId: 'g:writing', groupType: 'writing',
+    materialBlocks: [{ kind: 'paragraph', nodeId: 'block:p:writing:3', role: 'body', text: 'If you’re willing to try.', inlines: material }] })
+  assert.deepEqual(leafPieces(writing.text, writing.leaves[0]).map(item => [item.id, item.text]),
+    [['block:p:writing:3', 'If you’re willing'], ['block:p:writing:4', 'to try.']])
   console.log('ok blank wordings, changed text, joined halves')
 } finally {
   rmSync(temp, { recursive: true, force: true })
