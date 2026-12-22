@@ -46,8 +46,8 @@ export const COVE = {
   petalWhite: '#FFFFFF',
   petalWhiteShade: '#E4EEF2',
   pollen: '#F3D58A',
-  poppy: '#F8E2A8',
-  poppyShade: '#EFCF86',
+  primrose: '#F8E2A8',
+  primroseShade: '#EFCF86',
   lupine: '#B7CBF3',
   lupineShade: '#9DB5EA',
   lavenderShade: '#A9B0EC',
@@ -59,7 +59,7 @@ export const COVE = {
 /** 花瓣三色：正面、背面一层、花心。 */
 export const PETALS: readonly (readonly [string, string, string])[] = [
   [COVE.petalWhite, COVE.petalWhiteShade, COVE.pollen],
-  [COVE.poppy, COVE.poppyShade, COVE.petalWhite],
+  [COVE.primrose, COVE.primroseShade, COVE.petalWhite],
   [COVE.lupine, COVE.lupineShade, COVE.dawnYellow],
   [COVE.lavender, COVE.lavenderShade, COVE.dawnYellow],
   [COVE.sky, COVE.skyShade, COVE.petalWhite],
