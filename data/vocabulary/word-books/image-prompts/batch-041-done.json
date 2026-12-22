@@ -103,5 +103,75 @@
     "seq": 21,
     "outputFile": "otter-custom--s3--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 24,
+    "outputFile": "otter-cut-out--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 25,
+    "outputFile": "otter-cut-up--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 22,
+    "outputFile": "otter-cut-off--s4--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 29,
+    "outputFile": "otter-damn-it--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 26,
+    "outputFile": "otter-cut--s16--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 30,
+    "outputFile": "otter-dance--s4--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 23,
+    "outputFile": "otter-cut-off--s5--b041--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 32,
+    "outputFile": "otter-date--s8--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 33,
+    "outputFile": "otter-day-and-age--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 34,
+    "outputFile": "otter-day-by-day--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 27,
+    "outputFile": "otter-cut--s18--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 31,
+    "outputFile": "otter-dare--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 35,
+    "outputFile": "otter-day-by-day--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 28,
+    "outputFile": "otter-cut--s19--b041--v3.svg",
+    "note": ""
   }
 ]
