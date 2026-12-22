@@ -105,7 +105,8 @@ async function senseQueuePaper(args) {
   try {
     bytes = await runSteps(steps(), { timing, pause: drainQuick })
   } finally {
-    opened.db.exec('ROLLBACK')
+    // 有的错误（读盘失败）SQLite 自己已经回滚；这里再报一次「没有事务」会盖住原来的错误。
+    try { opened.db.exec('ROLLBACK') } catch { /* already rolled back */ }
   }
   return bytes ? { status: 200, body: bytes.buffer, timing } : { status: 404, body: null, timing }
 }
@@ -121,12 +122,21 @@ const indexNow = () => {
   return index
 }
 
+// 分档和全库预算用自己的一条连接：它们让出时手上还开着没读完的查询，SQLite 会让这条连接一直停在旧快照上；
+// 和小请求合用的话，这期间答的点词、听里怎么读都是旧数据。
+let longIndex = null
+const longIndexNow = () => {
+  if (!longIndex?.db) longIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  return longIndex
+}
+
 async function answer({ id, op, args = {} }) {
   try {
     let value
     if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
-    else if (op === 'bands') value = await profiled(() => engine.bands(indexNow()))
-    else if (op === 'precompute') value = await profiled(() => engine.precompute(indexNow(), args))
+    else if (op === 'bands') value = await profiled(() => engine.bands(longIndexNow()))
+    else if (op === 'bandsCached') value = engine.bandsCached(indexNow())
+    else if (op === 'precompute') value = await profiled(() => engine.precompute(longIndexNow(), args))
     else if (op === 'heard') value = engine.heard(indexNow(), args)
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
     else if (op === 'collocations') value = engine.collocations(null, args)
@@ -204,7 +214,7 @@ parentPort.on('message', message => {
     return
   }
   if (message?.op === 'stop') {
-    try { index?.close?.(); queueIndex?.close?.() } catch { /* closing anyway */ }
+    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.() } catch { /* closing anyway */ }
     process.exit(0)
   }
   // 看板：有整表时立刻答；第一次要建整表（冷盘一两秒），在旁边分片建，不占着队列。

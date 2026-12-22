@@ -51,6 +51,7 @@ import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createPassageLocateService } from './search/passageLocateService.mjs'
 import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
+import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
 import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
@@ -5057,6 +5058,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         if (snapshot) logEvent('listening-rec-labels-prewarm', { ...listeningRecLabelStore.lastBuild(), papers: snapshot.stats.indexed })
       })
     }, 8000).unref()
+    // BUB-563: word difficulty of every passage in the dictionary insights worker, once the index is ready,
+    // instead of when the first reader opens a page (they got "still computing" for over a minute). Tests set 0.
+    const insightsWarmMs = Number(process.env.QUESTION_BANK_OTTER_INSIGHTS_WARM_MS ?? 20_000)
+    if (insightsWarmMs > 0) scheduleInsightsWarm(serverContext, { delayMs: insightsWarmMs })
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))

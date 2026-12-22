@@ -20,7 +20,7 @@ import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { BAND_CACHE_FILE, PRECOMPUTED_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
-import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+import { createOtterInsightRoutes, scheduleInsightsWarm } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-worker-')))
@@ -278,6 +278,64 @@ try {
     assert.equal(projected, 2, 'one projection send per worker')
     await client.stop()
     console.log('ok worker respawn: projection sent again, same answer')
+  }
+
+  // ---- 2f. 缓存里的卷全都对不上键（换了已知词口径、整库重新匹配后重启）：不等人打开页面就开始补算（BUB-563），
+  // 补算期间接口给旧结果，不回「还在计算」；补完和原来一样 ----
+  {
+    const stale = JSON.parse(readFileSync(cachePath, 'utf8'))
+    writeFileSync(cachePath, JSON.stringify({ ...stale, papers: stale.papers.map(item => ({ ...item, key: item.key.replace(/^[^|]*/u, 'v0') })) }))
+    logs = []
+    routes = makeRoutes(logs)
+    timings = []
+    let writerBusy = true
+    const warmContext = { ...context, otterIndex: Object.create(index, { writerState: { value: () => ({ reconciling: writerBusy }) } }) }
+    const stop = scheduleInsightsWarm(warmContext, { delayMs: 5, retryMs: 50 })
+    await new Promise(resolve => setTimeout(resolve, 200))
+    assert.equal(logs.length, 0, 'no warm-up while the writer reconciles')
+    writerBusy = false
+    await new Promise(resolve => setTimeout(resolve, 400))
+    const during = await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)
+    assert(!logs.some(line => line.includes('[otter-bands] worker computed')), 'the warm-up run is still going')
+    assert.equal(during.status, 200, 'the old results are served while every paper is computed again')
+    assert.deepEqual(during.body.groups, bands.body.groups)
+    const waitFrom = Date.now()
+    while (!logs.some(line => line.includes(`computed ${paperCount} papers`))) {
+      assert(Date.now() - waitFrom < 240_000, `the warm-up run finishes without a visitor: ${logs.join(' | ')}`)
+      await new Promise(resolve => setTimeout(resolve, 200))
+    }
+    stop()
+    assert.deepEqual((await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)).body.groups, bands.body.groups)
+    console.log('ok warm-up: starts by itself once the writer is idle, old results served meanwhile')
+  }
+
+  // ---- 2g. 分档补算让出时答的小请求读到最新的数据（分档没读完的查询不把别的读取钉在旧快照上） ----
+  {
+    rmSync(cachePath, { force: true })
+    process.env.QUESTION_BANK_OTTER_BANDS_SLICE_MS = '0'
+    const client = createInsightsWorkerClient({ rootDir, paperAssetsDir, logger: { info() {}, warn: console.warn } })
+    await client.call(index, 'warm', {}, { timeoutMs: Infinity })
+    delete process.env.QUESTION_BANK_OTTER_BANDS_SLICE_MS
+    let running = true
+    const run = client.call(index, 'bands', {}, { timeoutMs: Infinity }).finally(() => { running = false })
+    const other = new DatabaseSync(file, { timeout: 5000 })
+    const place = other.prepare(`SELECT o.id, o.paper_id, o.start_cp, b.group_id, b.locator FROM occurrence o
+      JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.role = 'passage' AND o.sentence_start = 0 LIMIT 1`).get()
+    let during = 0
+    for (let n = 1; n <= 40 && running; n++) {
+      other.prepare('UPDATE occurrence SET sense_id = ? WHERE id = ?').run(`w:test#s${n}`, place.id)
+      const at = await client.call(index, 'otterAt', { paperId: place.paper_id, staff: true,
+        spans: [{ groupId: place.group_id, locator: place.locator, from: place.start_cp, to: place.start_cp + 1 }] })
+      if (running) during++
+      assert(at.spans[0].rows.some(row => row.senseId === `w:test#s${n}`), `lookup ${n} during the band run sees the row just written`)
+      await new Promise(resolve => setTimeout(resolve, 7))
+    }
+    assert(during >= 10, `lookups answered while the bands run (${during})`)
+    other.prepare('UPDATE occurrence SET sense_id = NULL WHERE id = ?').run(place.id)
+    other.close()
+    await run
+    await client.stop()
+    console.log(`ok fresh reads: ${during} lookups during a band run saw the row written just before`)
   }
 
   // ---- 3. 缓存文件坏了：当空缓存，在 worker 里重算 ----

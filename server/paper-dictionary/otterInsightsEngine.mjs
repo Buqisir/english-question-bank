@@ -3,7 +3,7 @@
 // 部署后首个请求在主线程卡 7.6 s，之后 40 s 里 40 多次 100–150 ms）。
 //
 // 分档按卷缓存，并落盘成一个 JSON 文件（cachePath）：重启后直接读，只补算键变了的卷。键 = 发布版本、摘要、
-// indexed_at、最近判义时间、已知词口径版本、分档版本、minTokens（见 groupDifficulties）。文件先写临时文件再改名；
+// indexed_at、出现行数、已知词口径版本、分档版本、minTokens（见 groupDifficulties）。文件先写临时文件再改名；
 // 读到坏文件或版本不对的文件当空缓存，在这里重算。
 import { createHash } from 'node:crypto'
 import { closeSync, existsSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
@@ -12,7 +12,7 @@ import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
 import { LONG_OPS, NO_META_OPS } from './otterEntryProjection.mjs'
-import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
+import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
   scanEntryInsights } from './otterInsights.mjs'
 
 export const BAND_CACHE_VERSION = 'otter-band-cache-1'
@@ -287,6 +287,8 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
         entries: { staff: staff.collocations.size, public: open.collocations.size },
         coOptionEntries: { staff: staff.coOptions.size, public: open.coOptions.size } }
     },
+    // 手上已有的分档（缓存文件里的），不算、不要元数据：重启后全量补算没跑完时先给它。
+    bandsCached(index) { return cachedGroupDifficulties(index, { viewer: { staff: true }, cache: bandCache }) },
     // 员工和公开两份一起出（共用按卷缓存）；有卷重算或清出缓存时落盘。
     async bands(index) {
       const { lexicon } = await metaOf()

@@ -194,6 +194,7 @@ function envFor(fixture, port) {
     EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(fixture.tempRoot, 'review-locks'),
     QUESTION_BANK_API_PORT: String(port),
     QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
+    QUESTION_BANK_OTTER_INSIGHTS_WARM_MS: '0',
     // BUB-487: the full list builds in slices; yield at every step so requests interleave.
     QUESTION_BANK_QUESTION_GROUPS_SLICE_MS: '0',
     QUESTION_BANK_SQLITE_JOURNAL: 'wal', // slices only run on a WAL bank, as in production
