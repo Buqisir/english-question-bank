@@ -921,6 +921,7 @@ try {
     assert.deepEqual([down.outcome.status, down.fetched], [503, 1], '5xx: stop at once')
     assert.equal((await readOnce(400)).log.length, 0)
   }
+  await verifyStopFile()
   // 续跑：读了没写完的卷要重读，写完的才跳过。
   const resumed = resumePoint(
     [{ at: '2026-12-21T16:00:00Z', paperId: 'a' }, { at: '2026-12-21T16:01:00Z', paperId: 'b' }, { at: '2026-12-21T15:00:00Z', paperId: 'c' }],
@@ -1065,4 +1066,62 @@ async function verifyJudgedPhraseFixedWords() {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+// 停写标记在时，daily / flush / apply 三条路都发不出请求；进程被暂停再放行（部署守护的做法）也一样；删掉标记才发。
+async function verifyStopFile() {
+  const { spawn } = await import('node:child_process')
+  const { createServer } = await import('node:http')
+  const { once } = await import('node:events')
+  const { inQuietWindow } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const root = mkdtempSync(path.join(tmpdir(), 'otter-stop-file-'))
+  const hits = []
+  const server = createServer((request, response) => {
+    hits.push(`${request.headers['x-run'] ?? ''}${request.method} ${request.url}`)
+    request.resume()
+    request.on('end', () => { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ papers: [], accepted: 1, rejected: [] })) })
+  }).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const row = { paperId: 'p', blockKey: '["g","paragraph","b"]', sentence: 0, start: 0, end: 3, blockHash: 'h', surface: 'run' }
+  const runs = ['daily', 'flush', 'apply'].map(name => {
+    const library = path.join(root, name, 'library'); const work = path.join(root, name, 'work')
+    mkdirSync(library, { recursive: true }); mkdirSync(work)
+    const marker = path.join(library, 'stop-writing.json')
+    writeFileSync(marker, JSON.stringify({ at: '2026-12-21T20:42:00-08:00', reason: 'check' }))
+    writeFileSync(path.join(work, 'queue.json'), '{"items":[],"entries":{}}')
+    writeFileSync(path.join(work, 'auto-rows.ndjson'), JSON.stringify({ ...row, entryId: 'w:run', senseId: 'w:run#s1', source: 'neighbor' }) + '\n')
+    writeFileSync(path.join(work, 'packet.ndjson'), JSON.stringify({ ...row, idx: 0, entries: [{ entryId: 'w:run', senses: [{ senseId: 'w:run#s1' }] }] }) + '\n')
+    writeFileSync(path.join(work, 'answers.ndjson'), '{"idx":0,"pick":"w:run#s1"}\n')
+    if (name === 'flush') writeFileSync(path.join(library, 'paper-held.ndjson'), JSON.stringify({ paperId: 'p', work }) + '\n')
+    const args = { daily: ['daily', '--concentrated', '--max', '1'], flush: ['flush', '--concentrated', '--idle-minutes', '1'], apply: ['apply', work, '--concentrated'] }[name]
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./paper-dictionary/sense-judge/sense-judge.mjs', import.meta.url)), ...args], {
+      env: { ...process.env, EQB_SENSE_BASE: `http://127.0.0.1:${server.address().port}`, EQBANK_AGENT_CLOUD_PASSWORD: 'x', OTTER_SENSE_LIBRARY: library,
+        NO_PROXY: '127.0.0.1', no_proxy: '127.0.0.1' }, stdio: ['ignore', 'ignore', 'pipe'] })
+    const run = { name, child, marker, log: '' }
+    child.stderr.on('data', chunk => { run.log += chunk })
+    return run
+  })
+  const until = async (test, what) => {
+    for (let i = 0; i < 150; i += 1) { if (test()) return; await new Promise(resolve => setTimeout(resolve, 100)) }
+    assert.fail(`${what}\n${runs.map(run => `${run.name}: ${run.log}`).join('\n')}`)
+  }
+  try {
+    await until(() => runs.every(run => run.log.includes('停写标记在')), 'every path waits at the marker')
+    for (const run of runs) run.child.kill('SIGSTOP')
+    for (const run of runs) run.child.kill('SIGCONT')
+    await new Promise(resolve => setTimeout(resolve, 6_000))
+    assert.deepEqual(hits, [], 'nothing is sent while the marker is there, also after stop and continue')
+    for (const run of runs) assert.equal(run.child.exitCode, null, `${run.name} waits instead of ending`)
+    // 只删 flush 的标记：它接着发，另外两条仍不发。
+    rmSync(runs[1].marker)
+    if (!inQuietWindow()) {
+      await until(() => hits.some(hit => hit.includes('POST /api/paper-dictionary/sense-annotations')), 'after the marker is gone the write goes out')
+      assert.equal(hits.filter(hit => hit.includes('GET /api/paper-dictionary')).length, 0, 'daily is still held')
+    }
+  } finally {
+    for (const run of runs) run.child.kill('SIGKILL')
+    server.close()
+    rmSync(root, { recursive: true, force: true })
+  }
+  console.log('ok stop file: daily, flush and apply send nothing while it exists, also after SIGSTOP/SIGCONT')
 }

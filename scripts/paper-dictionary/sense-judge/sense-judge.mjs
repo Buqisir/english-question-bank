@@ -70,7 +70,22 @@ export function justRestarted(startedAt, now = Date.now()) {
   return Number.isFinite(at) && now - at >= 0 && now - at < RESTART_GRACE_MS
 }
 
+// 停写标记（指导验收 12-21）：样本库目录里有 stop-writing.json（{ at, reason }）时，不发写回、也不读题，等到文件被人删掉。
+// 等 Owner 点头或碰停止线时由人写上，脚本只看不删。不靠进程状态：暂停的进程被别的脚本放行、重启后，一样发不出请求。
+export const STOP_FILE = 'stop-writing.json'
+export async function waitStopFile({ file = path.join(LIBRARY, STOP_FILE), pause = sleep } = {}) {
+  let told = false
+  while (existsSync(file)) {
+    if (!told) say(`停写标记在（${file}）：${readFileSync(file, 'utf8').trim()}，不读不写，等它被删掉`)
+    told = true
+    await pause(5_000)
+  }
+  if (told) say('停写标记已删，接着跑')
+  return told
+}
+
 async function api(method, url, body, { restartRetry = CONCENTRATED } = {}) {
+  if (url.includes('/api/paper-dictionary/sense-')) await waitStopFile()
   if (HOLD_WRITES && method !== 'GET' && url.includes('/api/paper-dictionary/')) throw new Error(`--hold-writes 下不许写生产：${method} ${url}`)
   if (!cookie) await login()
   const started = Date.now()
@@ -726,6 +741,7 @@ async function waitQuietWindow() {
 async function waitWriteSlot(rows) {
   const ledger = path.join(LIBRARY, 'sent-ledger.ndjson')
   for (;;) {
+    if (await waitStopFile()) continue
     await waitQuietWindow()
     const lines = readLines(ledger)
     const last = lines.length ? Date.parse(lines.at(-1).at) : 0
@@ -808,6 +824,7 @@ async function takeQueueRead(paperId) {
   const file = readLedgerFile()
   if (CONCENTRATED) {
     for (;;) {
+      await waitStopFile()
       while (inReadQuietWindow()) { say('PT 4:00–4:30 整库自检，读题暂停到 4:30'); await sleep(60_000) }
       const lines = readLines(file)
       const gap = READ_GAP_MS - (Date.now() - (lines.length ? Date.parse(lines.at(-1).at) : 0))
