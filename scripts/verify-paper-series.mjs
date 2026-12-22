@@ -30,7 +30,7 @@ for (const { key, paperIds } of leaves) {
 }
 assert.equal(new Set(leaves.map(leaf => leaf.key)).size, leaves.length, '系列 id 重复')
 assert.deepEqual([...PAPER_SERIES_RULE_KEYS].sort(), leaves.map(leaf => leaf.key).sort(), '每个系列都要有一条新卷判断规则')
-const TEXT_ONLY = ['kangde', 'school.hangzhou2']
+const TEXT_ONLY = ['kangde']
 const iconSource = readFileSync(new URL('../app/src/concierge/SeriesIcon.tsx', import.meta.url), 'utf8')
 const withIcon = [...iconSource.matchAll(/^ {2}'([a-z0-9.]+)': Series\w+,$/gmu)].map(match => match[1])
 assert.deepEqual([...withIcon, ...TEXT_ONLY].sort(), leaves.map(leaf => leaf.key).sort(), '每个系列要么有图标，要么在 TEXT_ONLY 里')
