@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { ensurePaperFontRuns, paperFontsReady, requiredPaperFontRuns, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns, paperFontRunReady, paperFontsReady, requiredPaperFontRuns, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
 import type { PaperFontAsset } from '../../shared-ui/papersurface/paperFontBytes'
 import type { PaperFontRun } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 
@@ -36,13 +36,20 @@ export function useLecturePaperFonts(
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const element = node.parentElement
         const text = node.textContent
-        if (!element || !text?.trim() || element.closest('style, script, [hidden], .visually-hidden, [data-paper-ui]')) continue
-        range.selectNodeContents(node)
-        if (!range.getClientRects().length) continue
+        if (!element || !text?.trim()) continue
         const style = getComputedStyle(element)
         if (style.visibility !== 'visible' || !/EQB (Termes|Source Han Serif)/.test(style.fontFamily)) continue
-        visiblePaperText = true
         const run = { text, bold: Number(style.fontWeight) >= 600, italic: /^(italic|oblique)/.test(style.fontStyle) }
+        // Opening the lecture scans the whole paper in one click, and nearly all
+        // of it is ready. Only text still missing a face, or text that can clear
+        // an earlier failure, needs the costlier look at whether it is painted.
+        const ready = paperFontRunReady(run)
+        if (ready && (visiblePaperText || !failure.current)) continue
+        if (element.closest('style, script, [hidden], .visually-hidden, [data-paper-ui]')) continue
+        range.selectNodeContents(node)
+        if (!range.getClientRects().length) continue
+        visiblePaperText = true
+        if (ready) continue
         const key = JSON.stringify(run)
         // A character no paper face has draws in the fallback font (BUB-372).
         const assets = requiredPaperFontRuns([run])

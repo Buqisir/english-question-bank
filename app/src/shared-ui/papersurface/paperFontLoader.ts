@@ -53,6 +53,9 @@ export class PaperFontError extends Error {
   }
 }
 
+// Spaces, format characters and variation selectors draw nothing of their own.
+const faceless = /[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u
+
 // A character no paper face has is drawn by the CSS fallback (serif) instead
 // of stopping the page (BUB-372: one CO₂ kept whole papers from opening).
 // The import QA gate reports such characters before publication; here each
@@ -106,26 +109,54 @@ function covers(ranges: Range[], code: number) {
   return false
 }
 
+function faceKey(bold: boolean | undefined, italic: boolean | undefined) {
+  return `${bold ? '700' : '400'}:${italic ? 'italic' : 'normal'}`
+}
+
+function assetForCode(key: string, code: number): PaperFontAsset | undefined {
+  const termesFace = termes.get(key)!
+  if (covers(termesFace.ranges, code)) return termesFace.asset
+  const subSupFace = subSup.get(key)!
+  return covers(subSupFace.ranges, code) ? subSupFace.asset : hanByWeight.get(key.slice(0, 3))!.get(code)
+}
+
+// Characters whose face is registered, per face. Faces are never unregistered,
+// so a character in here stays ready; a paper uses a few hundred of them.
+const readyCodes = new Map<string, Set<number>>()
+
+// Same answer as paperFontsReady(requiredPaperFontRuns([run])), cheap enough to
+// ask for every text of an open paper. A character no paper face has answers
+// false, so the caller goes through requiredPaperFontRuns, which reports it.
+export function paperFontRunReady({ text, bold, italic }: PaperFontRun): boolean {
+  const key = faceKey(bold, italic)
+  let ready = readyCodes.get(key)
+  if (!ready) readyCodes.set(key, ready = new Set())
+  for (let index = 0; index < text.length; index++) {
+    const code = text.codePointAt(index)!
+    if (code > 0xFFFF) index++
+    if (ready.has(code)) continue
+    const asset = assetForCode(key, code)
+    if (asset ? !isPaperFontRegistered(asset) : !faceless.test(String.fromCodePoint(code))) return false
+    ready.add(code)
+  }
+  return true
+}
+
 export function requiredPaperFontRuns(runs: Iterable<PaperFontRun>): PaperFontAsset[] {
   const selected = new Map<string, PaperFontAsset>()
   const seen = new Map<string, Set<number>>()
   for (const { text, bold, italic } of runs) {
-    const weight = bold ? '700' : '400'
-    const key = `${weight}:${italic ? 'italic' : 'normal'}`
-    const termesFace = termes.get(key)!
-    const subSupFace = subSup.get(key)!
-    const han = hanByWeight.get(weight)!
+    const key = faceKey(bold, italic)
     const covered = seen.get(key) ?? new Set<number>()
     seen.set(key, covered)
     for (const char of text) {
       const code = char.codePointAt(0)!
       if (covered.has(code)) continue
       covered.add(code)
-      const asset = covers(termesFace.ranges, code) ? termesFace.asset
-        : covers(subSupFace.ranges, code) ? subSupFace.asset : han.get(code)
+      const asset = assetForCode(key, code)
       if (asset) {
         selected.set(asset.sha256, asset)
-      } else if (!/[\s\p{Cf}\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(char)) {
+      } else if (!faceless.test(char)) {
         noteFallbackGlyph(code, key)
       }
     }

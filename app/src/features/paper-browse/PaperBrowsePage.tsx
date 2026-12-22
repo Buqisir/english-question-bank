@@ -83,6 +83,7 @@ import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGa
 import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
+import { nextPaint } from './nextPaint.ts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { pickListeningAudioSrc } from './listeningAudioSource'
@@ -2220,6 +2221,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               ? [[group.groupId, group.essays.entries.filter(isReferenceEssay)]] : [],
           ))
         : {}
+      // 每一类题的讲评要连着算十几到二十几毫秒。一口气算完会占住刚点开那几帧，讲评栏晚一拍才动，
+      // 所以每一类之前先让出一帧。
+      if (readingAnalysis) await nextPaint()
+      if (cancelled) return
       const additions: Record<string, GroupModel> = {}
       for (const groupId of groupIdsByType('reading')) {
         const entry = groupModels[groupId]
@@ -2243,6 +2248,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           // Keep the validated reading surface if the optional sidecar is unusable.
         }
       }
+      if (sevenChoicesAnalysis) await nextPaint()
+      if (cancelled) return
       for (const groupId of groupIdsByType('sevenChoices')) {
         if (!sevenChoicesAnalysis) continue
         try {
@@ -2264,6 +2271,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         try {
           const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/cloze-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedClozeAnalysisV1) : null
+          await nextPaint()
+          if (cancelled) return
           for (const groupId of clozeGroupIds) {
             if (!raw) {
               entries[groupId] = { kind: 'unavailable' }
@@ -2297,6 +2306,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         try {
           const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/grammar-fill-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedGrammarFillAnalysisV1) : null
+          await nextPaint()
+          if (cancelled) return
           for (const groupId of grammarFillGroupIds) {
             if (!raw) {
               entries[groupId] = { kind: 'unavailable' }

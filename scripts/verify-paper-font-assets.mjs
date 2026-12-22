@@ -312,7 +312,7 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     import React from '/node_modules/.vite/deps/react.js';
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
     import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
-    import {ensurePaperFontRuns, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
+    import {ensurePaperFontRuns, paperFontRunReady, paperFontsReady, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
     import {useLecturePaperFonts} from '/src/features/paper-browse/useLecturePaperFonts.ts';
     import '/src/features/paper-browse/paperBrowsePage.css';
     import {PaperSurface} from '/src/shared-ui/papersurface/PaperSurface.tsx';
@@ -376,7 +376,18 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
         // a subscript picks the Termes supplement face.
         const missing=requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]);
         const subscript=requiredPaperFontRuns([{text:'CO₂'}]).map(asset=>asset.path);
-        return {assets: assets.map(asset=>asset.path), missing: missing.length, subscript,
+        // The lecture scan asks paperFontRunReady for every text of the paper; it must
+        // answer exactly like the full asset lookup, before and after a face loads.
+        const probe=['English 123','CO₂','选出最佳选项','龘','\u2003 \uFE0F','混排 mixed 龘'];
+        const faces=[0,1].flatMap(bold=>[0,1].map(italic=>({bold:Boolean(bold),italic:Boolean(italic)})));
+        const answers=()=>probe.flatMap(text=>faces.map(face=>{
+          const run={text,...face};
+          return [paperFontRunReady(run), paperFontsReady(requiredPaperFontRuns([run]))];
+        }));
+        const before=answers();
+        await ensurePaperFontRuns([{text:'龘',bold:false,italic:false}]);
+        const ready={before,after:answers(),unfacedReady:paperFontRunReady({text:String.fromCodePoint(0x10FFFF),bold:false,italic:false})};
+        return {assets: assets.map(asset=>asset.path), missing: missing.length, subscript, ready,
           fallbacks: window.__paperFontFallbacks ?? []};
       };
     } else {
@@ -477,6 +488,12 @@ try {
   await page.locator('#sample').waitFor()
   assert.equal(mainPath.missing, 0, 'a missing glyph selects no face and does not throw')
   assert.deepEqual(mainPath.fallbacks, ['U+10FFFF 400:normal'], 'a missing glyph is reported once')
+  for (const [when, answers] of [['before', mainPath.ready.before], ['after', mainPath.ready.after]]) {
+    assert(answers.every(([quick, full]) => quick === full), `paperFontRunReady matches the full lookup ${when} a face loads: ${JSON.stringify(answers)}`)
+  }
+  const readyCount = answers => answers.filter(([quick]) => quick).length
+  assert(readyCount(mainPath.ready.after) > readyCount(mainPath.ready.before), 'a run turns ready once its face loads')
+  assert.equal(mainPath.ready.unfacedReady, false, 'a glyph no face has is left to requiredPaperFontRuns, which reports it')
   assert(mainPath.subscript.some(asset => /termes-subsup-regular/.test(asset)), 'CO₂ selects the Termes supplement face')
   assert(mainPath.assets.some(asset => /termes-bolditalic/.test(asset)))
   assert.match(await page.locator('#sample').textContent(), /〔表格：见原卷〕/)

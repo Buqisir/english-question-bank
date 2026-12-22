@@ -658,6 +658,26 @@ async function main() {
       check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first().waitFor({ timeout: 30_000 }).then(() => true, () => false), `30s 内没有卷面，停在 ${page.url()}`)
       if (Date.now() - paperFrom > 100) console.log(`  ${label('首页 → 整卷')}：采样 2.5 秒后又等了 ${Date.now() - paperFrom}ms`)
 
+      // 手机往下读时顶栏收起、往上一划再出来；收多高靠根上的 --paper-chrome-h，只在手机宽写（BUB-588）。
+      if (mode === 'phone') {
+        const drag = (by) => page.evaluate(async (by) => {
+          const shell = document.querySelector('.paper-browse-shell')
+          for (let i = 0; i < 15; i += 1) {
+            shell.scrollBy(0, by)
+            scrollBy(0, by)
+            await new Promise(done => setTimeout(done, 30))
+          }
+          await new Promise(done => setTimeout(done, 500))
+          return {
+            height: document.querySelector('.paper-browse-page').style.getPropertyValue('--paper-chrome-h'),
+            topbarBottom: Math.round(document.querySelector('header.topbar').getBoundingClientRect().bottom),
+          }
+        }, by)
+        const down = await drag(60)
+        const up = await drag(-20)
+        check(label('整卷往下读顶栏收起、往上一划又出来'), parseFloat(down.height) > 0 && down.topbarBottom <= 0 && up.topbarBottom > 0, JSON.stringify({ down, up }))
+      }
+
       // 4. 首页 → 浏览全部
       ;({ run, respond, tries } = await quickest(label('首页 → 浏览全部'), async () => {
         await fresh('/')
@@ -871,7 +891,7 @@ async function main() {
           run.cost = Math.round((await cpu.read() - cpuFrom) / cpu.unit * 100) / 100
           return { run, respond: run.after[movedAt(run)]?.t ?? null }
         }))
-        // 点「讲评」要重排整卷，空闲时就要 75–100ms（2026-12-21 在 4 核容器上量），机器一忙就到 105–155ms，次次如此，重量也没用。
+        // 点「讲评」要重画、重排整卷，空闲时也要 80–100ms（BUB-588 提速后，2026-12-22 在 4 核容器上量），机器一忙照样会过 100ms。
         // 三次都过 100ms 时，要同时满足三条才算是机器忙、不算红：5 帧以内纸就动（实测 3–4 帧；多等定时器或请求会多出帧）、
         // 不到 200ms、CPU 开销的中位数没变大（单次有噪声；实测平时和满载时中位 2.8–3.8，点击时多算 90ms 是 5.5–6.4）。
         const promptly = (run) => { const at = movedAt(run); return at >= 0 && at < 5 && run.after[at].t < 200 }
@@ -883,6 +903,8 @@ async function main() {
         check(label('讲评栏打开：100ms 内有回应'), respond !== null && (respond < 100 || (cost <= 4.5 && runs.some(promptly))), `sheet ${tries}；帧数 ${runs.map(run => movedAt(run) + 1).join('、')}；CPU 开销 ${runs.map(run => run.cost).join('、')}`)
         const paces = runs.map(run => steepestStep([run.base, ...run.after].filter(f => f.o.sheet).map(f => ({ v: f.o.sheet.x, ft: f.ft }))))
         check(label('讲评栏打开：纸连续让位（最快一帧 ≤ 全程 15%）'), paces.every(pace => pace.whole > 8 && pace.smooth), JSON.stringify(paces))
+        // 根上的变量一写，整页都要重算样式（约 20ms）；手机顶栏收放用的高度电脑上不写（BUB-588）。
+        check(label('讲评栏打开：不写只有手机用的顶栏高度'), await page.evaluate(() => document.querySelector('.paper-browse-page').style.getPropertyValue('--paper-chrome-h')) === '')
         const dockGone = (run) => run.after.find(f => !f.o.dock || f.o.dock.op === 0)?.t ?? null
         check(label('讲评栏打开：题组操作条淡出（不一帧消失）'), runs.every(run => dockGone(run) === null || run.after.some(f => f.o.dock && f.o.dock.op > 0 && f.o.dock.op < 1)), `gone at ${runs.map(dockGone).join('、')}ms`)
         await arm(page, tracks)
