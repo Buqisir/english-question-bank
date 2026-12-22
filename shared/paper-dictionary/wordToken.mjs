@@ -17,10 +17,12 @@ function isEdgeJunk(char) {
 
 // 选区这一侧还连着同一个词：紧挨字母、连字号，或者撇号另一侧还是字母（author|’s、it|’s）。
 // 撇号外面不是字母的是所有格结尾或引号（players’、‘hidden’、rock ’n’ roll），双击时浏览器不把它选进来，算选全了。
+// 带重音的字母也算（d’être）；中文字紧挨着不算。
 function continuesWord(text, at, step) {
+  const latin = char => /\p{Script=Latin}/u.test(char ?? '')
   const char = text[at] ?? ''
-  if (isApostrophe(char)) return isLetter(text[at + step] ?? '')
-  return isLetter(char) || char === '-'
+  if (isApostrophe(char)) return latin(text[at + step])
+  return latin(char) || char === '-'
 }
 
 /**

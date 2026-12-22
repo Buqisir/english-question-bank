@@ -26,63 +26,115 @@ export function leafPieces(streamText, leaf) {
   }))
 }
 
-// 底座里一个空的写法：__60__、____、_____60_____、60. ____、__60、(60)、裸 60；前后空白不论。
-// 卷面上空两侧残留的下划线（老卷 _____41_____ 只认走中间一段）一并算在空里。
-function gapPattern(number) {
-  const no = escape(String(number))
-  return `\\s*(?:(?:${no}\\s*[.．、]?\\s*)?_+(?:\\s*\\d{1,3}\\s*_+|\\s*${no}(?!\\d))?|[(（]\\s*${no}\\s*[)）]|${no})[_\\s]*`
+const skip = (text, at, test) => {
+  while (at < text.length && test(text[at])) at += 1
+  return at
+}
+const isGapFill = char => char === '_' || isSpace(char)
+
+/** 一段原样的文字从 at 起对得上时返回底座里的 [起, 止)：空白连串长短可以不同，直弯撇号不分。对不上返回 null。 */
+function matchLiteral(literal, indexText, at) {
+  let to = at
+  for (let from = 0; from < literal.length; from += 1) {
+    if (isSpace(literal[from])) {
+      from = skip(literal, from, isSpace) - 1
+      const next = skip(indexText, to, isSpace)
+      if (next === to) return null
+      to = next
+    } else if (to < indexText.length && plain(literal[from]) === plain(indexText[to])) to += 1
+    else return null
+  }
+  return [at, to]
 }
 
-function literalPattern(text) {
-  let pattern = ''
-  for (let at = 0; at < text.length; at += 1) {
-    if (isSpace(text[at])) {
-      while (isSpace(text[at + 1] ?? '')) at += 1
-      pattern += '\\s+'
-    } else pattern += plain(text[at]) === "'" ? "['‘’]" : escape(text[at])
+/**
+ * 底座里从 at 起的一个空可能在哪些地方结束，最像的在前：__60__、____、_____60_____、60. ____、__60、(60)、裸 60；
+ * 前后空白不论。卷面上空两侧残留的下划线（老卷 _____41_____ 只认走中间一段）一并算在空里。数字只认这个空自己的题号。
+ */
+function gapEnds(number, indexText, at) {
+  const no = String(number)
+  const ends = new Set()
+  // 空的本体结束后，后面的下划线和空白可以归它，也可以留给紧挨着的下一个空。
+  const push = end => { for (let to = skip(indexText, end, isGapFill); to >= end; to -= 1) ends.add(to) }
+  const spaces = from => skip(indexText, from, isSpace)
+  const start = spaces(at)
+  const line = from => {
+    const end = skip(indexText, from, char => char === '_')
+    if (end === from) return
+    const digits = spaces(end)
+    if (indexText.startsWith(no, digits)) {
+      const after = digits + no.length
+      const closing = spaces(after)
+      if (indexText[closing] === '_') push(closing + 1)
+      if (!/\d/u.test(indexText[after] ?? '')) push(after)
+    }
+    push(from + 1)
   }
-  return pattern
+  if (indexText.startsWith(no, start)) {
+    const after = spaces(start + no.length)
+    line(spaces(/[.．、]/u.test(indexText[after] ?? '') ? after + 1 : after))
+  }
+  line(start)
+  if (/[(（]/u.test(indexText[start] ?? '')) {
+    const digits = spaces(start + 1)
+    const closing = spaces(digits + no.length)
+    if (indexText.startsWith(no, digits) && /[)）]/u.test(indexText[closing] ?? '')) push(closing + 1)
+  }
+  if (indexText.startsWith(no, start)) push(start + no.length)
+  return ends
 }
 
 /**
  * 卷面的一块和底座的一块对齐。返回 { toIndex([from, to)), toPage([from, to)) }，区间都是块内 UTF-16，
  * 落在空上的部分收掉，整段都在空上时返回 null；两边文字对不上时整个返回 null。
+ * 一个空有几种读法，后面对不上时换一种再试；试过不行的（第几段，底座位置）记下来不再试，所以段落再长、
+ * 空再多，对不上时也很快（写成一条正则会指数回溯：16 个空的完形段改一个字要跑几秒以上）。
  */
 export function alignIndexText({ text, blanks = [] }, indexText) {
-  const literals = []
-  let pattern = '^\\s*'
-  let at = 0
+  const steps = [] // { text, page } 原样的文字；{ no } 一个空
   const literal = (from, to, before, after) => {
     let start = from
     let end = to
-    if (before) while (start < end && (isSpace(text[start]) || text[start] === '_')) start += 1
-    if (after) while (end > start && (isSpace(text[end - 1]) || text[end - 1] === '_')) end -= 1
-    literals.push(start)
-    pattern += `(${literalPattern(text.slice(start, end))})`
+    if (before) while (start < end && isGapFill(text[start])) start += 1
+    if (after) while (end > start && isGapFill(text[end - 1])) end -= 1
+    steps.push({ page: start, text: text.slice(start, end) })
   }
-  const head = text.length - text.trimStart().length
-  const tail = text.trimEnd().length
-  at = head
+  let at = text.length - text.trimStart().length
   blanks.forEach((blank, index) => {
     literal(at, blank.start, index > 0, true)
-    pattern += gapPattern(blank.no)
+    steps.push({ no: blank.no })
     at = blank.end
     if (blank.hint) {
       // 语法填空的提示词：卷面紧跟题号「60(reveal)」，底座里和空隔一个空格。
       const end = at + blank.hint.length + 2
-      literals.push(at)
-      pattern += `(${literalPattern(text.slice(at, end))})\\s*`
+      steps.push({ page: at, text: text.slice(at, end), spaceAfter: true })
       at = end
     }
   })
-  literal(at, Math.max(at, tail), blanks.length > 0, false)
-  const match = new RegExp(`${pattern}\\s*$`, 'du').exec(indexText)
-  if (!match) return null
+  literal(at, Math.max(at, text.trimEnd().length), blanks.length > 0, false)
+
+  const failed = new Set()
+  const found = [] // 每段原样的文字：[卷面起点, 底座起, 底座止]
+  const walk = (step, from) => {
+    if (step === steps.length) return skip(indexText, from, isSpace) === indexText.length
+    const key = step * (indexText.length + 1) + from
+    if (failed.has(key)) return false
+    const { no, page, text: wanted, spaceAfter } = steps[step]
+    if (no === undefined) {
+      const range = matchLiteral(wanted, indexText, from)
+      if (range && walk(step + 1, spaceAfter ? skip(indexText, range[1], isSpace) : range[1])) {
+        found.push([page, ...range])
+        return true
+      }
+    } else for (const end of gapEnds(no, indexText, from)) if (walk(step + 1, end)) return true
+    failed.add(key)
+    return false
+  }
+  if (!walk(0, skip(indexText, 0, isSpace))) return null
 
   const toIndexAt = new Map()
   const toPageAt = new Map()
-  literals.forEach((pageStart, group) => {
-    const [from, to] = match.indices[group + 1]
+  found.forEach(([pageStart, from, to]) => {
     let page = pageStart
     for (let index = from; index < to; index += 1, page += 1) {
       if (isSpace(indexText[index])) {

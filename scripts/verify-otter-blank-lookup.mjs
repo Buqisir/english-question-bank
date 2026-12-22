@@ -43,7 +43,7 @@ try {
   })
   const otter = { entryById: id => ({ entryId: id, kind: entries.get(id).kind, senses: [{ senseId: 's', glossZh: '' }] }) } // 匹配器读的词条不带义项，这里只看词条
 
-  const seen = { papers: 0, cloze: 0, grammar: 0, seven: 0, words: 0, phrases: 0 }
+  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, words: 0, phrases: 0 }
   for (const ref of listCurrentPublications(openDatabase)) {
     const paper = await loadPaperForIndex({ openDatabase, paperAssetsDir: assets }, ref)
     if (!paper) continue // 这份卷不在目录里，生产上也不进底座
@@ -62,6 +62,11 @@ try {
         assert(block, `${where} 底座没有这一块`)
         const aligned = alignIndexText(piece, block.text)
         assert(aligned, `${where} 对不上\n卷面 ${piece.text}\n底座 ${block.text}`)
+        // 卷返修了、底座还没重建：末词改掉要很快认出对不上（一条正则会指数回溯，点词的 worker 和服务主线程都会卡住）。
+        const began = performance.now()
+        const changed = block.text.replace(/([A-Za-z]+)([^A-Za-z]*)$/u, '$1x$2') // 整段只有一个空的没有词可改
+        if (changed !== block.text) assert.equal(alignIndexText(piece, changed), null, `${where} 改了末词还认`)
+        seen.slowestChangedMs = Math.max(seen.slowestChangedMs, performance.now() - began)
         // 段里每一个英文词都换到底座的同一个词，再换得回来。
         for (const found of piece.text.matchAll(/[A-Za-z]+/gu)) {
           const range = [found.index, found.index + found[0].length]
@@ -104,6 +109,7 @@ try {
   index.close()
   // 样本够不够：三种题都有几十段，单词和短语都真的查到过。
   assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100, JSON.stringify(seen))
+  assert(seen.slowestChangedMs < 100, `改掉末词后 ${Math.round(seen.slowestChangedMs)} ms 才答对不上`)
   console.log(`ok blank paragraphs reach their dictionary rows, both ways: ${JSON.stringify(seen)}`)
 
   // 空的各种写法都认；除了空，任何一个字不同都不认。
@@ -122,6 +128,18 @@ try {
     assert.equal(alignIndexText(piece, written.replace('out', 'out there')), null, `${name}：多了字还认`)
     assert.equal(alignIndexText(piece, written.replace(mark(41), '')), null, `${name}：少了一个空还认`)
   }
+  // 空很多、末词对不上：各种写法都要很快答「对不上」。
+  for (const mark of [() => '____', no => `__${no}__`, no => `_____${no}_____`, no => `${no}. ____`, () => '____ ____']) {
+    const numbers = Array.from({ length: 40 }, (_, n) => n + 1)
+    let many = ''
+    const blanks = numbers.map(no => { many += 'word '; const start = many.length; many += `${no} `; return { start, end: start + String(no).length, no } })
+    const written = `${numbers.map(no => `word ${mark(no)} `).join('')}changed`
+    const began = performance.now()
+    assert.equal(alignIndexText({ text: `${many}last`, blanks }, written), null)
+    const took = performance.now() - began
+    assert(took < 100, `40 个空对不上用了 ${Math.round(took)} ms`)
+  }
+  assert.equal(alignIndexText({ text: 'He 60 went', blanks: [{ start: 3, end: 5, no: 60 }] }, 'He __61__ went'), null, '别的题号不认')
   // 空后面紧跟数字、两个空挨着：数字归正文，不归空。
   const tight = { text: 'It rose 41 70% to 42 43 by May 30 44.', blanks: [[8, 41], [18, 42], [21, 43], [34, 44]].map(([start, no]) => ({ start, end: start + 2, no })) }
   const tightText = 'It rose ____ 70% to ____ ____ by May 30 ____.'

@@ -75,7 +75,7 @@ for (const [text, word, whole] of [
   ['the players’ room', 'players', true], ["the players' room", 'players', true], ['the players’ room', 'players’', true],
   ['a ‘hidden’ door', 'hidden', true], ["a 'hidden' door", 'hidden', true],
   ['rock ’n’ roll', 'n', true], ['rock ’n’ roll', 'rock', true], ['rock ’n’ roll', 'roll', true],
-  ['the author’s view', 'author', false], ["the author's view", 'author', false], ['the author’s view', 's', false], ['it doesn’t', 'doesn', false],
+  ['the author’s view', 'author', false], ["the author's view", 'author', false], ['the author’s view', 's', false], ['it doesn’t', 'doesn', false], ['raison d’être', 'd', false], ['看word词', 'word', true],
 ]) {
   const at = text.indexOf(word, word === 's' ? text.indexOf('’') : 0)
   const found = classifyCompleteEnglishWord(text, at, at + word.length)
