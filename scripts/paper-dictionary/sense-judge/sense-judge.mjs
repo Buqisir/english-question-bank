@@ -31,7 +31,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const BASE = process.env.EQB_SENSE_BASE || 'https://eqbank.cc'
 const LIBRARY = process.env.OTTER_SENSE_LIBRARY || '/mnt/project-files/otter-dictionary/sense-library'
 const PYTHON = process.env.OTTER_SENSE_PYTHON || 'python3'
-const RULES = { neighbor: 'neighbor-b-v1', 'single-sense': 'single-sense-v1', agent: 'agent-v1' }
+const RULES = { neighbor: 'neighbor-d-v1', 'single-sense': 'single-sense-v1', agent: 'agent-v1' }
 const REVIEW_MIN_AGREEMENT = 0.95
 const REVIEW_MIN_MINORITY_AGREEMENT = 0.90
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -421,6 +421,46 @@ export function heldToWrite(held, done) {
   return held.filter(line => !written.has(line.work))
 }
 
+// 近邻和单义项的原始结果 → 能写的（autoReady）、要 Agent 按词条查的单义项（singleCheck）、交 Agent 的下标（rest）。纯函数。
+export function splitPicks(queue, judged, skip = functionWordIds()) {
+  // 落在待判短语范围内的单词行先挂起（2026-12-11 规划线程定）：不交近邻、单义项，也不进 Agent 题包，
+  // 等同一处的短语行判完再说（短语判成义项 → 单词行不判义；短语误配 → 放回照常判）。
+  // 队列项带 candidates，近邻结果只带 entryId。
+  const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase')
+  const inPhrase = phraseHold(queue, isPhrase)
+  const held = queue.items.filter(inPhrase).length
+  // 原句去掉这个词后不到 3 个词的（选项、答案块里的孤词）不走近邻和单义项（规划线程 12-13 定），退回给 Agent 题包。
+  const keyOf = row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end])
+  const indexOf = new Map(queue.items.map((item, i) => [keyOf(item), i]))
+  const thinPicks = judged.picks.filter(pick => thinContext(queue.items[indexOf.get(keyOf(pick))] ?? {}))
+  const thin = new Set(thinPicks.map(keyOf))
+  // 唯一义项是小词性的（posFormMismatch）同样退回 Agent 题包，按原因计数进 summary。
+  const itemOf = pick => queue.items[indexOf.get(keyOf(pick))] ?? {}
+  const posPicks = judged.picks.filter(pick => !thin.has(keyOf(pick))
+    && posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries))
+  const posMismatch = {}
+  for (const pick of posPicks) {
+    const why = posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries)
+    posMismatch[why] = (posMismatch[why] ?? 0) + 1
+    thin.add(keyOf(pick))
+  }
+  thinPicks.push(...posPicks)
+  // 短语不走单义项直判（指导验收 12-21：只有一个义项的短语照样会错配），交 Agent。
+  const ready = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick)))
+  const phraseSingles = ready.filter(pick => pick.source === 'single-sense' && isPhrase(pick))
+  // 虚词近邻和单义项都不写，也不交 Agent（12-21 抽样 32/35），只计数。
+  const words = ready.filter(pick => !(pick.source === 'single-sense' && isPhrase(pick)))
+  const functionWords = words.filter(pick => skip.has(pick.entryId)).length
+  const content = words.filter(pick => !skip.has(pick.entryId))
+  // 单义项实词可能是词条缺义项（energetically、closely 之类，抽样 58/60）：不直接写，落 single-check.ndjson，
+  // 按词条分组让 Agent 查「对不对得上」，对得上的才写。
+  const singleCheck = content.filter(pick => pick.source === 'single-sense')
+  const autoReady = content.filter(pick => pick.source !== 'single-sense')
+  const rest = [...judged.rest, ...[...new Set([...thinPicks, ...phraseSingles].map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
+    .filter(i => !inPhrase(queue.items[i]))
+  return { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount: thin.size - posPicks.length, posMismatch, functionWords }
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
@@ -450,37 +490,14 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'judge', '--queue', path.join(dir, 'queue.json'), ...library, '--moves', movesFile, '--out', picksFile],
     { stdio: ['ignore', 'inherit', 'inherit'] })
   const judged = readJson(picksFile)
-  // 落在待判短语范围内的单词行先挂起（2026-12-11 规划线程定）：不交近邻、单义项，也不进 Agent 题包，
-  // 等同一处的短语行判完再说（短语判成义项 → 单词行不判义；短语误配 → 放回照常判）。
-  // 队列项带 candidates，近邻结果只带 entryId。
-  const isPhrase = item => (item.candidates ?? [item.entryId]).some(id => queue.entries[id]?.kind === 'phrase')
-  const inPhrase = phraseHold(queue, isPhrase)
-  const held = queue.items.filter(inPhrase).length
-  // 原句去掉这个词后不到 3 个词的（选项、答案块里的孤词）不走近邻和单义项（规划线程 12-13 定），退回给 Agent 题包。
-  const keyOf = row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end])
-  const indexOf = new Map(queue.items.map((item, i) => [keyOf(item), i]))
-  const thinPicks = judged.picks.filter(pick => thinContext(queue.items[indexOf.get(keyOf(pick))] ?? {}))
-  const thin = new Set(thinPicks.map(keyOf))
-  // 唯一义项是小词性的（posFormMismatch）同样退回 Agent 题包，按原因计数进 summary。
-  const itemOf = pick => queue.items[indexOf.get(keyOf(pick))] ?? {}
-  const posPicks = judged.picks.filter(pick => !thin.has(keyOf(pick))
-    && posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries))
-  const posMismatch = {}
-  for (const pick of posPicks) {
-    const why = posMismatchOf({ entryId: pick.entryId, surface: itemOf(pick).surface }, queue.entries)
-    posMismatch[why] = (posMismatch[why] ?? 0) + 1
-    thin.add(keyOf(pick))
-  }
-  thinPicks.push(...posPicks)
-  // 写回上限：超出的近邻/单义项结果不写，留在待判里明天再判。
-  const autoReady = judged.picks.filter(pick => !inPhrase(pick) && !thin.has(keyOf(pick)))
+  const { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount, posMismatch, functionWords } = splitPicks(queue, judged)
+  // 写回上限：超出的近邻结果不写，留在待判里明天再判。
   const picks = autoReady.slice(0, Math.max(0, rowBudget))
-  const rest = [...judged.rest, ...[...new Set(thinPicks.map(pick => indexOf.get(keyOf(pick))))].filter(i => i !== undefined)]
-    .filter(i => !inPhrase(queue.items[i]))
-  if (thin.size - posPicks.length) say(`原句太短（孤词）的 ${thin.size - posPicks.length} 处不走近邻/单义项，交 Agent 题包`)
-  if (posPicks.length) say(`唯一义项是小词性的 ${posPicks.length} 处不走近邻/单义项，交 Agent 题包（${JSON.stringify(posMismatch)}）`)
+  if (thinCount) say(`原句太短（孤词）的 ${thinCount} 处不走近邻/单义项，交 Agent 题包`)
+  if (Object.keys(posMismatch).length) say(`唯一义项是小词性的 ${posMismatch['minor-pos']} 处不走近邻/单义项，交 Agent 题包（${JSON.stringify(posMismatch)}）`)
   // 判和写分开（--hold-writes，Owner 12-21 19:44 PT「一路判」「写也陆续去写」）：这里只落盘，由 flush 另起一个进程陆续写。
   if (HOLD_WRITES) writeLines(path.join(dir, 'auto-rows.ndjson'), picks)
+  writeLines(path.join(dir, 'single-check.ndjson'), singleCheck)
   const written = await writeAuto(paperId, queue, picks, { dryRun })
   // 短语行排在前面：短语只走 Agent，积压期间先判它们，挂起的单词行才能放行。
   const packetItems = rest.map(i => queue.items[i]).filter(item => item.inBudget)
@@ -489,7 +506,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thin.size - posPicks.length, posMismatch,
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thinCount, posMismatch, functionWords, singleCheck: singleCheck.length,
     // 撤下的义项（BUB-561）：近邻投中没有去处的 → movedNull；单义项按原因计。都没写，留给 Agent。
     movedSenses: { neighbor: judged.moved ?? {}, singleSense: movedSingle },
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。

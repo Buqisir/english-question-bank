@@ -903,6 +903,7 @@ try {
     assert.equal((await readOnce(400)).log.length, 0)
   }
   await verifyStopFile()
+  await verifyAutoSplit()
   // 续跑：读了没写完的卷要重读，写完的才跳过。
   const resumed = resumePoint(
     [{ at: '2026-12-21T16:00:00Z', paperId: 'a' }, { at: '2026-12-21T16:01:00Z', paperId: 'b' }, { at: '2026-12-21T15:00:00Z', paperId: 'c' }],
@@ -1047,6 +1048,44 @@ async function verifyJudgedPhraseFixedWords() {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+// 近邻 / 单义项的原始结果怎么分流（指导验收 12-21）：虚词不写也不交 Agent，单义项短语交 Agent，单义项实词先查再写，近邻实词照写。
+async function verifyAutoSplit() {
+  const { splitPicks } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const sentenceText = 'They closely watched the of take part sky tonight.'
+  const at = (surface, entryId, extra = {}) => { const start = sentenceText.indexOf(surface)
+    return { blockKey: 'b', sentence: 0, start, end: start + surface.length, surface, sentenceText, candidates: [entryId], ...extra } }
+  const items = [at('closely', 'w:closely'), at('watched', 'w:watch'), at('of', 'w:of'), at('take part', 'w:take-part'), at('sky', 'w:sky')]
+  const senses = (...ids) => ids.map(senseId => ({ senseId, pos: 'n.' }))
+  const queue = { items, entries: { 'w:closely': { kind: 'word', senses: senses('w:closely#s1') }, 'w:watch': { kind: 'word', senses: senses('w:watch#s1', 'w:watch#s2') },
+    'w:of': { kind: 'word', senses: senses('w:of#s1', 'w:of#s2') }, 'w:take-part': { kind: 'phrase', senses: senses('w:take-part#s1') },
+    'w:sky': { kind: 'word', senses: senses('w:sky#s1', 'w:sky#s2') } } }
+  const pick = (i, source) => ({ blockKey: 'b', sentence: 0, start: items[i].start, end: items[i].end, entryId: items[i].candidates[0], senseId: `${items[i].candidates[0]}#s1`, source })
+  const out = splitPicks(queue, { picks: [pick(0, 'single-sense'), pick(1, 'neighbor'), pick(2, 'neighbor'), pick(3, 'single-sense')], rest: [4] }, new Set(['w:of']))
+  assert.deepEqual(out.autoReady.map(row => row.entryId), ['w:watch'], 'only neighbor content words are written directly')
+  assert.deepEqual(out.singleCheck.map(row => row.entryId), ['w:closely'], 'single-sense content words wait for the entry check')
+  assert.deepEqual(out.rest, [4, 3], 'a one-sense phrase goes to Agent; function words go nowhere')
+  assert.equal(out.functionWords, 1)
+  console.log('ok auto split: function words are left alone, one-sense phrases go to Agent, one-sense words wait for the entry check')
+
+  // 规则 D：少样本义项贴得近、或两个义项中心分不开，就不判。要 numpy；没有就明说跳过。
+  const { execFileSync } = await import('node:child_process')
+  const python = process.env.SENSE_PYTHON ?? 'python3'
+  try { execFileSync(python, ['-c', 'import numpy'], { stdio: 'ignore' }) } catch { console.log('skip neighbor rule D: no numpy here'); return }
+  const result = execFileSync(python, ['-c', `
+import sys, json; sys.path.insert(0, sys.argv[1])
+import numpy as np, neighbor as N
+def unit(a): return np.array([np.cos(a), np.sin(a)], np.float32)
+def case(groups):
+    meta, vec = [], []
+    for sense, angle, count in groups:
+        for i in range(count): meta.append({'s': sense}); vec.append(unit(angle + i * 1e-4))
+    return N.decide(unit(0), list(range(len(meta))), np.array(vec), meta)
+print(json.dumps([case([('a', 0.05, 20), ('b', 1.5, 20)]), case([('a', 0.05, 20), ('b', 1.5, 3)]), case([('a', 0.05, 20), ('b', 0.2, 3)]), case([('a', 0.05, 20), ('b', 0.3, 20)])]))
+`, fileURLToPath(new URL('./paper-dictionary/sense-judge/', import.meta.url))], { encoding: 'utf8' })
+  assert.deepEqual(JSON.parse(result), [['a', 10], ['a', 10], null, null], 'far senses are judged; a thin sense close by, or two close centres, are not')
+  console.log('ok neighbor rule D: a thin sense close by or two close centres stop the vote')
 }
 
 // 停写标记在时，daily / flush / apply 三条路都发不出请求；进程被暂停再放行（部署守护的做法）也一样；删掉标记才发。
