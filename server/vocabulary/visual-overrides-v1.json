@@ -4563,6 +4563,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-1452-surround": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-surround--s1--b018r1--v3.svg",
+   "alt": "配图：人群围住了她，但保持着礼貌的距离。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "The crowd surrounded her – at a respectful distance.",
+    "chinese": "人群围住了她，但保持着礼貌的距离。",
+    "highlight": "surrounded"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-2092-boil": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-boil--s1--b017r1r--v3.svg",
    "alt": "配图：「我已经烧过泡茶的水了吗？」",
@@ -5356,22 +5372,6 @@
     "english": "She convinced her parents to let her join the trip.",
     "chinese": "她说服父母让她参加这次旅行。",
     "highlight": "convinced"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1452-surround": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-surround--s1--b018r1--v3.svg",
-   "alt": "配图：人群围住了她，但保持着礼貌的距离。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The crowd surrounded her – at a respectful distance.",
-    "chinese": "人群围住了她，但保持着礼貌的距离。",
-    "highlight": "surrounded"
    },
    "binding": {
     "mode": "sentence-scene",
