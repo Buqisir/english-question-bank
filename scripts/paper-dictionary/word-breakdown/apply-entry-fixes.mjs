@@ -14,6 +14,10 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const entriesDir = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
 const overrides = JSON.parse(readFileSync(path.join(here, 'promotion-ipa-overrides.json'), 'utf8')).words
 const senseOrder = JSON.parse(readFileSync(path.join(here, 'promotion-sense-order.json'), 'utf8')).words
+const ledgerFile = path.join(here, 'promoted-sense-ids.json')
+let ledger = {}
+try { ledger = JSON.parse(readFileSync(ledgerFile, 'utf8')).entries } catch (error) { if (error.code !== 'ENOENT') throw error }
+const moves = JSON.parse(readFileSync(path.resolve(entriesDir, '../sense-moves.json'), 'utf8')).moves
 const changed = []
 for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
   const full = path.join(entriesDir, file)
@@ -40,7 +44,9 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     }
     for (const item of order.add ?? []) {
       if (entry.senses.some(sense => sense.glossZh === item.zh)) continue
-      const next = Math.max(...entry.senses.map(sense => Number(/#s(\d+)$/u.exec(sense.senseId)?.[1] ?? 0))) + 1
+      // 账本里撤下的 id 也算用过，不重复用。
+      const used = [...entry.senses.map(sense => sense.senseId), ...Object.keys(ledger[entry.entryId] ?? {})]
+      const next = Math.max(...used.map(id => Number(/#s(\d+)$/u.exec(id)?.[1] ?? 0))) + 1
       const like = entry.senses.find(sense => sense.pos === item.pos) ?? entry.senses[0]
       entry.senses.push({ senseId: `${entry.entryId}#s${next}`, pos: item.pos, glossZh: item.zh, pronunciationId: like.pronunciationId,
         origin: 'dictionary', counts: { gaokao: 0, mock: 0 }, folded: true, examples: [] })
@@ -56,13 +62,10 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     changed.push(entry.headword)
   }
 }
-const ledgerFile = path.join(here, 'promoted-sense-ids.json')
 const redirectsFile = path.resolve(entriesDir, '../entry-redirects.json')
 const redirected = new Set(Object.keys(JSON.parse(readFileSync(redirectsFile, 'utf8')).redirects))
 const all = readdirSync(entriesDir).filter(name => name.startsWith('w-')).map(name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8')))
-let ledger = {}
-try { ledger = JSON.parse(readFileSync(ledgerFile, 'utf8')).entries } catch (error) { if (error.code !== 'ENOENT') throw error }
-const broken = senseLedgerProblems(all, ledger, redirected)
+const broken = senseLedgerProblems(all, ledger, redirected, moves)
 if (broken.length) throw new Error(`已提交的义项 id 被改了（重跑生成器换了编号？）：\n${broken.join('\n')}`)
 const note = '已升词条每个已提交义项的 senseId → 词性。只增不改：已判行挂在 id 上（规划 12-21）。由 apply-entry-fixes.mjs 维护，entry-lint.test.mjs 核对。'
 writeFileSync(ledgerFile, `${JSON.stringify({ note, entries: extendSenseLedger(all.filter(entry => !redirected.has(entry.entryId)), ledger) }, null, 0).replace(/,"w:/gu, ',\n"w:')}\n`)
