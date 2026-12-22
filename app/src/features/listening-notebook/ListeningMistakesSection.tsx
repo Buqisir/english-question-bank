@@ -4,6 +4,9 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
+import { SkeletonGate } from '../../shared-ui/Skeleton'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy'
 import { Button } from '../../shared-ui/Button'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
@@ -102,9 +105,12 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
     return () => controller.abort()
   }, [userId, attempt])
 
+  const pending = Boolean(userId) && !data && !loadError
+  const waitPhase = useDelayedBusy(pending)
+  const waiting = pending || waitPhase === 'waiting'
   useEffect(() => {
-    onReturnContentReady?.(data ? 'ready' : loadError || !userId ? 'unavailable' : 'pending')
-  }, [data, loadError, onReturnContentReady, userId])
+    onReturnContentReady?.(waiting ? 'pending' : data ? 'ready' : 'unavailable')
+  }, [data, onReturnContentReady, waiting])
 
   // 回到列表时，焦点回到刚才点开的那一行。
   useEffect(() => {
@@ -191,9 +197,7 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   }
 
   return <>
-      {!userId ? <Notice kind="info">登录后可以看我的错题</Notice>
-        : loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>{loadError}</Notice>
-        : !data && <Notice kind="waiting">正在读取错题</Notice>}
+      {!userId && <Notice kind="info">登录后可以看我的错题</Notice>}
       {opened ? <>
         <p className="mistake-opened-meta">
           {rowCauses(opened.row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
@@ -205,8 +209,10 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
           : units[0] && <NotebookWorkspace single units={units} current={units[0]} memory={answers}
             answerKeyFor={answerKey} onChoose={() => {}} onAudio={registerAudio}
             similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
-      </> : data && (data.total === 0
-        ? <EmptyState illustration="board-list" action={{ label: '去听力题本', onClick: onEmpty }}>还没有错题。</EmptyState>
+      </> : waiting ? <SkeletonGate pending={pending} phase={waitPhase} label="正在读取错题" skeleton={<RowListSkeleton rows={4} detail />} />
+      : loadError ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>{loadError}</EmptyState>
+      : data && (data.total === 0
+        ? <EmptyState scene="mistakes" action={{ label: '去听力题本', onClick: onEmpty }}>还没有错题。</EmptyState>
         : <>
         <MistakeSkillsOverview mistakesByStem={mistakesByStem} onOnly={id => {
           const label = allItems.find(item => item.stemType?.id === id)?.stemType?.label

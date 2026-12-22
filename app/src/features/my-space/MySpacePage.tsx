@@ -657,14 +657,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
               <SkeletonGate pending={listPending} phase={listPhase} label="正在读取个人空间" skeleton={<MySpaceListSkeleton />} />
             )}
             {!listWaiting && loadState === 'error' && (
-              <div className="my-space-empty-state">
-                <Notice kind="error" className="my-space-error">{readError || '个人空间读取失败。'}</Notice>
-                <Button className="my-space-empty-cta" tone="primary" size="lg" onClick={() => void load()}>重新加载</Button>
-              </div>
+              <EmptyState className="my-space-empty-placed" scene="offline" role="alert" action={{ label: '重试', onClick: () => void load() }}>
+                {readError || '个人空间读取失败。'}
+              </EmptyState>
             )}
             {!listWaiting && loadState === 'loaded' && artifacts.length === 0 && (
-              // 个人空间空态用坐石獭獭（BRAND.md §7 第 118 条），换掉原来的平涂文件夹插图。
-              <EmptyState className="my-space-empty-placed" otter="otter-sit" action={{ label: '去找题', onClick: onBackToWorkbench }}>
+              // 个人空间空态用坐石獭獭（BRAND.md §7 第 118、133 条）。
+              <EmptyState className="my-space-empty-placed" scene="saved" action={{ label: '去找题', onClick: onBackToWorkbench }}>
                 试卷导出为 PDF 后，可以保存在这里。
               </EmptyState>
             )}

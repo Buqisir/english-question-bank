@@ -1,8 +1,8 @@
 // 学生扫码页（BUB-483）：不登录，一句一句听，可以重听、放慢。页面上没有原文、没有答案。
 // 只读得到来源卷已公开的听写单；短码不对、已删、卷子没公开，看到的都是同一句「找不到」。
 import { useEffect, useState } from 'react'
-import { ListMusic } from '../../icons'
 import { EmptyState } from '../../shared-ui/EmptyState'
+import { OtterWait } from '../../shared-ui/OtterWait'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { surfaceProps } from '../../shared-ui/surfaceProps'
 import { DictationError, readPublicDictation, type DictationPlay } from './api'
@@ -45,12 +45,10 @@ export function PublicListeningDictationPage({ code }: { code: string }) {
       <main {...pageColumnProps('standard', 'listening-dictation-shell')}>
         {problem ? (
           problem === 'missing'
-            ? <EmptyState otter="not-found">没有找到这份听写单。再扫一次纸上的二维码，或者问问老师。</EmptyState>
-            : <EmptyState otter="otter-sit" action={{ label: '重新加载', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>听写单暂时打不开，过一会儿再试一次。</EmptyState>
-        ) : !data ? (
-          <div role="status" aria-busy="true" className="listening-dictation-loading"><ListMusic size={24} aria-hidden="true" />正在准备录音</div>
+            ? <EmptyState scene="gone" role="alert">没有找到这份听写单。再扫一次纸上的二维码，或者问问老师。</EmptyState>
+            : <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>听写单暂时打不开，过一会儿再试一次。</EmptyState>
         ) : (
-          <>
+          <OtterWait pending={!data} label="正在准备录音">{data && <>
             <audio ref={setAudio} src={data.audio.url} preload="auto" />
             <section {...surfaceProps({ variant: 'sheet' }, 'listening-dictation-stage')} aria-labelledby="listening-dictation-title">
               <div className="listening-dictation-title-row">
@@ -70,7 +68,7 @@ export function PublicListeningDictationPage({ code }: { code: string }) {
               {/* 留写只在连着听时用得上 */}
               <RunnerSettingsFields settings={settings} onChange={changeSettings} showGap={!state.single && state.phase !== 'idle' && state.phase !== 'heard'} />
             </section>
-          </>
+          </>}</OtterWait>
         )}
       </main>
     </div>

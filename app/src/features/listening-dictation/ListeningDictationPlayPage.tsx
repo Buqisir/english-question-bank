@@ -2,9 +2,10 @@
 // 点「显示答案」才去取整份（含原文和答案），只显示当前这一句。
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
-import { Eye, EyeOff, ListMusic } from '../../icons'
+import { Eye, EyeOff } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
+import { OtterWait } from '../../shared-ui/OtterWait'
 import { Notice } from '../../shared-ui/Notice'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { surfaceProps } from '../../shared-ui/surfaceProps'
@@ -102,12 +103,10 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
       <main {...pageColumnProps('standard', 'listening-dictation-shell')}>
         {problem ? (
           problem === 'missing'
-            ? <EmptyState otter="not-found">这份听写单找不到了，可能已经删掉，或者录音已经换了版本。</EmptyState>
-            : <EmptyState otter="otter-sit" action={{ label: '重新加载', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>听写单暂时打不开，过一会儿再试一次。</EmptyState>
-        ) : !data ? (
-          <div role="status" aria-busy="true" className="listening-dictation-loading"><ListMusic size={24} aria-hidden="true" />正在准备录音</div>
+            ? <EmptyState scene="gone" role="alert">这份听写单找不到了，可能已经删掉，或者录音已经换了版本。</EmptyState>
+            : <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>听写单暂时打不开，过一会儿再试一次。</EmptyState>
         ) : (
-          <>
+          <OtterWait pending={!data} label="正在准备录音">{data && <>
             <audio ref={setAudio} src={data.audio.url} preload="auto" />
             <section {...surfaceProps({ variant: 'sheet' }, 'listening-dictation-stage')} aria-labelledby="listening-dictation-title">
               <div className="listening-dictation-title-row">
@@ -129,7 +128,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
                 {showAnswer ? '收起答案' : '显示本句答案'}
               </Button>
               {showAnswer && (detailProblem
-                ? <Notice kind="error" action={{ label: '再试一次', onClick: () => { setDetailProblem(false); readDictationDetail(id).then(setDetail, () => setDetailProblem(true)) } }}>答案没取到。</Notice>
+                ? <Notice kind="error" action={{ label: '重试', onClick: () => { setDetailProblem(false); readDictationDetail(id).then(setDetail, () => setDetailProblem(true)) } }}>答案没取到。</Notice>
                 : !detail ? <p className="listening-dictation-muted" role="status">正在取答案</p>
                   : answerItem ? <AnswerLine item={answerItem} /> : null)}
             </section>
@@ -140,7 +139,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
             </section>
 
             <StudentAccess id={id} />
-          </>
+          </>}</OtterWait>
         )}
       </main>
     </div>
@@ -162,7 +161,7 @@ function StudentAccess({ id }: { id: string }) {
       {!open ? (
         <Button tone="quiet" onClick={load}>给学生扫码自己听</Button>
       ) : failed ? (
-        <Notice kind="error" action={{ label: '再试一次', onClick: load }}>没取到扫码地址。</Notice>
+        <Notice kind="error" action={{ label: '重试', onClick: load }}>没取到扫码地址。</Notice>
       ) : !detail ? (
         <p className="listening-dictation-muted" role="status">正在取扫码地址</p>
       ) : detail.publicReady ? (

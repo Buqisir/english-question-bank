@@ -91,7 +91,7 @@ createRoot(document.getElementById('root')!).render(
   <DraftAddContext.Provider value={qaDraftAdd}>
   <QuestionGroupDetailView
     isOwnerView={false}
-    detail={{ selectedDetail, detailStatus: 'loaded', detailError: '' }}
+    detail={{ selectedDetail, detailStatus: 'loaded', detailError: null, retryDetail: () => {} }}
     readingParse={{ result: null }}
     onBack={() => {}}
     onEdit={() => {}}

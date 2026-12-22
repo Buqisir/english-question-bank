@@ -1172,7 +1172,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           // 类名 concierge-empty 留着给 smoke 脚本认。
           <EmptyState
             className="concierge-empty"
-            otter="not-found"
+            scene="not-found"
             action={{ label: `返回浏览全部 ${catalogPaperCount} 套卷`, tone: 'strong', onClick: () => actions.reset() }}
           >
             {state.kind === 'results' && state.mode === 'locate' ? '库里没找到这段原文。' : '没找到匹配。可以换个说法。'}

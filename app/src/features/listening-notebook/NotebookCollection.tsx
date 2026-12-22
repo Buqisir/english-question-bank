@@ -6,6 +6,8 @@ import { TextField } from '../../shared-ui/Field'
 import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
+import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
 import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
@@ -104,11 +106,12 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         <span className="notebook-muted">{mistakes} 道</span>
       </Row>}
     </RowList>}
-    {loadError ? <Notice kind="error" action={{ label: '重试', onClick: () => {
+    <SkeletonGate pending={!notebooks && !loadError} label="正在读取听力题本" skeleton={<RowListSkeleton />}>
+    {loadError && <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => {
       setLoadError('')
       setAttempt(value => value + 1)
-    } }}>{loadError}</Notice> : !notebooks && <Notice kind="waiting">正在读取听力题本</Notice>}
-    {notebooks?.length === 0 && <EmptyState illustration="board-list" action={{
+    } }}>{loadError}</EmptyState>}
+    {notebooks?.length === 0 && <EmptyState scene="listening" action={{
       label: '新建题本', onClick: () => openEdit({ kind: 'create' }, document.activeElement as HTMLElement | null),
     }}>还没有听力题本。</EmptyState>}
     {!!notebooks?.length && <RowList aria-labelledby="notebook-collection-heading">
@@ -123,6 +126,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         ]} />
       </Row>)}
     </RowList>}
+    </SkeletonGate>
     <Dialog
       open={edit !== null} onClose={() => setEdit(null)} busy={busy} size={deleting ? 'sm' : 'md'}
       tone={deleting ? 'alert' : 'dialog'} returnFocus={() => returnFocus.current()}

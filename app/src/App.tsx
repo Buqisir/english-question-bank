@@ -545,7 +545,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }, [onPaperList, paperPrefetch])
   const [selectedDetail, setSelectedDetail] = useState<QuestionGroupDetail | null>(null)
   const [detailStatus, setDetailStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
-  const [detailError, setDetailError] = useState('')
+  const [detailError, setDetailError] = useState<{ groupId: string; text: string; gone: boolean } | null>(null)
   // detail-page-redesign (2026-07-15): verifyResult/clozeParseResult/
   // sevenChoicesParseResult/grammarParseResult (+ their status/error/
   // saveStatus/saveError siblings) retired — they existed solely to feed
@@ -987,7 +987,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     setRecentlyOpened(recordRecentlyOpened(recentlyOpenedScope, id))
     setViewMode('detail')
     setDetailStatus('loading')
-    setDetailError('')
+    setDetailError(null)
     setReadingParseResult(null)
 
     try {
@@ -999,7 +999,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     } catch (error) {
       if (requestId !== detailRequestRef.current) return
       setDetailStatus('error')
-      setDetailError(errorText(error, { subject: '这个题组' }))
+      const copy = errorCopy(error, { subject: '这个题组' })
+      setDetailError({ groupId: id, text: copy.text, gone: copy.kind === 'not-found' })
     }
   }, [recentlyOpenedScope])
 
@@ -1963,7 +1964,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} pageWidth="standard" />
           <main {...pageColumnProps('standard')}>
             <h1 className="visually-hidden">做课件</h1>
-            <EmptyState otter="otter-sit">暂不可用</EmptyState>
+            <EmptyState scene="gone" action={{ label: '回到这组题', onClick: backToGroup, tone: 'strong' }}>暂不可用</EmptyState>
           </main>
         </div>
       )
@@ -2094,7 +2095,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
               onMakeCopybook={canMakeCopybook ? openCopybookFromSource : undefined}
-              detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError }}
+              detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError,
+                retryDetail: () => { if (detailError) void loadDetail(detailError.groupId) } }}
               readingParse={{ result: readingParseResult }}
               onBack={backToList}
               onEdit={openEditEntry}

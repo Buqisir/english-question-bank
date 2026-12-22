@@ -133,7 +133,7 @@ function withRestoredItem(items: DraftPaperItem[], restored: DraftPaperItem | nu
 // （东西不在了、暂时没连上、服务器写给老师的中文原因），认不出来的报错不另写兜底的话（No-Literal-Fallback）。
 // 原始报错只给 console，不给老师看（verify-error-copy-mainline）；英文原话和状态码从不登。
 // retryable 为假（东西不在了、服务器有理由地拒了）时不给「重试」，再点一次结果一样。
-type Failure = { lead: string; detail: string; retryable?: boolean; retry?: () => void }
+type Failure = { lead: string; detail: string; retryable?: boolean; gone?: boolean; retry?: () => void }
 
 // 服务器原话：只用来认出没给中文原因的拒绝，不直接给老师看。
 function rawReason(error: unknown): string {
@@ -153,7 +153,7 @@ function failure(task: string, error: unknown, keep?: string): Failure {
   const lead = keep ? `${task}没成功，${keep}` : `${task}没成功`
   // 服务器回了 400 却没给中文原因（多半是排版、数据库这类没分好类的意外）：不说「这一步做不了」，保留「重试」。
   if (copy.kind === 'rejected' && !isChineseReason(rawReason(error))) return { lead, detail: '', retryable: true }
-  return { lead, detail: copy.kind === 'unknown' && !isChineseReason(rawReason(error)) ? '' : copy.text, retryable: copy.retryable }
+  return { lead, detail: copy.kind === 'unknown' && !isChineseReason(rawReason(error)) ? '' : copy.text, retryable: copy.retryable, gone: copy.kind === 'not-found' }
 }
 
 // 只在再试有用的时候挂「重试」。
@@ -4551,18 +4551,15 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       <>
         <AppTopbar {...props.shellNav} pageTitle="草稿卷" onBack={onBackToWorkbench} backLabel={props.backLabel} />
         <main className="draft-workbench-shell">
-          <div className="draft-notice-slot is-page">
-            {loadError ? (
-              <Notice kind="error" className="draft-error" detail={loadError.detail} action={loadError.retryable === false ? undefined : { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => void loadDraft() }}>
-                {loadError.lead}
-              </Notice>
-            ) : (
-              // 打开成功但没拿到草稿卷：不是出错，是真没有。
-              <Notice kind="info" className="draft-error" action={{ label: '回找题页', onClick: onBackToWorkbench }}>
-                没找到这份草稿卷，可能已被删除
-              </Notice>
-            )}
-          </div>
+          {/* 打开成功但没拿到草稿卷：不是出错，是真没有。 */}
+          <EmptyState className="draft-error" role="alert" scene={loadError && !loadError.gone ? 'offline' : 'gone'}
+            action={loadError && loadError.retryable !== false
+              ? { label: '重试', onClick: () => void loadDraft() }
+              : { label: '回找题页', onClick: onBackToWorkbench }}>
+            {!loadError ? '没找到这份草稿卷，可能已被删除。'
+              : loadError.gone && loadError.detail ? `${loadError.detail}。`
+              : `${[loadError.lead, loadError.detail].filter(Boolean).join('：')}。`}
+          </EmptyState>
         </main>
       </>
     )
@@ -5141,7 +5138,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               {draftPaper.items.length === 0 ? (
                 <div className="draft-a4-empty">
                   {/* 空卷主键是「加题」（开右栏，第一轮验收 c）；回首页找题降成次要的墨字键。 */}
-                  <EmptyState illustration="board-list" action={{ label: '加题', onClick: openAddPanel }}>
+                  <EmptyState scene="draft" action={{ label: '加题', onClick: openAddPanel }}>
                     还没有题组。点「加题」找题，加进来的题会排进这张纸。
                   </EmptyState>
                   <Button tone="quiet" size="sm" className="draft-empty-find" onClick={onBackToWorkbench}>去找题页</Button>

@@ -21,6 +21,7 @@ import {
 } from '../../shared-ui/deskObjects/DeskObjects.tsx'
 import { deskLayers } from '../../shared-ui/deskObjects/layers.ts'
 import { mistakesHref } from '../listening-notebook/mistakesRoute'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
@@ -400,9 +401,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
         {waiting && <SkeletonGate pending={pending} phase={phase} label={copy.loading} skeleton={<HomeSkeleton />} />}
 
         {!waiting && load.state === 'error' && (
-          <Notice kind="error" className="my-space-home-notice" action={{ label: copy.retry, onClick: refresh }}>
-            {load.message}
-          </Notice>
+          <EmptyState scene="offline" role="alert" action={{ label: copy.retry, onClick: refresh }}>{load.message}</EmptyState>
         )}
 
         {!waiting && overview && (

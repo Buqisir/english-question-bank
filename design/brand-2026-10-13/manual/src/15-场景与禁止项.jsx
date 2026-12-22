@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.12
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -29,11 +29,11 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '40px', fontWeight: 700, lineHeight: '135%' }}>
-              只在页面本来空着的时候出来。
+              只在人停下来的时候出来。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            出场已定（第 118 条）：工作页面里只有个人空间空态和 AI 没找到；找题加载、请老师确认、组卷或导出完成、登录页探头都不放。顶栏标志、App 图标、默认头像照旧。卷面上永远不出现。同一屏最多一只。
+            出场已定（第 133 条，放宽了第 118 条）：整页空白、没找到、今天做完了、要等好几秒、打开网站。做题、读卷、编辑时不出现，导出完成和结果卡上不放，出错用贝壳。顶栏标志、App 图标、默认头像照旧。卷面上永远不出现。同一屏最多一只。
           </div>
         </div>
         <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
@@ -106,16 +106,16 @@
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, lineHeight: '175%', width: '150px' }}>
-                个人空间空态
+                整页空白、做完了、等待
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                坐石全身像；裹藻仰躺和日历图停用
+                场景图，画布 640 × 400，哪一页用哪张见 12 页
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%', width: '310px' }}>
-                150 × 150 试用（19 页），界面任务里再量
+                电脑 272px 宽，手机 240px 宽，居中
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '175%', textAlign: 'right', width: '90px' }}>
-                第 114、118 条
+                第 133 条
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
@@ -123,7 +123,7 @@
                 登录页
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                不放探头，用 08 雾海（第 118 条）
+                不放探头，用 08 雾海；潜水那只还是旧画法
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%', width: '310px' }}>
                 —
@@ -134,16 +134,16 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '16px', paddingTop: '10px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, lineHeight: '175%', width: '150px' }}>
-                AI 没找到
+                没找到
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                半身摊手，在卡片上沿后面，居中
+                从卡片上沿探出来，卡片边就是水面
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%', width: '310px' }}>
-                150px 高，宽放大约 1.17 倍（提案）
+                同一画布，下沿贴着卡片，比卡片窄
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '175%', textAlign: 'right', width: '90px' }}>
-                第 118、119 条
+                第 31、133 条
               </div>
             </div>
           </div>
@@ -237,7 +237,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', paddingTop: '10px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                基础形象空手，两爪合在胸前（第 109 条）；石头照 09 页，第 106 条起可以用到空态和装饰里。
+                浅色的脸、胸口、肚子四周留一圈雾薄荷，不直接贴桌面；石头照 09 页，用石色（第 106 条）。
               </div>
             </div>
           </div>
@@ -273,7 +273,7 @@
                 颜色
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                五色以外的颜色，或用回停用的沙白；身体用墨，像戴面具；道具用雾薄荷，和身体糊在一起。
+                06 页以外的颜色，或用回停用的沙白；身体用墨，像戴面具；道具用雾薄荷，和身体糊在一起。
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '12px', paddingTop: '10px' }}>
@@ -328,7 +328,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.4、§4.7–§4.10 · 第 31、33、34、45、55–57、62、66、67、106、109、114、115、118、119 条 · 文件 mascot/kelp/*
+          出处：BRAND.md §4.4、§4.7–§4.10 · 第 31、33、34、45、55–57、62、66、67、106、114、118、133 条 · 文件 app/public/brand/scenes/*、mascot/kelp/*
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           15
