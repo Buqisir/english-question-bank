@@ -38,7 +38,7 @@
 | 31 | take time | 短语 抽出时间做某事 | Take time to smell the roses. | 新写已批 | person | street | On his way to work a man with a briefcase stops and bends over a garden wall to put his nose into a rose. |
 | 32 | thick | adj. 浓重的 | The fog was thick over the harbour. | 新写已批 | none | nature | Heavy fog fills a harbour so that only the tips of a few masts and the top of a lighthouse stand out of it. |
 | 33 | threaten | v. 恐吓 | The big boy threatened to break the toy boat. | 新写已批 | people | school | A big boy holds a wooden toy boat across his knee with a mean grin, and a smaller boy reaches out with wide eyes. |
-| 34 | tight | adv. 牢牢地 | Hold on tight! | 新写已批 | people | street | A little girl on the back of a scooter wraps both arms round her father's waist with her cheek pressed to his coat as they go over a bump. |
+| 34 | tight | adv. 牢牢地 | Hold on tight! | 新写已批 | people | street | A little girl in a helmet on the back of a scooter wraps both arms round her father's waist with her cheek pressed to his coat, and he wears a helmet too. |
 | 35 | tone | n. 基调 | The drums set a cheerful tone for the parade. | 新写已批 | people | street | At the head of a street parade three drummers skip as they play, and people behind them dance and swing their hats. |
 | 36 | trap | n. 捕捉装置 | The crab trap came up full. | 新写已批 | hands | work | Two wet hands haul a wire cage packed with crabs over the side of a boat by its rope. |
 | 37 | turn sth around | 短语 扭转不利局面；使情况好转 | The new cook turned the failing café around. | 新写已批 | people | public | A small café is packed to the door, a proud cook carries out two plates, and the boards that once covered its windows lean in a dusty pile by the wall. |
@@ -217,7 +217,7 @@
 | 212 | concrete | v. 用混凝土覆盖 | They concreted the garden path. | 新写已批 | hands | home | Two hands in gloves smooth wet concrete between two boards with a flat trowel, a bucket beside them. |
 | 213 | conduct | v. 传导（电、热等） | Metal conducts heat well. | 新写已批 | none | home | A long metal spoon stands in a steaming pot of soup, and a lump of butter on the top end of its handle is melting and running down. |
 | 214 | conscious | adj. 清醒的；有意识的 | The climber was still conscious after the fall. | 新写已批 | people | nature | At the foot of a cliff a man on a stretcher, his leg in a splint, looks up with open eyes and squeezes a rescuer's hand. |
-| 215 | contract | v. 收缩；缩小 | The cat's pupils contracted in the bright light. | 新写已批 | none | close-up | Close up, a cat's face at a sunny window: the pupils are two thin upright slits, and the frame's shadow falls across its fur. |
+| 215 | contract | v. 收缩；缩小 | The cat's pupils contracted in the bright light. | 新写已批 | none | close-up | Close up, a cat's calm face at a sunny window, and its pupils are two thin upright slits. |
 | 216 | course | n. 航向；路线；行动方向 | The ship changed course to avoid the iceberg. | 新写已批 | none | travel | Seen from above, a ship leaves a long curved trail in the sea as it swings round a huge iceberg. |
 | 217 | crash | n. （精力）骤降 | After all that candy came the crash. | 新写已批 | person | home | A small boy in a paper crown sleeps face down on a table among empty candy wrappers, a balloon string still in his fist. |
 | 218 | current | n. 潮流；趋势 | He dresses against the current of fashion. | 新写已批 | people | street | On a crowded pavement everybody wears the same puffy short jacket except one man in a long cloak and a feathered hat. |

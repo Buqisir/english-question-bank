@@ -2,11 +2,11 @@
 
 第 032 批 = 「画满所有义项」圈三第一批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取第 1–400 个，逐条判能不能画（已判 366 个：A 187 / B 136 / C 21 / N 22；N 不配图；另有 34 个先不画：词头是变形的（found、saying 之类）和与兄弟义项太近的，等词典线程定去留）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。指导线程 12-22 0 点前看过提示词：撤 3 条（短语和单词同义，共用一张图）、补 5 条到批尾；带 draw.colourWord 的两条（green、pink）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。本批一次写完（cluesReady=true），可以直接开画。12-22 又换 2 条：seq 116 bright 改成一种填色（draw.colourWord = yellow），seq 241 major 换掉和 015#218 撞的画面。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 77 / 多人 146 / 只有手 52 / 无人 66（无人或只有手 34.6%）。
+统计：一个人 77 / 多人 145 / 只有手 52 / 无人 67（无人或只有手 34.9%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
-| 1 | signal | n. 传递信息的信号 | A light signal came from the boat. | 新写已批 | people | nature | Two people on a dark beach look out at a small boat where a lamp flashes, a bright patch falling on the water. |
+| 1 | signal | n. 传递信息的信号 | A light signal came from the boat. | 新写已批 | people | nature | At night two people on a black beach look out at a small boat, and its lamp throws one bright white patch across the dark water. |
 | 2 | within | prep. 在……内部 | The seeds are hidden within the fruit. | 新写已批 | none | close-up | A papaya cut in half on a board, a hollow full of small dark seeds inside the thick flesh. |
 | 3 | bias | n. 偏见；偏向 | The judge showed a clear bias toward his own son. | 新写已批 | people | school | At a school baking contest a judge hugs a boy beside a flat burnt cake, while a girl with a tall perfect cake looks on, surprised. |
 | 4 | term | n. 术语 | The doctor used a term I had never heard. | 新写已批 | people | work | A doctor talks over an open thick medical book; the young patient on the stool tilts his head with a puzzled frown. |
@@ -148,7 +148,7 @@
 | 151 | strong | adj. 实力强的 | We will play a very strong team tomorrow. | 新写已批 | people | sport | Two boys peek through a gym door, mouths open, at a tall team whose player hangs from the rim after a dunk. |
 | 152 | arrive | v. （时刻）到来 | The first day of school had arrived. | 新写已批 | people | home | At the front door a small boy with a brand-new bag stands very straight as his mother fixes his collar. |
 | 153 | deep | adj. （呼吸）深的；（声音）低沉的 | She took a deep breath before the dive. | 新写已批 | person | sport | A girl on a high diving board stands with her chest raised, eyes closed and lips slightly open, the pool far below. |
-| 154 | exhaust | adj. 令人疲惫不堪的 | It was an exhausting climb. | 新写已批 | people | nature | At the top of a steep stone path three hikers lie flat on their backs with their packs still on. |
+| 154 | exhaust | adj. 令人疲惫不堪的 | It was an exhausting climb. | 新写已批 | people | nature | At the top of a steep stone path three hikers have dropped onto the ground beside their packs, one bent over with hands on knees, one flat against a rock, one with a bottle upside down over an open mouth. |
 | 155 | fight | v. 努力争取 | The villagers fought to save the old tree. | 新写已批 | people | street | Villagers stand hand in hand in a ring around a huge old tree in front of a parked bulldozer. |
 | 156 | film | n. 胶卷 | He put a new roll of film in the camera. | 新写已批 | hands | close-up | Hands pull the end of a film roll across the open back of an old camera, an empty film case beside it. |
 | 157 | label | n. 给人或事物贴的分类称号 | The label “troublemaker” followed him to his new school. | 新写已批 | people | school | A new boy walks into a classroom with his eyes down while students whisper behind their hands and pull their bags closer. |
@@ -284,7 +284,7 @@
 | 292 | exceed | v. 超过 | The number of guests exceeded the number of chairs. | 新写已批 | people | public | In a small hall every chair is taken and more guests stand along the walls and sit on the window sills. |
 | 293 | fail | v. （考试）不及格 | He failed the math test. | 新写已批 | person | school | A boy at his desk holds his head over a test paper covered with big crosses. |
 | 294 | giant | adj. 巨大的 | A giant pumpkin filled the whole truck. | 新写已批 | people | street | A single pumpkin taller than a man sits on a small truck, its sides pressed out, while two farmers scratch their heads. |
-| 295 | go up | 短语 向上移动；升高 | The balloon went up slowly over the field. | 新写已批 | people | nature | A big hot-air balloon lifts off a wide meadow, its basket already above the grass, a few small people below looking up. |
+| 295 | go up | 短语 向上移动；升高 | The cable car went up the mountain. | 新写已批 | none | travel | A cable car hangs high above snowy pine trees on its line and nears the station on a mountain top. |
 | 296 | hear | n. 听力；听觉 | His hearing is poor, so she spoke into his ear. | 新写已批 | people | home | On a sofa a girl cups her hands around the ear of her grandfather, who bends toward her. |
 | 297 | insist | v. 坚称 | He insisted that the dog ate the cake. | 新写已批 | people | home | A small boy with cream all around his mouth looks up at his mother with wide eyes, an empty plate and a clean dog beside him. |
 | 298 | jump | v. 骤增 | Ice cream sales jumped during the heat wave. | 新写已批 | people | street | A very long line of people with fans and wet foreheads bends around the corner from a tiny ice cream cart, the seller scooping fast. |
