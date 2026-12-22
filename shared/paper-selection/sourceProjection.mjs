@@ -352,7 +352,7 @@ function addWritingBlocks(streams, groupId, blocks, role) {
     const text = typeof block.text === 'string' ? block.text : textOfInlines(block.inlines)
     const id = block.nodeId || block.paragraphId
     if (!text || !id) continue
-    body.leaves.push({ kind: 'paragraph', id, text })
+    body.leaves.push({ kind: 'paragraph', id, text, ...sourcePartsLeaf(block.inlines, text) })
   }
   flushBody(streams, body)
 }
