@@ -31,6 +31,7 @@ import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
+import { enterCloudCheckRuntime } from './lib/cloudCheckRuntime.mjs'
 import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
@@ -39,6 +40,9 @@ import { selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
 import { runVerificationSchedule, verificationSchedulingPolicy } from './lib/verificationScheduler.mjs'
+
+// 云端容器先补齐回收孤儿进程和 UTF-8（和 CI 一致），否则有两项检查必误红（2026-12-22）。
+enterCloudCheckRuntime()
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)

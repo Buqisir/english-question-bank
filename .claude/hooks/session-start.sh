@@ -17,6 +17,10 @@ if [ -x "$HOME/.local/node-24/bin/node" ]; then
     echo "export PATH=\"$HOME/.local/node-24/bin:\$PATH\"" >> "$CLAUDE_ENV_FILE"
   fi
 fi
+# The container sets no UTF-8 locale; Chromium then drops Chinese download names (smoke-c8-my-space).
+if [ -n "${CLAUDE_ENV_FILE:-}" ] && ! grep -qs 'LANG=C.UTF-8' "$CLAUDE_ENV_FILE"; then
+  echo 'export LANG="${LANG:-C.UTF-8}"' >> "$CLAUDE_ENV_FILE"
+fi
 command -v pnpm >/dev/null 2>&1 || corepack enable >/dev/null 2>&1 || true
 
 node scripts/ensure-deps.mjs
