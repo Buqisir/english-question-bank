@@ -149,7 +149,7 @@
                 重画和重做
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                界面里的獭獭 2026-12-22 已照「甲」重画（第 133 条）。还是旧画法的：登录页潜水那只、致谢时刻三张、道具和日历（13、14 页）、三视图（11 页）、三张中图（18 页）、宣传大图和 3D 宣传版。
+                界面里的獭獭 2026-12-22 已照「甲」重画（第 133 条）。还是旧画法的：登录页潜水那只、道具和日历（13、14 页）、三视图（11 页）、三张中图（18 页）、宣传大图和 3D 宣传版。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '12px' }}>

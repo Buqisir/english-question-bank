@@ -6,6 +6,7 @@
 //   <名字>.svg        空白页用，动作演一次就停；wait.svg、boot.svg 是等待用的，一直循环。
 //   still/<名字>.svg  同一张的静止版。放在 <img> 里的 SVG 读不到「减少动态效果」（Chromium 实测 2026-12-22），
 //                     所以由 <picture> 的 media 换这一份，不能只靠图里的 @media。
+// 致谢小卡的三张也在这里合成，写到 app/src/shared-ui/thanks/。
 // 用法：node scripts/brand/scenes.mjs（改了身体或道具以后重跑，页面不用改）
 import fs from 'node:fs'
 import path from 'node:path'
@@ -102,4 +103,19 @@ for (const name of Object.keys(S)) {
   uid = 0
   if (name === 'read') write('wait', S.read(true), S.read(false))
   else write(name, S[name](false))
+}
+
+// 致谢小卡（ThanksMoment，72px 高）：半身，两爪把东西托在胸前递过来。东西在 #held 里，由 thanksMoment.css 让它从爪子后面升起来
+const FIVE = i => (-90 + 72 * i) * Math.PI / 180
+const HELD = {
+  scallop: `<g transform="translate(556 500)"><path d="${fan(128)}" fill="${C.slate}"/><path d="${ribs(34, 107, .09, .11)}" fill="${C.stone}"/><path d="M-34-12C-22-17 22-17 34-12L27 10C14 14-14 14-27 10Z" fill="${C.deep}"/></g>`,
+  flower: `<path d="M566 402C570 440 566 470 556 510" fill="none" stroke="${C.slate}" stroke-width="15" stroke-linecap="round"/><g transform="translate(566 372)">${[`${C.slate}" r="48.5`, '#fff" r="35.5'].map(q => [0, 1, 2, 3, 4].map(i => `<circle cx="${(56 * Math.cos(FIVE(i))).toFixed(1)}" cy="${(56 * Math.sin(FIVE(i))).toFixed(1)}" fill="${q}"/>`).join('')).join('')}<circle r="52" fill="#fff"/><circle r="26" fill="${C.stone}"/></g>`,
+  starfish: `<g transform="translate(566 412) rotate(8) scale(.92)"><path d="M${Array.from({ length: 10 }, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 52 : 104; return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}` }).join('L')}Z" fill="${C.stone}" stroke="${C.stone}" stroke-width="42" stroke-linejoin="round"/><g fill="${C.slate}"><circle r="13"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${(58 * Math.cos(FIVE(i))).toFixed(1)}" cy="${(58 * Math.sin(FIVE(i))).toFixed(1)}" r="10"/>`).join('')}</g></g>`,
+}
+const THANKS = path.join(ROOT, 'app/src/shared-ui/thanks')
+for (const [name, held] of Object.entries(HELD)) {
+  uid = 90 // 内联进网页，剪裁的编号和别的图错开
+  const b = body('offer')
+  const farEar = `<ellipse cx="508" cy="130" rx="31" ry="34" fill="${C.mint}"/><path d="M539 124C542 146 532 160 512 166C524 152 516 134 539 124Z" fill="${C.dark}"/>`
+  fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), still(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 700 734"><path d="M0 730C0 706 26 698 60 700Q90 692 120 700T180 700T240 700T300 700T360 700T420 700T480 700T540 700T600 700C650 698 674 708 674 724C674 742 640 748 600 748H70C24 748 0 746 0 730Z" fill="${C.pale}"/><g clip-path="url(#eqb-thanks-waterline)">${farEar}${b.s}</g><clipPath id="eqb-thanks-waterline"><path d="M0 0H690V712H0Z"/></clipPath><g id="held">${held}</g>${front(b, 'n', [[404, 462], [450, 452], [486, 460], [508, 475], [521, 492], [518, 506], [500, 520], [440, 536], [404, 536]])}</svg>`) + '\n')
 }
