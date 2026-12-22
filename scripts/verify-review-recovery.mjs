@@ -25,6 +25,7 @@ import { createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { makeReviewRelease } from '../test-fixtures/review-compatibility/release.mjs'
 import { startReviewCompatibilityWorker } from '../server/import-review/runReviewCompatibilityWorker.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './import-pipeline/ocr-source-references-version.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -479,7 +480,7 @@ try {
   await new Promise(resolve => reservation.close(resolve))
   const agentToken = 'synthetic-legacy-api-token'
   const api = spawn(process.execPath, ['server/api.mjs'], { cwd: path.resolve(import.meta.dirname, '..'),
-    env: { ...process.env, NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
+    env: { ...process.env, ...checkDataRoots(path.join(root, 'legacy-api')), NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
       QUESTION_BANK_DB: bankPath, USER_DATA_DB: path.join(root, 'legacy-api-users.sqlite'),
       QUESTION_BANK_IMPORT_OPS_DB: migration, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,
       QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: agentToken,
@@ -551,7 +552,7 @@ try {
       dbRun(isolatedPath, db => db.exec('DELETE FROM review_compatibility'))
       const startedFile = path.join(root, `api-rss-${enabled}.started`)
       const api = spawn(process.execPath, ['server/api.mjs'], { cwd: release,
-        env: { ...process.env, NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
+        env: { ...process.env, ...checkDataRoots(path.join(root, `api-rss-${enabled}`)), NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
           QUESTION_BANK_BUILD_ID: revision.rendererBuildId, QUESTION_BANK_DB: bankPath,
           USER_DATA_DB: path.join(root, `api-rss-${enabled}-users.sqlite`),
           QUESTION_BANK_IMPORT_OPS_DB: isolatedPath, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,

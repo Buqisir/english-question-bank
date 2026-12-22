@@ -47,6 +47,7 @@ import { derivePageBreakSuggestions } from '../server/draft-paper/draftPaperStor
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
 import { pdfPageSizes } from './lib/pdfPageSizes.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 // 左栏是 72px 页轨，题组列表在可钉住的「结构」栏里（草稿卷第二轮，2026-12-10；以前是「目录」浮层）。
 // 顺序读页轨的 data-draft-order / data-draft-item-order；上移 / 下移 / 移除在每一行的「…」里，做完收起结构栏（页轨回来）。
@@ -543,7 +544,7 @@ async function runPhaseB(browser) {
     cwd: rootDir,
     name: 'api',
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(tempRoot),
       QUESTION_BANK_DB: dbPath,
       USER_DATA_DB: userDataDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

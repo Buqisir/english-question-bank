@@ -16,6 +16,9 @@
 - 量时间、动画帧、CPU 的检查（名单 `scripts/lib/timingChecks.json`）在并发里失败时，ship-main 等别的检查跑完、
   CPU 空下来，自动单独重跑一次再决定拦不拦；过了会写明「重跑后通过」。其他检查不重跑，`--fix-red` 要修的那盏灯
   也不重跑。名单只收断言里真有时间、帧或 CPU 的检查，不因为「常偶发」就加；CI 不读这份名单。（BUB-581，2026-12-22）
+- 检查自己启动 `server/api.mjs` 时，环境变量里在 `...process.env` 后面展开 `checkDataRoots(临时目录)`
+  （`scripts/lib/checkDataRoots.mjs`），否则数据会落进仓库的 `data/`，影响同时或之后跑的检查；
+  `verify-architecture-housekeeping.mjs` 会拦。（BUB-582，2026-12-22）
 - 预检没过、又不用改代码时，加 `--resume` 只重跑还没通过的。提交、main、依赖、环境变量或被 git 忽略的本地文件
   （数据库、`app/dist`、`.env`）有一样变了、有未跟踪文件、或超过 6 小时，就全部重跑；`node_modules` 和锁文件对不上时也是。`--fix-red` 要修的那盏灯每次都重跑。上次「重跑后通过」的，沿用时照样写明。
 - 改动碰到的页面浏览器检查（启动浏览器、打开应用页面的检查，含 verify.yml 里 e2e-seams 直接跑的脚本）

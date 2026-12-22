@@ -25,6 +25,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -180,7 +181,7 @@ async function seedBootstrapOpenModeFixture() {
   const apiPort = 9893
   seedMinimalBankDatabase(dbPath)
   const env = {
-    ...process.env,
+    ...process.env, ...checkDataRoots(tempRoot),
     QUESTION_BANK_DB: dbPath,
     USER_DATA_DB: userDataDbPath,
     QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,
@@ -201,7 +202,7 @@ async function main() {
   const apiPort = 9892
   seedMinimalBankDatabase(dbPath)
   const env = {
-    ...process.env,
+    ...process.env, ...checkDataRoots(tempRoot),
     QUESTION_BANK_DB: dbPath,
     USER_DATA_DB: userDataDbPath,
     QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

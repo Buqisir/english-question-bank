@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { GENERIC_SERVER_ERROR, publicErrorMessage } from '../server/publicError.mjs'
 import { SECURITY_HEADERS } from '../server/securityHeaders.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 let passed = 0
@@ -37,7 +38,7 @@ new DatabaseSync(bankPath).exec('CREATE TABLE IF NOT EXISTS question_groups (id 
 const child = spawn(process.execPath, ['server/api.mjs'], {
   cwd: root,
   env: {
-    ...process.env,
+    ...process.env, ...checkDataRoots(temp),
     QUESTION_BANK_DB: bankPath,
     USER_DATA_DB: path.join(temp, 'user-data.sqlite'),
     QUESTION_BANK_API_PORT: String(port),

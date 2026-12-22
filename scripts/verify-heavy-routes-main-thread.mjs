@@ -32,6 +32,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -106,7 +107,7 @@ function startApi(label) {
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(work),
       QUESTION_BANK_DB: db,
       USER_DATA_DB: udb,
       QUESTION_BANK_PAPER_ASSET_ROOT: assets,

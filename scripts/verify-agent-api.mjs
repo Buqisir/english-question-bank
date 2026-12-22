@@ -17,6 +17,7 @@ import { agentDeploymentMeta } from '../server/agent-api/agentRoutes.mjs'
 import { agentGroup } from '../server/agent-api/agentCatalog.mjs'
 import { projectAgentPassage } from '../server/agent-api/agentPassage.mjs'
 import { auditParagraphRefs } from './agent-paragraph-ref-audit.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const temp = mkdtempSync(path.join(tmpdir(), 'eqb-agent-api-'))
@@ -252,7 +253,7 @@ try {
     syncBuiltinESMExports()
   `)
   child = spawn(process.execPath, ['--import', guardPath, 'server/api.mjs'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: {
-    ...process.env, QUESTION_BANK_DB: bankPath, USER_DATA_DB: userPath,
+    ...process.env, ...checkDataRoots(temp), QUESTION_BANK_DB: bankPath, USER_DATA_DB: userPath,
     QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_PAPER_ASSET_ROOT: assets,
     QUESTION_BANK_IMPORT_OPS_DB: reviewPath, QUESTION_BANK_IMPORT_OPS_ROOT: files,
     QUESTION_BANK_USER_SPACE_ROOT: path.join(temp, 'space'),

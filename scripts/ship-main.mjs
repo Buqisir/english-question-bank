@@ -35,7 +35,7 @@ import { availableParallelism, tmpdir } from 'node:os'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
-import { enterCloudCheckRuntime } from './lib/cloudCheckRuntime.mjs'
+import { enterCloudCheckRuntime, ensureCheckTools } from './lib/cloudCheckRuntime.mjs'
 import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
@@ -277,6 +277,9 @@ if (build) {
   }
   console.log(`通过，${seconds(buildStarted)}s`)
 }
+
+// 云端旧容器可能缺检查要用的外部程序：先补装，装不上就说清楚（BUB-582）。
+ensureCheckTools()
 
 // 6. 跑检查（沿用 verify-ci 的资源锁：浏览器、固定端口、独占）。
 // 通过的逐个记下来，--resume 时沿用。有未跟踪文件时不记也不沿用：检查可能读到它们，提交号管不到。

@@ -12,7 +12,7 @@ import path from 'node:path'
 import {
   isNonFastForward, pipelineInFlight, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
-import { needsCloudRun } from './lib/cloudCheckRuntime.mjs'
+import { CHECK_TOOLS, ensureCheckTools, missingTools, needsCloudRun } from './lib/cloudCheckRuntime.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 
 let passed = 0
@@ -224,6 +224,23 @@ try {
     assert.equal(read([{ ...red, conclusion: 'timed_out' }], { log }), null)
   })
 }
+await check('a cloud session installs the check tools it lacks and names what is still missing; elsewhere nothing runs', () => {
+  assert.deepEqual(missingTools(['node', 'eqb-no-such-tool'], path.dirname(process.execPath)), ['eqb-no-such-tool'])
+  assert.deepEqual(missingTools(['node'], ''), ['node'])
+  const run = (cloud, answers) => {
+    const lines = []
+    const installed = []
+    const still = ensureCheckTools({ cloud, missing: () => answers.shift(), install: (packages) => installed.push(...packages), log: (line) => lines.push(line) })
+    return { still, installed, text: lines.join('\n') }
+  }
+  const fixed = run(true, [['ssh-keygen', 'ffmpeg', 'ffprobe'], []])
+  assert.deepEqual([fixed.still, fixed.installed], [[], ['openssh-client', 'ffmpeg']])
+  const stuck = run(true, [['ssh-keygen'], ['ssh-keygen']])
+  assert.deepEqual(stuck.still, ['ssh-keygen'])
+  assert.match(stuck.text, /没装上：ssh-keygen/u)
+  assert.deepEqual(run(true, [[]]), { still: [], installed: [], text: '' })
+  assert.deepEqual(run(false, [Object.keys(CHECK_TOOLS)]), { still: [], installed: [], text: '' })
+})
 await check('only a cloud session outside the wrapper enters cloud-run', () => {
   const cloud = { CLAUDE_CODE_REMOTE: 'true' }
   assert.equal(needsCloudRun({ env: cloud, platform: 'linux' }), true)

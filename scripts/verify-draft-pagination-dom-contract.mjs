@@ -21,6 +21,7 @@ import { withChromiumPage, closeChromiumPool } from '../server/draft-paper/chrom
 import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
 import { createCanonicalConsumerRuntime } from '../server/paper-canonical/consumerRuntime.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -296,6 +297,7 @@ async function main() {
     }
     process.env.QUESTION_BANK_DB = bankDbPath
     process.env.QUESTION_BANK_PAPER_ASSET_ROOT = archivedRoot
+    Object.assign(process.env, checkDataRoots(archivedRoot))
     process.env.USER_DATA_DB = path.join(archivedRoot, 'user.sqlite')
     const { getQuestionGroupDetail, openUserDatabase } = await import('../server/api.mjs')
     const latest = getQuestionGroupDetail(groupId)

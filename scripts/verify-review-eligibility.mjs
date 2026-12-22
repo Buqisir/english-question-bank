@@ -25,6 +25,7 @@ import { makeReviewRelease } from '../test-fixtures/review-compatibility/release
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { preflightPaper } from '../import-ops/lib/probe.mjs'
 import { reviewBuildIdentityProvider } from '../server/import-review/reviewBuildIdentity.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -335,7 +336,7 @@ try {
   const token = randomUUID()
   let apiLog = ''
   api = spawn(process.execPath, ['server/api.mjs'], { cwd: repository, env: {
-    ...process.env, QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
+    ...process.env, ...checkDataRoots(apiOutput), QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_DB: bankPath,
     USER_DATA_DB: path.join(apiOutput, 'users.sqlite'), QUESTION_BANK_BUILD_ID: 'new-frontend-renderer',
     QUESTION_BANK_IMPORT_OPS_DB: apiFixture.dbPath, QUESTION_BANK_IMPORT_OPS_ROOT: path.join(apiOutput, 'files'),
     QUESTION_BANK_PAPER_ASSET_ROOT: path.join(apiOutput, 'assets'),

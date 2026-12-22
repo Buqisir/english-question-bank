@@ -42,6 +42,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
@@ -579,7 +580,7 @@ async function main() {
   const [apiPort, webPort] = await Promise.all([freePort(), freePort()])
   const origin = `http://127.0.0.1:${webPort}`
   const env = {
-    ...process.env,
+    ...process.env, ...checkDataRoots(tempRoot),
     QUESTION_BANK_DB: dbPath,
     USER_DATA_DB: path.join(tempRoot, 'user-data.sqlite'),
     QUESTION_BANK_API_PORT: String(apiPort),

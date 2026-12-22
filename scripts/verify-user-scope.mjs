@@ -31,6 +31,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -184,7 +185,7 @@ function makeTempFixture(prefix) {
 
 function envFor(fixture, port) {
   return {
-    ...process.env,
+    ...process.env, ...checkDataRoots(fixture.tempRoot),
     QUESTION_BANK_DB: fixture.dbPath,
     USER_DATA_DB: fixture.userDataDbPath,
     QUESTION_BANK_PAPER_ASSET_ROOT: fixture.paperAssetsDir,
@@ -1089,7 +1090,7 @@ function verifyShapeOncePerFile() {
       console.log(JSON.stringify(out)); process.exit(0)`
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs')], {
       cwd: rootDir, encoding: 'utf8', timeout: 60_000,
-      env: { ...process.env, USER_DATA_DB: dbPath, QUESTION_BANK_DB: path.join(tempRoot, 'missing-bank.sqlite'), NODE_ENV: 'development' },
+      env: { ...process.env, ...checkDataRoots(tempRoot), USER_DATA_DB: dbPath, QUESTION_BANK_DB: path.join(tempRoot, 'missing-bank.sqlite'), NODE_ENV: 'development' },
     })
     const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
     assert('D2. user database shape is repaired after delete-and-recreate and below its version',
@@ -1123,7 +1124,7 @@ function verifyJournalModeSwitch() {
       console.log(JSON.stringify(out)); process.exit(0)`
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs'), JSON.stringify(files)], {
       cwd: rootDir, encoding: 'utf8', timeout: 60_000,
-      env: { ...process.env, QUESTION_BANK_DB: files[0], USER_DATA_DB: files[1], QUESTION_BANK_IMPORT_OPS_DB: files[2], NODE_ENV: 'development' },
+      env: { ...process.env, ...checkDataRoots(tempRoot), QUESTION_BANK_DB: files[0], USER_DATA_DB: files[1], QUESTION_BANK_IMPORT_OPS_DB: files[2], NODE_ENV: 'development' },
     })
     const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
     const row = mode => [mode, mode, mode].map(m => `${m}:kept`)

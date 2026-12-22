@@ -23,6 +23,7 @@ import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixtu
 import { finalizeReviewFixture, freezeReviewFixture } from './lib/reviewPublicationFixture.mjs'
 import { decodePaperBrowseOpen } from '../shared/paper-browse/mediaTransport.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
@@ -195,7 +196,7 @@ try {
   let pendingWarmUps
   async function startApi(overrides = {}) {
     child = spawn(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, 'server/api.mjs'], { cwd: root, env: {
-      ...process.env, QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
+      ...process.env, ...checkDataRoots(directory), QUESTION_BANK_VERIFY_AUDIT_LOG: traceLog, QUESTION_BANK_DB: bankPath, USER_DATA_DB: usersPath, QUESTION_BANK_PAPER_ASSET_ROOT: assets,
       QUESTION_BANK_API_PORT: String(port), QUESTION_BANK_USER_SPACE_ROOT: space,
       QUESTION_BANK_IMPORT_OPS_ROOT: path.join(directory, 'api-ops'), QUESTION_BANK_IMPORT_OPS_DB: path.join(directory, 'api.sqlite'),
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'ops/blobs'), QUESTION_BANK_FILE_STORE: 'local',

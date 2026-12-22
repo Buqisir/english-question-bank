@@ -85,6 +85,7 @@ import { produceNck1DocxMaterialization } from '../server/paper-import/nck1DocxM
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
 import { materializeNck1CanonicalRequest } from '../server/paper-canonical/nck1MaterializationCanonicalRequest.mjs'
 import { buildNck1CompatibilityPaperAsset } from '../server/import-review/revisionProjection.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 async function assertMaterializedDraftRoutes() {
   const temp = mkdtempSync(path.join(tmpdir(), 'eqb-materialized-draft-'))
@@ -928,7 +929,7 @@ async function withActualDraftApi({
   const child = spawn('node', ['server/api.mjs'], {
     cwd: path.resolve('.'),
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(fixtureRoot),
       QUESTION_BANK_API_PORT: String(port),
       QUESTION_BANK_DB: bankDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsRoot,

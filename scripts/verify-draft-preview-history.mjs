@@ -27,6 +27,7 @@ import { loadCanonicalImportRequest } from '../server/paper-canonical/importRequ
 import { publishUniversalNck1Import } from '../server/paper-import/publisher.mjs'
 import { reviewBuildIdentityProvider } from '../server/import-review/reviewBuildIdentity.mjs'
 import { finalizeReviewFixture, freezeReviewFixture, publicationFixtureInput } from './lib/reviewPublicationFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -94,6 +95,7 @@ async function draftWorld(label, { listening }) {
 }
 
 const scratchRoot = mkdtempSync(path.join(tmpdir(), 'eqb-draft-preview-history-'))
+Object.assign(process.env, checkDataRoots(scratchRoot))
 process.env.QUESTION_BANK_DB = path.join(scratchRoot, 'unused-bank.sqlite')
 process.env.QUESTION_BANK_PAPER_ASSET_ROOT = path.join(scratchRoot, 'unused-assets')
 process.env.USER_DATA_DB = path.join(scratchRoot, 'user.sqlite')

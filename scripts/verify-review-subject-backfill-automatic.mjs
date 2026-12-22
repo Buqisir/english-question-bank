@@ -15,6 +15,7 @@ import { finalizeReviewFixture, freezeReviewFixture, reviewFixtureManifest } fro
 import { saveProductPreview } from '../test-fixtures/review-compatibility/legacy-preview-6dc7530b.mjs'
 import { beginReviewActivity, reviewCompatibilityLockDiagnostics } from '../server/import-review/reviewCompatibilityScheduling.mjs'
 import { makeReviewRelease } from '../test-fixtures/review-compatibility/release.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -64,7 +65,7 @@ async function startApi(enabled, schedule = true) {
   const port = reservation.address().port
   await new Promise(resolve => reservation.close(resolve))
   log = ''
-  const env = { ...process.env, NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
+  const env = { ...process.env, ...checkDataRoots(root), NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
     QUESTION_BANK_DB: path.join(root, 'bank.sqlite'), USER_DATA_DB: path.join(root, 'users.sqlite'),
     QUESTION_BANK_IMPORT_OPS_DB: dbPath, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,
     QUESTION_BANK_PAPER_ASSET_ROOT: path.join(root, 'assets'), QUESTION_BANK_USER_SPACE_ROOT: path.join(root, 'user-space') }
