@@ -16,6 +16,13 @@
         "it",
         "seems"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

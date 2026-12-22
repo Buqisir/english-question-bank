@@ -16,6 +16,16 @@
         "by",
         "george"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

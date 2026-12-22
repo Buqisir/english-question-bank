@@ -26,6 +26,13 @@
         "stops",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

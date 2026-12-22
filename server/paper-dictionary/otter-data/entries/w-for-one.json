@@ -14,6 +14,29 @@
         "for",
         "one"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "i",
+          "but",
+          "and"
+        ],
+        "after": [
+          ",",
+          "thing"
+        ]
+      },
+      {
+        "before": [
+          "i"
+        ],
+        "after": [
+          ":verb",
+          "am"
+        ]
+      }
     ]
   },
   "ipa": {

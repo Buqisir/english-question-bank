@@ -14,6 +14,24 @@
         "so",
         "what"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          "if"
+        ]
+      }
     ]
   },
   "ipa": {

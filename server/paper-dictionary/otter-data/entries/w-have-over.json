@@ -28,6 +28,14 @@
         "having",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "for"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -21,6 +21,41 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "sentence": [
+          "would",
+          "wouldn't",
+          "could",
+          "couldn't",
+          "might",
+          "i'd",
+          "he'd",
+          "she'd",
+          "we'd",
+          "they'd"
+        ]
+      },
+      {
+        "before": [
+          "that",
+          "and"
+        ],
+        "sentence": [
+          "would",
+          "could",
+          "might",
+          "i'd",
+          "he'd",
+          "she'd",
+          "we'd",
+          "they'd"
+        ]
+      }
     ]
   },
   "ipa": {

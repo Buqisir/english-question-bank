@@ -13,6 +13,10 @@
       [
         "split",
         "second"
+      ],
+      [
+        "split",
+        "seconds"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "split seconds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "split second",

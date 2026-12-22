@@ -14,6 +14,13 @@
         "what",
         "not"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

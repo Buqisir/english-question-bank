@@ -14,6 +14,29 @@
         "used",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "long",
+          "cool",
+          "slow",
+          "quiet"
+        ]
+      },
+      {
+        "notBefore": [
+          ":be",
+          "get",
+          "getting",
+          "got"
+        ]
+      },
+      {
+        "notAfter": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {

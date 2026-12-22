@@ -19,8 +19,15 @@
         "a",
         "candle",
         "to"
+      ],
+      [
+        "hold",
+        "a",
+        "candle",
+        "to"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,
@@ -31,7 +38,12 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "hold a candle to",
+      "tags": []
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "not hold a candle to sb/sth",

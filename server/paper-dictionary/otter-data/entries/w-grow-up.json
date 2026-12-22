@@ -33,6 +33,22 @@
         "grows",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      },
+      {
+        "after": [
+          "to"
+        ],
+        "sentence": [
+          "be",
+          "become"
+        ]
+      }
     ]
   },
   "ipa": {

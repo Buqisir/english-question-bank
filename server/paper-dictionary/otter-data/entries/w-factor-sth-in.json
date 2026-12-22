@@ -39,6 +39,38 @@
         "factoring",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "factoring",
+          "factored"
+        ]
+      },
+      {
+        "is": [
+          "factor",
+          "factors"
+        ],
+        "before": [
+          ":edge",
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "to",
+          "not",
+          "will",
+          "would",
+          "must",
+          "should",
+          "can",
+          "could",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -28,6 +28,20 @@
         "signing",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "sign",
+          "signed",
+          "signing"
+        ],
+        "notBefore": [
+          ":det",
+          "sale",
+          "plus"
+        ]
+      }
     ]
   },
   "ipa": {

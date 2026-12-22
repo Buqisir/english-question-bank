@@ -14,6 +14,74 @@
         "sort",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          ":be",
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "it",
+          "feel",
+          "feels",
+          "felt",
+          "seem",
+          "seems",
+          "seemed",
+          "look",
+          "looks",
+          "looked",
+          "sound",
+          "sounds",
+          "sounded",
+          "got",
+          "gets",
+          "still",
+          "just",
+          "also",
+          "so",
+          "and",
+          "but",
+          "really",
+          "already",
+          "always",
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "should",
+          "must",
+          "have",
+          "has",
+          "had",
+          "become",
+          "became"
+        ]
+      },
+      {
+        "before": [
+          "a"
+        ],
+        "after": [
+          "glass"
+        ]
+      },
+      {
+        "before": [
+          "a"
+        ],
+        "sentence": [
+          "as",
+          "like"
+        ]
+      }
     ]
   },
   "ipa": {

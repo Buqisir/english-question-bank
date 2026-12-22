@@ -28,6 +28,19 @@
         "living",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":num",
+          "many",
+          "ever",
+          "about",
+          "years",
+          "a",
+          "long"
+        ]
+      }
     ]
   },
   "ipa": {

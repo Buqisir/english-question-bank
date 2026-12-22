@@ -16,7 +16,37 @@
         "be",
         "home",
         "to"
+      ],
+      [
+        "home",
+        "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "home"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      },
+      {
+        "is": [
+          "home"
+        ],
+        "before": [
+          ",",
+          "，",
+          "—",
+          "–",
+          "-",
+          "("
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -44,6 +74,12 @@
     {
       "form": "was home to",
       "tags": []
+    },
+    {
+      "form": "home to",
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
   "version": 1,

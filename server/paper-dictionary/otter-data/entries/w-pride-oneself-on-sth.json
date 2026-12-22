@@ -22,7 +22,8 @@
           "slot": "sth"
         }
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

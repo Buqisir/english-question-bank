@@ -30,8 +30,25 @@
         "pays",
         "a",
         "visit"
+      ],
+      [
+        "pay",
+        {
+          "slot": "sb"
+        },
+        "a",
+        "visit"
+      ],
+      [
+        "pay",
+        {
+          "slot": "sb"
+        },
+        "another",
+        "visit"
       ]
-    ]
+    ],
+    "modifiers": "visit"
   },
   "ipa": {
     "uk": null,
@@ -42,7 +59,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "pay another visit",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "pay a visit",

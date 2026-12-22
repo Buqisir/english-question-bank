@@ -33,6 +33,24 @@
         "gotten",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "now",
+          "yet",
+          "because",
+          "and",
+          "but"
+        ],
+        "notSentence": [
+          "where",
+          "when",
+          "how",
+          "buy"
+        ]
+      }
     ]
   },
   "ipa": {

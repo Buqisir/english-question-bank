@@ -16,7 +16,43 @@
         "be",
         "known",
         "for"
+      ],
+      [
+        "known",
+        "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "known"
+        ]
+      },
+      {
+        "is": [
+          "known"
+        ],
+        "notBefore": [
+          "have",
+          "has",
+          "had",
+          "i've",
+          "we've",
+          "they've",
+          "you've"
+        ],
+        "notAfter": [
+          ":num",
+          "years",
+          "long",
+          "some",
+          "many",
+          "a",
+          "certain",
+          "sure",
+          "ages"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -44,6 +80,12 @@
     {
       "form": "was known for",
       "tags": []
+    },
+    {
+      "form": "known for",
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
   "version": 1,

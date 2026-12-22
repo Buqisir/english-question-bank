@@ -13,6 +13,10 @@
       [
         "helicopter",
         "mom"
+      ],
+      [
+        "helicopter",
+        "moms"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "helicopter moms",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "helicopter mom",

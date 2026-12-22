@@ -30,6 +30,19 @@
         "coming",
         "at"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "last",
+          "first",
+          "least",
+          "a",
+          "an",
+          "the",
+          "time"
+        ]
+      }
     ]
   },
   "ipa": {

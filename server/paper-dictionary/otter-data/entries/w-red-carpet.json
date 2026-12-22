@@ -13,6 +13,10 @@
       [
         "red",
         "carpet"
+      ],
+      [
+        "red",
+        "carpets"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "red carpets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "red carpet",

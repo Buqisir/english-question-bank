@@ -15,6 +15,17 @@
         "be",
         "yourself"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "is",
+          "are",
+          "was",
+          "were",
+          "am"
+        ]
+      }
     ]
   },
   "ipa": {

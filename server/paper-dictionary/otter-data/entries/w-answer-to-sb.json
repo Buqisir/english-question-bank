@@ -39,6 +39,32 @@
         "answering",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "answer",
+          "answers",
+          "answering",
+          "answered"
+        ],
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "to",
+          "must",
+          "will",
+          "not",
+          "should",
+          "only",
+          "who",
+          "have"
+        ]
+      }
     ]
   },
   "ipa": {

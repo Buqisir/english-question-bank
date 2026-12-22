@@ -14,6 +14,17 @@
         "at",
         "first"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "degree",
+          "glance",
+          "sight",
+          "light",
+          "hand"
+        ]
+      }
     ]
   },
   "ipa": {

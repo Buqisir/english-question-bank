@@ -28,6 +28,16 @@
         "walks",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

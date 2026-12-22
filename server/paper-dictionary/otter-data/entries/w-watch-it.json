@@ -26,6 +26,16 @@
         "watching",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

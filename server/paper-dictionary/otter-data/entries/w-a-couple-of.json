@@ -15,7 +15,35 @@
         "a",
         "couple",
         "of"
+      ],
+      [
+        "couple",
+        "of"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "a"
+        ]
+      },
+      {
+        "is": [
+          "couple"
+        ],
+        "before": [
+          "next",
+          "last",
+          "past",
+          "first",
+          "these",
+          "those",
+          "another",
+          "every",
+          "previous",
+          "final"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +55,12 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "couple of",
+      "tags": []
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "a couple of",

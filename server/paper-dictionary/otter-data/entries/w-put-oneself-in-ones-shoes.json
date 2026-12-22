@@ -27,7 +27,8 @@
         },
         "shoes"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

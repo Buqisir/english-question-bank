@@ -40,6 +40,17 @@
         "worked",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much"
+        ]
+      }
     ]
   },
   "ipa": {

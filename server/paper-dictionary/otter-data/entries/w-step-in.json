@@ -27,6 +27,24 @@
         "steps",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det"
+        ],
+        "notAfter": [
+          "the",
+          "this",
+          "a",
+          "an",
+          "our",
+          "my",
+          "his",
+          "her",
+          "their"
+        ]
+      }
     ]
   },
   "ipa": {

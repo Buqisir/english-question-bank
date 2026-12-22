@@ -29,6 +29,16 @@
         "stood",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

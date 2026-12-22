@@ -40,6 +40,16 @@
         "turned",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det"
+        ],
+        "notAfter": [
+          "bed"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -16,6 +16,22 @@
         "i",
         "see"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "oh",
+          "ah",
+          "now",
+          "yes",
+          "okay",
+          "ok"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

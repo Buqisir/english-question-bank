@@ -28,6 +28,18 @@
         "parting",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "part",
+          "parted",
+          "parting"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

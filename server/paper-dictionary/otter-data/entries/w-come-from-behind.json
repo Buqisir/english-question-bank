@@ -34,6 +34,14 @@
         "from",
         "behind"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

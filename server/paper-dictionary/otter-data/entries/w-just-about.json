@@ -14,6 +14,71 @@
         "just",
         "about"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "any",
+          "anyone",
+          "anybody",
+          "anything",
+          "anywhere",
+          "every",
+          "everyone",
+          "everybody",
+          "everything",
+          "everywhere",
+          "all",
+          "enough",
+          "as",
+          "ready",
+          "right",
+          "perfect",
+          "possible",
+          "impossible",
+          "manage",
+          "managed",
+          "made",
+          "the"
+        ],
+        "notBefore": [
+          "not",
+          "isn't",
+          "aren't",
+          "wasn't",
+          "weren't",
+          "never",
+          "be"
+        ]
+      },
+      {
+        "after": [
+          ":num",
+          "half",
+          "two",
+          "three",
+          "four",
+          "five",
+          "six",
+          "seven",
+          "eight",
+          "nine",
+          "ten",
+          "twenty",
+          "thirty",
+          "forty",
+          "fifty"
+        ],
+        "notBefore": [
+          "not",
+          "isn't",
+          "aren't",
+          "wasn't",
+          "weren't",
+          "never",
+          "be"
+        ]
+      }
     ]
   },
   "ipa": {

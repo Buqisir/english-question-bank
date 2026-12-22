@@ -25,6 +25,114 @@
         "one",
         "can",
         "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "i",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "i",
+        "could",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "you",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "you",
+        "could",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "he",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "he",
+        "could",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "she",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "she",
+        "could",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "we",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "we",
+        "could",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "they",
+        "can",
+        "chew"
+      ],
+      [
+        "bite",
+        "off",
+        "more",
+        "than",
+        "they",
+        "could",
+        "chew"
       ]
     ]
   },
@@ -37,7 +145,56 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "bite off more than i can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than i could chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than you can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than you could chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than he can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than he could chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than she can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than she could chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than we can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than we could chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than they can chew",
+      "tags": []
+    },
+    {
+      "form": "bite off more than they could chew",
+      "tags": []
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

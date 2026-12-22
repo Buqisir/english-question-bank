@@ -16,6 +16,29 @@
         "well",
         "as"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "play",
+          "plays",
+          "played",
+          "playing",
+          "perform",
+          "performs",
+          "performed",
+          "do",
+          "does",
+          "did",
+          "doing",
+          "sing",
+          "work",
+          "works",
+          "read",
+          "write",
+          "speak"
+        ]
+      }
     ]
   },
   "ipa": {

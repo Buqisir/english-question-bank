@@ -31,6 +31,41 @@
         "made",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "to",
+          "there",
+          "here",
+          "home",
+          "out",
+          "back",
+          "through",
+          "past",
+          "halfway",
+          "onto",
+          "in",
+          "on",
+          "at",
+          "by",
+          "then",
+          "next",
+          "tomorrow",
+          "tonight",
+          "before",
+          "because",
+          "and",
+          "but",
+          "as",
+          "into",
+          "across",
+          "safely",
+          "alive",
+          "this"
+        ]
+      }
     ]
   },
   "ipa": {

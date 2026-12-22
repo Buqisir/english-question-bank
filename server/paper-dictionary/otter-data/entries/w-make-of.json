@@ -28,6 +28,26 @@
         "makes",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "make",
+          "makes",
+          "made"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      },
+      {
+        "is": [
+          "making"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

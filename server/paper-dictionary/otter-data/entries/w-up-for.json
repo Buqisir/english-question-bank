@@ -23,6 +23,40 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "aren't",
+          "isn't",
+          "not",
+          "anyone",
+          "really"
+        ]
+      },
+      {
+        "is": [
+          "be"
+        ]
+      },
+      {
+        "before": [
+          "you"
+        ],
+        "sentence": [
+          "are"
+        ],
+        "notSentence": [
+          "sign",
+          "signed",
+          "signing",
+          "pick",
+          "picked",
+          "make",
+          "set"
+        ]
+      }
     ]
   },
   "ipa": {

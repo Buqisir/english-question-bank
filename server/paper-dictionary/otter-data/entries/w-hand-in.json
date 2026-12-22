@@ -57,6 +57,31 @@
         },
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "hand",
+          "handed",
+          "handing"
+        ],
+        "notBefore": [
+          ":det",
+          "big",
+          "put"
+        ]
+      },
+      {
+        "is": [
+          "hands"
+        ],
+        "before": [
+          "he",
+          "she",
+          "who",
+          ":name"
+        ]
+      }
     ]
   },
   "ipa": {

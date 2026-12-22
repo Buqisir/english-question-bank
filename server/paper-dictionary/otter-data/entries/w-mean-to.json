@@ -29,6 +29,53 @@
         "meant",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "mean",
+          "meant"
+        ]
+      },
+      {
+        "is": [
+          "means"
+        ],
+        "notBefore": [
+          ":det",
+          "every",
+          "possible",
+          "it"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      },
+      {
+        "is": [
+          "means"
+        ],
+        "before": [
+          "he",
+          "she",
+          "who",
+          "what's"
+        ]
+      },
+      {
+        "is": [
+          "meaning"
+        ],
+        "before": [
+          "been",
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they"
+        ]
+      }
     ]
   },
   "ipa": {

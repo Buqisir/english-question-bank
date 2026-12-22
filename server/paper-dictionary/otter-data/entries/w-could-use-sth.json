@@ -26,6 +26,19 @@
         "could",
         "use"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "a",
+          "an",
+          "some",
+          "more",
+          "less",
+          "any",
+          "another"
+        ]
+      }
     ]
   },
   "ipa": {

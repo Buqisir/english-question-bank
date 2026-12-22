@@ -29,6 +29,48 @@
         "has",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "had"
+        ],
+        "before": [
+          "had",
+          "i've",
+          "have",
+          "has",
+          "he'd",
+          "she'd",
+          "i'd",
+          "finally",
+          "we've"
+        ],
+        "after": [
+          ":edge",
+          "with",
+          "up"
+        ]
+      },
+      {
+        "before": [
+          "legend",
+          "rumor",
+          "rumour",
+          "rumors",
+          "tradition",
+          "luck",
+          "would"
+        ]
+      },
+      {
+        "before": [
+          "won't"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

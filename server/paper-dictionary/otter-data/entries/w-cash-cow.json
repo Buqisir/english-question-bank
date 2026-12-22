@@ -13,6 +13,10 @@
       [
         "cash",
         "cow"
+      ],
+      [
+        "cash",
+        "cows"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "cash cows",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "cash cow",

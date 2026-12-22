@@ -14,6 +14,32 @@
         "nice",
         "and"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "warm",
+          "easy",
+          "clean",
+          "quiet",
+          "cool",
+          "hot",
+          "cold",
+          "cozy",
+          "cosy",
+          "simple",
+          "early",
+          "slow",
+          "tidy",
+          "dry",
+          "loud",
+          "soft",
+          "neat",
+          "close",
+          "comfortable",
+          "clear"
+        ]
+      }
     ]
   },
   "ipa": {

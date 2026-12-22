@@ -6,7 +6,7 @@ import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWra
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, nounPluralsOf, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
-import { hasMiddleSlot, phraseSlotForms } from './phraseSlots.mjs'
+import { hasMiddleSlot, isVerbEntry, phraseSlotForms } from './phraseSlots.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
@@ -14,7 +14,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // 改 otter-data 的词条形态不用动它：服务器只重建含受影响词形的卷（matchKeysFor）。
 // otter-match-4：名词所有格（author's、students'）归到去尾后的词（nounPossessive.mjs）。
 // 同一版还有短语的三处（BUB-509）：夹宾语的动词变形加护栏（phraseSlots.mjs）、one's 空位认名词所有格、句子边界按 splitSentences 认。
-export const OTTER_MATCHER_VERSION = 'otter-match-4'
+// otter-match-5（BUB-568）：并列的宾语（Saturday and Sunday）、be 后夹一个副词、词条的前后文条件 pattern.contexts。
+export const OTTER_MATCHER_VERSION = 'otter-match-5'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
@@ -181,7 +182,8 @@ export function* matchKeysSteps(entries) {
       const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const base = patterns.slice(0, patterns.length - expanded.length)
       // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
-      const followedBy = entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : []
+      const followedBy = [...entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : [],
+        ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts }] : []]
       // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
       const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern))).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
       // have a look、have fun 的护栏还看全部动词变形（had taken a good look，modifiersFit），变形取决于标签，单词的指纹里没有。
@@ -194,8 +196,9 @@ export function* matchKeysSteps(entries) {
       })
     } else if (indexedWordEntry(entry)) {
       const forms = formsOf(entry)
-      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms]),
-        keys: { kind: entry.kind, headword: fold(entry.headword), sets: unique(forms.map(form => [fold(form)])) } })
+      const verb = isVerbEntry(entry) // 短语的宾语和前后文条件看一个词是不是动词（phraseSlots.mjs）
+      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : []]),
+        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, sets: unique(forms.map(form => [fold(form)])) } })
     }
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
@@ -221,6 +224,7 @@ export function changedMatchKeys(before, after) {
       const keyOf = set => JSON.stringify(set)
       const was = new Set(old.keys.sets.map(keyOf))
       const now = new Set(next.keys.sets.map(keyOf))
+      if (Boolean(old.keys.verb) !== Boolean(next.keys.verb)) sets.push([next.keys.headword], ...next.keys.sets)
       sets.push(...old.keys.sets.filter(set => !now.has(keyOf(set))), ...next.keys.sets.filter(set => !was.has(keyOf(set))))
     } else {
       sets.push(...old?.keys.sets ?? [], ...next?.keys.sets ?? [])

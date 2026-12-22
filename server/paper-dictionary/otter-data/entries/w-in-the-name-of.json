@@ -18,6 +18,16 @@
         "name",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "mr",
+          "mrs",
+          "ms",
+          "miss"
+        ]
+      }
     ]
   },
   "ipa": {

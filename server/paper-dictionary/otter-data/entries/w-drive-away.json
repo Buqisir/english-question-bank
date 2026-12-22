@@ -30,6 +30,19 @@
         "drove",
         "away"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "short",
+          "minutes",
+          "hours",
+          "hour",
+          "minutes'",
+          "hours'"
+        ]
+      }
     ]
   },
   "ipa": {

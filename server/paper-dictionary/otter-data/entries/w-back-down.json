@@ -26,6 +26,40 @@
         "backs",
         "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "drive",
+          "drove",
+          "climb",
+          "climbed",
+          "climbing",
+          "head",
+          "headed",
+          "heads",
+          "heading",
+          "way",
+          "go",
+          "went",
+          "going",
+          "walk",
+          "walked",
+          "come",
+          "came",
+          "run",
+          "ran",
+          "fall",
+          "fell",
+          "sit",
+          "sat",
+          "lie",
+          "lay",
+          "put",
+          "turn",
+          "rolled"
+        ]
+      }
     ]
   },
   "ipa": {

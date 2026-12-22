@@ -24,6 +24,22 @@
         "in",
         "fashion"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "back",
+          "come",
+          "came",
+          "still",
+          "currently",
+          "now"
+        ],
+        "notAfter": [
+          ":object"
+        ]
+      }
     ]
   },
   "ipa": {

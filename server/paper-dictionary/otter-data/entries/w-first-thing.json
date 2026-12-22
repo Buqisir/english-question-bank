@@ -18,6 +18,14 @@
         "first",
         "things"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "only"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -28,6 +28,21 @@
         "buys",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "don't",
+          "didn't",
+          "doesn't",
+          "not",
+          "won't",
+          "wouldn't"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

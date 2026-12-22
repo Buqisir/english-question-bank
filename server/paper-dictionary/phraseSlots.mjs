@@ -46,6 +46,30 @@ export function verbFits(items, fixed, forms, pattern) {
   return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
 }
 
+// 「A and B」「A, B and C」整个是一个宾语（taking Saturday and Sunday off，BUB-568）。每一项都要像名词短语；and 后面接动词的
+// （saw him and rushed off、a light or switch on）不是。动词按词形认，不看标签：过去式、分词、-ing 是「不以 s 结尾的变形」，
+// 原形是「有 -ing 变形的词头」，只看项首（wisdom and strength 的两项都不是；water 这类兼动词的放弃）。
+const COORDINATOR = words('and or')
+const ALSO_ADJECTIVE = words('past') // the child's perspective and past history：不是 pass 的变形
+export const MAX_COORDINATED = 10
+export function coordinatedObject(object, forms) {
+  const last = object.findLastIndex(word => COORDINATOR.has(word))
+  if (last <= 0 || last === object.length - 1 || object.lastIndexOf(',') > last) return false
+  const items = [[]]
+  for (const word of object) {
+    if (word === ',' || COORDINATOR.has(word)) items.push([])
+    else items.at(-1).push(word)
+  }
+  const parts = items.filter((item, i) => item.length > 0 || i === 0) // 「B, and C」：逗号和 and 之间是空的
+  return parts.every((item, i) => item.length > 0 && item.length <= 5 && !UNFINISHED.has(item.at(-1)) && item.at(-1) !== 'of'
+    // my team, coach and fans：夹在中间、只有一个词的（coach）不按动词算。
+    && !(i > 0 && !(item.length === 1 && i < parts.length - 1) && !forms.sForms.has(item[0]) && forms.verbs.has(item[0]))
+    // moves us、stitched her：代词只能自己成一项；a skirt that drifted：that 只能在项首。
+    && !(item.length > 1 && (item.some(word => PRONOUNS.has(word)) || item.at(-1) === 'her' || item.lastIndexOf('that') > 0))
+    && item.every((word, j) => (word === 'of' ? j > 0 : !NOT_IN_OBJECT.has(word))
+      && !(((forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word)) || /[a-z]{3}ed$/u.test(word)) && !DETERMINERS.has(item[j - 1]))))
+}
+
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
   if (at < 0) return true // 宾语不在中间
@@ -58,17 +82,20 @@ export function objectFits(items, fixed, forms) {
   if (BACK_BEFORE.has(last) && object.at(-1) === 'back' && beforeBack
     && !(ARTICLE_OR_OWNER.has(beforeBack) && (beforeBack !== 'her' || PREPOSITION_TOO.has(last)))) object.pop()
   if (object[1] === 'of' && object.length > 2 && QUANTIFIER.has(object[0])) object.splice(0, 2)
-  // words and pictures、myself and Nick：并列的宾语只认复数名词和反身代词开头的，saw him and rushed off 不算。
-  if (object.length === 3 && object[1] === 'and' && !PREPOSITION_TOO.has(last)
-    && (/sel(?:f|ves)$/u.test(object[0]) || (forms.sForms.has(object[0]) && forms.sForms.has(object[2])))) object.splice(1, 1)
+  // Saturday and Sunday、my team, coach and fans：并列的宾语过了 coordinatedObject，后面只看最后一项（开头的词 start 还是整个宾语的）。
+  const [start] = object
+  if (object.some(word => COORDINATOR.has(word))) {
+    if (!coordinatedObject(object, forms)) return false
+    object.splice(0, object.findLastIndex(word => COORDINATOR.has(word)) + 1)
+  }
   if (object.at(-1) === 'way') return false // found a way | out：way out 是名词
   if (object.some(word => NOT_IN_OBJECT.has(word)) || UNFINISHED.has(object.at(-1))) return false
   if (object.length > 0 && forms.participles.has(object[0])) return false // started | taking the wheel | off
   if (BEFORE_NOUN.has(items[fixed[0] - 1]?.word)) return false
   // tears、hands、works 也是名词复数：后面要有限定词、代词，或者又是一个复数名词（takes days off），才当动词。
   // 前面是 what、it 这类主语时（what sets humans apart）也是动词。
-  if (forms.plurals.has(first) && !SUBJECT.has(items[fixed[0] - 1]?.word) && !DETERMINERS.has(object[0]) && !PRONOUNS.has(object[0])
-    && !/['’]s$/u.test(object[0]) && !forms.sForms.has(object.at(-1))) return false
+  if (forms.plurals.has(first) && !SUBJECT.has(items[fixed[0] - 1]?.word) && !DETERMINERS.has(start) && !PRONOUNS.has(start)
+    && !/['’]s$/u.test(start) && !forms.sForms.has(object.at(-1))) return false
   const timeNext = DETERMINERS.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
   if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
   // take a boat trip down the river、take cable cars up the mountain：up、down 后面接 the、my 这类，是介词。
@@ -111,12 +138,61 @@ export function modifiersFit({ words: between, before, after, verb, slot, verbFo
     || (middle.length > 1 && ownerOrArticle(middle[1]))
 }
 
+// 有 -ing 变形的词头当动词看。它进单词自己的匹配键（matchKeysSteps 的 verb），变了，含这个词头的卷重配。
+export const isVerbEntry = entry => (entry.forms ?? []).some(({ form }) => /[a-z]ing$/iu.test(form))
+const IRREGULAR_PLURALS = words('men women children people feet teeth mice geese lives wives media data criteria phenomena')
+
+// ——前后文条件（BUB-568）——
+// 有些短语只看这几个词分不出来：kind of（有点）和 what kind of、for all（尽管）和 for all ages、I see（明白了）和 I see plastic。
+// 词条写 pattern.contexts = [条件, …]，满足其中一条才算。一条里写了的都要满足：
+//   is / notIs 首词是（不是）其中之一；before / after 前、后一个词是其中之一，notBefore / notAfter 不是其中任何一个；
+//   notInside 夹在空位里的词都不是；sentence 这一句里有其中之一，notSentence 没有；notNear 后面四个词里没有。
+// 词表里除了照写的词，还可以写这些类：
+const CONTEXT_CLASSES = {
+  ':edge': word => word === undefined || (/^[^\p{L}\p{N}\0$£€-]/u.test(word)), // 句首句尾、标点（完形的 __37__ 也按标点算，语法填空的空不算）
+  ':det': word => DETERMINERS.has(word) || /['’]s$/u.test(word ?? '') && !CONTRACTED_BE.has(word),
+  ':be': word => BE.has(word) || CONTRACTED_BE.has(word) || /['’](?:re|m)$/u.test(word ?? ''),
+  ':ly': word => /[a-z]{2}ly$/u.test(word ?? ''),
+  ':num': word => /^[\p{N}$£€]/u.test(word ?? ''),
+  // 后面又起一个名词短语：这个短语的最后一个词其实是介词或形容词（walk in the woods、in public places）。
+  // 数词、this、makes 这类动词（speaking in public makes me nervous）不算。
+  ':object': word => /^[\p{L}\p{N}_]/u.test(word ?? '') && !NOT_A_NOUN_AFTER.has(word) && !NOT_IN_OBJECT.has(word) && !AFTER_PARTICLE.has(word),
+}
+const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
+export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name']
+const BE = words('be is are was were been being am')
+const CONTRACTED_BE = words("it's that's he's she's there's what's who's here's everything's everyone's something's one's let's")
+const ADVERBS = words('also now still not always already often just only even quite very so really never once all both too more right much long then '
+  + 'today currently perhaps later')
+export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
+const listed = (list, item, forms) => list.some(name => name === ':verb' ? forms.verbs.has(item?.word)
+  : name === ':name' ? Boolean(item?.capital) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
+
+export function contextFits(contexts, items, fixed, forms) {
+  const before = items[fixed[0] - 1]
+  const at = fixed.at(-1) + 1
+  // 中间隔一个副词时（came to fully understand、are now used to），隔着看的那个词也算。
+  const beforeToo = isAdverb(before?.word) ? items[fixed[0] - 2] : undefined
+  const afterToo = isAdverb(items[at]?.word) ? items[at + 1] : undefined
+  const near = (list, item, far) => listed(list, item, forms) || (far !== undefined && listed(list, far, forms))
+  const inside = items.slice(fixed[0], fixed.at(-1)).filter((_, i) => !fixed.includes(fixed[0] + i))
+  return contexts.some(rule => (!rule.is || rule.is.includes(items[fixed[0]].word)) && !rule.notIs?.includes(items[fixed[0]].word)
+    && (!rule.before || near(rule.before, before, beforeToo)) && !(rule.notBefore && near(rule.notBefore, before, beforeToo))
+    && (!rule.after || near(rule.after, items[at], afterToo)) && !(rule.notAfter && near(rule.notAfter, items[at], afterToo))
+    && !(rule.notInside && inside.some(item => listed(rule.notInside, item, forms)))
+    && (!rule.sentence || items.some(item => rule.sentence.includes(item.word)))
+    && !(rule.notSentence && items.some(item => rule.notSentence.includes(item.word)))
+    && !(rule.notNear && items.slice(at, at + 4).some(item => rule.notNear.includes(item.word))))
+}
+
 // 只看进索引的单词词条：它们的词形一改，指纹就变，含这个词形的卷会重配，所以 sForms、participles 不用另进指纹。
 // plurals 取决于标签，标签不进单词的指纹，由 matchKeysSteps 记到用得着它的短语上。
 export function phraseSlotForms(entries, fold, indexed) {
   const plurals = new Set()
   const sForms = new Set()
   const participles = new Set()
+  const inflected = new Set()
+  const verbs = new Set()
   for (const entry of entries.values()) {
     if (entry.kind === 'phrase' || entry.redirectTo || !indexed(entry)) continue
     for (const { form, tags = [] } of entry.forms ?? []) {
@@ -124,7 +200,9 @@ export function phraseSlotForms(entries, fold, indexed) {
       if (tags.includes('plural') && /s$/iu.test(form)) plurals.add(fold(form))
       if (/[^s'’]s$/iu.test(form)) sForms.add(fold(form))
       if (/[a-z]ing$/iu.test(form)) participles.add(fold(form))
+      if (!/s$/iu.test(form) && fold(form) !== fold(entry.headword) && !IRREGULAR_PLURALS.has(fold(form))) inflected.add(fold(form))
     }
+    if (isVerbEntry(entry)) for (const form of [entry.headword, ...entry.variants ?? []]) verbs.add(fold(form))
   }
-  return { plurals, sForms, participles }
+  return { plurals, sForms, participles, inflected, verbs }
 }

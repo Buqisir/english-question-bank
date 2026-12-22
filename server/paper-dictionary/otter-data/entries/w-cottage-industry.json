@@ -13,6 +13,10 @@
       [
         "cottage",
         "industry"
+      ],
+      [
+        "cottage",
+        "industries"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "cottage industries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "cottage industry",

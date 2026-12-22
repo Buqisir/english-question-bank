@@ -28,6 +28,20 @@
         "pricing",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "price",
+          "priced",
+          "pricing"
+        ],
+        "notBefore": [
+          ":det",
+          "regular",
+          "sale"
+        ]
+      }
     ]
   },
   "ipa": {

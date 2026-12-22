@@ -28,6 +28,14 @@
         "met",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "work"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -13,9 +13,10 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, changedMatchKeys, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
 import { blocksOf, fold, matcher, phraseChecker, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
+import { CONTEXT_CLASS_NAMES } from '../server/paper-dictionary/phraseSlots.mjs'
 import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
@@ -157,6 +158,33 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['I want to take an active part in it.', 'w:take-part-in=take an active part in'],
       ['We took a long walk down the river.', 'w:take-a-walk=took a long walk'],
       ['He was going on to do a course.', 'w:go-on-to-do=going on to'],
+      // BUB-568：并列的宾语整个是一个宾语
+      ['Taking Saturday and Sunday off helps me.', 'w:take-off=Taking Saturday and Sunday off'],
+      ['I kept letting my team, coach and fans down.', 'w:let-sb-down=letting my team, coach and fans down'],
+      ['I thanked them and brought Adam and Brandy back to our house.', 'w:bring-sth-back=brought Adam and Brandy back'],
+      ['She takes the child’s perspective and past history into consideration.', 'w:take-sth-into-consideration=takes the child’s perspective and past history into consideration'],
+      // be 和后面的词之间有一个副词；am、is、are 也算 be 的变形
+      ['It is also home to rare birds.', 'w:be-home-to=is also home to'],
+      ['They were never able to do it.', 'w:be-able-to=were never able to'],
+      // 省掉 be 的后置定语，单独的 couple of
+      ['A trend known as slow living is spreading.', 'w:be-known-as=known as'],
+      ['Shanghai, known for its towers, is busy.', 'w:be-known-for=known for'],
+      ['The park, home to rare birds, is closed.', 'w:be-home-to=home to'],
+      ['It took off in the past couple of years.', 'w:a-couple-of=couple of'],
+      // 双宾语、写死的人称、名词合成词的复数
+      ['We paid him a visit.', 'w:pay-a-visit=paid him a visit'],
+      ['They take full advantage of it.', 'w:take-advantage-of=take full advantage of'],
+      ['Tourists took their time there.', 'w:take-your-time=took their time'],
+      ['He had bitten off more than he could chew.', 'w:bite-off-more-than-one-can-chew=bitten off more than he could chew'],
+      ['A tax on soft drinks came in.', 'w:soft-drink=soft drinks'],
+      // 前后文条件留住的用法
+      ['I kind of like it.', 'w:kind-of=kind of'],
+      ['For all his money, he is sad.', 'w:for-all=For all'],
+      ['Oh, I see.', 'w:i-see=I see'],
+      ['She came to love the city.', 'w:come-to-do-sth=came to'],
+      ['When you turn to a friend for help, listen.', 'w:turn-to-sb-sth=turn to'],
+      ['I used to live here.', 'w:used-to=used to'],
+      ['I will make it to the top.', 'w:make-it=make it'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -187,7 +215,52 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We are taking a boat trip down the river.', 'w:take-down'],
       ['I took notes before going on to the next book.', 'w:go-on-to-do'],
       ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
+      // BUB-568：and 后面接动词的不是并列宾语
+      ['It stayed there for a little while and then flew away.', 'w:while-sth-away'],
+      ['The dancer makes the correct turn and continues on.', 'w:turn-sth-on'],
+      ['It gives us a sense of worth and moves us away.', 'w:give-away'],
+      ['Clear bushes, plant flowers, and set up a feeder.', 'w:clear-up'],
+      ['We need help making a video and setting up the desks.', 'w:make-up'],
+      ['She got a promotion and moved back.', 'w:get-sth-back'],
+      // 前后文条件挡住的用法：每条是一类
+      ['What kind of music do you like?', 'w:kind-of'],
+      ['The museum is fun for all ages.', 'w:for-all'],
+      ['I see plastic bottles everywhere.', 'w:i-see'],
+      ['He came to the river.', 'w:come-to-do-sth'],
+      ['It was my turn to speak.', 'w:turn-to-sb-sth'],
+      ['She turned to find him there.', 'w:turn-to-sb-sth'],
+      ['The tool is used to cut wood.', 'w:used-to'],
+      ['It can be used to cut wood.', 'w:be-used-to'],
+      ['The apps make it easy to learn.', 'w:make-it'],
+      ['The goal is to help students.', 'w:be-to'],
+      ['She could not bear the thought of leaving.', 'w:think-of'],
+      ['We saw a drop in water levels.', 'w:drop-in'],
+      ['Do you know the answer?', 'w:you-know'],
+      ['He bent down to take a look.', 'w:down-to'],
+      ['The apps offer a little boy some help.', 'w:a-little'],
+      ['I have known for years.', 'w:be-known-for'],
+      ['He came home to an empty house.', 'w:be-home-to'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
+    {
+      // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'notInside', 'sentence', 'notSentence', 'notNear'])
+      let withContexts = 0
+      for (const entry of real.values()) {
+        if (entry.pattern?.contexts === undefined) continue
+        withContexts++
+        assert(entry.kind === 'phrase' && Array.isArray(entry.pattern.contexts) && entry.pattern.contexts.length > 0, `${entry.entryId} contexts is a non-empty list`)
+        for (const rule of entry.pattern.contexts) {
+          assert(Object.keys(rule).length > 0, `${entry.entryId} has an empty context rule`)
+          for (const [key, list] of Object.entries(rule)) {
+            assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
+            assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
+            for (const word of list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'notNear'].includes(key) : word === fold(word) && !/\s/u.test(word),
+              `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
+          }
+        }
+      }
+      assert(withContexts > 150, `${withContexts} entries carry contexts`)
+    }
     {
       // dict-update 核对匹配器给的行：要用 phraseChecker 取的词条，原词条不认展开的写法。
       const checkEntry = phraseChecker(real)
@@ -239,7 +312,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
-    for (const id of ['w:boarding-school', 'w:sort-of', 'w:see-you']) {
+    for (const id of ['w:boarding-school', 'w:in-secret', 'w:round-table']) {
       const entry = real.get(id)
       const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
       const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
@@ -1501,6 +1574,7 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),
     'entry.pattern.modifiers': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, modifiers: undefined } })),
     'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
+    'entry.pattern.contexts': () => changes('w:kind-of', entry => ({ ...entry, pattern: { ...entry.pattern, contexts: undefined } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),
@@ -1515,6 +1589,14 @@ function verifyMatcherFieldsFingerprinted(real) {
     untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') }))
     const pair = hand => new Map([['w:hand', hand], ['w:hand-in', real.get('w:hand-in')]])
     assert.notEqual(keyOf(pair(real.get('w:hand')), 'w:hand-in'), keyOf(pair(untagged), 'w:hand-in'), 'a plural tag of the first word reaches the phrase fingerprint')
+  }
+  {
+    // 宾语和前后文条件看一个词是不是动词（有没有 -ing 变形）：变了，这个词自己的指纹要变，含它的卷重配。
+    const noun = structuredClone(real.get('w:walk'))
+    noun.forms = noun.forms.filter(({ form }) => !form.endsWith('ing'))
+    const [was, now] = [real.get('w:walk'), noun].map(walk => matchKeysFor(new Map([['w:walk', walk]])))
+    assert.notEqual(was.get('w:walk').fp, now.get('w:walk').fp, 'verbhood reaches the word fingerprint')
+    assert(changedMatchKeys(was, now).sets.some(set => set.length === 1 && set[0] === 'walk'), 'and papers with the headword are rebuilt')
   }
   {
     // have a look 的护栏看全部动词变形（had seen a funny look）：别的动词的 participle 标签变了，它的指纹也要变。

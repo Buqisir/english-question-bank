@@ -14,6 +14,13 @@
         "this",
         "close"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ]
+      }
     ]
   },
   "ipa": {

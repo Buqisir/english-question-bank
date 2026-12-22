@@ -14,6 +14,28 @@
         "for",
         "life"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ],
+        "notBefore": [
+          "appreciation",
+          "passion",
+          "appetite",
+          "love",
+          "respect",
+          "necessary",
+          "fought",
+          "zest",
+          "hunger",
+          "wings",
+          "thirst",
+          "essential",
+          "vital"
+        ]
+      }
     ]
   },
   "ipa": {

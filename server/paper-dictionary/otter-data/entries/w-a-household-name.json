@@ -15,6 +15,10 @@
         "a",
         "household",
         "name"
+      ],
+      [
+        "household",
+        "names"
       ]
     ]
   },
@@ -27,7 +31,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "household names",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "a household name",

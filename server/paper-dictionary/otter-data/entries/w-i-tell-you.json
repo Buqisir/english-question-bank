@@ -18,6 +18,20 @@
         "tell",
         "you"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "could",
+          "can",
+          "may",
+          "let",
+          "should",
+          "shall",
+          "did",
+          "if"
+        ]
+      }
     ]
   },
   "ipa": {

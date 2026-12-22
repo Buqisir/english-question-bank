@@ -34,6 +34,19 @@
         "done",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "done"
+        ],
+        "before": [
+          ":be"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

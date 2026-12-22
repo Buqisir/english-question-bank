@@ -16,6 +16,16 @@
         "the",
         "red"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "for",
+          "by",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

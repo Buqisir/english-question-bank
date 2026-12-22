@@ -18,6 +18,46 @@
         },
         "speaking"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":ly"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":name",
+          "pilot",
+          "captain"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ","
+        ],
+        "after": [
+          "."
+        ],
+        "notSentence": [
+          "and",
+          "or",
+          "of",
+          "to",
+          "is",
+          "are",
+          "when",
+          "while",
+          "the",
+          "without"
+        ]
+      }
     ]
   },
   "ipa": {

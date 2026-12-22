@@ -14,6 +14,130 @@
         "be",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they"
+        ]
+      },
+      {
+        "after": [
+          "be"
+        ],
+        "notBefore": [
+          "goal",
+          "goals",
+          "aim",
+          "aims",
+          "job",
+          "way",
+          "ways",
+          "key",
+          "task",
+          "challenge",
+          "solution",
+          "advice",
+          "idea",
+          "purpose",
+          "objective",
+          "mission",
+          "trick",
+          "method",
+          "approach",
+          "role",
+          "point",
+          "dream",
+          "plan",
+          "plans",
+          "thing",
+          "do",
+          "step",
+          "secret",
+          "focus",
+          "priority",
+          "first",
+          "next",
+          "best",
+          "suggestion",
+          "wish",
+          "hope",
+          "answer",
+          "it",
+          "this",
+          "that",
+          "done",
+          "mistake"
+        ]
+      },
+      {
+        "is": [
+          "are"
+        ],
+        "sentence": [
+          "if"
+        ],
+        "notBefore": [
+          "goal",
+          "goals",
+          "aim",
+          "aims",
+          "job",
+          "way",
+          "ways",
+          "key",
+          "task",
+          "challenge",
+          "solution",
+          "advice",
+          "idea",
+          "purpose",
+          "objective",
+          "mission",
+          "trick",
+          "method",
+          "approach",
+          "role",
+          "point",
+          "dream",
+          "plan",
+          "plans",
+          "thing",
+          "do",
+          "step",
+          "secret",
+          "focus",
+          "priority",
+          "first",
+          "next",
+          "best",
+          "suggestion",
+          "wish",
+          "hope",
+          "answer",
+          "it",
+          "this",
+          "that",
+          "done",
+          "mistake"
+        ]
+      },
+      {
+        "before": [
+          "what"
+        ],
+        "after": [
+          "come",
+          "follow",
+          "become",
+          "happen"
+        ]
+      }
     ]
   },
   "ipa": {

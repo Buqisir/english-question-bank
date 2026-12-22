@@ -28,6 +28,21 @@
         "ruling",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "rule",
+          "ruled",
+          "ruling"
+        ],
+        "notBefore": [
+          ":det"
+        ],
+        "notAfter": [
+          ":object"
+        ]
+      }
     ]
   },
   "ipa": {

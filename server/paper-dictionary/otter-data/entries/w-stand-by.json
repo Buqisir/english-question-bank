@@ -29,6 +29,25 @@
         "stood",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "to",
+          "for",
+          "me",
+          "him",
+          "us",
+          "them",
+          "you",
+          "while",
+          "as",
+          "when",
+          "ready"
+        ]
+      }
     ]
   },
   "ipa": {

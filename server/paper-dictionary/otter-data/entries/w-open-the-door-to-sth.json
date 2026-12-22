@@ -24,6 +24,18 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "room",
+          "house",
+          "car",
+          "apartment",
+          "classroom",
+          "office"
+        ]
+      }
     ]
   },
   "ipa": {

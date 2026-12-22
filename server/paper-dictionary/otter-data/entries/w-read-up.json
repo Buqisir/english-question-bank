@@ -24,6 +24,13 @@
         "reads",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

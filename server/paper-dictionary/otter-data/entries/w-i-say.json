@@ -16,6 +16,19 @@
         "i",
         "say"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge",
+          "we",
+          "let's",
+          "go"
+        ]
+      }
     ]
   },
   "ipa": {

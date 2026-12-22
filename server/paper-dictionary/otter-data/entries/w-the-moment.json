@@ -14,6 +14,49 @@
         "the",
         "moment"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":name",
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "my",
+          "his",
+          "her",
+          "the",
+          "this",
+          "that",
+          "our",
+          "their",
+          "your",
+          "someone",
+          "something",
+          "everyone",
+          "everything",
+          "people",
+          ":num"
+        ],
+        "notBefore": [
+          "from",
+          "in",
+          "of",
+          "for",
+          "at",
+          "until",
+          "till",
+          "since",
+          "to",
+          "than",
+          "with",
+          "about"
+        ]
+      }
     ]
   },
   "ipa": {

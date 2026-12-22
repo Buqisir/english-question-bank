@@ -6,14 +6,18 @@
   "pattern": {
     "tokens": [
       "take",
-      "your",
+      {
+        "slot": "one's"
+      },
       "time"
     ],
     "separable": false,
     "alternatives": [
       [
         "take",
-        "your",
+        {
+          "slot": "one's"
+        },
         "time"
       ]
     ]

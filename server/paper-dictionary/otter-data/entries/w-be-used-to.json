@@ -40,7 +40,46 @@
         "used",
         "to"
       ]
-    ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "long",
+          "cool",
+          "slow",
+          "quiet"
+        ],
+        "notBefore": [
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "should",
+          "must",
+          "have",
+          "has",
+          "had"
+        ]
+      },
+      {
+        "notAfter": [
+          ":verb"
+        ],
+        "notBefore": [
+          "can",
+          "could",
+          "may",
+          "might",
+          "will",
+          "would",
+          "must",
+          "should"
+        ]
+      }
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

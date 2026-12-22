@@ -28,6 +28,13 @@
         "coming",
         "around"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":num"
+        ]
+      }
     ]
   },
   "ipa": {

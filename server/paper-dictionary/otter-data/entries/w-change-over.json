@@ -28,6 +28,15 @@
         "changing",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "to",
+          "from"
+        ]
+      }
     ]
   },
   "ipa": {

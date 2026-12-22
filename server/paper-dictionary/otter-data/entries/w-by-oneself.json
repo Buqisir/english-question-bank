@@ -19,6 +19,18 @@
       [
         "by",
         "themselves"
+      ],
+      [
+        "by",
+        "yourself"
+      ],
+      [
+        "by",
+        "ourselves"
+      ],
+      [
+        "by",
+        "yourselves"
       ]
     ]
   },
@@ -31,7 +43,20 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "by yourself",
+      "tags": []
+    },
+    {
+      "form": "by ourselves",
+      "tags": []
+    },
+    {
+      "form": "by yourselves",
+      "tags": []
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "by oneself",

@@ -13,6 +13,10 @@
       [
         "melting",
         "pot"
+      ],
+      [
+        "melting",
+        "pots"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "melting pots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "melting pot",

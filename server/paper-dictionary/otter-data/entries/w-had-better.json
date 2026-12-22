@@ -14,6 +14,15 @@
         "had",
         "better"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":verb",
+          "not",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -28,6 +28,14 @@
         "lives",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "mindful"
+        ]
+      }
     ]
   },
   "ipa": {

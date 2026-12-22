@@ -16,6 +16,25 @@
         "a",
         "time"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "when",
+          "of",
+          "the",
+          "i",
+          "we",
+          "he",
+          "she",
+          "they",
+          "while",
+          "where",
+          "like",
+          "that",
+          "as"
+        ]
+      }
     ]
   },
   "ipa": {

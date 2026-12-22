@@ -19,6 +19,31 @@
         "going",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":verb",
+          ":edge",
+          "not"
+        ],
+        "notAfter": [
+          "school",
+          "bed",
+          "church",
+          "town",
+          "college",
+          "university",
+          "hospital",
+          "class",
+          "camp",
+          "market",
+          "prison",
+          "lunch",
+          "dinner",
+          "breakfast"
+        ]
+      }
     ]
   },
   "ipa": {

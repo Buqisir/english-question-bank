@@ -29,6 +29,19 @@
         "left",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "leave",
+          "left"
+        ],
+        "notBefore": [
+          "marks",
+          "money",
+          "time"
+        ]
+      }
     ]
   },
   "ipa": {

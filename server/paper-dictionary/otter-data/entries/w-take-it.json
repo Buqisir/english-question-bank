@@ -34,6 +34,30 @@
         "taken",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "i"
+        ],
+        "after": [
+          "that",
+          "you"
+        ]
+      },
+      {
+        "before": [
+          "can't",
+          "cannot",
+          "couldn't"
+        ],
+        "after": [
+          ":edge",
+          "any",
+          "anymore",
+          "longer"
+        ]
+      }
     ]
   },
   "ipa": {

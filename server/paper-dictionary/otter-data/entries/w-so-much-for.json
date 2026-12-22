@@ -16,6 +16,13 @@
         "much",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

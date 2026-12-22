@@ -13,6 +13,10 @@
       [
         "blind",
         "spot"
+      ],
+      [
+        "blind",
+        "spots"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "blind spots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "blind spot",

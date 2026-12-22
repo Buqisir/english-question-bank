@@ -13,6 +13,10 @@
       [
         "soft",
         "drink"
+      ],
+      [
+        "soft",
+        "drinks"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "soft drinks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "soft drink",

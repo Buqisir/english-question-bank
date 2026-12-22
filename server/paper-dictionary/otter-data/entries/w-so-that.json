@@ -26,6 +26,23 @@
           "slot": "…"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          ":be",
+          "instead"
+        ],
+        "notAfter": [
+          "way"
+        ]
+      }
     ]
   },
   "ipa": {

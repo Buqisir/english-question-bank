@@ -14,6 +14,27 @@
         "down",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "come",
+          "comes",
+          "came",
+          "coming",
+          "go",
+          "goes",
+          "went",
+          "going",
+          "gone"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {
