@@ -30,15 +30,18 @@ export function readMainRedScripts(sha, { ghJson, jobLog, splitChecks = {}, work
   for (const job of page.jobs) {
     // verify 和 e2e 只汇总其他 job 的结果。
     if (!VERIFY_WORKER_JOBS.includes(job.name)) continue
-    if (job.conclusion === 'timed_out') return null
-    if (job.conclusion !== 'failure') continue
+    if (job.conclusion === 'success') continue
+    if (job.conclusion !== 'failure') return null
     const found = new Set()
-    for (const step of job.steps ?? []) {
-      if (step.conclusion === 'failure' && stepScripts.has(step.name)) found.add(stepScripts.get(step.name))
+    // 前一个 seam 红了，后面的就不跑：没跑到的也按可能红算。
+    const seams = (job.steps ?? []).filter((step) => stepScripts.has(step.name))
+    if (seams.some((step) => step.conclusion === 'failure')) {
+      for (const step of seams) if (step.conclusion !== 'success') found.add(stepScripts.get(step.name))
     }
     if (found.size === 0) {
       const log = jobLog(job.id)
-      if (log === null) return null
+      // 没有汇总行说明分片中途断了，没跑完的检查不知道红不红。
+      if (log === null || !log.includes('===== verify summary =====')) return null
       // 2 = 跳过，同 verify-ci。
       for (const [, script, status] of log.matchAll(SETTLED)) if (status !== '0' && status !== '2') found.add(script)
     }

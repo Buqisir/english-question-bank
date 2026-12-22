@@ -186,9 +186,9 @@ try {
   const workflowSource = readFileSync(new URL('../.github/workflows/verify.yml', import.meta.url), 'utf8')
   const settled = (script, status) => `x {"event":"settled","index":3,"script":"${script}","status":${status},"elapsedMs":9}\n`
   const failedJob = (name, step) => ({ id: name, name, conclusion: 'failure', steps: [{ name: 'Set up', conclusion: 'success' }, { name: step, conclusion: 'failure' }] })
-  const read = (jobs, { log = '', run = {}, total = jobs.length } = {}) => {
+  const read = (jobs, { log = '', summary = '===== verify summary =====\n', run = {}, total = jobs.length } = {}) => {
     const red = readMainRedScripts(sha, {
-      workflowSource, splitChecks: { 'scripts/p.mjs': ['scripts/p-a.mjs', 'scripts/p-b.mjs'] }, jobLog: () => log,
+      workflowSource, splitChecks: { 'scripts/p.mjs': ['scripts/p-a.mjs', 'scripts/p-b.mjs'] }, jobLog: () => log && log + summary,
       ghJson: (endpoint) => endpoint.startsWith('actions/workflows/')
         ? { workflow_runs: [{ id: 1, status: 'completed', conclusion: 'failure', ...run }] }
         : { total_count: total, jobs },
@@ -201,7 +201,12 @@ try {
       ['scripts/killed.mjs', 'scripts/p-a.mjs', 'scripts/p-b.mjs', 'scripts/p.mjs'])
   })
   await check('fix-red reads a red e2e seam from its workflow step', () => {
-    assert.deepEqual(read([failedJob('e2e-seams-2', 'Verify A3 imposition')]), ['scripts/verify-a3-imposition.mjs'])
+    const job = failedJob('e2e-seams-2', 'Verify A3 imposition')
+    assert.deepEqual(read([job]), ['scripts/verify-a3-imposition.mjs'])
+    // Later seams never ran, so they may be red too; earlier ones passed.
+    job.steps.unshift({ name: 'Verify draft pagination DOM contract', conclusion: 'success' })
+    job.steps.push({ name: 'Verify golden path', conclusion: 'skipped' })
+    assert.deepEqual(read([job]), ['scripts/smoke-golden-path.mjs', 'scripts/verify-a3-imposition.mjs'])
   })
   await check('fix-red treats an incomplete list as unknown', () => {
     const red = failedJob('verify-3', 'Run shard')
@@ -211,8 +216,10 @@ try {
     assert.equal(read([red], { log, run: { conclusion: 'cancelled' } }), null)
     assert.equal(read([red], { log, total: 101 }), null)
     assert.equal(read([red], { log: null }), null)
+    assert.equal(read([red], { log, summary: '' }), null)
     assert.equal(read([red], { log: settled('scripts/x.mjs', 0) }), null)
     assert.equal(read([failedJob('e2e-seams-1', 'Install browser system dependencies')]), null)
+    assert.equal(read([red, { ...red, name: 'verify-4', conclusion: 'cancelled' }], { log }), null)
     assert.equal(read([{ ...red, conclusion: 'timed_out' }], { log }), null)
   })
 }
