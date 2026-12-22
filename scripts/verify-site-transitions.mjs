@@ -590,7 +590,9 @@ async function main() {
       check(label('首页 → 整卷：顶栏每一帧都在，上沿不动'), run.after.every(f => f.o.topbar && f.o.topbar.y === run.base.o.topbar.y), describe(run, 'topbar'))
       respond = firstResponse(run, 'main')
       check(label('首页 → 整卷：100ms 内有回应'), respond !== null && respond < 100, `first response at ${respond}ms`)
-      check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').count() > 0)
+      // 只问最后有没有出来，不问多快：机器忙时开卷会晚过上面那段录帧。
+      check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first()
+        .waitFor({ state: 'attached' }).then(() => true, () => false))
 
       // 4. 首页 → 浏览全部
       await fresh('/')
