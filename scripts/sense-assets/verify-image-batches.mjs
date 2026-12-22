@@ -28,6 +28,11 @@
 //                     另一个人只露手、在屏幕里或本来就不用画的，看过后写 draw.reviewed: ["second-person"] 免报。
 //   negated-highlight （警告）高亮词前的同一分句里有否定词（not/no/never/without/ended/instead of/says no to…）：图容易只剩反面
 //                     （conventional 配山顶婚礼），021 抽检 F 类。换肯定句；词本身仍看得见的（needle、smog、tolerate），看过后写 draw.reviewed: ["negated-highlight"] 免报。
+//                     没有 not、但说目标词不在了的也算（forgot / lost / lack / missed / ran out of / short of / out of court 紧挨在高亮词前），025 抽检：
+//                     失去的那一刻本身看得出词义（失去平衡快摔倒）或图里仍看得见的，写 draw.reviewed 免报
+//   unbalanced-quote  真题句从引语中间截断，引号只剩一半（she left a note, “I'm leaving.）：删掉引语部分再用
+//   spoken-filler     （警告）高亮词在 I bet / I guess / I mean / you know / you see 这类口头语里：说的是「我敢说、我猜」，不是动词本义（bet 打赌）。
+//                     义项本来就是口头语义（敢说、觉得、猜）的不报；025 抽检
 //   invisible-thing   例句、释义或 scene 涉及气体、蒸汽、雾、气味、沸腾（gas/steam/vapour/mist/fog/smell/boil…），scene 里却没写看得见的载体
 //                     （冒白汽、起雾的镜子、呼出的白气、翻滚的气泡、捂鼻子的人……），017 抽检 D 类扩展
 //   pos-mismatch      （警告）释义词性和例句里高亮词的实际词性像是对不上：名词义配了动词句（He bowed）、动词义配了名词句（a bite），
@@ -52,6 +57,9 @@ const stripOwnSubject = (t) => t
 const OFF_FRAME = /off[- ]frame|out of (the )?(picture|frame)|outside the frame|not shown/i
 // 「缺第二方」的单数人物：person 只画一个人，clue 里点了两种人就要核
 const PERSON_NOUNS = /\b(boy|girl|man|woman|child|kid|baby|toddler|teacher|student|coach|player|runner|doctor|nurse|patient|driver|passenger|waiter|customer|shopkeeper|farmer|mother|father|mum|dad|grandma|grandpa|friend|lifeguard|swimmer|guide|tourist|visitor|guard|officer|judge|brother|sister|neighbour|clerk|seller|classmate|teammate|audience|crowd|children|people|others|team|men|women)s?\b/gi
+// 句子没有 not，但说的是「目标词不在了」：忘带、丢了、缺、用完、在……之外（pole 配「忘带鱼竿」，图里没有竿），025 抽检
+const ABSENT = /\b(forg(e|o)t(s|ting|ten)?( to (take|bring|pack|buy))?|(?<!\b(the|a|an|his|her|my|our|their) )los(e|es|ing|t)|lack(s|ed|ing)?|miss(es|ed|ing)?|short of|free of|(run|runs|ran|running|be|is|are|was|were|settled?( \w+){0,3}) out of)( (?!to\b)[\w'’-]+){0,3} ?$/i
+const SPOKEN = /^(I|we) (bet|guess|mean|dare say|reckon)\b|[,;] (I (bet|guess|mean)|you (know|see|mean))\b(?=[,.;?!]|$)/i
 const NEGATED = /\b(not|no|never|without|nobody|none|neither|nor|cannot|hardly|barely|\w+n['’]t|end(s|ed|ing)?|stop(s|ped|ping)?|instead of)\b(?!\s+(at|to|by)\b)/i
 const INVISIBLE = /\b(?!steam (train|engine|locomotive|age|era|ship|boat)s?\b)(gas(es)?|steam(ing|y)?|vapou?rs?|mist(y)?|fog(gy)?|smell(s|ed|ing)?|odou?rs?|scents?|boil(s|ed|ing)?|fumes?)\b/i
 const VISIBLE_CARRIER = /\b(wisps?|puffs?|plumes?|clouds? of|curl(s|ing)?|swirl(s|ing)?|rising|drifting|bubbl(e|es|ing)|shooting|billowing|puffing|pouring out|boil(s|ing)? over|fogged|misted|condensation|white breath|breath (shows|showing|visible)|haze|hazy|blurr(ed|ing)|holding (his|her|their) nose|pinch(es|ing)? (his|her|their) nose|covers? (his|her|their) nose|wrinkl(es|ing)? (his|her|their) nose|sniff(s|ing)?)\b/i
@@ -249,8 +257,12 @@ for (const n of batches) {
       const sentence = String(item.sentence?.english ?? '')
       const at = sentence.toLowerCase().indexOf(String(item.sentence?.highlight ?? '').toLowerCase())
       const before = at > 0 ? sentence.slice(0, at).split(/[,;:.!?–—]/).pop() : ''
-      const negated = before.match(NEGATED)
+      const negated = before.match(NEGATED) ?? before.match(ABSENT)
       if (item.sentence?.highlight && negated && !reviewed.includes('negated-highlight')) add('warn', 'negated-highlight', n, item, `高亮词前有「${negated[0]}」`)
+      const quotes = (ch) => sentence.split(ch).length - 1
+      if (quotes('“') !== quotes('”') || quotes('"') % 2) add('error', 'unbalanced-quote', n, item, sentence)
+      const spoken = sentence.match(SPOKEN)
+      if (spoken && spoken[0].toLowerCase().includes(String(item.sentence?.highlight ?? '-').toLowerCase()) && !/敢|猜|觉得|认为|意思是|口语/.test(item.sense ?? '') && !reviewed.includes('spoken-filler')) add('warn', 'spoken-filler', n, item, `口头语「${spoken[0]}」`)
       const about = `${item.sentence?.english ?? ''} ${item.sense ?? ''} ${item.draw?.scene ?? ''}`.replace(/\bgas (knob|stove|cooker|ring|burner|station|bottle|cylinder)s?\b/gi, '')
       if (INVISIBLE.test(about) && !VISIBLE_CARRIER.test(text)) add('warn', 'invisible-thing', n, item, (about.match(INVISIBLE) ?? [''])[0])
     }
