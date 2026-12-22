@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url'
 import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
+import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import { selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
@@ -119,28 +120,16 @@ function readMainVerify(sha) {
   if (conclusion === 'cancelled') return { state: 'unknown', detail: `${detail}（被取消，不代表通过）` }
   return { state: 'red', detail }
 }
-// main 最新 Verify 上失败的检查：各次尝试（含被取消的重跑之前那次）失败 job 日志里 status 非 0 的
-// settled 行；拆分的检查记成父检查和各段。宁可多算：重跑转绿的也照样要求本分支通过。
 function mainRedScripts(sha) {
-  const runs = ghJson(`actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=1`)
-  const run = runs?.workflow_runs?.[0]
-  if (!run) return null
-  const jobs = ghJson(`actions/runs/${run.id}/jobs?filter=all&per_page=100`)
-  if (!jobs?.jobs) return null
-  const red = new Set()
-  for (const job of jobs.jobs.filter((item) => item.conclusion === 'failure')) {
-    const repo = repoSlug()
-    const logs = spawnSync('gh', ['api', `repos/${repo}/actions/jobs/${job.id}/logs`], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
-    if (logs.status !== 0) return null
-    for (const match of logs.stdout.matchAll(/"event":"settled","index":\d+,"script":"([^"]+)","status":(-?\d+)/gu)) {
-      if (match[2] !== '0' && match[2] !== '2') red.add(match[1])
-    }
-  }
-  for (const [parent, parts] of Object.entries(listing.splitChecks ?? {})) {
-    if (parts.some((part) => red.has(part))) red.add(parent)
-    if (red.has(parent)) for (const part of parts) red.add(part)
-  }
-  return red
+  return readMainRedScripts(sha, {
+    ghJson,
+    jobLog(jobId) {
+      const logs = spawnSync('gh', ['api', `repos/${repoSlug()}/actions/jobs/${jobId}/logs`], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+      return logs.status === 0 ? logs.stdout : null
+    },
+    splitChecks: listing.splitChecks,
+    workflowSource: git('show', `${sha}:.github/workflows/verify.yml`),
+  })
 }
 function ghJson(endpoint) {
   const repo = repoSlug()
@@ -301,12 +290,12 @@ async function runChecks(scripts, cwd, concurrency) {
 let blocking = failed
 // --fix-red（2026-12-21 协调要求）：和普通模式一样，origin/main 上同样失败的本机环境检查不拦；
 // 只有 main 的 CI 上真正红的那些检查（要修的灯）不豁免，必须在本分支通过。读不出 CI 上红了哪些
-// 检查（gh 失败、日志过期）时退回全拦。
+// 检查（gh 失败、日志过期、Verify 没跑完或被取消、红在安装等步骤）时退回全拦。
 const redOnMain = failed.length > 0 && flag('--fix-red') ? mainRedScripts(base) : new Set()
 if (failed.length > 0 && redOnMain === null) {
   console.log('\n--fix-red：读不出 main 的 CI 上红了哪些检查，失败一律拦')
 } else if (failed.length > 0) {
-  if (flag('--fix-red')) console.log(`\n--fix-red：main 的 CI 上红的检查不豁免：${[...redOnMain].join(', ') || '（没有检查红，红在别的步骤）'}`)
+  if (flag('--fix-red')) console.log(`\n--fix-red：main 的 CI 上红的检查不豁免：${[...redOnMain].join(', ') || '（没有）'}`)
   step(`在 origin/main 上复跑 ${failed.length} 个失败检查`)
   const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
   try {
@@ -328,7 +317,10 @@ if (failed.length > 0 && redOnMain === null) {
 for (const { script, status, tail } of blocking) {
   console.log(`\n--- ${script} (exit ${status}) 末尾输出 ---\n${tail}`)
 }
-if (blocking.length > 0) fail(`${blocking.length} 个检查只在本分支失败：${blocking.map(({ script }) => script).join(', ')}`)
+if (blocking.length > 0) {
+  const why = ({ script }) => redOnMain === null ? '，没和 origin/main 对比' : redOnMain.has(script) ? '，main 的 CI 上也红，要在本分支修好' : ''
+  fail(`${blocking.length} 个检查${flag('--fix-red') ? '没通过' : '只在本分支失败'}：${blocking.map((item) => `${item.script}${why(item)}`).join('；')}`)
+}
 
 // 8. 推送。
 const passedCount = selection.selected.length - failed.length - [...skipped].filter((script) => selection.selected.includes(script)).length

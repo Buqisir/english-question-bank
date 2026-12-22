@@ -181,13 +181,21 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
   // state still read R right after the watcher returned (2026-12-21, verify-8 three
   // times; reproduced with 16 CPU burners on 4 cores). After a logged kill, wait for it.
   const KILL_BOUND_MS = 30_000
+  // Victims must outlive KILL_BOUND_MS by far, or their own exit would pass for a kill.
+  const victims = []
+  const spawnVictim = () => {
+    const victim = spawn('sleep', ['600'], { stdio: 'ignore' })
+    victims.push(victim)
+    return victim
+  }
+  process.once('exit', () => { for (const victim of victims) victim.kill('SIGKILL') })
   const goneWithin = (pid, ms) => {
     for (let waited = 0; waited < ms && !zombieOrGone(pid); waited += 50) spawnSync('sleep', ['0.05'])
     return zombieOrGone(pid)
   }
   const watch = (fullAvg60, mainState, extra = {}, timeout = 6000) => {
     setPressure(fullAvg60); setMain(mainState)
-    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const victim = spawnVictim()
     const run = spawnSync('bash', [watchdog, 'run', String(victim.pid)], { encoding: 'utf8', timeout, env: env(extra) })
     const alive = !goneWithin(victim.pid, run.stderr?.includes('"action":"kill-main"') ? KILL_BOUND_MS : 0)
     if (alive) victim.kill('SIGKILL')
@@ -215,7 +223,7 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
     setMain('D'); setPressure('90.00')
     const trace = join(dir, 'reset-trace.log')
     const traceFd = openSync(trace, 'w')
-    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const victim = spawnVictim()
     const child = spawn('bash', [watchdog, 'run', String(victim.pid)], {
       env: env({ EQB_PRESSURE_WATCHDOG_INTERVAL: '1', EQB_PRESSURE_WATCHDOG_STREAK: '2', EQB_PRESSURE_WATCHDOG_TRACE: '1' }), stdio: ['ignore', 'ignore', traceFd] })
     const checks = () => [...readFileSync(trace, 'utf8').matchAll(/"action":"check","fullAvg60":(\d+),"streak":(\d+)/g)]
@@ -240,7 +248,7 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
   }
   {
     setMain('D'); setPressure('90.00')
-    const victim = spawn('sleep', ['30'], { stdio: 'ignore' })
+    const victim = spawnVictim()
     const started = spawnSync('bash', [watchdog, 'start', String(victim.pid)], { encoding: 'utf8', timeout: 3000, env: env({}) })
     assert(started.status === 0, 'watchdog start returns at once with status 0')
     // Poll instead of a fixed 3 s wait: the detached watcher needs ~2.7 s, more on a busy runner.
