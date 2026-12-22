@@ -2,7 +2,7 @@
 // timing check once on an idle machine, and remember what passed on this exact candidate.
 // 起因（BUB-581，2026-12-22）：138 项过了 137 项，只有量动画帧的 verify-site-transitions 在并发里失败
 // 1 条，日志没写是哪条；单独重跑全过，却要整套重来，多花约 1 小时。
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { cpus } from 'node:os'
 import path from 'node:path'
@@ -111,54 +111,108 @@ export function dependencyKey(rootDir) {
   return JSON.stringify(installed)
 }
 
-// Everything a check's result can depend on: the commit, the main it sits on, Node, the installed
-// dependencies, the environment, and the files git ignores (local databases, app/dist, .env),
-// which the commit does not cover. Any change is another key, so nothing carries over. Env values
-// go into the hash only and are never printed.
-export function candidateKey({ rootDir, head, base, dependencies, ignored = [], env = process.env, node = process.version }) {
-  const hash = createHash('sha256')
-  const settings = Object.keys(env)
-    .filter((name) => !SESSION_ENV.test(name)).sort()
-  hash.update(JSON.stringify([head, base, node, dependencies, settings.map((name) => [name, env[name]])]))
+// Everything a check's result can depend on, one entry each: the commit, the main it sits on, Node,
+// the installed dependencies, the environment, and the files git ignores (local databases, app/dist,
+// .env), which the commit does not cover. Values are digests; env values are never stored or printed.
+export function candidateInputs({ rootDir, head, base, dependencies, ignored = [], env = process.env, node = process.version }) {
+  const inputs = {}
+  const set = (name, value) => { inputs[name] = createHash('sha256').update(`${name}\n${value}`).digest('hex').slice(0, 16) }
+  set('提交', head)
+  set('main', base)
+  set('Node', node)
+  set('依赖', dependencies)
+  const settings = Object.keys(env).filter((name) => !SESSION_ENV.test(name)).sort()
+  set('环境变量', JSON.stringify(settings.map((name) => [name, env[name]])))
+  // Only to say which one changed, so four digits do; the record file is private (0600).
+  for (const name of settings) { set(`环境变量 ${name}`, env[name]); inputs[`环境变量 ${name}`] = inputs[`环境变量 ${name}`].slice(0, 4) }
   const add = (file) => {
     if (OUTPUT_ONLY.test(file)) return
     const full = path.join(rootDir, file)
     const stat = statSync(full, { throwIfNoEntry: false })
     if (stat?.isDirectory()) {
-      for (const name of readdirSync(full).sort()) add(`${file.replace(/\/$/u, '')}/${name}`)
+      let names = []
+      try { names = readdirSync(full).sort() } catch (error) { if (error.code !== 'ENOENT') throw error }
+      for (const name of names) add(`${file.replace(/\/$/u, '')}/${name}`)
     } else if (stat?.isFile()) {
       // A rebuild writes app/dist again with the same bytes, so its times say nothing.
-      const content = stat.size <= HASH_WHOLE_FILE_UP_TO ? createHash('sha256').update(readFileSync(full)).digest('hex')
-        : file.startsWith('app/dist/') ? '' : stat.mtimeMs
-      hash.update(`${JSON.stringify([file, stat.size, content])}\n`)
+      let content = file.startsWith('app/dist/') ? '' : stat.mtimeMs
+      if (stat.size <= HASH_WHOLE_FILE_UP_TO) {
+        // A check that is still cleaning up may delete it first: then it is simply not there.
+        try { content = createHash('sha256').update(readFileSync(full)).digest('hex') } catch (error) {
+          if (error.code === 'ENOENT') return
+          throw error
+        }
+      }
+      set(file, `${stat.size} ${content}`)
     }
   }
   for (const file of [...ignored].sort()) add(file)
-  return hash.digest('hex')
+  return inputs
 }
 
-// One line per finished check. The newest line decides, so a later failure cancels an earlier pass.
+export function changedInputs(before, after) {
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((name) => before[name] !== after[name]).sort()
+}
+
+// The checks write here themselves: a full run always leaves data/ different from how it began
+// (import-ops.sqlite, published-blobs, tmp), so the next run found nothing to reuse and repeated
+// 141 checks for 58 minutes (BUB-590, 2026-12-22).
+const WRITTEN_BY_CHECKS = /^(?:data|output|reports)\//u
+
+// One line per finished check, after a line with the inputs it ran on. The newest line decides, so a
+// later failure cancels an earlier pass, and passes from before an input changed no longer count.
+// Every line names its run, and only the newest run's lines count, with what it took over when it
+// opened: an older ship-main still running in the same worktree cannot add its passes to these inputs.
 // read() gives script → { rerun }: whether that pass came only from the rerun alone.
-export function passRecord({ dir, key, now = () => Date.now() }) {
-  const file = path.join(dir, `passed-${key}.jsonl`)
+export function passRecord({ dir, name, inputs, now = () => Date.now() }) {
+  const file = path.join(dir, `passed-${createHash('sha256').update(name).digest('hex').slice(0, 16)}.jsonl`)
+  const run = randomUUID()
+  const append = (entry) => {
+    mkdirSync(dir, { recursive: true, mode: 0o700 })
+    // Starts on a new line: an interrupt may have cut the last one short.
+    appendFileSync(file, `\n${JSON.stringify({ run, ...entry })}\n`, { mode: 0o600 })
+  }
+  const load = () => {
+    let last = null
+    let newest = null
+    let scripts = new Map()
+    for (const line of existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []) {
+      let entry
+      try { entry = JSON.parse(line) } catch { continue /* cut short by an interrupt: that check runs again */ }
+      if (!entry?.run) continue
+      if (entry.opened) {
+        if (!entry.from || entry.from !== newest) scripts = new Map()
+        newest = entry.run
+        last = entry.inputs
+      } else if (entry.run !== newest) continue
+      else if (entry.inputs) last = entry.inputs
+      else if (entry.passed && now() - entry.at < PASS_RECORD_HOURS * 3_600_000) scripts.set(entry.script, { rerun: entry.rerun })
+      else scripts.delete(entry.script)
+    }
+    return { last, newest, scripts }
+  }
+  const { last, newest } = load()
+  // null: no earlier run here. Otherwise what differs from the end of that run.
+  const changed = last && changedInputs(last, inputs)
+  append({ opened: true, inputs, ...(changed?.length === 0 ? { from: newest } : {}) })
+  let current = inputs
   return {
     file,
-    add(script, passed, { rerun = false } = {}) {
-      mkdirSync(dir, { recursive: true, mode: 0o700 })
-      appendFileSync(file, `${JSON.stringify({ script, passed, rerun, at: now() })}\n`)
-    },
-    read() {
-      const scripts = new Map()
-      if (!existsSync(file)) return scripts
-      for (const line of readFileSync(file, 'utf8').split('\n')) {
-        try {
-          const { script, passed, rerun, at } = JSON.parse(line)
-          if (passed && now() - at < PASS_RECORD_HOURS * 3_600_000) scripts.set(script, { rerun })
-          else scripts.delete(script)
-        } catch { /* a line cut short by an interrupt: that check runs again */ }
+    changed,
+    add(script, passed, { rerun = false } = {}) { append({ script, passed, rerun, at: now() }) },
+    // Call when the checks have ended: what they wrote themselves is not a change of input.
+    // Anything else that changed meanwhile (app/dist, .env) stays a change for the next run.
+    settle(after) {
+      const written = changedInputs(current, after).filter((name) => WRITTEN_BY_CHECKS.test(name))
+      if (written.length === 0) return
+      current = { ...current }
+      for (const name of written) {
+        if (name in after) current[name] = after[name]
+        else delete current[name]
       }
-      return scripts
+      append({ inputs: current })
     },
+    read: () => load().scripts,
   }
 }
 

@@ -12,7 +12,8 @@
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
 //   --resume         上次没跑完或有失败时，只跑还没通过的。只认同一提交、同一 main、同样的依赖和本地数据，
-//                    6 小时内；有一样变了就全部重跑（BUB-581）
+//                    6 小时内；有一样变了就全部重跑，并说是哪样（BUB-581）。检查自己写进 data/、output/、
+//                    reports/ 的不算变（BUB-590）
 //   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
 // 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
@@ -40,7 +41,7 @@ import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
 import {
-  candidateKey, dependencyKey, failureLines, passRecord, planResume, rerunTimingFailures,
+  candidateInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures,
 } from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
@@ -286,13 +287,11 @@ ensureCheckTools()
 const skipped = new Set()
 const logDir = path.join(tmpdir(), `eqb-ship-main-${process.getuid?.() ?? 'user'}`)
 const dependencies = dependencyKey(rootDir)
-const record = untracked || !dependencies ? null : passRecord({
-  dir: logDir,
-  key: candidateKey({
-    rootDir, head, base, dependencies,
-    ignored: git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory').split('\0').filter(Boolean),
-  }),
+const inputsNow = () => candidateInputs({
+  rootDir, head, base, dependencies,
+  ignored: git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory').split('\0').filter(Boolean),
 })
+const record = untracked || !dependencies ? null : passRecord({ dir: logDir, name: rootDir, inputs: inputsNow() })
 const unchanged = () => git('rev-parse', 'HEAD') === head && git('status', '--porcelain') === ''
 const { reused, toRun, recoveredEarlier } = planResume({
   selected: selection.selected,
@@ -303,13 +302,26 @@ if (flag('--resume')) {
   step('--resume')
   console.log(untracked ? '有未跟踪文件，不沿用上次的结果，全部重跑'
     : !record ? 'node_modules 和锁文件对不上，不沿用上次的结果，全部重跑；先跑 node scripts/ensure-deps.mjs，ops-mcp 没装时再跑 npm ci --prefix ops-mcp'
-    : reused.length === 0 ? '没有能沿用的结果（没跑过，或提交、main、依赖、环境变量、本地数据变了，或读不出 main 红了哪些），全部重跑'
+    : reused.length === 0 ? `没有能沿用的结果，全部重跑：${whyNothing()}`
       : `同一提交、同一 main：沿用上次通过的 ${reused.length} 个，只跑剩下的 ${toRun.length} 个`)
+}
+
+// 记不下来只影响下次能不能沿用，不影响这次的结论。
+function settleRecord() {
+  try { record?.settle(inputsNow()) } catch (error) { console.log(`没记下这次运行后的本地文件（${error.message}），下次 --resume 可能全部重跑`) }
+}
+
+function whyNothing() {
+  if (record.changed === null) return '这个工作树没留下上次的记录'
+  if (record.changed.length === 0) return `上次没有通过的，或已超过 ${PASS_RECORD_HOURS} 小时，或读不出 main 红了哪些`
+  const shown = record.changed.slice(0, 10).join('、')
+  return `和上次跑完时比，这些变了：${shown}${record.changed.length > 10 ? ` 等 ${record.changed.length} 项` : ''}`
 }
 
 step(`跑 ${toRun.length} 个检查（并发 ${jobs}）`)
 const checksStarted = performance.now()
-let failed = await runChecks(toRun, rootDir, jobs, { remember: true })
+let failed
+try { failed = await runChecks(toRun, rootDir, jobs, { remember: true }) } finally { settleRecord() }
 console.log(`检查用时 ${seconds(checksStarted)}s，失败 ${failed.length} 个`)
 for (const failure of failed) reportFailure(failure)
 
@@ -364,6 +376,7 @@ const { stillFailed, recovered } = await rerunTimingFailures(failed, {
     return failure ?? null
   },
 })
+settleRecord()
 if (abort.signal.aborted) fail('已中断')
 failed = stillFailed
 blocking = failed

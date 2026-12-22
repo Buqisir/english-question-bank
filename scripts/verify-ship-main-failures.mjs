@@ -8,7 +8,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSyn
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  candidateKey, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle,
+  candidateInputs, changedInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle,
 } from './lib/shipMainFailures.mjs'
 import { DEPENDENCY_TREES, expectedStamp, writeStamp } from './lib/dependencyStamp.mjs'
 
@@ -105,40 +105,85 @@ try {
   put('app/dist/index.html', 'one')
   put('server/.env', 'one')
   const base = { rootDir: root, head: 'h', base: 'b', dependencies: 'server:1 app:1', ignored: ['data/', 'app/dist/', 'server/.env'], env: { EQB_X: 'secret', PATH: '/a', PWD: '/a', CLAUDE_PID: '1' }, node: 'v24' }
-  const key = candidateKey(base)
-  await check('the key is stable, and changes with anything a result depends on', () => {
-    assert.equal(candidateKey({ ...base, env: { PATH: '/a', PWD: '/b', CLAUDE_PID: '2', EQB_SHIP_ROUND: '2', EQB_CLOUD_RUN: '1', EQB_X: 'secret' } }), key)
-    for (const change of [{ head: 'h2' }, { base: 'b2' }, { dependencies: 'server:2 app:1' }, { node: 'v26' }, { env: {} }, { env: { ...base.env, EQB_X: 'other' } },
-      { env: { ...base.env, PATH: '/b' } }, { env: { ...base.env, MENU_VERIFY_BASELINE_REF: 'x' } }]) {
-      assert.notEqual(candidateKey({ ...base, ...change }), key, JSON.stringify(change))
+  const inputs = candidateInputs(base)
+  const changes = (options = base) => changedInputs(inputs, candidateInputs(options))
+  await check('the inputs are stable, and name anything a result depends on that changed', () => {
+    assert.deepEqual(changes({ ...base, env: { PATH: '/a', PWD: '/b', CLAUDE_PID: '2', EQB_SHIP_ROUND: '2', EQB_CLOUD_RUN: '1', EQB_X: 'secret' } }), [])
+    for (const [change, named] of [[{ head: 'h2' }, ['提交']], [{ base: 'b2' }, ['main']], [{ dependencies: 'server:2 app:1' }, ['依赖']], [{ node: 'v26' }, ['Node']],
+      [{ env: { PATH: '/a' } }, ['环境变量', '环境变量 EQB_X']], [{ env: { ...base.env, EQB_X: 'other' } }, ['环境变量', '环境变量 EQB_X']],
+      [{ env: { ...base.env, MENU_VERIFY_BASELINE_REF: 'x' } }, ['环境变量', '环境变量 MENU_VERIFY_BASELINE_REF']]]) {
+      assert.deepEqual(changes({ ...base, ...change }), named)
     }
-    assert.ok(!key.includes('secret'))
+    assert.ok(!JSON.stringify(inputs).includes('secret'))
     put('data/logs/run.log', 'two')
     put('app/dist/index.html', 'one')
-    assert.equal(candidateKey(base), key, 'check output and an identical rebuild do not count')
+    assert.deepEqual(changes(), [], 'check output and an identical rebuild do not count')
     for (const file of ['data/sub/bank.sqlite', 'app/dist/index.html', 'server/.env']) {
       put(file, 'two')
-      assert.notEqual(candidateKey(base), key, file)
+      assert.deepEqual(changes(), [file])
       put(file, 'one')
     }
-    assert.equal(candidateKey(base), key)
+    assert.deepEqual(changes(), [])
     utimesSync(path.join(root, 'data/big.sqlite'), new Date(0), new Date(0))
-    assert.notEqual(candidateKey(base), key, 'a large local data file was rewritten')
+    assert.deepEqual(changes(), ['data/big.sqlite'], 'a large local data file was rewritten')
   })
-  await check('passes are read back for the same key only, expire, and a later failure cancels them', () => {
-    const dir = path.join(root, 'record')
-    let clock = 1_000_000
-    const record = passRecord({ dir, key, now: () => clock })
+  const dir = path.join(root, 'record')
+  let clock = 1_000_000
+  const open = (now, name = 'tree') => passRecord({ dir, name, inputs: now, now: () => clock })
+  await check('passes are read back for the same inputs only, expire, and a later failure cancels them', () => {
+    const record = open({ main: '1' })
+    assert.equal(record.changed, null)
     assert.deepEqual([...record.read()], [])
     record.add('a', true)
     record.add('b', true, { rerun: true })
     record.add('d', true)
     record.add('d', false)
     appendFileSync(record.file, '{"script":"c","a')
-    assert.deepEqual([...record.read()], [['a', { rerun: false }], ['b', { rerun: true }]])
-    assert.deepEqual([...passRecord({ dir, key: 'other', now: () => clock }).read()], [])
+    record.add('e', true)
+    const again = open({ main: '1' })
+    assert.deepEqual(again.changed, [])
+    assert.deepEqual([...again.read()], [['a', { rerun: false }], ['b', { rerun: true }], ['e', { rerun: false }]])
+    assert.equal(open({ main: '1' }, 'another tree').changed, null)
+    const moved = open({ main: '2' })
+    assert.deepEqual([moved.changed, [...moved.read()]], [['main'], []])
+    assert.deepEqual([...open({ main: '1' }).read()], [], 'going back does not bring old passes back')
+    const last = open({ main: '1' })
+    last.add('a', true)
     clock += PASS_RECORD_HOURS * 3_600_000
-    assert.deepEqual([...record.read()], [])
+    assert.deepEqual([...open({ main: '1' }).read()], [])
+  })
+  await check('what the checks wrote themselves keeps their passes; a rebuild or an edit meanwhile does not', () => {
+    const start = { main: '1', 'data/import-ops.sqlite': 'a', 'data/tmp/old': 'a', 'app/dist/index.html': 'a' }
+    const end = { main: '1', 'data/import-ops.sqlite': 'b', 'data/published-blobs/x': 'a', 'app/dist/index.html': 'a' }
+    const record = open(start, 'writes')
+    record.add('a', true)
+    record.settle(end)
+    record.add('t', true, { rerun: true })
+    record.settle({ ...end, 'data/import-ops.sqlite': 'c' })
+    const next = open({ ...end, 'data/import-ops.sqlite': 'c' }, 'writes')
+    assert.deepEqual([next.changed, [...next.read().keys()]], [[], ['a', 't']])
+    next.settle({ ...end, 'data/import-ops.sqlite': 'c', 'app/dist/index.html': 'b' })
+    const rebuilt = open({ ...end, 'data/import-ops.sqlite': 'c', 'app/dist/index.html': 'b' }, 'writes')
+    assert.deepEqual([rebuilt.changed, [...rebuilt.read()]], [['app/dist/index.html'], []])
+    rebuilt.add('a', true)
+    const between = open({ ...end, 'data/import-ops.sqlite': 'd', 'app/dist/index.html': 'b' }, 'writes')
+    assert.deepEqual([between.changed, [...between.read()]], [['data/import-ops.sqlite'], []], 'written between two runs')
+  })
+  await check('two overlapping runs: the older one adds nothing to what the newer one recorded', () => {
+    const older = open({ '.env': '1' }, 'overlap')
+    older.add('before', true)
+    const newer = open({ '.env': '2' }, 'overlap')
+    older.add('under the old .env', true)
+    newer.add('new', true)
+    older.settle({ '.env': '1', 'data/x': '1' })
+    const next = open({ '.env': '2' }, 'overlap')
+    assert.deepEqual([next.changed, [...next.read().keys()]], [[], ['new']])
+    assert.deepEqual([...open({ '.env': '1' }, 'overlap').read()], [], 'going back to the older inputs')
+  })
+  await check('ship-main settles after the checks, also when interrupted, and after the reruns', () => {
+    const source = readFileSync(path.join(rootDir, 'scripts/ship-main.mjs'), 'utf8')
+    assert.match(source, /try \{ failed = await runChecks\(toRun, [^\n]+\} finally \{ settleRecord\(\) \}/u)
+    assert.match(source, /settleRecord\(\)\nif \(abort\.signal\.aborted\) fail/u)
   })
   await check('installing anything changes the dependency key, and node_modules that do not match give none', () => {
     const deps = path.join(root, 'deps')
