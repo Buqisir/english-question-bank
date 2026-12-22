@@ -288,5 +288,25 @@
     "seq": 58,
     "outputFile": "otter-cut-through--s2--b038--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-dam--s2--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-date--s7--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-day-job--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-death--s2--b038--v3.svg",
+    "note": ""
   }
 ]

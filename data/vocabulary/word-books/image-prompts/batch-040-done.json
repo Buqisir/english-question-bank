@@ -223,5 +223,25 @@
     "seq": 47,
     "outputFile": "otter-arm--s5--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 45,
+    "outputFile": "otter-appropriate--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 48,
+    "outputFile": "otter-army--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 50,
+    "outputFile": "otter-around-the-corner--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 51,
+    "outputFile": "otter-arrangement--s3--b040--v3.svg",
+    "note": ""
   }
 ]

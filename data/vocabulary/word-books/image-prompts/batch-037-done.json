@@ -273,5 +273,45 @@
     "seq": 58,
     "outputFile": "otter-operator--s3--b037--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-out--s31--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 65,
+    "outputFile": "otter-owing-to--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-opponent--s2--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 63,
+    "outputFile": "otter-over-the-moon--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-ok--s2--b037--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 60,
+    "outputFile": "otter-orbit--s2--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 61,
+    "outputFile": "otter-out-there--s2--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 64,
+    "outputFile": "otter-overcome--s2--b037--v3.svg",
+    "note": ""
   }
 ]

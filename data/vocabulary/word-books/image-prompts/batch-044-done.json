@@ -233,5 +233,50 @@
     "seq": 50,
     "outputFile": "otter-set-off--s3--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 51,
+    "outputFile": "otter-set-on--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 52,
+    "outputFile": "otter-set-out--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 53,
+    "outputFile": "otter-set-sth-in-motion--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 54,
+    "outputFile": "otter-set-to-work--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 55,
+    "outputFile": "otter-set-up-shop--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 56,
+    "outputFile": "otter-set--s27--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 59,
+    "outputFile": "otter-setting--s8--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 62,
+    "outputFile": "otter-sew--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 60,
+    "outputFile": "otter-settle--s6--b044--v3.svg",
+    "note": ""
   }
 ]
