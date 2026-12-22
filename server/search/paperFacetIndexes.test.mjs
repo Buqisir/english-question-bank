@@ -8,6 +8,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { findOwningPaper } from '../figures/owningPaper.mjs'
 import { groupHidden, paperHidden, withPublicationReader } from '../paper-canonical/visibility.mjs'
+import { backgroundTurns } from './backgroundTurns.mjs'
 import { awaitLibraryIndexes, libraryIndexesReady } from './libraryScan.mjs'
 import { createPaperFacetIndexes, visibleFacetIndex } from './paperFacetIndexes.mjs'
 import { createSimilarQuestionsStore } from './similarQuestions.mjs'
@@ -103,6 +104,25 @@ test('a publish during a build starts it over instead of keeping the outdated in
   await index.build()
   assert.equal(builds, 2)
   assert.deepEqual([...index.getIndex().get('group:paper-c:reading').skills], ['title'])
+})
+
+test('papers published while the build stands in line after a start are all in the index', async t => {
+  const { create, publish, visibleIds } = fixture(t)
+  const index = create()
+  const ahead = backgroundTurns.enter('otter-dictionary') // first in line, as after a restart
+  await ahead.turn()
+  const building = index.build()
+  await new Promise(resolve => setTimeout(resolve, 5))
+  assert.equal(index.isWarm(), false, 'it waits for its turn')
+  publish('d')
+  index.rewarm()
+  publish('a', 2, 'inference')
+  index.rewarm()
+  ahead.leave()
+  await building
+  if (!index.isWarm()) await index.build()
+  assert.deepEqual(await visibleIds(index, MEMBER), ['a', 'b', 'c', 'd'].map(id => `group:paper-${id}:reading`))
+  assert.equal(index.getRawIndex().questionFacetById.get('a-q1').skill.primary, 'inference')
 })
 
 test('a withdrawn or staff-only paper is never returned, not even from an index built before', async t => {

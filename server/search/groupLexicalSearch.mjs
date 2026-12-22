@@ -231,7 +231,7 @@ function fieldTokens(field, value) {
   return lexicalTokens(value, { minEnglishLength: field === 'english' ? 3 : 2 })
 }
 
-const BUILD_STEP_DOCUMENTS = 10
+const BUILD_STEP_DOCUMENTS = 5
 const BUILD_STEP_POSTINGS = 40_000
 const isCjkChar = char => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(char)
 
@@ -249,7 +249,7 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
   const lengths = new Float64Array(documents.length)
   let size = 0
   for (let docIndex = 0; docIndex < documents.length; docIndex += 1) {
-    if (docIndex > 0 && docIndex % BUILD_STEP_DOCUMENTS === 0) yield
+    if (docIndex > 0 && docIndex % BUILD_STEP_DOCUMENTS === 0) yield 'tokenize'
     const document = documents[docIndex]
     const tf = new Map()
     for (const [field, weight] of fields) {
@@ -267,17 +267,18 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
       size += 1
     }
   }
-  yield
+  yield 'tokenize'
   const docs = new Int32Array(size)
   const tfs = new Float32Array(size)
   const masks = new Uint8Array(size)
+  yield 'allocate'
   const postings = new Map()
   // 单个汉字的查询词要能命中含这个字的二字片段：记下每个字出现在哪些中文词片里。
   const tokensByChar = new Map()
   let cursor = 0
   let packedSinceYield = 0
   for (const [token, list] of building) {
-    if (packedSinceYield >= BUILD_STEP_POSTINGS) { packedSinceYield = 0; yield }
+    if (packedSinceYield >= BUILD_STEP_POSTINGS) { packedSinceYield = 0; yield 'pack' }
     packedSinceYield += list.length / 3
     const count = list.length / 3
     const start = cursor
@@ -295,8 +296,9 @@ export function* buildLexicalIndexSteps(documents, { weights = LEXICAL_FIELD_WEI
       }
     }
   }
+  yield 'pack'
   building.clear()
-  yield
+  yield 'release'
   let total = 0
   for (const length of lengths) total += length
   const averageLength = documents.length ? total / documents.length || 1 : 1

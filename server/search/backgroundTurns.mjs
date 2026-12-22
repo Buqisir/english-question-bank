@@ -18,6 +18,7 @@ export const BACKGROUND_TASKS = Object.freeze([
   'similar-vectors', // similar search
   'group-search', // find questions
   'question-groups',
+  'sense-assets', // pictures in dictionary entries; entries answer without them meanwhile
   'grammar-single-blank',
   'listening-rec',
   'search-phrases', // its own build runs for the daily check and the pending list; group-search builds it inside its steps
@@ -31,6 +32,7 @@ export function createBackgroundTurns({
   pause = yieldToEventLoop,
 } = {}) {
   const tickets = new Set()
+  const idleWaiters = []
   const hurried = new Set() // names hurried before their build entered
   let active = null
   let sequence = 0
@@ -130,8 +132,18 @@ export function createBackgroundTurns({
         ticket.resume?.()
         ticket.resume = null
         if (active === ticket) passOn()
+        if (tickets.size === 0) for (const resolve of idleWaiters.splice(0)) resolve()
       },
     }
+  }
+
+  /** Resolves once no task runs or waits, or after `maxWaitMs`. */
+  function idle({ maxWaitMs = 120_000 } = {}) {
+    if (tickets.size === 0) return Promise.resolve()
+    return new Promise(resolve => {
+      idleWaiters.push(resolve)
+      setTimeout(resolve, maxWaitMs).unref?.()
+    })
   }
 
   /**
@@ -147,7 +159,7 @@ export function createBackgroundTurns({
     if (!found && !onlyRunning) hurried.add(name)
   }
 
-  return { enter, hurry, active: () => active?.name ?? null, waiting: () => [...tickets].filter(ticket => ticket !== active).map(ticket => ticket.name) }
+  return { enter, hurry, idle, active: () => active?.name ?? null, waiting: () => [...tickets].filter(ticket => ticket !== active).map(ticket => ticket.name) }
 }
 
 /** The one queue of this process. */

@@ -40,6 +40,25 @@ await assets.load()
 assert.equal(assets.of('w:a#s1').image.src, '/v/s/a.svg')
 assert.equal(assets.of('w:b#s1'), null)
 
+{
+  // BUB-559: the sliced parse equals JSON.parse on the shipped file, takes its line-by-line path, and never does it all in one step.
+  const { senseTableSteps } = await import('../server/paper-dictionary/senseAssets.mjs')
+  const text = readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8')
+  const steps = senseTableSteps(text)
+  let count = 0
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) { assert.deepEqual(value, JSON.parse(text)); break }
+    count += 1
+  }
+  assert.ok(count > 50, `sense table parsed in ${count} steps`)
+  const plain = senseTableSteps(JSON.stringify({ rows: [{ senseId: 'a' }] })).next()
+  const spread = senseTableSteps(JSON.stringify({ rows: [{ senseId: 'a' }] }, null, 1))
+  let whole = spread.next()
+  while (!whole.done) whole = spread.next()
+  assert.deepEqual(whole.value, { rows: [{ senseId: 'a' }] }, 'rows over several lines are parsed in one go, not dropped')
+  assert.deepEqual([plain.done, plain.value], [true, { rows: [{ senseId: 'a' }] }])
+}
 const missing = createSenseAssets({ file: 'x', read: async () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) }, logger: { warn() { throw new Error('ENOENT 不该告警') } } })
 await missing.load()
 assert.equal(missing.of('w:a#s1'), null)

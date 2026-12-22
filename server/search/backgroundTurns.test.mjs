@@ -151,3 +151,18 @@ test('a task that rests while it reads files lets the others run, and goes first
   ticket.leave()
   assert.equal(await other, 'second built')
 })
+
+test('idle resolves when the last task leaves, or at its limit', async () => {
+  const { build, turns } = setup()
+  await turns.idle()
+  let idle = false
+  const building = Promise.all([build('first', 5), build('second', 5)])
+  const waiting = turns.idle().then(() => { idle = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(idle, false)
+  await building
+  await waiting
+  const ticket = turns.enter('third')
+  await turns.idle({ maxWaitMs: 5 })
+  ticket.leave()
+})

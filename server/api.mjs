@@ -54,6 +54,8 @@ import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
+import { runSliced } from './search/libraryScan.mjs'
+import { createSenseAssets } from './paper-dictionary/senseAssets.mjs'
 import { openOtterDictionaryAsync } from './paper-dictionary/otter.mjs'
 import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
@@ -645,6 +647,7 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   sharedState: runtimeState(),
   // BUB-491: load the otter dictionary in the background; dictionary routes wait for it (see OTTER_WAIT_MS).
   otterLoad: 'async',
+  senseAssets: createSenseAssets({ build: steps => runSliced(steps, { task: 'sense-assets' }) }),
   // BUB-559: the load takes turns with the index builds, first in line; a lookup that waits hurries it.
   loadOtterAsync: async (dictionaryRoot, options) => {
     const ticket = backgroundTurns.enter('otter-dictionary')
@@ -4933,7 +4936,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   // disk (derived data, outside backups; deleting it only means full validation).
   configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
   // The validator identity (~0.5 s of file hashing) is computed in the worker after startup settles.
-  setTimeout(() => { void prewarmCanonicalValidatorIdentity().catch(() => {}) }, 20_000).unref()
+  // It takes a whole core: on the two-core host it waits for the renderer build id (another worker)
+  // and for the index builds, which it used to slow down. 20 s at most for both together: until the
+  // identity is known, a cold paper open can neither read nor fill the disk cache.
+  setTimeout(() => {
+    const othersDone = Promise.resolve(rendererBuildIdStart).catch(() => {}).then(() => backgroundTurns.idle({ maxWaitMs: 20_000 }))
+    const waitedEnough = new Promise(resolve => { setTimeout(resolve, 20_000).unref() })
+    void Promise.race([othersDone, waitedEnough]).then(() => prewarmCanonicalValidatorIdentity()).catch(() => {})
+  }, 20_000).unref()
   const validatedCachePass = startValidatedCacheSchedule({
     rootDir,
     onMismatch(audit) {
