@@ -216,7 +216,7 @@
                   </div>
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  画布 640 × 400，身体、道具、水面和石头由 scripts/brand/scenes.mjs 拼出来（第 133 条）。身边只放书、纸、单词卡、石头、贝壳和耳机；纸一律画成雾白，墨色的单张纸会读成平板。
+                  画布 640 × 400，身体、道具、水面和石头由 scripts/brand/scenes.mjs 拼出来（第 133 条）。身边只放书、纸、笔、单词卡、石头、贝壳和耳机；纸一律画成雾白，墨色的单张纸会读成平板。
                 </div>
               </div>
             </div>
@@ -271,7 +271,7 @@
                 先拼再生成
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                新场景先用现成的六张身体拼；拼不出再画新的，生成图只当草图，定稿重描成矢量。
+                新场景先用现成的八张身体拼；拼不出再画新的，生成图只当草图，定稿重描成矢量。
               </div>
             </div>
           </div>
