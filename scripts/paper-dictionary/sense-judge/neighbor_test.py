@@ -2,6 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neighbor as N
+from sensehold import sense_holds
 from senseform import fold_form
 
 entries = {'w:develop': {'senses': [{'senseId': 'w:develop#s1'}, {'senseId': 'w:develop#s2', 'form': 'developed'}]}}
@@ -37,9 +38,10 @@ print('ok neighbor form rows')
 # 撤下的义项（BUB-561）：投票前换成去处，票合在一起；没有去处的留着投票
 import numpy as np
 moves = {'w:feeling#s6': 'w:feel#s1', 'w:found#s7': None}
-lib = [{'e': 'w:feeling', 's': 'w:feeling#s6', 'src': 'legacy'}] * 6 + [{'e': 'w:feel', 's': 'w:feel#s1', 'src': 'agent'}] * 6 + [{'e': 'w:found', 's': 'w:found#s7', 'src': 'legacy'}]
+lib = [{'e': 'w:feeling', 's': 'w:feeling#s6', 'src': 'agent'}] * 6 + [{'e': 'w:feel', 's': 'w:feel#s1', 'src': 'agent'}] * 6 + [{'e': 'w:found', 's': 'w:found#s7', 'src': 'legacy'}]
 moved = N.move_meta(lib, moves)
 assert [m['s'] for m in moved] == ['w:feel#s1'] * 12 + ['w:found#s7'] and moved[0]['e'] == 'w:feel'
+assert N.move_meta([{**lib[0], 'src': 'legacy'}], moves) == [None], 'a legacy row does not follow a move to another entry'
 assert lib[0]['s'] == 'w:feeling#s6', 'the stored rows stay as they are'
 q = np.ones(4, np.float32) / 2
 V = np.tile(q, (12, 1))
@@ -49,3 +51,21 @@ few, enough = N.MIN_SAMPLES - 1, N.MIN_SAMPLES
 assert N.decide(q, list(range(few)), np.tile(q, (few, 1)), moved[:1] * few) is None
 assert N.decide(q, list(range(enough)), np.tile(q, (enough, 1)), moved[:1] * enough) == ('w:feel#s1', 10)
 print('ok neighbor moved senses')
+# 新义项自动挂起（指导验收 12-21）
+def E(e, *ids):
+    return {e: {'senses': [{'senseId': f'{e}#{i}'} for i in ids]}}
+seen = {'w:old': ['w:old#s1', 'w:old#s2'], 'w:grew': ['w:grew#s1', 'w:grew#s2'], 'w:one': ['w:one#s1']}
+def lib_of(sense, n):
+    return [{'e': sense.split('#')[0], 's': sense, 'src': 'agent'}] * n
+# 老词条里早就有、只是样本为 0 的义项不挂；补了新义的整条挂；一义变多义的另列
+ents = {**E('w:old', 's1', 's2'), **E('w:grew', 's1', 's2', 'n'), **E('w:one', 's1', 'n')}
+held, once, added = sense_holds(ents, lib_of('w:grew#n', 8), seen)
+assert held == {'w:grew': ['w:grew#n'], 'w:one': ['w:one#n']} and once == ['w:one'] and added == {}, (held, once, added)
+# 满 9 条自动放回并记进已见表
+held, once, added = sense_holds(ents, lib_of('w:grew#n', 9), seen)
+assert 'w:grew' not in held and added == {'w:grew': ['w:grew#n']}
+# 没见过的新词条：多义的有 0 样本义项就挂，样本够的义项先记下；单义的只记不挂
+held, once, added = sense_holds({**E('w:unlike', 's1', 's2'), **E('w:solo', 's1')}, lib_of('w:unlike#s1', 40), seen)
+assert held == {'w:unlike': ['w:unlike#s2']} and once == [] and added == {'w:unlike': ['w:unlike#s1'], 'w:solo': ['w:solo#s1']}
+assert sense_holds(E('w:old', 's1', 's2', 'gone'), [], seen, {'w:old#gone': None}) == ({}, [], {}), 'withdrawn senses do not count as new'
+print('ok neighbor new sense holds')

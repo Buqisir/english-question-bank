@@ -587,6 +587,17 @@ export function splitPicks(queue, judged, skip = functionWordIds()) {
   return { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount: thin.size - posPicks.length, posMismatch, functionWords }
 }
 
+// 一义变多义的词条（指导验收 12-21）：补义项之前按「只有一个义项」直判写过的行可能是新义，列出来交 Agent 查。
+// 每个（词条，新义项）只列一次。纯函数。
+export function singleRowsToRecheck(entryIds, newSenses, ledgerLines, listed = []) {
+  const done = new Set(listed.map(line => `${line.entryId}|${line.newSense}`))
+  const due = new Map(entryIds.map(id => [id, (newSenses[id] ?? []).filter(sense => !done.has(`${id}|${sense}`))]).filter(([, senses]) => senses.length))
+  if (!due.size) return []
+  const rows = ledgerLines.filter(line => line.source === 'single-sense' && due.has(line.entryId))
+  return [...due].flatMap(([entryId, senses]) => senses.map(newSense => ({ entryId, newSense,
+    rows: rows.filter(row => row.entryId === entryId).map(row => ({ senseId: row.senseId, anchor: row.anchor, sentenceText: row.sentenceText })) })))
+}
+
 async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale = false } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
@@ -623,6 +634,17 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
     { stdio: ['ignore', 'inherit', 'inherit'] })
   const judged = readJson(picksFile)
   const { inPhrase, isPhrase, held, autoReady, singleCheck, rest, thinCount, posMismatch, functionWords } = splitPicks(queue, judged)
+  // 有新义项、样本还不够的词条：近邻自动不判、交 Agent（neighbor.py sense_holds），够 9 条自动放回。
+  const newSenseHeld = judged.newSenseHeld ?? {}
+  if (Object.keys(newSenseHeld).length) say(`有新义项、样本不到 9 条，自动挂起 ${Object.keys(newSenseHeld).length} 个词条：${Object.keys(newSenseHeld).join('、')}`)
+  if (judged.onceSingle?.length) {
+    const file = path.join(LIBRARY, 'single-recheck.ndjson')
+    const due = singleRowsToRecheck(judged.onceSingle, newSenseHeld, readLines(path.join(LIBRARY, 'picks-ledger.ndjson')), readLines(file))
+    if (due.length) {
+      appendFileSync(file, due.map(line => JSON.stringify({ at: new Date().toISOString(), ...line }) + '\n').join(''))
+      say(`一义变多义 ${due.length} 个，原先单义项直判的 ${due.reduce((sum, line) => sum + line.rows.length, 0)} 行待查：${file}`)
+    }
+  }
   // 写回上限：超出的近邻结果不写，留在待判里明天再判。
   const picks = autoReady.slice(0, Math.max(0, rowBudget))
   if (thinCount) say(`原句太短（孤词）的 ${thinCount} 处不走近邻/单义项，交 Agent 题包`)
@@ -638,7 +660,7 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale 
   writeLines(path.join(dir, 'packet.ndjson'), packet)
   const summary = { paperId, work: dir, tier: queue.paper.tier, pending: queue.items.length, skippedPhrases, skippedNoSense,
     singleSense: written['single-sense'], neighbor: written.neighbor, agentPacket: packet.length,
-    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thinCount, posMismatch, functionWords, singleCheck: singleCheck.length,
+    outOfBudget: rest.length - packet.length, heldInPhrase: held, thinContext: thinCount, posMismatch, functionWords, singleCheck: singleCheck.length, newSenseHeld,
     // 撤下的义项（BUB-561）：近邻投中没有去处的 → movedNull；单义项按原因计。都没写，留给 Agent。
     movedSenses: { neighbor: judged.moved ?? {}, singleSense: movedSingle },
     // 近邻开着、样本库在，这份卷却一处都没有近邻/单义项可判：daily 记进 auto-swept，7 天内不再读它。
@@ -1088,7 +1110,9 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   // 唯一义项是小词性、退回 Agent 的处数，按原因合计（日报去向计数，规划 12-20）。
   const posMismatch = {}
   for (const result of results) for (const [why, count] of Object.entries(result.posMismatch ?? {})) posMismatch[why] = (posMismatch[why] ?? 0) + count
-  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, posMismatch, results, failed }, null, 2))
+  // 有新义项、自动挂起的词条（日报列出）。
+  const newSenseHeld = Object.assign({}, ...results.map(result => result.newSenseHeld ?? {}))
+  console.log(JSON.stringify({ papers: todo.length, rowsLeft: Math.max(0, left()), pendingByTier, pendingContentByTier, posMismatch, newSenseHeld, results, failed }, null, 2))
   if (failed) throw new Error(failed)
 }
 

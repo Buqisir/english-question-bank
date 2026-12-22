@@ -20,6 +20,7 @@ import argparse, collections, datetime, hashlib, json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sensehold import sense_holds  # noqa: E402
 from senseform import form_matches, live_row, read_moves  # noqa: E402  按词形停用的词形比较（不依赖 numpy，verify 对拍）
 
 MODEL = 'bert-base-uncased'
@@ -27,6 +28,7 @@ REVISION = '86b5e0934494bd15c9632b12f734a8a67f723594'
 RULE = 'neighbor-d-v1'
 LIBRARY_SOURCES = {'agent', 'editor', 'legacy'}
 K = 10
+SEEN_FILE = 'seen-senses.json'
 RARE_GAP = 0.04
 CENTRE_MARGIN = 0.06
 MIN_SAMPLES = 20
@@ -100,9 +102,10 @@ def write_shard(path, vectors, meta, note):
 
 
 def move_meta(meta, moves):
-    """撤下的义项（BUB-561，sense-moves.json）：投票之前就把样本的义项和词条一起换成去处，免得 feeling#s6 和 feel#s1 分开计票。
-    没有去处（None）的样本留着参加投票，投中它的处交 Agent；直接删掉会让其余义项虚高。样本库原文件不改。"""
-    return [{**m, 's': moves[m['s']], 'e': moves[m['s']].split('#')[0]} if moves.get(m['s']) else m for m in meta]
+    """撤下的义项（BUB-561，sense-moves.json）：投票之前就按 live_row 把样本换到去处，免得 feeling#s6 和 feel#s1 分开计票；
+    legacy 的跨词条行不可靠，返回 None（不用）。没有去处的样本留着参加投票，投中它的处交 Agent；直接删掉会让其余义项虚高。
+    样本库原文件不改，行号不变。"""
+    return [live_row(m, moves) if moves.get(m['s']) else m for m in meta]
 
 
 def decide(query, rows, vectors, meta):
@@ -170,7 +173,7 @@ def candidate_rows(item, entries, by_entry, meta, released):
 def cmd_judge(args):
     queue = json.load(open(args.queue))
     items = queue['items']
-    moves = json.load(open(args.moves)) if args.moves else {}
+    moves = json.load(open(args.moves)) if args.moves else read_moves()
     moved = collections.Counter()
     picks, rest = [], []
     library = None
@@ -193,6 +196,7 @@ def cmd_judge(args):
     by_entry = collections.defaultdict(list)
     held = set()
     released = set()
+    new_held, once_single = {}, []
     entries = queue.get('entries') or {}
     if library is not None:
         manifest, lib_vectors, lib_meta = library
@@ -201,12 +205,21 @@ def cmd_judge(args):
         held = {h['e'] for h in manifest.get('heldEntries', [])}
         # 按词形停用（规划 12-20）：放回的（词条，词形）由规划看过日报后写进 manifest.releasedForms。
         released = {(r['e'], r['form']) for r in manifest.get('releasedForms', [])}
-        # 撤下的义项（sense-moves.json 的 moves）不投票：行换到去处，换不到的不用。库文件不改。
-        moves = read_moves()
-        lib_meta = [live_row(m, moves) for m in lib_meta]
         for r, m in enumerate(lib_meta):
             if m:
                 by_entry[m['e']].append(r)
+        seen_file = os.path.join(args.library, SEEN_FILE)
+        if not os.path.exists(seen_file):
+            sys.exit(f'样本库缺 {SEEN_FILE}（已见义项表），认不出新补的义项，不判')
+        seen = json.load(open(seen_file))
+        new_held, once_single, added = sense_holds(entries, [m for m in lib_meta if m], seen, moves)
+        held |= set(new_held)
+        if added:
+            for entry_id, senses in added.items():
+                seen[entry_id] = sorted(set(seen.get(entry_id) or []) | set(senses))
+            with open(seen_file + '.tmp', 'w') as f:
+                json.dump(seen, f, ensure_ascii=False)
+            os.replace(seen_file + '.tmp', seen_file)
     for i, item in enumerate(items):
         anchor = {k: item[k] for k in ('paperId', 'blockKey', 'sentence', 'start', 'end', 'blockHash', 'surface')}
         if item.get('singleSense'):
@@ -234,7 +247,8 @@ def cmd_judge(args):
                 continue
         rest.append(i)
     np.save(args.out.replace('.json', '') + '.vectors.npy', vectors)
-    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved)}, open(args.out, 'w'), ensure_ascii=False)
+    json.dump({'rule': RULE, 'picks': picks, 'rest': rest, 'moved': dict(moved),
+               'newSenseHeld': new_held, 'onceSingle': once_single}, open(args.out, 'w'), ensure_ascii=False)
     tally = collections.Counter(p['source'] for p in picks)
     print(json.dumps({'items': len(items), 'neighbor': tally['neighbor'], 'singleSense': tally['single-sense'], 'rest': len(rest)}))
 
