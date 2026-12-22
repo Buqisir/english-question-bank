@@ -71,6 +71,21 @@ function edited(paper) {
   return copy
 }
 
+// A new version with its blocks elsewhere: the groups in another order, two paragraphs of a passage swapped, and one
+// paragraph's text repeated in another (the same text twice in one paper).
+function reordered(paper) {
+  const copy = variant(paper, { visibility: paper.visibility })
+  copy.groups.push(...copy.groups.splice(0, 1 + Math.floor(random() * (copy.groups.length - 1))))
+  const group = pick(copy.groups.filter(item => item.passage?.paragraphs?.length > 1))
+  if (group) {
+    const list = group.passage.paragraphs
+    const texts = [list[0].text, list[1].text]
+    list[0].text = texts[1]
+    if (random() < 0.5) list[1].text = texts[0]
+  }
+  return copy
+}
+
 const file = path.join(tmp, 'otter.sqlite')
 const index = openOtterIndex({ filePath: file })
 const write = paper => indexPaper(index, paper, { match, matcherVersion })
@@ -225,6 +240,13 @@ if (runs('rest')) {
   assert(revised.changed.inserted > 0 && revised.changed.inserted < first.size / 2, `a revision writes a part: ${JSON.stringify(revised.changed)}`)
   const kept = ids()
   assert([...first].filter(id => kept.has(id)).length > first.size / 2, 'the other rows keep their ids')
+  // New rows never take the id of a row that goes in the same write: the deltas tell changed rows by id.
+  const last = index.db.prepare('SELECT MAX(id) AS id FROM occurrence').get().id
+  assert(kept.has(last) && !first.has(last), 'the revision holds the newest rows')
+  const swapped = write(reordered(paper))
+  assert(swapped.changed.inserted > 0 && !ids().has(last), `rows go, the newest too, and come: ${JSON.stringify(swapped.changed)}`)
+  assert.equal([...ids()].filter(id => id > last).length, swapped.changed.inserted, 'every new id is above the ids the write removed')
+  write(next)
   compareWithFull('revision by changed rows')
   compareWithRewrite('revision by changed rows', [next])
   ok(`changed rows: an unchanged paper writes 0 rows, a revision ${JSON.stringify(revised.changed)}; same rows as a whole rewrite`)
@@ -346,7 +368,7 @@ if (runs('rest')) {
 if (runs('random')) {
   let lastOp = null
   let touched = new Map()
-  const ops = { publish: 0, withdraw: 0, revise: 0, visibility: 0, twin: 0, sense: 0 }
+  const ops = { publish: 0, withdraw: 0, revise: 0, visibility: 0, twin: 0, retier: 0, reorder: 0, sense: 0 }
   for (let step = 1; step <= 200; step++) {
     const roll = random()
     const papers = [...live.values()]
@@ -384,6 +406,21 @@ if (runs('random')) {
       live.set(copy.paperId, copy)
       ops.twin++
       lastOp = 'twin'
+    } else if (roll < 0.82) {
+      // Every row and its text stay, the paper's tier or year moves (the counts and the representatives follow).
+      const paper = pick(papers)
+      const next = variant(paper, { visibility: paper.visibility, ...(random() < 0.6 ? { tier: paper.tier === 'gaokao' ? 'mock' : 'gaokao' }
+        : { year: 2012 + Math.floor(random() * 14) }) })
+      write(next)
+      live.set(next.paperId, next)
+      ops.retier++
+      lastOp = 'retier'
+    } else if (roll < 0.9) {
+      const next = reordered(pick(papers))
+      write(next)
+      live.set(next.paperId, next)
+      ops.reorder++
+      lastOp = 'reorder'
     } else {
       index.writeSenseAnnotations(senseRows(1 + Math.floor(random() * 25)), { source: random() < 0.5 ? 'agent' : 'neighbor', ruleVersion: 'test' })
       ops.sense++
