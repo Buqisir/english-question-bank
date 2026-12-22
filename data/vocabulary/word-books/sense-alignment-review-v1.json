@@ -6776,6 +6776,18 @@
    "teachingSense": "周",
    "pick": "s1",
    "note": "补了「工作日」义后规则会挂到新义；教学例句 I have a busy week ahead 仍是星期（BUB-569）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-2837-lunar",
+   "teachingSense": "月球的",
+   "pick": "s1",
+   "note": "补了「农历的」义后不再是单义词条；教的是月球的（BUB-566）"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0154-turn",
+   "teachingSense": "转动",
+   "pick": "s1",
+   "note": "补了名词「转动；旋转」后两条释义相近；教学例句 Turn the handle 是动词（BUB-566）"
   }
  ]
 }

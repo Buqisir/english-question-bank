@@ -523,6 +523,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:round#s-new-7a5909f974c37536",
+      "pos": "prep.",
+      "glossZh": "围绕；在……周围",
+      "pronunciationId": "w:round#p-main",
+      "note": "sit round the table。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -531,8 +545,8 @@
       "reason": "家具专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

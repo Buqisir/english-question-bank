@@ -252,6 +252,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:remote#s-new-afc7cba0c7c95c2d",
+      "pos": "adj.",
+      "glossZh": "（时间）遥远的；久远的",
+      "pronunciationId": "w:remote#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -260,6 +273,6 @@
       "reason": "计算机术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

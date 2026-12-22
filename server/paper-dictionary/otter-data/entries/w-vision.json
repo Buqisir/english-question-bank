@@ -301,6 +301,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:vision#s-new-60ac3237d31e544a",
+      "pos": "n.",
+      "glossZh": "视野；视线",
+      "pronunciationId": "w:vision#p-main",
+      "note": "the field of vision。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -309,6 +323,6 @@
       "reason": "行业用法或少见词性"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }
