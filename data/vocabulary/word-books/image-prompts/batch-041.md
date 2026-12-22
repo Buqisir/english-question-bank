@@ -346,7 +346,7 @@
 | 338 | grey area | 短语 灰色地带；界限或判断标准不明确的领域 | Picking the apples that hang over our wall is a grey area. | 新写已批 | people | home | Over a garden wall a branch full of apples hangs into the next yard, and a boy there reaches up and looks round at the owner's window. |
 | 339 | ground | adj. 磨碎的 | She keeps the ground pepper in a jar. | 新写已批 | none | home | On a kitchen shelf a jar of fine powder stands beside a small hand mill and a few whole peppercorns. |
 | 340 | ground | n. 渣滓（如咖啡渣） | He feeds his roses with coffee grounds. | 新写已批 | hands | home | One hand knocks a wet dark lump out of a coffee filter onto the soil round a rose bush. |
-| 341 | down and out | 短语 穷困潦倒的 | He was down and out that winter. | 新写已批 | person | street | Outside the lit window of a restaurant a man in a patched coat pulls out both his empty trouser pockets, snow on his shoulders. |
+| 341 | down and out | 短语 穷困潦倒的 | He was down and out that winter. | 新写已批 | person | street | Outside the lit window of a restaurant a man pulls out both his empty trouser pockets, snow on his shoulders. |
 | 342 | earth | n. （rare earth）稀土 | This phone needs tiny amounts of rare earths. | 新写已批 | none | close-up | On a workbench a phone lies taken apart into its small pieces, and beside it four little dishes hold tiny heaps of powder. |
 | 343 | four | num. 四点钟 | Tea is at four. | 新写已批 | none | home | On the wall above a tea table with a pot, cups and scones hangs a round clock with plain marks, its short hand at four and its long hand straight up. |
 | 344 | gold | adj. 金奖级的；最高等级的 | Her robot won the Gold Prize. | 新写已批 | none | school | On a stand with three steps sit three small robots made of cans, and the one on the highest step in the middle wears a huge ribbon rosette. |

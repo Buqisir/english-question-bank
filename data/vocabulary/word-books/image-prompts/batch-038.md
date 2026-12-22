@@ -280,7 +280,7 @@
 | 272 | mark | n. 目标 | His first arrow was wide of the mark. | 新写已批 | person | sport | On a lawn a man with a bow covers his eyes, and his arrow sticks in a tree trunk far beside the round straw board. |
 | 274 | me too | 短语 我也是；我也一样 | "I'm hungry." "Me too!" | 新写已批 | people | public | On a park bench two children both hold their stomachs and stare at a man who bites into a huge sandwich. |
 | 275 | means to an end | 短语 达到其他目的的手段 | The boring job was a means to an end. | 新写已批 | person | work | Beside a factory belt a young man puts lids on jars without a look, a photo of a sailing boat taped to his machine. |
-| 276 | means | n. 经济能力；财力 | He lives far beyond his means. | 新写已批 | person | home | Before a crumbling little house a man in a patched coat polishes a very long shiny car. |
+| 276 | means | n. 经济能力；财力 | He lives far beyond his means. | 新写已批 | person | home | Before a tiny house with a leaking roof a man polishes a very long shiny car. |
 | 277 | meet with | 短语 与……会面；与……商谈 | The mayor met with the farmers in a barn. | 新写已批 | people | nature | In a barn a man with a chain of office sits on a hay bale among a ring of farmers and writes in a notebook as one of them speaks. |
 | 278 | meet | v. 迎上（某人的目光）；与……对视 | Their eyes met across the crowded train. | 新写已批 | people | travel | In a train car full of people who look at their phones a young man and a young woman far apart look straight at each other. |
 | 279 | meet | n. 体育比赛 | She won two races at the swim meet. | 新写已批 | people | sport | At an indoor pool swimmers dive from blocks in every lane, parents fill the benches, and a girl with two medals wraps herself in a towel. |

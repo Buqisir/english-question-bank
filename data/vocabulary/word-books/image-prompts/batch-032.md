@@ -246,7 +246,7 @@
 | 253 | responsible | adj. 审慎的 | Responsible campers always put out their fires. | 新写已批 | hands | nature | Hands pour a bucket of water over the ash of a small campfire, packed bags beside it. |
 | 254 | right away | 短语 立刻；马上 | The baby cried, and Dad came right away. | 新写已批 | people | home | A father with half his face still in shaving foam and a towel on his neck hurries to a crib with a crying baby. |
 | 255 | rough | adj. 粗糙的 | The bark of the old tree feels rough. | 新写已批 | hands | nature | An open palm rests on the deep cracks and ridges of a thick tree trunk. |
-| 256 | sacrifice | n. 为更大目标作出的牺牲 | Her mother made many sacrifices for her education. | 新写已批 | people | home | Late at night a mother in a patched coat sews by a small lamp while her daughter studies at the same table. |
+| 256 | sacrifice | n. 为更大目标作出的牺牲 | Her mother made many sacrifices for her education. | 新写已批 | people | home | Late at night a mother in a plain sweater sews by a small lamp while her daughter studies at the same table. |
 | 257 | signal | v. 预示 | Dark clouds often signal a storm. | 新写已批 | none | nature | A mass of heavy clouds builds over the sea while small boats hurry back into a harbor. |
 | 258 | skip | v. 跳过 | She skipped the boring chapters. | 新写已批 | hands | close-up | A thumb lifts a thick bunch of unread pages of a novel and turns them all at once, a bookmark falling out. |
 | 259 | take advantage of | 短语 利用（机会、资源或有利条件） | They took advantage of the snow and built a snowman. | 新写已批 | people | school | In a school yard during break students in gloves put a bucket hat on a big snowman. |

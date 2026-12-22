@@ -104,7 +104,7 @@
 | 101 | initiative | n. 主动性 | She took the initiative and wiped up the milk. | 新写已批 | people | school | In a school canteen several students only stare at a milk puddle, while one girl already kneels with a cloth. |
 | 102 | leap | v. 跳；跃 | The dog leaped over the fence. | 新写已批 | none | home | A thin dog hangs stretched out in the air above a garden fence. |
 | 103 | make a decision | 短语 作出决定；定下来 | She made her decision and took the left path. | 新写已批 | person | nature | Where a forest path splits in two, a girl with a backpack walks firmly up the left one, her map folded away. |
-| 104 | minor | adj. 次要的 | He had only a minor part in the play: a tree. | 新写已批 | people | school | On a school stage a prince and a princess sing at the front while a bored boy in a cardboard tree costume stands at the back. |
+| 104 | minor | adj. 次要的 | He had only a minor part in the play: a tree. | 新写已批 | people | school | On a school stage a prince and a princess sing at the front, and at the back a bored boy looks out through the face hole of a big round cardboard tree. |
 | 105 | modest | adj. 数量或程度不大的 | The lemonade stand made a modest profit. | 新写已批 | hands | street | A child's two palms hold a few small coins above a table with a jug and one last cup. |
 | 106 | name sb/sth after sb/sth | 短语 以某人或某物的名字命名 | They named the puppy after their grandfather. | 新写已批 | people | home | Two children hold up a puppy with thick bushy eyebrows next to their laughing grandfather, whose eyebrows are just the same. |
 | 107 | offend | v. 冒犯；使不快 | His rude question offended her. | 新写已批 | people | public | At a café table a woman stands up with a stiff face and takes her bag while a man covers his mouth too late. |

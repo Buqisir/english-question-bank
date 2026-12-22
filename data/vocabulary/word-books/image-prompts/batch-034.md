@@ -2,7 +2,7 @@
 
 第 034 批 = 「画满所有义项」圈三第三批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 033 的下 400 个，逐条判能不能画（已判 387 个：A 283 / B 68 / N 36；N 不配图；另有 13 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的两条（yellow 变黄、orange 橙色）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。指导线程 12-22 看过提示词：撤 1 条（in the distance 共用 033#82）、换 10 条画面、补 vivid 到批尾；seq 65、230 的 prompt 里写明唯一允许出现的字符（draw.allowText）。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 81 / 多人 109 / 只有手 59 / 无人 101（无人或只有手 45.7%）。
+统计：一个人 81 / 多人 109 / 只有手 60 / 无人 100（无人或只有手 45.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | 3 | present | v. 带来难题、风险或处境；机会自己出现 | The flooded road presented a problem. | 新写已批 | people | travel | Three cyclists stop with one foot down where the road runs straight into deep water, only the tops of the fence posts showing. |
 | 4 | press | n. 出版社 | She took her first novel to a small press. | 新写已批 | people | work | A young woman hands a thick stack of pages to an editor across a desk, in an office walled with shelves of identical new books. |
 | 5 | print | v. 用 3D 打印制造 | This machine can print a toy boat in an hour. | 新写已批 | none | work | On a workbench a 3D printer lays thin layers of plastic, and a small boat stands half finished under its nozzle. |
-| 6 | pronounce | adj. 显著的 | The old sailor walks with a pronounced limp. | 新写已批 | person | nature | On a wet beach an old man leans hard on a stick and swings one stiff leg, leaving a line of footprints, one deep and one dragged. |
+| 6 | pronounce | adj. 显著的 | The old sailor walks with a pronounced limp. | 新写已批 | person | nature | On a wet beach an old man leans hard on a stick and swings one stiff leg, and behind him each clear footprint has a long dragged line beside it. |
 | 7 | race | v. 参加竞速比赛 | The boys raced to the old tree. | 新写已批 | people | nature | Four boys sprint side by side across a meadow toward one big tree, elbows out, one losing his cap. |
 | 8 | reach for sth | 短语 下意识地选用（词语、办法等） | At dinner Grandpa reached for his favourite story again. | 新写已批 | people | home | At the table an old man spreads his arms wide to tell a tale, and three grandchildren with chins on their hands mouth the words along with him. |
 | 9 | reach | v. 达成（协议）；得出（结论） | The two farmers reached an agreement about the goat. | 新写已批 | people | nature | Over a broken fence two farmers shake hands, and a goat with a torn shirt in its mouth stands between them. |
@@ -154,7 +154,7 @@
 | 149 | rough | adj. 崎岖的 | The truck bounced along the rough road. | 新写已批 | none | travel | A small truck tilts over rocks and deep holes on a mountain track, and a crate flies up from the back. |
 | 150 | run around | 短语 为办事四处奔波；忙得团团转 | She ran around all day before the wedding. | 新写已批 | person | street | A woman half runs down a street with a phone at her shoulder, a dress bag over one arm, a box of flowers under the other and a list in her teeth. |
 | 151 | secure | v. 使得到保障 | The last goal secured their place in the final. | 新写已批 | people | sport | The ball bulges the net as the goalkeeper lies flat, and the scorer is buried under his cheering teammates. |
-| 152 | see through | 短语 识破骗局；看穿某人的伪装或真实意图 | She saw through his disguise at once. | 新写已批 | people | street | A woman folds her arms and raises one eyebrow at a man in a long coat whose false moustache hangs from one side of his lip. |
+| 152 | see through | 短语 识破骗局；看穿某人的伪装或真实意图 | She saw through his disguise at once. | 新写已批 | people | street | A woman folds her arms and raises one eyebrow at a man in a long coat whose big false beard hangs from one ear and shows his smooth chin. |
 | 153 | set to | 短语 按计划将要；预计会 | The train is set to leave. | 新写已批 | person | travel | On a platform a conductor lifts a small flag and puts a whistle to his lips beside a train with every door shut. |
 | 154 | sharp | adj. 感官敏锐的 | Eagles have sharp eyes. | 新写已批 | none | nature | From a high cliff an eagle bends its head and stares down at one tiny rabbit in a wide valley far below. |
 | 155 | sheet | n. 大片覆盖的物质 | A sheet of ice covered the lake. | 新写已批 | none | nature | One flat unbroken surface of ice stretches from shore to shore, and a rowing boat is frozen fast in it. |
@@ -277,7 +277,7 @@
 | 273 | keep an eye out (for sb/sth) | 短语 留心某人或某物是否出现；留意寻找 | Keep an eye out for deer on this road. | 新写已批 | person | travel | A driver leans over the steering wheel and searches the dark edge of a forest road, where one deer stands half behind a tree. |
 | 275 | lay | v. 产卵；下蛋 | This hen lays an egg every day. | 新写已批 | none | nature | In a straw nest a proud hen half stands up over one fresh egg, a bowl of eggs on the shelf beside her. |
 | 276 | leap | n. 重大进步；飞跃 | The wheel was a great leap forward. | 新写已批 | people | nature | A man in animal skins easily pulls a heavy stone on a rough cart with log wheels, and others who drag a stone by ropes stop and stare. |
-| 277 | least | pron. 最少量 | Of the three jars, this one holds the least. | 新写已批 | none | close-up | Three equal glass jars of honey stand in a row: one full, one half full and one with only a thin layer at the bottom. |
+| 277 | least | pron. 最少量 | Of the three jars, this one holds the least. | 新写已批 | hands | close-up | Three equal glass jars of honey stand in a row, one full, one half full, and a hand lifts the lid of the last one, which has only a thin layer at the bottom. |
 | 278 | lift | n. 振奋；情绪好转 | The letter gave him a lift. | 新写已批 | person | travel | A soldier on a camp bed in a bare tent reads a letter with a crayon drawing of a house on it, and a smile spreads over his tired face. |
 | 279 | log | v. 记录 | The ranger logs every bird she sees. | 新写已批 | person | nature | On a wooden tower a woman with binoculars round her neck draws a small bird in a notebook full of rows of birds and tick marks. |
 | 280 | lonely | adj. 冷清的 | The station is a lonely place at night. | 新写已批 | none | travel | Under one lamp an empty platform stretches into the dark, a single suitcase cart left by a bench. |
