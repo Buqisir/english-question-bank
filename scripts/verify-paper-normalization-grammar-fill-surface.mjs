@@ -274,15 +274,22 @@ try {
     const unresolvedAnalysis = structuredClone(proof.analysis)
     unresolvedAnalysis.blanks[proof.hintedQuestionId].evidence[0].signalText =
       'definitely-not-in-the-canonical-visible-text'
-    assert.throws(
-      () =>
-        buildGrammarFillAnalysisSurfaceModel({
-          asset: proof.asset,
-          analysis: unresolvedAnalysis,
-          groupId: proof.groupId,
-        }),
-      /GRAMMAR_FILL_EVIDENCE_UNRESOLVED/,
-    )
+    // One highlight that cannot be placed must not hide the whole lecture (BUB-629).
+    const warned = []
+    const warn = console.warn
+    console.warn = (message) => warned.push(String(message))
+    try {
+      const partial = buildGrammarFillAnalysisSurfaceModel({
+        asset: proof.asset,
+        analysis: unresolvedAnalysis,
+        groupId: proof.groupId,
+      })
+      assert.ok(partial.analysisByQuestionId[proof.hintedQuestionId])
+      assert.equal(partial.surfaceData.evidence.some((item) => item.id === `${proof.hintedQuestionId}-evidence-1`), false)
+    } finally {
+      console.warn = warn
+    }
+    assert.equal(warned.some((message) => message.includes('GRAMMAR_FILL_EVIDENCE_UNRESOLVED')), true)
   }
 
   assert.equal(hintedBlankStructures.length, 2)

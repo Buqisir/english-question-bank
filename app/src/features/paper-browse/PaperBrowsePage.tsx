@@ -245,6 +245,7 @@ import { prepareFileSaveTarget, saveBlobToTarget } from '../../services/fileDown
 import { fetchSimilarPassages, fetchSimilarQuestions } from '../../services/similarQuestions.ts'
 import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRailView'
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
+import { analysisCoversGroup, fetchLectureFile, LECTURE_UNRENDERABLE_TEXT, reportUnrenderableLecture } from './lectureAvailability.ts'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
@@ -464,13 +465,15 @@ function paperBrowseFontRuns(
   return text.runs
 }
 
-// 讲评解析按需加载。'unavailable' 表示已尝试读取，讲评栏显示「解析未发布」。
+// 讲评解析按需加载。'unavailable' 表示没有这组的解析，讲评栏显示「解析未发布」；
+// 'unrenderable' 表示解析文件在、但这组显示不出来，讲评栏换一句说法并在控制台留错误（BUB-629）。
 type LectureAnalysisEntry =
   | { kind: 'listening'; analysis: ListeningAnalysisV1 }
   | { kind: 'cloze'; model: ClozeAnalysisSurfaceModel }
   | { kind: 'grammarFill'; model: GrammarFillAnalysisSurfaceModel }
   | { kind: 'writing'; analysis: WritingAnalysis }
   | { kind: 'unavailable' }
+  | { kind: 'unrenderable' }
 
 type WritingAnalysisFilePayload = {
   groups?: Record<string, { writing?: WritingAnalysis } | undefined>
@@ -2127,55 +2130,36 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     let cancelled = false
 
     void (async () => {
-      try {
-        const [writingResponse, listeningResponse] = await Promise.all([
-          writingGroupIds.length
-            ? apiFetchKeepingNetworkErrors(`${assetBase}/analyses/writing-analysis-v1.json`)
-            : Promise.resolve(null),
-          listeningGroupIds.length
-            ? // ?sentences=2：服务端读出时合印刷折行（BUB-478），换个地址避开旧的一年缓存。
-            apiFetchKeepingNetworkErrors(`${assetBase}/analyses/listening-analysis-v1.json?sentences=2`)
-            : Promise.resolve(null),
-        ])
-        const raw = writingResponse?.ok
-          ? ((await writingResponse.json()) as WritingAnalysisFilePayload)
-          : null
-        const listening = listeningResponse?.ok
-          ? ((await listeningResponse.json()) as ListeningAnalysisV1)
-          : null
-        if (cancelled) return
-        setLectureAnalysisByGroupId((previous) => {
-          const next = { ...previous }
-          for (const groupId of writingGroupIds) {
-            if (next[groupId]) continue
-            const writing = raw?.groups?.[groupId]?.writing
-            next[groupId] = isRenderableWritingAnalysis(writing)
-              ? { kind: 'writing', analysis: writing }
-              : { kind: 'unavailable' }
-          }
-          for (const groupId of listeningGroupIds) {
-            if (next[groupId]) continue
-            next[groupId] = listening?.schemaVersion === 'listening-analysis-v1'
-              ? { kind: 'listening', analysis: listening }
-              : { kind: 'unavailable' }
-          }
-          return next
-        })
-      } catch {
-        if (cancelled) return
-        setLectureAnalysisByGroupId((previous) => {
-          const next = { ...previous }
-          for (const groupId of writingGroupIds) {
-            if (next[groupId]) continue
-            next[groupId] = { kind: 'unavailable' }
-          }
-          for (const groupId of listeningGroupIds) {
-            if (next[groupId]) continue
-            next[groupId] = { kind: 'unavailable' }
-          }
-          return next
-        })
+      const [writing, listening] = await Promise.all([
+        writingGroupIds.length
+          ? fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json`)
+          : Promise.resolve(null),
+        listeningGroupIds.length
+          ? // ?sentences=2：服务端读出时合印刷折行（BUB-478），换个地址避开旧的一年缓存。
+          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=2`)
+          : Promise.resolve(null),
+      ])
+      if (cancelled) return
+      const entries: Record<string, LectureAnalysisEntry> = {}
+      for (const groupId of writingGroupIds) {
+        const analysis = writing?.analysis?.groups?.[groupId]?.writing
+        if (isRenderableWritingAnalysis(analysis)) entries[groupId] = { kind: 'writing', analysis }
+        else if (writing?.failed) entries[groupId] = { kind: 'unrenderable' }
+        else if (analysis) {
+          reportUnrenderableLecture(groupId, 'writing analysis has an unknown shape')
+          entries[groupId] = { kind: 'unrenderable' }
+        } else entries[groupId] = { kind: 'unavailable' }
       }
+      const listeningReadable = listening?.analysis?.schemaVersion === 'listening-analysis-v1'
+      if (listening?.analysis && !listeningReadable) {
+        reportUnrenderableLecture('listening', `unknown schemaVersion ${String(listening.analysis.schemaVersion)}`)
+      }
+      for (const groupId of listeningGroupIds) {
+        entries[groupId] = listening?.analysis && listeningReadable
+          ? { kind: 'listening', analysis: listening.analysis }
+          : { kind: listening?.analysis || listening?.failed ? 'unrenderable' : 'unavailable' }
+      }
+      setLectureAnalysisByGroupId((previous) => ({ ...entries, ...previous }))
     })()
 
     return (): void => {
@@ -2205,11 +2189,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
       const entries: Record<string, LectureAnalysisEntry> = {}
 
-      const [readingAnalysis, sevenChoicesAnalysis, references] = await Promise.all([
+      const [readingFile, sevenChoicesFile, references] = await Promise.all([
         groupIdsByType('reading').length
-          ? fetchPaperBrowseSupplement<ReviewedReadingChoiceAnalysisV1>(base, 'analyses/reading-choice-analysis-v1.json') : null,
+          ? fetchLectureFile<ReviewedReadingChoiceAnalysisV1>(`${base}/analyses/reading-choice-analysis-v1.json`) : null,
         groupIdsByType('sevenChoices').length
-          ? fetchPaperBrowseSupplement<ReviewedSevenChoicesAnalysisV1>(base, 'analyses/seven-choices-analysis-v1.json') : null,
+          ? fetchLectureFile<ReviewedSevenChoicesAnalysisV1>(`${base}/analyses/seven-choices-analysis-v1.json`) : null,
         groupIdsByType('writing').length
           ? fetchPaperBrowseSupplement<PaperBrowseSourceReferences>(base, 'source-references-v1.json') : null,
       ])
@@ -2221,6 +2205,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               ? [[group.groupId, group.essays.entries.filter(isReferenceEssay)]] : [],
           ))
         : {}
+      const readingAnalysis = readingFile?.analysis ?? null
+      const sevenChoicesAnalysis = sevenChoicesFile?.analysis ?? null
+      const unrenderable = (groupId: string, error: unknown): void => {
+        reportUnrenderableLecture(groupId, error)
+        entries[groupId] = { kind: 'unrenderable' }
+      }
+      const covers = (analysis: unknown, groupId: string): boolean =>
+        analysisCoversGroup(analysis, groupId, loadedAsset.content.groups[groupId]?.questionIds)
       // 每一类题的讲评要连着算十几到二十几毫秒。一口气算完会占住刚点开那几帧，讲评栏晚一拍才动，
       // 所以每一类之前先让出一帧。
       if (readingAnalysis) await nextPaint()
@@ -2228,6 +2220,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const additions: Record<string, GroupModel> = {}
       for (const groupId of groupIdsByType('reading')) {
         const entry = groupModels[groupId]
+        if (readingFile?.failed && !(entry?.kind === 'reading' && Object.keys(entry.model.analysisByQuestionId).length)) {
+          entries[groupId] = { kind: 'unrenderable' }
+        }
         if (!readingAnalysis || entry?.kind !== 'reading' || !entry.model.canonicalReadingBlocks.length) continue
         try {
           const model = buildPaperAssetSurfaceModel({
@@ -2244,95 +2239,85 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               analysisByQuestionId: model.analysisByQuestionId, evidenceKindById: model.evidenceKindById,
             },
           }
-        } catch {
+        } catch (error) {
           // Keep the validated reading surface if the optional sidecar is unusable.
+          if (covers(readingAnalysis, groupId)) unrenderable(groupId, error)
         }
       }
       if (sevenChoicesAnalysis) await nextPaint()
       if (cancelled) return
       for (const groupId of groupIdsByType('sevenChoices')) {
+        const shown = groupModels[groupId]
+        if (sevenChoicesFile?.failed && !(shown?.kind === 'sevenChoices' && shown.model.chains.length)) {
+          entries[groupId] = { kind: 'unrenderable' }
+        }
         if (!sevenChoicesAnalysis) continue
         try {
           if (canonicalModeForGroup(wholePaperConsumption, 'seven-choices', groupId) !== 'canonical') continue
-          additions[groupId] = {
-            kind: 'sevenChoices',
-            model: buildSevenChoicesSurfaceModel({
-              asset: loadedAsset, analysis: sevenChoicesAnalysis, groupId, canonicalConsumption: wholePaperConsumption,
-            }),
+          const model = buildSevenChoicesSurfaceModel({
+            asset: loadedAsset, analysis: sevenChoicesAnalysis, groupId, canonicalConsumption: wholePaperConsumption,
+          })
+          additions[groupId] = { kind: 'sevenChoices', model }
+          if (!model.chains.length && covers(sevenChoicesAnalysis, groupId)) {
+            unrenderable(groupId, 'seven-choices chains do not match the paper')
           }
-        } catch {
+        } catch (error) {
           // The legacy path already obtained any analysis needed for its paper.
+          if (covers(sevenChoicesAnalysis, groupId)
+            && !(shown?.kind === 'sevenChoices' && shown.model.chains.length)) unrenderable(groupId, error)
         }
       }
 
 
       const clozeGroupIds = groupIdsByType('cloze')
       if (clozeGroupIds.length > 0) {
-        try {
-          const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/cloze-analysis-v1.json`)
-          const raw = res.ok ? ((await res.json()) as ReviewedClozeAnalysisV1) : null
-          await nextPaint()
-          if (cancelled) return
-          for (const groupId of clozeGroupIds) {
-            if (!raw) {
-              entries[groupId] = { kind: 'unavailable' }
-              continue
-            }
-            try {
-              entries[groupId] = {
-                kind: 'cloze',
-                model: buildClozeAnalysisSurfaceModel({
-                  asset: loadedAsset,
-                  analysis: raw,
-                  groupId,
-                  canonicalConsumption: canonicalConsumptionForGroup(
-                    wholePaperConsumption,
-                    'cloze',
-                    groupId,
-                  ),
-                }),
-              }
-            } catch {
-              entries[groupId] = { kind: 'unavailable' }
-            }
+        const { analysis, failed } = await fetchLectureFile<ReviewedClozeAnalysisV1>(`${base}/analyses/cloze-analysis-v1.json`)
+        await nextPaint()
+        if (cancelled) return
+        for (const groupId of clozeGroupIds) {
+          if (!analysis || !covers(analysis, groupId)) {
+            entries[groupId] = { kind: failed ? 'unrenderable' : 'unavailable' }
+            continue
           }
-        } catch {
-          for (const groupId of clozeGroupIds) entries[groupId] = { kind: 'unavailable' }
+          try {
+            entries[groupId] = {
+              kind: 'cloze',
+              model: buildClozeAnalysisSurfaceModel({
+                asset: loadedAsset,
+                analysis,
+                groupId,
+                canonicalConsumption: canonicalConsumptionForGroup(wholePaperConsumption, 'cloze', groupId),
+              }),
+            }
+          } catch (error) {
+            unrenderable(groupId, error)
+          }
         }
       }
 
       const grammarFillGroupIds = groupIdsByType('grammarFill')
       if (grammarFillGroupIds.length > 0) {
-        try {
-          const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/grammar-fill-analysis-v1.json`)
-          const raw = res.ok ? ((await res.json()) as ReviewedGrammarFillAnalysisV1) : null
-          await nextPaint()
-          if (cancelled) return
-          for (const groupId of grammarFillGroupIds) {
-            if (!raw) {
-              entries[groupId] = { kind: 'unavailable' }
-              continue
-            }
-            try {
-              entries[groupId] = {
-                kind: 'grammarFill',
-                model: buildGrammarFillAnalysisSurfaceModel({
-                  asset: loadedAsset,
-                  analysis: raw,
-                  groupId,
-                  canonicalConsumption: canonicalConsumptionForGroup(
-                    wholePaperConsumption,
-                    'grammar-fill',
-                    groupId,
-                  ),
-                }),
-              }
-            } catch {
-              entries[groupId] = { kind: 'unavailable' }
-            }
+        const { analysis, failed } = await fetchLectureFile<ReviewedGrammarFillAnalysisV1>(`${base}/analyses/grammar-fill-analysis-v1.json`)
+        await nextPaint()
+        if (cancelled) return
+        for (const groupId of grammarFillGroupIds) {
+          if (!analysis || !covers(analysis, groupId)) {
+            entries[groupId] = { kind: failed ? 'unrenderable' : 'unavailable' }
+            continue
           }
-        } catch {
-          for (const groupId of grammarFillGroupIds) entries[groupId] = { kind: 'unavailable' }
+          try {
+            entries[groupId] = {
+              kind: 'grammarFill',
+              model: buildGrammarFillAnalysisSurfaceModel({
+                asset: loadedAsset,
+                analysis,
+                groupId,
+                canonicalConsumption: canonicalConsumptionForGroup(wholePaperConsumption, 'grammar-fill', groupId),
+              }),
+            }
+          } catch (error) {
+            unrenderable(groupId, error)
+          }
         }
       }
 
@@ -4348,6 +4333,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       return <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
     }
 
+    if (lectureEntry?.kind === 'unrenderable') return renderUnrenderableLecture()
+
     if (group.groupType === 'sevenChoices' && entry?.kind === 'sevenChoices') {
       const chains = entry.model.chains
       if (chains.length === 0) {
@@ -4469,6 +4456,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return <p className="paper-browse-lecture-empty">解析未发布</p>
   }
 
+  /** 解析在、但这组显示不出来（BUB-629）。data-lecture-state 给走查认。 */
+  function renderUnrenderableLecture(): ReactNode {
+    return <p className="paper-browse-lecture-empty" role="alert" data-lecture-state="unrenderable">{LECTURE_UNRENDERABLE_TEXT}</p>
+  }
+
   /** 「整篇」视图的材料：简介、（完形）情感线、篇章结构 / 全文译文 / 长难句。完形和语法填空的解析按需补拉，没到时为空。 */
   function objectiveWholeMaterial(groupId: string, group: PaperContentGroup): {
     overview: string
@@ -4586,7 +4578,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         onActivate={activateAudio}
         onReturnToPlayback={!followPlayback && playbackGroup ? () => setFollowPlayback(true) : undefined}
         fontError={analysisLoadError}
-        unavailable={lectureAnalysisLoading ? '解析加载中…' : '解析未发布'}
+        unavailable={lectureAnalysisLoading ? '解析加载中…'
+          : lectureEntry?.kind === 'unrenderable' ? LECTURE_UNRENDERABLE_TEXT : '解析未发布'}
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
       />
@@ -4670,11 +4663,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 )}
                 {readingWhole ? (
                   <div className="paper-browse-reading-whole">
+                    {lectureAnalysisByGroupId[groupId]?.kind === 'unrenderable' && renderUnrenderableLecture()}
                     {wholeMaterial?.overview && <p className="paper-browse-reading-overview">{wholeMaterial.overview}</p>}
                     {wholeMaterial?.arc && <p className="paper-browse-reading-overview paper-browse-reading-arc">{wholeMaterial.arc}</p>}
                     {wholeMaterial?.teachingContent
                       ? <ObjectiveTeachingContent content={wholeMaterial.teachingContent} discourseOpen />
-                      : !wholeMaterial?.overview && (analysisLoadError && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
+                      : !wholeMaterial?.overview && lectureAnalysisByGroupId[groupId]?.kind !== 'unrenderable' && (analysisLoadError && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
                         ? <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
                         : <p className="paper-browse-lecture-empty">选一道题看讲评</p>)}
                   </div>
