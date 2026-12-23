@@ -145,7 +145,7 @@ async function restoreAnswerSpace(fit, layout, { measure, accept, canMeasure }) 
 
 const insufficientPages = result => result.pageCount + Math.max(0, result.inspection.length - 1) < 8
 
-export async function planStudentProductPdf(html, { edition, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
+async function planStudentProduct(html, { edition, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10 }) {
   const policy = studentProductPolicy(edition, edition === 'largeComplete' ? 2 : 0, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
   const accept = result => acceptableWriting(result, html)
   const withinPages = result => policy.atMost ? result.pageCount <= policy.targetPages : result.pageCount === policy.targetPages
@@ -298,7 +298,7 @@ export async function planStudentProductPdf(html, { edition, render, economyPage
   throw Object.assign(impossible(edition, searchedCandidates, economyPageLimit), { timing: finishPaginationTiming(timed.timing) })
 }
 
-export async function renderExplicitStudentProductPdf(html, {
+async function renderExplicitStudentProduct(html, {
   edition, layout, plannedBreakGroupIds, render, economyPageLimit = 8, largeCompletePageLimit = 12, largeNoListeningPageLimit = 10, restoreAnswerBoxes = false,
 }) {
   const policy = studentProductPolicy(edition, edition === 'largeComplete' ? 2 : 0, { economyPageLimit, largeCompletePageLimit, largeNoListeningPageLimit })
@@ -329,3 +329,22 @@ export async function renderExplicitStudentProductPdf(html, {
     fontSizePt: layout.fontSizePt, lineHeightPt: layout.fontSizePt === 12 ? 19.5 : 18,
     searchedCandidates, explicitPlan: true, timing: finishPaginationTiming(timed.timing) }
 }
+
+// The subtitle inside an atomic heading+figure pair carries break-after:avoid.
+// Paged.js then chains that avoid back through the passage letter and moves a
+// whole passage that fits to the next page, leaving page 1 with only the
+// title and「A」(hangzhou 2026-04 three-province paper). The pair is already
+// unbreakable, so the inner avoid adds nothing.
+export const HEADING_FIGURE_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
+
+// Applied only once the ordinary pass finds no fitting page count, so every
+// layout that already fits keeps its CSS byte for byte (BUB-635).
+const retryWithHeadingFigureFix = run => async (html, options) => {
+  try { return await run(html, options) } catch (error) {
+    if (error.code !== 'PAPER_FIXED_PAGE_IMPOSSIBLE' || !html.includes('class="canonical-reading-heading-figure"')) throw error
+    return run(html.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`), options)
+  }
+}
+
+export const planStudentProductPdf = retryWithHeadingFigureFix(planStudentProduct)
+export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct)

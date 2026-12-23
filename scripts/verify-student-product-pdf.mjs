@@ -231,6 +231,23 @@ assert.deepEqual(mediaRestored.layout.answerBoxHeightsMm, { application: 65, con
 }
 await assert.rejects(() => planStudentProductPdf(html, { edition: 'largeComplete', render: async () => ({ pageCount: 13, inspection }) }),
   error => error.code === 'PAPER_FIXED_PAGE_IMPOSSIBLE')
+// BUB-635: only a paper with a heading+figure pair that otherwise fits nowhere gets the pair's break fix.
+{
+  const paired = html.replace('</body>', '<div class="canonical-reading-heading-figure"></div></body>')
+  assert.notEqual(paired, html)
+  const fixed = source => source.includes('data-pdf-heading-figure-fix="v1"')
+  const sources = []
+  const render = async source => { sources.push(source); return { pageCount: fixed(source) ? 12 : 13, inspection } }
+  const result = await planStudentProductPdf(paired, { edition: 'largeComplete', render })
+  assert.equal(result.pageCount, 12)
+  assert.equal(fixed(sources[0]), false)
+  const replay = await renderExplicitStudentProductPdf(paired, { edition: 'largeComplete', layout: result.layout,
+    plannedBreakGroupIds: result.plannedBreakGroupIds, render })
+  assert.equal(replay.pageCount, 12)
+  sources.length = 0
+  await planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => { sources.push(source); return { pageCount: 12, inspection } } })
+  assert.equal(sources.some(fixed), false, 'a layout that already fits keeps its CSS')
+}
 
 // Keqiao: 27–32mm cannot contain the supplied continuation starters. These
 // known box-content failures must leave the cover-lift fallback reachable,
