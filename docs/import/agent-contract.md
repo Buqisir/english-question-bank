@@ -64,6 +64,9 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 别的图要盖，先给 Owner 看前后对照，点头了再用 `eraseMark`。
 用 `eraseMark` 必须在 `ownerRef` 写明 Owner 点头的依据，没有就拒收。
 
+原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写
+`ownerRef`（Owner 批准这一处的依据）。既不是标点也不是单词拼写的，记成 `owner_edit`；空位、括号、答案和范文不收，听力原文有依据才收。
+
 ## Current isolated rehearsal agreement
 
 The Owner's 2026-09-20 agreement is recorded in
