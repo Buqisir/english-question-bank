@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T03:57:20.111Z",
+  "generatedAt": "2026-12-23T13:16:47.728Z",
   "src": "design/brand-2026-10-13/manual/src",
-  "out": "design/brand-2026-10-13/manual/视觉规范手册-草案0.12-预览.pdf",
+  "out": "design/brand-2026-10-13/manual/视觉规范手册-草案0.13-预览.pdf",
   "font": {
     "fallback": true,
     "packages": [
@@ -189,7 +189,7 @@
     },
     {
       "page": "16-不靠海獭",
-      "images": 15,
+      "images": 14,
       "failedImages": [],
       "outOfBoard": [],
       "clipped": []

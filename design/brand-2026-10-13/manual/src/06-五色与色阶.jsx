@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.12
+            视觉规范手册 · 草案 0.13
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -225,7 +225,7 @@
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                界面唯一的动作色（DESIGN.md §2）；登录页 v11 线稿的描边，雾海里巨藻和气泡的线。
+                界面短动作的颜色（DESIGN.md §2）；每页唯一的主按钮用雾薄荷；登录页 v11 线稿的描边，雾海里巨藻和气泡的线。
               </div>
             </div>
           </div>
@@ -342,23 +342,23 @@
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1.1', gap: '14px' }}>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', lineHeight: '16px' }}>
-                雾色只在雾海里
+                雾色只在两处
               </div>
               <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · 第 67 条
+                  已定 · 第 67、134 条
                 </div>
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              品牌色不加色相（石头两色是例外）。晨黄、青、薄荷、长春蓝和一点薰衣草蓝的雾只画 08 雾海场景的背景，模糊、不写字，不进海獭和界面。界面仍不用蓝紫强调，语义色也不进品牌色。
+              品牌色不加色相（石头两色是例外）。晨黄、青、薄荷、长春蓝和一点薰衣草蓝的雾只画 08 雾海场景的背景，模糊、不写字，不进海獭。例外是个人空间桌上的封面、卡片和记录本荧光笔：薄荷雾、晨黄、长春蓝可以平涂，字仍用墨。小海湾的花照真花取色，只在花田里用（第 135 条）。界面仍不用蓝紫强调，语义色也不进品牌色。
             </div>
           </div>
         </div>
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §1.5、§3.2 · 第 59、67、68、69、106、133 条
+          出处：BRAND.md §1.5、§3.2 · 第 59、67、68、69、72、106、133–135 条
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           06
