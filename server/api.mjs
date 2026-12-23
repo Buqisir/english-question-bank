@@ -81,6 +81,7 @@ import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { createCommunityRoutes } from './community/communityRoutes.mjs'
 import { createCommunityRatingRoutes } from './community/ratingRoutes.mjs'
 import { ensureCommunityRatingsShape } from './community/ratings.mjs'
+import { ensureCreateRequestsShape } from './user-data/createRequests.mjs'
 import { backfillCommunityUsage, ensureCommunityUsageShape } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
@@ -1075,6 +1076,7 @@ export function ensureUserDatabaseShape(db) {
   ensureCommunityUsageShape(db)
   ensureWorkshopDocumentsShape(db)
   ensureCommunityRatingsShape(db)
+  ensureCreateRequestsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)

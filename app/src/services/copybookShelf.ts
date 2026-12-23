@@ -2,7 +2,7 @@
 // /api/workshop/documents（server/workshop/workshopRoutes.mjs）。编辑器存的是配方，配方里也有标题
 // （编辑器保存时用配方标题当文档名），所以改名、复制都把配方标题一起改，两边不会对不上。
 import { COPYBOOK_LIMITS } from '../../../shared/copybook/copybookRecipe.mjs'
-import { createCopybookDocument, fetchCopybookDocument, saveCopybookDocument, WorkshopConflictError, type WorkshopDocument, type WorkshopDocumentSummary } from './copybook.ts'
+import { copybookEditCount, createCopybookDocument, fetchCopybookDocument, noteCopybookEdit, saveCopybookDocument, WorkshopConflictError, type WorkshopDocument, type WorkshopDocumentSummary } from './copybook.ts'
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 
 export type CopybookShelfItem = Pick<WorkshopDocumentSummary, 'id' | 'title' | 'revision' | 'updatedAt'>
@@ -45,10 +45,12 @@ export async function renameCopybookDocument(id: string, nextTitle: string): Pro
 /** 复制：整份配方存成一份新字帖，名字加「副本」。 */
 export async function duplicateCopybookDocument(id: string): Promise<WorkshopDocument> {
   const source = await fetchCopybookDocument(id)
-  return createCopybookDocument(withTitle(source, copybookCopyTitle(source.title)))
+  const intentKey = `copy:${id}:${source.revision}:${copybookEditCount()}`
+  return (await createCopybookDocument(withTitle(source, copybookCopyTitle(source.title)), intentKey)).document
 }
 
 export async function deleteCopybookDocument(id: string): Promise<void> {
+  noteCopybookEdit()
   const response = await apiFetch(apiPath(`/api/workshop/documents/${encodeURIComponent(id)}`), { method: 'DELETE' })
   if (!response.ok) throw await apiErrorFromResponse(response)
 }

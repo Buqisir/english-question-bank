@@ -1,4 +1,6 @@
 import type { MySpaceArtifact, MySpaceFolder } from '../domain/questionBank'
+import { createOnce, createRequestHeaders } from './createOnce.ts'
+import { draftContentKey } from './draftPapers.ts'
 import { directDownloadTarget, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 import type { DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
@@ -42,19 +44,26 @@ export async function deleteMySpaceFolder(id: string): Promise<void> {
   if (!response.ok) throw await apiErrorFromResponse(response)
 }
 
-export async function saveDraftPaperToMySpace(input: {
+// 排版没排成就退回的错误码（server/renderErrors.mjs）：还没走到保存那一步，不用马上自动再排一遍。
+const PDF_NOT_SAVED_CODES = ['RENDER_TIMEOUT', 'RENDERER_BUSY', 'RENDERER_DISCONNECTED', 'RENDERER_CANCELLED'] as const
+
+export function saveDraftPaperToMySpace(input: {
   draftPaperId: string
   product: DraftPaperProduct
   folderId?: string | null
   fileName?: string
 }): Promise<{ artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }> {
-  const response = await apiFetch(apiPath('/api/my-space/artifacts'), {
-    body: JSON.stringify(input),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  return (await response.json()) as { artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }
+  const intentKey = JSON.stringify(['my-space-pdf', input.draftPaperId, draftContentKey(input.draftPaperId),
+    input.product, input.folderId ?? null, input.fileName ?? ''])
+  return createOnce(intentKey, async (requestId) => {
+    const response = await apiFetch(apiPath('/api/my-space/artifacts'), {
+      body: JSON.stringify(input),
+      headers: { 'content-type': 'application/json', ...createRequestHeaders(requestId) },
+      method: 'POST',
+    })
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    return (await response.json()) as { artifact: MySpaceArtifact; reusedRecentPdf: boolean; pageCount: number }
+  }, { notDone: PDF_NOT_SAVED_CODES })
 }
 
 export async function updateMySpaceArtifact(id: string, changes: { fileName?: string; folderId?: string | null }): Promise<MySpaceArtifact> {

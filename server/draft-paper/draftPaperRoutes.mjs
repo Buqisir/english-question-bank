@@ -5,6 +5,7 @@ import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.
 import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
+import { CreateRequestError, createRequestId } from '../user-data/createRequests.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -74,6 +75,10 @@ function sendDraftMutationError(response, context, error) {
   const message = routeError(error)
   if (NOT_FOUND_MESSAGES.has(message) || error?.code === 'PUBLICATION_NOT_FOUND') {
     context.sendJson(response, 404, { error: message })
+    return
+  }
+  if (error instanceof CreateRequestError) {
+    context.sendJson(response, error.status, { error: message, code: error.code })
     return
   }
   if (error?.code === 'DRAFT_EDIT_CONFLICT') {
@@ -224,17 +229,19 @@ function draftPaperRouteList() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
       try {
-        const draftPaper = context.draftPaperStore.createBlankDraftPaper(userId, { title: input?.title })
+        const draftPaper = context.draftPaperStore.createBlankDraftPaper(userId, { title: input?.title },
+          { requestId: createRequestId(request) })
         context.sendJson(response, 201, { draftPaper })
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
     }),
 
-    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ response, match, context }) => {
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       try {
-        const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]))
+        const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]),
+          { requestId: createRequestId(request) })
         context.sendJson(response, 201, { draftPaper })
       } catch (error) {
         sendDraftMutationError(response, context, error)

@@ -1,5 +1,6 @@
 import { grantStudyDay } from '../my-space/keepsakes.mjs'
 import { defineRoute } from '../router/index.mjs'
+import { createRequestId } from '../user-data/createRequests.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
 import { createNotebookShare, createPublicListeningNotebookRoutes } from './sharing.mjs'
@@ -121,7 +122,9 @@ function route(method, path, handle, options) {
 export function createListeningNotebookRoutes() {
   return [
     route('GET', root, ({ store }) => ({ notebooks: store.list() })),
-    route('POST', root, ({ store, input }) => ({ notebook: store.create(notebookName(input)) }), { json: true, status: 201 }),
+    route('POST', root, ({ store, request, input }) => ({
+      notebook: store.create(notebookName(input), { requestId: createRequestId(request) }),
+    }), { json: true, status: 201 }),
     route('GET', notebookPath, ({ store, context, notebookId }) => {
       const { notebook, rows } = store.detail(notebookId)
       const projection = createListeningNotebookProjection(context)

@@ -9,6 +9,7 @@ import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
+import { newIntent } from '../../services/createOnce.ts'
 import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
 import { readAttemptedKeys, readToday, replayHref, todayHref } from '../listening-today/api'
@@ -16,7 +17,7 @@ import { Headphones } from '../../icons'
 import { ButtonLink } from '../../shared-ui/Button'
 import './listeningNotebook.css'
 
-type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
+type Edit = { kind: 'create'; intent: string } | { kind: 'rename' | 'delete'; notebook: Notebook }
 
 export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void }) {
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
@@ -75,7 +76,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
         if (nextFocus) returnFocus.current = nextFocus
         setNotebooks(items => items?.filter(item => item.id !== edit.notebook.id) ?? null)
       } else {
-        const { notebook } = edit.kind === 'create' ? await createNotebook(name) : await renameNotebook(edit.notebook.id, name)
+        const { notebook } = edit.kind === 'create' ? await createNotebook(name, edit.intent) : await renameNotebook(edit.notebook.id, name)
         setNotebooks(items => [notebook, ...(items ?? []).filter(item => item.id !== notebook.id)])
       }
       setEdit(null)
@@ -92,7 +93,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
       <span className="notebook-controls">
         {canReplay && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
-        {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
+        {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create', intent: newIntent() }, event.currentTarget)}>新建题本</Button>}
       </span>
     </div>
     {/* 今日听力在上；没有错题就不出「我的错题」（有了第一道再出现）。 */}
@@ -114,7 +115,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       setAttempt(value => value + 1)
     } }}>{loadError}</EmptyState>}
     {notebooks?.length === 0 && <EmptyState scene="listening" action={{
-      label: '新建题本', onClick: () => openEdit({ kind: 'create' }, document.activeElement as HTMLElement | null),
+      label: '新建题本', onClick: () => openEdit({ kind: 'create', intent: newIntent() }, document.activeElement as HTMLElement | null),
     }}>还没有听力题本。</EmptyState>}
     {!!notebooks?.length && <RowList aria-labelledby="notebook-collection-heading">
       {notebooks.map(notebook => <Row key={notebook.id} data-notebook-id={notebook.id} action={{

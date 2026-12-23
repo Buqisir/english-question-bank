@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
+import { createOnce } from './createRequests.mjs'
+
 // Teacher toolbox documents (字帖 first; handwriting editor phase 1 B, 2026-12-10).
 // One row is one re-editable document: a tool's "recipe" JSON, from which the
 // page and the PDF are both computed (shared/copybook). PDFs are not stored:
@@ -152,6 +154,20 @@ export function getWorkshopDocument(db, userId, id) {
   const row = findRow(db, userId, id)
   if (!row) throw notFound()
   return rowToDocument(row)
+}
+
+// Same request id again (its reply was lost): the document made the first time.
+export function createWorkshopDocumentOnce(db, userId, requestId, input, options) {
+  requireUserId(userId)
+  ensureWorkshopDocumentsShape(db)
+  const { result, replayed } = createOnce(db, { userId, requestId, kind: 'workshop-document' }, {
+    create: () => createWorkshopDocument(db, userId, input, options),
+    load: (id) => {
+      const row = findRow(db, userId, id)
+      return row && rowToDocument(row)
+    },
+  })
+  return { document: result, replayed }
 }
 
 export function createWorkshopDocument(db, userId, { tool, title, recipe } = {}, { validateRecipe } = {}) {
