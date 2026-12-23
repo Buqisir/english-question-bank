@@ -1,7 +1,7 @@
 /**
- * 小海湾整页（人文关怀 K1）：?view=my-space&spaceSection=cove。
- * 上面是画（K2 的 CoveScene，挂在 scene 那一格），下面是同一批东西按日期排的清单——清单是读屏的正身：
- * 每行一句完整的话，带日期和物件名。没有总数、没有「还差什么」、没有怎么获得的说明（八条底线，
+ * 小海湾整页（人文关怀 K1；画面 2026-12-22 换成花田，BUB-574）：?view=my-space&spaceSection=cove。
+ * 上面是坡上的花田（CoveField），下面两列清单——坡上每株花一行（点了镜头凑过去），记下来的事一行一件。清单是读屏的正身：
+ * 每行一句完整的话，带日期和名字。没有总数、没有「还差什么」、没有怎么获得的说明（八条底线，
  * docs/cuts/cove-keepsakes/spec.md）。
  * 共用构件：RowList / Row（有卷的行整行回到那份卷）、Notice、EmptyState、Skeleton。
  */
@@ -9,18 +9,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
+import { Button } from '../../shared-ui/Button.tsx'
 import { Row, RowList } from '../../shared-ui/Row.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { describeError } from '../shared/errorCopy'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink.tsx'
-import { flowerGrowth, flowerStageLabel } from '../../../../shared/keepsakes/keepsakes.mjs'
-import { flowerSpecies } from '../../../../shared/keepsakes/cove.mjs'
-import { CoveScene } from '../../shared-ui/cove/CoveScene.tsx'
+import { daysBetween } from '../../../../shared/keepsakes/keepsakes.mjs'
+import { CoveField, PlantFigure, type CoveFieldHandle } from '../../shared-ui/cove/field/CoveField.tsx'
+import { plantName, plantReason, plantStage } from '../../shared-ui/cove/field/fieldCopy.ts'
 import { KeepsakeFigure } from '../../shared-ui/cove/KeepsakeFigure.tsx'
-import { COVE_LIFE, coveTodayText, type CoveLifeKey } from '../../shared-ui/cove/coveCopy.ts'
-import { calendarWeather, coveTimeOfDay, coveVisitors } from '../../shared-ui/cove/ecology.ts'
+import { calendarWeather, coveTimeOfDay } from '../../shared-ui/cove/ecology.ts'
 import { markKeepsakesSeen, readKeepsakes, type Keepsake, type KeepsakeList } from './coveApi.ts'
 import { KEEPSAKE_NAME, coveCopy as copy, coveDate, keepsakeSentence } from './coveCopy.ts'
 import '../my-space/MySpaceHome.css'
@@ -33,38 +33,27 @@ export type CovePageProps = {
   onOpenPaper: (paperId: string, groupId: string | null) => void
 }
 
-/**
- * 画面那一格（K2 的 CoveScene）。freshIds 只用于新物件淡入一次，不得画红点或数字。
- * 画面本身 aria-hidden；下面一句文字（今天的天气和来访，或点中的生物/花的名字）给读屏和看不清画的人。
- */
-function CoveScenePanel({ list, freshIds }: { list: KeepsakeList; freshIds: string[] }): ReactNode {
-  const [selected, setSelected] = useState<string | number | null>(null)
-  const [life, setLife] = useState<CoveLifeKey | null>(null)
-  const tod = coveTimeOfDay(new Date())
-  const weather = calendarWeather(list.today, tod)
-  const pickedLife = life ? COVE_LIFE[life] : null
-  const pickedItem = selected !== null ? list.items.find(item => item.id === selected) : undefined
-  const pickedFlower = pickedItem?.kind === 'flower' ? flowerSpecies(list.coveSeed, pickedItem.id) : null
-  const info = pickedLife ?? pickedFlower
-  return (
-    <>
-      <CoveScene
-        coveSeed={list.coveSeed}
-        today={list.today}
-        keepsakes={list.items}
-        freshIds={freshIds}
-        selectedId={selected}
-        onSelectKeepsake={id => { setLife(null); setSelected(current => (current === id ? null : id)) }}
-        onSelectLife={key => { setSelected(null); setLife(current => (current === key ? null : key)) }}
-      />
-      <p className="cove-scene-caption" aria-live="polite">
-        {info
-          ? <><b>{info.zh}</b>{'\u3000'}<i lang="en">{info.en}</i><br /><i lang="en">{info.sentence}</i></>
-          : coveTodayText(weather.state, coveVisitors(list.today, tod, weather))}
-      </p>
-    </>
-  )
+/** 上次来看是哪天：回来时把这几天长的放一遍。只记在这台设备上，丢了也无妨。 */
+const LAST_SEEN_KEY = 'eqb.cove.last-day'
+function takeLastDay(today: string): string | null {
+  try {
+    const last = window.localStorage.getItem(LAST_SEEN_KEY)
+    window.localStorage.setItem(LAST_SEEN_KEY, today)
+    const away = last ? daysBetween(last, today) : null
+    return last && away !== null && away > 0 ? last : null
+  } catch {
+    return null
+  }
 }
+
+/** 今天刚种下、还没看过的那几株：种子从海上飘来落下，只演这一次。 */
+function landingToday(list: KeepsakeList): string[] {
+  const fresh = new Set(list.items.filter(item => !item.seen && item.day === list.today).map(item => item.kind))
+  return list.plants.filter(plant => !plant.parent && plant.day === list.today && fresh.has(plant.kind)).map(plant => plant.key)
+}
+
+/** 记下来的事先列最近几件，更早的按一下再出来。 */
+const RECENT_EVENTS = 10
 
 type Load = { state: 'loading' } | { state: 'loaded'; list: KeepsakeList } | { state: 'error'; message: string }
 
@@ -88,11 +77,15 @@ function paperHref(item: Keepsake) {
 
 export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePageProps): ReactNode {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
-  // 这次进来时还没看过的那几件：只在本次渲染里用来淡入一次，然后告诉服务器看过了。
+  const [opening, setOpening] = useState<{ since: string | null; landing: string[] }>({ since: null, landing: [] })
+  // 这次进来时还没看过的那几件，画出来以后告诉服务器看过了。
   const [freshIds, setFreshIds] = useState<string[]>([])
+  const [showOlder, setShowOlder] = useState(false)
+  const field = useRef<CoveFieldHandle>(null)
   const marked = useRef(false)
 
   const read = useCallback((signal?: AbortSignal) => readKeepsakes(signal).then(list => {
+    setOpening({ since: takeLastDay(list.today), landing: landingToday(list) })
     setLoad({ state: 'loaded', list })
     setFreshIds(list.items.filter(item => !item.seen).map(item => item.id))
   }, error => {
@@ -122,7 +115,8 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
   }
 
   const list = load.state === 'loaded' ? load.list : null
-  const night = coveTimeOfDay(new Date()) === 'night'
+  const timeOfDay = coveTimeOfDay(new Date())
+  const events = list?.items.filter(item => KEEPSAKE_NAME[item.kind]) ?? []
 
   return (
     <div className="my-space-page my-space-home cove-page">
@@ -134,48 +128,66 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
           <p>{copy.intro}</p>
         </div>
 
-        {/* 电脑：左边画面、右边约 340px 清单（第五版原型）；还没东西时只有清单，限宽约 560px。手机上下排。 */}
-        <div className="cove-body" data-scene={list && list.items.length > 0 ? 'true' : 'false'}>
-        {list && list.items.length > 0 && <div className="cove-scene-slot"><CoveScenePanel list={list} freshIds={freshIds} /></div>}
-        <div className="cove-list-column">
-
         {waiting && <SkeletonGate pending={pending} phase={phase} label={copy.loading} skeleton={<CoveSkeleton />} />}
         {!waiting && load.state === 'error' && (
           <EmptyState scene="offline" role="alert" action={{ label: copy.retry, onClick: reload }}>{load.message}</EmptyState>
         )}
         {!waiting && list && list.items.length === 0 && <EmptyState primitive="paper">{copy.empty}</EmptyState>}
         {!waiting && list && list.items.length > 0 && (
-          <section className="cove-list-section" aria-labelledby="cove-list-title">
-            <h2 id="cove-list-title" className="cove-list-title">{copy.listTitle}</h2>
-            <RowList className="cove-list" aria-labelledby="cove-list-title">
-              {list.items.map(item => {
-                const stage = item.kind === 'flower' ? flowerStageLabel(flowerGrowth(item.day, list.today).days) : undefined
-                const date = coveDate(item.day, list.today)
-                // 花写品种名（和画面里点花出的名字一致）。
-                const name = item.kind === 'flower' ? flowerSpecies(list.coveSeed, item.id).zh : KEEPSAKE_NAME[item.kind] ?? ''
-                const sentence = keepsakeSentence(item, list.today, stage)
-                const label = `${date} · ${name} · ${sentence}`
-                const action = item.paperId
-                  ? { kind: 'link' as const, label: `${label} ${copy.openPaper}`, href: paperHref(item),
-                    onNavigate: () => onOpenPaper(item.paperId as string, item.groupId) }
-                  : undefined
-                return (
-                  <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
-                    <span className="cove-line-figure" aria-hidden="true">
-                      <KeepsakeFigure kind={item.kind} id={item.id} coveSeed={list.coveSeed} day={item.day} today={list.today} night={night} />
-                    </span>
-                    <span className="cove-line-text">
-                      <span className="cove-line-meta">{date} · {name}</span>
-                      <span className="cove-line-sentence">{sentence}</span>
-                    </span>
-                  </Row>
-                )
-              })}
-            </RowList>
-          </section>
+          <>
+            <CoveField ref={field} model={list} timeOfDay={timeOfDay} windLevel={calendarWeather(list.today, timeOfDay).windLevel}
+              since={opening.since} landing={opening.landing} formatDay={day => coveDate(day, list.today)} />
+            {/* 电脑两列，手机上下排。 */}
+            <div className="cove-lists">
+              <section aria-labelledby="cove-plants-title">
+                <h2 id="cove-plants-title" className="cove-list-title">{copy.plantsTitle}</h2>
+                <RowList className="cove-list" aria-labelledby="cove-plants-title">
+                  {list.plants.map(plant => {
+                    const age = Math.max(0, daysBetween(plant.day, list.today) ?? 0) + 1
+                    const meta = `${coveDate(plant.day, list.today)} · ${plantName(plant, age)} · ${plantStage(plant, age)}`
+                    const sentence = plantReason(plant)
+                    return (
+                      <Row key={plant.key} padding="home" className="cove-line" data-kind="plant"
+                        action={{ kind: 'button', label: `${meta} · ${sentence}`, onClick: () => field.current?.open(plant.key) }}>
+                        <PlantFigure plant={plant} today={list.today} />
+                        <span className="cove-line-text">
+                          <span className="cove-line-meta">{meta}</span>
+                          <span className="cove-line-sentence">{sentence}</span>
+                        </span>
+                      </Row>
+                    )
+                  })}
+                </RowList>
+              </section>
+              <section aria-labelledby="cove-list-title">
+                <h2 id="cove-list-title" className="cove-list-title">{copy.listTitle}</h2>
+                <RowList className="cove-list" aria-labelledby="cove-list-title">
+                  {(showOlder ? events : events.slice(0, RECENT_EVENTS)).map(item => {
+                    const date = coveDate(item.day, list.today)
+                    const sentence = keepsakeSentence(item, list.today)
+                    const label = `${date} · ${KEEPSAKE_NAME[item.kind]} · ${sentence}`
+                    const action = item.paperId
+                      ? { kind: 'link' as const, label: `${label} ${copy.openPaper}`, href: paperHref(item),
+                        onNavigate: () => onOpenPaper(item.paperId as string, item.groupId) }
+                      : undefined
+                    const plant = item.kind === 'flower' ? list.plants.find(entry => entry.key === 'flower') : undefined
+                    return (
+                      <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
+                        {plant ? <PlantFigure plant={plant} today={list.today} />
+                          : <span className="cove-line-figure" aria-hidden="true"><KeepsakeFigure kind={item.kind} id={item.id} coveSeed={list.coveSeed} size={44} /></span>}
+                        <span className="cove-line-text">
+                          <span className="cove-line-meta">{date} · {KEEPSAKE_NAME[item.kind]}</span>
+                          <span className="cove-line-sentence">{sentence}</span>
+                        </span>
+                      </Row>
+                    )
+                  })}
+                </RowList>
+                {!showOlder && events.length > RECENT_EVENTS && <Button className="cove-older" onClick={() => setShowOlder(true)}>{copy.older}</Button>}
+              </section>
+            </div>
+          </>
         )}
-        </div>
-        </div>
       </main>
     </div>
   )

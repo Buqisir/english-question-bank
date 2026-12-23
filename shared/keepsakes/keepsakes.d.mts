@@ -1,4 +1,4 @@
-export type KeepsakeKind = 'stone' | 'flower' | 'scallop' | 'starfish' | 'clam' | 'kelp' | 'flatstone'
+export type KeepsakeKind = 'stone' | 'flower' | 'scallop' | 'starfish' | 'clam' | 'kelp' | 'flatstone' | 'listen' | 'word' | 'notebook' | 'copybook'
 export type FlowerStageLabel = 'sprout' | 'bud' | 'opening' | 'full'
 export declare const KEEPSAKE_KINDS: readonly KeepsakeKind[]
 export declare const KEEPSAKE_RULE_VERSION: number
