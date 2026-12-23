@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
+import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, openedRevision, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
 
 const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const partsWith = (part, status, reason) => ALL_RAN.map((entry) => entry.part === part ? { part, status, reason } : entry)
@@ -130,4 +130,15 @@ test('an earlier listening item is not called fixed when listening did not run a
   const diff = compareWalkRounds(before, buildWalkFindings({ paperId: 'p', rows: [], parts: partsWith('listening', 'failed') }))
   assert.deepEqual([diff.fixed.length, diff.remaining.length], [1, 1])
   assert.match(diff.remaining[0], /^L1\./u)
+})
+
+test('the report names the revision the page opened; another one than asked for proves nothing', () => {
+  const open = { productReview: { detail: { published: { revisionId: 'rev-new' } } }, reviewRevision: null }
+  const parts = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
+  assert.deepEqual(openedRevision({ open, expected: 'rev-new', parts }), { revisionId: 'rev-new', parts })
+  assert.equal(openedRevision({ open, parts }).revisionId, 'rev-new', 'nothing asked for: report what was open')
+  const old = openedRevision({ open, expected: 'rev-old', parts })
+  assert.equal(old.revisionId, 'rev-new')
+  assert.equal(old.parts.every(({ status, reason }) => status === 'failed' && /rev-old/u.test(reason)), true)
+  assert.equal(openedRevision({ open: {}, expected: 'rev-old', parts }).parts[0].status, 'failed', 'a page that does not say is not proof')
 })
