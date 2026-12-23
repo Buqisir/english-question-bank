@@ -133,6 +133,7 @@ const LEMMA_FILE = path.join(import.meta.dirname, '../../shared/paper-dictionary
 
 // 词条里标错的词形：been 不是 bee 的复数，skies 不是 ski 的三单。它们把 been（865 处）、skies 变成两个词条共用的词形，点了查不到。
 // 只在查词这边不认；词条文件要改的话出现索引会重建，留给下一次重建一起改（BUB-595）。
+const ACRONYM = /^\p{Lu}{2,}s?$/u
 const WRONG_FORMS = { 'w:bee': ['been'], 'w:ski': ['skies'] }
 
 function entryFileNames(entriesDir) {
@@ -264,6 +265,8 @@ function createOtterBuilder(rootDir) {
   const senseEntries = new Map()
   // 词形 → 共用它的单词词条（lives：life、live）。aliases 里这种词形是 null，点词时由 sharedForm 定先后。
   const shared = new Map()
+  const acronyms = new Set()
+  const inflections = new Set()
   function add(name, parsed) {
     const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [], yiwuLists = [], curriculumRoot = false, indexTier = null } = parsed
     const forms = allForms.filter(form => isStandardSearchForm(form.tags) && !WRONG_FORMS[entryId]?.includes(form.form))
@@ -285,6 +288,15 @@ function createOtterBuilder(rootDir) {
     for (const form of [headword, ...variants, ...forms.map(item => item.form)]) {
       const key = normalize(form).toLowerCase()
       const taken = aliases.get(key)
+      // 全大写缩写（LED）和别的词的变形（led）只差大小写：小写给那个词，缩写按原写法查（headwords）。
+      const acronym = kind !== 'phrase' && ACRONYM.test(form) && !forms.some(item => item.form === form.toLowerCase())
+      const inflected = forms.some(item => item.form === form)
+      if (taken !== undefined && taken !== entryId) {
+        if (acronym && inflections.has(key)) continue
+        if (inflected && acronyms.has(key)) { aliases.set(key, entryId); inflections.add(key); continue }
+      }
+      if (acronym) acronyms.add(key)
+      else if (inflected) inflections.add(key)
       if (taken !== undefined && taken !== entryId) shared.set(key, [...(shared.get(key) ?? [taken]), entryId])
       aliases.set(key, taken === undefined || taken === entryId ? entryId : null)
       if (kind === 'phrase') {
@@ -592,7 +604,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       if (!entry) return null
       const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
       // 没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
-      return { entry, form: base.form, label: base.label, first: senses.length > 0 && base.judged.base > base.judged.own, senses,
+      return { entry, form: base.form, label: base.label, first: senses.length > 0 && (base.sole === true || base.judged.base > base.judged.own), senses,
         counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {

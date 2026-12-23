@@ -200,8 +200,11 @@ export function* createOtterSearchSteps(entries, lookupForms, commonWords, { eve
     const query = normalizeSearch(surface)
     const spelling = surface.normalize('NFC').trim()
     const aliasIds = aliases.get(query) ?? []
+    // 查 led 先给 lead，全大写的 LED 放「也可能是」（aliasIds 里还有它）。
+    const found = findId(surface)
+    const sameLetters = (exact.get(query) ?? []).filter(id => !found || id === found || spelling !== query || !/^\p{Lu}{2,}$/u.test(labels.get(id)))
     const preferred = [...(literal.get(spelling) ?? []), ...(literalVariants.get(spelling) ?? []),
-      ...(exact.get(query) ?? []), ...(foldedVariants.get(query) ?? []), findId(surface)]
+      ...sameLetters, ...(foldedVariants.get(query) ?? []), found]
     const compoundIds = compounds.get(spaced(query)) ?? []
     const compound = new Set(compoundIds).size === 1 ? compoundIds[0] : null
 

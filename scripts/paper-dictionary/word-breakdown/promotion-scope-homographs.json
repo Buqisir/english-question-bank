@@ -1,0 +1,227 @@
+{
+ "note": "BUB-608 词形归错那一节（规划 12-22）：和别的词条的变形同一个写法、意思却是另一个词的（cleaner 清洁工、lighter 打火机、dove 鸽子、felt 毛毡、LED）。sharedForms 没列的两边都作候选；写词条 id 的平时只归那一条，另一条由 shared-forms.json 的 pointed 按写法和前后文认（LED、a felt hat）。",
+ "sharedForms": {
+  "felt": "w:feel",
+  "led": "w:lead"
+ },
+ "words": [
+  {
+   "word": "cleaner",
+   "row": {
+    "kind": "derivation",
+    "base": "w:clean",
+    "parts": [
+     [
+      "clean",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "cleaners",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lighter",
+   "row": {
+    "kind": "derivation",
+    "base": "w:light",
+    "parts": [
+     [
+      "light",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "lighters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "gamer",
+   "row": {
+    "kind": "derivation",
+    "base": "w:game",
+    "parts": [
+     [
+      "game",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "gamers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "accounting",
+   "row": {
+    "kind": "derivation",
+    "base": "w:account",
+    "parts": [
+     [
+      "account",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "computing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:compute",
+    "parts": [
+     [
+      "compute",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dove",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "doves",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "felt",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "LED",
+   "entryId": "w:led",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "LEDs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cooler",
+   "row": {
+    "kind": "derivation",
+    "base": "w:cool",
+    "parts": [
+     [
+      "cool",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "coolers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "rung",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "rungs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "smelt",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "smelts",
+     "tags": [
+      "plural",
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "smelted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "smelting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  }
+ ]
+}

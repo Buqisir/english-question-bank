@@ -2961,6 +2961,29 @@
     },
     "swap": "前者是国家的副职，后者是公司里管一块业务的职位，互换后身份就错了。"
    }
+  },
+  "w:cleaner": {
+   "s1/s2": {
+    "examples": {
+     "w:cleaner#s1": "She found work as a cleaner in a small hotel.",
+     "w:cleaner#s2": "The spilled juice came off easily with a glass cleaner."
+    },
+    "swap": "旅馆里的工作是人做的「清洁工」，不是「清洁剂」；擦果汁用的是「清洁剂」，不是「清洁工」"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:cleaner#s1": "She found work as a cleaner in a small hotel.",
+     "w:cleaner#s3": "I picked up my coat from the cleaner’s after school."
+    },
+    "swap": "旅馆里的工作是「清洁工」，不是「干洗店」；取大衣的地方是「干洗店」，不是「清洁工」"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:cleaner#s2": "The spilled juice came off easily with a glass cleaner.",
+     "w:cleaner#s3": "I picked up my coat from the cleaner’s after school."
+    },
+    "swap": "擦果汁的是「清洁剂」，不是「干洗店」；取大衣去的是「干洗店」，不是「清洁剂」"
+   }
   }
  },
  "pending": {

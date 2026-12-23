@@ -1,7 +1,7 @@
 // 同形词表（otter-data/shared-forms.json）：一个词形既是某词条的词头、又是别的词条的词形时，
 // 出现索引里由谁认领。forms 里的词形两边都作候选（歧义组，判义时定词条）；exclusive 里的仍由
 // 同形词头独占。sole 里的只归列出的那一个词条（happening 归 happen，ads 归 w:ad）；contested 里的不是任何词条的词头，
-// 却是两个词条的词形（lives、leaves），两边都作候选，登记在这里表示看过、不是误标。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从
+// 却是两个词条的词形（lives、leaves），两边都作候选，登记在这里表示看过、不是误标。pointed 按写法和前后文直接归一个词条（LED、No. 5、a saw），先于前四张表。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从
 // 词条里删掉（词条卡、查词都跟着变），这里只管出现索引。2026-12-10 线程「提速判义并收录超纲词」。
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -12,9 +12,9 @@ export function sharedFormsPath(rootDir) {
 }
 
 export function readSharedForms(rootDir) {
-  const { forms = {}, exclusive = {}, sole = {}, contested = {} } = JSON.parse(readFileSync(sharedFormsPath(rootDir), 'utf8'))
+  const { forms = {}, exclusive = {}, sole = {}, contested = {}, pointed = [] } = JSON.parse(readFileSync(sharedFormsPath(rootDir), 'utf8'))
   const table = rows => new Map(Object.entries(rows))
-  return { forms: table(forms), exclusive: table(exclusive), sole: table(sole), contested: table(contested) }
+  return { forms: table(forms), exclusive: table(exclusive), sole: table(sole), contested: table(contested), pointed }
 }
 
 // 并进别的词条的源（entry-redirects.json，colorful→colourful）不参与匹配，也就不算同形。
@@ -57,7 +57,7 @@ export function findHomographs(entries) {
 }
 
 // Problems that keep the two tables complete and consistent with the entry data.
-export function sharedFormProblems(entries, { forms, exclusive, sole = new Map(), contested = new Map() }) {
+export function sharedFormProblems(entries, { forms, exclusive, sole = new Map(), contested = new Map(), pointed = [] }) {
   const problems = []
   const homographs = findHomographs(entries)
   const rivals = findContestedForms(entries)
@@ -77,6 +77,22 @@ export function sharedFormProblems(entries, { forms, exclusive, sole = new Map()
       if (!all) problems.push(`${name} 的 ${form} 已不是同形词`)
       else if (name === 'sole' && !(ids.length === 1 && all.includes(ids[0]))) problems.push(`sole 的 ${form} 要写一个、且是 ${all.join('、')} 里的`)
       for (const id of ids) if (!entries.has(id)) problems.push(`shared-forms.json 的 ${form} 指向不存在的词条 ${id}`)
+    }
+  }
+  // pointed：词条要在索引里、写法不重复给两条、条件里要有 ¶（词本身的位置）且是能编译的正则。
+  const surfaces = new Set()
+  for (const row of pointed) {
+    const entry = entries.get(row.entry)
+    if (!entry || !indexedWord(entry)) problems.push(`pointed 的 ${row.entry} 不是出现索引里的单词词条`)
+    if (!row.surfaces?.length) problems.push(`pointed 的 ${row.entry} 没写 surfaces`)
+    for (const surface of row.surfaces ?? []) {
+      if (surfaces.has(surface)) problems.push(`pointed 的写法 ${surface} 给了两个词条`)
+      surfaces.add(surface)
+    }
+    if (row.when !== undefined && !row.when.length) problems.push(`pointed 的 ${row.entry} 的 when 是空的`)
+    for (const source of row.when ?? []) {
+      if (!source.includes('¶')) problems.push(`pointed 的 ${row.entry} 有一条条件没写 ¶：${source}`)
+      try { new RegExp(source, 'u') } catch { problems.push(`pointed 的 ${row.entry} 有一条条件不是正则：${source}`) }
     }
   }
   return problems
