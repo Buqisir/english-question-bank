@@ -31,6 +31,20 @@ function groupText(group, questions) {
 // A quote may skip words with an ellipsis; each piece has to be on the paper.
 const onPaper = (quote, paper) => String(quote).split(/[…⋯]+|(?:\.\s*){3,}/u).map(words).filter(Boolean).every((piece) => paper.includes(` ${piece} `))
 
+// 七选五 clues the page can mark (BUB-633): one that stands in the blank's own paragraph, or only once in the
+// passage. Words taken from an option, and words that stand in several other places, are left unmarked on purpose.
+function markableClue(quote, group, entry) {
+  const paragraphs = group.passage?.paragraphs || []
+  const passage = ` ${words(paragraphs.map(({ text }) => text).join(' '))} `
+  const own = paragraphs.find(({ paragraphId }) => paragraphId === entry.contextEvidence?.paragraphId)
+  if (!own || onPaper(quote, ` ${words(own.text)} `)) return onPaper(quote, passage)
+  // Neighbours share the space between them, so step over the words only.
+  const wanted = words(quote)
+  const first = passage.indexOf(` ${wanted} `)
+  if (first < 0) return onPaper(quote, passage)
+  return passage.indexOf(` ${wanted} `, first + 1 + wanted.length) < 0
+}
+
 function quotesOf(family, entry) {
   const evidence = (entry.evidence || [])
   if (family === 'reading') return (entry.optionAnalysis || []).filter((option) => option.status === 'correct').flatMap((option) => (option.evidence || []).map(({ quote }) => quote))
@@ -80,7 +94,7 @@ export function lectureItems({ analyses, groups, questions = {} }) {
         const composed = new Set(raw.length && Array.isArray(entry.evidence) ? entry.evidence.filter(({ signalText, targetText }) => signalText !== targetText).map(({ targetText }) => targetText) : [])
         const absentQuotes = raw.filter((quote) => !composed.has(quote) && !onPaper(quote, paperText(groupId, group)))
         items.push({ family, groupId, questionId, blankId: entry.blankId ?? null, no: questions[questionId]?.questionNo ?? entry.blankNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null),
-          quotes, needsMark: quotes.length > 0, absentQuotes })
+          quotes, needsMark: family === 'seven-choices' ? raw.some((quote) => markableClue(quote, group, entry)) : quotes.length > 0, absentQuotes })
       }
     }
   }
@@ -93,7 +107,7 @@ const RULES = {
   gap: ['D6.lecture-question-missing', 'fail', '这组其他题有解析，这几题没有'],
   silent: ['D2.lecture-click-no-response', 'fail', '点了题目，讲评栏没有换到这道题'],
   target: ['D3.lecture-target-missing', 'fail', '卷面上找不到能点的题号或空格'],
-  unmarked: ['D4.evidence-not-highlighted', 'fail', '讲评打开了，原文里没有标出依据（全站问题，BUB-633）'],
+  unmarked: ['D4.evidence-not-highlighted', 'fail', '讲评打开了，原文里没有标出依据（全站代码问题，要新开单查）'],
   absent: ['D7.quote-not-on-paper', 'fail', '解析引用的原文，卷面上找不到'],
   // The mark is on some words, but none this lecture quotes. A gloss inside a quote can look like
   // this too, so it is for the reader to look at, not a failure.
