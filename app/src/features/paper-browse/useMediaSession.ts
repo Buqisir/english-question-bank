@@ -27,8 +27,8 @@ type Handlers = {
 
 const SEEK_STEP = 5
 const ARTWORK = [
-  { src: '/brand/mark-32.png', sizes: '32x32', type: 'image/png' },
-  { src: '/brand/mark.svg', sizes: '512x512', type: 'image/svg+xml' },
+  { src: '/brand/mark-32.png', sizes: '32x24', type: 'image/png' },
+  { src: '/brand/mark.svg', sizes: 'any', type: 'image/svg+xml' },
 ]
 
 function session() {
