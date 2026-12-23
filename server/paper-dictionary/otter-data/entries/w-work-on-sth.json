@@ -59,6 +59,26 @@
           "farms",
           "ground"
         ]
+      },
+      {
+        "notBefore": [
+          ":det",
+          "any",
+          "published",
+          "more",
+          "much"
+        ],
+        "notAfter": [
+          "time"
+        ],
+        "near": [
+          "project",
+          "projects",
+          "model",
+          "models",
+          "plan",
+          "plans"
+        ]
       }
     ]
   },

@@ -123,9 +123,9 @@ export function objectFits(items, fixed, forms) {
   if (object.at(-1) === 'way') return false // found a way | out：way out 是名词
   // even | opt | out：夹着的只有一个不兼名词的动词原形；be stored | flows | away：被动后面又来一个谓语；turned | his | back：back 是名词（BUB-600）。
   const nounToo = word => [`${word}s`, `${word}es`, `${word?.slice(0, -1)}ies`].some(form => forms.plurals.has(form))
-  if (object.length === 1 && forms.verbs.has(object[0]) && !nounToo(object[0]) && !NOT_VERB_LAST.has(object[0]) && !isAdverb(object[0])) return false
-  if (object.length === 1 && forms.sForms.has(object[0]) && /^(?:be|been|being|is|are|was|were)$/u.test(items[fixed[0] - 1]?.word)) return false
-  if (last === 'back' && object.length === 1 && (BARE_OWNER.has(object[0]) || (object[0] === 'her' && next === 'on'))) return false
+  if (object.length === 1 && forms.verbs.has(object[0]) && !IRREGULAR_PLURALS.has(object[0]) && !nounToo(object[0]) && !NOT_VERB_LAST.has(object[0]) && !isAdverb(object[0])) return false
+  if (object.length === 1 && forms.sForms.has(object[0]) && !forms.participles.has(first) && /^(?:be|been|being|is|are|was|were)$/u.test(items[fixed[0] - 1]?.word)) return false
+  if (last === 'back' && object.length === 1 && (BARE_OWNER.has(object[0]) || (object[0] === 'her' && next === 'on' && first.startsWith('turn')))) return false
   if (object.some(word => NOT_IN_OBJECT.has(word)) || UNFINISHED.has(object.at(-1))) return false
   // let it dig in、serving me looked up、think you're cut out、let the notes settle in：宾语后面还有一个动词，小品词归它（BUB-600）。
   if (object.some(word => /['’](?:re|m|ll|ve|d)$/u.test(word))) return false
@@ -218,16 +218,18 @@ const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
 const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
 export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name', ':plural', ':place']
 // :place（只用在 after / notAfter）：后面是「限定词 ＋ 最多两个词 ＋ 地点名词」，on、in、by、at 是普通介词（feeding on the ground、
-// played at the park）。要有限定词：feed on trees、work on campus life 不算；land、grass 不在里面（live on the land、feed on the grass 是真短语）。
+// played at the park）；地点词只是修饰后面名词的（take on a building project）不算。要有限定词：feed on trees、work on campus life 不算；land、grass 不在里面（live on the land、feed on the grass 是真短语）。
 const PLACE_NOUN = words('ground floor beach sand street streets road river lake sea ocean mountain mountains hill hills forest woods park garden yard field fields '
   + 'farm house room kitchen bathroom bed sofa couch chair table desk bench window door wall walls roof stage island islands city town village countryside '
-  + 'campus classroom school library museum hospital hotel restaurant shop store office building train bus plane car boat ship station airport platform '
+  + 'track pipe campus classroom school library museum hospital hotel restaurant shop store office building train bus plane car boat ship station airport platform '
   + 'stairs steps corner sidewalk pavement path trail tree branch branches ice snow face head shoulder shoulders knees surface')
-const placeAfter = (items, at) => {
+const placeAfter = (items, at, forms) => {
   if (!DETERMINERS.has(items[at]?.word)) return false
+  const noun = word => !NOT_IN_OBJECT.has(word) && (forms.plurals.has(word) || forms.plurals.has(`${word}s`))
   for (let i = at + 1; i <= at + 3; i++) {
     const word = items[i]?.word
-    if (PLACE_NOUN.has(word)) return true
+    // a building project、the school bully：地点词后面还有名词，它只是修饰语，接着往后看。
+    if (PLACE_NOUN.has(word) && !noun(items[i + 1]?.word)) return true
     if (!/^[\p{L}]/u.test(word ?? '') || NOT_IN_OBJECT.has(word)) return false
   }
   return false
@@ -257,8 +259,8 @@ export function contextFits(contexts, items, fixed, forms) {
   const inside = items.slice(fixed[0], fixed.at(-1)).filter((_, i) => !fixed.includes(fixed[0] + i))
   return contexts.some(rule => (!rule.is || rule.is.includes(items[fixed[0]].word)) && !rule.notIs?.includes(items[fixed[0]].word)
     && (!rule.before || near(rule.before, before, beforeToo)) && !(rule.notBefore && near(rule.notBefore, before, beforeToo))
-    && (!rule.after || near(rule.after, items[at], afterToo) || (rule.after.includes(':place') && placeAfter(items, at)))
-    && !(rule.notAfter && (near(rule.notAfter, items[at], afterToo) || (rule.notAfter.includes(':place') && placeAfter(items, at))))
+    && (!rule.after || near(rule.after, items[at], afterToo) || (rule.after.includes(':place') && placeAfter(items, at, forms)))
+    && !(rule.notAfter && (near(rule.notAfter, items[at], afterToo) || (rule.notAfter.includes(':place') && placeAfter(items, at, forms))))
     && (!rule.inside || items.slice(fixed[0] + 1, fixed.at(-1)).some(item => listed(rule.inside, item, forms)))
     && !(rule.notInside && inside.some(item => listed(rule.notInside, item, forms)))
     && (!rule.next || rule.next.some(run => run.split(' ').every((word, i) => listed([word], items[at + i], forms))))

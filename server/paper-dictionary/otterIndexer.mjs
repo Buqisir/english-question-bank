@@ -16,7 +16,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // 同一版还有短语的三处（BUB-509）：夹宾语的动词变形加护栏（phraseSlots.mjs）、one's 空位认名词所有格、句子边界按 splitSentences 认。
 // otter-match-5（BUB-568）：并列的宾语（Saturday and Sunday）、be 后夹一个副词、词条的前后文条件 pattern.contexts。
 // otter-match-6（BUB-600）：核对时认 pattern.alternatives 的全部写法（pulls over、held on）；be / had / would 的缩写和倒装（I'm able to、are we
-// supposed to）；one's 后面的名词换复数、加 own；宾语后面还有动词时小品词不归前面（let it dig in）。
+// supposed to）；one's 后面的名词换复数、加 own；宾语后面还有动词时小品词不归前面（let it dig in）；夹着的只有一个动词（even opt out）、
+// 被动后又来一个谓语（be stored flows away）、turned his back 的 back 都不算宾语。
 export const OTTER_MATCHER_VERSION = 'otter-match-6'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
