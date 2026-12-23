@@ -6,9 +6,9 @@
 // check found 11 such papers live (5 gaokao, 6 mock): the import found no given block and asserted
 // the box was empty without reading the notice. The rule only reads the notice; it never guesses
 // what the givens are. They come from the original paper. v3 checks each promised part on its own
-// (a box with only a title still misses its first sentence).
+// (a box with only a title still misses its first sentence). v4 adds G2 (writingGivenRoles.mjs).
 
-export const WRITING_GIVENS_RULES_VERSION = 'writing-givens-rules-v3'
+export const WRITING_GIVENS_RULES_VERSION = 'writing-givens-rules-v4'
 export const G1_RULE_ID = 'G1.application-givens-promised-missing'
 
 // 「（结束语|题目和首句|开头和结尾）已（经）（为你）写好 / 给出 / 给定」，「按（照）如下 / 以下 / 下面（的）格式」，

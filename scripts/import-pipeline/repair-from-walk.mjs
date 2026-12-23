@@ -38,6 +38,8 @@ import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
+import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
+import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
@@ -91,6 +93,7 @@ export function classifyFindings(report) {
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
+    else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
@@ -249,11 +252,14 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
   const materialization = JSON.parse(materializationBytes.toString('utf8'))
 
-  // 0b. Writing-box text the prompt settles (ADR-0032): its own overlay, never the materialization.
+  // 0b. Writing-box text the prompt settles (ADR-0032) and the reviewed place of printed lines (BUB-615):
+  // their own overlay, never the materialization.
   let givensAdded = false
   for (const finding of plan.promptGivens) {
     try {
-      const { bytes } = planWritingPromptGivens({ paperDir: bundle, title: finding.detail.promptTitle, letterTo: finding.detail.letterTo,
+      const { bytes } = finding.ruleId === G2_RULE_ID
+        ? planWritingGivenPlaces({ paperDir: bundle, roles: finding.detail?.roles, reason: finding.detail?.reason })
+        : planWritingPromptGivens({ paperDir: bundle, title: finding.detail.promptTitle, letterTo: finding.detail.letterTo,
         ownerParts: finding.detail.ownerParts, ownerRef: finding.detail.ownerRef, reason: finding.detail.reason })
       writeFileSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE), bytes)
       givensAdded = true

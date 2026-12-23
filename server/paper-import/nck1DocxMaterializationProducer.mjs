@@ -5,10 +5,11 @@ import { execFileSync } from 'node:child_process'
 import { extractDocxDocumentStructure, extractDocxDocumentParagraphs } from '../paper-canonical/docxSourceAdapter.mjs'
 import { writingNoticeGroup, writingWordCount } from '../../shared/paper-canonical/applicationWritingDisplay.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { classifyWritingGivens } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { WRITING_SAMPLE_LABEL } from './sourceReferenceWritingRules.mjs'
 
 export const NCK1_DOCX_MATERIALIZATION_PRODUCER_VERSION =
-  'nck1-docx-materialization-producer-v22'
+  'nck1-docx-materialization-producer-v23'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 export const RECORDING_TRANSCRIPT_ID = 'recording-transcript'
@@ -849,17 +850,6 @@ export function splitNck1CombinedSourceStructure(structure, documentId, issues) 
   }
 }
 
-function skeletonRole(text, index, givens) {
-  text = normalized(text)
-  if (/^Dear\b.*[,，]$/iu.test(text)) return 'salutation'
-  if (/^Yours(?: sincerely| faithfully| truly)?[,，]\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}$/u.test(text)) return 'closing'
-  if (/^(?:Yours(?: sincerely| faithfully| truly)?|Sincerely|Best(?: wishes| regards)?)[,，]?$/iu.test(text)) return 'closing'
-  if (index > 0 && ['closing'].includes(skeletonRole(givens[index - 1] || '', -1, []))) return 'signature'
-  if (index === 1 && /^Dear\b.*[,，]$/iu.test(normalized(givens[0])) && /[.!?。！？]$/u.test(text)) return 'opening'
-  if (givens.length === 1 && !/[.!。！]$/u.test(text)) return 'title'
-  return null
-}
-
 function writingGroup({ paperId, slotId, family, items, documentId, officialModelAnswer, issues }) {
   let meaningful = items.filter((item) => item.kind !== 'paragraph' || normalized(item.text) || item.containsDrawing)
   const promptItem = meaningful[0]
@@ -885,10 +875,8 @@ function writingGroup({ paperId, slotId, family, items, documentId, officialMode
   const givens = meaningful.slice(noticeEnd + 1)
     .filter((item) => item.kind === 'paragraph' && normalized(item.text))
   const skeleton = family === 'application-writing'
-    ? givens.map((item, index) => ({
-        text: trimEdgeSpaces(item.text),
-        role: skeletonRole(trimEdgeSpaces(item.text), index, givens.map((given) => trimEdgeSpaces(given.text))),
-      }))
+    ? classifyWritingGivens(givens.map(item => ({ text: normalized(item.text), source: sourceLocator(documentId, item.sourceIndex) })))
+      .map((given, index) => ({ ...given, text: trimEdgeSpaces(givens[index].text) }))
     : []
   if (skeleton.some((item) => item.role === null)) {
     addIssue(issues, 'NCK1_DOCX_WRITING_SKELETON_AMBIGUOUS',
@@ -923,7 +911,7 @@ function writingGroup({ paperId, slotId, family, items, documentId, officialMode
     starters: family === 'continuation-writing'
       ? givens.map((item) => trimEdgeSpaces(item.text))
       : [],
-    givenSkeleton: skeleton.map((item) => ({ text: item.text, role: item.role || 'opening' })),
+    givenSkeleton: skeleton.map((item) => ({ text: item.text, role: item.assumed })),
     wordCountTarget: writingWordCount(meaningful.slice(noticeIndex, noticeEnd + 1).map(item => item.text).join(' ')),
     officialModelAnswer,
     source: sourceLocator(documentId, promptItem.sourceIndex),
