@@ -1219,6 +1219,11 @@ async function verifyWriterWorker() {
   const wrote = await service.index.writeSenseAnnotations([{ paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence,
     start: spot.start_cp, end: spot.end_cp, entryId: 'w:address', senseId: 'w:address#s1' }], { source: 'agent', ruleVersion: 'agent-v1' })
   assert.equal(wrote.accepted, 1)
+  assert.deepEqual([wrote.added, wrote.rejudged, wrote.same], [1, 0, 0], 'the worker passes the counts on')
+  const refusedRow = { paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence, start: spot.start_cp, end: spot.end_cp,
+    entryId: 'w:address', senseId: 'w:address#s2' }
+  const refusedByWorker = await service.index.writeSenseAnnotations([refusedRow], { source: 'agent', ruleVersion: 'agent-v1', allowRejudge: false })
+  assert.deepEqual([refusedByWorker.accepted, refusedByWorker.rejected.map(item => item.reason)], [0, ['alreadyJudged']])
   assert(wrote.generation > generationBefore, 'the reply carries the generation after the commit')
   assert(service.index.generation >= wrote.generation, 'the read side knows it before the write resolves')
   assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?

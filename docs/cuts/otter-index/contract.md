@@ -153,6 +153,10 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
   - 重建增量文件（2026-12-22）：全卷重配后，存储线程把新增的待判处导成文件给判义用，判义不必再逐卷读这个接口。每份卷一个 JSON，形状同本接口的整份返回，只含重配前没有、现在还没判的处；另有顶层 `delta: "rebuild"`，每处多一个 `newCandidates`（这次新增的候选词条 id）。`entries` 取自已部署提交的词条，`inBudget` 按重配后的整份卷算。同目录 `gone.ndjson` 是重配后消失的行：`senseId` 不为空表示原来判过，`takenBy` 是接手的更长短语，没有为 null。
   - 短语里的单词（规划 12-17 定）：短语判成义项后，它的固定词不再单独判义，不进清单，也不算进 `pending` / `pendingContent`；空位里的词（set the alarm off 的 alarm、make her way 的 her）照常判。固定词的位置取短语行的 `parts_json`（有空位时每段固定词的起止，连着的并成一段），没有就是整个范围（连写短语）。口径在 `phraseCover.mjs`，队列和 paper_index 计数共用；计数口径记在 meta `pending_rule`（现为 `phrase-fixed-1`），变了写入线程整列重算（fill-paper-counts，一卷一个事务）。短语行没了（重建后不再匹配、以后标误配删行）它的固定词回到待判。短语还没判时，它的固定词挂起（`kind=word` 的 `inPhrase`；短语处另带 `parts`，连写短语为 null），空位里的词不挂。旧数据里已经给这类固定词写了义项的 6,884 处（12-17 生产，其中 legacy 6,244）不清理，读侧照常显示。无迁移（不加表、不加列）。
 - `POST /api/paper-dictionary/sense-annotations`：`{ source, ruleVersion, rows }`，source 只收 `agent` / `neighbor` / `single-sense`，ruleVersion 形如 `neighbor-b-v1`，一次 1–5000 行。逐行检查义项属于该词条、该词条是这个位置的候选、blockHash 对得上；不过的行带 reason（`incomplete` / `unknownSense` / `notACandidate` / `blockHashMismatch`）退回，其余照写。
+  - 不悄悄改判（BUB-604，2026-12-22）：这一处已经有判断、义项又不同，默认退回 `alreadyJudged`（带现有的 `senseId`）；请求顶层带 `allowRejudge: true` 才改。义项相同的重发算接受，不带标记时原行（来源、规则版本、时间）不动，带标记时更新来源和规则版本。段落文字变过、已经失效的旧判断不算「已有判断」。歧义组定下一个词条后，组里别的候选就不在了，再发退回 `notACandidate`，带标记也一样。
+  - 返回 `{ accepted, added, rejudged, same, rejected, touched, generation }`：新写、改判、相同三个数相加等于 `accepted`。
+  - `dryRun: true` 只读预演，按同一套规则返回同样的数（`touched` 为 0，没有 `generation`），不写库。改判的包写前先预演，实际改判数和预演差超过 5% 就停。
+  - 进程内的 `index.writeSenseAnnotations` 默认 `allowRejudge: true`（回填、检查用），HTTP 接口默认 `false`。
 
 ### 7.2 同形词和义项改挂
 

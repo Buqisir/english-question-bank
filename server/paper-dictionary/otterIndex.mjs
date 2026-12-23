@@ -1510,11 +1510,18 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   // rows: [{ paperId, blockKey | (groupId + locator), sentence, start, end, entryId, senseId, blockHash? }]
-  function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true } = {}) {
+  // A place whose row already has a sense: another sense is refused ('alreadyJudged') when allowRejudge is false, the
+  // same sense is accepted and left as it is. With allowRejudge the row is written either way (source and rule too).
+  // accepted = added + rejudged + same. The HTTP route passes allowRejudge: false unless the caller asks (BUB-604).
+  // candidatesOnly (the HTTP route) refuses an entry with no row at the place: its ambiguous group was settled on another
+  // entry since the caller looked. An annotation written there would show nothing now and win at the next re-index.
+  function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true, allowRejudge = true, candidatesOnly = false } = {}) {
     if (!['agent', 'neighbor', 'single-sense', 'editor', 'legacy', 'legacy-moved'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
     const accepted = []
     const rejected = []
     const touched = new Set()
+    const counts = { added: 0, rejudged: 0, same: 0 }
+    let written = 0
     const at = new Date(now()).toISOString()
     const blockOf = input => input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey)
       : q('SELECT * FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?').get(input.paperId, input.groupId, input.locator)
@@ -1546,6 +1553,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           rejected.push({ row: input, reason: 'blockHashMismatch' })
           continue
         }
+        // Read inside the transaction, so a row judged since the caller's dry run (or earlier in this batch) counts.
+        const hit = block && q(`SELECT id, candidate_group, sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+          AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+          .get(input.paperId, block.block_key, input.sentence, input.start, input.end, input.entryId)
+        if (candidatesOnly && !hit) { rejected.push({ row: input, reason: 'notACandidate' }); continue }
+        const judged = hit?.sense_id ?? null
+        if (!allowRejudge && judged !== null && judged !== input.senseId) {
+          rejected.push({ row: input, reason: 'alreadyJudged', senseId: judged })
+          continue
+        }
+        counts[judged === null ? 'added' : judged === input.senseId ? 'same' : 'rejudged']++
+        if (!allowRejudge && judged !== null) { accepted.push(input); continue }
+        written++
         q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
             sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id) DO UPDATE SET
@@ -1555,10 +1575,6 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           .run(input.paperId, groupId, locator, input.sentence, input.start, input.end, input.entryId, input.surface ?? null,
             input.blockHash ?? block?.block_hash ?? null, input.senseId, source, ruleVersion, at)
         accepted.push(input)
-        if (!block) continue
-        const position = [input.paperId, block.block_key, input.sentence, input.start, input.end]
-        const hit = q(`SELECT id, candidate_group FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
-          AND start_cp = ? AND end_cp = ? AND entry_id = ?`).get(...position, input.entryId)
         if (!hit) continue
         if (hit.candidate_group !== null) {
           for (const other of q(`SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ? AND candidate_group = ?`)
@@ -1578,10 +1594,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const write = () => {
       for (const paperRows of Map.groupBy(rows, input => input.paperId).values()) writePaper(paperRows)
       if (!recompute) markDirty([...touched])
-      if (accepted.length) bump()
+      if (written) bump()
     }
     transaction(write)
-    return { accepted: accepted.length, rejected, touched: touched.size }
+    return { accepted: accepted.length, ...counts, rejected, touched: touched.size }
   }
 
   // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注按同一位置换到保留词条的义项上，来源、规则版本、判义时间

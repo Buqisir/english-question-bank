@@ -823,7 +823,7 @@ export function createOtterWriter({
   // only bounds the wait before the first chunk: once a batch has started it is finished, so a caller's timeout never
   // leaves half a batch behind on purpose (sense writes are upserts, a retry after a timeout is safe anyway).
   async function writeSenseAnnotations(rows, options, { deadline = Infinity } = {}) {
-    const total = { accepted: 0, rejected: [], touched: 0 }
+    const total = { accepted: 0, added: 0, rejudged: 0, same: 0, rejected: [], touched: 0 }
     let target = null
     // 一批的耗时分解（规划线程 12-13：写回一次 3.6 s 在等什么）：等写入口的时间、各块事务的时间。超过 1 s 记一行。
     const started = performance.now()
@@ -845,9 +845,8 @@ export function createOtterWriter({
       const result = target.writeSenseAnnotations(rows.slice(at, at + SENSE_WRITE_ROWS), options)
       worstChunk = Math.max(worstChunk, performance.now() - chunkStart)
       chunks++
-      total.accepted += result.accepted
+      for (const key of ['accepted', 'added', 'rejudged', 'same', 'touched']) total[key] += result[key]
       total.rejected.push(...result.rejected)
-      total.touched += result.touched
       announce()
       if (at + SENSE_WRITE_ROWS < rows.length) await sleep(0)
     }

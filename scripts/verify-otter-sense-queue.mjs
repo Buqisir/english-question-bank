@@ -9,7 +9,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -177,6 +177,28 @@ try {
   // ---- write back ----
   const anchor = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start,
     end: item.end, blockHash: item.blockHash })
+  // Two candidates of one ambiguous group in one batch: the first settles it, the second is refused and leaves no annotation.
+  {
+    const backup = path.join(directory, 'ambiguous-batch.sqlite')
+    index.db.exec(`VACUUM INTO '${backup}'`)
+    for (const order of [['w:leaf#s1', 'w:leave#s2'], ['w:leave#s2', 'w:leaf#s1']]) {
+      for (const allowRejudge of [false, true]) {
+        const file = `${backup}-${order[0].replace(/\W/gu, '-')}-${allowRejudge}`
+        copyFileSync(backup, file)
+        const copy = openOtterIndex({ filePath: file })
+        try {
+          const rows = order.map(senseId => ({ ...anchor(leaves), entryId: senseId.split('#')[0], senseId }))
+          for (const dryRun of [true, false]) {
+            const value = await writeSenseRows(copy, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows, allowRejudge, dryRun })
+            assert.deepEqual([value.accepted, value.added, value.rejected.map(item => item.reason)], [1, 1, ['notACandidate']])
+          }
+          assert.deepEqual(copy.db.prepare(`SELECT sense_id FROM sense_annotation WHERE paper_id = ? AND sentence = ? AND start_cp = ?
+            AND entry_id IN ('w:leaf', 'w:leave')`).all(leaves.paperId, leaves.sentence, leaves.start).map(row => row.sense_id), [order[0]],
+          'one annotation, so a re-index cannot switch the sense')
+        } finally { copy.close() }
+      }
+    }
+  }
   await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'legacy', ruleVersion: 'x', rows: [{}] }), /source/)
   await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'Bad Version', rows: [{}] }), /ruleVersion/)
   const result = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows: [
@@ -202,6 +224,42 @@ try {
   assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address']), 'sense writes keep content pending current')
   assert(mockPaper().pendingContent < contentBefore, 'settled content words leave the count')
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
+
+  // ---- a judged place is not overwritten by default (BUB-604) ----
+  {
+    const spot = { ...anchor(addresses[2]), entryId: 'w:address' }
+    const storedAt = () => index.db.prepare(`SELECT a.sense_id, a.source, a.rule_version, a.annotated_at, o.sense_id AS shown FROM sense_annotation a
+      JOIN block b ON b.paper_id = a.paper_id AND b.group_id = a.group_id AND b.locator = a.locator
+      JOIN occurrence o ON o.paper_id = a.paper_id AND o.block_key = b.block_key AND o.sentence = a.sentence AND o.start_cp = a.start_cp AND o.entry_id = a.entry_id
+      WHERE a.paper_id = ? AND b.block_key = ? AND a.sentence = ? AND a.start_cp = ? AND a.entry_id = 'w:address'`)
+      .get(spot.paperId, spot.blockKey, spot.sentence, spot.start)
+    const send = (rows, extra = {}) => writeSenseRows(index, senseEntries, { source: 'neighbor', ruleVersion: 'neighbor-t-v1', rows, ...extra })
+    const tally = value => [value.accepted, value.added, value.rejudged, value.same, value.rejected.map(item => item.reason)]
+    const before = storedAt()
+    const generation = index.generation
+    assert.equal(before.shown, 'w:address#s2')
+    const other = { ...spot, senseId: 'w:address#s1' }
+    const same = { ...spot, senseId: 'w:address#s2' }
+    for (const dryRun of [true, false]) {
+      const refused = await send([other], { dryRun })
+      assert.deepEqual(tally(refused), [0, 0, 0, 0, ['alreadyJudged']])
+      assert.equal(refused.rejected[0].senseId, 'w:address#s2', 'the refusal names the sense already there')
+      assert.deepEqual(tally(await send([same], { dryRun })), [1, 0, 0, 1, []], 'the same sense again is a success')
+    }
+    assert.deepEqual(storedAt(), before, 'refused and repeated rows leave the stored judgment alone')
+    assert.equal(index.generation, generation, 'and commit nothing')
+    assert.deepEqual(tally(await send([other], { dryRun: true, allowRejudge: true })), [1, 0, 1, 0, []])
+    assert.deepEqual(storedAt(), before, 'a dry run writes nothing')
+    // An unjudged place sent twice in one batch with two senses: the first wins, the second is refused.
+    const open = { ...anchor(addresses[0]), entryId: 'w:address' }
+    const pair = ['w:address#s1', 'w:address#s2'].map(senseId => ({ ...open, senseId }))
+    assert.deepEqual(tally(await send(pair, { dryRun: true })), [1, 1, 0, 0, ['alreadyJudged']])
+    assert.deepEqual(tally(await send([other], { allowRejudge: true })), [1, 0, 1, 0, []])
+    assert.deepEqual([storedAt().sense_id, storedAt().shown, storedAt().source], ['w:address#s1', 'w:address#s1', 'neighbor'])
+    assert.deepEqual(tally(await send([same], { allowRejudge: true, ruleVersion: 'agent-v1', source: 'agent' })), [1, 0, 1, 0, []], 'put back')
+    await assert.rejects(() => send([same], { allowRejudge: 'yes' }), error => error.status === 400)
+    console.log('ok sense queue: a judged place keeps its sense unless allowRejudge; added, rejudged and same are counted apart')
+  }
 
   // ---- routes: only Owner (human) and import accounts ----
   const routes = createSenseQueueRoutes({ rootDir: root })

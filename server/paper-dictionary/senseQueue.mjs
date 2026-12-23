@@ -372,9 +372,12 @@ export function* encodeSteps(result) {
 
 // 校验并写回。每行 { paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }。
 // 义项必须属于该词条，词条必须是这一处的候选（歧义组任一候选都行）；对不上的行拒收、列在返回里。
+// 这一处已经有判断、义项又不同：默认拒收（alreadyJudged，带现有 senseId），请求带 allowRejudge: true 才改判。
+// 义项相同的重发算接受（断线重发安全）。返回里 added / rejudged / same 分开报，三者相加等于 accepted。
+// dryRun: true 只读不写，按同一套规则报这批会新写、改判、相同各多少行。
 // 写库在词典写入线程里排队（对账写卷期间也不回 503），提交后返回，带提交后的 generation。
 export async function writeSenseRows(index, entries, body) {
-  const { source, ruleVersion, rows } = body ?? {}
+  const { source, ruleVersion, rows, allowRejudge = false, dryRun = false } = body ?? {}
   if (!SENSE_SOURCES.has(source)) throw Object.assign(new Error('source 只能是 agent、neighbor 或 single-sense'), { status: 400 })
   if (typeof ruleVersion !== 'string' || !RULE_VERSION_PATTERN.test(ruleVersion)) {
     throw Object.assign(new Error('ruleVersion 格式不对'), { status: 400 })
@@ -382,10 +385,17 @@ export async function writeSenseRows(index, entries, body) {
   if (!Array.isArray(rows) || rows.length === 0 || rows.length > MAX_WRITE_ROWS) {
     throw Object.assign(new Error(`rows 要有 1 到 ${MAX_WRITE_ROWS} 行`), { status: 400 })
   }
+  if (typeof allowRejudge !== 'boolean' || typeof dryRun !== 'boolean') {
+    throw Object.assign(new Error('allowRejudge、dryRun 只能是 true 或 false'), { status: 400 })
+  }
   const db = index.db
   if (!db) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
-  const candidateAt = db.prepare(`SELECT o.entry_id, o.candidate_group FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ?
+  const candidateAt = db.prepare(`SELECT o.entry_id, o.candidate_group, o.sense_id FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ?
     AND o.sentence = ? AND o.start_cp = ? AND o.end_cp = ?`)
+  const hashOf = db.prepare('SELECT block_hash FROM block WHERE paper_id = ? AND block_key = ?')
+  const planned = new Map()
+  const settled = new Map()
+  const counts = { added: 0, rejudged: 0, same: 0 }
   const accepted = []
   const rejected = []
   for (const row of rows) {
@@ -396,12 +406,26 @@ export async function writeSenseRows(index, entries, body) {
     const entry = entries.get(row.entryId)
     if (!entry?.senses.some(sense => sense.senseId === row.senseId)) { rejected.push({ row, reason: 'unknownSense' }); continue }
     const here = candidateAt.all(row.paperId, row.blockKey, row.sentence, row.start, row.end)
-    if (!here.some(hit => hit.entry_id === row.entryId)) { rejected.push({ row, reason: 'notACandidate' }); continue }
+    const hit = here.find(item => item.entry_id === row.entryId)
+    if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
+    if (dryRun) {
+      if (hashOf.get(row.paperId, row.blockKey)?.block_hash !== row.blockHash) { rejected.push({ row, reason: 'blockHashMismatch' }); continue }
+      const key = JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId])
+      // 歧义组定下一个词条后，组里别的候选就没有了（和真写一致）。
+      const group = hit.candidate_group === null ? null : JSON.stringify([row.paperId, hit.candidate_group])
+      if (group && (settled.get(group) ?? row.entryId) !== row.entryId) { rejected.push({ row, reason: 'notACandidate' }); continue }
+      const judged = planned.get(key) ?? hit.sense_id
+      if (!allowRejudge && judged !== null && judged !== row.senseId) { rejected.push({ row, reason: 'alreadyJudged', senseId: judged }); continue }
+      counts[judged === null ? 'added' : judged === row.senseId ? 'same' : 'rejudged']++
+      planned.set(key, row.senseId)
+      if (group) settled.set(group, row.entryId)
+    }
     accepted.push({ paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
       entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined })
   }
-  if (!accepted.length) return { accepted: 0, rejected, touched: 0 }
-  const result = await index.writeSenseAnnotations(accepted, { source, ruleVersion })
-  return { accepted: result.accepted, rejected: [...rejected, ...result.rejected], touched: result.touched,
+  if (dryRun) return { dryRun: true, accepted: accepted.length, ...counts, rejected, touched: 0 }
+  if (!accepted.length) return { accepted: 0, ...counts, rejected, touched: 0 }
+  const result = await index.writeSenseAnnotations(accepted, { source, ruleVersion, allowRejudge, candidatesOnly: true })
+  return { accepted: result.accepted, added: result.added, rejudged: result.rejudged, same: result.same, rejected: [...rejected, ...result.rejected], touched: result.touched,
     ...(result.generation !== undefined ? { generation: result.generation } : {}) }
 }
