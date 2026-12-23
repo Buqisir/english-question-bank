@@ -124,9 +124,35 @@ function notCut(media) {
   return media.displayVariant && media.displayVariant.generator !== 'page-crop' ? '这张图已经有核对过的重画版，不再替换' : null
 }
 
-// A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure it stands for.
-function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason, redrawn, region, eraseMark, ownerRef }) {
-  if (region || eraseMark) return { reason: '换重画图时不重截、不盖标记，分开写' }
+// The range a new picture covers. It keeps the old figure and names every word it brings in or leaves out.
+function newRange({ media, evidence, region, added, dropped }) {
+  const { documentId, page, region: old } = media.extraction
+  const crop = region ?? old
+  const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
+  if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了图里的字' }
+  const gained = texts(observations.filter(entry => holds(crop, entry) && !holds(old, entry)))
+  const lost = texts(observations.filter(entry => holds(old, entry) && !holds(crop, entry)))
+  if (!sameList(gained, added)) return { reason: `重截多带进来的字，对着原页核过再写进 detail.added：${gained.join(' ')}` }
+  if (!sameList(lost, dropped)) return { reason: `重截去掉的字，对着原页核过再写进 detail.dropped：${lost.join(' ')}` }
+  // One edge may give up a stray line; the drawing itself stays.
+  const kept = Math.min(old.x + old.width, crop.x + crop.width) - Math.max(old.x, crop.x)
+  const keptDown = Math.min(old.y + old.height, crop.y + crop.height) - Math.max(old.y, crop.y)
+  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) return { reason: '重截的范围没有包住原来这张图' }
+  return { crop, observations }
+}
+
+const rangeNotes = ({ added, dropped }) => [added.length && `重截补回的字：${added.join(' ')}`, dropped.length && `重截去掉的字：${dropped.join(' ')}`]
+
+// A wider cut keeps the printed size of the drawing.
+function keepPrintedSize(media, crop) {
+  if (!media.presentation?.widthRatio) return
+  media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / media.extraction.region.width).toFixed(4)))
+}
+
+// A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure, or of the wider range it names.
+function planRedrawnPicture({ materialization, evidence, redrawnBytes }, { mediaId, reason, redrawn, region, added = [], dropped = [], eraseMark, ownerRef }) {
+  if (eraseMark) return { reason: '换重画图时不盖标记，分开写' }
+  if (region && !valid(region)) return { reason: '重画图的范围写得不对' }
   if (!(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '重画图要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
   const next = structuredClone(materialization)
   const media = next.media.find(entry => entry.mediaId === mediaId)
@@ -145,21 +171,28 @@ function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason
   try { [width, height] = execFileSync('magick', ['png:-', '-regard-warnings', '-format', '%w %h', 'info:'], { input: bytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).split(' ').map(Number) } catch { return { reason: '重画图读取时有警告，或文件坏了' } }
   const { pixelWidth, pixelHeight } = media
   if (!(pixelWidth > 0 && pixelHeight > 0)) return { reason: '材料里没有原图的像素尺寸，比不了形状' }
-  if (Math.abs(width / height / (pixelWidth / pixelHeight) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
-  if (width < pixelWidth) return { reason: '重画图比原图还小' }
+  const old = media.extraction.region
+  const [wide, high] = region ? [pixelWidth * region.width / old.width, pixelHeight * region.height / old.height] : [pixelWidth, pixelHeight]
+  if (Math.abs(width / height / (wide / high) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
+  if (width < wide) return { reason: '重画图比原图还小' }
+  if (region) {
+    const range = newRange({ media, evidence, region, added, dropped })
+    if (range.reason) return range
+    keepPrintedSize(media, range.crop)
+  }
   const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${redrawn.sha256.slice(7, 15)}.png`
   media.displayVariant = { path, sha256: redrawn.sha256, byteLength: bytes.byteLength, generator: 'codex-cli', textCheck: 'verified' }
-  return { materialization: next, path, bytes, basis: `原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）` }
+  return { materialization: next, path, bytes, basis: [`原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）`, ...rangeNotes({ added, dropped })].filter(Boolean).join('；') }
 }
 
 /**
  * detail: { mediaId, reason, region?, added?, dropped?, eraseMark?, ownerRef? }, region as shares of the page;
- * or { mediaId, reason, redrawn: { file, sha256 }, ownerRef }.
+ * or { mediaId, reason, redrawn: { file, sha256 }, ownerRef, region?, added?, dropped? }.
  */
 export function planCleanPicture({ materialization, evidence, sourceBytes, redrawnBytes }, finding) {
   const { mediaId, reason, region, added = [], dropped = [], eraseMark = false, ownerRef } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
-  if (finding.detail.redrawn) return planRedrawnPicture({ materialization, redrawnBytes }, finding.detail)
+  if (finding.detail.redrawn) return planRedrawnPicture({ materialization, evidence, redrawnBytes }, finding.detail)
   if ((!region && eraseMark !== true) || (region && !valid(region))) return { reason: '没写明重截的范围，也没说要盖掉标记' }
   if (eraseMark && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '盖标记要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
   const next = structuredClone(materialization)
@@ -168,17 +201,9 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   if (refused) return { reason: refused }
   if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
   const { documentId, page, region: old, density: before = 0 } = media.extraction
-  const crop = region ?? old
-  const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
-  if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了图里的字' }
-  const gained = texts(observations.filter(entry => holds(crop, entry) && !holds(old, entry)))
-  const lost = texts(observations.filter(entry => holds(old, entry) && !holds(crop, entry)))
-  if (!sameList(gained, added)) return { reason: `重截多带进来的字，对着原页核过再写进 detail.added：${gained.join(' ')}` }
-  if (!sameList(lost, dropped)) return { reason: `重截去掉的字，对着原页核过再写进 detail.dropped：${lost.join(' ')}` }
-  // One edge may give up a stray line; the drawing itself stays.
-  const kept = Math.min(old.x + old.width, crop.x + crop.width) - Math.max(old.x, crop.x)
-  const keptDown = Math.min(old.y + old.height, crop.y + crop.height) - Math.max(old.y, crop.y)
-  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) return { reason: '重截的范围没有包住原来这张图' }
+  const range = newRange({ media, evidence, region, added, dropped })
+  if (range.reason) return range
+  const { crop, observations } = range
 
   const runs = eraseMark ? markRuns(observations.filter(entry => overlaps(entry.region, crop))) : []
   if (eraseMark && !runs.length) return { reason: '图里没有 OCR 读出来的公众号标记，盖不准，交人工' }
@@ -211,10 +236,6 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
     '-colorspace', 'sRGB', '-define', 'png:exclude-chunks=tEXt,zTXt,iTXt,tIME', 'png24:-'], { input: raster.bytes, maxBuffer: 50 * 1024 * 1024 })
   const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes]).slice(7, 15)}.png`
   media.displayVariant = { path, sha256: sha256(bytes), byteLength: bytes.byteLength, generator: 'page-crop', textCheck: 'verified' }
-  // A wider cut keeps the printed size of the drawing.
-  if (region && media.presentation?.widthRatio) {
-    media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / old.width).toFixed(4)))
-  }
-  return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, added.length && `重截补回的字：${added.join(' ')}`,
-    dropped.length && `重截去掉的字：${dropped.join(' ')}`, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }
+  if (region) keepPrintedSize(media, crop)
+  return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, ...rangeNotes({ added, dropped }), runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }
 }
