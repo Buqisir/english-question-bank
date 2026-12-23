@@ -23,7 +23,7 @@ function paper() {
       orderedItems: items.map(([itemId, value]) => ({ itemId, text: value, observationIds: [`o-${itemId}`] })), furnitureObservationIds: [],
       visualClassifications: [{ regionId: 'a', classification: 'content_media', itemIds: ['a-1', 'a-2', 'a-3'], afterItemId: 'before' },
         { regionId: 'b', classification: 'content_media', itemIds: ['b-1', 'b-2'], afterItemId: 'mid' }] }] }] },
-    evidence: { documents: [{ documentId: 'q', pages: [{ page: 3, observations: items.map(([itemId, value]) => ({ observationId: `o-${itemId}`,
+    evidence: { documents: [{ documentId: 'q', pages: [{ page: 3, regions: [['a', 0.15], ['b', 0.5]].map(([regionId, y]) => ({ regionId, region: source(y).region })), observations: items.map(([itemId, value]) => ({ observationId: `o-${itemId}`,
       text: itemId === 'a-3' ? 'building z Fri.' : value })) }] }] },
     review: { targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: 'Essential Details', decision: 'corrected', note: 'n', corrections: [1] }] },
     documents: {},
@@ -44,6 +44,8 @@ test('tables cropped as pictures become tables, and nothing else moves (BUB-616)
   deepStrictEqual(cells(blocks[3]), [['', 'Adult', 'Child'], ['Half Day', '€10', '€5']])
   deepStrictEqual(blocks[1].rows[0].cells[0].content, [{ kind: 'text', text: 'Site', marks: ['bold'] }])
   deepStrictEqual(next.materialization.media, [])
+  // The picture was trimmed at the top (0.2); the table covers the sealed region again.
+  deepStrictEqual([blocks[1].source.region.y, next.materialization.sourceCoverage.visuals[0].region.y], [0.15, 0.15])
   // Both declarations name the final confirmation, whichever was planned first.
   const digest = digestJson(next.confirmation)
   deepStrictEqual(next.materialization.sourceCoverage.visuals.map(visual => [visual.disposition, visual.targetId, visual.ocrReclassification.confirmationDigest]),
