@@ -348,5 +348,15 @@
     "seq": 52,
     "outputFile": "otter-network--s4--b052r1--v3.svg",
     "note": "换构图"
+  },
+  {
+    "seq": 71,
+    "outputFile": "otter-asia--s1--b052r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 72,
+    "outputFile": "otter-global--s1--b052r1--v3.svg",
+    "note": ""
   }
 ]
