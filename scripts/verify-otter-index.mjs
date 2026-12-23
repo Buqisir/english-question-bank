@@ -271,6 +271,9 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['I couldn’t let it go.', 'w:let-go=let it go'],
       ['We have been through a lot.', 'w:go-through=been through'],
       ['More than 300 people came.', 'w:more-than=More than'],
+      ['He has yet to finish.', 'w:have-yet-to=has yet to'],
+      ['The plan was set back by the rain.', 'w:set-back=set back'],
+      ['Please call him in.', 'w:call-in=call him in'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -405,10 +408,19 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He takes the correct turn and continues on.', 'w:take-on'],
       ['You should cut a short slit.', 'w:cut-short'],
       ['She was there to help.', 'w:be-to'], // 倒装
-      ['What are you up to?', 'w:be-up-to-sb'],
+      ['What is he up to now?', 'w:be-up-to-sb'],
       ['They train their thinking skills through tests.', 'w:think-through'],
       ['She opened the door and smiled.', 'w:open-the-door'],
       ['Pick up the kids on time.', 'w:kid-on'],
+      ['It made the team stand out.', 'w:make-out'], // 宾语后面还有动词，前面是单数名词
+      ['Did Tom let the ink run down?', 'w:let-sb-down'],
+      ['What time does Tom get up?', 'w:do-up'],
+      ['Tell me the price of the ticket.', 'w:tell-of'],
+      ['Turn left into King Street.', 'w:turn-into'],
+      ['I will call you in the afternoon.', 'w:call-in'], // in 后面是冠词加时间
+      ['Take the bus home.', 'w:take-home'],
+      ['She was held against her will.', 'w:hold-against'],
+      ['The house was set back from the road.', 'w:set-back'],
       ['He gets to work on time.', 'w:get-to-work-on-sth'],
       ['That’s all right.', 'w:thats-all'],
       ['We arrived at the schoolhouse.', 'w:arrive-at'],
@@ -1899,7 +1911,9 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.headword': () => changes('w:look', entry => ({ ...entry, headword: 'lookz' })),
     'entry.variants': () => changes('w:look', entry => ({ ...entry, variants: [...entry.variants, 'lookz'] })),
     'entry.forms[].form': () => changes('w:look', entry => ({ ...entry, forms: [...entry.forms, { form: 'lookz', tags: [] }] })),
-    'entry.forms[].tags': () => changes('w:so-that', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: [] })) })),
+    'entry.forms[].tags': () => changes('w:so-that', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: [] })) }))
+      // 单词的名词复数标签：短语的宾语护栏看它（takes the good food and abandons on）。
+      && changes('w:abandon', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') })) })),
     'entry.pattern.alternatives': () => changes('w:look-forward-to', entry => ({ ...entry,
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
     'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),

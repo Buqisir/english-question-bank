@@ -15,6 +15,7 @@ import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 
 // BUB-600：nomatch 13 → 10，beaten 50 → 53，合计没变。多出来的是「动词 + 宾语 + out」接替 out of（pulled a photograph out of his bag、
 // cut a section out of），和 push it down 接替 down to，共 7 处；同时找回 4 处（on time、by myself、in order）。
+const MAX_INSIDE = 64
 const MAX = { nomatch: 10, beaten: 53 }
 // BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
@@ -66,6 +67,7 @@ for (const row of gold.values()) {
 }
 assert.equal(traded.size, TRADED.length, `不再漏的从 TRADED 删掉：${TRADED.filter((_, i) => !traded.has(i)).join(' / ')}`)
 assert(gold.size > 18000, `gold rows ${gold.size}`)
+assert(inside <= MAX_INSIDE, `落在更长短语里的 ${inside} > ${MAX_INSIDE}：看新的长短语是不是误配（does the woman get up 挂成 do up）`)
 for (const [kind, rows] of Object.entries(missed)) {
   assert(rows.length <= MAX[kind], `${kind} ${rows.length} > ${MAX[kind]}：匹配改动让判过的短语位置丢了\n${rows.join('\n')}`)
   if (rows.length < MAX[kind]) console.log(`${kind} ${rows.length} < ${MAX[kind]}：漏挂变少了，把 MAX.${kind} 改成 ${rows.length}`)

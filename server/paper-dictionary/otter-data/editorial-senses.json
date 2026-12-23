@@ -1060,5 +1060,24 @@
     "senseId": "w:depending-on#s-new-24479d38afeaff60",
     "pos": "短语",
     "glossZh": "依靠；依赖"
+  },
+  "w:go-into#s-new-5e62ccf1fdc7594c": {
+    "entryId": "w:go-into",
+    "senseId": "w:go-into#s-new-5e62ccf1fdc7594c",
+    "pos": "短语",
+    "glossZh": "进入（某处）；进入（某种状态）"
+  },
+  "w:feel-sorry-for#s-new-18f270b8a742e753": {
+    "entryId": "w:feel-sorry-for",
+    "senseId": "w:feel-sorry-for#s-new-18f270b8a742e753",
+    "pos": "短语",
+    "glossZh": "为（某事）感到抱歉、惋惜"
+  },
+  "w:fall-to#s-new-daf9190e32c26532": {
+    "entryId": "w:fall-to",
+    "senseId": "w:fall-to#s-new-daf9190e32c26532",
+    "pos": "短语",
+    "glossZh": "死于（疾病等）；败给；毁于",
+    "note": "fall to a disease / the enemy。"
   }
 }
