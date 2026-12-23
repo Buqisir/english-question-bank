@@ -174,11 +174,14 @@ async function lookShots(p, name) {
   const view = name === 'mobile' ? '手机' : '电脑', looks = []
   for (const { kind, id } of found) {
     const file = `look-${name[0]}-${id}.png`
+    const what = `${kind === 'figure' ? '题图' : '写作框'} ${id.split('-')[1]}，${view}`
     // The phone page moves its bars while it scrolls; a picture taken then is shifted and cuts the box.
     const box = p.locator(`[data-walk-look="${id}"]`).first()
-    await box.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(500)
-    await box.screenshot({ path: `${outDir}/${file}`, timeout: 10000 })
-    looks.push({ file, kind, what: `${kind === 'figure' ? '题图' : '写作框'} ${id.split('-')[1]}，${view}` })
+    try {
+      await box.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(500)
+      await box.screenshot({ path: `${outDir}/${file}`, timeout: 10000 })
+      looks.push({ file, kind, what })
+    } catch (e) { looks.push({ kind, what, error: String(e.message).split('\n')[0].slice(0, 80) }) }
   }
   return looks
 }

@@ -21,14 +21,15 @@ export function lookRequest({ paperId, revisionId, shots, read }) {
   const items = shots.map(({ file, kind, what }, index) => ({ id: `s${index + 1}`, file, what, ask: ASK[kind], sha256: createHash('sha256').update(read(file)).digest('hex') }))
   const body = { schemaVersion: 'walk-look-request-v1', paperId, revisionId, items }
   return { ...body, requestDigest: digestJson(body),
-    result: { file: LOOK_RESULT_FILE, shape: { requestDigest: '照抄上面的 requestDigest', items: { s1: { seen: '一句话写看到了什么', problems: [{ what: '哪里不对', scope: 'paper（只这张卷）| site（所有卷都会这样）', level: 'fail | candidate' }] } } } } }
+    result: { file: LOOK_RESULT_FILE, shape: { requestDigest: '照抄上面的 requestDigest', items: { s1: { seen: '一句话写看到了什么', problems: [{ what: '哪里不对', scope: 'paper', level: 'fail' }] } } },
+      scope: { paper: '只这张卷', site: '所有卷都会这样' }, level: { fail: '确定不对', candidate: '看不准' } } }
 }
 
 // The pictures of one walk for an Agent to open; also what the batch hands its own Agent.
 export function walkLookItem({ request, dir }) {
   return { kind: 'inspect', label: '走查截图', tier: 'strong', files: request.items.map(({ file }) => `${dir}/${file}`),
     request: `${dir}/${LOOK_REQUEST_FILE}`, output: `${dir}/${LOOK_RESULT_FILE}`,
-    prompt: `读 ${dir}/${LOOK_REQUEST_FILE}，逐张打开 items 里的图（和它在同一目录），按每张的 ask 看，按 result.shape 写 ${dir}/${LOOK_RESULT_FILE}。每张都要写 seen 和 problems，没问题写空数组；没打开的图不要写。`
+    prompt: `读 ${dir}/${LOOK_REQUEST_FILE}，逐张打开 items 里的图（和它在同一目录），按每张的 ask 看，按 result.shape 写（scope、level 只能取 result 里列的那两个词） ${dir}/${LOOK_RESULT_FILE}。每张都要写 seen 和 problems，没问题写空数组；没打开的图不要写。`
       + '写着「脚本已报出问题」的图，脚本报过的不用再写，只写另外看到的。看不清就标 candidate。讲得对不对、答案对不对不用判。' }
 }
 

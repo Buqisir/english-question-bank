@@ -34,7 +34,7 @@ function completeParts(parts) {
   return WALK_PARTS.map(([part]) => {
     const entry = given.get(part)
     if (!entry || !Object.hasOwn(PART_STATUS_ZH, entry.status)) return { part, status: 'failed', reason: '没有这一部分的记录' }
-    return { part, status: entry.status, ...(entry.reason ? { reason: String(entry.reason).slice(0, 200) } : {}) }
+    return { part, status: entry.status, ...(entry.reason ? { reason: String(entry.reason).slice(0, 200) } : {}), ...(entry.unchecked ? { unchecked: String(entry.unchecked).slice(0, 200) } : {}) }
   })
 }
 
@@ -233,7 +233,8 @@ export function walkConclusion(report) {
   const { counts } = report
   const notRun = walkPartsNotRun(report)
   const absent = completeParts(report.parts).filter(({ status }) => status === 'absent')
-  const unchecked = absent.length ? `没有查：${walkPartsText(absent)}。` : ''
+  const partly = [...new Set(completeParts(report.parts).filter(({ unchecked }) => unchecked).map(({ unchecked }) => unchecked))]
+  const unchecked = (absent.length ? `没有查：${walkPartsText(absent)}。` : '') + (partly.length ? `部分没有查：${partly.join('；')}。` : '')
   const site = report.siteLayoutFailures ? `另有全站排版问题 ${report.siteLayoutFailures} 条，Agent 不能转正，由 Owner 决定。` : ''
   if (notRun.length) return `没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${unchecked}`
   if (report.clean) return `单卷合格：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${site}${unchecked}`

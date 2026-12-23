@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, onlyLookMissing, openedRevision, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
+import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, onlyLookMissing, openedRevision, routeOf, walkConclusion, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
 
 const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const partsWith = (part, status, reason) => ALL_RAN.map((entry) => entry.part === part ? { part, status, reason } : entry)
@@ -176,4 +176,10 @@ test('what the paper does not have yet is not a failure, and the conclusion says
   assert.match(walkFindingsMarkdown(report), /没有查：新三款 PDF（本卷还没有）/u)
   assert.equal(onlyLookMissing({ parts: partsWith('look', 'failed', '截图还没看') }), true)
   assert.equal(onlyLookMissing({ parts: partsWith('pdf', 'failed') }), false)
+})
+
+test('question types without a lecture file are named in the conclusion, not only in the table', () => {
+  const parts = WALK_PARTS.map(([part]) => ({ part, status: 'ran', ...(part.startsWith('lecture') ? { unchecked: '解析栏没有解析文件的题型：完形' } : {}) }))
+  const report = buildWalkFindings({ paperId: 'p', rows: [], parts })
+  assert.match(walkConclusion(report), /部分没有查：解析栏没有解析文件的题型：完形。/u)
 })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { expectedSidecars, judgeLecture, judgeLectureClick, judgeLectureConsole, lectureItems, lectureWithoutText } from './lecturePanel.mjs'
+import { expectedSidecars, judgeLecture, judgeLectureClick, judgeLectureConsole, lectureItems, lectureWithoutText, railShows } from './lecturePanel.mjs'
 
 const groups = {
   'group:cloze:1': { groupType: 'cloze', questionIds: ['cloze-q41', 'cloze-q42'] },
@@ -41,6 +41,27 @@ test('a whole group that shows 「解析未发布」 is one finding naming every
   assert.equal(rest.length, 0)
   assert.deepEqual([finding.ruleId, finding.level], ['D1.lecture-not-shown', 'fail'])
   assert.match(finding.excerpt, /完形第 41–43、45 题/u)
-  const logged = judgeLectureConsole(['[lecture-unrenderable] group:cloze:1 blank not found', '[lecture-unrenderable] group:cloze:1 blank not found', 'Failed to load resource'])
-  assert.deepEqual(logged.map(({ ruleId }) => ruleId), ['D1.lecture-not-shown'])
+  const logged = judgeLectureConsole(['[lecture-unrenderable] group:cloze:1 blank not found', '[lecture-unrenderable] group:cloze:1 blank not found', '[lecture-load-failed] group:cloze:1 bad JSON', 'Failed to load resource'])
+  assert.deepEqual(logged.map(({ excerpt }) => excerpt), ['控制台报解析显示不出来：group:cloze:1 blank not found', '控制台报解析显示不出来：group:cloze:1 bad JSON'])
+})
+
+test('a question left out of a group that has a lecture is a failure, not skipped', () => {
+  const { items, gaps, without } = lectureItems({ analyses: { cloze: { blanks: { 'cloze-q41': { blankId: 'b41' } } } }, groups: { 'group:cloze:1': groups['group:cloze:1'] }, questions })
+  assert.deepEqual([items.map(({ no }) => no), gaps.map(({ no }) => no), without], [[41], [42], []])
+  const [finding] = judgeLecture(gaps.map((item) => ({ item, via: '解析文件', seen: { gap: true } })))
+  assert.deepEqual([finding.ruleId, finding.level], ['D6.lecture-question-missing', 'fail'])
+})
+
+test('a rail that did not move is no response, also in the two panels without a question id', () => {
+  const listening = (no, text) => railShows({ family: 'listening', no }, { text }, { text: '' })
+  assert.equal(listening(12, '听力第二节 第 6 段 · 第 6–7 题 …'), false, 'still on another material')
+  assert.equal(listening(12, '听力第二节 第 8 段 · 第 11–13 题 …'), true)
+  assert.equal(listening(3, '听力第一节 第 3 段 · 第 3 题 …'), true)
+  const text = '审题卡'.repeat(30)
+  assert.equal(railShows({ family: 'writing' }, { text, length: 90 }, { text }), false)
+  assert.equal(railShows({ family: 'writing' }, { text, length: 90 }, { text: '语法填空' }), true)
+})
+
+test('a mark inside another word is not the quote', () => {
+  assert.equal(judgeLectureClick({ needsMark: true, quotes: ['however'] }, { panel: 'shown', marked: true, marks: ['we'] }), 'elsewhere')
 })

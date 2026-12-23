@@ -2,7 +2,7 @@
 // every question and every blank the published lecture files cover, and record what the reader sees.
 // Read-only: it only clicks. The verdicts are in shared/paper-qa/lecturePanel.mjs.
 import path from 'node:path'
-import { expectedSidecars, judgeLecture, judgeLectureConsole, lectureItems, lectureWithoutText } from '../../shared/paper-qa/lecturePanel.mjs'
+import { expectedSidecars, judgeLecture, judgeLectureConsole, lectureItems, lectureWithoutText, railShows } from '../../shared/paper-qa/lecturePanel.mjs'
 
 const SETTLE_MS = 2500
 // Two clicks closer than the page's 500 ms double-click window select a word instead of a question.
@@ -37,7 +37,7 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
   await page.locator('.paper-browse-lecture-panel').first().waitFor({ state: 'attached', timeout: 10_000 })
   await settled(expectedSidecars(groups))
   await page.waitForTimeout(800)
-  const { items, without } = lectureItems({ analyses, groups, questions: open?.asset?.content?.questions || {} })
+  const { items, without, gaps } = lectureItems({ analyses, groups, questions: open?.asset?.content?.questions || {} })
   const withoutText = lectureWithoutText(without, groups)
   if (!items.length) return { findings: [], clicks: 0, shots: [], without: withoutText, empty: true, seconds: 0 }
 
@@ -51,7 +51,8 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
     return [['题号', `${row} .ps-question-stem-button, ${row}`]]
   }
   const rounds = items.map((item) => ({ item, targets: targetsOf(item) }))
-  const clicks = []
+  const clicks = gaps.map((item) => ({ item, via: '解析文件', seen: { gap: true } }))
+  const opened = clicks.length
   const shots = []
   const shotFamilies = new Set()
   let pressedAt = 0
@@ -65,16 +66,10 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
       await target.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
       const press = (options) => mobile ? target.tap(options) : target.click({ position: { x: 6, y: 6 }, ...options })
       await page.waitForTimeout(Math.max(0, CLICK_GAP_MS - (Date.now() - pressedAt)))
+      const before = await page.evaluate(readRail, item)
       pressedAt = Date.now()
       await press({ timeout: 4000 }).catch(() => press({ timeout: 4000, force: true })).catch(() => {})
-      const shown = (now) => {
-        if (item.family === 'writing' || item.family === 'listening') {
-          // These panels carry no question id: the rail has moved when its text names this question or changed.
-          const named = item.family === 'listening' ? new RegExp(`第 ?(?:\\d+[–-])?${item.no}(?:[–-]\\d+)? 题|第 ?\\d+[–-]\\d+ 题`, 'u').test(now.text) : now.length > 60
-          return named && !now.unpublished && !now.unrenderable
-        }
-        return now.questionId === item.questionId && !now.unrenderable
-      }
+      const shown = (now) => railShows(item, now, before)
       let now
       const until = Date.now() + SETTLE_MS
       for (;;) {
@@ -98,5 +93,5 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
       }
     }
   }
-  return { findings: [...judgeLecture(clicks), ...judgeLectureConsole(consoleErrors)], clicks: clicks.length, shots, without: withoutText, empty: false, seconds: Math.round((Date.now() - started) / 1000) }
+  return { findings: [...judgeLecture(clicks), ...judgeLectureConsole(consoleErrors)], clicks: clicks.length - opened, shots, without: withoutText, empty: false, seconds: Math.round((Date.now() - started) / 1000) }
 }

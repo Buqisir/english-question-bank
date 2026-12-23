@@ -42,8 +42,10 @@ export function sourceCompareSheets({ paperDir, products, outDir }) {
   const evidenceFile = path.join(paperDir, EVIDENCE)
   const product = ['largeComplete', 'largeNoListening', 'economy8'].find((name) => products.includes(name) && existsSync(path.join(paperDir, 'products', `${name}.pdf`)))
   if (!existsSync(evidenceFile) || !product) return null
-  const pages = JSON.parse(readFileSync(evidenceFile, 'utf8')).documents
-    .filter(({ documentId }) => /^question/u.test(documentId) && existsSync(path.join(paperDir, 'source', `${documentId}.pdf`)))
+  const hasSource = ({ documentId }) => existsSync(path.join(paperDir, 'source', `${documentId}.pdf`))
+  const documents = JSON.parse(readFileSync(evidenceFile, 'utf8')).documents.filter(({ documentId }) => /^question/u.test(documentId))
+  const missing = documents.filter((document) => !hasSource(document)).map(({ documentId }) => `${documentId} 整份（没有源 PDF）`)
+  const pages = documents.filter(hasSource)
     .flatMap(({ documentId, pages: list }) => list.map((page) => ({ documentId, page: page.page, text: pageText(page) })))
   if (!pages.length) return null
   const pdf = path.join(paperDir, 'products', `${product}.pdf`)
@@ -75,6 +77,6 @@ export function sourceCompareSheets({ paperDir, products, outDir }) {
       execFileSync('magick', [left, ...(at === null ? [] : [draw(pdf, at + 1)]), '-background', '#9a9a9a', '-gravity', 'north', '+append', file])
       files.push(file)
     }
-    return { product, files, unmatched }
+    return { product, files, unmatched, missing }
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }

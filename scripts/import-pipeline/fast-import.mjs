@@ -1728,7 +1728,7 @@ function pdfContactSheets(ctx) {
   }
   const compare = sourceCompareSheets({ paperDir: ctx.paperDir, products: productSet(ctx).products, outDir: path.join(qa, 'source-compare') })
   return { dir: path.relative(root, qa),
-    sourceCompare: compare && { files: compare.files.map((file) => path.relative(root, file)), unmatched: compare.unmatched } }
+    sourceCompare: compare && { files: compare.files.map((file) => path.relative(root, file)), unmatched: [...compare.unmatched, ...compare.missing] } }
 }
 
 function referencesCurrent(ctx) {

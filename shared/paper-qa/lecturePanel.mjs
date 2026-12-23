@@ -33,10 +33,12 @@ function quotesOf(family, entry) {
  * What the published lecture files say a reader should be able to open.
  * @param {{ analyses: Record<string, object>, groups: Record<string, { groupType?: string, questionIds?: string[] }>, questions?: Record<string, { questionNo?: number }> }} input
  *   analyses: by file stem ('cloze' for cloze-analysis-v1.json), only files that loaded
- * @returns {{ items: object[], without: string[] }} without: groups on the paper no lecture file covers
+ * @returns {{ items: object[], without: string[], gaps: object[] }} without: groups on the paper no lecture file covers;
+ *   gaps: questions left out of a group whose other questions have a lecture (the reader sees 「解析未发布」 there)
  */
 export function lectureItems({ analyses, groups, questions = {} }) {
   const items = []
+  const skipped = []
   const covered = new Set()
   for (const [stem, family, field] of SIDECARS) {
     const entries = analyses[stem]?.[field] || {}
@@ -50,7 +52,10 @@ export function lectureItems({ analyses, groups, questions = {} }) {
       }
       for (const questionId of group.questionIds || []) {
         const entry = entries[questionId]
-        if (!entry) continue
+        if (!entry) {
+          skipped.push({ family, groupId, questionId, no: questions[questionId]?.questionNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null) })
+          continue
+        }
         covered.add(groupId)
         const quotes = [...new Set(quotesOf(family, entry).map(plain).filter(Boolean))]
         items.push({ family, groupId, questionId, blankId: entry.blankId ?? null, no: questions[questionId]?.questionNo ?? entry.blankNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null),
@@ -58,12 +63,13 @@ export function lectureItems({ analyses, groups, questions = {} }) {
       }
     }
   }
-  return { items, without: Object.entries(groups || {}).filter(([id, group]) => FAMILY_OF_GROUP_TYPE[group.groupType] && !covered.has(id)).map(([id]) => id) }
+  return { items, gaps: skipped.filter(({ groupId }) => covered.has(groupId)), without: Object.entries(groups || {}).filter(([id, group]) => FAMILY_OF_GROUP_TYPE[group.groupType] && !covered.has(id)).map(([id]) => id) }
 }
 
 const RULES = {
   unpublished: ['D1.lecture-not-shown', 'fail', '解析文件里有内容，页面显示「解析未发布」'],
   unrenderable: ['D1.lecture-not-shown', 'fail', '有解析，页面写「暂时显示不了」'],
+  gap: ['D6.lecture-question-missing', 'fail', '这组其他题有解析，这几题没有'],
   silent: ['D2.lecture-click-no-response', 'fail', '点了题目，讲评栏没有换到这道题'],
   target: ['D3.lecture-target-missing', 'fail', '卷面上找不到能点的题号或空格'],
   unmarked: ['D4.evidence-not-highlighted', 'fail', '讲评打开了，原文里没有标出依据'],
@@ -78,8 +84,24 @@ export function expectedSidecars(groups) {
   return SIDECARS.filter(([, family]) => families.has(family)).map(([stem]) => stem)
 }
 
+/**
+ * Did the rail move to this question. Reading, cloze, 七选五 and grammar panels carry the question id;
+ * the listening panel names its material's questions, the writing panel names nothing, so it must
+ * at least have changed: the rail still holds the previous lecture when a click does nothing.
+ */
+export function railShows(item, now, before) {
+  if (now.unpublished || now.unrenderable) return false
+  if (item.family === 'listening') {
+    const named = /第 ?(\d+)(?: ?[–-] ?(\d+))? 题/u.exec(now.text)
+    return Boolean(named) && item.no >= Number(named[1]) && item.no <= Number(named[2] ?? named[1])
+  }
+  if (item.family === 'writing') return now.length > 60 && now.text !== before.text
+  return now.questionId === item.questionId
+}
+
 /** One click → which rule it breaks, or null. */
 export function judgeLectureClick(item, seen) {
+  if (seen.gap) return 'gap'
   if (seen.target === 'missing') return 'target'
   if (seen.panel === 'unpublished' || seen.panel === 'unrenderable') return seen.panel
   if (seen.panel !== 'shown') return 'silent'
@@ -87,7 +109,8 @@ export function judgeLectureClick(item, seen) {
   if (!seen.marked) return 'unmarked'
   const marks = (seen.marks || []).map(plain).filter(Boolean)
   if (!marks.length) return null
-  return marks.some((mark) => item.quotes.some((quote) => quote.includes(mark) || mark.includes(quote))) ? null : 'elsewhere'
+  const holds = (text, part) => ` ${text} `.includes(` ${part} `)
+  return marks.some((mark) => item.quotes.some((quote) => holds(quote, mark) || holds(mark, quote))) ? null : 'elsewhere'
 }
 
 function ranges(numbers) {
@@ -120,10 +143,11 @@ export function judgeLecture(clicks) {
   })
 }
 
-/** The page logs every lecture it holds but cannot show (BUB-629); the whole-passage part has no other mark. */
+/** The page logs every lecture it holds but cannot show, or could not read (BUB-629); the whole-passage part has no other mark. */
+const LECTURE_LOG = /^\[lecture-(?:unrenderable|load-failed)\]\s*/
 export function judgeLectureConsole(errors) {
-  return [...new Set(errors.filter((text) => text.startsWith('[lecture-unrenderable]')))]
-    .map((text) => ({ ruleId: 'D1.lecture-not-shown', level: 'fail', excerpt: `控制台报解析显示不出来：${text.slice(22).trim().slice(0, 120)}` }))
+  return [...new Set(errors.filter((text) => LECTURE_LOG.test(text)))]
+    .map((text) => ({ ruleId: 'D1.lecture-not-shown', level: 'fail', excerpt: `控制台报解析显示不出来：${text.replace(LECTURE_LOG, '').slice(0, 120)}` }))
 }
 
 export function lectureWithoutText(without, groups) {
