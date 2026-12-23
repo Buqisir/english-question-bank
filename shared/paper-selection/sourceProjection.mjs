@@ -1,3 +1,4 @@
+import { CLOZE_OPTION } from './clozeOption.mjs'
 import {
   projectCanonicalConsumerGroup,
   resolveCanonicalConsumerOccurrence,
@@ -306,7 +307,7 @@ function addBlankPassage(streams, groupId, paragraphs, inlinesById) {
   flushBody(streams, body)
 }
 
-function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true } = {}) {
+function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true, optionClass = null } = {}) {
   for (const question of questions || []) {
     if (question.stem && (!skipEmptyStem || question.stem.trim())) {
       pushStream(streams, {
@@ -331,6 +332,7 @@ function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true 
         role: 'option',
         groupId,
         flow: false,
+        ...(optionClass ? { optionClass } : {}),
         leaves: [{
           kind: 'option',
           id: `${question.questionId}:${option.label}`,
@@ -396,7 +398,7 @@ function streamsFromProjectedGroup(group, inlinesById = null) {
     return streams
   }
   addBlankPassage(streams, groupId, group.paragraphs || group.passage?.paragraphs || [], inlinesById)
-  addQuestionStreams(streams, groupId, group.questions)
+  addQuestionStreams(streams, groupId, group.questions, { optionClass: CLOZE_OPTION })
   if (group.optionBank?.options) {
     for (const option of group.optionBank.options) {
       if (!option.text) continue
@@ -406,6 +408,7 @@ function streamsFromProjectedGroup(group, inlinesById = null) {
         role: 'option-bank',
         groupId,
         flow: false,
+        optionClass: CLOZE_OPTION,
         leaves: [{
           kind: 'option-bank',
           id: option.label,

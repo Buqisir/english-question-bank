@@ -81,6 +81,9 @@ export type PaperDictionaryResponse = {
   attribution: string
   otter?: OtterEntry | null
   otterSenseId?: string | null
+  /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
+  optionClass?: 'cloze-option'
+  leadSenseId?: string | null
   phrases?: OtterPhraseHit[]
 }
 
@@ -88,6 +91,8 @@ export type OtterEntryLink = { entryId: string; headword: string }
 export type OtterPhraseHit = OtterEntryLink & {
   senseId: string
   glossZh: string
+  /** false：这一处没判义，或在选项里；打开词条时不标「本文」。 */
+  inText?: boolean
   source: { groupId: string | null; paragraphId?: string; questionId?: string }
 }
 

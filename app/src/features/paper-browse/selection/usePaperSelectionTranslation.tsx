@@ -705,10 +705,11 @@ export function usePaperSelectionTranslation({
   }, [clearSenseTimer, close, consumption, dictionaryStatus, hostRef, paperId, phase, runLookup, source, status, resetCopy])
 
   const shownSense = useMemo<DictionarySenseState>(() => {
+    if (dictionaryResult?.optionClass) return { status: 'unavailable', message: '' }
     if (dictionaryStatus === undefined || sense.status === 'otter') return { status: 'loading' }
     if (!dictionaryStatus?.sensePick?.enabled) return { status: 'unavailable', message: '本文义暂不可用' }
     return sense
-  }, [dictionaryStatus, sense])
+  }, [dictionaryResult, dictionaryStatus, sense])
 
   useEffect(() => {
     if (phase === 'toolbar' && snapshot && dictionaryResult?.otter?.kind === 'phrase'
@@ -733,7 +734,7 @@ export function usePaperSelectionTranslation({
   }, [dictionaryStatus, status])
 
   useEffect(() => {
-    if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId
+    if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass
       || (!dictionaryResult.otter && !dictionaryResult.entries.length)) return undefined
     scheduleSense(snapshot, dictionaryResult.otter)
     return () => clearSenseTimer()
@@ -945,6 +946,7 @@ export function usePaperSelectionTranslation({
 
   const otter = dictionaryResult?.otter
   const otterSenseId = dictionaryResult?.otterSenseId ?? (sense.status === 'otter' ? sense.senseId : null)
+  const leadSenseId = dictionaryResult?.leadSenseId
   const surface = snapshot?.segments[0]?.selectedText ?? ''
   const fallback = !otter && dictionaryResult?.entries.length ? dictionaryResult : null
   const selectedSourceUrl = () => {
@@ -957,7 +959,7 @@ export function usePaperSelectionTranslation({
     return url
   }
   const sentencePhrases = dictionaryResult?.phrases?.length ? (
-    <SentencePhrases phrases={dictionaryResult.phrases} href={({ entryId, senseId, source }) => {
+    <SentencePhrases phrases={dictionaryResult.phrases} href={({ entryId, senseId, source, inText }) => {
       const url = new URL(window.location.href)
       for (const [param, value] of [
         ['focusGroupId', source.groupId],
@@ -969,7 +971,8 @@ export function usePaperSelectionTranslation({
       }
       url.searchParams.set('view', 'word')
       url.searchParams.set('w', entryId)
-      url.searchParams.set('wordSense', senseId)
+      if (inText === false) url.searchParams.delete('wordSense')
+      else url.searchParams.set('wordSense', senseId)
       return `${url.pathname}${url.search}${url.hash}`
     }} />
   ) : null
@@ -1013,14 +1016,14 @@ export function usePaperSelectionTranslation({
   ) : null
   const quickCard = snapshot && phase === 'dictionary' ? (
           <DictionaryEntry
-            density="quick" entry={otter} senseId={otterSenseId} onClose={dismissSelection}
+            density="quick" entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
             before={precedingWordOf(snapshot.range)}
             pending={lookupState === 'loading'}
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
               {dictionaryResult?.status === 'not-found' && (snapshot.word
-                ? <WordBreakdown word={surface} density="quick" context={breakdownContextOf(snapshot.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />
+                ? <WordBreakdown word={surface} density="quick" context={breakdownContextOf(snapshot.range)} markContext={!dictionaryResult.optionClass} notFound={<Notice kind="info">该词暂未加入</Notice>} />
                 : <Notice kind="info">该词暂未加入</Notice>)}
               {copyError && <Notice kind="error">{copyError}</Notice>}
             </>}
@@ -1120,7 +1123,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} surface={surface} /> : null}
+      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1128,7 +1131,7 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} surface={surface} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />

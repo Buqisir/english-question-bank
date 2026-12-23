@@ -30,6 +30,8 @@ function borrowedNote({ root, affixes }: { root: string; affixes: string[] }) {
 
 type EntryProps = {
   senseId?: string | null
+  /** 选项里判过的义项（BUB-594）：只排第一，不标「本文」、不滚过去，行数和没判过的一样。 */
+  leadSenseId?: string | null
   onClose?: () => void
 } & (
   | {
@@ -72,6 +74,7 @@ export function DictionaryEntry(props: EntryProps) {
   const entry = props.entry ?? loaded
   const isPhrase = entry?.kind === 'phrase'
   const context = entry?.senses.find(sense => sense.senseId === props.senseId)
+  const lead = context ? undefined : entry?.senses.find(sense => sense.senseId === props.leadSenseId)
   const full = props.density === 'full'
   const headless = props.density === 'full' && Boolean(props.headless)
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
@@ -155,20 +158,26 @@ export function DictionaryEntry(props: EntryProps) {
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
   // 选中的词形正好是某个义项的 form（experienced →「有经验的」）：先给它，再给第一个动词或名词义（多数分词是动词用法）。
   const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
-  const quickSense = context ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
+  const quickSense = context ?? lead ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
+  // 选项判过的义项排第一时，行数仍和没判过的一样：本来只有一行的（educated）不补第二行。
+  const formSecond = lead && formPick?.second ? [formPick.first, formPick.second].find(sense => sense !== lead) : formPick?.second
   // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
   const formBase = entry?.formBase
   const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
   // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。
   const baseFirst = quick && !context && !formPick && formBase?.first ? formBase.senses[0] : null
+  const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
   const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
   const forms = entry ? formsOf(entry) : []
   const alternatives = props.density === 'full' ? props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? [] : []
   const verbFirst = props.density === 'full' && !context && verbFormOnly(entry, props.surface)
-  const order = (senses: OtterSense[]) => verbFirst ? verbSensesFirst(senses) : senses
+  const order = (senses: OtterSense[]) => {
+    const sorted = verbFirst ? verbSensesFirst(senses) : senses
+    return lead && sorted.includes(lead) ? [lead, ...sorted.filter(sense => sense !== lead)] : sorted
+  }
   const sections: { title: string; senses: OtterSense[]; folded?: boolean }[] = entry && full ? [
     { title: '真题里的意思', senses: order(entry.senses.filter(s => s.origin === 'gaokao').sort((a, b) => b.counts.gaokao - a.counts.gaokao)) },
     { title: '模拟题里还出现', senses: order(entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock)) },
@@ -266,9 +275,10 @@ export function DictionaryEntry(props: EntryProps) {
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {quick && <>
-        {baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>}
+        {!lead && baseLine}
         {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
-        {formPick?.second && <p className="otter-gloss" data-form-second=""><i lang="en">{formPick.second.pos}</i> {formPick.second.glossZh}</p>}
+        {formSecond && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
+        {lead && baseLine}
         {quick.fallback}
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}

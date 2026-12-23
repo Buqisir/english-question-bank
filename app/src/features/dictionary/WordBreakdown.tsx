@@ -38,10 +38,12 @@ export function BreakdownFormula({ parts, compound, related }: {
   </>
 }
 
-export function WordBreakdown({ word, density, notFound, context = '' }: {
+export function WordBreakdown({ word, density, notFound, context = '', markContext = true }: {
   word: string
   density: 'quick' | 'full'
   context?: string
+  /** false：点的是完形、七选五、语法选择的选项，侧表义项照样排第一，但不标「本文」（BUB-594）。 */
+  markContext?: boolean
   /** 拆词表里也没有时显示的（通常是「该词暂未加入」）。 */
   notFound: ReactNode
 }) {
@@ -83,7 +85,7 @@ export function WordBreakdown({ word, density, notFound, context = '' }: {
       {result.related && <BreakdownFormula related={result.related} />}
       {senses.length > 0 && <ul className="otter-breakdown-senses">
         {senses.map((sense, index) => <li key={index} className="otter-gloss">
-          {sense.inContext && <Chip>本文</Chip>} <i lang="en">{sense.pos}</i> {sense.zh}</li>)}
+          {markContext && sense.inContext && <Chip>本文</Chip>} <i lang="en">{sense.pos}</i> {sense.zh}</li>)}
       </ul>}
     </section>
   )

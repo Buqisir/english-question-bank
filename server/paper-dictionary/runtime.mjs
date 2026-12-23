@@ -41,6 +41,7 @@ import { createUsageLedger, unavailableLedger } from '../paper-translation/usage
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { createSenseAssets, dedupeEntryAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
+import { CLOZE_OPTION, isClozeOption, optionPhraseGloss } from '../../shared/paper-selection/clozeOption.mjs'
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
@@ -416,7 +417,8 @@ export function createPaperDictionaryRuntime({
     // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
     const side = await sideOccurrences({ body, slices, word, context })
     const hits = side ? side.hits
-      : slices.flatMap(({ stream, segment }) => otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
+      : slices.flatMap(({ stream, segment }) => (otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
+        .map(hit => ({ ...hit, option: isClozeOption(stream) })))
     const exact = slices.length === 1 ? hits.filter(hit => hit.exact) : []
     const primary = exact.length === 1 ? exact[0] : null
     const occurrence = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
@@ -437,11 +439,16 @@ export function createPaperDictionaryRuntime({
       : primary || match?.entry === entry ? (side ? 'side-rows' : 'git-rows')
         : literalId && entry.entryId === literalId && !word ? 'literal' : 'surface'
     // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
-    const nearby = word && entry && !hits.length ? otter?.nearbyPhrases?.(slice.stream, word, entry) ?? [] : []
-    const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh }) => [
+    const nearby = word && entry && !hits.length ? (otter?.nearbyPhrases?.(slice.stream, word, entry) ?? []).map(hit => ({ ...hit, judged: false })) : []
+    const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh, judged, option }) => [
       JSON.stringify([entry.entryId, sense.senseId, source]),
-      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId, glossZh: glossZh ?? sense.glossZh, source },
+      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId,
+        glossZh: glossZh ?? (option ? optionPhraseGloss(entry, sense) : sense.glossZh), source,
+        // false：没判义或在选项里，链接打开词条时不把这一条标成「本文」。
+        inText: judged !== false && !option },
     ])).values()]
+    const judgedSenseId = (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null
+    const option = slices.length === 1 && isClozeOption(slice.stream)
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
     const legacy = dictionary()
@@ -462,7 +469,9 @@ export function createPaperDictionaryRuntime({
       truncated: false,
       attribution: lexical.attribution,
       otter: await withRelatedPhrases(entry, { context }),
-      otterSenseId: (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null,
+      // 完形、七选五、语法选择的选项（cloze-option）：判过的义项只作排序（leadSenseId），本文义恒为空，前端就不会标「本文」。
+      otterSenseId: option ? null : judgedSenseId,
+      ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId } : {}),
       ...(phrases.length ? { phrases } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
@@ -755,6 +764,8 @@ export function createPaperDictionaryRuntime({
       selectedText: word.surface,
       ...record,
     })
+    // 选项里的词不判本文义（clozeOption.mjs）：前端本来就不问，这里再挡一道，也不花模型的钱。
+    if (isClozeOption(slice.stream)) return respond({ status: 'none', match: null, phrase: null, otterSenseId: null })
     const match = senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface)
     if (match?.senseId) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
     const entry = otter?.find(word.surface)

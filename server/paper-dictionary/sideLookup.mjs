@@ -6,6 +6,7 @@
 import { codePointOffset, hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { leafPieces } from '../../shared/paper-selection/indexText.mjs'
+import { isClozeOption } from '../../shared/paper-selection/clozeOption.mjs'
 import { leafLocator } from './otter.mjs'
 
 // 一次选区最多查这么多块（跨段划选也就两三块）。
@@ -81,9 +82,10 @@ export function matchSideRows({ spans, answers, word, otter }) {
         if (!hit || !entry.senses.length) continue
         const exact = !word && spans.length === 1 && span.whole && from === rowFrom && to === rowTo
         const place = JSON.stringify([source, span.locator, rowFrom, rowTo])
+        const option = isClozeOption(span.stream)
         hits.push(sense
-          ? { entry, sense, exact, source, judged: true, place }
-          : { entry, sense: entry.senses[0], exact, source, judged: false, place,
+          ? { entry, sense, exact, source, judged: true, place, option }
+          : { entry, sense: entry.senses[0], exact, source, judged: false, place, option,
             glossZh: entry.senses.slice(0, 2).map(item => item.glossZh).join('；') })
         continue
       }
