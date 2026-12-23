@@ -22,6 +22,9 @@ export const WORKER_TIERS = Object.freeze({
   'search-phrases': 'small',
   // Lectures, listening included, are written by the strong tier (Owner 2026-12-07).
   'listening-analysis': 'strong',
+  // Independent answering (BUB-624): the strong tier only reworks groups the first pass disputes.
+  'blind-solve': 'medium',
+  'blind-solve-again': 'strong',
 })
 
 // Round-1 tier for one worker: any answer page in its share keeps it medium.
