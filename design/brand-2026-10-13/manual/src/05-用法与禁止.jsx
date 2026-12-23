@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -15,9 +15,9 @@
       <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0%', flexDirection: 'column', flexGrow: '1', gap: '48px', paddingBottom: '40px', paddingTop: '48px' }}>
         <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '72px' }}>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '12px', width: '500px' }}>
-            <div style={{ backgroundImage: 'url(../../evidence/logo-sheet.png)', backgroundOrigin: 'border-box', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', borderColor: '#E3E8DF', borderRadius: '12px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', flexShrink: 0, height: '529px', width: '500px' }} />
+            <div style={{ backgroundImage: 'url(../../evidence/logo-sheet-2026-12-23.png)', backgroundOrigin: 'border-box', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', borderColor: '#E3E8DF', borderRadius: '12px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', flexShrink: 0, height: '529px', width: '500px' }} />
             <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-              规范图：各种底、160 到 20px，逐格画版放大 6 倍和原尺寸，安全距离。2026-10-16 按雾薄荷重出，尺寸和距离照旧。
+              规范图：各种底、56 到 20px，逐格画版放大和原尺寸，安全距离。2026-12-23 用现行文件重出。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0%', flexDirection: 'column', flexGrow: '1', gap: '22px' }}>
@@ -76,7 +76,7 @@
                   浏览器标签、App 图标
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0%', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '170%' }}>
-                  不用标志，用 App 图标（雾白圆角底的雾薄荷头，2026-10-16 起网站上已换）：标志 16 在深色标签上发闷，墨色版在深色标签上看不见。
+                  不用标志，用 App 图标（雾薄荷圆角方块，脸占满，第 102 条）：标志 16 在深色标签上发闷，墨色版在深色标签上看不见。
                 </div>
               </div>
               <div style={{ borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '12px' }}>
@@ -161,7 +161,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §3.1 · 第 62、68、92 条 · 规范图 evidence/logo-sheet.png（2026-10-16 雾薄荷重出）
+          出处：BRAND.md §3.1 · 第 62、68、92 条 · 规范图 evidence/logo-sheet-2026-12-23.png
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           05

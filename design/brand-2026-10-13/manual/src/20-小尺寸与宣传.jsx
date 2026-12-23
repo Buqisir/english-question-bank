@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            宣传大图是一整张图：字写在雾白的天上，深薄荷的水铺满下部，一只獭獭裹着巨藻漂在水面上。小尺寸反过来：顶栏用图形标志，浏览器标签用 App 图标，16、32px 用逐格画版，不拿母版缩小。
+            宣传大图是一整张图：字写在雾白的天上，深薄荷的水铺满下部，一只獭獭裹着巨藻、抱着石头漂在水面上。小尺寸反过来：顶栏用图形标志，浏览器标签用 App 图标，16、32px 用逐格画版，不拿母版缩小。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
@@ -62,7 +62,7 @@
               </div>
               <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  Droid 定 · 第 63 条
+                  构图第 63 条 · 新身体第 136 条
                 </div>
               </div>
             </div>
@@ -104,18 +104,18 @@
           <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', gap: '24px', width: '741px' }}>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '270px', overflow: 'clip', width: '336px' }}>
-                <div style={{ backgroundImage: 'url(../../evidence/logo-real.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '270px', width: '336px' }} />
+                <div style={{ backgroundImage: 'url(../../evidence/logo-real-2026-12-23.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '270px', width: '336px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-                顶栏、登录页、浏览器标签里比过的标志
+                现在的顶栏、浏览器标签和手机主屏幕
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '270px', overflow: 'clip', width: '364px' }}>
-                <div style={{ backgroundImage: 'url(../../evidence/small-sizes-1x.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '270px', width: '364px' }} />
+                <div style={{ backgroundImage: 'url(../../evidence/small-sizes-2026-12-23.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '270px', width: '364px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-                普通屏：上逐格画版，下母版直接缩小
+                小尺寸：逐格画版和矢量并排
               </div>
             </div>
           </div>
@@ -146,10 +146,10 @@
                 浏览器标签
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                仍用 App 图标：标志 16 在深色标签上发闷，墨色版看不见。
+                用 App 图标：自带雾薄荷底，深色、浅色标签上都看得见。
               </div>
               <div style={{ boxSizing: 'border-box', color: '#2C6E56', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '175%', textAlign: 'right', width: '64px' }}>
-                第 34 条
+                第 102 条
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '8px' }}>
@@ -157,7 +157,7 @@
                 登录页
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                SL 已经在探头，标题前再放标志就是两张脸，不放。
+                左上角放标志，右半屏是往下潜的獭獭；标题前不再放标志。
               </div>
               <div style={{ boxSizing: 'border-box', color: '#2C6E56', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '175%', textAlign: 'right', width: '64px' }}>
                 第 62 条
@@ -190,7 +190,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §3.1、§4.7、§5.2 · 第 34、45、62、63、122 条 · 文件 illustration/promo/、evidence/logo-real、small-sizes-1x.png
+          出处：BRAND.md §3.1、§4.7、§5.2 · 第 34、45、62、63、122、136 条 · 文件 illustration/promo/、evidence/logo-real、small-sizes（2026-12-23）
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           20
