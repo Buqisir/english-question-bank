@@ -1183,5 +1183,65 @@
     "seq": 240,
     "outputFile": "otter-line-up--s3--b042--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 235,
+    "outputFile": "otter-light--s15--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 241,
+    "outputFile": "otter-line--s13--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 245,
+    "outputFile": "otter-line--s23--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 212,
+    "outputFile": "otter-let-it-be--s1--b042--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 237,
+    "outputFile": "otter-like-it-or-not--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-line--s16--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 243,
+    "outputFile": "otter-line--s17--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "otter-litter--s5--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "otter-line--s18--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 246,
+    "outputFile": "otter-litter--s2--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 249,
+    "outputFile": "otter-live-off--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 250,
+    "outputFile": "otter-live-on--s2--b042--v3.svg",
+    "note": ""
   }
 ]
