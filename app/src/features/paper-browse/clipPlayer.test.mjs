@@ -8,7 +8,7 @@ globalThis.document = { createElement: () => ({ canPlayType: () => 'probably' })
 const session = new Map()
 globalThis.sessionStorage = { getItem: key => session.get(key) ?? null, setItem: (key, value) => session.set(key, value) }
 const reports = []
-globalThis.fetch = async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') }
+mock.method(globalThis, 'fetch', async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') })
 
 const { ClipPlayer, clipPlayer, recoverAudio } = await import('./clipPlayer.ts')
 const { fallingBack } = await import('./listeningAudioSource.ts')
