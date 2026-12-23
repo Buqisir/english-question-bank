@@ -24,7 +24,7 @@ Owner 2026-12-09 定：外部拨测和心跳用 Better Stack 免费版（告警�
 | 主线程单次长卡顿（stall-long，只是提醒） | 5 分钟 | 单次 ≥1 s（且没到上面的卡顿线） | — |
 | 组件自报问题（component:*，如 `component:otter-wal` 词典库 WAL checkpoint 失败、超 256 MB 或连续 3 次拷不完） | 组件设上到清掉为止 | 设上即越线 | 组件决定 |
 
-stall-long 是提醒：只推 ntfy（同一规则 2 小时最多一条），不报心跳 `/fail`、不开 Better Stack 事故；卡的是什么看服务日志里同一时刻的 `loop-stall` 行（`inflight`、`background` 写明请求和后台阶段，100 ms 起记）。component:* 和其它规则一样开事故。
+stall-long 是提醒：只推 ntfy（同一规则 2 小时最多一条），不报心跳 `/fail`、不开 Better Stack 事故；卡的是什么看服务日志里同一时刻的 `loop-stall` 行（`inflight`、`background` 写明请求和后台阶段，100 ms 起记）。`background` 只说谁开着，可能只是在等；真正跑了多久看 `ran`（每个有名字的后台工作在这次卡顿里占的毫秒，≥10 ms 才记）。`ran` 加起来远小于 `ms`，就不是这些后台工作，去看 `inflight`、`finishedDuringStall` 和 `gc`。component:* 和其它规则一样开事故。
 
 发出去的只有规则名、次数、百分比和 GB 数，不含账号、令牌、Cookie、卷号、路径或请求号（S7）。服务日志里每次触发和恢复记一行 `{"ev":"alert","rule":…,"state":"firing|resolved|notice"}`。
 

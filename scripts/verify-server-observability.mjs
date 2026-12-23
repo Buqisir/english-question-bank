@@ -14,7 +14,7 @@
 // Run: node scripts/verify-server-observability.mjs
 
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
-  captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, routeTemplate, setRequestRoute, startEventLoopMonitor,
+  captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, runNamed, routeTemplate, setRequestRoute, startEventLoopMonitor,
 } from '../server/observability.mjs'
 import { transientErrorResponse } from '../server/renderErrors.mjs'
 import { createHealthRoutes } from '../server/healthRoutes.mjs'
@@ -165,6 +165,62 @@ const stageStall = lines.slice(stalledBefore).map(parse).find(entry => entry?.ev
 assert('C. a 150 ms stall is logged from logThresholdMs with the background stages that ran',
   stageStall && stageStall.background?.some(entry => entry.stage === 'otter:recompute')
     && stageStall.backgroundEndedDuringStall?.includes('otter:index-paper'), JSON.stringify(stageStall))
+assert('C. a stage that is only open is not counted as having run', Array.isArray(stageStall?.ran) && stageStall.ran.length === 0, JSON.stringify(stageStall))
+{
+  // BUB-650: paper-facets held the turn (its stage was open) while the passage index blocked the loop, and was blamed.
+  const { createBackgroundTurns } = await import('../server/search/backgroundTurns.mjs')
+  const { runSliced } = await import('../server/search/libraryScan.mjs')
+  const hold = ms => { const until = performance.now() + ms; while (performance.now() < until) { /* hold the event loop */ } }
+  const from = lines.length
+  const stop = startEventLoopMonitor({ thresholdMs: 200, logThresholdMs: 100, intervalMs: 20, summaryMs: 60_000 })
+  await sleep(60)
+  const turns = createBackgroundTurns()
+  const ticket = turns.enter('paper-facets')
+  await ticket.turn()
+  ticket.rest()
+  await ticket.turn()
+  hold(15)
+  const unnamed = new Promise(resolve => setImmediate(() => { runNamed('passage-locate-write', () => hold(160)); resolve() }))
+  await ticket.turn()
+  await unnamed
+  ticket.leave()
+  await sleep(100)
+  await runSliced((function* () { hold(150); yield 'paper' })(), { task: 'listening-rec', turns: createBackgroundTurns() })
+  await sleep(100)
+  stop()
+  const stalled = lines.slice(from).map(parse).filter(entry => entry?.ev === 'loop-stall')
+  const [first, second] = [stalled.find(entry => entry.ran?.[0]?.stage === 'passage-locate-write'), stalled.find(entry => entry.ran?.[0]?.stage === 'listening-rec')]
+  assert('C. a stall names who really ran, longest first', first?.ran[0].ms >= 120 && (first.ran[1]?.ms ?? 0) < 60, JSON.stringify(stalled))
+  assert('C. a sliced build is counted by its slices', second?.ran[0].ms >= 120, JSON.stringify(stalled))
+}
+{
+  // Every server file with a timer runs work under a name or is listed here with why it needs none. Per file: a second,
+  // nameless timer in a file that already names one is not caught.
+  const NO_NAME = {
+    deadline: ['server/ai-providers/completionRunner.mjs', 'server/draft-paper/chromiumPool.mjs', 'server/grammar-single-blank/store.mjs', 'server/healthRoutes.mjs',
+      'server/import-review/importReviewStore.mjs', 'server/import-review/reviewBuildIdentity.mjs',
+      'server/import-review/runFinalizeWorker.mjs', 'server/import-review/runReviewDetailWorker.mjs', 'server/import-review/runReviewListWorker.mjs',
+      'server/listening-dictation/audio.mjs', 'server/listening-notebook/shareAudio.mjs', 'server/paper-browse/paperBrowseOpen.mjs',
+      'server/paper-canonical/runCanonicalValidationWorker.mjs', 'server/paper-fonts.mjs', 'server/paper-import/blobStore.mjs', 'server/paper-import/pdfUpgradePackChild.mjs',
+      'server/paper-translation/scheduler.mjs', 'server/search/libraryScan.mjs', 'server/workshop/copybookPdf.mjs',
+      'server/paper-dictionary/otterInsightsClient.mjs'],
+    'its own thread or process': ['server/import-review/promotionSupervisor.mjs', 'server/paper-dictionary/otterWriter.mjs', 'server/search/passageLocateWriter.mjs'],
+    'starts a build that takes turns, which names it': ['server/paper-dictionary/runtime.mjs', 'server/search/groupSearchIndex.mjs', 'server/search/paperFacetIndexes.mjs',
+      'server/search/similarVectors.mjs', 'server/search/backgroundTurns.mjs'],
+    'reads one small file, then waits for named builds': ['server/monitoring/vectorHealth.mjs'],
+    'waits, or restarts a worker thread': ['server/import-review/promotionMemoryGate.mjs', 'server/workers/supervisedWorker.mjs'],
+    'writes one log line': ['server/securityEvents.mjs', 'server/observability.mjs'],
+    'deletes old day files, off the thread': ['server/search/dailyJsonLog.mjs'],
+    'off: api.mjs starts it without `enabled`': ['server/import-review/runReviewCompatibilityWorker.mjs'],
+  }
+  const listed = new Set(Object.values(NO_NAME).flat())
+  const files = execFileSync('git', ['ls-files', 'server/*.mjs'], { cwd: rootDir, encoding: 'utf8' }).split('\n').filter(file => file && !file.endsWith('.test.mjs'))
+  const timed = files.filter(file => /\bset(?:Interval|Timeout)\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
+  const nameless = timed.filter(file => !listed.has(file) && !/\brunNamed\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
+  assert('C. every server file with a timer names its work (runNamed) or is listed with a reason', nameless.length === 0, nameless.join(', '))
+  const gone = [...listed].filter(file => !timed.includes(file))
+  assert('C. the list of nameless timers has no stale entry', gone.length === 0, gone.join(', '))
+}
 assert('C. stall listeners (alerts) still start at thresholdMs', stalls.length === 0, JSON.stringify(stalls))
 await new Promise(resolve => server.close(resolve))
 

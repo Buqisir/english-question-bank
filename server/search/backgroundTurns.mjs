@@ -9,7 +9,7 @@
 //    come back for it within `stuckMs` (waiting on something else) loses it until it does.
 // Only main-thread work takes turns. Worker threads do not (docs/architecture/in-process-state.md).
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
-import { enterBackgroundStage, logEvent } from '../observability.mjs'
+import { enterBackgroundStage, logEvent, noteNamedWork } from '../observability.mjs'
 
 /** Every sliced background build, most important first. */
 export const BACKGROUND_TASKS = Object.freeze([
@@ -101,12 +101,21 @@ export function createBackgroundTurns({
     if (rank === -1) throw new Error(`Unknown background task "${name}": add it to BACKGROUND_TASKS`)
     const ticket = { name, rank, sequence: sequence += 1, urgent: urgent || hurried.has(name), overdue: false,
       usedMs: 0, since: 0, seen: 0, resume: null, leaveStage: () => {} }
+    // The slice now running, by the process clock (`now` may be a test's): what a loop-stall line counts for this task.
+    // A slice must not await anything but turn(): call rest() before waiting for files, or the wait counts as running
+    // and the line blames this task for someone else's stall.
+    let sliceAt = null
+    const endSlice = () => {
+      if (sliceAt !== null) noteNamedWork(name, sliceAt)
+      sliceAt = null
+    }
     tickets.add(ticket)
     let left = false
     return {
       /** Hands the event loop back; resolves when this task may run its next slice. */
       async turn() {
         if (left) throw new Error(`Background task "${name}" asked for a turn after leaving`)
+        endSlice()
         await pause()
         ticket.seen = now()
         if (active === ticket && !ticket.overdue && ticket.usedMs + now() - ticket.since > limitMs) {
@@ -114,19 +123,22 @@ export function createBackgroundTurns({
           log('background-turn-passed', { task: name, reason: 'limit', heldMs: Math.round(ticket.usedMs + now() - ticket.since) })
         }
         const next = first()
-        if (active === ticket && (!next || next === ticket)) return
+        if (active === ticket && (!next || next === ticket)) { sliceAt = performance.now(); return }
         await new Promise(resolve => {
           ticket.resume = resolve
           if (active === null || active === ticket) give(first())
         })
+        if (!left) sliceAt = performance.now()
       },
       /** This task now waits for something other than the main thread (files): others may run. */
       rest() {
+        endSlice()
         if (active !== ticket) return
         passOn()
       },
       leave() {
         if (left) return
+        endSlice()
         left = true
         tickets.delete(ticket)
         hurried.delete(name)

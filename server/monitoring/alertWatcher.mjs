@@ -16,7 +16,7 @@
 // and are never logged.
 
 import { statSync, statfsSync } from 'node:fs'
-import { healthConditions, logError, logEvent, onLoopStall, onRequestFinished } from '../observability.mjs'
+import { healthConditions, logError, logEvent, onLoopStall, onRequestFinished, runNamed } from '../observability.mjs'
 
 const MINUTE_MS = 60_000
 const BUCKETS = 60 // one per minute, the longest window is 15 min
@@ -327,7 +327,7 @@ export function startAlertWatcher({
 
   let timer = null
   if (autoStart) {
-    timer = setInterval(() => { void tick() }, tickMs)
+    timer = setInterval(() => { void runNamed('alert-watcher', tick) }, tickMs)
     timer.unref()
     logEvent('alert-watcher', {
       state: 'enabled', heartbeat: Boolean(targets.heartbeatUrl), ntfy: Boolean(targets.ntfyTopic), disks: disks.map(disk => disk.label),

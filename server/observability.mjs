@@ -271,6 +271,32 @@ export function enterBackgroundStage(stage) {
   }
 }
 
+// Stretches of the main thread whose owner is known, newest last (BUB-650). A stage above can be open while its
+// task only waits: paper-facets was blamed for a 0.9 s stall in which it ran 8 ms. These are time spent running.
+const NAMED_WORK_MIN_MS = 10 // shorter ones explain no stall and would push the long ones out
+const namedWork = []
+
+export function noteNamedWork(stage, startedAt, endedAt = performance.now()) {
+  if (!isMainThread || endedAt - startedAt < NAMED_WORK_MIN_MS) return
+  namedWork.push({ stage, startedAt, endedAt })
+  if (namedWork.length > RECENT_FINISHED_MAX) namedWork.shift()
+}
+
+/** Runs background work under a name for `loop-stall` lines (`ran`). Of an async function: the part before its first await. */
+export function runNamed(stage, work) {
+  const startedAt = performance.now()
+  try { return work() } finally { noteNamedWork(stage, startedAt) }
+}
+
+function namedWorkBetween(since, until) {
+  const ran = new Map()
+  for (const { stage, startedAt, endedAt } of namedWork) {
+    const ms = Math.min(endedAt, until) - Math.max(startedAt, since)
+    if (ms > 0) ran.set(stage, (ran.get(stage) ?? 0) + ms)
+  }
+  return [...ran].map(([stage, ms]) => ({ stage, ms: Math.round(ms) })).sort((a, b) => b.ms - a.ms)
+}
+
 export function inflightCount() {
   return inflight.size
 }
@@ -350,6 +376,8 @@ export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thre
         .map(item => ({ reqId: item.id, method: item.method, route: item.route })),
       background: [...backgroundStages.values()].map(item => ({ stage: item.stage, ageMs: Math.round(now - item.startedAt) })),
       backgroundEndedDuringStall: [...new Set(recentBackground.filter(item => item.endedAt >= since).map(item => item.stage))],
+      // How long each named background job really ran in it; much less than `ms` means someone without a name did.
+      ran: namedWorkBetween(since, now),
       thread: threadDelta(before, counters),
     }
     // GC entries reach the observer after the stall's own callbacks: read them on the next turn.

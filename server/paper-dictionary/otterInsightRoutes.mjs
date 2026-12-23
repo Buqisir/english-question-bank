@@ -8,6 +8,7 @@
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
 // 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
 import { createHash } from 'node:crypto'
+import { runNamed } from '../observability.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { paperHidden } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
@@ -108,7 +109,7 @@ export function scheduleInsightsWarm(context, { delayMs = 20_000, retryMs = 15_0
   let timer = null
   const attempt = () => {
     let done = true
-    try { done = warmInsights ? warmInsights(context) : true } catch (error) { logger.warn?.(`[otter-insights] warm: ${error.message}`) }
+    try { done = warmInsights ? runNamed('otter-insights-warm', () => warmInsights(context)) : true } catch (error) { logger.warn?.(`[otter-insights] warm: ${error.message}`) }
     if (!done) { timer = setTimeout(attempt, retryMs); timer.unref?.() }
   }
   timer = setTimeout(attempt, delayMs)
@@ -248,13 +249,13 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     if (!pre.timer && timing.checkMs > 0) {
       // 定时器只留这四项（不留第一个请求的 session）。
       const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex, paperDictionary: context.paperDictionary }
-      pre.timer = setInterval(() => {
+      pre.timer = setInterval(() => runNamed('otter-insights-check', () => {
         try {
           // 分档也跟着看：新发布的卷不用等有人打开页面才算。
           if (kept.otterIndex?.ready && metaRoutes && !insightsFor(kept).halted?.()) groupBands(kept, { staff: true })
           precomputeCheck(kept)
         } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
-      }, timing.checkMs)
+      }), timing.checkMs)
       pre.timer.unref?.()
     }
   }

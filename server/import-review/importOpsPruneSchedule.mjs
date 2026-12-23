@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process'
 import { setPriority } from 'node:os'
 import path from 'node:path'
+import { runNamed } from '../observability.mjs'
 import { pruneFilesRoot, removeServiceLock } from './importOpsPrune.mjs'
 
 export const PRUNE_FIRST_DELAY_MS = 60 * 60 * 1000
@@ -31,7 +32,7 @@ export function startImportOpsPruneSchedule({
   let stopped = false
   const schedule = delay => {
     if (stopped) return
-    timer = setTimeout(run, delay)
+    timer = setTimeout(() => runNamed('import-ops-prune', run), delay)
     timer.unref()
   }
   function run() {

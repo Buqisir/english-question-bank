@@ -27,7 +27,7 @@ import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mj
 import { publicErrorMessage } from './publicError.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, mainThreadUsage, observeRequest,
-  routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
+  routeTemplate, mainThreadReadBytes, runNamed, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
@@ -260,7 +260,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
     const step = (name, action) => {
       const started = performance.now()
       const before = mainThreadUsage()
-      try { action() } finally {
+      try { runNamed(`after-publish:${name}`, action) } finally {
         steps[name] = Math.round(performance.now() - started)
         const after = mainThreadUsage()
         if (before && after) {
@@ -5060,7 +5060,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         // 搜法（BUB-382）走自己的只读发布读者建快照，和请求无关；它出错不拖累向量的计数。
         let phrases = null
         try {
-          phrases = searchPhraseHealthCounts(await searchPhraseStore.readSnapshot())
+          phrases = await searchPhraseStore.readSnapshot().then(value => runNamed('vector-health:phrases', () => searchPhraseHealthCounts(value)))
         } catch (error) {
           console.warn(`[vector-health] 搜法计数失败：${error?.message || error}`)
         }
@@ -5068,12 +5068,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         let listening = null
         try {
           const listeningSnapshot = await listeningRecLabelStore.buildInBackground()
-          if (listeningSnapshot) listening = listeningVectorHealthCounts(listeningSnapshot)
+          if (listeningSnapshot) listening = runNamed('vector-health:listening', () => listeningVectorHealthCounts(listeningSnapshot))
         } catch (error) {
           console.warn(`[vector-health] 听力向量计数失败：${error?.message || error}`)
         }
         return {
-          passage: vectorHealthCounts(snapshot),
+          passage: runNamed('vector-health:passage', () => vectorHealthCounts(snapshot)),
           ...(phrases ? { 'search-phrases': phrases } : {}),
           ...(listening ? { listening } : {}),
         }

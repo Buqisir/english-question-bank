@@ -13,6 +13,7 @@ import { cpus, loadavg, setPriority } from 'node:os'
 import { spawn } from 'node:child_process'
 import { utimesSync } from 'node:fs'
 import path from 'node:path'
+import { runNamed } from '../observability.mjs'
 import {
   canonicalValidationCacheState, createCapturingValidationCache, createFileSystemCanonicalPublicationStore,
   canonicalVersionDirectory, immutablePublicationSourceForConsumption, loadPaperForConsumptionSync,
@@ -117,7 +118,7 @@ export function startValidatedCacheWarm({
   let failures = 0 // in a row
   const later = delay => {
     if (stopped) return
-    timer = setTimeout(next, delay)
+    timer = setTimeout(() => runNamed('validated-cache-warm', next), delay)
     timer.unref?.()
   }
   const finish = reason => {

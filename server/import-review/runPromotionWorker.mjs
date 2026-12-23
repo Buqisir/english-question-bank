@@ -21,7 +21,7 @@ import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembe
   killReviewProcessTree, reviewProcessesForOperation } from './reviewProcessTree.mjs'
 
 import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
-import { logEvent } from '../observability.mjs'
+import { logEvent, runNamed } from '../observability.mjs'
 
 // BUB-477: publish route phases for the request log (no-ops outside a timed request).
 async function timedPhase(name, action) {
@@ -724,7 +724,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     /** A publication is under way (or left unresolved): background work waits. */
     busy: () => operations.unresolved().length > 0 || Boolean(operations.legacyPublishing()),
     ready() {
-      recoveryTimer ||= setInterval(() => { void reconcile().then(logBlocked, () => {}) }, 5000)
+      recoveryTimer ||= setInterval(() => { void runNamed('promotion-reconcile', reconcile).then(logBlocked, () => {}) }, 5000)
       recoveryTimer.unref()
       return reconcile().then(result => { logBlocked(result); return result })
     },
