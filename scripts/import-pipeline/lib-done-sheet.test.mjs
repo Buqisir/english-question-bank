@@ -185,7 +185,10 @@ test('figures: every picture online needs a final decision about that very pictu
   assert.equal(await judge({ status: 'waiting-owner', reason: '原卷也糊' }), '等 Owner')
   assert.equal(await judge({ shownPpi: 144 }), '缺')
   assert.equal(await judge({ method: 'redraw', shownPpi: 100 }), '缺')
-  assert.equal(await judge({ method: 'redraw', shownPpi: 100, ownerRef: 'msg' }), '齐了')
+  assert.equal(await judge({ method: 'redraw', shownPpi: 100, ownerRef: 'msg', textChecked: true }), '齐了')
+  assert.equal(await judge({ method: 'redraw', shownPpi: 100, ownerRef: 'msg', textChecked: false }), '缺', 'words in the redrawn picture')
+  assert.equal(await judge({ markErased: true }), '缺', 'a covered mark')
+  assert.equal(await judge({ markErased: true, ownerRef: 'msg' }), '齐了')
   assert.equal(await judge({ method: 'figure-block' }), '缺')
   for (const method of ['recut', 'redraw', 'figure-block']) for (const edgesChecked of [false, undefined]) {
     assert.equal(await judge({ method, ownerRef: 'msg', figureBlockDigest: 'd', edgesChecked }), '缺', `${method}, edges ${edgesChecked}`)
