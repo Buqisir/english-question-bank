@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            3D 版从平面母版 P 派生，只用在开屏、宣传和周边。材质是哑光搪胶：轮廓、五色、∴ 和四趾照母版，只多一层同色明暗；不加描边、纹理和眼睛高光。以后的 3D 都从 3D 母版出，不回到平面母版重新生成。
+            3D 版从平面的仰躺图派生，只用在开屏、宣传和周边。材质是哑光搪胶：轮廓、五色、∴ 和后脚照平面版，只多一层同色明暗；不加描边、纹理和眼睛高光。以后的 3D 都从 3D 母版出，不回到平面母版重新生成。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
@@ -57,10 +57,10 @@
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px', boxSizing: 'border-box', flexShrink: '0', height: '290px', overflow: 'clip', width: '413px' }}>
-                  <div style={{ backgroundImage: 'url(../../evidence/3d-mint-recolor.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '290px', width: '413px' }} />
+                  <div style={{ backgroundColor: '#F1F5F7', backgroundImage: 'url(../../illustration/promo-3d/otter-3d.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', borderRadius: '12px', boxSizing: 'border-box', height: '290px', width: '413px' }} />
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-                  换色前后 · 左竹青旧版（留在 zhuqing/），右雾薄荷；只改颜色
+                  3D 母版 · 透明底，和平面版同一只
                 </div>
               </div>
             </div>
@@ -89,7 +89,7 @@
                 3D 母版
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                otter-3d.png，透明底，空手、爪子搭在胸前；10 月 16 日换成雾薄荷，形和脸没动。
+                otter-3d.png，透明底，仰躺闭眼、抱着石头，和平面版同一个身体（第 136 条）。旧身体留在 old-body-2026-11-16/。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '8px' }}>
@@ -97,7 +97,7 @@
                 颜色
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                身体 #72BFA4、嘴套 #F2FAF6、围兜 #DDF1E8，明暗只是同一色的深浅；3D 是平涂条款唯一允许有明暗的地方。
+                身体 #72BFA4、脸斑 #F2FAF6、肚皮 #DDF1E8、石头用石色，明暗只是同一色的深浅；3D 是平涂条款唯一允许有明暗的地方。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '8px' }}>
@@ -105,7 +105,7 @@
                 构图
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                照平面宣传大图：天写字，水铺满，獭獭裹藻漂在水面上。天铺雾白 #F2FAF6，水仍是深竹青，海带换成薄荷。
+                照平面宣传大图：天写字，水铺满，獭獭裹藻漂在水面上。天铺雾白 #F2FAF6，水是深薄荷，海带是雾薄荷。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '8px' }}>
@@ -137,7 +137,7 @@
                 限制
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                画是放大来的，开屏放大 1.4 倍，近看偏软。2026-11-16 用 3D 母版出了周边用的高清版 otter-3d-print.png（2932×2081，透明底）和竖版 1080×1440（第 128 条，提案）。
+                开屏和竖版的画是放大来的（1.5、1.4 倍），近看偏软。周边用的 otter-3d-print.png（2936×1920，透明底）也是母版放大 2 倍，真要印大件得重新出图。竖版 1080×1440 同一套画。
               </div>
             </div>
           </div>
@@ -145,7 +145,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.8、§4.9、§5.2 · 第 63、66、71、122、128 条 · 文件 illustration/promo-3d/、evidence/3d-materials.jpg、promo-3d-sizes.jpg、3d-mint-recolor.png
+          出处：BRAND.md §4.8、§4.9、§5.2 · 第 63、66、71、122、128、136 条 · 文件 illustration/promo-3d/、evidence/3d-materials.jpg
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           21
