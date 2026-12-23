@@ -401,9 +401,9 @@ try {
   await page.waitForFunction(() => !(document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2'))
   failNextRestore = true
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
-  await page.waitForFunction(() => document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('已移出 2 组'))
+  await page.waitForFunction(() => document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('撤销移除没成功'))
   check('a failed batch undo keeps both groups undoable', true)
-  await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
+  await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '重试' }).click()
   await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)
   check('retrying the undo puts both back in their places',
     JSON.stringify(await railOrder()) === '["group-A-1","group-A-3","group-A-2","group-A-4"]', JSON.stringify(await railOrder()))
@@ -416,7 +416,8 @@ try {
   failNextDelete = true
   await page.keyboard.press('Delete')
   await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).includes('group-A-2')
-    && document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('题组已移出'))
+    && document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('移除题组没成功'))
+  await page.waitForFunction(() => document.querySelector('.draft-undo-toast[data-visible="true"]')?.textContent.includes('题组已移出'))
   check('a failed second removal hands the toast back to the first one', true)
   await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).click()
   await page.waitForFunction(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean).length === 4)

@@ -8,7 +8,7 @@
 // 旧号发起的写照常落库、照常通知 App，但不再动界面。
 import type { DraftPaper, DraftPaperItem, DraftPrintForm, QuestionGroupCard } from '../../domain/questionBank'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
-import { writeOutcome } from '../shared/writeOutcome.ts'
+import { isSessionEnded, settleDraftWrite } from './settleDraftWrite.ts'
 
 export type DraftEdit =
   | { kind: 'title'; value: string }
@@ -250,8 +250,6 @@ type PendingEdit = {
 // 一次打开的草稿：确认稿和它没落定的改动。换走以后这份还在，直到改动都存完。
 type OpenDraft = { id: string; generation: number; confirmed: DraftPaper; edits: PendingEdit[] }
 
-const isSessionEnded = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
-
 // 换上来、加进来、放回来的那一组没存上：后面针对它的改动没有对象了，一起作废。
 // 不作废的话，移除会当成移出了，再撤销就把老师没要到的那一组真加进卷里。
 function orphansOf({ edit }: PendingEdit, later: readonly PendingEdit[], confirmed: DraftPaper): Set<PendingEdit> {
@@ -477,24 +475,20 @@ export class DraftSession {
     if (this.isLive(open)) entry.hooks.started?.()
     const rules = rulesOf(entry.edit)
     const previous = open.confirmed
-    try {
-      const next = await rules.send(this.transport, previous, entry.edit)
-      if (next) this.adopt(open, entry, next)
-      this.finish(open, entry, previous, true)
-    } catch (error) {
-      if (isSessionEnded(error)) throw error
-      const refused = writeOutcome(error) === 'refused'
-      const status = (error as { status?: unknown } | null)?.status
-      // 404 / 409：服务器没动，但它手上的卷子和我们的不一样了，重新读一份。其余拒绝不用读。
-      const latest = refused && status !== 404 && status !== 409 ? null : await this.transport.read(open.id).catch(() => null)
-      if (latest) this.adopt(open, entry, latest)
-      if (latest ? rules.landed(latest, entry.edit) : false) this.finish(open, entry, previous, true, error)
-      else if (latest || refused || !this.isLive(open)) this.finish(open, entry, previous, false, error)
-      else {
-        entry.error = error
-        this.hold(open, entry, 'unknown')
-        entry.hooks.finished({ status: 'unknown', error })
-      }
+    const result = await settleDraftWrite({
+      send: () => rules.send(this.transport, previous, entry.edit),
+      read: () => this.transport.read(open.id),
+      landed: (draft) => rules.landed(draft, entry.edit),
+    })
+    const latest = result.status === 'sent' ? result.value : result.status === 'unknown' ? null : result.draft
+    if (latest) this.adopt(open, entry, latest)
+    if (result.status === 'sent') this.finish(open, entry, previous, true)
+    else if (result.status === 'landed') this.finish(open, entry, previous, true, result.error)
+    else if (result.status === 'failed' || !this.isLive(open)) this.finish(open, entry, previous, false, result.error)
+    else {
+      entry.error = result.error
+      this.hold(open, entry, 'unknown')
+      entry.hooks.finished({ status: 'unknown', error: result.error })
     }
   }
 
