@@ -3,6 +3,7 @@
 import type { KeepsakeKind } from '../../../../shared/keepsakes/keepsakes.mjs'
 import type { Keepsake } from './coveApi.ts'
 import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
+import { dayLabel } from '../../domain/dateLabel.ts'
 
 export const coveCopy = {
   pageTitle: '小海湾',
@@ -27,13 +28,9 @@ export const KEEPSAKE_NAME: Partial<Record<KeepsakeKind, string>> = {
   whale: '鲸',
 }
 
-/** 'YYYY-MM-DD' → 「12 月 10 日」；不是今年的带上年份。 */
+/** 'YYYY-MM-DD' → 「12月10日」；不是今年的带上年份。 */
 export function coveDate(day: string | null | undefined, today: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day ?? '')
-  if (!match) return ''
-  const [, year, month, date] = match
-  const text = `${Number(month)} 月 ${Number(date)} 日`
-  return year === today.slice(0, 4) ? text : `${year} 年 ${text}`
+  return dayLabel(day?.slice(0, 10), new Date(`${today.slice(0, 10)}T12:00:00`))
 }
 
 function where(item: Keepsake): string {

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Button } from '../../shared-ui/Button.tsx'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
@@ -191,6 +191,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
                           <span className="cove-line-meta">{date} · {KEEPSAKE_NAME[item.kind]}</span>
                           <span className="cove-line-sentence">{sentence}</span>
                         </span>
+                        {action && <RowChevron />}
                       </Row>
                     )
                   })}

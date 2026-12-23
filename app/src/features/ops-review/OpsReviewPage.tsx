@@ -11,7 +11,7 @@ import { Dialog } from '../../shared-ui/Dialog'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { SelectField, TextAreaField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { SearchField } from '../../shared-ui/SearchField'
 import { Skeleton } from '../../shared-ui/Skeleton'
 import { Surface } from '../../shared-ui/Surface'
@@ -25,6 +25,7 @@ import {
   coverageLabels, endpoint, issueLabels, request, reviewKey, ReviewRequestError,
   sectionKeys, sections, stateLabels, writeReview, type Coverage, type ReviewDetail, type ReviewPaper,
 } from './reviewClient'
+import { dayLabel } from '../../domain/dateLabel.ts'
 import '../../App.css'
 import './opsReview.css'
 
@@ -556,7 +557,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
                 {(['真题', '模拟'] as const).map(kind => {
                   const count = rows.filter(paper => paper.sourceType === kind).length
                   return <Row key={kind} action={{ kind: 'button', label: `${kind} ${count} 套`, onClick: () => open('screen', kind) }}>
-                    <span>{kind}</span><span>{count} 套</span>
+                    <span>{kind}</span><span>{count} 套</span><RowChevron />
                   </Row>
                 })}
               </RowList>}
@@ -606,6 +607,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
               action={{ kind: 'button', label: paper.paperName, onClick: () => select(paper) }}>
               <div><strong>{paper.paperName}</strong><small>{display(paper.year)} · {display(paper.region)} · {display(paper.sourceType)}
                 {paper.currentPublication?.visibility === 'staff' && ` · ${staffVisibilityLabel}`}</small></div>
+              <RowChevron />
             </Row>)}
           </RowList>}
           {pageCount > 1 && <nav className="ops-review-pagination" aria-label="试卷分页">
@@ -711,7 +713,7 @@ function ReviewHistory({ paper, answerChanges }: { paper: ReviewPaper; answerCha
     <h3>版本历史</h3>
     {detail.revisions.length ? <ul>{detail.revisions.map(revision => <li key={revision.id}>
       R{revision.revisionNumber} · {stateName(revision.voidedUpload ? 'voided' : revision.state)} · <time dateTime={revision.createdAt}>
-        {new Date(revision.createdAt).toLocaleDateString('zh-CN')}
+        {dayLabel(revision.createdAt)}
       </time>
     </li>)}</ul> : <p>暂无记录</p>}
     <h3>问题记录</h3>

@@ -18,7 +18,7 @@ import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice, type NoticeKind } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
-import { relativeTimeLabel } from '../../concierge/recentlyOpened.ts'
+import { relativeTimeLabel } from '../../domain/dateLabel.ts'
 import {
   clampCopybookTitle, deleteCopybookDocument, duplicateCopybookDocument, fetchCopybookShelf, renameCopybookDocument,
   type CopybookShelfItem,

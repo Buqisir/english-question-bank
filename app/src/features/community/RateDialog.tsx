@@ -16,6 +16,7 @@ import {
   type RatingReason,
   type RatingView,
 } from './ratingsApi'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './rateDialog.css'
 
 /**
@@ -149,10 +150,10 @@ export function RateDialog({ target, keptInCoveVisible, onClose }: {
         </fieldset>
         <fieldset className="rate-group">
           <legend>难度<span className="rate-hint">和近三年全国卷比</span></legend>
-          <div className="rate-chips rate-chips--scroll">
+          <ScrollRow className="rate-chips rate-chips--scroll">
             {RATING_DIFFICULTY_OPTIONS.map(option => <ChipToggle key={option.value} pressed={difficulty === option.value}
               onClick={() => setDifficulty(option.value)}>{option.label}</ChipToggle>)}
-          </div>
+          </ScrollRow>
         </fieldset>
         <fieldset className="rate-group">
           <legend>原因<span className="rate-hint">可不选，可多选</span></legend>

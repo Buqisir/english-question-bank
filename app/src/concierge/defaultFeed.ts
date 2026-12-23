@@ -20,6 +20,7 @@
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import type { ConciergeSearchHit } from './conciergeSearch.ts'
+import { dayLabel } from '../domain/dateLabel.ts'
 
 /**
  * Build the default (unsearched) feed of paper rows from the full corpus.
@@ -48,9 +49,7 @@ export function collectionDate(value: string): { iso: string; label: string } | 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
   const date = new Date(`${iso}T12:00:00Z`)
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return null
-  const year = date.getUTCFullYear()
-  const yearLabel = year === new Date().getFullYear() ? '' : `${year}年`
-  return { iso, label: `${yearLabel}${date.getUTCMonth() + 1}月${date.getUTCDate()}日收录` }
+  return { iso, label: `${dayLabel(iso)}收录` }
 }
 
 /** Home additions come only from whole-paper Screen-ready publications. */

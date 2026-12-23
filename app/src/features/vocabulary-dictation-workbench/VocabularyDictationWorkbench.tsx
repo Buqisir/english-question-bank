@@ -76,6 +76,7 @@ import {
 import '../vocabulary-practice/vocabularyHandwriting.css'
 import './vocabularyDictationWorkbench.css'
 import { failureText } from '../shared/errorCopy.ts'
+import { dayLabel } from '../../domain/dateLabel.ts'
 
 const SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-review-suggestion-target-v1'
 type WorkspaceTab = 'sets' | 'meaning' | 'tasks' | 'review' | 'history'
@@ -222,14 +223,11 @@ function today() {
 
 function displayDate(value: string | null) {
   if (!value) return '—'
-  const [year, month, day] = value.slice(0, 10).split('-')
-  return `${year}.${month}.${day}`
+  return dayLabel(value.slice(0, 10))
 }
 
 function taskDateHeading(dateKey: string) {
-  const [year, month, day] = dateKey.split('-').map(Number)
-  if (!year || !month || !day) return dateKey
-  return `${year}年${month}月${day}日`
+  return dayLabel(dateKey) || dateKey
 }
 
 function taskRowTitle(task: VocabularyDictationTaskDto) {

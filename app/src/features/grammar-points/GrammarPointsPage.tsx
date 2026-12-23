@@ -21,7 +21,7 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
@@ -67,6 +67,7 @@ import {
   type ItemFilters,
   type SourceFilter,
 } from './grammarPointsModel.ts'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './grammarPoints.css'
 
 type Props = {
@@ -301,7 +302,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
                         onNavigate: () => onNavigate(child.id) }}>
                       <span className="gp-drill-name">{child.label}</span>
                       <span className="gp-count">{child.count}</span>
-                      <span className="gp-drill-chevron" aria-hidden="true">›</span>
+                      <RowChevron />
                     </Row>
                   ))}
                 </RowList>
@@ -321,7 +322,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
               <DrillHeader path={path} id="gp-items-title" count={itemsPending ? null : visible.length} />
             </header>
             {chips && (
-              <div className="gp-route-chips" role="group" aria-label="判断路线">
+              <ScrollRow className="gp-route-chips" role="group" aria-label="判断路线">
                 <ChipToggle pressed={node.id === chips.owner.id} onClick={() => onNavigate(chips.owner.id, true)}>全部 {chips.owner.count}</ChipToggle>
                 {chips.routes.map((routeNode) => (
                   <ChipToggle key={routeNode.id} pressed={routeNode.id === node.id}
@@ -329,7 +330,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
                     {routeNode.label} {routeNode.count}
                   </ChipToggle>
                 ))}
-              </div>
+              </ScrollRow>
             )}
             {node && !itemsPending && !itemsError && scopeItems.length > 0 && (
               <div className="gp-filters" role="group" aria-label="筛选">

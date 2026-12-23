@@ -6,7 +6,7 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { FrequencyBars } from '../../shared-ui/FrequencyBars'
 import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { SearchField } from '../../shared-ui/SearchField'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import {
@@ -19,6 +19,7 @@ import {
 } from '../../services/paperDictionary'
 import { errorText } from '../shared/errorCopy'
 import { GROUP_TYPE_LABELS, GROUP_TYPE_ORDER, LEVEL_FILTERS, LEVEL_LABELS, wordHref } from './otterLabels'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './wordFrequency.css'
 
 const PAGE = 50
@@ -163,20 +164,20 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
           submitDisabled={!draft.trim()}
           onClear={() => { setDraft(''); update({ q: '' }); input.current?.focus() }}
           onSubmit={event => { event.preventDefault(); update({ q: draft }) }} />
-        <div className="word-frequency-filters" role="group" aria-label="词的范围">
+        <ScrollRow className="word-frequency-filters" role="group" aria-label="词的范围">
           {levelChoices.map(item => (
             <ChipToggle key={item.key} pressed={query.level === item.key} disabled={searching}
               onClick={() => update({ level: item.key })}>{item.label}</ChipToggle>
           ))}
-        </div>
-        <div className="word-frequency-filters" role="group" aria-label="题型">
+        </ScrollRow>
+        <ScrollRow className="word-frequency-filters" role="group" aria-label="题型">
           <ChipToggle pressed={query.type === null} onClick={() => update({ type: null })}>全部题型</ChipToggle>
           {GROUP_TYPE_ORDER.filter(key => key !== 'errorCorrection').map(key => (
             <ChipToggle key={key} pressed={query.type === key} onClick={() => update({ type: query.type === key ? null : key })}>
               {GROUP_TYPE_LABELS[key]}
             </ChipToggle>
           ))}
-        </div>
+        </ScrollRow>
       </div>
 
       <div className="word-frequency-bar">
@@ -201,7 +202,7 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
       {items.length > 0 && <RowList className="word-frequency-list" data-loading={loading ? '' : undefined}>
         <li className="word-frequency-columns" aria-hidden="true">
           <span>#</span><span>词</span><span>{query.type ? GROUP_TYPE_LABELS[query.type] : '真题卷'}</span>
-          <span>{years.length ? `${years[0]}–${years.at(-1)}` : ''}</span><span>真题次数</span><span>模拟</span>
+          <span>{years.length ? `${years[0]}–${years.at(-1)}` : ''}</span><span>真题次数</span><span>模拟</span><span />
         </li>
         {items.map(item => (
           <Row key={item.entryId} padding="dense" size="sm" className="word-frequency-row"
@@ -219,6 +220,7 @@ export function WordFrequencyBoard({ onOpenWord }: { onOpenWord: (entryId: strin
             <FrequencyBars years={years} values={item.counts.byYear} max={max} label={`${item.headword} 真题逐年次数`} />
             <span className="word-frequency-papers">{item.counts.real}<small> 次</small></span>
             <span className="word-frequency-mock">{item.counts.mock}<small> 次</small></span>
+            <RowChevron />
           </Row>
         ))}
       </RowList>}
