@@ -1,5 +1,8 @@
 // 小海湾纪念物（K1）：来源键唯一、一天上限按用户本地日、蛤只认网站上的作答、清单不串号、overview 段、扇贝后续。
 import assert from 'node:assert/strict'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
 import {
@@ -10,6 +13,7 @@ import {
   ensureKeepsakesShape,
   grantKeepsake,
   grantKeepsakeSafely,
+  grantStudyDay,
   hasFirstVisitStone,
   keepsakeEligible,
   listKeepsakes,
@@ -20,7 +24,7 @@ import {
 } from './keepsakes.mjs'
 import { ensureListeningAttemptsShape, recordAttemptBatch, recordAttempts } from '../listening-rec/attempts.mjs'
 import { ensureMemberReportsShape } from '../community/reports.mjs'
-import { flowerGrowth, flowerStageLabel, keepsakeDay, normalizeTimeZone } from '../../shared/keepsakes/keepsakes.mjs'
+import { keepsakeDay, normalizeTimeZone } from '../../shared/keepsakes/keepsakes.mjs'
 
 function freshDb() {
   const db = new DatabaseSync(':memory:')
@@ -127,7 +131,9 @@ test('list is per user, newest first, no total; overview cove has freshIds only'
   const scallop = grantKeepsake(db, 'u1', { ...scallopGrant({ paperId: 'p1', label: '甲卷' }, '2026-12-05'), detail: { label: '甲卷\u0007 第 3 题', evil: 'x' } }, { now: t2 })
   grantKeepsake(db, 'u2', FIRST_VISIT_STONE, { now: t2 })
   const list = listKeepsakes(db, 'u1', { now: new Date('2026-12-10T03:00:00Z') })
-  assert.deepEqual(Object.keys(list).sort(), ['coveSeed', 'items', 'schemaVersion', 'today'])
+  assert.deepEqual(Object.keys(list).sort(), ['coveSeed', 'items', 'plants', 'pool', 'schemaVersion', 'today'])
+  assert.deepEqual(list.plants.map(plant => [plant.kind, plant.day]), [['stone', '2026-12-01'], ['scallop', '2026-12-05']])
+  assert.deepEqual(list.pool, [{ kind: 'stone', day: '2026-12-01' }, { kind: 'scallop', day: '2026-12-05' }])
   assert.equal(list.coveSeed, coveSeed('u1'))
   assert.notEqual(list.coveSeed, coveSeed('u2'))
   assert.equal(list.today, '2026-12-10')
@@ -136,7 +142,8 @@ test('list is per user, newest first, no total; overview cove has freshIds only'
   assert.equal(list.items[0].seen, false)
 
   const cove = coveOverview(db, 'u1')
-  assert.deepEqual(Object.keys(cove).sort(), ['coveSeed', 'freshIds', 'recent', 'today'])
+  assert.deepEqual(Object.keys(cove).sort(), ['coveSeed', 'freshIds', 'plants', 'pool', 'recent', 'today'])
+  assert.deepEqual(cove.plants, list.plants, 'strip on the desk and the full page show the same plants')
   assert.deepEqual(cove.freshIds.sort(), [stone.id, scallop.id].sort())
   assert.equal(coveOverview(db, 'u3'), null, 'no keepsakes → overview has no cove key')
 
@@ -189,9 +196,18 @@ test('eligibility and request time zone', () => {
   assert.equal(normalizeTimeZone('Bogus/Zone'), null)
 })
 
-test('flower grows by calendar only, never shrinks', () => {
-  assert.deepEqual(flowerGrowth('2026-12-10', '2026-12-10'), { days: 0, t: 0 })
-  assert.deepEqual(flowerGrowth('2026-12-10', '2026-12-01'), { days: 0, t: 0 })
-  assert.equal(flowerGrowth('2026-12-01', '2027-03-01').t, 1)
-  assert.deepEqual([0, 5, 6, 11, 12, 20, 21, 400].map(flowerStageLabel), ['sprout', 'sprout', 'bud', 'bud', 'opening', 'opening', 'full', 'full'])
+test('a study day counts once and uses the last known time zone when the request has none', () => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'eqb-study-day-')), 'user.sqlite')
+  const open = () => new DatabaseSync(file)
+  { const db = open(); ensureKeepsakesShape(db); grantKeepsake(db, 'u1', FIRST_VISIT_STONE, { now: new Date('2026-12-20T20:00:00Z'), timeZone: 'America/Los_Angeles' }); db.close() }
+  const context = { openUserDatabase: open }
+  const at = iso => grantStudyDay(context, { headers: {} }, 'u1', 'word', { now: new Date(iso) }).granted
+  assert.equal(at('2026-12-22T05:00:00Z'), true) // 加州 12-21 21:00
+  assert.equal(at('2026-12-22T05:30:00Z'), false, 'same local day')
+  assert.equal(at('2026-12-23T04:00:00Z'), true) // 加州 12-22 20:00
+  const db = open()
+  assert.deepEqual(listKeepsakes(db, 'u1').plants.find(plant => plant.kind === 'word').feeds, ['2026-12-22'])
+  db.close()
+  assert.equal(grantStudyDay({ openUserDatabase() { throw new Error('locked') } }, null, 'u1', 'word').granted, false, 'never throws')
+  assert.equal(grantStudyDay({ ...context, authMode: 'enforced', session: { accountKind: 'agent' } }, null, 'u1', 'word').granted, false)
 })
