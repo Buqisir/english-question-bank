@@ -481,6 +481,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:drive#s-new-f4073c23398c6288",
+      "pos": "adj.",
+      "form": "driven",
+      "glossZh": "干劲十足的；一心要成功的",
+      "note": "She is highly driven.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -489,8 +503,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-22",
+  "version": 6,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:drive-at",
     "w:drive-away",

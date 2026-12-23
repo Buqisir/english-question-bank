@@ -295,6 +295,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:upset#s-new-2500cb9155c527bd",
+      "pos": "adj.",
+      "glossZh": "（肠胃）不舒服的",
+      "pronunciationId": "w:upset#p-main",
+      "note": "an upset stomach。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -303,6 +317,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-23"
 }

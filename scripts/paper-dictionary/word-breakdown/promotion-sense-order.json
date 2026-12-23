@@ -1471,9 +1471,17 @@
      "pos": "n.",
      "zh": "（上下班等的）高峰时段",
      "note": "the morning rush。"
+    },
+    {
+     "pos": "v.",
+     "zh": "催促；使加快",
+     "note": "Don’t rush me."
     }
    ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）",
+   "gloss": {
+    "w:rush#s5": "仓促地做；急着做"
+   }
   },
   "connection": {
    "add": [
@@ -1699,6 +1707,144 @@
      "pos": "v.",
      "zh": "浸泡；浸洗",
      "note": "bathe the wound。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "like": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "（口语）说话停顿时的填充词",
+     "note": "It was, like, really hot."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）",
+   "gloss": {
+    "w:like#s5": "如同；正如；好像（后接分句）"
+   }
+  },
+  "conductor": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "列车员；售票员"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "footprint": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "占地面积；占用的空间",
+     "note": "a small footprint。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "upset": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "（肠胃）不舒服的",
+     "note": "an upset stomach。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "Miss": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "避开；险些遇上（事故等）",
+     "note": "narrowly miss being hit。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "emerge": {
+   "gloss": {
+    "w:emerge#s1": "（从隐蔽处、困境中）出来"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "extend": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "延伸；延续（到某处或某个时间）",
+     "note": "The road extends to the coast."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "inspire": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "激起，唤起（感情、兴趣等）",
+     "note": "inspire hope。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "stick": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "伸出；露出（常和 out 连用）",
+     "note": "stick your head out of the window。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "develop": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "展开（论述、段落）",
+     "note": "How is the text developed?"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "live": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "亲身经历的",
+     "form": "lived",
+     "note": "lived experience。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "drive": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "干劲十足的；一心要成功的",
+     "form": "driven",
+     "note": "She is highly driven."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "critically": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "至关重要地；极其重要的是"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "friction": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "（事情推进中的）阻力；阻碍"
     }
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"

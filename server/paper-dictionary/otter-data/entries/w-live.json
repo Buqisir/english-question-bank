@@ -661,6 +661,21 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:live#s-new-173b07a97edee238",
+      "pos": "adj.",
+      "form": "lived",
+      "glossZh": "亲身经历的",
+      "pronunciationId": "w:live#p-adj",
+      "note": "lived experience。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -673,8 +688,8 @@
       "reason": "按相关领域释义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

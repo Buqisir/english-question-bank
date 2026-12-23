@@ -291,6 +291,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:inspire#s-new-e22338184aa8dd81",
+      "pos": "v.",
+      "glossZh": "激起，唤起（感情、兴趣等）",
+      "pronunciationId": "w:inspire#p-main",
+      "note": "inspire hope。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -303,6 +317,6 @@
       "reason": "罕见或旧式用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-23"
 }

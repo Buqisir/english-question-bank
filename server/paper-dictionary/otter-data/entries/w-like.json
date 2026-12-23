@@ -371,7 +371,7 @@
     {
       "senseId": "w:like#s5",
       "pos": "conj.",
-      "glossZh": "好像（后接分句）",
+      "glossZh": "如同；正如；好像（后接分句）",
       "pronunciationId": "w:like#p-main",
       "note": "口语用法。",
       "origin": "gaokao",
@@ -492,6 +492,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:like#s-new-488758846befbe0a",
+      "pos": "adv.",
+      "glossZh": "（口语）说话停顿时的填充词",
+      "pronunciationId": "w:like#p-main",
+      "note": "It was, like, really hot.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -500,8 +514,8 @@
       "reason": "专门或古旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

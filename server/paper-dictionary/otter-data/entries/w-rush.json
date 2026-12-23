@@ -245,7 +245,7 @@
     {
       "senseId": "w:rush#s5",
       "pos": "v.",
-      "glossZh": "仓促做完",
+      "glossZh": "仓促地做；急着做",
       "pronunciationId": "w:rush#p-main",
       "origin": "mock",
       "counts": {
@@ -431,6 +431,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:rush#s-new-10bdf8a724eebeb9",
+      "pos": "v.",
+      "glossZh": "催促；使加快",
+      "pronunciationId": "w:rush#p-main",
+      "note": "Don’t rush me.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -439,7 +453,7 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,

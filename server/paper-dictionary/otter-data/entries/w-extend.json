@@ -358,6 +358,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:extend#s-new-daf80023138d041d",
+      "pos": "v.",
+      "glossZh": "延伸；延续（到某处或某个时间）",
+      "pronunciationId": "w:extend#p-main",
+      "note": "The road extends to the coast.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -366,6 +380,6 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-23"
 }
