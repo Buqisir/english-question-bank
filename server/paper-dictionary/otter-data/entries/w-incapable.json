@@ -1,0 +1,57 @@
+{
+  "entryId": "w:incapable",
+  "headword": "incapable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈkeɪpəbl/",
+    "us": "/ɪnˈkeɪpəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:incapable#p-main",
+      "ipa": {
+        "uk": "/ɪnˈkeɪpəbl/",
+        "us": "/ɪnˈkeɪpəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:incapable#s1",
+      "pos": "adj.",
+      "glossZh": "没有能力的；不能的",
+      "pronunciationId": "w:incapable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

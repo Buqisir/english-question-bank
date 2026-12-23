@@ -1,0 +1,72 @@
+{
+  "entryId": "w:antiquity",
+  "headword": "antiquity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:antique",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "antique",
+        "kind": "base",
+        "entryId": "w:antique"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ænˈtɪkwɪti/",
+    "us": "/ænˈtɪkwəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:antiquity#p-main",
+      "ipa": {
+        "uk": "/ænˈtɪkwɪti/",
+        "us": "/ænˈtɪkwəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:antiquity#s1",
+      "pos": "n.",
+      "glossZh": "古代；古老",
+      "pronunciationId": "w:antiquity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

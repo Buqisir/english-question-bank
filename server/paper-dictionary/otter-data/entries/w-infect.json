@@ -1,0 +1,86 @@
+{
+  "entryId": "w:infect",
+  "headword": "infect",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:infection",
+      "headword": "infection"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈfekt/",
+    "us": "/ɪnˈfekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:infect#p-main",
+      "ipa": {
+        "uk": "/ɪnˈfekt/",
+        "us": "/ɪnˈfekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "infects",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "infecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "infected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:infect#s1",
+      "pos": "v.",
+      "glossZh": "感染；传染",
+      "pronunciationId": "w:infect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

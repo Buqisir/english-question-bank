@@ -1698,5 +1698,29 @@
     "senseId": "w:year#s-new-a99d8d424888e00e",
     "pos": "n.",
     "glossZh": "年级；同一届学生"
+  },
+  "w:read#s-new-7ce7d9383c48206d": {
+    "entryId": "w:read",
+    "senseId": "w:read#s-new-7ce7d9383c48206d",
+    "pos": "n.",
+    "glossZh": "阅读；读书"
+  },
+  "w:read#s-new-f59ae642a7848b0a": {
+    "entryId": "w:read",
+    "senseId": "w:read#s-new-f59ae642a7848b0a",
+    "pos": "n.",
+    "glossZh": "（仪表的）读数"
+  },
+  "w:work#s-new-aa37237d046aa443": {
+    "entryId": "w:work",
+    "senseId": "w:work#s-new-aa37237d046aa443",
+    "pos": "adj.",
+    "glossZh": "工作的；有工作的"
+  },
+  "w:write#s-new-4b71b6e6b1cada83": {
+    "entryId": "w:write",
+    "senseId": "w:write#s-new-4b71b6e6b1cada83",
+    "pos": "n.",
+    "glossZh": "写作；写作技能"
   }
 }

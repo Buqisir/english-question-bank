@@ -1,0 +1,97 @@
+{
+  "entryId": "w:liken",
+  "headword": "liken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:like",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "like",
+        "kind": "base",
+        "entryId": "w:like"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪkən/",
+    "us": "/ˈlaɪkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:liken#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪkən/",
+        "us": "/ˈlaɪkən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "likened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "likens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "likening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:liken#s1",
+      "pos": "v.",
+      "glossZh": "把……比作",
+      "pronunciationId": "w:liken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

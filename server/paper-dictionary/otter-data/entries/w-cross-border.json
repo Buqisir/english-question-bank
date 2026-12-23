@@ -1,0 +1,72 @@
+{
+  "entryId": "w:cross-border",
+  "headword": "cross-border",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cross",
+        "kind": "part",
+        "entryId": "w:cross"
+      },
+      {
+        "text": "border",
+        "kind": "part",
+        "entryId": "w:border"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkrɒs ˈbɔːdə/",
+    "us": "/ˌkrɔːs ˈbɔːrdər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cross-border#p-main",
+      "ipa": {
+        "uk": "/ˌkrɒs ˈbɔːdə/",
+        "us": "/ˌkrɔːs ˈbɔːrdər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cross-border#s1",
+      "pos": "adj.",
+      "glossZh": "跨境的；跨国的",
+      "pronunciationId": "w:cross-border#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:human-made",
+  "headword": "human-made",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "human",
+        "kind": "part",
+        "entryId": "w:human"
+      },
+      {
+        "text": "made",
+        "kind": "part",
+        "entryId": "w:make"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhjuːmən ˈmeɪd/",
+    "us": "/ˌhjuːmən ˈmeɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:human-made#p-main",
+      "ipa": {
+        "uk": "/ˌhjuːmən ˈmeɪd/",
+        "us": "/ˌhjuːmən ˈmeɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:human-made#s1",
+      "pos": "adj.",
+      "glossZh": "人造的",
+      "pronunciationId": "w:human-made#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

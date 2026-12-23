@@ -2473,6 +2473,47 @@
     "w:filmmaker#s1": "电影制作人；电影创作者"
    },
    "reason": "两种拼写并成一个词条，义项取并集（BUB-596，指导 12-23 验收）"
+  },
+  "read": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "阅读；读书",
+     "form": "reading"
+    },
+    {
+     "pos": "n.",
+     "zh": "（仪表的）读数",
+     "form": "reading"
+    }
+   ],
+   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
+  },
+  "write": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "写作；写作技能",
+     "form": "writing"
+    }
+   ],
+   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
+  },
+  "work": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "工作的；有工作的",
+     "form": "working"
+    }
+   ],
+   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
+  },
+  "aesthetic": {
+   "gloss": {
+    "w:aesthetic#s2": "审美；美感；美学"
+   },
+   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
   }
  }
 }

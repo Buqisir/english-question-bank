@@ -1,0 +1,72 @@
+{
+  "entryId": "w:next-generation",
+  "headword": "next-generation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "next",
+        "kind": "part",
+        "entryId": "w:next"
+      },
+      {
+        "text": "generation",
+        "kind": "part",
+        "entryId": "w:generation"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnekst ˈdʒenəreɪʃn/",
+    "us": "/ˌnekst ˈdʒenəreɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:next-generation#p-main",
+      "ipa": {
+        "uk": "/ˌnekst ˈdʒenəreɪʃn/",
+        "us": "/ˌnekst ˈdʒenəreɪʃn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:next-generation#s1",
+      "pos": "adj.",
+      "glossZh": "下一代的；新一代的",
+      "pronunciationId": "w:next-generation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

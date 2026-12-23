@@ -1,0 +1,74 @@
+{
+  "entryId": "w:headfirst",
+  "headword": "headfirst",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      },
+      {
+        "text": "first",
+        "kind": "part",
+        "entryId": "w:first"
+      }
+    ]
+  },
+  "variants": [
+    "head-first"
+  ],
+  "ipa": {
+    "uk": "/ˈhedfɜːst/",
+    "us": "/ˈhedfɜːrst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headfirst#p-main",
+      "ipa": {
+        "uk": "/ˈhedfɜːst/",
+        "us": "/ˈhedfɜːrst/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headfirst#s1",
+      "pos": "adv.",
+      "glossZh": "头朝前地；一头扎进地",
+      "pronunciationId": "w:headfirst#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

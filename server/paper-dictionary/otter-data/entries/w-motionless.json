@@ -1,0 +1,72 @@
+{
+  "entryId": "w:motionless",
+  "headword": "motionless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:motion",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "motion",
+        "kind": "base",
+        "entryId": "w:motion"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊʃnləs/",
+    "us": "/ˈmoʊʃnləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motionless#p-main",
+      "ipa": {
+        "uk": "/ˈməʊʃnləs/",
+        "us": "/ˈmoʊʃnləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motionless#s1",
+      "pos": "adj.",
+      "glossZh": "一动不动的",
+      "pronunciationId": "w:motionless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

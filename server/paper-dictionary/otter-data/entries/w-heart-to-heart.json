@@ -1,0 +1,77 @@
+{
+  "entryId": "w:heart-to-heart",
+  "headword": "heart-to-heart",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "heart",
+        "kind": "part",
+        "entryId": "w:heart"
+      },
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "heart",
+        "kind": "part",
+        "entryId": "w:heart"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhɑːt ˈtuː hɑːt/",
+    "us": "/ˌhɑːrt ˈtuː hɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heart-to-heart#p-main",
+      "ipa": {
+        "uk": "/ˌhɑːt ˈtuː hɑːt/",
+        "us": "/ˌhɑːrt ˈtuː hɑːrt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heart-to-heart#s1",
+      "pos": "adj.",
+      "glossZh": "坦诚的；交心的",
+      "pronunciationId": "w:heart-to-heart#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

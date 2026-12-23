@@ -1,0 +1,85 @@
+{
+  "entryId": "w:job-hunting",
+  "headword": "job-hunting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "job",
+        "kind": "part",
+        "entryId": "w:job"
+      },
+      {
+        "text": "hunting",
+        "kind": "part",
+        "entryId": "w:hunt"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒɒb hʌntɪŋ/",
+    "us": "/ˈdʒɑːb hʌntɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:job-hunting#p-main",
+      "ipa": {
+        "uk": "/ˈdʒɒb hʌntɪŋ/",
+        "us": "/ˈdʒɑːb hʌntɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:job-hunting#s1",
+      "pos": "n.",
+      "glossZh": "找工作",
+      "pronunciationId": "w:job-hunting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:job-hunting#s2",
+      "pos": "adj.",
+      "glossZh": "找工作的",
+      "pronunciationId": "w:job-hunting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

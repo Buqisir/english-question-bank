@@ -1,0 +1,78 @@
+{
+  "entryId": "w:computerized",
+  "headword": "computerized",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:computer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "computer",
+        "kind": "base",
+        "entryId": "w:computer"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "computerised"
+  ],
+  "ipa": {
+    "uk": "/kəmˈpjuːtəraɪzd/",
+    "us": "/kəmˈpjuːtəraɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:computerized#p-main",
+      "ipa": {
+        "uk": "/kəmˈpjuːtəraɪzd/",
+        "us": "/kəmˈpjuːtəraɪzd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:computerized#s1",
+      "pos": "adj.",
+      "glossZh": "计算机化的",
+      "pronunciationId": "w:computerized#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

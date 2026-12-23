@@ -1,0 +1,79 @@
+{
+  "entryId": "w:handshake",
+  "headword": "handshake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      },
+      {
+        "text": "shake",
+        "kind": "part",
+        "entryId": "w:shake"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhænˌʃeɪk/",
+    "us": "/ˈhænˌʃeɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:handshake#p-main",
+      "ipa": {
+        "uk": "/ˈhænˌʃeɪk/",
+        "us": "/ˈhænˌʃeɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "handshakes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:handshake#s1",
+      "pos": "n.",
+      "glossZh": "握手",
+      "pronunciationId": "w:handshake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:fellowship",
+  "headword": "fellowship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fellow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fellow",
+        "kind": "base",
+        "entryId": "w:fellow"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfeləʃɪp/",
+    "us": "/ˈfeləʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fellowship#p-main",
+      "ipa": {
+        "uk": "/ˈfeləʃɪp/",
+        "us": "/ˈfeləʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fellowships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fellowship#s1",
+      "pos": "n.",
+      "glossZh": "友谊；伙伴关系",
+      "pronunciationId": "w:fellowship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fellowship#s2",
+      "pos": "n.",
+      "glossZh": "研究基金；奖学金",
+      "pronunciationId": "w:fellowship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

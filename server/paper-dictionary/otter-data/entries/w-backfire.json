@@ -1,0 +1,79 @@
+{
+  "entryId": "w:backfire",
+  "headword": "backfire",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bækˈfaɪə/",
+    "us": "/bækˈfaɪə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backfire#p-main",
+      "ipa": {
+        "uk": "/bækˈfaɪə/",
+        "us": "/bækˈfaɪə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backfires",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "backfiring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "backfired",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backfire#s1",
+      "pos": "v.",
+      "glossZh": "适得其反",
+      "pronunciationId": "w:backfire#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

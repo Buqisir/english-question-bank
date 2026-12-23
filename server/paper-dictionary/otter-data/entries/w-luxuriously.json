@@ -1,0 +1,72 @@
+{
+  "entryId": "w:luxuriously",
+  "headword": "luxuriously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:luxurious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "luxurious",
+        "kind": "base",
+        "entryId": "w:luxurious"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/lʌɡˈʒʊərɪəsli/",
+    "us": "/lʌɡˈʒʊriəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:luxuriously#p-main",
+      "ipa": {
+        "uk": "/lʌɡˈʒʊərɪəsli/",
+        "us": "/lʌɡˈʒʊriəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:luxuriously#s1",
+      "pos": "adv.",
+      "glossZh": "奢华地；舒适惬意地",
+      "pronunciationId": "w:luxuriously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

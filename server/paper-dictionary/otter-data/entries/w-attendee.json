@@ -1,0 +1,79 @@
+{
+  "entryId": "w:attendee",
+  "headword": "attendee",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attend",
+        "kind": "base",
+        "entryId": "w:attend"
+      },
+      {
+        "text": "ee",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌtenˈdiː/",
+    "us": "/əˌtenˈdiː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attendee#p-main",
+      "ipa": {
+        "uk": "/əˌtenˈdiː/",
+        "us": "/əˌtenˈdiː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "attendees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attendee#s1",
+      "pos": "n.",
+      "glossZh": "参加者；出席者",
+      "pronunciationId": "w:attendee#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

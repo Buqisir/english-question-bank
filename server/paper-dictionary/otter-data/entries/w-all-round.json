@@ -1,0 +1,85 @@
+{
+  "entryId": "w:all-round",
+  "headword": "all-round",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "all",
+        "kind": "part",
+        "entryId": "w:all"
+      },
+      {
+        "text": "round",
+        "kind": "part",
+        "entryId": "w:round"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːlˌraʊnd/",
+    "us": "/ˈɑːlˌraʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:all-round#p-main",
+      "ipa": {
+        "uk": "/ˈɑːlˌraʊnd/",
+        "us": "/ˈɑːlˌraʊnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:all-round#s1",
+      "pos": "adj.",
+      "glossZh": "全面的；多才多艺的",
+      "pronunciationId": "w:all-round#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:all-round#s2",
+      "pos": "adv.",
+      "glossZh": "全方位地",
+      "pronunciationId": "w:all-round#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

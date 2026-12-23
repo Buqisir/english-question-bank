@@ -1,0 +1,72 @@
+{
+  "entryId": "w:continental",
+  "headword": "continental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:continent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "continent",
+        "kind": "base",
+        "entryId": "w:continent"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒntɪˈnentl/",
+    "us": "/ˌkɑːntɪˈnentl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:continental#p-main",
+      "ipa": {
+        "uk": "/ˌkɒntɪˈnentl/",
+        "us": "/ˌkɑːntɪˈnentl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:continental#s1",
+      "pos": "adj.",
+      "glossZh": "大陆的",
+      "pronunciationId": "w:continental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

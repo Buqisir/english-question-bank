@@ -1,0 +1,79 @@
+{
+  "entryId": "w:marking",
+  "headword": "marking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mark",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mark",
+        "kind": "base",
+        "entryId": "w:mark"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːkɪŋ/",
+    "us": "/ˈmɑːrkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:marking#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːkɪŋ/",
+        "us": "/ˈmɑːrkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "markings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:marking#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）标记；斑纹",
+      "pronunciationId": "w:marking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

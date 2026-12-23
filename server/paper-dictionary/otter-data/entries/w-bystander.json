@@ -1,0 +1,83 @@
+{
+  "entryId": "w:bystander",
+  "headword": "bystander",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:stand",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "by",
+        "kind": "prefix"
+      },
+      {
+        "text": "stand",
+        "kind": "base",
+        "entryId": "w:stand"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbaɪstændə/",
+    "us": "/ˈbaɪstændər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bystander#p-main",
+      "ipa": {
+        "uk": "/ˈbaɪstændə/",
+        "us": "/ˈbaɪstændər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bystanders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bystander#s1",
+      "pos": "n.",
+      "glossZh": "旁观者",
+      "pronunciationId": "w:bystander#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

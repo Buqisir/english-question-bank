@@ -1,0 +1,57 @@
+{
+  "entryId": "w:headwaters",
+  "headword": "headwaters",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedwɔːtəz/",
+    "us": "/ˈhedwɔːtərz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headwaters#p-main",
+      "ipa": {
+        "uk": "/ˈhedwɔːtəz/",
+        "us": "/ˈhedwɔːtərz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headwaters#s1",
+      "pos": "n.",
+      "glossZh": "（河流的）源头",
+      "pronunciationId": "w:headwaters#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

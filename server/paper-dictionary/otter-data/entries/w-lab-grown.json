@@ -1,0 +1,72 @@
+{
+  "entryId": "w:lab-grown",
+  "headword": "lab-grown",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "lab",
+        "kind": "part",
+        "entryId": "w:lab"
+      },
+      {
+        "text": "grown",
+        "kind": "part",
+        "entryId": "w:grow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlæb ˈɡrəʊn/",
+    "us": "/ˌlæb ˈɡroʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lab-grown#p-main",
+      "ipa": {
+        "uk": "/ˌlæb ˈɡrəʊn/",
+        "us": "/ˌlæb ˈɡroʊn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lab-grown#s1",
+      "pos": "adj.",
+      "glossZh": "实验室培育的",
+      "pronunciationId": "w:lab-grown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

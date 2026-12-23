@@ -1,0 +1,72 @@
+{
+  "entryId": "w:dampness",
+  "headword": "dampness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:damp",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "damp",
+        "kind": "base",
+        "entryId": "w:damp"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdæmpnəs/",
+    "us": "/ˈdæmpnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dampness#p-main",
+      "ipa": {
+        "uk": "/ˈdæmpnəs/",
+        "us": "/ˈdæmpnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dampness#s1",
+      "pos": "n.",
+      "glossZh": "潮湿；湿气",
+      "pronunciationId": "w:dampness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

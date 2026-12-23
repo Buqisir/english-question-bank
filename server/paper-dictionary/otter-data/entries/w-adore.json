@@ -1,0 +1,86 @@
+{
+  "entryId": "w:adore",
+  "headword": "adore",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:adorable",
+      "headword": "adorable"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈdɔː/",
+    "us": "/əˈdor/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adore#p-main",
+      "ipa": {
+        "uk": "/əˈdɔː/",
+        "us": "/əˈdor/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "adores",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "adoring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "adored",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adore#s1",
+      "pos": "v.",
+      "glossZh": "非常喜爱；敬爱",
+      "pronunciationId": "w:adore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

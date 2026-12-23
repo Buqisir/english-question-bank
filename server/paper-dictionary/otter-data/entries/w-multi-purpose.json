@@ -1,0 +1,74 @@
+{
+  "entryId": "w:multi-purpose",
+  "headword": "multi-purpose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:purpose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "multi",
+        "kind": "prefix"
+      },
+      {
+        "text": "purpose",
+        "kind": "base",
+        "entryId": "w:purpose"
+      }
+    ]
+  },
+  "variants": [
+    "multipurpose"
+  ],
+  "ipa": {
+    "uk": "/ˌmʌlti ˈpɜːpəs/",
+    "us": "/ˌmʌlti ˈpɜːrpəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multi-purpose#p-main",
+      "ipa": {
+        "uk": "/ˌmʌlti ˈpɜːpəs/",
+        "us": "/ˌmʌlti ˈpɜːrpəs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multi-purpose#s1",
+      "pos": "adj.",
+      "glossZh": "多用途的",
+      "pronunciationId": "w:multi-purpose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:heartache",
+  "headword": "heartache",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "heart",
+        "kind": "part",
+        "entryId": "w:heart"
+      },
+      {
+        "text": "ache",
+        "kind": "part",
+        "entryId": "w:ache"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːteɪk/",
+    "us": "/ˈhɑːrteɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heartache#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːteɪk/",
+        "us": "/ˈhɑːrteɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "heartaches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heartache#s1",
+      "pos": "n.",
+      "glossZh": "心痛；悲伤",
+      "pronunciationId": "w:heartache#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

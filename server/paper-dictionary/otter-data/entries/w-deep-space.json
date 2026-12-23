@@ -1,0 +1,72 @@
+{
+  "entryId": "w:deep-space",
+  "headword": "deep-space",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "part",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "space",
+        "kind": "part",
+        "entryId": "w:space"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːp ˈspeɪs/",
+    "us": "/ˌdiːp ˈspeɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deep-space#p-main",
+      "ipa": {
+        "uk": "/ˌdiːp ˈspeɪs/",
+        "us": "/ˌdiːp ˈspeɪs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deep-space#s1",
+      "pos": "adj.",
+      "glossZh": "外太空的；深空的",
+      "pronunciationId": "w:deep-space#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

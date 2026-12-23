@@ -1,0 +1,79 @@
+{
+  "entryId": "w:life-or-death",
+  "headword": "life-or-death",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "life",
+        "kind": "part",
+        "entryId": "w:life"
+      },
+      {
+        "text": "or",
+        "kind": "part",
+        "entryId": "w:or"
+      },
+      {
+        "text": "death",
+        "kind": "part",
+        "entryId": "w:death"
+      }
+    ]
+  },
+  "variants": [
+    "life-and-death"
+  ],
+  "ipa": {
+    "uk": "/ˌlaɪf ˈɔː deθ/",
+    "us": "/ˌlaɪf ˈɔːr deθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:life-or-death#p-main",
+      "ipa": {
+        "uk": "/ˌlaɪf ˈɔː deθ/",
+        "us": "/ˌlaɪf ˈɔːr deθ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:life-or-death#s1",
+      "pos": "adj.",
+      "glossZh": "生死攸关的",
+      "pronunciationId": "w:life-or-death#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

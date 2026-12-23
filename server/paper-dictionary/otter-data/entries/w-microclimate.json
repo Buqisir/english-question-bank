@@ -1,0 +1,79 @@
+{
+  "entryId": "w:microclimate",
+  "headword": "microclimate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:climate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "micro",
+        "kind": "prefix"
+      },
+      {
+        "text": "climate",
+        "kind": "base",
+        "entryId": "w:climate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪkrəʊklaɪmət/",
+    "us": "/ˈmaɪkroʊklaɪmət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:microclimate#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪkrəʊklaɪmət/",
+        "us": "/ˈmaɪkroʊklaɪmət/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "microclimates",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:microclimate#s1",
+      "pos": "n.",
+      "glossZh": "小气候",
+      "pronunciationId": "w:microclimate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

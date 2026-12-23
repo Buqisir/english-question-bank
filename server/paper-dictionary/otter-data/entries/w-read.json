@@ -612,6 +612,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:read#s-new-7ce7d9383c48206d",
+      "pos": "n.",
+      "form": "reading",
+      "glossZh": "阅读；读书",
+      "pronunciationId": "w:read#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:read#s-new-f59ae642a7848b0a",
+      "pos": "n.",
+      "form": "reading",
+      "glossZh": "（仪表的）读数",
+      "pronunciationId": "w:read#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -624,8 +652,8 @@
       "reason": "俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:read-between-the-lines",
     "w:read-in",

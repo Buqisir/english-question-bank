@@ -1,0 +1,79 @@
+{
+  "entryId": "w:nightfall",
+  "headword": "nightfall",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "night",
+        "kind": "part",
+        "entryId": "w:night"
+      },
+      {
+        "text": "fall",
+        "kind": "part",
+        "entryId": "w:fall"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnaɪtfɒl/",
+    "us": "/ˈnaɪtfɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nightfall#p-main",
+      "ipa": {
+        "uk": "/ˈnaɪtfɒl/",
+        "us": "/ˈnaɪtfɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nightfalls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nightfall#s1",
+      "pos": "n.",
+      "glossZh": "黄昏；傍晚",
+      "pronunciationId": "w:nightfall#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:headlamp",
+  "headword": "headlamp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      },
+      {
+        "text": "lamp",
+        "kind": "part",
+        "entryId": "w:lamp"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedlæmp/",
+    "us": "/ˈhedlæmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headlamp#p-main",
+      "ipa": {
+        "uk": "/ˈhedlæmp/",
+        "us": "/ˈhedlæmp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "headlamps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headlamp#s1",
+      "pos": "n.",
+      "glossZh": "头灯；（汽车）前灯",
+      "pronunciationId": "w:headlamp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:doorman",
+  "headword": "doorman",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "door",
+        "kind": "part",
+        "entryId": "w:door"
+      },
+      {
+        "text": "man",
+        "kind": "part",
+        "entryId": "w:man"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɔːmən/",
+    "us": "/ˈdɔːrmən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doorman#p-main",
+      "ipa": {
+        "uk": "/ˈdɔːmən/",
+        "us": "/ˈdɔːrmən/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "doormen",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doorman#s1",
+      "pos": "n.",
+      "glossZh": "门童；看门人",
+      "pronunciationId": "w:doorman#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

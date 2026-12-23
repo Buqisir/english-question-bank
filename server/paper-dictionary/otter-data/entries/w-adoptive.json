@@ -1,0 +1,72 @@
+{
+  "entryId": "w:adoptive",
+  "headword": "adoptive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adopt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adopt",
+        "kind": "base",
+        "entryId": "w:adopt"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈdɒptɪv/",
+    "us": "/əˈdɑːptɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adoptive#p-main",
+      "ipa": {
+        "uk": "/əˈdɒptɪv/",
+        "us": "/əˈdɑːptɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adoptive#s1",
+      "pos": "adj.",
+      "glossZh": "收养的",
+      "pronunciationId": "w:adoptive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

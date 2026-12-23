@@ -1,0 +1,79 @@
+{
+  "entryId": "w:faraway",
+  "headword": "faraway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "far",
+        "kind": "part",
+        "entryId": "w:far"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:far-away",
+      "headword": "far away"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɑːrəweɪ/",
+    "us": "/ˈfɑːrəweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:faraway#p-main",
+      "ipa": {
+        "uk": "/ˈfɑːrəweɪ/",
+        "us": "/ˈfɑːrəweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "relatedPhrases": [
+    "w:far-away"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:faraway#s1",
+      "pos": "adj.",
+      "glossZh": "遥远的；出神的",
+      "pronunciationId": "w:faraway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

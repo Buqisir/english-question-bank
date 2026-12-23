@@ -1,0 +1,72 @@
+{
+  "entryId": "w:earthly",
+  "headword": "earthly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:earth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "earth",
+        "kind": "base",
+        "entryId": "w:earth"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɜːθli/",
+    "us": "/ˈɜːrθli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:earthly#p-main",
+      "ipa": {
+        "uk": "/ˈɜːθli/",
+        "us": "/ˈɜːrθli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:earthly#s1",
+      "pos": "adj.",
+      "glossZh": "尘世的；世间的",
+      "pronunciationId": "w:earthly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

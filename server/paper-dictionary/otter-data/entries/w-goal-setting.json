@@ -1,0 +1,72 @@
+{
+  "entryId": "w:goal-setting",
+  "headword": "goal-setting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "goal",
+        "kind": "part",
+        "entryId": "w:goal"
+      },
+      {
+        "text": "setting",
+        "kind": "part",
+        "entryId": "w:setting"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɡəʊl ˈsetɪŋ/",
+    "us": "/ˌɡoʊl ˈsetɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:goal-setting#p-main",
+      "ipa": {
+        "uk": "/ˌɡəʊl ˈsetɪŋ/",
+        "us": "/ˌɡoʊl ˈsetɪŋ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:goal-setting#s1",
+      "pos": "n.",
+      "glossZh": "设定目标",
+      "pronunciationId": "w:goal-setting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:forgetfulness",
+  "headword": "forgetfulness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:forgetful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "forgetful",
+        "kind": "base",
+        "entryId": "w:forgetful"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fəˈɡetflnəs/",
+    "us": "/fərˈɡetflnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:forgetfulness#p-main",
+      "ipa": {
+        "uk": "/fəˈɡetflnəs/",
+        "us": "/fərˈɡetflnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:forgetfulness#s1",
+      "pos": "n.",
+      "glossZh": "健忘",
+      "pronunciationId": "w:forgetfulness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

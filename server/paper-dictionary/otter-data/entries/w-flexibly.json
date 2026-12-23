@@ -1,0 +1,72 @@
+{
+  "entryId": "w:flexibly",
+  "headword": "flexibly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flexible",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "flexible",
+        "kind": "base",
+        "entryId": "w:flexible"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfleksəbli/",
+    "us": "/ˈfleksəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flexibly#p-main",
+      "ipa": {
+        "uk": "/ˈfleksəbli/",
+        "us": "/ˈfleksəbli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flexibly#s1",
+      "pos": "adv.",
+      "glossZh": "灵活地",
+      "pronunciationId": "w:flexibly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -3238,6 +3238,33 @@
     },
     "swap": "「只是美妙」把称赞说成了贬低"
    }
+  },
+  "w:fellowship": {
+   "s1/s2": {
+    "examples": {
+     "w:fellowship#s1": "They enjoyed the fellowship of other hikers.",
+     "w:fellowship#s2": "She won a research fellowship."
+    },
+    "swap": "前者是人与人的情谊，后者是资助，互换后都读不通。"
+   }
+  },
+  "w:flyer": {
+   "s1/s2": {
+    "examples": {
+     "w:flyer#s1": "He handed out flyers for the concert.",
+     "w:flyer#s2": "Frequent flyers can use the lounge."
+    },
+    "swap": "前者是传单，后者是人，互换后都读不通。"
+   }
+  },
+  "w:instrumentation": {
+   "s1/s2": {
+    "examples": {
+     "w:instrumentation#s1": "The spacecraft's instrumentation measures heat.",
+     "w:instrumentation#s2": "The song has rich instrumentation."
+    },
+    "swap": "前者是测量用的仪器，后者是音乐里乐器的安排，互换后都读不通。"
+   }
   }
  },
  "pending": {

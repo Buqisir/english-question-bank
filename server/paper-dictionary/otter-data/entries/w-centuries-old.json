@@ -1,0 +1,72 @@
+{
+  "entryId": "w:centuries-old",
+  "headword": "centuries-old",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "centuries",
+        "kind": "part",
+        "entryId": "w:century"
+      },
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsentʃəriz ˈəʊld/",
+    "us": "/ˌsentʃəriz ˈoʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:centuries-old#p-main",
+      "ipa": {
+        "uk": "/ˌsentʃəriz ˈəʊld/",
+        "us": "/ˌsentʃəriz ˈoʊld/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:centuries-old#s1",
+      "pos": "adj.",
+      "glossZh": "有几百年历史的",
+      "pronunciationId": "w:centuries-old#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

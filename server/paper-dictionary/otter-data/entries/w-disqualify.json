@@ -1,0 +1,94 @@
+{
+  "entryId": "w:disqualify",
+  "headword": "disqualify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:qualify",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "qualify",
+        "kind": "base",
+        "entryId": "w:qualify"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈkwɒlɪfaɪ/",
+    "us": "/dɪsˈkwɔːləfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disqualify#p-main",
+      "ipa": {
+        "uk": "/dɪsˈkwɒlɪfaɪ/",
+        "us": "/dɪsˈkwɔːləfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disqualifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disqualifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disqualified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disqualify#s1",
+      "pos": "v.",
+      "glossZh": "取消……的资格",
+      "pronunciationId": "w:disqualify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

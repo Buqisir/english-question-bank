@@ -1,0 +1,59 @@
+{
+  "entryId": "w:judgmental",
+  "headword": "judgmental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "judgemental"
+  ],
+  "ipa": {
+    "uk": "/dʒʌdʒˈmentl/",
+    "us": "/ˌdʒʌdʒˈmentl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:judgmental#p-main",
+      "ipa": {
+        "uk": "/dʒʌdʒˈmentl/",
+        "us": "/ˌdʒʌdʒˈmentl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:judgmental#s1",
+      "pos": "adj.",
+      "glossZh": "爱评判人的；苛责的",
+      "pronunciationId": "w:judgmental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

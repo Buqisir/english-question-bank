@@ -1,0 +1,79 @@
+{
+  "entryId": "w:e-bike",
+  "headword": "e-bike",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bike",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "e",
+        "kind": "prefix"
+      },
+      {
+        "text": "bike",
+        "kind": "base",
+        "entryId": "w:bike"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːbaɪk/",
+    "us": "/ˈiːbaɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:e-bike#p-main",
+      "ipa": {
+        "uk": "/ˈiːbaɪk/",
+        "us": "/ˈiːbaɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "e-bikes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:e-bike#s1",
+      "pos": "n.",
+      "glossZh": "电动自行车",
+      "pronunciationId": "w:e-bike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:blackbird",
+  "headword": "blackbird",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "black",
+        "kind": "part",
+        "entryId": "w:black"
+      },
+      {
+        "text": "bird",
+        "kind": "part",
+        "entryId": "w:bird"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblakbəːd/",
+    "us": "/ˈblækˌbərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blackbird#p-main",
+      "ipa": {
+        "uk": "/ˈblakbəːd/",
+        "us": "/ˈblækˌbərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blackbirds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blackbird#s1",
+      "pos": "n.",
+      "glossZh": "乌鸫（一种黑色的鸟）",
+      "pronunciationId": "w:blackbird#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

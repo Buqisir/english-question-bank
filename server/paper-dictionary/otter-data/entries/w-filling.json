@@ -1,0 +1,95 @@
+{
+  "entryId": "w:filling",
+  "headword": "filling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fill",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fill",
+        "kind": "base",
+        "entryId": "w:fill"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪlɪŋ/",
+    "us": "/ˈfɪlɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:filling#p-main",
+      "ipa": {
+        "uk": "/ˈfɪlɪŋ/",
+        "us": "/ˈfɪlɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "fillings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:filling#s1",
+      "pos": "n.",
+      "glossZh": "馅；填充物；补牙的材料",
+      "pronunciationId": "w:filling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:filling#s2",
+      "pos": "adj.",
+      "glossZh": "（食物）管饱的",
+      "pronunciationId": "w:filling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dropping",
+  "headword": "dropping",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:drop",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "drop",
+        "kind": "base",
+        "entryId": "w:drop"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdrɒpɪŋ/",
+    "us": "/ˈdrɑːpɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dropping#p-main",
+      "ipa": {
+        "uk": "/ˈdrɒpɪŋ/",
+        "us": "/ˈdrɑːpɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "droppings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dropping#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）（鸟兽的）粪便",
+      "pronunciationId": "w:dropping#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

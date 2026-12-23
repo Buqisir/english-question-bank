@@ -1,0 +1,72 @@
+{
+  "entryId": "w:far-off",
+  "headword": "far-off",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "far",
+        "kind": "part",
+        "entryId": "w:far"
+      },
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfɑːr ˈɒf/",
+    "us": "/ˌfɑːr ˈɔːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:far-off#p-main",
+      "ipa": {
+        "uk": "/ˌfɑːr ˈɒf/",
+        "us": "/ˌfɑːr ˈɔːf/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:far-off#s1",
+      "pos": "adj.",
+      "glossZh": "遥远的",
+      "pronunciationId": "w:far-off#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

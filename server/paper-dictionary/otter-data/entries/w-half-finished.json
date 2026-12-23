@@ -1,0 +1,72 @@
+{
+  "entryId": "w:half-finished",
+  "headword": "half-finished",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "half",
+        "kind": "part",
+        "entryId": "w:half"
+      },
+      {
+        "text": "finished",
+        "kind": "part",
+        "entryId": "w:finish"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhɑːf ˈfɪnɪʃt/",
+    "us": "/ˌhæf ˈfɪnɪʃt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:half-finished#p-main",
+      "ipa": {
+        "uk": "/ˌhɑːf ˈfɪnɪʃt/",
+        "us": "/ˌhæf ˈfɪnɪʃt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:half-finished#s1",
+      "pos": "adj.",
+      "glossZh": "半完成的；未做完的",
+      "pronunciationId": "w:half-finished#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

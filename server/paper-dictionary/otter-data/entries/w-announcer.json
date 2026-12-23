@@ -1,0 +1,79 @@
+{
+  "entryId": "w:announcer",
+  "headword": "announcer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:announce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "announce",
+        "kind": "base",
+        "entryId": "w:announce"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈnaʊnsə/",
+    "us": "/əˈnaʊnsər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:announcer#p-main",
+      "ipa": {
+        "uk": "/əˈnaʊnsə/",
+        "us": "/əˈnaʊnsər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "announcers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:announcer#s1",
+      "pos": "n.",
+      "glossZh": "播音员；广播员",
+      "pronunciationId": "w:announcer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

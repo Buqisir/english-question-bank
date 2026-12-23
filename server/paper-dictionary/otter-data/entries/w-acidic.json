@@ -1,0 +1,72 @@
+{
+  "entryId": "w:acidic",
+  "headword": "acidic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:acid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "acid",
+        "kind": "base",
+        "entryId": "w:acid"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈsɪdɪk/",
+    "us": "/əˈsɪdɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:acidic#p-main",
+      "ipa": {
+        "uk": "/əˈsɪdɪk/",
+        "us": "/əˈsɪdɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:acidic#s1",
+      "pos": "adj.",
+      "glossZh": "酸性的；酸的",
+      "pronunciationId": "w:acidic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

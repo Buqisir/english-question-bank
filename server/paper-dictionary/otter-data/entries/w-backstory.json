@@ -1,0 +1,79 @@
+{
+  "entryId": "w:backstory",
+  "headword": "backstory",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "back",
+        "kind": "part",
+        "entryId": "w:back"
+      },
+      {
+        "text": "story",
+        "kind": "part",
+        "entryId": "w:story"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbækˌstɔːri/",
+    "us": "/ˈbækˌstɔːri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backstory#p-main",
+      "ipa": {
+        "uk": "/ˈbækˌstɔːri/",
+        "us": "/ˈbækˌstɔːri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backstories",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backstory#s1",
+      "pos": "n.",
+      "glossZh": "（人物的）背景故事",
+      "pronunciationId": "w:backstory#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:nightlife",
+  "headword": "nightlife",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "night",
+        "kind": "part",
+        "entryId": "w:night"
+      },
+      {
+        "text": "life",
+        "kind": "part",
+        "entryId": "w:life"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnaɪtˌlaɪf/",
+    "us": "/ˈnaɪtˌlaɪf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nightlife#p-main",
+      "ipa": {
+        "uk": "/ˈnaɪtˌlaɪf/",
+        "us": "/ˈnaɪtˌlaɪf/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nightlives",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "nightlifes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nightlife#s1",
+      "pos": "n.",
+      "glossZh": "夜生活",
+      "pronunciationId": "w:nightlife#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

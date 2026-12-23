@@ -1,0 +1,72 @@
+{
+  "entryId": "w:masterful",
+  "headword": "masterful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:master",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "master",
+        "kind": "base",
+        "entryId": "w:master"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːstəfl/",
+    "us": "/ˈmæstərfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:masterful#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːstəfl/",
+        "us": "/ˈmæstərfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:masterful#s1",
+      "pos": "adj.",
+      "glossZh": "技艺高超的",
+      "pronunciationId": "w:masterful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,64 @@
+{
+  "entryId": "w:front-runner",
+  "headword": "front-runner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfrʌnt rʌnə/",
+    "us": "/ˈfrʌnt rʌnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:front-runner#p-main",
+      "ipa": {
+        "uk": "/ˈfrʌnt rʌnə/",
+        "us": "/ˈfrʌnt rʌnər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "front-runners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:front-runner#s1",
+      "pos": "n.",
+      "glossZh": "领先者；最有希望的人选",
+      "pronunciationId": "w:front-runner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

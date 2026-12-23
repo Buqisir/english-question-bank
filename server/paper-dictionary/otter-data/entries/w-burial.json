@@ -1,0 +1,79 @@
+{
+  "entryId": "w:burial",
+  "headword": "burial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bury",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bury",
+        "kind": "base",
+        "entryId": "w:bury"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈberɪəl/",
+    "us": "/ˈberiəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:burial#p-main",
+      "ipa": {
+        "uk": "/ˈberɪəl/",
+        "us": "/ˈberiəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "burials",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:burial#s1",
+      "pos": "n.",
+      "glossZh": "埋葬；葬礼",
+      "pronunciationId": "w:burial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

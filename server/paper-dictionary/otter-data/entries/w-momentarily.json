@@ -1,0 +1,76 @@
+{
+  "entryId": "w:momentarily",
+  "headword": "momentarily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:moment",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "moment",
+        "kind": "base",
+        "entryId": "w:moment"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊməntərəli/",
+    "us": "/ˈmoʊməntərəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:momentarily#p-main",
+      "ipa": {
+        "uk": "/ˈməʊməntərəli/",
+        "us": "/ˈmoʊməntərəli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:momentarily#s1",
+      "pos": "adv.",
+      "glossZh": "短暂地；片刻",
+      "pronunciationId": "w:momentarily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

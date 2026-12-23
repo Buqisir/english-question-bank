@@ -1,0 +1,85 @@
+{
+  "entryId": "w:enrollment",
+  "headword": "enrollment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:roll",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "roll",
+        "kind": "base",
+        "entryId": "w:roll"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "enrolment"
+  ],
+  "ipa": {
+    "uk": "/ənˈrəʊlmənt/",
+    "us": "/ənˈrolmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enrollment#p-main",
+      "ipa": {
+        "uk": "/ənˈrəʊlmənt/",
+        "us": "/ənˈrolmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enrolments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enrollment#s1",
+      "pos": "n.",
+      "glossZh": "注册；招生；入学人数",
+      "pronunciationId": "w:enrollment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

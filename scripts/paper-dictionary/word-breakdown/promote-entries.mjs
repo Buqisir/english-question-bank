@@ -16,6 +16,7 @@
 //   拆词表 rootOf（课标只收了派生词的词根）照 12-16 做法标 curriculumRoot。
 //   分类器（strayWord）判成超纲（offList）的词一律 offSyllabus：进索引、有词条，但仍算超纲（BUB-596）。
 //   scope 行写 offSyllabus: true 的也是：拼法碰巧拆得开、其实不是派生的（deliberate 拆成 liberate、modesty 拆成 mode）。
+//   分类器没拆开、其实看得出意思的（granddad、high-tech、winery），scope 行写 tier 直接定档。
 // - scope 的行可带 entryId（编号被同写法短语占用时另起）、variants（mould）、forms（底层词典缺的变形 [{form,tags}]）；scope.sharedForms 定同形词归属：
 //   both 两边作候选（默认）、own 独占给同形词头、写词条 id 就只给那一条（dropping 只归 w:drop）。
 // - morphology：拆词表里的拆法（parts、base、phrase、related），词条页标题下显示构词行；只释义词没有。
@@ -347,7 +348,7 @@ function buildEntry(word) {
       ...link(row.phrase) ? { phrase: link(row.phrase) } : {} }
       : row.kind !== 'compound' && row.parts && link(row.base) ? { kind: 'derivation',
         parts: row.parts.map(([text, kind]) => ({ text, kind, ...kind === 'base' ? { entryId: row.base } : {} })) } : null
-  const indexTier = row.kind === 'rootOf' ? null : classify(word).coverage === 'offList' || scopeByWord.get(word)?.offSyllabus ? 'offSyllabus' : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
+  const indexTier = row.kind === 'rootOf' ? null : scopeByWord.get(word)?.tier ? scopeByWord.get(word).tier : classify(word).coverage === 'offList' || scopeByWord.get(word)?.offSyllabus ? 'offSyllabus' : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
   // 部件不全的合成词、词根不在的派生词：照常进索引，只是不显示构词行。
   const entry = {
     entryId, headword: word, kind: 'word', lists: [],
