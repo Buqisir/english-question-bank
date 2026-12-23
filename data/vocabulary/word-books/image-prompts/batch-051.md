@@ -2,7 +2,7 @@
 
 第 051 批 = 高中词书每张卡补到三张图的最后一批（BUB-544，Owner 12-22 22:57 PT「这个补一下吧」），接第 050 批：余下 139 张卡，共 276 张，主图已经是新画的，这里补复习时换着看的图。每条 slot="rotation"，例句和场景类别都和这张卡的主图（primary 字段）、已有替换图不同。这些词多半抽象，画面都换成了看得见的一刻，请以 draw.clue 那部分为主体。没有补的：breast（不适合画给学生），BC、AD（只有数字），external s1（要并进 s2），applaud s2、symphony s3、noble s1、export s1、murder s1、liberation s2、abuse s1（词典整理后会去掉）；external s1、target s4 等合并上线时接 external s2、target s1 的图，anyhow、regardless、p.m.（连接语和单位，不出替换图），abuse s3（画出来就是伤害人）。seq 有 8 个空号，跳过。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 37 / 多人 142 / 只有手 23 / 无人 74（无人或只有手 35.1%）。
+统计：一个人 38 / 多人 141 / 只有手 23 / 无人 74（无人或只有手 35.1%）。
 
 | # | 词 | 义项 | 第几张 | 例句 | 人 | 场景 | 画面 | 现在的主图 |
 |---|---|---|---|---|---|---|---|---|
@@ -194,7 +194,7 @@
 | 186 | sour | adj. 酸的 | 2 | These green plums are still sour. | people | nature | Under a fruit tree a grandfather and his grandson each hold a bitten plum and screw up their faces, a basket of small hard plums at their feet. | eqb-v3 home/people：The unripe apples were too sour for the baby. |
 | 187 | envy | n. 羡慕之情 | 1 | She looked at her friend's long curls with envy. | people | public | In a hair salon a girl with short straight hair stares with a long face at the thick long curls of the girl in the next chair. | eqb-v3 -/people：She felt envy when her sister won the prize. |
 | 188 | envy | n. 羡慕之情 | 2 | The little dog watched the big dog's bone with envy. | none | home | On a kitchen floor a small dog with an empty bowl gazes at a huge bone between the paws of a big dog. | eqb-v3 -/people：She felt envy when her sister won the prize. |
-| 189 | occupation | n. 职业；工作 | 1 | Driving the school bus is her occupation. | people | travel | A woman in a driver's cap sits behind the big wheel of a school bus and smiles at the children climbing in. | eqb-v3 public/people：Nursing is a rewarding occupation that helps many people every day. |
+| 189 | occupation | n. 职业；工作 | 1 | Making candles by hand is her occupation. | person | work | In a workshop a woman dips a row of hanging candles into a deep pot of wax, a rack full of finished candles behind her. | eqb-v3 public/people：Nursing is a rewarding occupation that helps many people every day. |
 | 190 | occupation | n. 职业；工作 | 2 | Parents came to talk about their occupations. | people | school | At the front of a classroom stand a firefighter with a helmet, a baker with a tray of bread and a vet with a rabbit, children looking on. | eqb-v3 public/people：Nursing is a rewarding occupation that helps many people every day. |
 | 191 | worthy | adj. 值得认真对待的 | 1 | The mayor said the children's plan was worthy of attention. | people | public | In a town office a mayor with a chain round her neck bends down to study a cardboard model of a playground that two children have brought. | eqb-v3 sport/people：She is a worthy opponent who always plays fair. |
 | 192 | worthy | adj. 值得认真对待的 | 2 | They are collecting money for a worthy cause. | people | street | On a pavement two students with collecting tins and a rescued dog in a bandage thank a woman who drops in a coin. | eqb-v3 sport/people：She is a worthy opponent who always plays fair. |

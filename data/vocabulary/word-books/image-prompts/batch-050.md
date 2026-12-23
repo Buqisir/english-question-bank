@@ -2,7 +2,7 @@
 
 第 050 批 = 高中词书每张卡补到三张图（BUB-544，Owner 12-22 22:57 PT「这个补一下吧」），接第 049 批：按书序取前 153 张卡，共 275 张，主图已经是新画的，这里补复习时换着看的图。每条 slot="rotation"，例句和场景类别都和这张卡的主图（primary 字段）、已有替换图不同。这些词多半抽象，画面都换成了看得见的一刻，请以 draw.clue 那部分为主体。没有补的：structure s3（借用 building 的图）、target s4（要并进 s1）。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 49 / 多人 143 / 只有手 28 / 无人 55（无人或只有手 30.2%）。
+统计：一个人 50 / 多人 142 / 只有手 28 / 无人 55（无人或只有手 30.2%）。
 
 | # | 词 | 义项 | 第几张 | 例句 | 人 | 场景 | 画面 | 现在的主图 |
 |---|---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | 4 | power | v. 为……提供运行所需的技术支持 | 1 | This little robot is powered by a simple program. | hands | school | On a classroom desk one hand taps coloured-block shapes on a laptop screen while a small robot on wheels beside it rolls forward, a cable coiled on the desk. | eqb-v3 public/people：The museum's talking guide is powered by AI. |
 | 5 | power | v. 为……提供运行所需的技术支持 | 2 | The farm's watering system is powered by smart software. | none | nature | In a field of young plants rows of sprinklers spray by themselves beside a small box with an antenna and a sensor stuck in the soil. | eqb-v3 public/people：The museum's talking guide is powered by AI. |
 | 6 | within | prep. 在某时限以内 | 2 | The flower opens and closes within a day. | none | nature | On one low plant by a stone wall a wide open flower faces the noon sun, and yesterday's flowers hang closed and dry on the same stem. | eqb-v3 close-up/none：The pan was too hot and the bread turned black within seconds. |
-| 7 | regular | n. 常驻成员 | 2 | The old man is a regular on the early bus. | people | travel | On a bus at dawn the driver raises a hand to greet an old man in a cap stepping in with his cushion under his arm, his usual front seat still free, the other seats almost empty. | eqb-v3 sport/person：He is a regular on the school basketball team. |
+| 7 | regular | n. 常驻成员 | 2 | The cat is a regular at the fish stall. | person | travel | At a harbour fish stall the fishmonger bends down and sets a small dish before a cat waiting on its usual upturned crate, boats behind. | eqb-v3 sport/person：He is a regular on the school basketball team. |
 | 8 | responsibility | n. 对后果的责任 | 2 | She took responsibility for the spilt paint. | people | school | In an art room a girl raises her hand beside a tipped paint pot and a classmate's spoiled picture, clean paper and a brush ready in front of her. | eqb-v3 street/people：Taking responsibility for mistakes is a positive step, but don’t beat yourself up about them. |
 | 9 | estimate | n. 估计值 | 2 | His estimate of the tree's height was very close. | hands | nature | In a meadow a hand holds up a pencil at arm's length against a tall tree far away, the thumb marking its height on the pencil. | eqb-v3 school/people：My estimate of the sweets in the jar was the closest. |
 | 10 | professional | adj. 职业上的 | 2 | The pilot told the students about her professional life. | people | school | In a classroom a woman in a pilot's uniform with her cap under her arm lifts a model plane as she talks, students leaning forward at their desks. | eqb-v3 home/person：She takes professional training courses online. |
