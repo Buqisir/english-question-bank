@@ -1410,5 +1410,95 @@
     "pos": "adj.",
     "glossZh": "（肠胃）不舒服的",
     "note": "an upset stomach。"
+  },
+  "w:burn#s-new-9e2cc77835fa8983": {
+    "entryId": "w:burn",
+    "senseId": "w:burn#s-new-9e2cc77835fa8983",
+    "pos": "adj.",
+    "glossZh": "（愿望、问题等）强烈的；急切的"
+  },
+  "w:clear#s-new-e86ffd7079ddc2f1": {
+    "entryId": "w:clear",
+    "senseId": "w:clear#s-new-e86ffd7079ddc2f1",
+    "pos": "n.",
+    "glossZh": "林中空地"
+  },
+  "w:exam#s-new-cac99fc332c2ae7b": {
+    "entryId": "w:exam",
+    "senseId": "w:exam#s-new-cac99fc332c2ae7b",
+    "pos": "n.",
+    "glossZh": "仔细检查；审视"
+  },
+  "w:ice#s-new-480ebc5ac1b71d19": {
+    "entryId": "w:ice",
+    "senseId": "w:ice#s-new-480ebc5ac1b71d19",
+    "pos": "adj.",
+    "glossZh": "冰镇的；加冰的"
+  },
+  "w:learn#s-new-3a55d43c16250039": {
+    "entryId": "w:learn",
+    "senseId": "w:learn#s-new-3a55d43c16250039",
+    "pos": "adj.",
+    "glossZh": "博学的"
+  },
+  "w:lose#s-new-77976bced66cbec6": {
+    "entryId": "w:lose",
+    "senseId": "w:lose#s-new-77976bced66cbec6",
+    "pos": "adj.",
+    "glossZh": "（战斗、比赛）注定失败的；失败一方的"
+  },
+  "w:open#s-new-8ac4c9345d78a8ec": {
+    "entryId": "w:open",
+    "senseId": "w:open#s-new-8ac4c9345d78a8ec",
+    "pos": "n.",
+    "glossZh": "（职位、名额的）空缺；机会"
+  },
+  "w:open#s-new-c1af680aac53105d": {
+    "entryId": "w:open",
+    "senseId": "w:open#s-new-c1af680aac53105d",
+    "pos": "n.",
+    "glossZh": "开幕；开业；开头"
+  },
+  "w:reserve#s-new-e84e19f1c162dd57": {
+    "entryId": "w:reserve",
+    "senseId": "w:reserve#s-new-e84e19f1c162dd57",
+    "pos": "adj.",
+    "glossZh": "（对看法、计划）持保留态度的"
+  },
+  "w:resign#s-new-2b2424bd9c1a6ebe": {
+    "entryId": "w:resign",
+    "senseId": "w:resign#s-new-2b2424bd9c1a6ebe",
+    "pos": "adj.",
+    "glossZh": "无可奈何的；顺从的"
+  },
+  "w:strike#s-new-1e4ce065cb1d320c": {
+    "entryId": "w:strike",
+    "senseId": "w:strike#s-new-1e4ce065cb1d320c",
+    "pos": "adj.",
+    "glossZh": "受（疾病、贫困、灾难）折磨的"
+  },
+  "w:sweep#s-new-b765b31bf96794d2": {
+    "entryId": "w:sweep",
+    "senseId": "w:sweep#s-new-b765b31bf96794d2",
+    "pos": "adj.",
+    "glossZh": "影响广泛的；大规模的"
+  },
+  "w:tower#s-new-f76946bcd0cf1b4b": {
+    "entryId": "w:tower",
+    "senseId": "w:tower#s-new-f76946bcd0cf1b4b",
+    "pos": "adj.",
+    "glossZh": "（人物、成就）杰出的"
+  },
+  "w:try#s-new-a6ac902d5c8f93a8": {
+    "entryId": "w:try",
+    "senseId": "w:try#s-new-a6ac902d5c8f93a8",
+    "pos": "adj.",
+    "glossZh": "难熬的；使人厌烦的"
+  },
+  "w:visit#s-new-0c0891fb71d7dda5": {
+    "entryId": "w:visit",
+    "senseId": "w:visit#s-new-0c0891fb71d7dda5",
+    "pos": "adj.",
+    "glossZh": "来访的；（球队）客队的"
   }
 }

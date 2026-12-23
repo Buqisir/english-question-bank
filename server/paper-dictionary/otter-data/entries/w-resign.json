@@ -74,6 +74,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:resign#s-new-2b2424bd9c1a6ebe",
+      "pos": "adj.",
+      "form": "resigned",
+      "glossZh": "无可奈何的；顺从的",
+      "pronunciationId": "w:resign#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -82,8 +96,8 @@
       "reason": "旧式用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

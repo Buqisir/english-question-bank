@@ -380,6 +380,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:sweep#s-new-b765b31bf96794d2",
+      "pos": "adj.",
+      "form": "sweeping",
+      "glossZh": "影响广泛的；大规模的",
+      "pronunciationId": "w:sweep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -388,8 +402,8 @@
       "reason": "专门义或固定用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

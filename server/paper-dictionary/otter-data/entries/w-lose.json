@@ -320,6 +320,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:lose#s-new-77976bced66cbec6",
+      "pos": "adj.",
+      "form": "losing",
+      "glossZh": "（战斗、比赛）注定失败的；失败一方的",
+      "pronunciationId": "w:lose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -328,8 +342,8 @@
       "reason": "真题无证"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

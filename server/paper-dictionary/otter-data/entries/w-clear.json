@@ -508,6 +508,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:clear#s-new-e86ffd7079ddc2f1",
+      "pos": "n.",
+      "form": "clearing",
+      "glossZh": "林中空地",
+      "pronunciationId": "w:clear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -520,8 +534,8 @@
       "reason": "通常应独立查 clearing"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:clear-away",
     "w:clear-out",

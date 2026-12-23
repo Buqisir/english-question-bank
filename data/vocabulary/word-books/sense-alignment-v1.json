@@ -4102,7 +4102,7 @@
 {"gaokaoEntryId":"gaokao-frequency-2841-orbit","headword":"orbit","teachingSense":"轨道","entryId":"w:orbit","senseId":"w:orbit#s1","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-2842-prospect","headword":"prospect","teachingSense":"前途","entryId":"w:prospect","senseId":"w:prospect#s2","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-2843-pub","headword":"pub","teachingSense":"酒吧","entryId":"w:pub","senseId":"w:pub#s1","method":"single-sense","score":null},
-{"gaokaoEntryId":"gaokao-frequency-2844-resign","headword":"resign","teachingSense":"辞职","entryId":"w:resign","senseId":"w:resign#s2","method":"single-sense","score":null},
+{"gaokaoEntryId":"gaokao-frequency-2844-resign","headword":"resign","teachingSense":"辞职","entryId":"w:resign","senseId":"w:resign#s2","method":"rule","score":1},
 {"gaokaoEntryId":"gaokao-frequency-2845-rigid","headword":"rigid","teachingSense":"死板的","entryId":"w:rigid","senseId":"w:rigid#s3","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-2846-salty","headword":"salty","teachingSense":"含盐的","entryId":"w:salty","senseId":"w:salty#s2","method":"rule","score":1},
 {"gaokaoEntryId":"gaokao-frequency-2846-salty","headword":"salty","teachingSense":"咸","entryId":"w:salty","senseId":"w:salty#s1","method":"review","score":null},
