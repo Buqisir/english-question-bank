@@ -68,7 +68,7 @@ export function createExtraEntryCards({ doc, lemmas, breakdowns = {} }) {
   function findId(surface) {
     const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‘’]/gu, "'").replace(/[‐‑]/gu, '-')
     // 编号只收 a–z：résumé、Galápagos 去掉重音再找；去掉就成了另一个词的不找（lamé 不是 lame）。
-    if (ACCENT_MATTERS.has(word)) return null
+    if (ACCENT_MATTERS.has(word.replace(/'?s$/u, ''))) return null
     const plain = word.normalize('NFD').replace(/\p{M}/gu, '')
     if (!/^[a-z][a-z'-]*$/u.test(plain)) return null
     const base = nounPossessiveBase(plain)

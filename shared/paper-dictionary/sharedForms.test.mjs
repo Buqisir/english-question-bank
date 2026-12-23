@@ -8,7 +8,7 @@ const adjectives = new Set(['frank', 'longer', 'social', 'dead', 'green'])
 const side = (sentence, form) => {
   const at = sentence.toLowerCase().indexOf(form)
   return sharedFormSide(form, { ...neighbourWords(sentence, at, at + form.length), isAdjective: word => adjectives.has(word),
-    canDescribe: word => adjectives.has(word) || ['american', 'african', 'mark'].includes(word), isKnown: word => !names.has(word) })
+    canDescribe: word => adjectives.has(word) || ['american', 'african', 'mark', 'veteran', 'western'].includes(word), isKnown: word => !names.has(word) })
 }
 
 test('lives、leaves 看前后的词分名词和动词（真实卷面句）', () => {
@@ -25,6 +25,7 @@ test('lives、leaves 看前后的词分名词和动词（真实卷面句）', ()
     ['They saved American lives.', 'lives', 'noun'], ['Millions of African lives', 'lives', 'noun'], ['In Canada, leaves turn red', 'leaves', 'noun'],
     ['In London, lives were lost', 'lives', 'noun'], ['In October leaves fall', 'leaves', 'noun'], ['Our daily lives with phones', 'lives', 'noun'],
     ['rebuild their own lives with help', 'lives', 'noun'], ['my friend Grace leaves early', 'leaves', 'verb'],
+    ['a veteran lives alone', 'lives', 'verb'], ['The American lives in Paris', 'lives', 'verb'], ['many Western lives were lost', 'lives', 'noun'],
     ['My friend Mark leaves early', 'leaves', 'verb'], ['my friend Frank leaves early', 'leaves', 'verb'], ['Fred lives next door', 'lives', 'verb'], ['Withered leaves fell', 'leaves', 'noun'],
     ['José lives next door', 'lives', 'verb'], ['When Will Fall Leaves Peak For You?', 'leaves', 'noun'], ['The Intellectual Lives of Children', 'lives', 'noun'],
   ]) assert.equal(side(sentence, form), expected, sentence)

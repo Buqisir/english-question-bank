@@ -20,7 +20,9 @@ const TAKES_LIVES = words('save saves saved saving change changes changed changi
   + 'transform transforms transformed transforming lose loses lost losing live living lead leads led leading risk risked risking '
   + 'enrich enriched enriching touch touched touching shape shaped shaping cost costs')
 // 大写的形容词：国籍、族裔（American lives、Black lives）。能当形容词的人名（Mark、Frank）不在内。
-const NATION = /(?:an|ese|ish|ic)$|^(?:black|white|french|dutch|greek|swiss|welsh|czech|arab|maori)$/u
+const NATION = /(?:an|ese|ish|ic|i)$|^(?:western|eastern|northern|southern|native|muslim|thai|filipino|black|white|french|dutch|greek|swiss|welsh|czech|arab|maori)$/u
+// 词典里没有词条的国籍、族裔词。
+const NATIONS = words('afghan palestinian ukrainian israeli iraqi iranian syrian lebanese pakistani bangladeshi nepali muslim jewish')
 // 大写但不是主语的时间词（In October leaves fall）。
 const TIMES = words('january february march april may june july august september october november december '
   + 'monday tuesday wednesday thursday friday saturday sunday spring summer autumn fall winter')
@@ -37,13 +39,14 @@ export function sharedFormSide(form, { before = '', after = '', beforeIsName = f
   if (!row) return null
   const previous = String(before).toLowerCase().replace(/[‘’]/gu, "'")
   if (SUBJECTS.has(previous)) return 'verb'
-  const describes = NATION.test(previous) && canDescribe(previous)
+  // 国籍词只是不当人名，后面的词照样看：saved American lives 是名词，The American lives in Paris 是动词。
+  const describes = NATIONS.has(previous) || (NATION.test(previous) && canDescribe(previous))
   // 句中大写的 Frank、Mark 是人名，不当形容词。
-  if (NOUN_CUES.has(previous) || /(?:'s|s')$/u.test(previous) || describes || (!beforeIsName && isAdjective(previous))) return 'noun'
+  if (NOUN_CUES.has(previous) || /(?:'s|s')$/u.test(previous) || (!beforeIsName && isAdjective(previous))) return 'noun'
   if (form === 'lives' && TAKES_LIVES.has(previous)) return 'noun'
   // 句首的 Withered leaves 不在词典里，看词尾是分词，不是人名；词尾前不到四个字母的（Fred、Ahmed）还当人名。
   const known = isKnown(previous) || /^.{4,}(?:ed|ing)$/u.test(previous)
-  if (!comma && !TIMES.has(previous)
+  if (!comma && !TIMES.has(previous) && !describes
     && (beforeIsName || (/^\p{Lu}\p{Ll}/u.test(before) && !known))) return 'verb'
   return previous && row.after.includes(String(after).toLowerCase()) ? 'verb' : 'noun'
 }
