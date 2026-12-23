@@ -17,7 +17,7 @@ function paper() {
   const text = (blockId, value) => ({ kind: 'paragraph', blockId, content: [{ kind: 'text', text: value }], source: source(0.9) })
   const visual = id => ({ visualId: `visual-${id}`, page: 3, disposition: 'content_media', targetId: mediaOf(id) })
   return {
-    materialization: { groups: [{ family: 'reading', blocks: [text('t1', 'Essential Details'), picture('a', 0.2), text('t2', 'Prices'), picture('b', 0.5)] }],
+    materialization: { paperId: 'p', groups: [{ family: 'reading', blocks: [text('t1', 'Essential Details'), picture('a', 0.2), text('t2', 'Prices'), picture('b', 0.5)] }],
       media: [{ mediaId: mediaOf('a') }, { mediaId: mediaOf('b') }], sourceCoverage: { visuals: [visual('a'), visual('b')] }, listening: { transcript: [] } },
     confirmation: { schemaVersion: 'nck1-ocr-source-confirmation-v3', confirmed: true, documents: [{ documentId: 'q', pages: [{ page: 3,
       orderedItems: items.map(([itemId, value]) => ({ itemId, text: value, observationIds: [`o-${itemId}`] })), furnitureObservationIds: [],
@@ -31,6 +31,7 @@ function paper() {
 }
 const finding = (region, detail) => ({ key: region, ruleId: 'V1.table-image', route: 'repair', detail: { mediaId: mediaOf(region), reason: '照原页录成表格', ...detail } })
 const site = finding('a', { rows: [{ header: true, cells: [[{ text: 'Site', marks: ['bold'] }], 'Hours'] }, { cells: ['The main building', 'Fri. 10:00 am'] }], dropped: ['z'] })
+const framed = finding('b', { paragraphs: ['Adult Child', 'Half Day €10 €5'] })
 const price = finding('b', { rows: [{ cells: ['', 'Adult', 'Child'] }, { cells: ['Half Day', '€10', '€5'] }] })
 const cells = block => block.rows.map(row => row.cells.map(cell => cell.content.map(item => item.text).join('')))
 
@@ -50,7 +51,7 @@ test('tables cropped as pictures become tables, and nothing else moves (BUB-616)
   const digest = digestJson(next.confirmation)
   deepStrictEqual(next.materialization.sourceCoverage.visuals.map(visual => [visual.disposition, visual.targetId, visual.ocrReclassification.confirmationDigest]),
     [['semantic_table', 'block-a', digest], ['semantic_table', 'block-b', digest]])
-  match(next.materialization.sourceCoverage.visuals[0].ocrReclassification.basis, /第 3 页.*不属于表格的字：z/u)
+  match(next.materialization.sourceCoverage.visuals[0].ocrReclassification.basis, /第 3 页.*不属于表格的字：z；确认稿漏了、按 OCR 补回的字：Fri \.；各格的先后/u)
   const [page] = next.confirmation.documents[0].pages
   deepStrictEqual(page.orderedItems.map(item => [item.itemId, item.observationIds.length]), [['before', 1], ['a-1', 3], ['mid', 1], ['b-1', 2]])
   // Reviewed targets keep their decision; cells join as new ones.
@@ -90,6 +91,42 @@ test('words that differ from the confirmed text are named, or the table is refus
   // One refused table does not stop the other.
   const { tables, refused } = planTableImages(paper(), [finding('a', { rows: price.detail.rows }), price])
   deepStrictEqual([tables.map(table => table.key), refused.map(entry => entry.key)], [['b'], ['a']])
+})
+
+test('signs count as words do, and what only OCR read is named too', () => {
+  const run = (confirmed, observed, cell, detail = {}) => {
+    const sources = paper()
+    sources.confirmation.documents[0].pages[0].orderedItems[6].text = confirmed
+    sources.evidence.documents[0].pages[0].observations[6].text = observed
+    const { tables, refused } = planTableImages(sources, [finding('b', { rows: [{ cells: ['Adult', 'Child'] }, { cells: [cell, ''] }], ...detail })])
+    return refused[0]?.reason ?? tables[0].declaration.basis
+  }
+  match(run('Half Day', 'Half Day Closed', 'Half Day'), /detail\.misread：Closed/u)
+  match(run('Half Day', 'Half Day Closed', 'Half Day', { misread: ['Closed'] }), /OCR 误读的字：Closed/u)
+  match(run('Half Day', 'Half Day Closed', 'Half Day Closed'), /按 OCR 补回的字：Closed/u)
+  for (const [printed, written] of [['1.5', '1-5'], ['-5 °C', '5 °C'], ['★★★', '★'], ['café', 'cafe'], ['α', 'β']]) match(run(printed, printed, written), /对着原页核过/u)
+  match(run('the “best” – 5', 'the "best" - 5', "the “best” — 5"), /^原卷第 3 页：照原页录成表格$/u)
+})
+
+test('framed text becomes body paragraphs, and what points below it moves down', () => {
+  const sources = paper()
+  const { blocks } = sources.materialization.groups[0]
+  blocks.push({ ...blocks[2], blockId: 't3', content: [{ kind: 'text', text: 'Last' }] })
+  sources.review.targets.push({ jsonPointer: '/groups/0/blocks/4/content/0/text', before: 'Last', decision: 'corrected', note: 'n', corrections: [2] })
+  sources.report = { entries: [2, 4].map(index => ({ materializationTarget: { jsonPointer: `/groups/0/blocks/${index}/content/0/text` } })) }
+  sources.evidence.documents[0].pages[0].observations.forEach((entry, index) => { entry.region = { x: 0.2, y: index / 10, width: 0.5, height: 0.05 } })
+  const { next, refused } = planTableImages(sources, [framed, site])
+  deepStrictEqual(refused, [])
+  const after = next.materialization.groups[0].blocks
+  deepStrictEqual(after.map(block => block.blockId), ['t1', 'block-a', 't2', 'block-b:line-1', 'block-b:line-2', 't3'])
+  deepStrictEqual([after[4].content[0].text, after[4].source.region.y], ['Half Day €10 €5', 0.6])
+  const visual = next.materialization.sourceCoverage.visuals[1]
+  deepStrictEqual([visual.visualId, visual.disposition, visual.targetId], ['visual:p:ocr-b', 'furniture', null])
+  deepStrictEqual(next.confirmation.documents[0].pages[0].visualClassifications[1], { regionId: 'b', classification: 'furniture' })
+  equal(next.materialization.sourceCoverage.visuals[0].ocrReclassification.confirmationDigest, digestJson(next.confirmation))
+  equal(next.review.targets.find(target => target.jsonPointer === '/groups/0/blocks/5/content/0/text').corrections[0], 2)
+  deepStrictEqual(next.report.entries.map(entry => entry.materializationTarget.jsonPointer), [2, 5].map(index => `/groups/0/blocks/${index}/content/0/text`))
+  match(planTableImages(paper(), [finding('b', { paragraphs: ['Adult Child'] })]).refused[0].reason, /每一行不同/u)
 })
 
 test('the repair removes the picture file and rebinds the overlays', () => {
