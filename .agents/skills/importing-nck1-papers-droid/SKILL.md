@@ -30,6 +30,10 @@ there only for papers inside a current Owner batch authorization.
    email gets 「Dear X,」/「Yours,」/「Li Hua」 from the prompt, a title the prompt states is printed;
    anything else stays empty and goes to the Owner, never invented. The Stop prints the commands,
    which record the source (original, from the prompt, Owner). No output prints a 「未收录」 note.
+   Rule G2 (BUB-615) stops here when a printed line sits in the wrong half of the writing box, or
+   several lines were stored as one. Read the page: title, salutation and opening are above the
+   writing lines, closing and signature below; a diary date may really be on top. Give one role per
+   printed line: `writing-given-places.mjs <paperDir> --roles "salutation,closing" --reason "…" --write`.
    A first prompt paragraph holding only the question number is skipped by the page and PDFs; leave it.
    Dispatch the printed round-2 prompts (summaries, metadata, listening) in parallel.
    Summary workers also write 6–8 Chinese keywords per group and a one-sentence Chinese
