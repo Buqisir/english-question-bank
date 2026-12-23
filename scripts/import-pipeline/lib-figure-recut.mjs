@@ -80,6 +80,11 @@ export function planFigureRecut({ materialization, evidence, sourceBytes, readFi
       figure.shownPpi = figure.method === 'recut' ? Math.min(ppi, figure.sourcePpi ?? ppi) : ppi
       continue
     }
+    // planCleanPicture cuts a figure once. An earlier cut from here is dropped first; it never changed the printed width.
+    if (variant) {
+      next = structuredClone(next)
+      delete next.media.find(entry => entry.mediaId === mediaId).displayVariant
+    }
     const plan = planCleanPicture({ materialization: next, evidence, sourceBytes: () => pdfBytes },
       { detail: { mediaId, reason: '按原卷分辨率重截', region } })
     if (plan.reason) { refused.push(`第 ${page} 页 ${mediaId}：${plan.reason}`); continue }
