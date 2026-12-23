@@ -35,7 +35,7 @@ import {
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
-import { TABLE_IMAGE_RULE, planTableImages } from './lib-table-image.mjs'
+import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
@@ -484,17 +484,19 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // writing text, …). signals/ records how this copy was hydrated; it is not part of the Candidate.
 // The two listening records judge the recording against listening text, which these repairs never touch
 // (writeSource proves it), so they are rebound: the instruction correction, and the source decision
-// inside the materialization.
+// inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`).
 function boundToSource(bundle) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
+  const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
   const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE])
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
       const { listeningSourceDecision, ...rest } = JSON.parse(text)
+      for (const visual of rest.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
       text = JSON.stringify([rest, { ...listeningSourceDecision, confirmationSha256: null }])
     }
-    return text.includes(old[1]) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
+    return text.includes(old[1]) || text.includes(confirmation) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
   })
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
@@ -509,6 +511,7 @@ function writeSource(bundle, { materialization, confirmation, review }) {
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
+  bindTables(materialization, confirmation)
   const confirmationSha256 = write(CONFIRMATION_FILE, confirmation)
   const materializationSha256 = write(MATERIALIZATION_FILE, materialization.listeningSourceDecision
     ? { ...materialization, listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : materialization)
@@ -521,6 +524,9 @@ function writeSource(bundle, { materialization, confirmation, review }) {
   }
 }
 
+const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
+  : value !== null && typeof value === 'object' && Object.values(value).some(hasBlockPointer))
+
 export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   if (!plan.images.length) return []
   const at = file => path.join(bundle, file)
@@ -528,19 +534,27 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   if (![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file)))) return refuse('这份卷没有封存 OCR 证据，证明不了图里的字')
   const bound = boundToSource(bundle)
   if (bound) return refuse(bound)
+  // Paragraphs move the blocks below them; only the review and the correction report follow.
+  if (plan.images.some(finding => finding.detail?.paragraphs)) {
+    const naming = jsonFiles(bundle).filter(file => ![REVIEW_FILE, OCR_REPORT_FILE].includes(file) && !file.startsWith('signals/') && !file.startsWith('products/')
+      && hasBlockPointer(readJson(at(file))))
+    if (naming.length) return refuse(`${naming.join('、')} 按位置指着正文段落，改成段落后会错位，交人工`)
+  }
   const { next, tables, refused } = planTableImages({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
     confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)), documents,
+    report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null,
     summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, plan.images)
   skipped.push(...refused)
   if (!next) return []
   writeSource(bundle, next)
-  return tables.map(({ key, mediaId, groupIndex, blockIndex, declaration }) => {
+  if (next.report && tables.some(table => table.blocks)) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
+  return tables.map(({ key, mediaId, groupIndex, blockIndex, declaration, basis, blocks = [null] }) => {
     const stem = mediaId.replaceAll(':', '__')
     const removed = readdirSync(at(MEDIA_DIRECTORY)).filter(name => name.startsWith(`${stem}.`) || name.startsWith(`${stem}--`))
       .map(name => `${MEDIA_DIRECTORY}/${name}`)
     for (const file of removed) rmSync(at(file))
     fixed.push(key)
-    return { key, reason: declaration.basis, mediaId, removed, targets: [`/groups/${groupIndex}/blocks/${blockIndex}`] }
+    return { key, reason: declaration?.basis ?? basis, mediaId, removed, targets: blocks.map((_, index) => `/groups/${groupIndex}/blocks/${blockIndex + index}`) }
   })
 }
 

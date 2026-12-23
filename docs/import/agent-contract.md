@@ -50,7 +50,10 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `mediaId`、中文 `reason`、`rows`（每格是文字，或 `[{ text, marks }]`），按需写 `merges`、`columnWidths`。
 图里的文字导题时没有逐字校对，所以这条返修会先把该区域的确认稿改成表格的文字（每个 OCR 词仍归在原区域），
 再由命令生成上面的声明。确认稿和 OCR 都没读到的字要写进 `added`，不属于表格的字（水印、误读）写进 `dropped`，
-对不上就拒收；两份清单都留在 `basis` 里。封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录。
+只有 OCR 读到、对过原页是误读的写进 `misread`，对不上就拒收；清单都留在 `basis` 里。标点、小数点和符号也算字。
+封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录；框里的文字和后面正文连成一篇的，
+改写 `paragraphs`（确认稿的每一行，一字不差），图框归为 furniture，各行成为正文段落。
+要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
 ## Current isolated rehearsal agreement
 
