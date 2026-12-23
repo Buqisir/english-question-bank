@@ -1,4 +1,5 @@
 // 场景：天、海、远山、坡上的花田、潮池。全部是平色块；早晚只换一层调子。
+import { CALM } from './weather.js'
 import { TAU, clamp, lerp, mix, rng, smooth, seg, dot, blade, place } from './kit.js'
 
 export const TOD = {
@@ -8,14 +9,25 @@ export const TOD = {
   night: { sky: ['#22374F', '#4A6480'], sea: ['#31506B', '#486B82'], tint: '#1B3452', amt: .66, plant: .42, sun: '#F1EDD9', glow: '#6B829A', sy: .3, night: 1 },
 }
 const KEYS = Object.keys(TOD)
-export function light(w) { // w：四个时段各占多少，换时段时平滑过渡
+// 阴天、雾天的天和海（白天的颜色，早晚再叠一层调子）
+const OVERCAST = { sky: ['#9FB3BD', '#CBD6D8'], sea: ['#94B3BB', '#B7CDCC'] }, MIST = '#E3EBEA', SNOW = '#F6FAFA'
+export function light(w, air = CALM) { // w：四个时段各占多少，换时段时平滑过渡；air：天气的几个量（weather.js）
   const blend = f => KEYS.reduce((acc, k) => { const W = acc.w + w[k]; return w[k] ? { c: acc.c ? mix(acc.c, f(TOD[k]), w[k] / W) : f(TOD[k]), w: W } : acc }, { c: null, w: 0 }).c
   const num = f => KEYS.reduce((a, k) => a + w[k] * f(TOD[k]), 0)
   const L = { sky: [blend(t => t.sky[0]), blend(t => t.sky[1])], sea: [blend(t => t.sea[0]), blend(t => t.sea[1])], tint: blend(t => t.tint), amt: num(t => t.amt), plant: num(t => t.plant), sun: blend(t => t.sun), glow: blend(t => t.glow), sy: num(t => t.sy), night: num(t => t.night) }
-  const m1 = new Map(), m2 = Array.from({ length: 13 }, () => new Map())
-  L.land = h => { let v = m1.get(h); if (!v) m1.set(h, v = mix(h, L.tint, L.amt)); return v }
+  const dusk = h => mix(h, L.tint, L.amt * 1.12), gray = air.cloud * air.cloud * .85
+  L.air = air
+  for (const k of ['sky', 'sea']) L[k] = L[k].map((h, i) => mix(mix(h, dusk(OVERCAST[k][i]), gray), dusk(MIST), air.fog * .62))
+  L.sunny = clamp(1 - air.cloud * air.cloud * 1.15 - air.fog * .45)
+  const cloudy = 1 - .75 * L.night, mist = mix(dusk(MIST), '#FFFFFF', .001).match(/[\d.]+/g), day = air.cloud * air.cloud
+  L.cloud = [mix(mix('#FFFFFF', dusk('#FFFFFF'), 1 - .1 * cloudy), dusk('#A9BAC2'), day * .8), mix(dusk('#DEE8ED'), dusk('#93A7B1'), day * .8)]
+  L.mist = a => `rgba(${mist[0]},${mist[1]},${mist[2]},${a.toFixed(3)})`
+  L.drop = mix('#F4FAFB', L.tint, L.night * .35); L.splash = mix('#F2FAF9', L.tint, L.night * .3); L.flake = mix(SNOW, L.tint, L.amt * .42)
+  const m1 = new Map(), m3 = new Map(), m2 = Array.from({ length: 13 }, () => new Map())
+  L.land = h => { let v = m1.get(h); if (!v) m1.set(h, v = mix(mix(h, L.tint, L.amt), dusk('#7E959B'), gray * .2)); return v }
+  L.ground = h => { let v = m3.get(h); if (!v) m3.set(h, v = mix(L.land(h), L.flake, air.snow * .7)); return v } // 会积雪的地面
   L.haze = mix(L.sea[1], '#C9DBD6', .5 * (1 - L.night))
-  L.plantTone = d => { const q = Math.round(clamp(d, 0, 3) * 4), M = m2[q], a = q / 4 * .26; return h => { let v = M.get(h); if (!v) M.set(h, v = mix(mix(h, L.tint, L.plant), L.haze, a)); return v } }
+  L.plantTone = d => { const q = Math.round(clamp(d, 0, 3) * 4), M = m2[q], a = q / 4 * (.26 + .3 * air.fog); return h => { let v = M.get(h); if (!v) M.set(h, v = mix(mix(mix(h, L.tint, L.plant), '#8FA3A4', gray * .13), L.haze, a)); return v } }
   return L
 }
 
@@ -72,8 +84,8 @@ export function back(c, V, L) {
   const { W, H, hz, rows, kind, tall, S } = V, land = L.land
   let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, L.sky[0]); g.addColorStop(1, L.sky[1]); c.fillStyle = g; c.fillRect(-W, -H, W * 3, H + hz + 1)
   const sx = W * (tall ? .7 : .7), sy = hz * L.sy, sr = 17 * S * (tall ? .9 : 1)
-  dot(c, sx, sy, sr * 3.1, mix(L.sky[1], L.glow, .4)); dot(c, sx, sy, sr * 1.95, mix(L.sky[1], L.glow, .8)); dot(c, sx, sy, sr, L.sun)
-  if (L.night > .75) { const r = rng(5), a = seg(L.night, .75, 1); for (let i = 0; i < 34; i++) { const X = r() * W, Y = r() * hz * .62, q = r(); if (Math.hypot(X - sx, Y - sy) > sr * 3.4) dot(c, X, Y, (.6 + q * .8) * S * a, '#C9D6E0') } }
+  if (L.sunny > .02) { c.globalAlpha = L.sunny; dot(c, sx, sy, sr * 3.1, mix(L.sky[1], L.glow, .4)); dot(c, sx, sy, sr * 1.95, mix(L.sky[1], L.glow, .8)); dot(c, sx, sy, sr, L.sun); c.globalAlpha = 1 }
+  if (L.night > .75 && L.sunny > .4) { const r = rng(5), a = seg(L.night, .75, 1); for (let i = 0; i < 34; i++) { const X = r() * W, Y = r() * hz * .62, q = r(); if (Math.hypot(X - sx, Y - sy) > sr * 3.4) dot(c, X, Y, (.6 + q * .8) * S * a, '#C9D6E0') } }
   const U = l => l.map(([x, y]) => [x * W, hz + y * H])
   if (kind === 'field') {
     hill(c, U([[-.02, -.05], [.2, -.1], [.45, -.06], [.7, -.11], [1.02, -.05]]), H, land('#BCD0D6'))
@@ -95,7 +107,7 @@ export function back(c, V, L) {
 export function glints(c, V, L, T) {
   if (V.kind === 'field') return
   const { W, H, hz, tall, S } = V, sx = W * .7, bottom = V.rows[0].reduce((m, p) => Math.max(m, p[1]), 0)
-  const col = mix(L.sea[0], L.sun, .62); c.fillStyle = col
+  const col = mix(L.sea[0], L.sun, .62 * L.sunny); c.fillStyle = col
   for (let i = 0; i < 9; i++) {
     const y = hz + (i + .7) * (bottom - hz) / 10, w = (9 + 34 * Math.pow(Math.sin((i + 1.6) / 11 * Math.PI), .8)) * S * (1 + .28 * Math.sin(T * .9 + i * 1.7)), x = sx + Math.sin(i * 2.4 + T * .35) * 7 * S, h = (3 + i * .42) * S
     c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x, y - h, x + w, y); c.quadraticCurveTo(x, y + h, x - w, y); c.fill()
@@ -109,7 +121,7 @@ export function glints(c, V, L, T) {
 
 const GROUND = [['#B9CDB0', '#AEC4A6'], ['#A9C1A1', '#9EB897'], ['#98B391', '#8DAA87'], ['#88A583', '#7D9B79']]
 export function ground(c, V, L, i) { // 第 i 层坡，带一道道田垄
-  const { W, H, rows, kind, S } = V, pts = rows[i], k = kind === 'cove' ? i + 2 : i, land = L.land
+  const { W, H, rows, kind, S } = V, pts = rows[i], k = kind === 'cove' ? i + 2 : i, land = L.ground
   if (kind === 'cove' && i === 0) { const R = V.tall
     hill(c, (R ? [[-.02, .5], [.4, .5], [.62, .58], [.8, .56], [1.02, .52]] : [[-.02, .5], [.2, .47], [.42, .52], [.56, .62], [.7, .58], [.86, .52], [1.02, .54]]).map(([x, y]) => [x * W, y * H]), H, land('#8AA1AD'))
     hill(c, (R ? [[-.02, .56], [.4, .58], [.62, .66], [.85, .62], [1.02, .6]] : [[-.02, .56], [.26, .56], [.46, .6], [.6, .68], [.76, .64], [1.02, .62]]).map(([x, y]) => [x * W, y * H]), H, land('#748C99')) }
@@ -130,13 +142,13 @@ export function shelf(c, V, L) {
   cover(c, V, L)
   if (V.kind !== 'slope') return
   const { W, H, tall } = V, p = SHELF(tall).map(([x, y]) => [x * W, y * H])
-  hill(c, p, H * 1.6, L.land('#93A9B4')); hill(c, p.map(([x, y], i) => [x + W * (tall ? .035 : .018), y + H * (.016 + .006 * (i % 2))]), H * 1.6, L.land('#7F96A2'))
+  hill(c, p, H * 1.6, mix(L.land('#93A9B4'), L.flake, L.air.snow * .75)); hill(c, p.map(([x, y], i) => [x + W * (tall ? .035 : .018), y + H * (.016 + .006 * (i % 2))]), H * 1.6, L.land('#7F96A2'))
   hill(c, (tall ? [[.7, 1.04], [.86, .9], [.93, .8], [1.02, .72]] : [[.86, 1.04], [.93, .87], [.97, .78], [1.02, .72]]).map(([x, y]) => [x * W, y * H]), H * 1.6, L.land('#6F8894'))
 }
 const offShelf = (V, x, y) => { if (V.kind !== 'slope') return false; const p = SHELF(V.tall).map(([a, b]) => [a * V.W, b * V.H]); return x > p[0][0] - V.W * .02 && y > yOn(p, x + V.W * (V.tall ? .06 : .03)) - V.H * .015 }
 // 云影：顺着风慢慢扫过坡地，坡再空也有东西在动
 export function clouds(c, V, L, T) {
-  const { W, H, rows } = V, p = rows[0], a = .034 * (1 - L.night * .75); c.save(); c.beginPath(); c.moveTo(-W, H * 1.6); c.lineTo(-W, p[0][1])
+  const { W, H, rows } = V, p = rows[0], a = (.034 + .03 * L.air.cloud) * (1 - L.night * .75) * (1 - L.air.fog) * (1 - L.air.rain) * (1 - .8 * L.air.snow); if (a < .002) return; c.save(); c.beginPath(); c.moveTo(-W, H * 1.6); c.lineTo(-W, p[0][1])
   for (const [x, y] of p) c.lineTo(x, y + 1); c.lineTo(W * 2, p[p.length - 1][1]); c.lineTo(W * 2, H * 1.6); c.clip(); c.globalAlpha = a; c.fillStyle = L.land('#3F6E62')
   for (let i = 0; i < 4; i++) { const span = W * 1.7, x = ((i * .27 * span + T * (9 + i * 2) * V.S) % span) - W * .35, y = H * (.47 + ((i * .31) % .5)), w = W * (.12 + (i % 3) * .035), h = H * .026 * (1 + i * .2)
     for (const k of [1, .84, .68]) { c.beginPath(); for (const [u, v, q] of [[-.55, .3, .6], [0, 0, .8], [.6, .35, .62]]) { c.moveTo(x + (u + q * k) * w, y + v * h * 2); c.ellipse(x + u * w, y + v * h * 2, q * k * w, h * k * (1 + q * .5), 0, 0, TAU) } c.fill() } }
@@ -144,7 +156,7 @@ export function clouds(c, V, L, T) {
 }
 // 两只海鸥，隔一阵滑过去一趟
 export function gulls(c, V, L, T) {
-  if (L.night > .5) return; const { W, hz, S } = V, col = mix(L.sky[1], '#FFFFFF', .7), dk = L.land('#8CA3AF')
+  if (L.night > .5 || L.air.rain + L.air.fog + L.air.snow > .4) return; const { W, hz, S } = V, col = mix(L.sky[1], '#FFFFFF', .7), dk = L.land('#8CA3AF')
   for (let i = 0; i < 2; i++) { const span = W * 1.5, x = W * 1.2 - ((T * (15 + i * 2) * S + i * 210 * S + W * .42) % span), y = hz * (.78 + i * .13) + Math.sin(T * .35 + i * 2) * hz * .05, f = Math.sin(T * 1.1 + i) > .3 ? Math.sin(T * 5 + i) * .34 : .1, s = S * (.62 - i * .14)
     for (const m of [-1, 1]) place(c, x, y, m * (1.5 - f), () => blade(c, 17 * s, 4.4 * s, m < 0 ? col : dk, null, .4, .16, m * .3)); dot(c, x, y + .6 * s, 3.6 * s, col, 1.7 * s) }
 }
@@ -152,7 +164,7 @@ export function gulls(c, V, L, T) {
 function cover(c, V, L) {
   const r = rng(911), n = V.tall ? 46 : 104
   for (let i = 0; i < n; i++) { const row = r() * V.rows.length | 0, k = V.kind === 'cove' ? row + 2 : row, pts = V.rows[row], x = V.W * (r() * 1.3 - .15), y = yOn(pts, x) + V.H * (.018 + r() * .09), s = [.5, .7, .95, 1.25][Math.min(3, k)] * V.S * (V.tall ? .7 : 1); if (offShelf(V, x, y) || y > V.H * 1.1) continue
-    const col = L.land(['#A6BF9D', '#96B28F', '#86A382', '#759272'][Math.min(3, k)]); for (let j = 0; j < 5; j++) { const a = r() * TAU, d = r() * 9 * s; dot(c, x + Math.cos(a) * d, y + Math.sin(a) * d * .35, (2 + r() * 1.6) * s, col, (1.1 + r() * .7) * s) }
+    const col = L.ground(['#A6BF9D', '#96B28F', '#86A382', '#759272'][Math.min(3, k)]); for (let j = 0; j < 5; j++) { const a = r() * TAU, d = r() * 9 * s; dot(c, x + Math.cos(a) * d, y + Math.sin(a) * d * .35, (2 + r() * 1.6) * s, col, (1.1 + r() * .7) * s) }
     if (i % 4 === 0) for (let j = 0; j < 3; j++) { const X = x + (r() - .5) * 20 * s, Y = y - r() * 4 * s; dot(c, X, Y, 1.5 * s, L.land('#EEF3EA'), 1.2 * s); dot(c, X, Y, .5 * s, L.land('#E9CF86')) } }
 }
 // 石缝里的花：海石竹，一小团细叶、几颗粉球
@@ -192,7 +204,7 @@ export function tufts(V) { // 坡边的草：位置固定，跟着风一起弯
   return list
 }
 export function tuft(c, t, L, b) {
-  const col = L.land(['#A3BD9B', '#93AF8C', '#839F7E', '#74916F'][Math.min(3, t.row)])
+  const col = L.ground(['#A3BD9B', '#93AF8C', '#839F7E', '#74916F'][Math.min(3, t.row)])
   for (let j = 0; j < t.n; j++) place(c, t.x + (j - t.n / 2) * 2.2 * t.s, t.y, (j - (t.n - 1) / 2) * .27 + b * 1.1 + Math.sin(t.k + j * 3) * .1, () => blade(c, (11 + 5 * Math.sin(t.k * 3 + j * 2)) * t.s, 2.8 * t.s, col, null, .35, .1, .12 + b * .4))
 }
 

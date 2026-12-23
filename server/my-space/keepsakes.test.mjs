@@ -131,7 +131,7 @@ test('list is per user, newest first, no total; overview cove has freshIds only'
   const scallop = grantKeepsake(db, 'u1', { ...scallopGrant({ paperId: 'p1', label: '甲卷' }, '2026-12-05'), detail: { label: '甲卷\u0007 第 3 题', evil: 'x' } }, { now: t2 })
   grantKeepsake(db, 'u2', FIRST_VISIT_STONE, { now: t2 })
   const list = listKeepsakes(db, 'u1', { now: new Date('2026-12-10T03:00:00Z') })
-  assert.deepEqual(Object.keys(list).sort(), ['coveSeed', 'items', 'plants', 'pool', 'schemaVersion', 'today'])
+  assert.deepEqual(Object.keys(list).sort(), ['coveSeed', 'finds', 'items', 'plants', 'pool', 'schemaVersion', 'today'])
   assert.deepEqual(list.plants.map(plant => [plant.kind, plant.day]), [['stone', '2026-12-01'], ['scallop', '2026-12-05']])
   assert.deepEqual(list.pool, [{ kind: 'stone', day: '2026-12-01' }, { kind: 'scallop', day: '2026-12-05' }])
   assert.equal(list.coveSeed, coveSeed('u1'))
@@ -142,7 +142,7 @@ test('list is per user, newest first, no total; overview cove has freshIds only'
   assert.equal(list.items[0].seen, false)
 
   const cove = coveOverview(db, 'u1')
-  assert.deepEqual(Object.keys(cove).sort(), ['coveSeed', 'freshIds', 'plants', 'pool', 'recent', 'today'])
+  assert.deepEqual(Object.keys(cove).sort(), ['coveSeed', 'finds', 'freshIds', 'plants', 'pool', 'recent', 'today'])
   assert.deepEqual(cove.plants, list.plants, 'strip on the desk and the full page show the same plants')
   assert.deepEqual(cove.freshIds.sort(), [stone.id, scallop.id].sort())
   assert.equal(coveOverview(db, 'u3'), null, 'no keepsakes → overview has no cove key')

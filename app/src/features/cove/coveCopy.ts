@@ -16,7 +16,7 @@ export const coveCopy = {
   openPaper: '回到这份卷',
 } as const
 
-/** 有自己一行字的事。听力、生词、题本、组卷、字帖这些常做的，只在坡上的花里写，不逐条列。 */
+/** 有自己一行字的事。听力、生词、题本、组卷、字帖这些常做的，还有长在画里的昙花、四叶草、海石竹，只在坡上的花里写，不逐条列。 */
 export const KEEPSAKE_NAME: Partial<Record<KeepsakeKind, string>> = {
   stone: '石头',
   flower: '评价',
@@ -24,6 +24,7 @@ export const KEEPSAKE_NAME: Partial<Record<KeepsakeKind, string>> = {
   starfish: '海星',
   clam: '敲开的蛤',
   kelp: '巨藻',
+  whale: '鲸',
 }
 
 /** 'YYYY-MM-DD' → 「12 月 10 日」；不是今年的带上年份。 */
@@ -61,6 +62,8 @@ export function keepsakeSentence(item: Keepsake, today: string): string {
       return `${where(item)}之前做错过，这次做对了。`
     case 'kelp':
       return '一个学期过去了。'
+    case 'whale':
+      return `你读了${item.detail.paperTitle ? where({ ...item, detail: { paperTitle: item.detail.paperTitle } }) : '一份卷子'}里一篇写海洋动物的文章。海上来了一头鲸。`
     default:
       return ''
   }

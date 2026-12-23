@@ -9,7 +9,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { hashSeed, seededOrder, seededRandom } from '../shared/keepsakes/cove.mjs'
-import { FIELD_KINDS, FIELD_SPECIES, coveField, fieldSpecies } from '../shared/keepsakes/coveField.mjs'
+import { FIELD_KINDS, FIELD_SPECIES, FOUND_PLANTS, coveField, fieldSpecies } from '../shared/keepsakes/coveField.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -59,7 +59,29 @@ test('flowers people already have stay the same (append to the lists only)', () 
 })
 
 test('every flower on the list can be drawn', () => {
-  for (const species of FIELD_SPECIES) assert.ok(existsSync(path.join(rootDir, `app/src/shared-ui/cove/field/species/${species}.js`)), species)
+  for (const species of [...FIELD_SPECIES, ...Object.values(FOUND_PLANTS).map(plant => plant.species)]) assert.ok(existsSync(path.join(rootDir, `app/src/shared-ui/cove/field/species/${species}.js`)), species)
+})
+
+test('lucky plants are already grown when found, never fed, and never move or change the others', () => {
+  const mine = [event('stone', '2026-12-01'), event('word', '2026-12-03')]
+  const lucky = [event('moonflower', '2026-12-30'), event('clover', '2026-12-30'), event('clover', '2027-01-30')]
+  const plants = coveField('seed-a', [...mine, ...lucky])
+  assert.deepEqual(plants.filter(plant => !plant.found), coveField('seed-a', mine))
+  assert.deepEqual(plants.filter(plant => plant.found).map(plant => [plant.species, plant.day, plant.found, plant.feeds.length]).sort(),
+    [['clover', '2026-12-21', '2026-12-30', 0], ['epiphyllum', '2026-12-09', '2026-12-30', 0]])
+  for (const { species } of Object.values(FOUND_PLANTS)) assert.ok(!FIELD_SPECIES.includes(species), 'lucky species stay out of the random list')
+})
+
+test('only seedlings a lupine sows itself can be white, about one in three', () => {
+  let sown = 0; let white = 0
+  for (let i = 0; i < 1200; i += 1) {
+    const plants = coveField(`user-${i}`, Array.from({ length: 34 }, (_, n) => event('listen', dayAfter('2026-09-01', n))))
+    for (const plant of plants) {
+      if (plant.white) assert.ok(plant.parent && plant.species === 'lupine')
+      if (plant.parent && plant.species === 'lupine') { sown += 1; if (plant.white) white += 1 }
+    }
+  }
+  assert.ok(sown > 60 && white / sown > 0.2 && white / sown < 0.47, `${white}/${sown}`)
 })
 
 test('seeded helpers are deterministic', () => {

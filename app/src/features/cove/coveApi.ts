@@ -1,6 +1,7 @@
 // 小海湾纪念物（人文关怀 K1）：页面用到的接口。服务器在 server/my-space/keepsakes.mjs + mySpaceRoutes.mjs，
 // 规格 docs/cuts/cove-keepsakes/spec.md（八条底线）。
 import { requestJson } from '../../services/httpClient.ts'
+import type { FieldFind } from '../../shared-ui/cove/field/CoveField.tsx'
 import type { FieldPlant } from '../../../../shared/keepsakes/coveField.mjs'
 import { KEEPSAKE_TIME_ZONE_HEADER, type KeepsakeKind } from '../../../../shared/keepsakes/keepsakes.mjs'
 
@@ -17,7 +18,7 @@ export function timeZoneHeaders(): Record<string, string> {
   }
 }
 
-export type KeepsakeDetail = { paperTitle?: string; label?: string; module?: string }
+export type KeepsakeDetail = { paperTitle?: string; label?: string; module?: string; word?: string }
 
 export type Keepsake = {
   /** 稳定不变；画面用 coveSeed + id 算位置和花的品种。 */
@@ -36,7 +37,7 @@ export type Keepsake = {
 }
 
 /** 坡上的花和潮池里的物件，服务器按同一套规则算好（shared/keepsakes/coveField.mjs）。 */
-type CoveFieldPayload = { plants: FieldPlant[]; pool: Array<{ kind: 'stone' | 'starfish' | 'scallop' | 'clam'; day: string }> }
+type CoveFieldPayload = { plants: FieldPlant[]; pool: Array<{ kind: 'stone' | 'starfish' | 'scallop' | 'clam'; day: string }>; finds: FieldFind[] }
 
 /** 整页清单。没有总数字段（记事不记分）。 */
 export type KeepsakeList = CoveFieldPayload & { schemaVersion: 1; coveSeed: string; today: string; items: Keepsake[] }
