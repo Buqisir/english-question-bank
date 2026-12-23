@@ -103,7 +103,6 @@ import {
   renderReviewFixedEdition,
 } from '../../server/import-review/reviewPagination.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish } from '../similar/after-publish.mjs'
-import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
 import { finishPaginationTiming } from '../../server/draft-paper/paginationTiming.mjs'
 import { fixedPageLayoutPolicy } from '../../server/draft-paper/fixedPagePdfPlanner.mjs'
@@ -2182,8 +2181,11 @@ export async function withMemoryBusyRetry(post, {
 }
 export const softPublishMemoryBusy = MEMORY_BUSY
 
+// Loaded on use: checks copy this file next to only its static imports.
+const prepareSearchPhrases = async (...args) => (await import('../search-phrases/after-publish.mjs')).prepareSearchPhrasesAfterPublish(...args)
+
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
-  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrasesAfterPublish } = {}) {
+  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
@@ -2225,7 +2227,7 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     // BUB-631: batches publish through this command, so a paper whose summaries changed kept no search
     // phrases (4 Guangzhou papers, 32 groups). Warn only, and last, so that it stays in a tailed log.
     // A fresh directory each run: rerunning must not clear what the workers already wrote.
-    phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
+    await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
   }
 }
 
