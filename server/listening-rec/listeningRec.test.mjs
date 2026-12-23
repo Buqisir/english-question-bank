@@ -1,6 +1,6 @@
 // 听力「再练同类」（Spec v2 第一刀）：标签校验、按卷读取、打分排序、作答记录、上传接口。
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -710,5 +710,32 @@ test('BUB-632: publishing several papers in a row rebuilds one snapshot at a tim
     assert.notEqual(results[4], first)
     assert.ok(results.every(snapshot => snapshot === results[4]), 'every caller gets the snapshot built after the last publish')
     assert.equal(store.getSnapshot(), results[4])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('BUB-650: a paper is read in small steps; a file written between two of them is read again next time', async () => {
+  const { root, labelsDir } = fixture()
+  try {
+    const assets = path.join(root, 'assets')
+    const make = () => createListeningRecLabelStore({ paperAssetsDir: assets, labelsDir, warn: () => {}, sliceMs: 0, runWithReader: async action => action() })
+    const paperId = readdirSync(assets).sort()[0]
+    const file = path.join(assets, paperId, 'latest', 'analyses', 'listening-analysis-v1.json')
+    let turns = 0
+    for (let at = 1; at <= 40; at += 1) {
+      const store = make()
+      let finished = false
+      const building = store.warm().finally(() => { finished = true })
+      for (let turn = 0; turn < at && !finished; turn += 1) await new Promise(resolve => setImmediate(resolve))
+      if (!finished) turns = at
+      const analysis = JSON.parse(readFileSync(file, 'utf8'))
+      for (const material of Object.values(analysis.materials)) material.topic = { ...material.topic, subtopic: `written at turn ${at}` }
+      analysis.padding = 'x'.repeat(at) // another size each time: a coarse file clock cannot hide the write
+      writeFileSync(file, JSON.stringify(analysis))
+      await building
+      const again = await store.refresh()
+      const topics = again.materials.filter(material => material.paperId === paperId).map(material => material.topic.subtopic)
+      assert.ok(topics.length && topics.every(topic => topic === `written at turn ${at}`), `${at}: ${topics}`)
+    }
+    assert.ok(turns >= 10, `the build ended after ${turns} turns`)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
