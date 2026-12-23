@@ -43,9 +43,6 @@ import { useScrollFade } from '../shared-ui/useScrollFade.ts'
 
 /** Fluid hover: an expanded paper row's open body still belongs to its head,
  *  so the highlight stays on that head instead of jumping to the next paper. */
-/** 篇章在前时一次先列这么多，不够再往下添。 */
-const PASSAGE_PAGE_SIZE = 20
-
 const paperRowHitArea = (head: HTMLElement): HTMLElement => head.closest<HTMLElement>('.concierge-paper-row') ?? head
 import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 import {
@@ -67,7 +64,7 @@ import './ConciergeDesk.css'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { homePaperOrigin } from './homePaperName.ts'
 import { SERVER_REASON } from './reason.ts'
-import { defaultResultsView, type ResultsView } from './resultsView.ts'
+import { defaultResultsView, PASSAGE_PAGE_SIZE, type ResultsView } from './resultsView.ts'
 import { relaxedHintLine, unsupportedHintLine } from './serverHints.ts'
 import { errorText } from '../features/shared/errorCopy'
 
@@ -246,7 +243,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     currentDraftGroupCount = 0,
     onOpenDraftPaper,
   } = props
-  const { intent, state, liveHits, paperResults, expandedPaperKey } = retrieval
+  const { intent, state, liveHits, paperResults, expandedPaperKey, pickedView, passageLimit } = retrieval
   const { setIntent, submit, togglePaper: toggleExpandedPaper } = actions
   // 展开 / 收起卷行（全站过渡二期 BUB-500）：改之前记下位置，被点的行不动（上面另一行同时收起时同一帧补滚动），
   // 下面的行走过去，内容由折叠块（shared-ui/Fold）跟着露出来。键盘按的不走位。
@@ -741,19 +738,25 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 搜索结果篇章在前（BUB-523）：老师要拿走的是一篇。搜的就是某套卷时按卷排（resultsView.ts）；
   // 找原卷（F1）找的也是卷，照旧按卷。猜得不对，结果栏右边一按就换；换一次搜索又按默认来。
   const locating = state.kind === 'results' && state.mode === 'locate'
-  const resultsKey = state.kind === 'results' ? liveHits : null
-  const [pickedView, setPickedView] = useState<{ key: unknown; view: ResultsView } | null>(null)
-  const [passageLimit, setPassageLimit] = useState<{ key: unknown; count: number } | null>(null)
+  // 选了哪种看法、摊开多少篇放在 useConciergeDesk：加入草稿卷、进详情再回来都不变。
   const autoResultsView = useMemo(
     () => (paperResults.length ? defaultResultsView(paperResults, questionGroups) : 'passages'),
     [paperResults, questionGroups],
   )
-  const resultsView: ResultsView = locating ? 'papers' : pickedView && pickedView.key === resultsKey ? pickedView.view : autoResultsView
+  const resultsView: ResultsView = locating ? 'papers' : pickedView ?? autoResultsView
   const passageHits = useMemo(
     () => (hasActiveFilters ? liveHits.filter((hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0) : liveHits),
     [hasActiveFilters, liveHits, filters, vocabBands],
   )
-  const shownPassages = passageLimit && passageLimit.key === resultsKey ? passageLimit.count : PASSAGE_PAGE_SIZE
+  // 「再看」按下去以后焦点落到新添的第一行：最后一批时按钮会消失，不能把焦点丢掉。
+  const passageListRef = useRef<HTMLDivElement>(null)
+  const focusPassageRef = useRef<number | null>(null)
+  useEffect(() => {
+    const index = focusPassageRef.current
+    if (index === null) return
+    focusPassageRef.current = null
+    passageListRef.current?.querySelectorAll<HTMLElement>('.eqb-row-hit')[index]?.focus({ preventScroll: true })
+  }, [passageLimit])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
   // (!showListSurface), only while the input isn't focused, only outside
@@ -1059,7 +1062,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                   className="concierge-results-view"
                   tone="subtle"
                   size="md"
-                  onClick={() => setPickedView({ key: resultsKey, view: resultsView === 'passages' ? 'papers' : 'passages' })}
+                  onClick={() => actions.pickView(resultsView === 'passages' ? 'papers' : 'passages')}
                 >
                   {resultsView === 'passages' ? '按卷看' : '按篇章看'}
                 </Button>
@@ -1333,9 +1336,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         )}
 
         {searchResultsShown && resultsView === 'passages' && passageHits.length > 0 && (
-          <>
+          <div ref={passageListRef}>
             <RowList className="concierge-paper-list concierge-passage-list" itemSelector=".concierge-group-row-line">
-              {passageHits.slice(0, shownPassages).map(({ group, reason }) => (
+              {passageHits.slice(0, passageLimit).map(({ group, reason }) => (
                 <li key={group.id}>
                   <ConciergeGroupCard
                     group={group}
@@ -1358,17 +1361,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 </li>
               ))}
             </RowList>
-            {passageHits.length > shownPassages && (
+            {passageHits.length > passageLimit && (
               <Button
                 className="concierge-passage-more"
                 tone="subtle"
                 size="md"
-                onClick={() => setPassageLimit({ key: resultsKey, count: shownPassages + PASSAGE_PAGE_SIZE })}
+                onClick={() => { focusPassageRef.current = passageLimit; actions.showMorePassages() }}
               >
-                再看 {Math.min(PASSAGE_PAGE_SIZE, passageHits.length - shownPassages)} 篇
+                再看 {Math.min(PASSAGE_PAGE_SIZE, passageHits.length - passageLimit)} 篇
               </Button>
             )}
-          </>
+          </div>
         )}
 
         {searchResultsShown && resultsView === 'papers' && filteredPaperResults.length > 0 && (
