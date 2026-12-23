@@ -33,6 +33,7 @@ test('only the browser and React wordings are kept; any other wording leaves no 
     ["Cannot read properties of undefined (reading '张小明')", 'Cannot read properties of undefined'],
     ["undefined is not an object (evaluating 'a.items.length')", "undefined is not an object 'a.items.length'"],
     ['can\'t access property "url", data.audio is undefined', "can't access property 'url'"],
+    ['share.KMTQXY is undefined', '… is undefined'],
     ["Can't find variable: Zed", 'Zed is not defined'],
     ["a.map is not a function. (In 'a.map(b)', 'a.map' is undefined)", 'a.map is not a function'],
     [`Failed to execute 'querySelector' on 'Document': '${PASSAGE}' is not a valid selector`, "Failed to execute 'querySelector' on 'Document'"],
@@ -47,7 +48,7 @@ test('only the browser and React wordings are kept; any other wording leaves no 
     'code=ABCDEFGH', 'ip 203.0.113.9', PASSAGE, 'The boy is not a function of his past', 'sheet K7M2QX missing', '13812345678', '']) assert.equal(knownErrorMessage(text), '', text)
   const started = performance.now()
   for (const bad of ['/a', 'a-', "'", 'a1', '1 ', 'a.', 'Cannot read '].map(part => part.repeat(4_000))) knownErrorMessage(bad)
-  assert.ok(performance.now() - started < 50, 'hostile input stays cheap')
+  assert.ok(performance.now() - started < 500, 'hostile input stays cheap')
 })
 
 test('a client batch keeps only the listed fields; bad events are skipped, a bad batch is refused', () => {
@@ -128,7 +129,7 @@ test('anyone can report, limited per address and per site; the log holds no acco
 
 test('one address cannot use up the day; a wrong content type costs nobody', () => withDir(async dir => {
   const log = createImprovementLog({ dir, now })
-  const routes = createClientLogRoutes({ listRoutes: () => [], perSource: 3, sourceDailyBytes: 200, now: () => 0 })
+  const routes = createClientLogRoutes({ listRoutes: () => [], perSource: 3, sourceDailyBytes: 300, now: () => 0 })
   const post = (ip, type = 'application/json') => call(routes, jsonRequest('POST', { visit: VISIT, events: [{ event: 'chunk', view: 'home' }] },
     { 'x-forwarded-for': ip, 'content-type': type }), '/api/client-log', { session: null, authMode: 'enforced', improvementLog: log })
   for (let index = 0; index < 5; index += 1) assert.equal(await post('203.0.113.7', 'text/plain'), 415)

@@ -13,6 +13,7 @@ const BODY_MAX_BYTES = 32_000
 const MESSAGE_MAX_CHARS = 300
 // 一个来源一天最多写这么多，免得它一家把当天的 5 MB 占满。
 const SOURCE_DAILY_BYTES = 1_000_000
+const STAMP_BYTES = 60 // 写的时候每条还要加时间和账号类型
 const MAX_SOURCES = 10_000
 const MAX_MS = 600_000
 const VISIT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -45,7 +46,7 @@ const ENGINE_MESSAGES = [
   [String.raw`HTTP (\d{3})(?: ([A-Z]+(?:_[A-Z0-9]+)+))?(?![\w])`, (_all, status, code) => `HTTP ${status}${code ? ` ${code.slice(0, 60)}` : ''}`],
   [String.raw`(Maximum call stack size exceeded|too much recursion|Assignment to constant variable|Invalid array length|Failed to fetch|Load failed|NetworkError when attempting to fetch resource)`, (_all, text) => text],
 ].map(([source, write]) => [new RegExp(`^${source}`), write])
-const codeName = name => (/\d|^[A-Z]{4,}$/.test(name) ? '…' : name)
+const codeName = name => (name.split('.').some(part => /\d|^[A-Z]{4,}$/.test(part)) ? '…' : name)
 
 /** 认得的句式写成固定样子；认不出的返回空串。 */
 export function knownErrorMessage(message) {
@@ -141,7 +142,7 @@ export function createClientLogRoutes({ listRoutes, perSource = 60, perSite = 30
       if (!response.destroyed) context.sendJson(response, error.status || 400, { error: error.message })
       return
     }
-    if (!withinDay(source, Buffer.byteLength(JSON.stringify(entries)))) return void tooMany()
+    if (!withinDay(source, Buffer.byteLength(JSON.stringify(entries)) + entries.length * STAMP_BYTES)) return void tooMany()
     const enabled = context.improvementLog?.enabled === true
     if (enabled) void context.improvementLog.clientEvents(context, entries)
     // enabled: false 时页面这次打开就不再发。
