@@ -42,3 +42,6 @@ export function cleanReason(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim()
 }
+
+/** 只显示服务器检索的理由行（BUB-502）；本地检索的「讲X的 C 篇」不显示。 */
+export const SERVER_REASON = /^(讲到：|原文出现 )/

@@ -1,3 +1,4 @@
+import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { refreshSession } from '../../auth/session'
@@ -221,6 +222,8 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
   return <div className="notebook-page">
     <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
+      <div className="notebook-title-block">
+        {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
         <h1>{data?.notebook.name ?? '听力题本'}</h1>
         {data && <span className="notebook-controls">
@@ -233,6 +236,7 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
             setData(value => value && { ...value, notebook: { ...value.notebook, shareId } })
           }} />
         </span>}
+      </div>
       </div>
       {data && problem && <Notice kind="error" action={problem.action}>{problem.text}</Notice>}
       {!userId ? <Notice kind="info">登录后可以打开听力题本</Notice>

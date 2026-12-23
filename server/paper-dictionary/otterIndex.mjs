@@ -2216,6 +2216,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // not answers, not ambiguous places. Counted off the facet rows, which keep the role (entry_stat does not).
   const gaokaoPapersOf = () => q(`SELECT COUNT(DISTINCT paper_id) AS n FROM entry_group WHERE entry_id = ? AND audience = ?
     AND tier_rank = 0 AND hits > stem_hits`)
+  // The mock groups it is in, counted as the passages list counts them (entryPassageGroups), so the badge and the
+  // 模拟 filter under it show the same number (BUB-523).
+  const mockGroupsOf = () => q(`SELECT COUNT(*) AS n FROM entry_group g JOIN paper_index p ON p.paper_id = g.paper_id AND p.status = 'indexed'
+    WHERE g.entry_id = ? AND g.audience = ? AND g.tier_rank <> 0 AND g.hits > g.stem_hits`)
   const readFacetsOf = () => q(`SELECT tier, year, group_type, role, n FROM entry_facet WHERE entry_id = ? AND audience = ?
     AND ambiguous = 0 AND role IN ('passage', 'option')`)
   const blankCounts = () => ({ real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} })
@@ -2255,7 +2259,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const entries = {}
     for (const entryId of new Set(entryIds)) {
       if (isDirty(entryId)) { entries[entryId] = { updating: true }; continue }
-      entries[entryId] = { counts: countsOf(entryId, audience) }
+      const counts = countsOf(entryId, audience)
+      entries[entryId] = { counts: { ...counts, mockGroups: counts.mock ? mockGroupsOf().get(entryId, audience).n : 0 } }
     }
     return { entries }
   }
