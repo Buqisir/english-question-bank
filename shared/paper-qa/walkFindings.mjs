@@ -40,6 +40,18 @@ export function walkPartsText(parts) {
   return parts.map(({ part, reason }) => `${PART_LABEL.get(part)}${reason ? `（${reason}）` : ''}`).join('、')
 }
 
+/**
+ * The revision the opened page really showed, read from its own review receipt, never from the
+ * command line (BUB-627, 2026-12-23: the report used to repeat --revision without checking it).
+ * When it is not the expected one, no part says anything about the expected paper.
+ */
+export function openedRevision({ open, expected = null, parts }) {
+  const revisionId = open?.productReview?.detail?.published?.revisionId || open?.reviewRevision || null
+  if (!expected || revisionId === expected) return { revisionId, parts }
+  const reason = revisionId ? `页面打开的是 ${revisionId}，不是要走查的 ${expected}` : `页面没有说明打开的是哪一版，要走查的是 ${expected}`
+  return { revisionId, parts: WALK_PARTS.map(([part]) => ({ part, status: 'failed', reason })) }
+}
+
 /** What the listening part can do for this paper: null means check the segments. */
 export function listeningWalkPart({ audio, asset, skipped = false }) {
   const hasQuestions = Object.entries(asset?.content?.groups || {})
