@@ -723,8 +723,41 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(shortPaperTitle('paper-gaokao-2021-i', '2021年普通高等学校招生全国统一考试英语'), '2021 新高考 I 卷')
   assert.equal(shortPaperTitle('paper-gaokao-2024-national-a', '2024年普通高等学校招生全国统一考试英语'), '2024 全国甲卷')
   assert.equal(shortPaperTitle('paper-mock-x-2026-03', '2026年高三英语试题'), '2026年高三英语试题')
-  const labels = new Set(readdirSync(path.join(dataDir, 'entries')).flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses)
-    .flatMap(sense => (sense.examples ?? []).map(({ source }) => shortPaperTitle(source.paperId, source.paperTitle ?? ''))))
+  // BUB-658：考试类别写全，几市合考照写，同一处考几次分得开。
+  for (const [paperId, title, short] of [
+    ['paper-mock-shandong-qingdao-2026-03-first-adaptive-test', '青岛市2026年高三年级第一次适应性检测英语试题', '2026 青岛 3 月适应性检测'],
+    ['paper-mock-fujian-putian-2026-05-adaptability-exam', '莆田市2026届高中毕业班适应性练习 英语试题', '2026 莆田 5 月适应性练习'],
+    ['paper-mock-shandong-yantai-2026-03-first-diagnostic-test', '烟台市2026年高考第一次诊断性测试英语试题卷', '2026 烟台 3 月诊断性测试'],
+    ['paper-mock-henan-four-cities-2026-01', '河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题', '2026 洛阳等四市 1 月检测'],
+    ['paper-mock-hebei-shijiazhuang-2025-m2', '石家庄市2025届普通高中毕业年级教学质量检测（二）', '2025 石家庄第二次检测'],
+    ['paper-mock-shanxi-taiyuan-2025-m2', '太原市2025年高三年级模拟考试（二）', '2025 太原二模'],
+    ['paper-mock-zhejiang-qiangji-alliance-2025-08-senior-three-joint-exam', '浙江强基联盟2025年8月高三联考 英语试题', '2025 浙江强基联盟 8 月联考'],
+    // 卷名印的年月和卷号对不上时按卷名；区里自己出的卷写区名；同一所学校一种写法。
+    ['paper-mock-zhejiang-hangzhou-xuejun-2025-12-gaokao-adaptability-exam', '杭州学军中学2026年1月高考考前适应性考试英语试题', '2026 杭州学军中学 1 月适应性考试'],
+    ['paper-mock-zhejiang-shaoxing-keqiao-2025-12-senior-three-adaptability-exam', '绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题', '2026 绍兴柯桥 1 月适应性检测'],
+    ['paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam', '金华义乌市、绍兴柯桥区 2026 年 5 月浙江省普通高中适应性考试英语试题', '2026 义乌、柯桥 5 月适应性考试'],
+    ['paper-mock-x-2026-05', '2026年5月嵊州市高(选)考科目适应性考试英语试题', '2026 嵊州 5 月适应性考试'],
+    ['paper-mock-x-2026-05', '杭州第二中学2026年5月高三年级适应性检测英语学科试题卷', '2026 杭州二中 5 月适应性检测'],
+    ['paper-mock-shandong-qingdao-2026-sep-opening', '青岛市2026届高三上学期开学考试英语', '2025 青岛市开学考试'],
+    ['paper-mock-shandong-jiuwu-2026-sep-opening', '2026届全国九五高中协作体高三上学期开学质量检测英语', '2025 全国九五高中协作体开学质量检测'],
+    ['paper-mock-x-2026-01', '南京市、盐城市2025-2026学年度第一学期期末调研测试 高三英语', '2026 南京 1 月期末'],
+    ['paper-mock-x-2025-11', '2025学年第一学期浙江省9+1高中联盟高三年级期中考试 英语试题', '2025 浙江省9+1高中联盟期中考试'],
+    ['paper-mock-hubei-tengyun-2025-08', '湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题', '2025 湖北省「腾·云」联盟 8 月联考'],
+    ['paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam', '湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷', '2025 湖北省八校 10 月月考'],
+    ['paper-mock-x-2024-10', '2024年10月江浙皖高中（县中）发展共同体高三联考英语试题', '2024 江浙皖县中 10 月联考'],
+  ]) assert.equal(shortPaperTitle(paperId, title), short)
+  const titles = readdirSync(path.join(dataDir, 'entries')).flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses)
+    .flatMap(sense => (sense.examples ?? []).map(({ source }) => [source.paperId, source.paperTitle ?? '']))
+  const undated = [...new Map(titles)].map(([paperId, title]) => [title, shortPaperTitle(paperId, title)])
+    .filter(([title, short]) => /\d\s*月|[一二三四五六七八九十]月(?!考)/u.test(title) && !/月(?!考)|第[一二三四五六七八九十]+次|模$/u.test(short))
+  assert.deepEqual(undated, [], 'the month printed in a title is missing from the short title')
+  assert.deepEqual([...new Map(titles)].map(([paperId, title]) => shortPaperTitle(paperId, title))
+    .filter(short => /[^\s\d]\d{1,2}\s*月(?!\d)|\d月(?!\d)|[一二三四五六七八九十]月/u.test(short)), [], 'a month is written as 「 10 月」')
+  const named = new Map(titles.map(([paperId, title]) => [paperId, shortPaperTitle(paperId, title)]))
+  const labels = new Set(named.values())
+  const sameName = [...named].filter(([paperId, short]) => [...named].some(([other, name]) => other !== paperId && name === short))
+  assert.deepEqual(sameName, [], 'two papers share one short title')
+  assert.deepEqual([...labels].filter(label => /(?:适应性|诊断性|摸底|[两二三四五六七八九十]地?)$/u.test(label)), [], 'a short title is cut inside a word')
   assert.deepEqual([...labels].filter(label => (label.match(/20\d\d/g) ?? []).length > 1), [], 'a source label repeats the year')
   // A long sentence without end punctuation (cut off by the page layout) shows only when the sense has no whole one (BUB-566).
   assert.equal(isHalfSentence('The bridge was closed to motor traffic so'), true)
