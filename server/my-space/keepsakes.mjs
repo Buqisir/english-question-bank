@@ -123,6 +123,32 @@ export function keepsakeEligible(context) {
   return context.session?.accountKind === 'human'
 }
 
+/** 没带时区的请求照这个人上一次用的时区算日子，还没有过就回退。 */
+function lastTimeZone(db, userId) {
+  return db.prepare('SELECT time_zone FROM keepsakes WHERE user_id = ? ORDER BY occurred_at DESC LIMIT 1').get(userId)?.time_zone
+    ?? KEEPSAKE_FALLBACK_TIME_ZONE
+}
+
+/**
+ * 花田（BUB-574）：今天做了某一类事（听力 listen、生词 word、题本 notebook、组卷 flatstone、字帖 copybook），记一天。
+ * 一天最多记一次；第一次就是坡上的一颗种子，以后是给那株添肥（shared/keepsakes/coveField.mjs）。
+ * 各功能在自己的事成功之后调，永远不抛错，也不进它们的事务。
+ */
+export function grantStudyDay(context, request, userId, kind, { now = new Date() } = {}) {
+  if (!keepsakeEligible(context)) return { granted: false, id: null, kind }
+  let db = null
+  try {
+    db = context.openUserDatabase({ readOnly: false })
+    const timeZone = request?.headers?.[KEEPSAKE_TIME_ZONE_HEADER] ? requestTimeZone(request) : lastTimeZone(db, userId)
+    return grantKeepsakeSafely(db, userId, { kind, sourceKey: `${kind}:${keepsakeDay(now, timeZone)}`, dailyLimit: 1 }, { now, timeZone })
+  } catch (error) {
+    console.warn(`[keepsakes] grant ${kind} skipped: ${error?.message ?? error}`)
+    return { granted: false, id: null, kind }
+  } finally {
+    try { db?.close() } catch { /* ignore */ }
+  }
+}
+
 function hasTable(db, name) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name))
 }

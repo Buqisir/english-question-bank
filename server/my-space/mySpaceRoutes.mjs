@@ -17,6 +17,7 @@ import {
   FIRST_VISIT_STONE,
   coveOverview,
   grantKeepsakeWithContext,
+  grantStudyDay,
   hasFirstVisitStone,
   keepsakeEligible,
   listKeepsakes,
@@ -389,6 +390,8 @@ export function createMySpaceRoutes() {
         } finally {
           db.close()
         }
+        // 小海湾花田：今天把题目做成了纸。
+        grantStudyDay(context, request, userId, 'flatstone')
       } catch (error) {
         if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
           return context.sendJson(response, 503, { error: routeError(error), code: error.code })

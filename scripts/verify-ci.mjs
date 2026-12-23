@@ -253,7 +253,7 @@ const registry = {
   'scripts/verify-import-review-ocr-confirmation.mjs',
   'scripts/import-pipeline/ocr-generation.test.mjs',
   'scripts/import-pipeline/sealed-ocr-resume.test.mjs',
-  // 小海湾（K2）：花的品种、种子随机数、日历日号（shared/keepsakes/cove.mjs）。
+  // 小海湾花田：种花和添肥规则、花不换种（shared/keepsakes/coveField.mjs）。
   'scripts/verify-cove-scene.mjs',
   'scripts/verify-import-environment-preflight.mjs',
   'scripts/verify-import-review-target.mjs',
