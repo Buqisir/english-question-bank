@@ -2,6 +2,7 @@
 // drawing, gets a display version cut again from the same sealed page. The original crop stays as
 // evidence. Nothing is drawn. The command finds the mark itself in the sealed OCR and paints only
 // those words white; a new edge names every word it brings in or leaves out.
+// `redrawn` takes a finished picture instead, one the Owner approved for this figure.
 import { execFileSync } from 'node:child_process'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { rasterPdfRegion } from '../../server/paper-canonical/pdfRegionRaster.mjs'
@@ -15,6 +16,10 @@ const SCAN_SHARE = 0.5
 // OCR boxes may sit inside the ink of a wide Han character, so each side moves out until it meets
 // white paper, at most this share of the page width.
 const REACH = 0.01
+const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex')
+const MAX_REDRAWN_BYTES = 5_000_000
+// Rounding a small crop to whole pixels moves its shape about this much.
+const SHAPE_SLACK = 0.02
 // White needed to stop, in pixels at 288 ppi: strokes inside one character stand close sideways, a table rule stands close below.
 const SIDE_GAP = 4
 const LINE_GAP = 1
@@ -110,18 +115,50 @@ function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach, density }) {
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
-/** detail: { mediaId, reason, region?, added?, dropped?, eraseMark?, ownerRef? }; region as shares of the page. */
-export function planCleanPicture({ materialization, evidence, sourceBytes }, finding) {
+function notCut(media) {
+  if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return '这张图不是从原卷 PDF 截的'
+  // A redrawn picture was checked against the page by hand; nothing here quietly replaces it.
+  return media.displayVariant && media.displayVariant.generator !== 'page-crop' ? '这张图已经有核对过的重画版，不再替换' : null
+}
+
+// A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure it stands for.
+function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason, redrawn, region, eraseMark, ownerRef }) {
+  if (region || eraseMark) return { reason: '换重画图时不重截、不盖标记，分开写' }
+  if (!(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '重画图要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
+  const next = structuredClone(materialization)
+  const media = next.media.find(entry => entry.mediaId === mediaId)
+  const refused = notCut(media)
+  if (refused) return { reason: refused }
+  let bytes
+  try { bytes = redrawnBytes(redrawn.file) } catch { return { reason: `重画图读不到：${redrawn.file}` } }
+  if (sha256(bytes) !== redrawn.sha256) return { reason: '重画图和 Owner 看过的那份不是同一个文件' }
+  if (bytes.byteLength > MAX_REDRAWN_BYTES) return { reason: '重画图超过 5 MB' }
+  if (!Buffer.from(bytes).subarray(0, 8).equals(PNG_SIGNATURE)) return { reason: '重画图要用 PNG' }
+  const [width, height] = execFileSync('magick', ['identify', '-format', '%w %h', 'png:-'], { input: bytes, encoding: 'utf8' }).split(' ').map(Number)
+  const { pixelWidth, pixelHeight } = media
+  if (!(pixelWidth > 0 && pixelHeight > 0)) return { reason: '材料里没有原图的像素尺寸，比不了形状' }
+  if (Math.abs(width / height / (pixelWidth / pixelHeight) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
+  if (width < pixelWidth) return { reason: '重画图比原图还小' }
+  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${redrawn.sha256.slice(7, 15)}.png`
+  media.displayVariant = { path, sha256: redrawn.sha256, byteLength: bytes.byteLength, generator: 'codex-cli', textCheck: 'verified' }
+  return { materialization: next, path, bytes, basis: `原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）` }
+}
+
+/**
+ * detail: { mediaId, reason, region?, added?, dropped?, eraseMark?, ownerRef? }, region as shares of the page;
+ * or { mediaId, reason, redrawn: { file, sha256 }, ownerRef }.
+ */
+export function planCleanPicture({ materialization, evidence, sourceBytes, redrawnBytes }, finding) {
   const { mediaId, reason, region, added = [], dropped = [], eraseMark = false, ownerRef } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
+  if (finding.detail.redrawn) return planRedrawnPicture({ materialization, redrawnBytes }, finding.detail)
   if ((!region && eraseMark !== true) || (region && !valid(region))) return { reason: '没写明重截的范围，也没说要盖掉标记' }
   if (eraseMark && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '盖标记要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
   const next = structuredClone(materialization)
   const media = next.media.find(entry => entry.mediaId === mediaId)
-  if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return { reason: '这张图不是从原卷 PDF 截的' }
+  const refused = notCut(media)
+  if (refused) return { reason: refused }
   if (media.textRegions && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
-  // A redrawn picture was checked against the page by hand; a new cut would quietly replace it.
-  if (media.displayVariant && media.displayVariant.generator !== 'page-crop') return { reason: '这张图已经有核对过的重画版，不再重截' }
   const { documentId, page, region: old, density: before = 0 } = media.extraction
   const crop = region ?? old
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations

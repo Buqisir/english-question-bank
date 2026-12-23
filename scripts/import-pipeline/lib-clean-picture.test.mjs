@@ -102,6 +102,34 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, quoted).reason, /按位置/u)
 })
 
+test('a redrawn picture goes in as the very file the Owner approved, and the source crop stays', () => {
+  const png = size => execFileSync('magick', ['-size', size, 'xc:gray', 'png:-'])
+  const file = png('800x804')
+  const sources = (bytes = file) => {
+    const next = { ...paper(), redrawnBytes: name => { if (name !== '/x.png') throw new Error('ENOENT'); return bytes } }
+    Object.assign(next.materialization.media[0], { pixelWidth: 200, pixelHeight: 200 })
+    return next
+  }
+  const swap = (change = {}, bytes = file) => run({ redrawn: { file: '/x.png', sha256: sha256(bytes) }, ownerRef: 'card', ...change }, sources(bytes))
+  const { materialization, bytes, path: name, basis } = swap()
+  const [media] = materialization.media
+  equal(validDisplayVariant(media.displayVariant), true)
+  deepStrictEqual([bytes, media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, name, sha256(file), 'codex-cli'])
+  deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
+  match(basis, /Owner 批准：card/u)
+  match(swap({ ownerRef: ' ' }).reason, /detail\.ownerRef/u)
+  match(swap({ redrawn: { file: '/x.png', sha256: sha256(png('800x800')) } }).reason, /不是同一个文件/u)
+  match(swap({ redrawn: { file: '/y.png', sha256: sha256(file) } }).reason, /读不到/u)
+  match(swap({ region: box(0.2, 0.2, 0.4, 0.4) }).reason, /分开写/u)
+  match(swap({}, png('800x700')).reason, /长宽比/u)
+  match(swap({}, png('100x100')).reason, /还小/u)
+  match(swap({}, execFileSync('magick', ['-size', '800x800', 'xc:gray', 'jpg:-'])).reason, /PNG/u)
+  match(swap({}, Buffer.from('not a picture')).reason, /PNG/u)
+  const kept = sources()
+  kept.materialization.media[0].displayVariant = { generator: 'codex-cli' }
+  match(run({ redrawn: { file: '/x.png', sha256: sha256(file) }, ownerRef: 'card' }, kept).reason, /重画版/u)
+})
+
 test('the repair writes the picture beside the source crop and rebinds the review', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'clean-picture-'))
   try {
