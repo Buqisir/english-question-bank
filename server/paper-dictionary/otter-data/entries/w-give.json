@@ -680,6 +680,21 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:give#s-new-9ba3fe6059b391f1",
+      "pos": "n.",
+      "form": "given",
+      "glossZh": "理所当然的事",
+      "pronunciationId": "w:give#p-main",
+      "note": "用 given：It is a given。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -688,8 +703,8 @@
       "reason": "未见相关语料且通常属 give sth some time 等结构"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

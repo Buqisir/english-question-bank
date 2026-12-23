@@ -367,7 +367,7 @@
     {
       "senseId": "w:hit#s7",
       "pos": "v.",
-      "glossZh": "突然强烈地影响",
+      "glossZh": "突然强烈地影响；（念头）突然出现",
       "pronunciationId": "w:hit#p-main",
       "origin": "mock",
       "counts": {
@@ -804,8 +804,8 @@
       "reason": "俚语或体育专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

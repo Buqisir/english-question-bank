@@ -305,6 +305,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:much#s-new-cb511b22370301db",
+      "pos": "adv.",
+      "glossZh": "大致；几乎",
+      "pronunciationId": "w:much#p-main",
+      "note": "much the same、in much the same way。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -313,8 +327,8 @@
       "reason": "同形专名或非现代标准用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

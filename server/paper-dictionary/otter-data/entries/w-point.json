@@ -780,6 +780,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:point#s-new-97a863acca111afa",
+      "pos": "v.",
+      "glossZh": "绷直（脚尖）",
+      "pronunciationId": "w:point#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -788,8 +801,8 @@
       "reason": "固定地名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

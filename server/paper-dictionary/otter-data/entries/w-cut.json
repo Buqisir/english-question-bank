@@ -471,6 +471,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:cut#s-new-f663ccbb0536ffd3",
+      "pos": "v.",
+      "glossZh": "切断（电、水等的供应）",
+      "pronunciationId": "w:cut#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -479,8 +492,8 @@
       "reason": "俚语或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
