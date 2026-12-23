@@ -155,9 +155,12 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   return { group: key, sourceGroup: { groupKey: key, material }, authoritativeAnswers, outputContract }
 }
 
-function buildLectureRequests(sealed, projection) {
+// `skipped` is the INDEX.md line; `withoutContract` is the same groups as data (BUB-625: the import
+// report and the done sheet must show them with the reason, never leave them out).
+export function buildLectureRequests(sealed, projection) {
   const requested = []
   const skipped = []
+  const withoutContract = []
   const materialization = projection.effectiveMaterialization ?? projection.materialization
   materialization.groups.forEach((source, order) => {
     const numbers = source.questions.map(question => question.canonicalNumber)
@@ -166,6 +169,7 @@ function buildLectureRequests(sealed, projection) {
       requested.push({ ...descriptor, request: buildLectureGroupRequest(projection, source, order + 1, descriptor.key), numbers })
     } else {
       skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
+      withoutContract.push({ slotId: source.slotId, numbers, reason: '这种题型没有讲评合同，写不了解析' })
     }
   })
   const effective = projectEffectiveAnswers(materialization, projection.answerCorrections)
@@ -177,7 +181,7 @@ function buildLectureRequests(sealed, projection) {
       request: buildListeningAnalysisAgentRequest({ materialization: effective, sentenceTargets }),
       numbers: effective.listening.questions.map(question => question.canonicalNumber) })
   }
-  return { requested, skipped, effective, aligned }
+  return { requested, skipped, withoutContract, effective, aligned }
 }
 
 export async function prepareSealedCandidate(work, paperId) {

@@ -1,5 +1,10 @@
 # 云端讲评
 
+新卷的讲评在送生产前写好、复核、装回，线上只出一版（Owner 2026-12-23，BUB-625）：
+走 `fast-import.mjs lecture <id>`，步骤见 [云端导题](../../.agents/skills/importing-papers-cloud/SKILL.md) 第 2、5 节。
+模拟卷一位复核、真题两位独立复核，由脚本派单并核对每条意见都有结论。
+本文其余部分用于**已经送审或上线的卷**补讲评、改讲评。
+
 ## 已送审版本抽查
 
 按工单给出的 `paperId`、`revisionId` 和审卷链接，用 `agent-cloud`（`owner` 角色）登录

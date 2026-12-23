@@ -772,6 +772,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/ocr-line-roles.test.mjs` | 捕获解析分隔行、范文标题、评分标准标题被认错角色 |
 | `import-pipeline/ocr-proofread.test.mjs` | 捕获 OCR 校对稿拼行、粗体、释义、图注或表格处理退化，或把疑点悄悄丢掉 |
 | `import-pipeline/lecture-redo.test.mjs` | 捕获讲评返工缺稿、文件名或身份不符、答案过期仍合并，或听力卷四份 PDF 不齐 |
+| `import-pipeline/lib-lecture-install.test.mjs` | 捕获新卷缺一组讲评仍能送审、装回时题面答案或题卷 PDF 变了没停，或重做时丢掉没变的旧稿 |
+| `import-pipeline/lib-lecture-review.test.mjs` | 捕获真题少一位复核、意见没有结论或采纳了没改就放行，或复核后又改过的草稿没有重看 |
 | `import-pipeline/ocr-reference-continuation.test.mjs` | 捕获参考答案跨页续行用错页边距，或缩写、人名处接错行 |
 | `import-pipeline/ocr-reference-figures.test.mjs` | 捕获参考范文认错标题、多篇范文混成一篇，或缺图片字节仍截图 |
 | `import-pipeline/materialization-presentation.test.mjs` | 捕获旧卷重做版式时丢了听力说明，或把长对话说明填进短对话 |

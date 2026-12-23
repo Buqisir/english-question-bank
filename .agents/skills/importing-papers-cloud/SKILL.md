@@ -47,6 +47,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | kind | 做什么 |
 |---|---|
 | `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 用 opus。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
+| `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
 | `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
@@ -67,9 +68,12 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture`。
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。
-`lecture` 每次做下一段：准备请求并派写稿 → 合稿并目检解析 PDF → 传本机 Review。
-合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。`status: done` 即讲评版也已上传。
-`lecture` 只传本机；送生产的讲评在第 5 节软发布之后补（见下）。
+`lecture` 每次做下一段：准备请求并派写稿 → 合稿 → 派复核 → 逐条定采纳或不采纳 → 目检解析 PDF → 传本机 Review → 装回本卷。
+合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。复核意见写进停单指的 `decisions.json`，每条都要理由；
+采纳的由写稿子代理改草稿，不用再送复核，别的改动会自动重新派复核。`status: done` 即讲评已装回，可以送生产。
+送生产只出一版（Owner 2026-12-23，BUB-625；起因：以前先发没讲评的一版，再补讲评发第二版）：`submit` 发现缺任何一组讲评，
+或讲评写好后题面、答案变过，就停下并列出题组。改过题面的卷重跑 `preview-local` 和 `lecture`，没变的组沿用旧稿和旧复核。
+有题在等 Owner 定答案时，那几组先不写，本卷停在这里，同批其他卷照常走。短文改错没有讲评格式，报告里写明，不算缺。
 
 摘要 worker 同时写每组 6–8 个中文关键词、给应用文写一句中文大意（`groupNotes`，Owner 2026-12-07 定，
 要求见 `prompts/group-keywords-v1.md`）。`finish` 报“关键词或应用文大意不合格”时，把报错原样交回写该分片的 worker，
@@ -132,7 +136,7 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 ## 5. 送生产 → 软发布 → 走查（Owner 授权后）
 
 Owner 2026-12-10 定：云端导题要能一路送到生产（起因：同日太原 2025 二模实跑时只能手改绑定文件）。
-本机 `report --local-only` 通过后再做；软发布只对 Owner 可见，转正只由 Owner 做。
+本机 `lecture` 走到 `status: done`（讲评已复核并装回）后再做；软发布只对 Owner 可见，转正只由 Owner 做。
 
 ```bash
 # 0. 先看 main 上没有运行中的 Verify/Deploy（部署重启时登录会 502，走查会白跑）
@@ -144,32 +148,24 @@ cp .amp/import-review-origin /tmp/import-review-origin.local && echo https://eqb
 node scripts/import-pipeline/fast-import.mjs submit <id>          # 送审，约 3 分钟
 node scripts/import-pipeline/fast-import.mjs report <id> --screen "<抽查了什么>" --pdf "<看了什么>"
 node scripts/import-pipeline/fast-import.mjs soft-publish <id>    # 仅 Owner 可见
-# 3. 讲评：在软发布的版本上补写、合稿、上传、软发布（work 目录每张卷一个，不要复用；走查前做，走查查得到大意）
-w=/tmp/eqb-lecture/<paperId>
-node scripts/import-pipeline/lecture-redo.mjs prepare --paper <paperId> --work $w   # 打印 $w/requests/INDEX.md
-#    每组一个 opus 子代理：读 requests/<组>.request.json 的 outputContract，写到请求里的 draftPath，
-#    自己跑 validate-analysis.mjs 到 PASS（见下）；已有讲评的组（通常是听力）不派
-node scripts/import-pipeline/lecture-redo.mjs merge --work $w --only <要合入的组，逗号分隔>
-#    再派一个只读 opus 子代理按 docs/agents/lecture-review-standard.md 逐题复核，只报会教错学错的问题；
-#    采纳项改草稿后挪走 $w/ready 重跑 merge；目检 $w/ready/bundle/products/analysis.pdf
-node scripts/import-pipeline/lecture-redo.mjs push --work $w
-node scripts/import-pipeline/review.mjs soft-publish <paperId> --revision <push 打印的 revisionId>
 node scripts/import-pipeline/fast-import.mjs walk <id>            # 线上只读走查；有返修项自动返修、再走查，最多 2 轮
-# 4. 换回本机绑定，再做下一张卷的本机预览
+# 3. 换回本机绑定，再做下一张卷的本机预览
 cp /tmp/import-review-origin.local .amp/import-review-origin
 ```
 
 - 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
+- `soft-publish` 之后自动出这一版的新三款 PDF（`pdf-upgrade-pack.mjs`，单卷约 1 分钟），返修出了新版会再出一次；没出成只告警并给出补跑命令。
+- 走查按部分写「跑成 / 没跑成 / 本卷不需要」（网页、手机、PDF、答案、听力）。有一部分没跑成就不算通过，修好后重跑 `walk`。
+- 已上线的卷改讲评仍用 `lecture-redo.mjs`（[云端讲评](../../../docs/agents/cloud-lecture-review.md)），会出新一版。
 - 送审前 `submit` 会重跑导题检查；未表态的失败项要先处理或写 `fast/paper-qa-decisions.json`。
 - 讲评写稿子代理的要求：先读 `.agents/skills/importing-nck1-papers/reference/teaching-analysis-style-v1.md`
   和 `docs/agents/lecture-review-standard.md`；答案、原文、ID 一律不改；校验
   `node scripts/import-pipeline/validate-analysis.mjs <request> <draft>`。阅读只有区间偏移出错时用
   `derive-reading-ranges.mjs`，完形和语法用 `prepare-objective-analysis.mjs` 补完整句和区间；七选五、完形里
   合同说由服务器补的字段（`fitSummary`、`correctFit.reason`）用 `deriveSevenChoicesLegacyFields`、
-  `deriveClozeLegacyFields` 补，不要手写。草稿目录里只放草稿，中间文件放 `$w/raw/`。
-  模拟卷一位只读复核即可；真题仍按 [云端讲评](../../../docs/agents/cloud-lecture-review.md) 双审。
+  `deriveClozeLegacyFields` 补，不要手写。草稿目录里只放草稿，中间文件放 `fast/lecture/raw/`。
   首次实跑：太原 2025 二模 9 组约 10 分钟写完（三个子代理各三组），复核无实质错误、采纳两处措辞，软发布 v3。
 - 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）和 `fast/walk/<revision>/summary.md`。
   走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。
