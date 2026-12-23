@@ -696,7 +696,8 @@ export function buildPaperVocabulary({
           counts: { gaokao: newSense.sense.counts?.gaokao ?? 0, mock: newSense.sense.counts?.mock ?? 0 } }
         : null,
       keywords: keywords.map(({ row, groupId, ...keyword }) => keyword),
-      hits: rows.filter(row => row.role !== 'answer').length,
+      // 超纲词只数「超纲词」口径里的那几处（句首大写、被短语盖住的不数），升词条前后次数一样。
+      hits: rows.filter(row => row.role !== 'answer' && (row.counted || !categories.has('outOfSyllabus'))).length,
       functionWord,
       // 默认勾不勾、能不能进听写：虚词不勾；初中词只在熟词生义里勾（要讲的是新意思）；听写只收课标里的非虚词、非初中词。
       // 熟词生义一律勾（进这一节就是因为义项不寻常，between 也是），但听写仍排除虚词和初中词。
