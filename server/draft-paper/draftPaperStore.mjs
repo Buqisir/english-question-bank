@@ -2127,7 +2127,7 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      const create = () => {
+      const makeCopy = () => {
         ensureStudentLabelColumn(userDb)
         ensurePrintFormColumn(userDb)
         const source = userDb
@@ -2163,7 +2163,7 @@ export function createDraftPaperStore({
         return openDraftPaper({ userDb, bankDb }, userId, id)
       }
       return createOnce(userDb, { userId, requestId, kind: 'draft-copy' }, {
-        create,
+        create: makeCopy,
         load: id => openDraftPaper({ userDb, bankDb }, userId, id),
       }).result
     } finally {

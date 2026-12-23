@@ -315,7 +315,9 @@ const cases = {
     const first = t.view
     await t.open({ page: 'shelf' }); const second = t.view
     await t.offline(true); await rename(first, '没存上'); await wait(1000)
-    await second.evaluate(() => window.signOut()); await wait(200)
+    // 等通知真的送到：浏览器在窗口之间传它，机器忙时要几百毫秒。
+    await first.evaluate(() => window.addEventListener('storage', (event) => { if (event.key === 'eqb-copybook-sign-out' && event.newValue) window.told = true }))
+    await second.evaluate(() => window.signOut()); await until('通知送到', () => first.evaluate(() => window.told === true))
     t.view = first; await t.leave(); t.view = second; assert.deepEqual(await t.local(), []); return t
   },
   async '从导题审核页退出登录：本机那份和别的窗口的也清掉'() {

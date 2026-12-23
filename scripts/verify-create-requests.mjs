@@ -14,6 +14,7 @@ import { createDraftPaperStore } from '../server/draft-paper/draftPaperStore.mjs
 import { createListeningNotebookRoutes } from '../server/listening-notebook/routes.mjs'
 import { createMySpaceRoutes } from '../server/my-space/mySpaceRoutes.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publication.mjs'
+import { prepareRouteCanonicalTargets } from '../server/paper-canonical/routeCanonicalTargets.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { saveMySpaceArtifact } from '../server/my-space/mySpace.mjs'
 import { readJsonRouteBody, runRoutes } from '../server/router/index.mjs'
@@ -58,14 +59,16 @@ bank.prepare(`INSERT INTO canonical_paper_publications
 let renders = 0
 let renderError = null
 let afterRender = () => {}
+let prepared = []
+const papersOf = new Map()
 const routes = [...createWorkshopRoutes(), ...createListeningNotebookRoutes(), ...createDraftPaperRoutes(), ...createMySpaceRoutes()]
 const context = (userId, url) => ({
   // 字帖路由直接按登录会话认用户；存 PDF 在登录模式下还要查会话表，这里走开放模式。
   authMode: url.startsWith('/api/workshop/') ? 'enforced' : 'open', session: { userId, accountKind: 'human', role: 'member' },
   resolveDataUserId: () => userId, openUserDatabase: open, openDatabase: () => ({ close() {} }), userSpaceFilesDir: filesRoot,
-  readJsonBody: readJsonRouteBody, prepareCanonicalPapers: async () => {}, prepareCanonicalTargets: async () => {},
+  readJsonBody: readJsonRouteBody, prepareCanonicalPapers: async () => {}, prepareCanonicalTargets: async targets => { prepared = targets.map(target => target.paperId) },
   sendJson(response, status, body) { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(body)) },
-  draftPaperStore: { ...store, canonicalSourcePaperIds: () => [], async exportDraftPaperPdf(_user, id) {
+  draftPaperStore: { ...store, canonicalSourcePaperIds: (_databases, _user, draftId) => papersOf.get(draftId) ?? [], async exportDraftPaperPdf(_user, id) {
     renders += 1
     if (renderError) throw renderError
     await afterRender()
@@ -77,7 +80,7 @@ async function call(method, url, { body, requestId, owner, userId = 'u1' } = {})
     host: 'eqb.test', origin: 'http://eqb.test', 'content-type': 'application/json', ...(requestId !== undefined && { 'idempotency-key': requestId }), ...(owner && { 'x-eqb-owner': owner }) } })
   let status, payload = ''
   const response = { setHeader() {}, getHeader() {}, writeHead(code) { status = code; return response }, end(chunk = '') { payload = String(chunk) }, once() {}, on() {} }
-  assert.ok(await withPublicationReader(null, () => ({ prepare: sql => bank.prepare(sql), close() {} }), {}, () => runRoutes(routes, { request, response, url: new URL(url, 'http://eqb.test'), context: context(userId, url) })), `没有这条路由 ${method} ${url}`)
+  assert.ok(await withPublicationReader(null, () => ({ prepare: sql => bank.prepare(sql), close() {} }), {}, () => runRoutes(routes, { request, response, url: new URL(url, 'http://eqb.test'), context: context(userId, url) }, { beforeHandle: prepareRouteCanonicalTargets })), `没有这条路由 ${method} ${url}`)
   return { status, json: payload ? JSON.parse(payload) : null }
 }
 /** 剧本：每次新建请求取一项。ok 正常；lost 服务器做完了、回信丢了；down 没送到；数字是代理直接答的状态。 */
@@ -146,6 +149,19 @@ for (const [kind, { table, url, body, pick, remove }] of Object.entries(kinds)) 
     assert.equal(count(table), before + (table === other.table ? 1 : 0))
   })
 }
+await test('草稿卷重发拿回已有的那份：那份现在用到的卷先在工作线程备好，不在主线程现读', async () => {
+  papersOf.set(source.id, ['paper-source'])
+  for (const [kind, first] of [['空白草稿卷', []], ['复制草稿卷', ['paper-source']]]) {
+    const { url, body, pick } = kinds[kind], requestId = id()
+    prepared = []
+    const made = pick((await call('POST', url, { body, requestId })).json).id
+    assert.deepEqual(prepared, first, kind)
+    papersOf.set(made, ['paper-added'])
+    await call('POST', url, { body, requestId })
+    assert.deepEqual(prepared, [...first, 'paper-added'], kind)
+  }
+  papersOf.clear()
+})
 await test('字帖写明是谁的：登录的人已经换了就退回，不建进他的账号', async () => {
   const { url, body } = kinds.字帖, before = count('workshop_documents')
   const other = await call('POST', url, { body, requestId: id(), owner: 'u1', userId: 'u2' })

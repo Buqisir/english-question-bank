@@ -5,7 +5,7 @@ import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.
 import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
-import { CreateRequestError, createRequestId } from '../user-data/createRequests.mjs'
+import { CreateRequestError, createRequestId, createdTargetId } from '../user-data/createRequests.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -184,6 +184,22 @@ function draftByIdTargets({ match, context }) {
   return draftSourcePaperIds(context, userId, match[1]).map(paperId => ({ paperId, consumerId: 'print_pdf' }))
 }
 
+// BUB-630: a create sent again answers with the draft made the first time, opened as it is
+// now: questions may have been added to it since (another window), so its papers count too.
+function replayedDraftTargets({ request, context }) {
+  if (!context.draftPaperStore?.canonicalSourcePaperIds) return []
+  const userId = context.resolveDataUserId(context)
+  const userDb = context.openUserDatabase({ readOnly: true })
+  let draftPaperId
+  try {
+    draftPaperId = createdTargetId(userDb, { userId, requestId: createRequestId(request) })
+  } finally {
+    userDb.close()
+  }
+  return draftPaperId === null ? []
+    : draftSourcePaperIds(context, userId, encodeURIComponent(draftPaperId)).map(paperId => ({ paperId, consumerId: 'print_pdf' }))
+}
+
 function currentDraftTargets({ context }) {
   if (!context.draftPaperStore?.currentCanonicalSourcePaperIds) return []
   return context.draftPaperStore.currentCanonicalSourcePaperIds(context.resolveDataUserId(context))
@@ -235,7 +251,7 @@ function draftPaperRouteList() {
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
-    }),
+    }, { canonicalTargets: replayedDraftTargets }),
 
     defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -246,7 +262,7 @@ function draftPaperRouteList() {
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
-    }),
+    }, { canonicalTargets: input => [...draftByIdTargets(input), ...replayedDraftTargets(input)] }),
 
     defineRoute('GET', /^\/api\/draft-papers\/current$/, async ({ response, url, context }) => {
       const userId = context.resolveDataUserId(context)

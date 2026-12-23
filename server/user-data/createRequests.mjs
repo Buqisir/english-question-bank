@@ -45,6 +45,12 @@ export function createRequestId(request) {
   return raw
 }
 
+/** 这个编号建过的那一份的 id；没建过、没带编号、还没有这张表都是 null。只读库也能问。 */
+export function createdTargetId(db, { userId, requestId }) {
+  if (!requestId || !db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'create_requests'").get()) return null
+  return db.prepare('SELECT target_id FROM create_requests WHERE user_id = ? AND request_id = ?').get(userId, requestId)?.target_id ?? null
+}
+
 function replay(db, { userId, requestId, kind }, load) {
   const seen = db.prepare('SELECT kind, target_id FROM create_requests WHERE user_id = ? AND request_id = ?')
     .get(userId, requestId)
