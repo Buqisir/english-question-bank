@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { isErrorCorrectionGroup, isStemExample, withoutHalfSentences } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -65,44 +66,9 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
   return [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
 }
 
-// 题干（含听力设问）不是学生读到的正文，例句不出（规划 12-10 口径，切读路径后 12-16 补到 git 例句）：定位只有
-// questionId、没有选项的那句就是题干。词条文件里 27683 句有 758 句是这种（584 个词条）。去掉后这个义项没有例句的，
-// 词条页照常请 sense-examples 从侧库补一句，侧库那边也不取题干。
-export const isStemExample = example => Boolean(example?.source?.locator?.questionId) && example.source.locator.option === undefined
-
-// 半截句：不短于 HALF_SENTENCE_WORDS 个词、结尾却没有句号、问号、叹号、省略号或引号（多半是版面断开的，BUB-566）。
-// 有别的句子就不拿它当例句；一个义项只有它时照出。短语、标题这类短的不算。冒号结尾是引出下文，也算半截。
-// 小写开头又有句末标点的、六个词以上括号不成对的，也是从中间切开的（BUB-572）。
-export const HALF_SENTENCE_WORDS = 6
-const isUnfinished = text => {
-  const trimmed = String(text ?? '').trim()
-  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !/[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
-}
-// 小写开头又有句末标点，是从一句话中间切开的后半截（she asked back.）；选项里的短语没有句末标点，不算。iPhone、x-rays 照常。
-// 括号不成对：切在括号里面。编号「1)」「A）」不算。
-const LIST_MARK = /(?<![(（\p{L}\d])(?:\p{L}|\d{1,2})[)）]/gu
-const parensPaired = text => (text.match(/[(（]/gu)?.length ?? 0) === (text.match(/[)）]/gu)?.length ?? 0)
-const isCutInside = text => {
-  const trimmed = String(text ?? '').trim()
-  if (/^\p{Ll}(?![\p{Lu}\-)）])/u.test(trimmed)) return /[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
-  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !parensPaired(trimmed) && !parensPaired(trimmed.replace(LIST_MARK, ''))
-}
-export const isHalfSentence = text => isUnfinished(text) || isCutInside(text)
-
-/** 半截句让位给完整句，词条例句和从侧库补的例句共用。textOf、isOption 说明怎么从一条里取句子、怎么认出它来自选项。 */
-export function withoutHalfSentences(items, { textOf, isOption }) {
-  const finished = items.filter(item => !isUnfinished(textOf(item)))
-  const shown = finished.length ? finished : items
-  // 选项里的多是短语（His acting talent.），不能顶掉切开的半句：正文里有完整句才换，第一句由它接上。
-  const whole = shown.filter(item => !isHalfSentence(textOf(item)))
-  const body = whole.find(item => !isOption(item))
-  if (!body) return shown
-  return whole[0] === shown[0] ? whole : [body, ...whole.filter(item => item !== body)]
-}
-
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
-    const shown = sense.examples.filter(example => !isStemExample(example))
+    const shown = sense.examples.filter(example => !isStemExample(example) && !isErrorCorrectionGroup(example.source?.groupId))
     sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
       isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {

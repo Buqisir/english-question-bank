@@ -27,7 +27,7 @@ export function ExampleSentence({ example, forms }: { example: OtterExample; for
   const quotes = missingQuotes(example.text)
   return (
     <div className="otter-example">
-      <p lang="en">{quotes.before}{highlightedText(example, forms)}{quotes.after}</p>
+      {example.text && <p lang="en">{quotes.before}{highlightedText(example, forms)}{quotes.after}</p>}
       {example.zh && <p>{example.zh}</p>}
       <ButtonLink size="sm" href={exampleSourceHref(example, forms)} className="otter-source">
         {label}

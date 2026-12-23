@@ -100,6 +100,21 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
   check('an option phrase does not replace the tail of a cut sentence', await pickCut([8, 10]) === cut)
   check('a whole sentence of the passage does', await pickCut([8, 10, 9]) === sentence)
 }
+{
+  // 短文改错的错句、被 Mrs. 切断的句子：只有它也不出。
+  for (const over of [{ groupId: 'group:p-public:writing-short-error-correction' }, { cutAtTitle: true }]) {
+    const bad = { ...index, senseOccurrencesById: (entryId, senseId, ids) => [row({ id: 8, ...over }), row({ id: 9, sentenceText: `${sentence} ` })].filter(item => ids.includes(item.id)) }
+    const pick = async ids => (await fillSenseExamples({ index: { ...bad, pageSenseOccurrences: () => ({ after: 99, done: true,
+      rows: ids.map(id => ({ id, role: 'passage', tier: id === 8 ? 'gaokao' : 'mock', year: 2024 })) }) },
+    entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
+    check(`${Object.keys(over)[0]}: never an example, the next row is used`, await pick([8]) === undefined && await pick([8, 9]) === sentence)
+  }
+  // 头六条都不能用：接着看第七条，不是就此没有例句。
+  const many = { ...index, pageSenseOccurrences: () => ({ after: 99, done: true, rows: [1, 2, 3, 4, 5, 6, 7].map(id => ({ id, role: 'passage', tier: id < 7 ? 'gaokao' : 'mock', year: 2024 })) }),
+    senseOccurrencesById: (entryId, senseId, ids) => ids.map(id => row({ id, ...(id < 7 ? { cutAtTitle: true } : {}) })) }
+  check('six unusable rows in front do not leave the sense without an example', (await fillSenseExamples({ index: many, entryId: 'w:sight',
+    senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text === sentence)
+}
 calls.length = 0
 await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
 check(`at most ${MAX_SENSES} senses per entry`, new Set(calls.map(call => call.senseId)).size === MAX_SENSES)
@@ -182,6 +197,16 @@ try {
   check('real index: reading by id drops rows whose sense changed after paging',
     real.senseOccurrencesById('w:sight', 'w:sight#s9', staff.rows.map(r => r.id), { viewer: { staff: true } }).length === 0
     && real.senseOccurrencesById('w:other', 'w:sight#s5', staff.rows.map(r => r.id), { viewer: { staff: true } }).length === 0)
+  // 短文改错的行不进候选（不占名额）；称呼后面切断的句子回读时标出来。
+  occ.run('p-old', 'b-text', 'group:p-old:reading-b', 'w:sight#s4', 'passage', 0, 1)
+  const [s4] = page('w:sight#s4', { staff: false }).rows
+  const readS4 = () => real.senseOccurrencesById('w:sight', 'w:sight#s4', [s4.id], { viewer: { staff: false } })[0].cutAtTitle
+  const cutBefore = readS4()
+  real.db.prepare('UPDATE block SET text = ? WHERE paper_id = ? AND block_key = ?').run(`Intro words, by Mrs. ${sentence}`, 'p-old', 'b-text')
+  check('real index: a sentence cut after Mrs. is flagged', cutBefore === false && readS4() === true)
+  real.db.prepare('UPDATE block SET text = ? WHERE paper_id = ? AND block_key = ?').run(text, 'p-old', 'b-text')
+  real.db.prepare("UPDATE occurrence SET group_type = 'errorCorrection' WHERE id = ?").run(s4.id)
+  check('real index: error-correction rows are no candidates', page('w:sight#s4', { staff: false }).rows.length === 0)
   // 翻页不漏：前 300 行学生看不到（软发布卷），第 301 行起才有公开真题。
   for (let n = 0; n < 300; n += 1) occ.run('p-soft', 'b-text', 'group:p-soft:reading-b', 'w:sight#s7', 'passage', 0, 1)
   occ.run('p-old', 'b-text', 'group:p-old:reading-b', 'w:sight#s7', 'passage', 0, 1)

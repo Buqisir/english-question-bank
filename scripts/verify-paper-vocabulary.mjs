@@ -116,6 +116,20 @@ const facts = {
 }
 const base = { occurrences, facts, entryById: (id) => entries.get(id) ?? null, findId, curriculum, familiarity }
 
+// 短文改错的错句不当例句：别处有就用别处的，只有它时不给句子，释义和出处照出（BUB-599）。
+{
+  const correction = { blockKey: 'e1', groupId: 'group:p:writing-short-error-correction', groupType: 'errorCorrection', paragraphId: 'para:e1' }
+  const error = (entryId, surface, extra) => ({ ...row(entryId, surface, extra), ...correction, start: 5, end: 5 + surface.length })
+  const list = { ...occurrences, blocks: [{ ...correction, blockKind: 'paragraph', text: 'They presented an membership of biodiversity.' }, ...blocks],
+    rows: [error('w:present', 'presented', { senseId: 'w:present#s2' }), error('w:membership', 'membership'), error('w:biodiversity', 'biodiversity'),
+      ...occurrences.rows.filter(item => item.entryId !== 'w:biodiversity')], strays: [] }
+  const items = new Map(buildPaperVocabulary({ ...base, occurrences: list, answers: true }).items.map(item => [item.entryId, item]))
+  check('error-correction sentence gives way to another one', items.get('w:membership')?.example?.groupId === 'group:p:reading-a', JSON.stringify(items.get('w:membership')?.example))
+  check('also for a new sense', items.get('w:present')?.example?.groupId === 'group:p:reading-a', JSON.stringify(items.get('w:present')?.example))
+  const only = items.get('w:biodiversity')?.example
+  check('a word found only in error correction keeps its gloss and place, without the sentence',
+    only?.text === '' && only.label === '短文改错' && only.groupId === correction.groupId && only.paragraphId === 'para:e1' && items.get('w:biodiversity')?.gloss?.glossZh === '生物多样性', JSON.stringify(items.get('w:biodiversity')))
+}
 const withAnswers = buildPaperVocabulary({ ...base, answers: true })
 const byId = new Map(withAnswers.items.map((item) => [item.entryId, item]))
 check('schema', withAnswers.schema === 'paper-vocabulary-v1')

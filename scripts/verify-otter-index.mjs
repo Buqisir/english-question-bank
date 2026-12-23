@@ -22,7 +22,8 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { isHalfSentence, openOtterDictionary, readOtterOccurrence, withoutHalfSentences } from '../server/paper-dictionary/otter.mjs'
+import { isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, withoutHalfSentences } from '../server/paper-dictionary/exampleRules.mjs'
+import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
 import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
@@ -545,10 +546,28 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.deepEqual(pick(cut, phrase), [cut[0], phrase[0]], 'an option phrase does not replace a cut-off sentence')
   assert.deepEqual(pick(cut, phrase, body), [body[0], phrase[0]], 'a whole sentence of the passage takes the first place')
   assert.deepEqual(pick(phrase, cut, body), [phrase[0], body[0]], 'the order stays when the first one is not dropped')
+  // 片名、店名里的词不说明词义。
+  const inName = (text, word) => { const start = [...text.slice(0, text.indexOf(word))].length; return isInsideName(text, start, start + word.length) }
+  assert.equal(inName('The result was Project Wild Thing, a film about children.', 'Thing'), true)
+  assert.equal(inName('We ate at the Spring Garden near the station.', 'Spring'), true)
+  assert.equal(inName('Farmers are endangering all living things there.', 'things'), false)
+  assert.equal(inName('Spring Festival is near.', 'Spring'), false, 'the first word of a sentence is always capitalised')
+  assert.equal(inName('We met on Monday and talked.', 'Monday'), false)
+  assert.equal(inName('Dear Mum, thank you.', 'Mum'), false)
+  // 切句把称呼和人名缩写后面的点当成句号（BUB-599）：两截都不当例句。
+  assert.equal(isCutAtTitle('Meredith heard of John\'s idea, she thought it was a good one, too.', 'When Mrs. '), true)
+  assert.equal(isCutAtTitle('In my opinion, Mr.'), true)
+  assert.equal(isCutAtTitle('Tolkien would not be amused.', 'J. R. R. '), true)
+  assert.equal(isCutAtTitle('This famous fantasy novel was written by J. ', '', 'K. Rowling in 1997.'), true)
+  assert.equal(isCutAtTitle('It was written by J. ', '', 'Smith.'), true)
+  assert.equal(isCutAtTitle('The new president was George W. ', 'He won. ', 'Bush.'), true)
+  assert.equal(isCutAtTitle('Oranges are full of vitamin C. ', 'She is taller than I. ', 'They taste good.'), false)
+  assert.equal(isCutAtTitle('Dr. Smith thanked Mr. Lee.', 'It was late at last. '), false)
   let halfOnly = 0
   for (const name of readdirSync(path.join(dataDir, 'entries'))) {
     const { entryId } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
     for (const sense of formDictionary.entryById(entryId)?.senses ?? []) {
+      assert(sense.examples.every(({ source }) => !isErrorCorrectionGroup(source.groupId)), `${sense.senseId} shows a sentence from an error-correction task`)
       const halves = sense.examples.filter(({ text }) => isHalfSentence(text)).length
       // An option phrase (His acting talent.) is no reason to drop a cut-off sentence.
       const body = sense.examples.some(({ text, source }) => !isHalfSentence(text) && source.locator?.option === undefined)

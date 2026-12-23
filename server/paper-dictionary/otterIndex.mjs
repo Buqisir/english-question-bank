@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
+import { isCutAtTitle } from './exampleRules.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
@@ -2000,7 +2001,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   // 一个义项的例句候选，分页（词条页补例句，BUB-479）。按 (sense_id, entry_id) 索引以 id 递增翻页，每页最多读 page 行，
-  // 在这一页里按可见性、答案隔离、同文去重、非歧义筛（和 listEntryOccurrences 同口径），只回轻量的行（id、role、tier、year）；
+  // 在这一页里按可见性、答案隔离、同文去重、非歧义筛，去掉短文改错的错句（和 listEntryOccurrences 同口径），只回轻量的行（id、role、tier、year）；
   // 调用方页与页之间让出，凑够了就停。不算分面、不数总数。after 是上一页最后读到的 id，done 表示这个义项读完了。
   function pageSenseOccurrences(entryId, senseId, { viewer, after = 0, page = 200 } = {}) {
     if (!listsReady()) return { pending: true, rows: [], after, done: true }
@@ -2012,6 +2013,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM occurrence o
         JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE o.id IN (SELECT value FROM json_each(?)) AND o.ambiguous = 0
+        AND o.group_type <> 'errorCorrection'
         AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)}`).all(JSON.stringify(ids))
     return { pending: false, rows, after: ids.at(-1), done: ids.length < size }
   }
@@ -2026,7 +2028,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         AND ${visibleSql(viewer)} AND ${answerSql(viewer)}`)
       .all(JSON.stringify(wanted), entryId, senseId).map(row => row.id))
     const kept = wanted.filter(id => allowed.has(id))
-    return inOrder(kept, rowsById(kept)).map(row => withSentence(row, viewer))
+    return inOrder(kept, rowsById(kept)).map(row => {
+      const item = withSentence(row, viewer)
+      const block = [...row.block_text]
+      return { ...item, cutAtTitle: isCutAtTitle(item.sentenceText, block.slice(0, row.sentence_start).join(''),
+        block.slice(row.sentence_start + [...item.sentenceText].length).join('')) }
+    })
   }
 
   // One row per question group, counted in SQL; snippets and alsoIn only for the groups returned.

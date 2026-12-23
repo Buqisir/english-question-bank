@@ -86,6 +86,12 @@ try {
   index.syncEntries(entries)
   const options = { match, matcherVersion: 'test-1' }
   // 两份真题，一份模拟卷复用真题 A 的阅读原文；一份软发布卷。
+  // 短文改错的错句不算搭配，也不当搭配的例句：算进去的话 before / after 的次数和例句都会变。
+  const wrong = paper('paper-gaokao-2024-e')
+  wrong.groups = [{ groupId: 'group:paper-gaokao-2024-e:writing-short-error-correction', groupType: 'errorCorrection', passage: { paragraphs: [
+    { paragraphId: 'block:paper-gaokao-2024-e:writing-short-error-correction:1', text: 'It has an positive effect on sleep.' }] }, questions: [] }]
+  delete wrong.listeningAnalysis
+  indexPaper(index, wrong, options)
   indexPaper(index, paper('paper-gaokao-2025-a'), options)
   indexPaper(index, paper('paper-gaokao-2025-b', { passage: 'Screen time can have a negative effect on sleep. A positive effect on the class.' }), options)
   indexPaper(index, paper('paper-mock-reuse', { tier: 'mock', cloze: clozeText('paper-gaokao-2025-a') }), options)

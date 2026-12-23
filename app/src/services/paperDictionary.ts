@@ -358,6 +358,7 @@ export type PaperVocabularyItem = {
   position: number
   papers: number | null
   counts: { gaokao: number; mock: number }
+  /** text 为空：这个词只在短文改错里出现，错句不当例句，只给出处。 */
   example: {
     text: string
     ranges: [start: number, end: number][]

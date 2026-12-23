@@ -183,6 +183,9 @@ function blankIn(blocks, groupId, number, fill, marker) {
 }
 
 // 把一处命中转成「原句 + 加粗范围」；偏移对不上就在句子里找词形，还找不到就不加粗。
+const isErrorTask = row => row.groupType === 'errorCorrection'
+const NO_SENTENCE = { text: '', ranges: [] }
+
 function exampleFor(row, sentenceText) {
   if (!sentenceText) return null
   const trimmed = sentenceText.trimStart()
@@ -516,8 +519,9 @@ export function buildPaperVocabulary({
         const sense = senseOf(entry, row.senseId)
         if (!sense || sense.folded) continue
         if (familiarity.get(sense.senseId) === 'new') {
-          newSense = { row, sense }
-          break
+          // 短文改错那一处的句子不能当例句：先记着，后面有正常的句子就换。
+          if (!newSense || !isErrorTask(row)) newSense = { row, sense }
+          if (!isErrorTask(row)) break
         }
       }
       if (newSense) categories.add('newSense')
@@ -553,7 +557,9 @@ export function buildPaperVocabulary({
     if (categories.size === 0) continue
 
     // 例句：熟词生义用生义那一处；考点词用题里那一处；其余用正文里第一处（正文优先于选项、题干）。
-    const passageRow = rows.find(row => row.role === 'passage') ?? rows.find(row => row.role !== 'answer') ?? null
+    // 短文改错的原句是故意写错的，不当例句：别处有就用别处的；只有它时不给句子（text 为空），出处照给，点了能回到卷面。
+    const passageRow = rows.find(row => row.role === 'passage' && !isErrorTask(row))
+      ?? rows.find(row => row.role !== 'answer' && !isErrorTask(row)) ?? rows.find(row => row.role !== 'answer') ?? null
     const exampleRow = newSense?.row ?? passageRow ?? keywords.find(item => item.row)?.row ?? null
     // 主类是完形、语法填空考点的：例句用那道题的空所在的句子，有答案就填回去。
     const primary = PAPER_VOCABULARY_CATEGORIES.find(category => categories.has(category))
@@ -564,7 +570,7 @@ export function buildPaperVocabulary({
       keyword.kind === 'grammarFillPrompt' ? null : keyword.surface) : null
     // 找不到原句（旧数据缺句子）就不给例句，页面只显示释义。
     const exampleText = blank ? { text: blank.text, ranges: blank.ranges }
-      : exampleRow ? markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+      : exampleRow && isErrorTask(exampleRow) ? NO_SENTENCE : exampleRow ? markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
         BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null) : null
     const exampleAt = blank ? {
       groupId: blank.block.groupId, paragraphId: blank.block.paragraphId ?? null, questionId: null, sentence: blank.sentence,
@@ -738,8 +744,8 @@ function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText,
   const items = []
   for (const [word, rows] of byWord) {
     rows.sort((a, b) => positionOf(a) - positionOf(b))
-    const exampleRow = rows.find(row => row.role === 'passage') ?? rows[0]
-    const exampleText = markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+    const exampleRow = rows.find(row => row.role === 'passage' && !isErrorTask(row)) ?? rows.find(row => !isErrorTask(row)) ?? rows[0]
+    const exampleText = isErrorTask(exampleRow) ? NO_SENTENCE : markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
       BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null)
     const paperGloss = rows.map(row => {
       const text = sentenceText(row)

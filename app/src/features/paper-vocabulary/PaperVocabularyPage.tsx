@@ -89,13 +89,13 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
           </p>
         )}
         {/* 完形、语法填空考点的例句就是那道题（答案已填回），考点行只在别的类里出。 */}
-        {item.keywords.length > 0 && !(item.example && ['cloze', 'grammar'].includes(primaryCategory(item))) && (
+        {item.keywords.length > 0 && !(item.example?.text && ['cloze', 'grammar'].includes(primaryCategory(item))) && (
           <p className="paper-vocabulary-keywords">
             <span className="paper-vocabulary-label">考点</span>
             {item.keywords.map(keywordText).join('；')}
           </p>
         )}
-        {item.example?.text && (
+        {item.example && (
           <div className="paper-vocabulary-example">
             <ExampleSentence forms={[item.headword]} example={{
               exampleId: `${item.entryId}:${item.example.groupId}`,

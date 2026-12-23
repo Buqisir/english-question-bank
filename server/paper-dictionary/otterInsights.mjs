@@ -8,7 +8,7 @@ import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms } from 
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { exampleSourceLabel } from './otter.mjs'
 
-export const INSIGHTS_VERSION = 'otter-insights-1'
+export const INSIGHTS_VERSION = 'otter-insights-2'
 
 const cpSlice = (text, from, to) => [...text].slice(from, to).join('')
 // 复制出一份不引用原串的字符串（长期留在内存里的结果用）。
@@ -338,6 +338,9 @@ export function phraseSpans(headwords) {
   return spans
 }
 
+// 短文改错的原句是故意写错的：不算搭配次数，也不当搭配的例句。
+const NOT_ERROR_TASK = table => `${table}.group_type <> 'errorCorrection'`
+
 /**
  * 一个词条在正文里前后常见的词。f 按「段落内容哈希 + 句序」去重，同一篇文章被多份卷复用只算一次；
  * 只保留至少 minPairs 次、来自至少 minArticles 篇不同文章的搭配。
@@ -362,7 +365,7 @@ export function collocations(index, entryId, {
     JOIN occurrence o ON o.paper_id = t.paper_id AND o.ordinal = t.ordinal AND o.sentence = t.sentence
       AND o.block_key = t.block_key
     JOIN entry e ON e.entry_id = o.entry_id
-    WHERE t.entry_id = ? AND t.role = 'passage' AND t.ambiguous = 0 AND ${vis}
+    WHERE t.entry_id = ? AND t.role = 'passage' AND t.ambiguous = 0 AND ${NOT_ERROR_TASK('t')} AND ${vis}
       AND o.entry_id <> t.entry_id AND o.ambiguous = 0 AND e.kind = 'word'
     LIMIT ${MAX_PAIR_ROWS}`).all(entryId)
   const articleOf = articleKeys(db)
@@ -453,7 +456,7 @@ function entryFrequencies(db, entryIds, vis) {
     const rows = db.prepare(`SELECT o.entry_id, COUNT(DISTINCT b.block_hash || '#' || o.sentence || '#' || o.start_cp) AS n
       FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       JOIN paper_index p ON p.paper_id = o.paper_id
-      WHERE o.entry_id IN (${batch.map(() => '?').join(', ')}) AND o.role = 'passage' AND o.ambiguous = 0 AND ${vis}
+      WHERE o.entry_id IN (${batch.map(() => '?').join(', ')}) AND o.role = 'passage' AND o.ambiguous = 0 AND ${NOT_ERROR_TASK('o')} AND ${vis}
       GROUP BY o.entry_id`).all(...batch)
     for (const row of rows) out.set(row.entry_id, row.n)
   }
@@ -649,7 +652,7 @@ export async function scanEntryInsights(index, { viewer, viewers = null, headwor
       b.block_hash, b.group_id, p.visibility = 'public' AS pub
     FROM occurrence o JOIN paper_index p ON p.paper_id = o.paper_id
     JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    WHERE o.role = 'passage' AND o.ambiguous = 0 AND ${vis}
+    WHERE o.role = 'passage' AND o.ambiguous = 0 AND ${NOT_ERROR_TASK('o')} AND ${vis}
     ORDER BY o.paper_id, o.block_key, o.sentence`)
   // 按句走一遍；每个句子交给它对哪几份可见范围是第一次见（fresh），在这几份里两两成对，交给 onSentence / onPair。
   const walk = async ({ onSentence = null, onPair, countRows = false }) => {

@@ -2,7 +2,8 @@
 // 规划线程 2026-12-11 定（BUB-479）：只给缺例句的义项、每个义项 1 句、一个词条最多补 MAX_SENSES 个义项；
 // 索引没就绪（pending / 未启用）就不补；补来的句子只取当前读者打得开的卷，所以出处一定能点。
 // 词条页先出来，这一步由前端在词条渲染后另发请求，不挡首屏。
-import { sectionLabel, shortPaperTitle, withoutHalfSentences } from './otter.mjs'
+import { isErrorCorrectionGroup, isInsideName, withoutHalfSentences } from './exampleRules.mjs'
+import { sectionLabel, shortPaperTitle } from './otter.mjs'
 
 export const MAX_SENSES = 5
 // 每次多取几行，跳过判义有歧义的、太短的（选项块里常常只有这个词本身）。
@@ -83,9 +84,15 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
       continue
     }
     await yieldToLoop()
-    const picked = found.sort(better).slice(0, CANDIDATES).map(row => row.id)
-    const usable = index.senseOccurrencesById(entryId, senseId, picked, { viewer: readViewer }).filter(row => !row.ambiguous && access(row.paperId) === 'open'
-      && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
+    const ranked = found.sort(better).map(row => row.id)
+    // 前几条都不能用（片名、称呼切断、太短）时接着看后面的，最多看三批。
+    let usable = []
+    for (let at = 0; !usable.length && at < Math.min(ranked.length, CANDIDATES * 3); at += CANDIDATES) {
+      usable = index.senseOccurrencesById(entryId, senseId, ranked.slice(at, at + CANDIDATES), { viewer: readViewer }).filter(row => !row.ambiguous
+        && access(row.paperId) === 'open'
+        && !isErrorCorrectionGroup(row.groupId) && !row.cutAtTitle && !isInsideName(row.sentenceText, row.start, row.end)
+        && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
+    }
     // 半截句让位给完整句，和词条例句同一条规则；只有它时才出。
     const [item] = withoutHalfSentences(usable, { textOf: row => row.sentenceText, isOption: row => row.role === 'option' })
     const example = item && exampleFrom(item)
