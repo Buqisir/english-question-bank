@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { WALK_PARTS, buildWalkFindings } from '../../shared/paper-qa/walkFindings.mjs'
 import { walkOutcome } from './batch-run.mjs'
-import { walkNeedsRerun, walkRepairLoop } from './fast-import.mjs'
+import { pendingPhraseGroups, sameSentences, walkNeedsRerun, walkRepairLoop, walkStart } from './fast-import.mjs'
 
 const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const quote = { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' }
@@ -69,7 +69,9 @@ test('a walk with a part that did not run is walked again, unless a repair alrea
   assert.equal(walkNeedsRerun(steps, 'walk', 'rev-0'), true)
   assert.equal(walkNeedsRerun({ walk: { result: { revisionId: 'rev-0', parts: ALL_RAN } } }, 'walk', 'rev-0'), false)
   assert.equal(walkNeedsRerun({ walk: { result: { revisionId: 'rev-0', parts: ALL_RAN } } }, 'walk', 'rev-1'), true)
-  assert.equal(walkNeedsRerun({ ...steps, 'walk-repair-1': { result: { fromRevisionId: 'rev-0' } } }, 'walk', 'rev-0'), false)
+  const repaired = result => walkNeedsRerun({ ...steps, 'walk-repair-1': { result: { fromRevisionId: 'rev-0', ...result } } }, 'walk', 'rev-0')
+  assert.equal(repaired({ revisionId: 'rev-1', softPublished: true }), false)
+  assert.equal(repaired({ revisionId: null, softPublished: false }), true, 'the repair skipped everything: this revision is still online')
   assert.equal(walkNeedsRerun({ 'walk-1': { result: { revisionId: 'rev-1', parts } } }, 'walk-1', 'rev-1'), true)
 })
 
@@ -79,4 +81,23 @@ test('the batch keeps a walk that did not finish for the next run', () => {
   const parts = ALL_RAN.map((entry) => entry.part === 'listening' ? { ...entry, status: 'failed', reason: '没取到分段' } : entry)
   assert.match(walkOutcome(0, { clean: false, parts }, null).walk.reason, /没跑成：听力（没取到分段）/u)
   assert.equal(walkOutcome(0, { clean: false, parts: ALL_RAN }, null).walk.failed, undefined, 'findings alone are a finished walk')
+})
+
+test('a walk starts from the version a separate repair put online', () => {
+  const steps = { 'walk-repair-1': { result: { revisionId: 'rev-1' } } }
+  const start = (revisionId, latestRevisionId = revisionId) => walkStart({ published: 'rev-0', steps, online: { revisionId, latestRevisionId } })
+  assert.equal(start('rev-9'), 'rev-9')
+  assert.equal(start('rev-0'), 'rev-0')
+  assert.equal(start('rev-1'), 'rev-0', 'its own repair: the finished rounds are reused')
+  assert.equal(start('rev-old', 'rev-0'), 'rev-0', 'an older version online is not what was published')
+  assert.equal(walkStart({ published: 'rev-0', steps, online: {} }), 'rev-0')
+})
+
+test('a fill sends only pending groups written for the online text, and marks only the same sentences', () => {
+  const local = { groups: { a: { profileHash: 'h1' }, b: { profileHash: 'old' }, c: { profileHash: 'h3' } } }
+  assert.deepEqual(pendingPhraseGroups(local, [{ groupId: 'a', profileHash: 'h1' }, { groupId: 'b', profileHash: 'new' }, { groupId: 'd', profileHash: 'h4' }]), { a: { profileHash: 'h1' } })
+  const analysis = (en, end) => ({ materials: { t1: { sentences: [{ id: 's1', en, zh: 'x', passes: [{ start: 1, end }] }] } } })
+  assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hi.', 2)), true)
+  assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hi.', 2.4)), false, 'the repair moved the cut')
+  assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hey.', 2)), false)
 })

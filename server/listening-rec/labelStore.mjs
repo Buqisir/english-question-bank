@@ -567,7 +567,7 @@ export function createListeningRecLabelStore({
     }
     const index = [...listeningQuestionIndex(readJson(groups), paperId)]
     return { paperId, questions: index.length, stored: Object.keys(stored).length,
-      missing: index.filter(([, entry]) => !has(entry)).map(([questionId]) => questionId) }
+      missing: index.filter(([, entry]) => !has(entry)).map(([questionId, { fingerprint }]) => ({ questionId, fingerprint })) }
   }
 
   return { readPaperLabels, buildInBackground, getSnapshot, invalidate, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }

@@ -907,11 +907,12 @@ export const doneSheetOf = paperId => {
 }
 function recordDoneSheet(ctx, paper) {
   const sheet = doneSheetOf(paper.paperId)
-  paper.done.doneSheet = Boolean(sheet?.done); paper.doneSheet = sheet ? doneSheetHeadline(sheet) : '还没有完工单'
+  paper.doneSheet = sheet ? doneSheetHeadline(sheet) : '还没有完工单'
   ctx.save()
 }
 async function recheckDoneSheet(ctx, paper) {
-  await fast(ctx, paper, 'done-check')
+  // It may upload what is missing, so one paper at a time.
+  await ctx.serialProduction(() => fast(ctx, paper, 'done-check'))
   paper.state = 'soft-published'
   recordDoneSheet(ctx, paper)
 }
@@ -1066,7 +1067,7 @@ async function processPaper(ctx, paper) {
     try { checkPaused(ctx); await walkPaper(ctx, paper) } catch (error) { block(ctx, paper, error) }
     return
   }
-  if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.done.walk && !paper.done.doneSheet) {
+  if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.done.walk && !doneSheetOf(paper.paperId)?.done) {
     try { checkPaused(ctx); await recheckDoneSheet(ctx, paper) } catch (error) { block(ctx, paper, error) }
     return
   }
@@ -1242,7 +1243,7 @@ async function runBatch(ctx) {
     await Promise.all(entries.map(({ item }) => limit(() => processPaper(ctx, ctx.state.papers[item.paperId]))))
     printStatus(ctx)
     if (ctx.state.paused) process.exitCode = 3
-    else if (Object.values(ctx.state.papers).some((paper) => paper.state === 'blocked' || (paper.done.softPublish && !paper.done.doneSheet))) process.exitCode = 2
+    else if (Object.values(ctx.state.papers).some((paper) => paper.state === 'blocked' || (paper.done.softPublish && !doneSheetOf(paper.paperId)?.done))) process.exitCode = 2
   })).finally(() => { recordChildren = null })
 }
 // Both are explicit operator actions after a read-only reconciliation; history is kept.

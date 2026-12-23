@@ -1,10 +1,10 @@
 // Facts for one paper's done sheet (lib-done-sheet.mjs): what is online now, and what its work
 // directory records. Read-only. One paper per run, about twenty small requests one after another;
 // never loop this over the bank (project rule: no bulk iteration of production APIs).
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
-import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, PROFILED } from './lib-done-sheet.mjs'
+import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
 
@@ -32,6 +32,20 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
 
 const groupTypeOf = file => Object.keys(ANALYSIS_FILES).find(type => ANALYSIS_FILES[type][0] === file)
 
+const revisions = ({ detail }) => ({ revisionId: detail.published?.revisionId ?? null, latestRevisionId: detail.latest?.id ?? null })
+
+/** Which revision is online, or {} when the page does not say. */
+export async function readOnlineRevision(paperId, get) {
+  const { status, body } = await get(`/api/paper-browse/open?paperId=${encodeURIComponent(paperId)}`)
+  return status === 200 && body?.productReview?.status === 'ok' ? revisions(body.productReview) : {}
+}
+
+/** The stored sheet stops counting; its parts stay, so the next one can still tell 过期 from 缺. */
+export function expireDoneSheet(fast, reason) {
+  const file = path.join(fast, DONE_SHEET_FILE)
+  if (existsSync(file)) writeFileSync(file, `${JSON.stringify({ ...readJson(file), complete: false, done: false, unchecked: reason }, null, 2)}\n`)
+}
+
 export async function readOnline(paperId, get) {
   // Every read ends as facts or as { unread: why }; one failed read never hides the others.
   const read = async (target, pick, { absent } = {}) => {
@@ -53,7 +67,7 @@ export async function readOnline(paperId, get) {
   const groups = Object.entries(asset.content.groups).map(([groupId, group]) => ({ groupId, groupType: group.groupType,
     questionIds: group.questionIds ?? [], questionNumbers: (group.questionIds ?? []).map(number) }))
   const online = {
-    version: open.version, revisionId: productReview.detail.published?.revisionId ?? null, latestRevisionId: productReview.detail.latest?.id ?? null,
+    version: open.version, ...revisions(productReview), assetBase,
     publicationDigest: open.publicationDigest, groups, audio,
     media: (consumption.mediaArtifacts ?? []).map(({ mediaId, sha256, displayVariant }) => ({ mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256 })),
     pdfs: pdfInventory?.status === 'ok' ? { editions: pdfInventory.inventory.editions, analysisAvailable: Boolean(pdfInventory.inventory.analysisAvailable) }

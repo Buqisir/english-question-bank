@@ -167,7 +167,7 @@ function listeningParts({ online, local }) {
   }
   if (labels.unread) parts.push(unread('推荐标签', labels.unread))
   else if (!labels.questions) parts.push(part('推荐标签', MISSING, '服务器没认出这卷的听力题'))
-  else parts.push(labels.missing.length ? part('推荐标签', MISSING, `缺 ${list(labels.missing.map(short))}`, { fix: 'labels' }) : part('推荐标签', OK))
+  else parts.push(labels.missing.length ? part('推荐标签', MISSING, `缺 ${list(labels.missing.map(({ questionId }) => short(questionId)))}`, { fix: 'labels' }) : part('推荐标签', OK))
   for (const [id, name] of [['opus24', '省流量 Opus'], ['aac32', '省流量 AAC']]) {
     const found = renditions[id]
     parts.push(found?.unread ? unread(name, found.unread) : found ? part(name, OK) : part(name, MISSING, '这条录音没有', { fix: 'renditions' }))
@@ -318,6 +318,7 @@ const cell = text => String(text).replace(/\|/gu, '/').replace(/\s*\n\s*/gu, ' '
 
 export function doneSheetHeadline(sheet) {
   const open = sheet.items.filter(({ status }) => [MISSING, STALE].includes(status))
+  if (sheet.unchecked) return `没查完：${sheet.unchecked}`
   if (open.length) return `没导完：${open.map(({ title, status }) => `${title.replace(/（.*）/u, '')}${status}`).join('、')}`
   if (!sheet.done) return `等 Owner：${sheet.items.filter(({ status }) => status === OWNER).map(({ title }) => title).join('、')}`
   return '导完了，每一项都齐'
