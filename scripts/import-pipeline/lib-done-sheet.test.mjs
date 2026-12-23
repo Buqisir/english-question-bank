@@ -193,7 +193,7 @@ test('figures: every picture online needs a final decision about that very pictu
   const figureBlock = { canvas: { width: 10, height: 10 }, items: [] }
   const drawn = { method: 'figure-block', figureBlockDigest: digestJson(figureBlock) }
   assert.equal(await judge(drawn), '过期', 'the original picture is online, its figure block is not')
-  site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.projectedOccurrences = [{ content: { blocks: [{ kind: 'figure', media: { mediaId: 'fig-1', figureBlock } }] } }]
+  site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.selections = [{ projectedOccurrences: [{ media: [{ mediaId: 'fig-1', figureBlock }] }] }]
   assert.equal(await judge(drawn), '齐了')
   assert.equal(await judge({ ...drawn, figureBlockDigest: 'sha256:other' }), '过期')
   assert.equal(item(await sheetOf(site, { local: { figures: null } }), 'figures').status, '缺')
