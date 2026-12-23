@@ -8,12 +8,12 @@
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
-// run on the effective materialization and report under product "data".
+// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
@@ -136,7 +136,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [] } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [] } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -161,7 +161,36 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), writi
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words)]
+  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
+    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps })]
+}
+
+// S1/S2 (BUB-605): one paragraph the OCR cut in two. `lineWraps` are the breaks the page itself proves
+// (detect-line-wrap-splits.mjs lineWrapWalkRows); the text rule adds a half that stops without a full
+// stop before a lowercase one. Candidates: the Agent compares each with the source page. Breaks the
+// paper already joins are left out.
+function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
+  const pair = (upper, lower) => `${upper}\u0000${lower}`
+  const settled = new Set(paragraphJoins.flatMap((join) => join.fragments.slice(1)
+    .map((fragment, index) => pair(join.fragments[index].blockId, fragment.blockId))))
+  const issues = []
+  const add = (blockIds, ruleId, excerpt, message) => {
+    if (settled.has(pair(...blockIds))) return
+    settled.add(pair(...blockIds))
+    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate',
+      message: `${message}；对原卷核过，是同一段就用 repair-from-walk 合段，不重打原文`, excerpt, products: [{ product: 'data' }] })
+  }
+  for (const row of lineWraps) add(row.detail.blockIds, row.ruleId, row.excerpt, '原卷版面上是同一段，被拆成了两段')
+  for (const group of materialization?.groups || []) {
+    const blocks = group.blocks || []
+    for (let index = 0; index + 1 < blocks.length; index += 1) {
+      const halves = blocks.slice(index, index + 2)
+      if (halves.some((block) => block.kind !== 'paragraph' || !Array.isArray(block.content))) continue
+      const texts = halves.map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join(''))
+      for (const finding of checkParagraphSplits(texts)) add(halves.map((block) => block.blockId), finding.ruleId, finding.excerpt, finding.message)
+    }
+  }
+  return issues
 }
 
 // G1 (BUB-558): the notice promises printed givens the writing box lacks. Repair by adding the
@@ -210,8 +239,8 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
-export function withDataQa(report, materialization, { writingGivens } = {}) {
-  const issues = dataQaIssues(materialization, { writingGivens })
+export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps })
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 

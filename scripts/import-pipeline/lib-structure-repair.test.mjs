@@ -269,6 +269,9 @@ test('a line-end hyphen joins with no space and keeps the hyphen', () => {
   equal(joinSeparator('the tree was __41__', 'when'), ' ')
   equal(joinSeparator('the birds were', '__47__. I saw'), ' ')
   equal(joinSeparator('ends here ', 'next'), '')
+  equal(joinSeparator('restock（补', '给）. Then'), '', 'a Chinese gloss cut in two (BUB-605)')
+  equal(joinSeparator('art lovers—', 'just like you'), '')
+  equal(joinSeparator('art lovers —', 'just like you'), ' ')
 })
 
 test('walk rows list proved wraps the overlay has not joined yet (BUB-537)', async () => {
@@ -298,4 +301,45 @@ test('walk rows list proved wraps the overlay has not joined yet (BUB-537)', asy
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a break after a full stop joins only where the page shows no new paragraph (BUB-605)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const full = (x, tail) => [x, ...Array.from({ length: x > 0.1 ? 8 : 9 }, (_, n) => `word${'abcdefghi'[n]}`), tail]
+  // Every other paragraph of the page opens indented, so a flush line cannot open one.
+  const page = (lowerX, upperTail = 'times.') => [
+    item(1, 'p1', 0.10, [full(0.13, 'and'), full(0.09, 'end.')]),
+    item(1, 'p2', 0.16, [full(0.13, 'but'), full(0.09, upperTail)]),
+    item(1, 'p3', 0.20, [full(lowerX, 'so'), [0.09, 'then', 'he', 'left.']]),
+    item(1, 'p4', 0.26, [full(0.13, 'yet'), full(0.09, 'done.')]),
+  ]
+  const run = items => detect(sources(items)).found.filter(entry => entry.afterStop).map(entry => entry.blockIds)
+  deepStrictEqual(run(page(0.09)), [['block:p2', 'block:p3']])
+  deepStrictEqual(run(page(0.13)), [], 'an indented line opens a paragraph')
+  const short = page(0.09)
+  short[1] = item(1, 'p2', 0.16, [full(0.13, 'but'), [0.09, 'it', 'was', 'time.']])
+  deepStrictEqual(run(short), [], 'a short last line ends one')
+  const label = page(0.09)
+  label[2].block.content = [{ kind: 'text', text: 'Open: Mon to Sat' }]
+  deepStrictEqual(run(label), [], 'a label line')
+  const shifted = page(0.09)
+  shifted[1].block.content = [{ kind: 'text', text: 'The block says something else and ends with another popularity.' }]
+  deepStrictEqual(run(shifted), [], 'the block is tied to other lines of the page')
+  const plain = page(0.09).map((entry, index) => index === 2 ? entry : item(1, `p${index + 1}`, [0.10, 0.16, 0, 0.26][index], [full(0.09, 'and'), full(0.09, 'end.')]))
+  deepStrictEqual(run(plain), [], 'a page that never indents proves nothing')
+})
+
+test('a capital, a quote or a lowercase line after a colon continues where the page says so (BUB-605)', async () => {
+  const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
+  const block = text => ({ content: [{ kind: 'text', text }] })
+  equal(exclusion(block('Its mind was limited to associative memories:'), block('recollections of the past')), null)
+  equal(exclusion(block('Bring the things on this list with you:'), block('Water and food')), '上段以冒号结尾')
+  equal(exclusion(block('van Beethoven, often referred to as the'), block('“Viennese Classical School”.')), null)
+  const words = 'the red carpet together is a moment waiting still'.split(' ')
+  const upper = item(1, 'u', 0.16, [[0.13, ...words]])
+  const lower = item(1, 'l', 0.18, [[0.09, 'Eleanor', 'the', 'Great']])
+  const other = item(1, 'o', 0.10, [[0.13, ...words], [0.09, ...words, 'end.']])
+  deepStrictEqual(detect(sources([other, upper, lower])).found.map(entry => entry.blockIds), [['block:u', 'block:l']])
+  const clue = item(1, 'l', 0.18, [[0.09, '13', 'Can', 'swim']])
+  deepStrictEqual(detect(sources([upper, clue])).found, [], 'a numbered clue')
 })

@@ -76,6 +76,7 @@ import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, s
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -2271,7 +2272,8 @@ function paperQaCheck(ctx) {
   const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
-  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections), { writingGivens: source.writingGivens })
+  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
+    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWrapWalkRows(ctx.paperDir) : [] })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
@@ -2674,11 +2676,13 @@ const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-wa
 export const MASS_JOIN_BREAKS = 50
 const MAX_WALK_REPAIR_ROUNDS = 2
 
+const hasOcrEvidence = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+
 async function walkRevision(ctx, name, revisionId) {
   const out = path.join(ctx.fast, 'walk', revisionId)
   // The first walk also lists every hard line wrap the detector proves in the local sealed source,
   // so a paper OCR split line by line is joined in the first repair round (Fable 2026-12-19, BUB-537).
-  const lineWrap = name === 'walk' && existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+  const lineWrap = name === 'walk' && hasOcrEvidence(ctx)
     ? ['--line-wrap-source', ctx.paperDir] : []
   const result = await step(ctx, name, () => run(ctx, name,
     [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),

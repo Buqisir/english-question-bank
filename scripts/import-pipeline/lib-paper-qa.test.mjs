@@ -144,3 +144,19 @@ test('G1 on the materialization: the notice promises givens, the writing box is 
     { words: new Set(['learning', 'a', 'new', 'skill']) })
   assert.deepEqual(filled.filter((issue) => issue.ruleId.startsWith('G1')), [])
 })
+
+test('S1/S2: a paragraph the OCR cut in two is listed as a candidate until it is joined (BUB-605)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const block = (blockId, text) => ({ blockId, kind: 'paragraph', content: [{ kind: 'text', text }] })
+  const materialization = { answers: [], groups: [{ family: 'reading', questions: [], blocks: [
+    block('b1', 'She was able to pursue her four-year'), block('b2', 'degree close to home.'),
+    block('b3', 'It was one of those times.'), block('b4', 'Then he left.'),
+  ] }] }
+  const lineWraps = [{ ruleId: 'S2.line-wrap-split', excerpt: 'of those times.⏎Then he left.', detail: { blockIds: ['b3', 'b4'] } }]
+  const run = options => dataQaIssues(materialization, { words: new Set(['four', 'year']), ...options })
+    .filter((issue) => /^S[12]\./u.test(issue.ruleId)).map((issue) => [issue.ruleId, issue.level])
+  assert.deepEqual(run({}), [['S1.paragraph-split', 'candidate']])
+  assert.deepEqual(run({ lineWraps }), [['S2.line-wrap-split', 'candidate'], ['S1.paragraph-split', 'candidate']])
+  assert.deepEqual(run({ lineWraps: [{ ...lineWraps[0], detail: { blockIds: ['b1', 'b2'] } }] }), [['S2.line-wrap-split', 'candidate']], 'one break, one line')
+  assert.deepEqual(run({ paragraphJoins: [{ fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }] }), [])
+})

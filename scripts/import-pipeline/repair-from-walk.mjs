@@ -23,7 +23,7 @@ import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/pagin
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, isHyphenBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
@@ -694,7 +694,7 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     const noSpaceBefore = join.blockIds.flatMap((blockId, index) => {
       if (!index || !provedBreaks.has(`${join.blockIds[index - 1]}\u0000${blockId}`)) return []
       const [left, right] = [textOf(join.blockIds[index - 1]), textOf(blockId)]
-      return left !== null && right !== null && isHyphenBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
+      return left !== null && right !== null && isTightBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
     })
     return { ...join, kind: joinKind(sources, join.blockIds), ...(noSpaceBefore.length ? { noSpaceBefore } : {}) }
   })
