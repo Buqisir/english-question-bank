@@ -419,7 +419,7 @@ export function rebindDigests(text, replacements) {
 // moves its place, and an insertion there would land wrong without any other check noticing.
 export function listeningEditMoved(listeningEdits, segmentId, { start, before, after }) {
   return before.length !== after.length && (listeningEdits ?? []).some(edit =>
-    edit.segmentId === segmentId && !edit.scope && edit.start > start)
+    edit.segmentId === segmentId && !edit.scope && edit.start >= start)
 }
 
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
