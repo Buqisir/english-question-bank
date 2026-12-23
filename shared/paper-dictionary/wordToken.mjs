@@ -1,9 +1,15 @@
 import { MAX_WORD_UTF16 } from './constants.mjs'
 
 const WORD = /^[A-Za-z]+(?:['’-][A-Za-z]+)*['’]?$/u
+// 带连字符的词可以有数字段（10-minute、19th-century、3D-printed、COVID-19），起码一段有字母。
+const HYPHENATED = /^(?=.*[A-Za-z])[A-Za-z\d]+(?:['’][A-Za-z]+)*(?:-[A-Za-z\d]+(?:['’][A-Za-z]+)*)+['’]?$/u
 
 function isLetter(char) {
   return char >= 'A' && char <= 'Z' || char >= 'a' && char <= 'z'
+}
+
+function isDigit(char) {
+  return char >= '0' && char <= '9'
 }
 
 function isApostrophe(char) {
@@ -18,11 +24,13 @@ function isEdgeJunk(char) {
 // 选区这一侧还连着同一个词：紧挨字母、连字号，或者撇号另一侧还是字母（author|’s、it|’s）。
 // 撇号外面不是字母的是所有格结尾或引号（players’、‘hidden’、rock ’n’ roll），双击时浏览器不把它选进来，算选全了。
 // 带重音的字母也算（d’être）；中文字紧挨着不算。
+// 连字符另一侧是字母或数字才算连着（two|-week、19th|-century）；short- and long-term、said--then 的 short、said 是整词。
 function continuesWord(text, at, step) {
   const latin = char => /\p{Script=Latin}/u.test(char ?? '')
   const char = text[at] ?? ''
   if (isApostrophe(char)) return latin(text[at + step])
-  return latin(char) || char === '-'
+  if (char === '-') return latin(text[at + step]) || isDigit(text[at + step])
+  return latin(char)
 }
 
 /**
@@ -47,10 +55,40 @@ export function classifyCompleteEnglishWord(text, start, end) {
   if (relEnd <= relStart) return null
 
   const surface = raw.slice(relStart, relEnd)
-  if (surface.length === 0 || surface.length > MAX_WORD_UTF16 || !WORD.test(surface)) return null
+  if (surface.length === 0 || surface.length > MAX_WORD_UTF16 || !(WORD.test(surface) || HYPHENATED.test(surface))) return null
 
   const absStart = start + relStart
   const absEnd = start + relEnd
   if (continuesWord(text, absStart - 1, -1) || continuesWord(text, absEnd, 1)) return null
+  // 19th-century 只选到 th-century：数字紧挨着带连字符的词也是同一个词。
+  if (surface.includes('-') && (isDigit(text[absStart - 1]) || isDigit(text[absEnd]))) return null
   return { surface, start: absStart, end: absEnd }
+}
+
+const tokenChar = char => isLetter(char) || isDigit(char) || isApostrophe(char) || char === '-'
+
+/**
+ * 页面上选中的是哪个词（BUB-595）：选全了的照 classifyCompleteEnglishWord；双击连字符词浏览器只选中其中一段
+ * （two-week 只选 two 或 week），选区正好是一段或几段时算选中整个词。段里的一截（twe）、author’s 里的 author 仍不算。
+ * 服务端不扩，只认扩好的完整位置。
+ */
+export function wordAtSelection(text, start, end) {
+  const whole = classifyCompleteEnglishWord(text, start, end)
+  if (whole) return whole
+  if (typeof text !== 'string' || !Number.isInteger(start) || !Number.isInteger(end)) return null
+  if (start < 0 || end > text.length || end <= start || end - start > MAX_WORD_UTF16 + 32) return null
+  let from = start
+  let to = end
+  while (from < to && !(isLetter(text[from]) || isDigit(text[from]))) from += 1
+  while (to > from && !(isLetter(text[to - 1]) || isDigit(text[to - 1]))) to -= 1
+  if (from === to) return null
+  let tokenStart = from
+  let tokenEnd = to
+  while (tokenStart > 0 && from - tokenStart <= MAX_WORD_UTF16 && tokenChar(text[tokenStart - 1])) tokenStart -= 1
+  while (tokenEnd < text.length && tokenEnd - to <= MAX_WORD_UTF16 && tokenChar(text[tokenEnd])) tokenEnd += 1
+  const word = classifyCompleteEnglishWord(text, tokenStart, tokenEnd)
+  if (!word?.surface.includes('-') || from < word.start || to > word.end) return null
+  const pieceStart = from === word.start || text[from - 1] === '-'
+  const pieceEnd = to === word.end || text[to] === '-' || (to === word.end - 1 && isApostrophe(text[to]))
+  return pieceStart && pieceEnd ? word : null
 }

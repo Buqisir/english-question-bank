@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { classifyCompleteEnglishWord } from '../../../../../shared/paper-dictionary/wordToken.mjs'
+import { wordAtSelection } from '../../../../../shared/paper-dictionary/wordToken.mjs'
 import { SENSE_DEBOUNCE_MS } from '../../../../../shared/paper-dictionary/constants.mjs'
 import { createLectureFocusGate } from '../../../../../shared/paper-selection/lectureFocusGate.mjs'
 import { buildSelectionSourceFromConsumption } from '../../../../../shared/paper-selection/sourceProjection.mjs'
@@ -607,7 +607,7 @@ export function usePaperSelectionTranslation({
     if (mapped.length === 1) {
       const stream = source.streams.find((item) => item.streamId === mapped[0].streamId)
       const classified = stream
-        ? classifyCompleteEnglishWord(stream.text, mapped[0].start, mapped[0].end)
+        ? wordAtSelection(stream.text, mapped[0].start, mapped[0].end)
         : null
       if (classified) {
         word = true

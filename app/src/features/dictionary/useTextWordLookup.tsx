@@ -9,12 +9,12 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { classifyCompleteEnglishWord } from '../../../../shared/paper-dictionary/wordToken.mjs'
+import { wordAtSelection } from '../../../../shared/paper-dictionary/wordToken.mjs'
 import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink } from '../../services/paperDictionary'
 import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
-import { breakdownContextOf, precedingWordOf } from './breakdownContext'
+import { breakdownContextOf, precedingWordOf, textAround } from './breakdownContext'
 import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -99,8 +99,8 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
         if (last && last.startContainer === range.startContainer && last.startOffset === range.startOffset
           && last.endContainer === range.endContainer && last.endOffset === range.endOffset) return
         handledRef.current = range.cloneRange()
-        const text = range.toString()
-        const word = classifyCompleteEnglishWord(text, 0, text.length)
+        const around = textAround(range)
+        const word = wordAtSelection(around.text, around.start, around.end)
         if (!word) return
         const anchor = 'clientX' in event ? { x: event.clientX, y: event.clientY } : null
         void run(word.surface, range.cloneRange(), anchor)

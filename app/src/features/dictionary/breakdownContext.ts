@@ -13,6 +13,23 @@ export function breakdownContextOf(range: Range | null | undefined): string {
   return element?.textContent?.replace(/\s+/gu, ' ').trim().slice(0, 1500) ?? ''
 }
 
+/** 选区所在段落（或句子）的文字和选区在里面的位置：只看选中的几个字认不出 two-week 的 two、author’s 的 author 是半个词。 */
+export function textAround(range: Range): { text: string; start: number; end: number } {
+  const selected = range.toString()
+  const node = range.commonAncestorContainer
+  const element = node instanceof Element ? node : node.parentElement
+  const block = element?.closest(BLOCK) ?? element
+  if (!block) return { text: selected, start: 0, end: selected.length }
+  const head = document.createRange()
+  head.selectNodeContents(block)
+  head.setEnd(range.startContainer, range.startOffset)
+  const tail = document.createRange()
+  tail.selectNodeContents(block)
+  tail.setStart(range.endContainer, range.endOffset)
+  const before = head.toString()
+  return { text: before + selected + tail.toString(), start: before.length, end: before.length + selected.length }
+}
+
 /** 选区前紧挨着的那个英文词（同一段/句里）：快卡按它给 experienced 这类词形排形容词义还是动词义。 */
 export function precedingWordOf(range: Range | null | undefined): string {
   if (!range) return ''

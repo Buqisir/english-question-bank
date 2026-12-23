@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { DatabaseSync } from 'node:sqlite'
-import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
+import { classifyCompleteEnglishWord, wordAtSelection } from '../shared/paper-dictionary/wordToken.mjs'
 import {
   MIRROR_PUBLIC_PATH,
   acceptedLicense,
@@ -86,6 +86,23 @@ for (const [text, word, whole] of [
 check('quotes selected along with the word are dropped, half a word is still refused', ['‘hidden’', 'hidden’'].every(word =>
   classifyCompleteEnglishWord('a ‘hidden’ door', 'a ‘hidden’ door'.indexOf(word), 'a ‘hidden’ door'.indexOf(word) + word.length)?.surface === 'hidden')
   && classifyCompleteEnglishWord('it’s', 0, 3) == null)
+// Browsers select one piece of a hyphenated word on double-click (two-week → two): the page looks up the whole word.
+for (const [text, picked, whole] of [
+  ['a two-week trip', 'two', 'two-week'], ['a two-week trip', 'week', 'two-week'], ['a two-week trip', 'two-', 'two-week'],
+  ['state-of-the-art tools', 'of-the', 'state-of-the-art'], ['a 10-minute walk', 'minute', '10-minute'], ['a 10-minute walk', '10', '10-minute'],
+  ['a 19th-century house', 'century', '19th-century'], ['a 19th-century house', 'th-century', null], ['3D-printed parts', '3D-printed', '3D-printed'],
+  ['during COVID-19, we', 'COVID', 'COVID-19'], ['her mother-in-law’s car', 'law’s', 'mother-in-law’s'], ['her mother-in-law’s car', 'law', null],
+  ['her mother-in-law’s car', 'mother', 'mother-in-law’s'], ['the passers-by’ view', 'by', 'passers-by'],
+  ['a two-week trip', 'wo', null], ['a two-week trip', 'two-we', null], ['the author’s view', 'author', null], ['a two-week trip', 'a two', null],
+  ['short- and long-term', 'short', 'short'], ['he said--then left', 'said', 'said'], ['he said--then left', 'then', 'then'],
+  ['pages 10-12 only', '10', null], ['adopted it', 'dopt', null], ['adopted it', 'adopted', 'adopted'],
+]) {
+  const at = text.indexOf(picked)
+  const found = wordAtSelection(text, at, at + picked.length)
+  check(`picking “${picked}” in “${text}” is ${whole ?? 'not a word'}`, whole ? found?.surface === whole && text.slice(found.start, found.end) === whole : found == null, JSON.stringify(found))
+}
+check('the server still refuses a piece of a hyphenated word', ['two', 'week', 'two-'].every(piece =>
+  classifyCompleteEnglishWord('a two-week trip', 'a two-week trip'.indexOf(piece), 'a two-week trip'.indexOf(piece) + piece.length) == null))
 check('a 129-letter token is rejected', classifyCompleteEnglishWord(` ${'a'.repeat(129)} `, 0, 131) == null)
 {
   const rows = [
