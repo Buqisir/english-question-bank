@@ -21,7 +21,7 @@ import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngi
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
-import { VOCAB_REFERENCE_FILE, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
+import { VOCAB_REFERENCE_FILE, measuredReport, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
   onSyllabus, readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
@@ -244,13 +244,16 @@ try {
   const self = compare('paper-gaokao-2024-i', files26['paper-gaokao-2024-i'])
   assert.deepEqual([self.basis.self, self.basis.papers, self.slots['reading-d'].words.side], [true, Object.keys(files26).length - 1, 'over'])
   assert(self.inside < self.total && self.peers.least <= self.peers.low && self.peers.high <= self.total && self.peers.papers >= 5, JSON.stringify(self.peers))
-  // 没核完的卷不比占比，项数变少；正文没录全的篇不比词数；五篇阅读的卷没有同类就整份不比。
+  // 没核完的卷不比占比，项数变少；正文没录全的篇只比选项，四篇总词数也不比；五篇阅读的卷没有同类就整份不比。
   const partial = structuredClone(files26['paper-gaokao-2024-i'])
   for (const slot of Object.values(partial.slots)) { delete slot.derived; delete slot.off }
   partial.slots['reading-a'].words = 30
   const less = compare('paper-mock-x', partial)
-  assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-b'].off], [false, undefined, undefined])
-  assert.equal(less.total, self.total - 2 * Object.keys(partial.slots).length - 1)
+  assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-a'].sentence, less.paper.load, less.slots['reading-b'].off, less.incomplete.join()], [false, undefined, undefined, undefined, undefined, 'reading-a'])
+  assert.equal(less.total, self.total - 2 * Object.keys(partial.slots).length - 3)
+  // 还有不少词没判义：熟词生义的处数不完整，不给真题平均。
+  const unsure = pendingSenses => compare('paper-mock-x', measuredReport({ passages: [], paper: { status: 'ready', stat: { counted: 1000, pendingSenses, unfamiliar: 0, avgSentence: 16, pct: { derived: 5, off: 0 } } } })).senses
+  assert(unsure(100) > 0 && unsure(101) === undefined)
   assert.equal(compare('paper-mock-x', { ...partial, shape: 'reading-a-to-e' }), null)
   // 报告里的数：选项词数从选项块数，位置能跳回那一句。
   for (const item of report.passages) {

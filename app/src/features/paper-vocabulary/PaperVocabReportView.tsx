@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ChevronDown } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
@@ -27,6 +27,8 @@ const ROW_METRICS: VocabMetric[] = ['words', 'choices', 'sentence']
 /** 出界的超过这么多条，手机上略微出界的先收起。 */
 const FOLD_SLIGHT_AFTER = 6
 const DERIVED_SHOWN = 10
+/** 明显出界的超过这么多条：两组上下放，每组自己分两栏。 */
+const LONG_LIST = 8
 const isNarrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 
 function Metric({ metric, passage, item, unit = true, size, label }: { metric: VocabMetric; passage: Pick<VocabReportPassage, 'status' | 'stat'>; item?: VocabCompareItem; unit?: boolean; size?: 'lg'; label?: string }) {
@@ -38,14 +40,19 @@ function Metric({ metric, passage, item, unit = true, size, label }: { metric: V
 
 /** 正文词数远少于真题：多半是表格、海报没录进来，数照给，不比。 */
 function TextGap({ report: { compare }, passage }: { report: PaperVocabReport; passage: VocabReportPassage }) {
-  return compare?.slots[passage.family] && !compare.slots[passage.family].words ? <span className="paper-report-small">正文没录全，先不比</span> : null
+  return compare?.incomplete.includes(passage.family) ? <span className="paper-report-small">正文没录全，先不比</span> : null
 }
 
-function OutList({ title, items }: { title?: string; items: OutItem[] }) {
+/** 打印那张 A4 放不下时可以省的三组，先省熟词生义，再省超纲词，最后省略微出界；明显出界和每篇的数不省。 */
+const DROP_ORDER = ['slight', 'off', 'senses'] as const
+type DropGroup = (typeof DROP_ORDER)[number]
+const DropNote = ({ group, children }: { group: DropGroup; children: ReactNode }) => <p className="paper-report-small" data-drop-note={group}>{children}</p>
+
+function OutList({ title, items, drop }: { title?: string; items: OutItem[]; drop?: DropGroup }) {
   return (
     <div>
       {title && <h3>{title}<span>{items.length}</span></h3>}
-      <ul>{items.map(out => <li key={out.key}>
+      <ul>{items.map(out => <li key={out.key} data-drop={drop}>
         <i className="eqb-range-mark" data-side={out.item.side} data-clear={out.item.clear ? '' : undefined} aria-hidden="true" />
         <span><b>{out.place}</b> {outText(out)}</span>
       </li>)}</ul>
@@ -53,7 +60,7 @@ function OutList({ title, items }: { title?: string; items: OutItem[] }) {
   )
 }
 
-function Conclusion({ report, foldable = false }: { report: PaperVocabReport; foldable?: boolean }) {
+function Conclusion({ report, foldable = false, slightLeft = 0 }: { report: PaperVocabReport; foldable?: boolean; /** 打印时没放下的略微出界几项。 */ slightLeft?: number }) {
   const { compare } = report
   const { clear, slight } = useMemo(() => outOfRange(report), [report])
   const [narrow] = useState(isNarrow)
@@ -62,11 +69,11 @@ function Conclusion({ report, foldable = false }: { report: PaperVocabReport; fo
   return <>
     <p className="paper-report-lead"><b>{compare.total}</b> 项里 <b>{compare.inside}</b> 项在真题区间内</p>
     {peers && <p className="paper-report-peers">真题互相比，通常 {compare.total} 项里 {peers.low === peers.high ? peers.low : `${peers.low}–${peers.high}`} 项在区间内，最少的一份 {peers.least} 项</p>}
-    {clear.length + slight.length > 0 && <div className="paper-report-outs">
+    {clear.length + slight.length > 0 && <div className="paper-report-outs" data-long={clear.length > LONG_LIST ? '' : undefined}>
       {clear.length > 0 && <OutList title="明显出界" items={clear} />}
       {slight.length > 0 && (foldable && narrow && clear.length + slight.length > FOLD_SLIGHT_AFTER
         ? <FoldSection summaryClassName="paper-report-fold" summary={open => <>略微出界 {slight.length} 项<ChevronDown size={16} aria-hidden="true" data-open={open ? '' : undefined} /></>}><OutList items={slight} /></FoldSection>
-        : <OutList title="略微出界" items={slight} />)}
+        : <div><OutList title="略微出界" items={slight} drop="slight" />{!foldable && <DropNote group="slight">还有 {slightLeft} 项见网页</DropNote>}</div>)}
     </div>}
     <p className="paper-report-edge">只说篇幅和用词，不说设问和答案质量。真题区间：{yearsText(basis)}{basis.self ? '其余' : ''} {basis.papers} 份真题在同一题位的最低到最高。</p>
   </>
@@ -82,7 +89,9 @@ function Tiles({ report }: { report: PaperVocabReport }) {
         <div key={metric}><dt>{label}</dt><dd><Metric size="lg" metric={metric} label={label} passage={paper} item={compare?.paper[metric]} /></dd></div>
       ))}
       <div><dt>熟词生义</dt><dd>{paper.status === 'ready'
-        ? <><span className="paper-report-number">{paper.stat.unfamiliar}<small>处</small></span>{compare?.senses !== undefined && <span className="paper-report-small">真题平均 {compare.senses} 处</span>}</>
+        ? compare && compare.senses === undefined && paper.stat.pendingSenses > 0
+          ? <span className="paper-report-none">已找到 {paper.stat.unfamiliar} 处，还有 {paper.stat.pendingSenses} 处的意思没核，先不比</span>
+          : <><span className="paper-report-number">{paper.stat.unfamiliar}<small>处</small></span>{compare?.senses !== undefined && <span className="paper-report-small">真题平均 {compare.senses} 处</span>}</>
         : <span className="paper-report-none">词还没核完</span>}</dd></div>
     </dl>
   )
@@ -106,7 +115,7 @@ function WordSource({ item }: { item: ReportItem }) {
     : <span className="paper-report-base"><span aria-hidden="true">← </span><span className="visually-hidden">来自 </span><span lang="en">{item.base}</span></span>
 }
 
-function WordSection({ section, pendingSenses }: { section: ReportSection; pendingSenses: number }) {
+function WordSection({ section }: { section: ReportSection }) {
   const [all, setAll] = useState(false)
   const items = section.key === 'derived' && !all && section.items.length > DERIVED_SHOWN + 2 ? section.items.slice(0, DERIVED_SHOWN) : section.items
   return (
@@ -123,7 +132,6 @@ function WordSection({ section, pendingSenses }: { section: ReportSection; pendi
             {items.map(item => <li key={item.key}><a href={item.href} lang="en">{item.word}</a><WordSource item={item} /></li>)}
             {items.length < section.items.length && <li><Button tone="subtle" size="sm" onClick={() => setAll(true)}>还有 {section.items.length - items.length} 个</Button></li>}
           </ul>}
-      {section.key === 'senses' && pendingSenses > 0 && <p className="paper-report-small">还有 {pendingSenses} 处的意思没核</p>}
     </section>
   )
 }
@@ -158,7 +166,8 @@ function PassageDetail({ passage, report, version }: { passage: VocabReportPassa
         <div><dt>FK（参考）</dt><dd className="paper-report-fk">{passage.stat.fk?.toFixed(1) ?? '—'}</dd></div>
         {(['derived', 'off'] as const).map(metric => <div key={metric}><dt>{METRICS[metric].label}</dt><dd><Metric metric={metric} passage={passage} item={compared?.[metric]} /></dd></div>)}
       </dl>
-      {sections.map(section => <WordSection key={section.key} section={section} pendingSenses={passage.stat.pendingSenses} />)}
+      {sections.map(section => <WordSection key={section.key} section={section} />)}
+      {passage.stat.pendingSenses > 0 && <p className="paper-report-small">熟词生义还有 {passage.stat.pendingSenses} 处的意思没核</p>}
       <QuestionChoices passage={passage} />
     </div>
   )
@@ -195,47 +204,62 @@ const today = () => new Date().toLocaleDateString('sv')
 
 /**
  * 打印的那一张 A4：表头、结论、大数字、每篇一行（多两列占比和 FK）、超纲词、熟词生义。
- * 平时按 A4 的宽在屏幕外排好、量好：放不下时从熟词生义的尾巴省，写「还有 N 处见网页」，不缩字。
+ * 平时按 A4 的宽在屏幕外排好、量好：放不下时照 DROP_ORDER 从尾巴省，写「还有 N 处见网页」，不缩字。
  */
 function ReportPrintSheet({ title, report, passages }: { title: string; report: PaperVocabReport; passages: VocabReportPassage[] }) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const sections = useMemo(() => reportSections({ paperId: report.paperId, version: null }, passages), [passages, report.paperId])
   const off = sections.find(section => section.key === 'off')
   const senses = sections.find(section => section.key === 'senses')
-  const total = senses?.items.length ?? 0
-  const [fit, setFit] = useState(total)
+  // 每组放下了几条；量之前按全放下算。
+  const [kept, setKept] = useState<Record<DropGroup, number>>({ slight: Infinity, off: Infinity, senses: Infinity })
   useLayoutEffect(() => {
     let live = true
     const measure = () => {
       const sheet = sheetRef.current
       if (!live || !sheet) return
-      const items = [...sheet.querySelectorAll<HTMLElement>('[data-sense]')]
-      const more = sheet.querySelector<HTMLElement>('[data-more]')
+      const groups = DROP_ORDER.map(group => ({ group, items: [...sheet.querySelectorAll<HTMLElement>(`[data-drop="${group}"]`)], note: sheet.querySelector<HTMLElement>(`[data-drop-note="${group}"]`) }))
+      const total = groups.reduce((sum, { items }) => sum + items.length, 0)
+      const share = (count: number) => {
+        let left = count
+        return groups.map(({ items }) => {
+          const take = Math.min(left, items.length)
+          left -= take
+          return take
+        })
+      }
       const fits = (count: number) => {
-        items.forEach((item, at) => { item.hidden = at >= count })
-        if (more) more.hidden = count >= items.length
+        share(count).forEach((take, at) => {
+          const { items, note } = groups[at]
+          items.forEach((item, index) => { item.hidden = index >= take })
+          if (note) note.hidden = take >= items.length
+        })
         return sheet.scrollHeight <= sheet.clientHeight
       }
+      sheet.removeAttribute('data-spill')
       let low = 0
-      let high = items.length
+      let high = total
       while (low < high) {
         const middle = Math.ceil((low + high) / 2)
         if (fits(middle)) low = middle
         else high = middle - 1
       }
-      fits(low)
-      setFit(low)
+      // 三组全省了还放不下（明显出界特别多）：让它印到第二张，不裁掉。
+      sheet.toggleAttribute('data-spill', !fits(low))
+      const [slight, offWords, senseItems] = share(low)
+      setKept({ slight, off: offWords, senses: senseItems })
     }
     measure()
     void document.fonts?.ready.then(measure)
     return () => { live = false }
-  }, [report, total])
+  }, [report])
+  const slightTotal = useMemo(() => outOfRange(report).slight.length, [report])
   const { compare } = report
   return (
     <div className="paper-report-print" aria-hidden="true" inert>
       <div className="paper-report-sheet" ref={sheetRef}>
         <header><strong>{title}</strong><span>词汇报告</span><span>獭石 · {today()}{compare && ` · 真题依据 ${yearsText(compare.basis)}`}</span></header>
-        <Conclusion report={report} />
+        <Conclusion report={report} slightLeft={Math.max(0, slightTotal - kept.slight)} />
         <Tiles report={report} />
         <table>
           <thead><tr><th>篇</th><th>词汇构成</th>{([...ROW_METRICS, 'derived', 'off'] as VocabMetric[]).map(metric => <th key={metric}>{METRICS[metric].label}</th>)}</tr></thead>
@@ -250,10 +274,11 @@ function ReportPrintSheet({ title, report, passages }: { title: string; report: 
           </tr>)}</tbody>
         </table>
         <div className="paper-report-legends"><SegmentBarLegend segments={legendSegments(false)} /><RangeStripLegend /></div>
-        {off && <><h3>超纲词<span>{off.count}</span></h3><p className="paper-report-print-off">{off.items.map(item => <span key={item.key}><b lang="en">{item.word}</b> {item.places.map(shortPlace).join('、')}</span>)}</p></>}
+        {off && <><h3>超纲词<span>{off.count}</span></h3><p className="paper-report-print-off">{off.items.map(item => <span key={item.key} data-drop="off"><b lang="en">{item.word}</b> {item.places.map(shortPlace).join('、')}</span>)}</p>
+          <DropNote group="off">还有 {Math.max(0, off.items.length - kept.off)} 个见网页</DropNote></>}
         {senses && <><h3>熟词生义<span>{senses.count} 处</span></h3>
-          <ul className="paper-report-print-senses">{senses.items.map(item => <li key={item.key} data-sense=""><b lang="en">{item.word}</b> {item.here} <span>{item.places.map(shortPlace).join('、')}</span></li>)}</ul>
-          <p className="paper-report-small" data-more="">还有 {senses.items.slice(fit).reduce((sum, item) => sum + item.spots, 0)} 处见网页</p></>}
+          <ul className="paper-report-print-senses">{senses.items.map(item => <li key={item.key} data-drop="senses"><b lang="en">{item.word}</b> {item.here} <span>{item.places.map(shortPlace).join('、')}</span></li>)}</ul>
+          <DropNote group="senses">还有 {senses.items.slice(kept.senses).reduce((sum, item) => sum + item.spots, 0)} 处见网页</DropNote></>}
       </div>
     </div>
   )

@@ -58,7 +58,11 @@ for (const id of kept) {
     item.words < 100 ? `${slot} 只有 ${item.words} 个词，正文或表格没录全` : null, item.derived === undefined ? `${slot} 待核太多，不参加占比` : null,
     (slot.startsWith('reading') || slot === 'seven-choices') && item.choices === undefined ? `${slot} 选项没录全` : null]).filter(Boolean)
   if (gaps.length || paper.load === undefined) console.log(`  ${id}：${[...gaps, ...(paper.load === undefined ? ['没有四篇阅读，不参加总词数'] : [])].join('；')}`)
-  for (const item of Object.values(slots)) if (item.words < 100) { delete item.words; delete item.sentence }
+  for (const [slot, item] of Object.entries(slots)) {
+    if (item.words >= 100) continue
+    for (const metric of ['words', 'sentence', 'derived', 'off']) delete item[metric]
+    if (slot.startsWith('reading-')) delete paper.load
+  }
 }
 const [old, now] = [rangesOf(before), rangesOf(papers)]
 const changes = Object.entries(now).filter(([key, { min, max }]) => old[key]?.min !== min || old[key]?.max !== max)

@@ -411,11 +411,11 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
     sevenChoicesAnalysis, readyUrl: figuresUrl }
 }
 
-/** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
 // 词汇报告里有的篇：四篇阅读、七选五、完形、语法填空、读后续写（同 server/paper-dictionary/vocabReport.mjs 的 reportFamilyOf）。
 const VOCAB_REPORT_FAMILY = /:(?:reading[.-][a-d]|(?:reading\.)?seven-choices|(?:language\.)?(?:cloze|grammar-fill)|writing[.-]continuation)$/u
 const reportFamily = (groupId: string) => groupId.split(':').at(-1)!.replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
 
+/** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
 function vocabMarksDescription(report: PaperVocabReport | null | undefined, failed: boolean): string {
   if (failed) return '没读到这份卷的词汇报告，再点一次重试'
   if (report === null || report?.paper.status === 'none') return '这份卷还没核过词汇'

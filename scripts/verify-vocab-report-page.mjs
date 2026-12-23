@@ -31,7 +31,7 @@ delete slots['writing-continuation'].words
 const report = {
   schema: 'x', rulesVersion: 1, paperId: 'paper-fixture', versionName: 'v1',
   paper: { status: 'ready', reviewed: true, stat: { ...passages[0].stat, unfamiliar: 240, readingLoad: 1880 } }, passages,
-  compare: { basis: { from: 2021, to: 2026, papers: 24, self: false }, total: 33, inside: 25, peers: { low: 20, high: 21, least: 18, papers: 20 }, paper: { load: over(1880, 205, true) }, slots, senses: 27.5 },
+  compare: { basis: { from: 2021, to: 2026, papers: 24, self: false }, total: 33, inside: 25, peers: { low: 20, high: 21, least: 18, papers: 20 }, paper: { load: over(1880, 205, true) }, slots, incomplete: ['writing-continuation'], senses: 27.5 },
 }
 
 const vite = await createServer({ root: app, configFile: `${app}vite.config.ts`, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } })
@@ -41,13 +41,13 @@ try {
   const origin = `http://127.0.0.1:${vite.httpServer.address().port}`
   browser = await chromium.launch({ channel: 'chromium' })
   const pageErrors = []
-  const open = async (viewport, query) => {
+  const open = async (viewport, query, data = report) => {
     const page = await (await browser.newContext({ viewport })).newPage()
     page.on('pageerror', error => pageErrors.push(String(error)))
     await page.route('**/api/**', route => {
       const { pathname } = new URL(route.request().url())
       if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'member' } } })
-      if (pathname.endsWith('/vocab-report')) return route.fulfill({ json: report })
+      if (pathname.endsWith('/vocab-report')) return route.fulfill({ json: data })
       return route.fulfill({ status: 404, json: {} })
     })
     await page.goto(`${origin}/?view=paper-vocabulary&paperId=paper-fixture&version=v1&tab=report${query}`)
@@ -92,9 +92,24 @@ try {
   assert.equal(pdf.match(/\/Type\s*\/Page\b/gu)?.length, 1, 'prints on one page')
   const sheet = await page.locator('.paper-report-sheet').evaluate(node => ({
     fits: node.scrollHeight <= node.clientHeight, wide: node.getBoundingClientRect().width <= 188 * 96 / 25.4 + 1,
-    shown: node.querySelectorAll('[data-sense]:not([hidden])').length, more: node.querySelector('[data-more]').textContent }))
+    shown: node.querySelectorAll('[data-drop="senses"]:not([hidden])').length, more: node.querySelector('[data-drop-note="senses"]').textContent }))
   assert.ok(sheet.fits && sheet.wide && sheet.shown > 0, `sheet: ${JSON.stringify(sheet)}`)
   assert.equal(sheet.more, `还有 ${240 - sheet.shown} 处见网页`)
+
+  // 5b. 出界和超纲词都多的卷：熟词生义全省了还放不下，接着省超纲词、略微出界，各写还有几个；还是一张。
+  const hard = structuredClone(report)
+  hard.compare.incomplete = []
+  for (const [n, family] of FAMILIES.entries()) {
+    hard.compare.slots[family] = { words: over(350, 6, false), choices: over(9, 1, false), sentence: over(30, 9, true), derived: over(9, 0.4, false), off: over(3, 1.2, true) }
+    hard.passages[n].tokens = Array.from({ length: 40 }, (_, at) => ({ ...hard.passages[n].tokens[0], word: `offlist${'abcdefgh'[n]}${at}` }))
+  }
+  const crowded = await open({ width: 1470, height: 801 }, '', hard)
+  await crowded.getByRole('button', { name: '打印 A4' }).waitFor()
+  assert.equal((await crowded.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/gu)?.length, 1, 'a crowded report still prints on one page')
+  const kept = await crowded.locator('.paper-report-sheet').evaluate(node => ({ fits: node.scrollHeight <= node.clientHeight, words: node.querySelectorAll('[data-drop="off"]:not([hidden])').length,
+    notes: ['off', 'senses'].map(group => node.querySelector(`[data-drop-note="${group}"]`)).map(note => note.hidden ? '' : note.textContent) }))
+  assert.ok(kept.fits && kept.words < 280, JSON.stringify(kept))
+  assert.deepEqual(kept.notes, [`还有 ${280 - kept.words} 个见网页`, '还有 240 处见网页'])
 
   // 6. 手机：不横向滚动；出界超过 6 条，略微出界的先收成一行，点得开。
   const phone = await open({ width: 390, height: 844 }, '')

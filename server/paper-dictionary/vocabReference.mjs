@@ -14,6 +14,8 @@ export const CLEAR_POINTS = 1
 const MIN_PAPERS = 5
 /** 一篇的词数不到最短真题的一半：正文多半没录全（表格做成了图），不比。 */
 const MISSING_TEXT_RATIO = 0.5
+/** 正文里超过这么大比例的词还没判义，熟词生义的处数就还不完整，不和真题平均比。 */
+const PENDING_SENSE_RATIO = 0.1
 
 /** 计入「N 项里 M 项」的数。派生合成、超纲只有偏高才算出界。 */
 const METRICS = {
@@ -45,7 +47,7 @@ export function measuredReport({ paper, passages, shape }) {
   return {
     ...(shape ? { shape } : {}), slots,
     paper: { ...(paper.stat.readingLoad ? { load: paper.stat.readingLoad } : {}), sentence: paper.stat.avgSentence, ...share(paper.status, paper.stat),
-      ...(paper.status === 'ready' ? { senses: paper.stat.unfamiliar } : {}) },
+      ...(paper.status === 'ready' && paper.stat.pendingSenses <= paper.stat.counted * PENDING_SENSE_RATIO ? { senses: paper.stat.unfamiliar } : {}) },
   }
 }
 
@@ -81,7 +83,7 @@ const compareAt = (measured, others, slot, metric) => {
   const value = valueAt(measured, slot, metric)
   if (value === undefined || value === null) return null
   const range = rangeOf(others.map(other => valueAt(other, slot, metric)).filter(item => item !== undefined && item !== null), metric)
-  if (!range || (metric === 'words' && value < range.min * MISSING_TEXT_RATIO)) return null
+  if (!range) return null
   return { ...placeInRange(metric, value, range), ...range }
 }
 
@@ -114,9 +116,14 @@ export function vocabReference({ papers = {} } = {}) {
       if (item) counted.push([slot, metric, item.side])
       return item
     }
-    const load = add(null, 'load')
+    // 正文没录全的篇：词数、句长、占比都不是这一篇的，只有选项还能比；它是阅读的话，四篇总词数也不比。
+    const incomplete = Object.keys(measured.slots).filter(slot => {
+      const item = compareAt(measured, others, slot, 'words')
+      return item && item.value < item.min * MISSING_TEXT_RATIO
+    })
+    const load = incomplete.some(slot => slot.startsWith('reading-')) ? null : add(null, 'load')
     for (const slot of Object.keys(measured.slots)) {
-      slots[slot] = Object.fromEntries(SLOT_METRICS.map(metric => [metric, add(slot, metric)]).filter(([, item]) => item))
+      slots[slot] = Object.fromEntries((incomplete.includes(slot) ? ['choices'] : SLOT_METRICS).map(metric => [metric, add(slot, metric)]).filter(([, item]) => item))
     }
     // 整卷的句长和占比只摆出来，不另计一项（各篇已经数过）。
     const paper = Object.fromEntries([['load', load], ...['sentence', 'derived', 'off'].map(metric => [metric, compareAt(measured, others, null, metric)])].filter(([, item]) => item))
@@ -125,7 +132,7 @@ export function vocabReference({ papers = {} } = {}) {
     return {
       basis: { from: Math.min(...years), to: Math.max(...years), papers: others.length, self: others.length < group.length },
       total: counted.length, inside: counted.filter(([, , side]) => side === 'in').length, peers: peers(group, counted),
-      paper, slots, ...(senses.length ? { senses: round(senses.reduce((sum, value) => sum + value, 0) / senses.length, 1) } : {}),
+      paper, slots, incomplete, ...(senses.length && measured.paper.senses !== undefined ? { senses: round(senses.reduce((sum, value) => sum + value, 0) / senses.length, 1) } : {}),
     }
   }
 }

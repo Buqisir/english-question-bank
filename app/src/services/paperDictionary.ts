@@ -437,7 +437,9 @@ export type VocabReportCompare = {
   peers: { low: number; high: number; least: number; papers: number } | null
   paper: Partial<Record<'load' | 'sentence' | 'derived' | 'off', VocabCompareItem>>
   slots: Record<string, Partial<Record<VocabMetric, VocabCompareItem>>>
-  /** 真题平均几处熟词生义。 */
+  /** 正文没录全的篇（family），只比选项。 */
+  incomplete: string[]
+  /** 真题平均几处熟词生义；这份卷还有不少词没判义时不给。 */
   senses?: number
 }
 export type VocabReportStatus = 'ready' | 'partial' | 'none'
