@@ -52,7 +52,7 @@ test('a figure is cut again in its own frame at the resolution of the scan; the 
   deepStrictEqual(planFigureRecut({ ...paper(WHOLE), materialization, readFile: () => files[0].bytes }).materialization, materialization)
 })
 
-test('a figure the import cut again can still be repaired: a wider range, or a redrawn picture', () => {
+test('a figure the import cut again can still be widened by a repair', () => {
   const { materialization, evidence, sourceBytes } = { ...paper(WHOLE), materialization: planFigureRecut(paper(WHOLE)).materialization }
   const wider = planCleanPicture({ materialization, evidence, sourceBytes }, { detail: { mediaId: 'media:p:1', reason: '放宽', region: box(0.1, 0.1, 0.6, 0.6) } })
   equal(wider.reason, undefined)

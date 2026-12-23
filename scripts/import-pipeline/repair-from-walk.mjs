@@ -549,10 +549,14 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
       sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)), redrawnBytes: file => readFileSync(file) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    // The import cuts every figure again (BUB-635); that cut leaves the paper when another picture takes its place.
+    const old = read(MATERIALIZATION_FILE).media.find(entry => entry.mediaId === finding.detail.mediaId).displayVariant?.path
+    const removed = old && old !== planned.path ? [old] : []
+    for (const file of removed) rmSync(at(file))
     writeFileSync(at(planned.path), planned.bytes)
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
     fixed.push(finding.key)
-    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], targets: [planned.path] })
+    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
 }
