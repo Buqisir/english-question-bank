@@ -6,13 +6,15 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
 import { measureCompound, numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { createWordGuess } from './wordGuess.mjs'
 
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
 const DEFAULT_FILE = path.join(import.meta.dirname, 'otter-data/word-breakdowns.json')
 const DEFAULT_STRAY_FILE = path.join(import.meta.dirname, 'otter-data/stray-glosses.json')
 const DEFAULT_GUESS_FILE = path.join(import.meta.dirname, 'otter-data/word-guess-judgments.json')
-const WORD = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
+// 连字符词里可以有带撇号的段（bird's-eye）。
+const WORD = /^(?:[a-z0-9]+|[a-z0-9]+(?:'[a-z]+)*(?:-[a-z0-9]+(?:'[a-z]+)*)+)$/u
 
 /** 复数、三单（rebuilds、unhappinesses）表里不单收，退一步找原形。 */
 function candidates(word) {
@@ -39,18 +41,19 @@ const hasVerbSense = row => row.senses?.some(sense => /^v/u.test(sense.pos ?? ''
  * createWordBreakdowns({ file, entryById, find }) → { lookup(surface) }
  *   entryById(id)：词条（要 headword）；词根词条不在了（被并掉、删了）就不给拆解和词根链接，只给释义。
  *   find(form)：按词头、变体、屈折形找词条；表里没有的词靠它现场拆（wordGuess.mjs）。
+ *   findPart(form)：连字符词的一段怎么找（正式词条，没有再退超纲词条）。
  */
 export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_STRAY_FILE, guessFile = DEFAULT_GUESS_FILE,
-  entryById = () => null, find = () => null } = {}) {
+  entryById = () => null, find = () => null, findPart = find } = {}) {
   // 现场拆的离线判定（word-guess-judgments.json）：缺文件就只按安全规则拆。
   let guessLoading = null
   const loadGuess = () => {
     guessLoading ??= readFile(guessFile, 'utf8').then(text => {
       const table = JSON.parse(text)
-      return createWordGuess({ find, judged: { allow: new Set(table.allow ?? []), block: new Set(table.block ?? []) } })
+      return createWordGuess({ find, findPart, judged: { allow: new Set(table.allow ?? []), block: new Set(table.block ?? []) } })
     }).catch(error => {
       if (error.code !== 'ENOENT') guessLoading = null
-      return createWordGuess({ find })
+      return createWordGuess({ find, findPart })
     })
     return guessLoading
   }
@@ -108,7 +111,9 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
    * 拆词表/数词规则/现场拆的结果和侧表原文义合在一起：侧表义项排在前面，同样的释义不重复。
    */
   async function lookup(surface, { context = '' } = {}) {
-    const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-')
+    const typed = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-').replace(/[‘’]/gu, "'")
+    // mother-in-law's、passers-by'：按去掉所有格的词拆。
+    const word = nounPossessiveBase(typed) ?? typed
     if (!WORD.test(word) || word.length > 48) return null
     const [base, stray] = await Promise.all([breakdownOf(word), straySenses(word, context)])
     if (!stray) return base

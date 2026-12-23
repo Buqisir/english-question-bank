@@ -37,7 +37,14 @@ test('带连字符：每段都要查得到，动词变形取动词义，前缀�
   assert.equal(show(guess('well-dressed')), 'well:part:好 dressed:part:穿衣')
   assert.equal(show(guess('co-founder')), 'co:prefix:共同；一起 found:base:创立 er:suffix:构成名词，表示做某事的人或物')
   assert.equal(guess('up-to-date').phrase.headword, 'up to date')
-  assert.equal(guess('well-xyzzy'), null)
+  // 有一段查不到：查得到的给链接，查不到的照原样写；一段都查不到才没有（BUB-595）。
+  assert.deepEqual(guess('well-xyzzy').parts.map(part => [part.text, part.entryId ?? null]), [['well', guess('well-dressed').parts[0].entryId], ['xyzzy', null]])
+  assert.deepEqual(guess('10-book').parts.map(part => [part.text, Boolean(part.entryId)]), [['10', false], ['book', true]])
+  assert.equal(guess('xyzzy-qwrt'), null)
+  assert.equal(guess('10-12'), null)
+  // 一段没有正式词条时退到 findPart 给的超纲词条。
+  const wide = createWordGuess({ find, findPart: form => find(form) ?? (form === 'xyzzy' ? { entryId: 'x:xyzzy', headword: 'xyzzy', kind: 'word', senses: [] } : null) })
+  assert.deepEqual(wide('well-xyzzy').parts.map(part => part.entryId), [guess('well-dressed').parts[0].entryId, 'x:xyzzy'])
 })
 
 test('词干变了拼法的派生词倒推词头（misperception、decision）', () => {

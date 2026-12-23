@@ -716,6 +716,11 @@ export function createPaperDictionaryRuntime({
   const wordBreakdowns = createWordBreakdowns({
     entryById: id => (otter?.available ? otter.entryById(id) : null),
     find: form => (otter?.available ? otter.find(form) : null),
+    findPart: form => {
+      if (!otter?.available) return null
+      const id = otter.findId(form) ?? otter.findFallbackId?.(form, dictionary().db)
+      return id ? otter.entryById(id) : null
+    },
   })
   async function breakdown({ surface, sentence = '', context, userId }) {
     admitEntry(context, userId)

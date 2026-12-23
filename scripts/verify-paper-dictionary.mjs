@@ -1583,6 +1583,12 @@ evilRuntime.close()
     check('the entry and search endpoints serve extra entries by id and by word',
       byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:colleague' && found.parsed.entryId === 'x:cognitive'
       && (await get('entry', { id: 'x:zzxqy' })).statusCode === 404 && (await get('entry', { w: 'zzxqy' })).statusCode === 404)
+    // 连字符词逐段给（BUB-595）：* 有链接，~ 前缀，其余照原样写。
+    const pieces = async word => (await get('breakdown', { w: word })).parsed?.parts?.map(part => `${part.text}${part.entryId ? '*' : part.kind === 'prefix' ? '~' : ''}`).join('+') ?? null
+    for (const [word, expected] of [
+      ['visa-free', 'visa*+free*'], ['self-esteem', 'self~+esteem*'], ['10-gram', '10+gram*'], ['hunter-gatherer', 'hunter*+gatherer'],
+      ['Stratford-upon-Avon', 'stratford+upon*+avon'], ['bird’s-eye', "bird's*+eye*"], ['hunter-gatherer’s', 'hunter*+gatherer'], ['Hanley-Dafoe', null], ['COVID-19', null],
+    ]) check(`the pieces of “${word}” are ${expected}`, await pieces(word) === expected, await pieces(word))
     extraRuntime.close()
   }
   const lookupDueTo = (example, text = example.text) => {
