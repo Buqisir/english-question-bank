@@ -218,6 +218,9 @@ export function exactFramedColumnsBlock(block) {
     && block.columns.every((column) => exactFramedColumnsColumn(column))
 }
 
+// `codex-cli`: redrawn by a tool. `page-crop`: cut again from the same source page (BUB-616).
+const DISPLAY_GENERATORS = new Set(['codex-cli', 'page-crop'])
+
 /** A display rendition supplements, and never replaces, the captured source. */
 export function validDisplayVariant(value) {
   return isRecordValue(value)
@@ -227,7 +230,7 @@ export function validDisplayVariant(value) {
     && !value.path.includes('..')
     && /^sha256:[a-f0-9]{64}$/.test(value.sha256)
     && Number.isSafeInteger(value.byteLength) && value.byteLength > 0
-    && value.generator === 'codex-cli' && value.textCheck === 'verified'
+    && DISPLAY_GENERATORS.has(value.generator) && value.textCheck === 'verified'
 }
 
 export function displayVariantArtifact(media, documents) {

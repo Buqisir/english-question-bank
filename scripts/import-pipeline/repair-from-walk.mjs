@@ -35,6 +35,7 @@ import {
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
+import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
@@ -96,6 +97,7 @@ export function classifyFindings(report) {
   const promptGivens = []
   const lines = []
   const images = []
+  const pictures = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
@@ -103,6 +105,7 @@ export function classifyFindings(report) {
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
     else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
+    else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
@@ -114,7 +117,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, pictures, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -254,6 +257,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
   // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
   restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -524,6 +528,24 @@ function writeSource(bundle, { materialization, confirmation, review }) {
   }
 }
 
+// V2 (BUB-616): a figure stays a figure, shown without another publisher's mark or a cut-off edge.
+export function cleanPictures({ bundle, plan, fixed, skipped }) {
+  const cleaned = []
+  for (const finding of plan.pictures) {
+    const at = file => path.join(bundle, file)
+    const read = file => (existsSync(at(file)) ? readJson(at(file)) : null)
+    const refused = boundToSource(bundle)
+    const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
+      sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeFileSync(at(planned.path), planned.bytes)
+    writeSource(bundle, { materialization: planned.materialization, confirmation: read(CONFIRMATION_FILE), review: read(REVIEW_FILE) })
+    fixed.push(finding.key)
+    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], targets: [planned.path] })
+  }
+  return cleaned
+}
+
 const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
   : value !== null && typeof value === 'object' && Object.values(value).some(hasBlockPointer))
 
@@ -540,7 +562,8 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
       && hasBlockPointer(readJson(at(file))))
     if (naming.length) return refuse(`${naming.join('、')} 按位置指着正文段落，改成段落后会错位，交人工`)
   }
-  const { next, tables, refused } = planTableImages({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
+  const materialization = readJson(at(MATERIALIZATION_FILE))
+  const { next, tables, refused } = planTableImages({ materialization, evidence: readJson(at(EVIDENCE_FILE)),
     confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)), documents,
     report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null,
     summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, plan.images)
@@ -552,6 +575,8 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     const stem = mediaId.replaceAll(':', '__')
     const removed = readdirSync(at(MEDIA_DIRECTORY)).filter(name => name.startsWith(`${stem}.`) || name.startsWith(`${stem}--`))
       .map(name => `${MEDIA_DIRECTORY}/${name}`)
+    const variant = materialization.media.find(entry => entry.mediaId === mediaId).displayVariant?.path
+    if (variant && !removed.includes(variant)) removed.push(variant)
     for (const file of removed) rmSync(at(file))
     fixed.push(key)
     return { key, reason: declaration?.basis ?? basis, mediaId, removed, targets: blocks.map((_, index) => `/groups/${groupIndex}/blocks/${blockIndex + index}`) }
@@ -920,6 +945,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
     || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE].includes(file))
+    || applied.restored.some(entry => entry.added?.includes(file))
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
@@ -977,7 +1003,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length && !plan.pictures.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
