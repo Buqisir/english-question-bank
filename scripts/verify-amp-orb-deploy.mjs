@@ -3,6 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import {
+  appendFileSync,
   chmodSync,
   copyFileSync,
   cpSync,
@@ -21,6 +22,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import * as fs from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { runInNewContext } from 'node:vm'
@@ -110,6 +112,7 @@ import {
   installControlledEntry,
   parseControlledCommand,
   parseControllerCommand,
+  legacyMaintenancePresent,
   runControlledController,
   runController,
 } from '../deploy/eqb-deploy-controller.mjs'
@@ -3435,6 +3438,7 @@ function controllerFixture({
   tamperDeploymentControl = false,
   wrongDistModes = false,
   linkedDist = false,
+  walImportOps = false,
 } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'eqb-controller-fixture-'))
   const source = path.join(root, 'english-question-bank')
@@ -3455,6 +3459,10 @@ function controllerFixture({
   for (const name of ['question-bank.sqlite', 'user-data.sqlite', 'import-ops.sqlite']) {
     writeFileSync(path.join(root, 'shared', 'data', name), `${name}:before\n`, { mode: 0o600 })
   }
+  const importOpsContent = label => (walImportOps
+    ? Buffer.concat([Buffer.from('SQLite format 3\0\x10\0\x02\x02', 'latin1'), Buffer.from(`${label}\n`)])
+    : `import-ops.sqlite:${label}\n`)
+  if (walImportOps) writeFileSync(path.join(root, 'shared/data/import-ops.sqlite'), importOpsContent('before'))
   const systemdUnitPath = path.join(root, 'installed-eqb.service')
   const caddyConfigPath = path.join(root, 'installed-Caddyfile')
   const rootWrapperPath = path.join(root, 'installed-controller')
@@ -3668,7 +3676,8 @@ function controllerFixture({
       state.runtimeEnsureInvocation = { command, args, options }
       if (state.mutateDatabasesOnEnsure && state.runtimeEnsures === 1) {
         for (const name of ['question-bank.sqlite', 'user-data.sqlite', 'import-ops.sqlite']) {
-          writeFileSync(path.join(root, 'shared', 'data', name), `${name}:migrated\n`)
+          writeFileSync(path.join(root, 'shared', 'data', name),
+            name === 'import-ops.sqlite' ? importOpsContent('migrated') : `${name}:migrated\n`)
         }
       }
     },
@@ -3680,6 +3689,14 @@ function controllerFixture({
       copyFileSync(source, destination)
     },
     verifyDatabase(filePath) {
+      const place = filePath.includes('/.candidate-health-')
+        ? (state.systemCalls.some(call => call[0] === '/usr/bin/systemd-run') ? 'migrated-copy' : 'copy')
+        : filePath.includes('/shared/data/') ? 'live' : 'snapshot'
+      const check = `${place}:${path.basename(filePath, '.sqlite')}:${state.trafficOpened ? 'open' : 'closed'}`
+      state.databaseChecks = [...(state.databaseChecks || []), check]
+      if (state.failDatabaseCheck === check) {
+        throw Object.assign(new Error('fixture database integrity failure'), { status: state.databaseCheckStatus ?? 2 })
+      }
       if (
         state.failLiveDatabaseOnce
         && filePath.includes('/shared/data/')
@@ -5053,6 +5070,98 @@ assert(
   'pre-traffic rollback restores original database bytes',
 )
 rmSync(preTrafficFailure.root, { recursive: true, force: true })
+
+// BUB-609: the slow import-ops checks run outside the closed window.
+const migrate = (fixture) => runController({
+  originalCommand: `deploy-reviewed-persistence ${newSha} ${reviewedDigest}`,
+  config: fixture.config,
+  dependencies: fixture.dependencies,
+})
+const reviewedStatePath = fixture => path.join(fixture.root, 'deployments/reviewed-persistence/active.json')
+{
+  const fixture = controllerFixture({ persistenceAuthorityChange: true, mutateDatabasesOnEnsure: true, walImportOps: true })
+  const result = await migrate(fixture)
+  const checks = fixture.state.databaseChecks
+  assert(result.exitCode === 0 && !existsSync(reviewedStatePath(fixture))
+    && checks.filter(check => check.endsWith(':closed')).join() === [
+      'live:question-bank:closed', 'live:user-data:closed',
+      'live:question-bank:closed', 'live:user-data:closed',
+    ].join(), `only the two small live databases are checked while traffic is closed (${checks.join(', ')})`)
+  assert(['copy', 'migrated-copy'].every(place => ['question-bank', 'user-data', 'import-ops']
+    .every(name => checks.includes(`${place}:${name}:open`)))
+    && checks.at(-1) === 'live:import-ops:open' && checks.filter(check => check.startsWith('live:import-ops')).length === 1,
+  'the copies are checked before and after the target migrates them, and live import-ops once after traffic reopens')
+  // Real stores: the copy must get every import-ops table the live database will get.
+  const copyDirectory = mkdtempSync(path.join(tmpdir(), 'eqb-copy-ensures-'))
+  const sandboxed = fixture.state.systemCalls.filter(call => call[0] === '/usr/bin/systemd-run' && call.includes('--property=PrivateNetwork=yes'))
+  const script = sandboxed[0][sandboxed[0].indexOf('-e') + 1]
+  const ensured = spawnSync(process.execPath, ['--no-warnings', '--input-type=module', '-e', script, copyDirectory],
+    { cwd: ROOT, encoding: 'utf8' })
+  const db = new DatabaseSync(path.join(copyDirectory, 'import-ops.sqlite'), { readOnly: true })
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(row => row.name)
+  db.close()
+  assert(sandboxed.length === 2 && ensured.status === 0 && ['import_review_', 'source_intake_'].every(prefix => tables.some(name => name.startsWith(prefix))),
+    `the copy runs both import-ops shape owners before the app starts on it (${ensured.stderr || `${tables.length} tables`})`)
+  rmSync(copyDirectory, { recursive: true, force: true })
+  rmSync(fixture.root, { recursive: true, force: true })
+}
+{
+  const fixture = controllerFixture({ persistenceAuthorityChange: true, walImportOps: true })
+  const stopApp = fixture.dependencies.runSystem
+  fixture.dependencies.runSystem = (command, args, options) => {
+    if (command === '/usr/bin/systemctl' && args.join(' ') === 'stop caddy') {
+      appendFileSync(path.join(fixture.root, 'shared/data/import-ops.sqlite'), 'late write\n')
+    }
+    return stopApp(command, args, options)
+  }
+  const result = await migrate(fixture)
+  assert(result.exitCode === 0
+    && fixture.state.databaseChecks.filter(check => check.startsWith('snapshot:')).join() === 'snapshot:import-ops:closed',
+  'a database written after its checked copy has its snapshot checked again before the migration')
+  rmSync(fixture.root, { recursive: true, force: true })
+}
+{
+  const fixture = controllerFixture({ persistenceAuthorityChange: true })
+  await migrate(fixture)
+  assert(fixture.state.databaseChecks.filter(check => check === 'live:import-ops:closed').length === 2
+    && !fixture.state.databaseChecks.includes('live:import-ops:open'),
+  'without WAL the live import-ops checks stay inside the closed window, where they block no writer')
+  rmSync(fixture.root, { recursive: true, force: true })
+}
+{
+  const fixture = controllerFixture({ persistenceAuthorityChange: true, walImportOps: true })
+  fixture.state.failDatabaseCheck = 'migrated-copy:import-ops:open'
+  const result = await migrate(fixture)
+  assert(result.exitCode === 1 && result.output.failureCode === 'CANDIDATE_DATABASE_CHECK_FAILED'
+    && !fixture.state.systemCalls.some(call => call[0] === '/usr/bin/systemctl' && call[1] === 'stop')
+    && fixture.currentSha() === oldSha && !existsSync(reviewedStatePath(fixture)),
+  'a migrated copy that fails its check stops the deploy before traffic closes')
+  rmSync(fixture.root, { recursive: true, force: true })
+}
+{
+  const fixture = controllerFixture({ persistenceAuthorityChange: true, mutateDatabasesOnEnsure: true, walImportOps: true })
+  fixture.state.failDatabaseCheck = 'live:import-ops:open'
+  const result = await migrate(fixture)
+  const importOps = () => readFileSync(path.join(fixture.root, 'shared/data/import-ops.sqlite'), 'latin1')
+  assert(result.exitCode === 1 && result.output.failureCode === 'POST_TRAFFIC_DATABASE_CHECK_FAILED'
+    && result.output.trafficReopened && !result.output.databasesRestored && !result.output.rolledBack
+    && fixture.state.trafficOpened && fixture.currentSha() === newSha && importOps().includes('migrated')
+    && existsSync(reviewedStatePath(fixture)),
+  'a failed check after reopening keeps the site up, restores nothing and keeps the state that blocks later deploys')
+  const retried = await migrate(fixture)
+  assert(retried.exitCode === 1 && retried.output.recovered && !retried.output.databasesRestored
+    && retried.output.failureCode === 'POST_TRAFFIC_DATABASE_CHECK_FAILED' && existsSync(reviewedStatePath(fixture)),
+  'recovery repeats the check after reopening instead of clearing the state because the site answers')
+  assert(legacyMaintenancePresent(fixture.config), 'the kept state is what the controller entry refuses every later deploy on')
+  fixture.state.databaseCheckStatus = 1
+  assert((await migrate(fixture)).output.failureCode === 'POST_TRAFFIC_DATABASE_CHECK_UNFINISHED',
+    'a check that ended without a verdict is not reported as a bad database')
+  fixture.state.failDatabaseCheck = null
+  const cleared = await migrate(fixture)
+  assert(cleared.exitCode === 0 && cleared.output.recovered && !existsSync(reviewedStatePath(fixture)),
+    'recovery finishes once the check passes')
+  rmSync(fixture.root, { recursive: true, force: true })
+}
 
 const postTrafficFailure = controllerFixture({
   persistenceAuthorityChange: true,
