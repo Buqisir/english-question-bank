@@ -79,7 +79,7 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
-import { markFigureQuote } from '../../shared-ui/papersurface/markFigureQuote.ts'
+import { mountCanonicalReadingEvidenceAnchor } from './readingEvidenceAnchor.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
@@ -965,102 +965,6 @@ function railFullLabel(title: string, card?: QuestionGroupCard): string {
   if (/^[A-D]$/.test(labeled)) return `阅读 ${labeled}`
   if (card && card.groupType !== 'other' && card.groupType !== 'reading') return groupDisplayName(card)
   return labeled
-}
-
-function mountCanonicalReadingEvidenceAnchor(
-  card: HTMLElement,
-  input: {
-    evidenceId: string
-    kind: 'support' | 'trap' | null
-    quote: string
-    paragraphId?: string | null
-    figureRegion?: { figureId?: string; mediaId?: string; regionId: string; quote?: string } | null
-  },
-): (() => void) | null {
-  if (input.figureRegion) {
-    const reference = input.figureRegion
-    const figure = [...card.querySelectorAll<HTMLElement>('[data-canonical-block-kind="figure"]')]
-      .find(element => reference.figureId ? element.dataset.canonicalBlockId === reference.figureId
-        : element.dataset.canonicalMediaId === reference.mediaId)
-    const anchor = figure && [...figure.querySelectorAll<HTMLElement>('[data-canonical-figure-region-id]')]
-      .find(element => element.dataset.canonicalFigureRegionId === reference.regionId)
-    if (!anchor) return null // A region reference never falls back to a quote.
-    // 图形块的文字构件：标到引用的那几个词。旧图的文字框里没有字，仍整框高亮。
-    if (reference.quote && anchor.querySelector('[data-figure-paragraph]')) {
-      return markFigureQuote(anchor, reference.quote, input.evidenceId, input.kind)
-    }
-    anchor.setAttribute('data-paper-evidence-id', input.evidenceId)
-    anchor.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-    if (input.kind) anchor.setAttribute('data-paper-evidence-kind', input.kind)
-    return () => {
-      anchor.removeAttribute('data-paper-evidence-id')
-      anchor.removeAttribute('data-paper-browse-evidence-line-anchor')
-      anchor.removeAttribute('data-paper-evidence-kind')
-    }
-  }
-  const compact = (value: string) => value.replace(/\s+/g, ' ').trim()
-  const target = compact(input.quote)
-  if (!target) return null
-
-  const inlineCandidates = [...card.querySelectorAll<HTMLElement>(
-    '.ps-canonical-reading [data-canonical-content-node-id]',
-  )]
-  const blockCandidates = [...card.querySelectorAll<HTMLElement>(
-    '.ps-canonical-reading [data-canonical-block-id]',
-  )]
-  const source = input.paragraphId
-    ? [...card.querySelectorAll<HTMLElement>(
-        '.ps-canonical-reading [data-canonical-cell-id], .ps-canonical-reading [data-canonical-block-id]',
-      )].find((element) =>
-        element.dataset.canonicalCellId === input.paragraphId
-        || element.dataset.canonicalBlockId === input.paragraphId)
-    : null
-  // Cell quotes often repeat (prices, dates). Scope before matching text.
-  const candidates = source
-    ? [...source.querySelectorAll<HTMLElement>('[data-canonical-content-node-id]'), source]
-    : [...inlineCandidates, ...blockCandidates]
-  const anchor = candidates
-    .find((element) => compact(element.textContent ?? '').includes(target))
-  if (!anchor) return null
-
-  const walker = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT)
-  let textNode = walker.nextNode() as Text | null
-  while (textNode) {
-    const start = textNode.data.indexOf(input.quote)
-    if (start >= 0) {
-      const match = textNode.splitText(start)
-      match.splitText(input.quote.length)
-      const mark = document.createElement('mark')
-      mark.className = 'ps-evidence-anchor ps-evidence-anchor--active'
-      mark.setAttribute('data-paper-evidence-id', input.evidenceId)
-      mark.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-      if (input.kind) mark.setAttribute('data-paper-evidence-kind', input.kind)
-      match.replaceWith(mark)
-      mark.append(match)
-      return () => {
-        if (!mark.isConnected) return
-        const parent = mark.parentElement
-        mark.replaceWith(match)
-        parent?.normalize()
-      }
-    }
-    textNode = walker.nextNode() as Text | null
-  }
-
-  // A reviewed quote can span adjacent canonical inlines. In that case the
-  // smallest owning block is still a truthful visual anchor; never guess a
-  // different passage node merely to make the connector appear.
-  anchor.setAttribute('data-paper-evidence-id', input.evidenceId)
-  anchor.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-  return () => {
-    if (
-      anchor.getAttribute('data-paper-browse-evidence-line-anchor')
-        === input.evidenceId
-    ) {
-      anchor.removeAttribute('data-paper-evidence-id')
-      anchor.removeAttribute('data-paper-browse-evidence-line-anchor')
-    }
-  }
 }
 
 function renderSectionHeadingText(text: string): ReactNode {
