@@ -1577,15 +1577,32 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   function listPaperOccurrences(paperId, { viewer } = {}) {
     const paper = paperRow(paperId, viewer)
     if (!paper) return null
-    const blocks = q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
-      .filter(block => viewer?.answers || block.block_kind !== 'answer')
-      .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+    const blocks = paperBlocks(paperId, viewer)
     const rows = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
       b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId)
       .filter(row => viewer?.answers || row.role !== 'answer')
       .map(row => occurrenceRow(row, viewer))
     return { paper: paperSummary(paper), blocks, rows }
+  }
+
+  const paperBlocks = (paperId, viewer) => q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
+    .filter(block => viewer?.answers || block.block_kind !== 'answer')
+    .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+
+  // 只看一处的调用方（生词本）用这两个：整份卷的出现行有三四千条，第一次读要占主线程两三百毫秒，
+  // 同时发出的点词因此等不到底座的回包（BUB-587，生产 12-22 实测）。
+  function listPaperBlocks(paperId, { viewer } = {}) {
+    return paperRow(paperId, viewer) ? paperBlocks(paperId, viewer) : null
+  }
+
+  function listBlockOccurrences(paperId, blockKey, { viewer } = {}) {
+    if (!paperRow(paperId, viewer)) return null
+    return q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
+      b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND o.block_key = ? ORDER BY o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId, blockKey)
+      .filter(row => viewer?.answers || row.role !== 'answer')
+      .map(row => occurrenceRow(row, viewer))
   }
 
   function listPaperStrays(paperId, { viewer } = {}) {
@@ -2212,7 +2229,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2450,7 +2467,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

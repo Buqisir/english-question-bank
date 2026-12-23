@@ -162,7 +162,12 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
       const id = nextId++
       return new Promise((resolve, reject) => {
         const timer = Number.isFinite(timeoutMs)
-          ? setTimeout(() => { pending.delete(id); hold(); reject(Object.assign(new Error('词典计算超时'), { code: 'OTTER_INSIGHTS_TIMEOUT' })) }, timeoutMs)
+          // 主线程刚忙完时先轮到定时器，worker 的回包可能早就到了：收完这一轮消息还没有，才算超时（BUB-587）。
+          ? setTimeout(() => setImmediate(() => {
+            if (!pending.delete(id)) return
+            hold()
+            reject(Object.assign(new Error('词典计算超时'), { code: 'OTTER_INSIGHTS_TIMEOUT' }))
+          }), timeoutMs)
           : null
         timer?.unref?.()
         pending.set(id, { resolve, reject, timer, op })

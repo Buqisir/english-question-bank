@@ -321,6 +321,16 @@ try {
     const other = new DatabaseSync(file, { timeout: 5000 })
     const place = other.prepare(`SELECT o.id, o.paper_id, o.start_cp, b.group_id, b.locator FROM occurrence o
       JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key WHERE o.role = 'passage' AND o.sentence_start = 0 LIMIT 1`).get()
+    // 主线程忙过了时限，回包早就到了：不算超时（BUB-587）。
+    const probe = timeoutMs => client.call(index, 'otterAt', { paperId: place.paper_id, staff: true,
+      spans: [{ groupId: place.group_id, locator: place.locator, from: place.start_cp, to: place.start_cp + 1 }] }, { timeoutMs })
+    await probe(Infinity)
+    const busyReply = probe(300)
+    // 等请求发给 worker 之后再占住主线程。
+    while (!client.inFlight().includes('otterAt')) await Promise.resolve()
+    // 在 setImmediate 里占：下一轮事件循环先看定时器，再收消息。
+    setImmediate(() => { const until = performance.now() + 500; while (performance.now() < until) { /* hold the event loop past the time limit */ } })
+    assert.equal((await busyReply).state, 'ok', 'a reply that arrived while the main thread was busy is not a timeout')
     let during = 0
     for (let n = 1; n <= 40 && running; n++) {
       other.prepare('UPDATE occurrence SET sense_id = ? WHERE id = ?').run(`w:test#s${n}`, place.id)

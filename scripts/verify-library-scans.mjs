@@ -67,6 +67,7 @@ const YIELDERS = {
   'server/paper-dictionary/extraEntries.mjs': 'dictionary writer: runs in its own worker',
   'server/paper-dictionary/otter.mjs': 'default for scripts; the server passes its queue (loadOtterAsync in api.mjs)',
   'server/paper-dictionary/otterEntryProjection.mjs': 'dictionary: 35 ms in slices, once, when the insights worker first starts',
+  'server/paper-dictionary/otterInsightsClient.mjs': 'no work: a timed-out request reads the replies already here before giving up',
   'server/paper-dictionary/otterReads.mjs': 'dictionary: one request reads its own rows',
   'server/paper-dictionary/senseExamples.mjs': 'dictionary: one request reads its own rows',
   'server/paper-dictionary/frequency.mjs': 'dictionary: built for the request that asks',

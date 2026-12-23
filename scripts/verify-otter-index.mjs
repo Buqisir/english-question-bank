@@ -547,6 +547,17 @@ try {
   assert(withAnswers.rows.some(row => row.isCorrect === true && row.optionLabel === 'B'))
   assert.equal(index.listPaperOccurrences('paper-mock-otter-staff', {}), null, 'staff paper hidden from public')
   assert(index.listPaperOccurrences('paper-mock-otter-staff', { viewer: { staff: true } }))
+  // One place at a time (BUB-587): the same blocks and rows as the whole read, hidden from the same readers.
+  for (const viewer of [undefined, { answers: true }]) {
+    const whole = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer })
+    assert.deepEqual(index.listPaperBlocks('paper-gaokao-2025-otter', { viewer }), whole.blocks)
+    for (const { blockKey } of withAnswers.blocks) {
+      assert.deepEqual(index.listBlockOccurrences('paper-gaokao-2025-otter', blockKey, { viewer }),
+        whole.rows.filter(row => row.blockKey === blockKey), `rows of ${blockKey}`)
+    }
+  }
+  assert.equal(index.listPaperBlocks('paper-mock-otter-staff', {}), null)
+  assert.equal(index.listBlockOccurrences('paper-mock-otter-staff', settled.blockKey, {}), null)
   assert.equal(index.getSentence('paper-gaokao-2025-otter', settled.blockKey, settled.sentence), 'The “café” addressed the problem — then left.')
   assert.equal(index.getSentence('paper-mock-otter-staff', settled.blockKey.replace('gaokao-2025', 'mock'), 1), null)
 

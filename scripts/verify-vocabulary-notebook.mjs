@@ -116,6 +116,14 @@ const papers = new Map([['paper-a', paperFixture()], ['paper-b', paperFixture({ 
 let senseCalls = 0
 let translateCalls = 0
 let index = null
+// The notebook asks for one place at a time (BUB-587): the whole-paper read held the event loop 200–300 ms in production.
+// The test indexes below state a whole paper; the notebook only ever gets its blocks and one block's rows.
+const placeReads = whole => whole && {
+  ...whole,
+  listPaperOccurrences() { throw new Error('the notebook must not read a whole paper') },
+  listPaperBlocks: (...args) => whole.listPaperOccurrences(...args)?.blocks ?? null,
+  listBlockOccurrences: (paperId, blockKey, ...args) => whole.listPaperOccurrences(paperId, ...args)?.rows.filter(row => row.blockKey === blockKey) ?? null,
+}
 function makeRuntime(file, extra = {}) {
   return createVocabularyNotebookRuntime({
     rootDir: dir,
@@ -132,7 +140,7 @@ function makeRuntime(file, extra = {}) {
     pickSense: async () => { senseCalls += 1; return { gloss: '方法' } },
     translate: async () => { translateCalls += 1; return { results: [{ translation: '研究人员采用了不同的方法来解决这个问题。' }] } },
     getOtterDictionary: () => otter,
-    getOtterIndex: () => index,
+    getOtterIndex: () => placeReads(index),
     ...extra,
   })
 }

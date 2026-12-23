@@ -304,7 +304,7 @@ export function createVocabularyNotebookRuntime({
 
   const otterIndex = () => {
     const index = getOtterIndex()
-    return index && index.ready !== false && typeof index.listPaperOccurrences === 'function' ? index : null
+    return index && index.ready !== false && typeof index.listPaperBlocks === 'function' ? index : null
   }
   const unmovedSenses = new Set()
   const otterDictionary = () => {
@@ -312,15 +312,26 @@ export function createVocabularyNotebookRuntime({
     return otter?.available ? otter : null
   }
   const indexCache = new Map()
+  // The paper's blocks, and a block's rows once a place in it is asked for: never the whole paper's rows, which
+  // hold the event loop 200–300 ms on the first read and time out the word lookup sent beside it (BUB-587).
   function indexedPaper(paperId, viewer) {
     const index = otterIndex()
     if (!index) return null
     const key = JSON.stringify([paperId, Boolean(viewer?.staff), index.generation ?? null])
     if (!indexCache.has(key)) {
       if (indexCache.size > 20) indexCache.clear()
-      let paper = null
-      try { paper = index.listPaperOccurrences(paperId, { viewer: { staff: Boolean(viewer?.staff), answers: false } }) } catch { paper = null }
-      indexCache.set(key, paper)
+      const as = { viewer: { staff: Boolean(viewer?.staff), answers: false } }
+      let blocks = null
+      try { blocks = index.listPaperBlocks(paperId, as) } catch { blocks = null }
+      const read = new Map()
+      const rowsOf = blockKey => {
+        if (!read.has(blockKey)) {
+          // A failed read is not kept: the next look at this block tries again.
+          try { read.set(blockKey, index.listBlockOccurrences(paperId, blockKey, as) ?? []) } catch { return [] }
+        }
+        return read.get(blockKey)
+      }
+      indexCache.set(key, blocks && { blocks, rowsOf })
     }
     return indexCache.get(key)
   }
@@ -345,11 +356,11 @@ export function createVocabularyNotebookRuntime({
     if (block && place) {
       const at = indexRangeOf(place.piece, block.text, place.from, place.to)
       if (!at) return { block: null, rows: [] }
-      return { block, rows: paper.rows.filter(row => row.blockKey === block.blockKey && row.sentenceStart + row.start === at[0]
+      return { block, rows: paper.rowsOf(block.blockKey).filter(row => row.sentenceStart + row.start === at[0]
         && (row.sentenceStart + row.end === at[1] || row.sentenceStart + row.end === at[1] - tail)) }
     }
     if (!block) return { block: null, rows: [] }
-    const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
+    const rows = paper.rowsOf(block.blockKey).filter(row => row.sentence === anchor.sentence
       && row.start === anchor.start && (row.end === anchor.end || row.end === anchor.end - tail))
     return { block, rows }
   }

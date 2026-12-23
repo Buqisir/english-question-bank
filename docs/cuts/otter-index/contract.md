@@ -71,6 +71,10 @@ index.listPaperOccurrences(paperId, { viewer })
 //            paragraphId, questionId, optionLabel, sentence, sentenceStart, start, end, parts,
 //            role, isCorrect /* 仅 viewer.answers，选项行 true/false，其它 null */, ambiguous, candidateGroup }] }
 
+index.listPaperBlocks(paperId, { viewer })               // → null | 上面的 blocks
+index.listBlockOccurrences(paperId, blockKey, { viewer }) // → null | 上面 rows 里这一块的行
+// 只看一处时用这两个（生词本）：整份卷的行第一次读要占主线程 200–300 ms（BUB-587）。
+
 index.listPaperStrays(paperId, { viewer })
 // → null（未索引或无权看）| [{ blockKey, groupId, groupType, blockKind, paragraphId, questionId, optionLabel, role,
 //   sentence, sentenceStart, start, end, surface, fold, lemma }]  不在任何词条里的词；answer 块里的只给 viewer.answers；
